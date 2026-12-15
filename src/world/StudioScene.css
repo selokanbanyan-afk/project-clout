@@ -1,0 +1,202 @@
+/* The world fills its content area (App decides where that is)
+   and centres the room inside it. container-type lets the room
+   size itself from this box with cqw/cqh units. */
+.world {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  container-type: size;
+}
+
+/* The room: a 4:3 front-facing cutaway (ADR-009, Bible 7.1), as
+   large as fits: never wider or taller than the area, never wider
+   than --room-max-width. */
+.world__room {
+  position: relative;
+  aspect-ratio: var(--room-aspect);
+  width: min(var(--room-max-width), 100cqw, calc(100cqh * var(--room-aspect)));
+  background: var(--color-world-room);
+  border: 2px dashed var(--color-border);
+  overflow: hidden;
+}
+
+.world__caption {
+  position: absolute;
+  left: var(--space-2);
+  bottom: var(--space-1);
+  font-size: 11px;
+  color: var(--color-text-muted);
+}
+
+/* Where the back wall meets the floor */
+.world__floor-line {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 48%;
+  border-top: var(--border-width) dashed var(--color-border-soft);
+}
+
+.world__window {
+  position: absolute;
+  left: 30%;
+  top: 6%;
+  width: 4%;
+  height: 20%;
+  border: var(--border-width) solid var(--color-border-soft);
+  font-size: 9px;
+  color: var(--color-text-muted);
+  writing-mode: vertical-rl;
+}
+
+/* Every object is a button on its anchor (percent positions from data/homes.ts) */
+.world__spot {
+  font: inherit;
+  position: absolute;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  padding: 2px;
+  overflow: hidden;
+  text-align: center;
+  background: transparent;
+  border: var(--border-width) dashed var(--color-border);
+  border-radius: 2px;
+  font-size: 11px;
+  line-height: 1.2;
+  color: var(--color-text-muted);
+  cursor: pointer;
+}
+
+.world__spot:hover,
+.world__spot:focus-visible {
+  border-style: solid;
+  border-color: var(--color-accent);
+  color: var(--color-text);
+}
+
+.world__spot.is-filled {
+  border-style: solid;
+  background: var(--color-surface);
+  color: var(--color-text);
+}
+
+.world__spot.is-large {
+  border-width: 2px;
+}
+
+.world__spot--signature {
+  border-width: 2px;
+}
+
+.world__spot-kind {
+  font-size: 9px;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--color-text-muted);
+}
+
+.world__spot--equipment {
+  justify-content: flex-start;
+  padding-top: var(--space-1);
+}
+
+.world__gear {
+  font-size: 10px;
+}
+
+.world__spot--pet.is-locked {
+  opacity: 0.6;
+  font-size: 9px;
+}
+
+/* The character: front centre, the most prominent thing in the room */
+.world__character {
+  font: inherit;
+  position: absolute;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 2px;
+  padding: var(--space-1);
+  background: var(--color-surface);
+  border: 2px solid var(--color-text);
+  border-radius: 2px;
+  color: var(--color-text);
+  cursor: pointer;
+  z-index: 1;
+}
+
+.world__character:hover,
+.world__character:focus-visible {
+  outline: 3px solid var(--color-accent);
+  outline-offset: 2px;
+}
+
+.world__figure {
+  width: 60%;
+  flex: 1;
+  min-height: 0;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+}
+
+.world__expression {
+  font-size: 10px;
+  color: var(--color-text-muted);
+}
+
+.world__outfit {
+  font-size: 10px;
+  line-height: 1.2;
+  text-align: center;
+}
+
+.world__style {
+  font-size: 10px;
+  color: var(--color-text-muted);
+}
+
+/* Small rooms (phones): hide the smallest labels so the room stays readable */
+@container (max-width: 420px) {
+  .world__spot-kind,
+  .world__gear,
+  .world__outfit,
+  .world__caption,
+  .world__window {
+    display: none;
+  }
+}
+
+.world__gear-bars {
+  display: flex;
+  align-items: flex-end;
+  gap: 3px;
+  height: 30%;
+  width: 60%;
+}
+
+.world__gear-bar {
+  flex: 1;
+  min-height: 3px;
+  background: var(--color-text-muted);
+}
+
+/* Milestone 7: Studio set (placeholder panel behind the filming spot) */
+.world__set {
+  position: absolute;
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  padding-top: 4px;
+  border: var(--border-width) dashed var(--color-border-soft);
+  font-size: 9px;
+  color: var(--color-text-muted);
+  pointer-events: none;
+}

@@ -1,0 +1,11 @@
+# Installed packages (recreated by `npm install`)
+node_modules/
+
+# Build output (recreated by `npm run build`)
+dist/
+
+# System and editor files
+.DS_Store
+*.log
+.vscode/*
+!.vscode/extensions.json

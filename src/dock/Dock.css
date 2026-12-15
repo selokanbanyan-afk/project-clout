@@ -1,0 +1,92 @@
+.dock {
+  position: absolute;
+  bottom: var(--edge-gap);
+  left: 50%;
+  transform: translateX(-50%);
+  height: var(--dock-height);
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  padding: 0 var(--space-2);
+  background: var(--color-surface);
+  border: var(--border-width) solid var(--color-border);
+  border-radius: var(--radius-pill);
+  z-index: 4;
+}
+
+.dock__button {
+  font: inherit;
+  width: 68px;
+  height: calc(var(--dock-height) - 12px);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  background: none;
+  border: none;
+  border-radius: var(--radius-pill);
+  color: var(--color-text-muted);
+  cursor: pointer;
+}
+
+.dock__button:hover {
+  color: var(--color-text);
+}
+
+.dock__icon {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+}
+
+/* Active: dark circle behind the icon, dark label */
+.dock__button.is-active {
+  color: var(--color-text);
+}
+
+.dock__button.is-active .dock__icon {
+  background: var(--color-accent);
+  color: var(--color-accent-text);
+}
+
+.dock__label {
+  font-size: 11px;
+}
+
+/* New-items count (Flaunt) */
+.dock__badge {
+  position: absolute;
+  top: -4px;
+  right: -8px;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 4px;
+  border-radius: var(--radius-pill);
+  background: var(--color-text);
+  color: var(--color-surface);
+  font-size: 10px;
+  font-weight: 700;
+  line-height: 18px;
+  text-align: center;
+}
+
+/* Phones: full-width bottom navigation (Bible 4.8) */
+@media (max-width: 700px) {
+  .dock {
+    left: var(--edge-gap);
+    right: var(--edge-gap);
+    transform: none;
+    justify-content: space-around;
+    border-radius: var(--radius);
+  }
+
+  .dock__button {
+    width: auto;
+    flex: 1;
+  }
+}

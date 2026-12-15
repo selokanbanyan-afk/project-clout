@@ -1,0 +1,266 @@
+// ─────────────────────────────────────────────────────────────
+// EVENTS (SD chapter 9). Three categories, in priority order:
+// scheduled → stat-triggered → chance. Cards follow the Bible's
+// anatomy (5.5): category tag, trouble-type tag, context, title,
+// story, cast art with the player's expression, choices with hints.
+//
+// Outcomes (Milestone 4):
+//   size    fans / haters as ▲ sizes (1 small … 3 large, negative = ▼),
+//           a share of the audience (config/eventsConfig.ts OUTCOME_SIZES)
+//   change  money, Heat and its type (fixed amounts)
+//   share   a percentage of followers / haters / money (Meltdowns, SD 3.9)
+//   rolled  "?": the outcome above is the good version; `bad` and `unique`
+//           are the other ways it can go (decided Dec 14)
+// Hints (▲ ▼, ?, ↻) are worked out from each choice, so they always match.
+// The selection rules live in game/events.ts. This file holds the
+// cards that existed before M4; the new library is data/eventLibrary.ts,
+// each job's own cards are in data/jobEvents.ts and each content type's
+// in data/contentEvents.ts.
+// SAFE TO EXPERIMENT with the text.
+// ─────────────────────────────────────────────────────────────
+
+import { DEBT, SKIP_RISK, type HeatBand, type ReputationBand, type TierName, type TroubleType } from '../config/gameConfig';
+import type { StatChange } from './actions';
+import { EVENT_LIBRARY } from './eventLibrary';
+import { JOB_EVENTS } from './jobEvents';
+import { CONTENT_EVENTS } from './contentEvents';
+
+export type EventCategory = 'scheduled' | 'stat' | 'chance';
+
+export const EVENT_PRIORITY: Record<EventCategory, number> = { scheduled: 1, stat: 2, chance: 3 };
+export const EVENT_CATEGORY_LABEL: Record<EventCategory, string> = { scheduled: 'Scheduled', stat: 'Stat-triggered', chance: 'Chance' };
+
+/** Fans and haters as sizes: 1 small, 2 medium, 3 large; negative is a loss (▼). */
+export type OutcomeSize = { fans?: number; haters?: number };
+
+/** One way a choice can turn out. */
+export type Outcome = {
+  outcome: string;
+  size?: OutcomeSize;
+  change?: StatChange;
+  /** Money rolled evenly in a range, e.g. [-10_000, 10_000] (Milestone 5: risky offers). Added to any fixed money. */
+  moneyRange?: [number, number];
+  /** Shares of the audience or money, e.g. { followers: -0.12 } (Meltdowns). */
+  share?: { followers?: number; haters?: number; money?: number };
+  flag?: string;
+  followUp?: string;
+  followUpDays?: number;
+  opensSpecial?: string;
+  feedPost?: string;
+};
+
+export type EventChoice = Outcome & {
+  /** A verb, four words or fewer (SD 9.13). */
+  label: string;
+  change: StatChange;
+  /** "?": the result is rolled. The fields above are the good version. */
+  rolled?: { bad: Outcome; unique?: Outcome };
+  /** Shown greyed out with its requirement (at most one per card). Notorious counts as Infamous. */
+  requires?: ReputationBand[];
+  /** Heat range the choice needs (SD 8.4: lifeline choices). */
+  heatMin?: number;
+  heatMax?: number;
+  /** Rescue: sets the balance back to $0 (SD 8.4, "debt cleared"). */
+  clearDebt?: boolean;
+  /** A share of fans lost when chosen (Milestone 3: the rival taking a missed deal). */
+  fanLossShare?: number;
+};
+
+export type EventMood = 'opportunity' | 'comedy' | 'trouble';
+
+export type GameEvent = {
+  id: string;
+  category: EventCategory;
+  trouble?: TroubleType;
+  /** Chance events: opportunity and comedy, or trouble (SD 9.8 Heat mood). */
+  mood?: EventMood;
+  title: string;
+  story: string;
+  /** Who appears in the cast art; also used for cast spacing. */
+  cast: string;
+  /** The player's face on the card. */
+  expression: string;
+  sticky?: boolean;
+  /** Choices the player can't take are hidden instead of shown locked (SD 8.4: the lifeline's choices are "shown to" some players). */
+  hideLocked?: boolean;
+  /** Public events: the post that caused it, shown in the feed before the card. */
+  causePost?: { authorId: string; caption: string };
+  // ── Eligibility and repeat rules (SD 9.3, 9.9) ──
+  /** Action tags this event reacts to: weighted up while they're fresh (SD 9.8). */
+  reactsTo?: string[];
+  minTier?: TierName;
+  bands?: ReputationBand[];
+  heatBands?: HeatBand[];
+  niche?: string;
+  needsFlag?: string;
+  notFlag?: string;
+  /** 'once' ever, once a 'season', or a cooldown in days. Chance events default to the chance cooldown. */
+  repeat?: 'once' | 'season' | number;
+  /** Content events: the content type id. These play only after posting that type (contentCheck). */
+  content?: string;
+  /** Job events: the job id. These play only after a shift of that job (jobCheck), never from the general chance pool. */
+  job?: string;
+  /** Relative weight among eligible chance events (default 1). */
+  weight?: number;
+  choices: EventChoice[];
+};
+
+const CORE_EVENTS: GameEvent[] = [
+  // ── Scheduled ──
+  {
+    id: 'welcome', category: 'scheduled', title: 'Welcome to Flaunt', cast: 'Flaunt mascot',
+    expression: 'Delighted', story: 'Your account is live. The internet is watching. Barely.',
+    choices: [
+      { label: 'Post an intro', outcome: 'A few curious strangers say hi.', change: {}, size: { fans: 1 } },
+      { label: 'Stay mysterious', outcome: 'Nobody notices. Yet.', change: {} },
+    ],
+  },
+  {
+    id: 'valentines', category: 'scheduled', title: "Valentine's Day", cast: 'Couples in the feed',
+    expression: 'Happy', story: 'The feed is full of couples content. Spring 14.',
+    choices: [
+      { label: 'Post self-love', outcome: 'Wholesome, and it lands.', change: {}, size: { fans: 2 } },
+      { label: 'Roast the couples', outcome: 'Funny. Some people are not laughing.', change: { heat: 10, trouble: 'Outrage' }, size: { fans: 1, haters: 2 } },
+    ],
+  },
+
+  // ── The Sasha feud chain (SD 9.11) ──
+  {
+    id: 'sasha-copy', category: 'chance', mood: 'trouble', trouble: 'Outrage', title: 'Sasha says you copied her', cast: '@sasha.slays (rival)',
+    expression: 'Shocked', story: '@sasha.slays says your fit is a copy of hers. Her followers are already in your comments.',
+    causePost: { authorId: 'sasha', caption: 'some people copy EVERYTHING 🙄 #Y2K' },
+    reactsTo: ['trend:'], niche: 'Fashion', repeat: 'once', weight: 3,
+    choices: [
+      { label: 'Apologise publicly', outcome: 'The drama fizzles. Sasha seems… almost pleased?', change: { heat: -8 }, size: { fans: -1 }, followUp: 'sasha-collab', followUpDays: 3, feedPost: 'Sorry if my fit looked like yours, @sasha.slays! Inspiration goes around 💕' },
+      { label: 'Clap back online', outcome: 'It works. Everybody is watching now.', change: { heat: 10, trouble: 'Outrage' }, size: { fans: 2, haters: 3 }, followUp: 'sasha-receipts', followUpDays: 3, flag: 'feud:sasha', feedPost: 'Wore it first, posted it first. Receipts available on request 💅' },
+      { label: 'Duet her post', outcome: 'You duet her accusation wearing the exact fit, eating popcorn. The internet picks you.', change: { heat: 8, trouble: 'Outrage' }, size: { fans: 3, haters: 2 }, requires: ['Infamous'], flag: 'feud:sasha' },
+    ],
+  },
+  {
+    id: 'sasha-receipts', category: 'stat', trouble: 'Outrage', title: 'Sasha posts receipts', cast: '@sasha.slays (rival)',
+    expression: 'Shocked', story: 'Sasha posted a slideshow of "proof". It is mostly blurry, but it is trending.',
+    causePost: { authorId: 'sasha', caption: 'RECEIPTS 🧾 swipe ➡️' },
+    choices: [
+      { label: 'Go live, explain', outcome: 'A damage-control livestream is now open in Action → Special.', change: {}, opensSpecial: 'damage-control' },
+      { label: 'Stay quiet', outcome: 'Silence reads as guilt to some.', change: { heat: 4, trouble: 'Outrage' }, size: { fans: -2 } },
+    ],
+  },
+  {
+    id: 'sasha-collab', category: 'stat', title: 'Sasha offers a collab', cast: '@sasha.slays (rival)',
+    expression: 'Smug', story: 'After your apology, Sasha slides into your DMs: "collab? borrow my audience 👀"',
+    choices: [
+      { label: 'Accept her offer', outcome: 'Sasha is now a Friend: collabs with her are easy.', change: {}, size: { fans: 2 }, flag: 'ally:sasha' },
+      { label: 'Politely decline', outcome: 'She leaves you on read. Classic.', change: {} },
+    ],
+  },
+
+  // ── Chance events from before M4 ──
+  {
+    id: 'fan-shows-up', category: 'chance', mood: 'trouble', trouble: 'Obsession', title: 'A fan keeps showing up', cast: 'A very dedicated fan',
+    expression: 'Shocked', story: 'The same fan has appeared at your last three filming spots. They brought snacks. Labelled with your name.',
+    reactsTo: ['risk:location'],
+    choices: [
+      { label: 'Change your routine', outcome: 'You lose them, for now. You also lose the snacks.', change: { heat: -4 }, size: { fans: -1 } },
+      { label: 'Post location anyway', outcome: "It's good content. It's also a little scary.", change: { heat: 10, trouble: 'Obsession' }, size: { fans: 2 }, rolled: { bad: { outcome: 'Twelve more fans show up. One of them brought a tent.', change: { heat: 14, trouble: 'Obsession' }, size: { fans: -1 } }, unique: { outcome: 'The fan turns out to be a fashion-school stylist. Free styling for a week.', size: { fans: 3 } } } },
+    ],
+  },
+  {
+    id: 'followers-for-sale', category: 'chance', mood: 'trouble', trouble: 'Legal', title: 'Followers for sale', cast: 'Yin and Yang',
+    expression: 'Smug', story: 'Yang purrs: "Grow slowly, grow true." Yin pushes a bag across the table: "Or don\'t."',
+    repeat: 'season',
+    choices: [
+      { label: "Take Yang's advice", outcome: 'Yang smiles. That is all you get. It is a nice smile.', change: {} },
+      { label: "Buy Yin's followers", outcome: 'Numbers up, and nobody can tell. Yet.', change: { money: -40 }, size: { fans: 3 }, rolled: { bad: { outcome: 'They are bots, and the platform purges them. Plus a few real fans who noticed.', change: { money: -40, heat: 8, trouble: 'Legal' }, size: { fans: -2 } } } },
+    ],
+  },
+
+  // ── Stat-triggered (SD 9.7, 8.4) ──
+  {
+    id: 'friends-warning', category: 'stat', title: "A friend's warning", cast: 'An old friend',
+    expression: 'Upset', story: 'Heat just passed 50. A friend texts: "you okay? people are talking. a lot."',
+    choices: [
+      { label: 'Take a break', outcome: 'You log off for an evening. It helps.', change: { heat: -10 } },
+      { label: 'Ignore it', outcome: 'You keep posting. Things keep heating up.', change: {}, size: { haters: 1 } },
+    ],
+  },
+  {
+    id: 'bills-overdue', category: 'stat', title: 'Bills overdue', cast: 'A stack of envelopes',
+    expression: 'Upset', story: 'Your balance is below zero. This is a warning, not a rescue.', sticky: true,
+    choices: [{ label: 'Read the warning', outcome: 'From day 3 in debt, followers start to leave.', change: {} }],
+  },
+  {
+    id: 'lifeline', category: 'stat', title: 'A last-ditch lifeline', cast: 'Depends on who you are',
+    expression: 'Upset', story: 'Five days in debt. One way out appears; who offers it depends on your reputation and Heat.', sticky: true, hideLocked: true,
+    choices: [
+      { label: 'Call friends and family', outcome: 'Debt cleared. They will want a favour later.', change: {}, clearDebt: true, flag: 'favour:family', requires: ['Beloved', 'Relatable'] },
+      { label: 'Start a fan fundraiser', outcome: 'Fans chip in. A small drift towards Controversial.', change: {}, size: { haters: 1 }, clearDebt: true, requires: ['Beloved', 'Relatable'], heatMax: 74 },
+      { label: "Take Yin's shady deal", outcome: 'Yin clears the debt. He will ask for something dodgy in return.', change: {}, clearDebt: true, flag: 'favour:yin', requires: ['Controversial', 'Infamous'] },
+      { label: 'Call a loan shark', outcome: 'Cash now, with interest. They will come to collect.', change: { heat: DEBT.loanSharkLegalHeat, trouble: 'Legal' }, clearDebt: true, flag: 'loan:shark', requires: ['Controversial', 'Infamous'], heatMin: 50 },
+      { label: 'Sell your story', outcome: 'A tabloid tell-all. Money now, and the internet is furious.', change: { heat: DEBT.sellStoryOutrage, trouble: 'Outrage' }, clearDebt: true, requires: ['Infamous'], heatMin: 50 },
+      { label: 'Refuse help', outcome: 'A refused lifeline counts as used.', change: {} },
+    ],
+  },
+  {
+    id: 'rival-passed', category: 'stat', title: 'You passed @sasha.slays', cast: '@sasha.slays (rival)',
+    expression: 'Delighted', story: 'Months of rivalry, and today your follower count is bigger than hers. She has posted a picture of the sunset captioned "some of us have peace".',
+    choices: [
+      { label: 'Celebrate quietly', outcome: 'You screenshot it. Just for you. You look at it eleven times.', change: {}, size: { fans: 1 } },
+      { label: 'Post about it', outcome: 'The internet loves a comeback; Sasha does not.', change: { heat: 4, trouble: 'Outrage' }, size: { fans: 2, haters: 1 }, feedPost: 'not to be dramatic but… we did it 🏆' },
+    ],
+  },
+  {
+    id: 'sasha-fan', category: 'stat', title: 'Sasha thinks you are a fan now', cast: '@sasha.slays (rival)',
+    expression: 'Smug', story: 'You liked her post. She noticed, screenshotted it, and pinned it.',
+    choices: [
+      { label: 'Play along', outcome: 'Her fans find it funny. So do yours.', change: {}, size: { fans: 1 } },
+      { label: 'Deny everything', outcome: 'The denial is funnier than the like. Mostly to other people.', change: {}, size: { haters: 1 } },
+    ],
+  },
+  {
+    id: 'rival-took-deal', category: 'stat', title: 'Sasha took your deal', cast: '@sasha.slays (rival)',
+    expression: 'Upset', story: 'You missed the due day. The brand went to Sasha instead, and she made sure everyone saw.',
+    choices: [
+      { label: 'Let it go', outcome: 'Quiet, but followers drift to her.', change: {}, fanLossShare: 0.04 },
+      { label: 'Call it out', outcome: 'Fewer leave, but the comments turn ugly.', change: { heat: 6, trouble: 'Outrage' }, size: { haters: 1 }, fanLossShare: 0.02 },
+    ],
+  },
+  {
+    id: 'debt-asset', category: 'stat', title: 'Something has to go', cast: 'A repo van outside',
+    expression: 'Upset', story: 'Seven days in debt. One of your things is taken to cover what you owe. What is lost can come back later.', sticky: true,
+    choices: [{ label: 'Let it go', outcome: 'It is gone, for now.', change: {} }],
+  },
+  {
+    id: 'unmoderated', category: 'stat', trouble: 'Obsession', title: 'Unmoderated comments', cast: 'A scam bot in your comments',
+    expression: 'Shocked', story: 'Nobody checked the comments last night. A scam bot posted under your name, and some fans fell for it.',
+    choices: [
+      { label: 'Refund the fans', outcome: 'Expensive, but they stay.', change: { money: -SKIP_RISK.refund } },
+      { label: 'Ignore it', outcome: 'Some fans leave; the haters enjoy it.', change: {}, size: { fans: -1, haters: 1 } },
+    ],
+  },
+];
+
+export const EVENTS: GameEvent[] = [...CORE_EVENTS, ...EVENT_LIBRARY, ...JOB_EVENTS, ...CONTENT_EVENTS];
+
+export function findEvent(id: string): GameEvent | undefined {
+  return EVENTS.find((e) => e.id === id);
+}
+
+/** Every general chance event, for the selection rules in game/events.ts (SD 9.8–9.9). Job events have their own pool. */
+export const CHANCE_EVENTS: GameEvent[] = EVENTS.filter((e) => e.category === 'chance' && !e.job && !e.content);
+/** Job events by job id (Milestone 4 addition). */
+export const JOB_EVENT_POOL: GameEvent[] = EVENTS.filter((e) => e.job);
+/** Content events by content type (Milestone 4 addition). */
+export const CONTENT_EVENT_POOL: GameEvent[] = EVENTS.filter((e) => e.content);
+
+/** Scheduled events by date (SD 9.6): season, day of season, first year, last year (optional), niche. */
+export type ScheduleEntry = { id: string; season: 'Spring' | 'Summer' | 'Autumn' | 'Winter'; day: number; fromYear: number; toYear?: number; niche?: string };
+export const SCHEDULE: ScheduleEntry[] = [
+  { id: 'welcome', season: 'Spring', day: 1, fromYear: 1, toYear: 1 },
+  { id: 'new-year', season: 'Spring', day: 1, fromYear: 2 },
+  { id: 'valentines', season: 'Spring', day: 14, fromYear: 1 },
+  { id: 'spring-fashion-week', season: 'Spring', day: 20, fromYear: 1, niche: 'Fashion' },
+  { id: 'halloween', season: 'Autumn', day: 28, fromYear: 1 },
+  { id: 'mega-sale', season: 'Winter', day: 7, fromYear: 1 },
+  { id: 'gift-season', season: 'Winter', day: 24, fromYear: 1 },
+  { id: 'new-years-eve', season: 'Winter', day: 28, fromYear: 1 },
+];

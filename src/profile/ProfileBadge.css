@@ -1,0 +1,54 @@
+.profile-badge {
+  font: inherit;
+  min-height: var(--hud-height);
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-1) var(--space-3) var(--space-1) var(--space-1);
+  background: var(--color-surface);
+  border: var(--border-width) solid var(--color-border);
+  border-radius: var(--radius);
+  color: var(--color-text);
+  text-align: left;
+  cursor: pointer;
+}
+
+.profile-badge:hover,
+.profile-badge.is-active {
+  border-color: var(--color-accent);
+}
+
+.profile-badge__text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.profile-badge__handle {
+  max-width: 180px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.profile-badge__meta {
+  display: flex;
+  gap: var(--space-2);
+  font-size: var(--font-size-small);
+  color: var(--color-text-muted);
+}
+
+/* The tier as a small tag, as in the initial draft */
+.profile-badge__tier {
+  padding: 0 var(--space-1);
+  border: var(--border-width) solid var(--color-border);
+  border-radius: var(--radius);
+  color: var(--color-text);
+}
+
+@media (max-width: 700px) {
+  .profile-badge__archetype {
+    display: none;
+  }
+}

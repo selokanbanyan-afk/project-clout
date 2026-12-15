@@ -1,0 +1,150 @@
+/* Mini-games (Milestone 6). Wireframe only: plain boxes, design tokens, no art. */
+.mg { display: flex; flex-direction: column; gap: var(--space-3); }
+.mg-intro { display: flex; flex-direction: column; gap: var(--space-3); }
+.mg-twist { padding: var(--space-2) var(--space-3); border: 1px dashed var(--color-accent); border-radius: var(--radius); }
+
+.mg-bar { width: 100%; border: 1px solid var(--color-border); border-radius: var(--radius-pill); background: var(--color-placeholder); overflow: hidden; }
+.mg-bar b { display: block; height: 100%; background: var(--color-accent); transition: width 80ms linear; }
+.mg-bar--good b { background: var(--color-fan); }
+.mg-bar--warn b { background: var(--color-heat-buzzing); }
+.mg-bar--bad b { background: var(--color-heat-danger); }
+
+.mg-view { position: relative; width: 100%; min-height: 160px; border: 1px solid var(--color-border); border-radius: var(--radius); background: var(--color-placeholder); overflow: hidden; padding: 0; touch-action: none; }
+.mg-flash { position: absolute; inset: auto 0 var(--space-3); text-align: center; font-weight: 700; }
+.mg-go { align-self: flex-start; padding: var(--space-2) var(--space-4); border: 1px solid var(--color-text); border-radius: var(--radius); background: var(--color-text); color: var(--color-surface); font: inherit; font-weight: 600; cursor: pointer; }
+.mg-go:disabled { opacity: 0.4; cursor: default; }
+.mg-choice { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: var(--space-2) var(--space-3); border: 1px solid var(--color-border); border-radius: var(--radius); background: var(--color-surface); font: inherit; cursor: pointer; }
+.mg-choice small { color: var(--color-text-muted); font-size: var(--font-size-small); }
+.mg-choice:disabled { opacity: 0.4; cursor: default; }
+.mg-on { outline: 2px solid var(--color-accent); outline-offset: 1px; }
+.mg-good { background: var(--color-fan-bg) !important; border-color: var(--color-fan) !important; }
+.mg-bad { background: var(--color-hater-bg) !important; border-color: var(--color-hater) !important; }
+.mg-ok { color: var(--color-fan); }
+.mg-no { color: var(--color-heat-danger); }
+.mg-q { margin: 0; text-align: center; }
+.mg-grid2, .mg-grid3, .mg-grid4 { display: grid; gap: var(--space-2); }
+.mg-grid2 { grid-template-columns: repeat(2, 1fr); }
+.mg-grid3 { grid-template-columns: repeat(3, 1fr); }
+.mg-grid4 { grid-template-columns: repeat(4, 1fr); }
+.mg-col { display: flex; flex-direction: column; gap: var(--space-2); }
+.mg-tag { display: inline-block; padding: 0 var(--space-2); border: 1px solid var(--color-border); border-radius: var(--radius-pill); font-size: var(--font-size-small); text-transform: capitalize; }
+.mg-tag--fan, .mg-tag--hook { background: var(--color-fan-bg); }
+.mg-tag--hater, .mg-tag--payoff { background: var(--color-hater-bg); }
+.mg-tag--bot, .mg-tag--dud { background: var(--color-bot-bg); }
+.mg-dots { display: flex; gap: var(--space-1); justify-content: center; }
+.mg-dots i { width: 12px; height: 12px; border: 1px solid var(--color-border); border-radius: 50%; }
+
+/* Perfect Shot */
+.mg-shot { height: 180px; cursor: crosshair; }
+.mg-shot__frame { position: absolute; left: 50%; top: 20px; bottom: 20px; width: 22%; transform: translateX(-50%); border: 2px dashed var(--color-accent); border-radius: var(--radius); }
+.mg-shot__subject { position: absolute; top: 40px; bottom: 40px; width: 8%; transform: translateX(-50%); border: 1px solid var(--color-text); border-radius: var(--radius); background: var(--color-surface); }
+.mg-shot__bomb { position: absolute; bottom: 10px; height: 50px; width: 6%; transform: translateX(-50%); border: 1px dashed var(--color-text-muted); background: var(--color-bot-bg); }
+
+/* Edit Bay */
+.mg-timeline { position: relative; display: flex; height: 44px; border: 1px solid var(--color-border); border-radius: var(--radius); background: var(--color-placeholder); }
+.mg-timeline__target { position: absolute; top: -4px; bottom: -4px; border-left: 2px solid var(--color-text); }
+.mg-clip { border: 1px solid var(--color-border); font: inherit; font-size: var(--font-size-small); cursor: pointer; }
+.mg-clip--hook { background: var(--color-fan-bg); }
+.mg-clip--body { background: var(--color-surface); }
+.mg-clip--payoff { background: var(--color-hater-bg); }
+.mg-clip--dud { background: var(--color-bot-bg); }
+.mg-bin { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+.mg-bin__clip { display: flex; gap: var(--space-1); align-items: center; padding: var(--space-1) var(--space-2); border: 1px solid var(--color-border); border-radius: var(--radius); background: var(--color-surface); font: inherit; cursor: pointer; }
+
+/* Going Live */
+.mg-plates { display: grid; grid-template-columns: repeat(4, 1fr); gap: var(--space-2); }
+.mg-plate { display: flex; flex-direction: column; gap: var(--space-1); padding: var(--space-2); border: 1px solid var(--color-border); border-radius: var(--radius); background: var(--color-surface); font: inherit; cursor: pointer; }
+.mg-plate--danger { border-color: var(--color-heat-danger); }
+.mg-poll { min-height: 64px; display: flex; flex-direction: column; gap: var(--space-2); align-items: center; justify-content: center; padding: var(--space-2); border: 1px dashed var(--color-border); border-radius: var(--radius); }
+
+/* Duet */
+.mg-lanes { display: grid; grid-template-columns: repeat(4, 1fr); }
+.mg-lane { position: relative; border-right: 1px solid var(--color-border-soft); }
+.mg-lane__target { position: absolute; left: 8%; right: 8%; height: 20px; border: 2px solid var(--color-text); border-radius: var(--radius); }
+.mg-note { position: absolute; left: 14%; right: 14%; height: 16px; border-radius: var(--radius); background: var(--color-text); }
+.mg-lane-keys { display: grid; grid-template-columns: repeat(4, 1fr); gap: var(--space-2); }
+.mg-lane-keys button { padding: var(--space-2); border: 1px solid var(--color-border); border-radius: var(--radius); background: var(--color-surface); font: inherit; font-size: 1.2em; cursor: pointer; }
+
+/* The Brief */
+.mg-brief { margin: 0; display: grid; gap: var(--space-1); }
+.mg-brief div { display: flex; justify-content: space-between; border-bottom: 1px solid var(--color-border-soft); padding: 2px 0; }
+.mg-brief dt { color: var(--color-text-muted); }
+.mg-brief dd { margin: 0; font-weight: 600; }
+
+/* Slow Reveal */
+.mg-box { height: 150px; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; padding-bottom: 20px; cursor: pointer; }
+.mg-box__lid { width: 120px; height: 18px; border: 1px solid var(--color-text); background: var(--color-surface); }
+.mg-box__body { width: 110px; height: 70px; border: 1px solid var(--color-text); border-top: none; background: var(--color-surface); }
+.mg-gauge { position: relative; height: 18px; border: 1px solid var(--color-border); border-radius: var(--radius-pill); background: var(--color-placeholder); overflow: hidden; }
+.mg-gauge b { position: absolute; left: 0; top: 0; bottom: 0; background: var(--color-text-muted); }
+.mg-gauge i { position: absolute; top: 0; bottom: 0; border: 2px solid var(--color-accent); }
+
+/* Comment Duty */
+.mg-comment { display: flex; flex-direction: column; gap: var(--space-1); padding: var(--space-3); border: 1px solid var(--color-border); border-radius: var(--radius); background: var(--color-surface); }
+.mg-comment p { margin: 0; }
+
+/* Exact Change */
+.mg-till { display: grid; grid-template-columns: 2fr 1fr 1fr; gap: var(--space-2); padding: var(--space-2); border: 1px solid var(--color-border); border-radius: var(--radius); }
+.mg-till div { display: flex; flex-direction: column; }
+.mg-sum { display: flex; justify-content: space-between; align-items: baseline; padding: var(--space-2) var(--space-3); border: 1px solid var(--color-text); border-radius: var(--radius); font-size: var(--font-size-heading); }
+.mg-coins { display: flex; gap: var(--space-2); flex-wrap: wrap; }
+
+/* Table Service */
+.mg-tables { display: grid; grid-template-columns: repeat(4, 1fr); gap: var(--space-2); }
+.mg-table { min-height: 84px; display: flex; flex-direction: column; gap: var(--space-1); align-items: stretch; justify-content: center; padding: var(--space-2); border: 1px solid var(--color-border); border-radius: var(--radius); background: var(--color-surface); font: inherit; cursor: pointer; text-align: center; }
+
+/* Quality Check */
+.mg-belts { display: flex; flex-direction: column; justify-content: space-around; height: 160px; }
+.mg-belt { position: relative; height: 44px; border-top: 1px solid var(--color-border); border-bottom: 1px solid var(--color-border); background: var(--color-surface); }
+.mg-item { position: absolute; top: 4px; height: 34px; min-width: 52px; transform: translateX(-50%); padding: 0 4px; border: 1px solid var(--color-text); border-radius: var(--radius); background: var(--color-placeholder); font: inherit; font-size: var(--font-size-small); cursor: pointer; }
+
+/* Pack the Crate */
+.mg-pack { display: flex; gap: var(--space-3); flex-wrap: wrap; }
+.mg-crate { display: grid; gap: 2px; width: 220px; }
+.mg-cell { aspect-ratio: 1; border: 1px solid var(--color-border); background: var(--color-surface); font: inherit; font-size: var(--font-size-small); cursor: pointer; }
+.mg-pieces { flex: 1; display: flex; flex-wrap: wrap; gap: var(--space-2); align-content: flex-start; }
+.mg-piece { position: relative; border: 1px dashed var(--color-border); border-radius: var(--radius); background: transparent; cursor: pointer; }
+.mg-piece i { position: absolute; width: 15px; height: 15px; border: 1px solid var(--color-text); }
+.mg-cell--p0 { background: var(--color-fan-bg); } .mg-cell--p1 { background: var(--color-hater-bg); } .mg-cell--p2 { background: var(--color-bot-bg); }
+.mg-cell--p3 { background: var(--color-placeholder); } .mg-cell--p4 { background: var(--color-border-soft); } .mg-cell--p5 { background: var(--color-surface); }
+
+/* Street Route */
+.mg-grid-map { display: grid; gap: 2px; max-width: 420px; }
+.mg-square { aspect-ratio: 1; border: 1px solid var(--color-border); background: var(--color-surface); font: inherit; font-size: var(--font-size-small); cursor: pointer; }
+.mg-square--wall { background: var(--color-text-muted); cursor: default; }
+.mg-square--warn { outline: 2px dashed var(--color-heat-buzzing); outline-offset: -3px; }
+
+/* Returns Rail */
+.mg-rail { display: flex; gap: var(--space-1); }
+.mg-garment { flex: 1; height: 90px; padding: 4px; border: 1px solid var(--color-border); border-radius: var(--radius); background: var(--color-surface); cursor: pointer; }
+.mg-garment i { display: block; height: 100%; border-radius: 2px; }
+
+/* Lighting Cue */
+.mg-light { height: 70px; border: 1px solid var(--color-border); border-radius: var(--radius); background: var(--color-surface); font: inherit; cursor: pointer; }
+.mg-light.mg-on { background: var(--color-heat-buzzing); }
+
+/* Push Your Luck */
+.mg-deck { display: flex; gap: var(--space-2); justify-content: center; align-items: center; }
+.mg-card { display: inline-flex; align-items: center; justify-content: center; width: 60px; height: 84px; border: 1px solid var(--color-text); border-radius: var(--radius); background: var(--color-surface); font-size: 1.6em; font-weight: 700; }
+.mg-card--old { width: 36px; height: 50px; font-size: 1em; opacity: 0.5; }
+.mg-ladder { display: flex; gap: var(--space-1); justify-content: center; }
+.mg-ladder span { padding: 2px var(--space-2); border: 1px solid var(--color-border); border-radius: var(--radius-pill); font-size: var(--font-size-small); }
+.mg-ladder .mg-on { background: var(--color-fan-bg); }
+
+/* Freeze! */
+.mg-track { height: 90px; }
+.mg-track--warn { background: var(--color-heat-buzzing); }
+.mg-track--look { background: var(--color-hater-bg); }
+.mg-track__runner { position: absolute; top: 30px; padding: 4px var(--space-2); border: 1px solid var(--color-text); border-radius: var(--radius); background: var(--color-surface); transform: translateX(-50%); }
+.mg-track__goal { position: absolute; right: 8px; top: 30px; padding: 4px var(--space-2); border: 1px dashed var(--color-text); }
+
+/* Re-cut */
+.mg-wave { display: flex; gap: 2px; height: 100px; align-items: stretch; }
+.mg-wave button { flex: 1; display: flex; align-items: center; padding: 0; border: 1px solid var(--color-border-soft); background: var(--color-surface); cursor: pointer; }
+.mg-wave i { display: block; width: 100%; background: var(--color-text-muted); }
+.mg-wave .mg-cut { background: var(--color-hater-bg); border-color: var(--color-hater); }
+.mg-wave .mg-head { outline: 2px solid var(--color-text); }
+.mg-wave .mg-song { outline: 2px solid var(--color-accent); background: var(--color-heat-buzzing); }
+
+/* Duel */
+.mg-vs { display: flex; justify-content: space-between; align-items: center; padding: var(--space-2) var(--space-3); border: 1px solid var(--color-text); border-radius: var(--radius); }

@@ -1,0 +1,434 @@
+// ─────────────────────────────────────────────────────────────
+// SELECTORS: values worked out from the state, not stored in it.
+// e.g. followers = fans + haters; Heat = its four sub-totals.
+// (Two copies of a number can drift apart, so we store one.)
+// ─────────────────────────────────────────────────────────────
+
+import { findStudioSet } from '../data/studioSets';
+import {
+  DAY_SLOTS,
+  DAYS_PER_SEASON,
+  DAYS_PER_WEEK,
+  DAYS_PER_YEAR,
+  FOLLOWER_TIERS,
+  HEAT_ARROW_POINTS,
+  HEAT_BANDS,
+  HEAT_MAX,
+  PETS_UNLOCK_DAY,
+  RAPPORT_LEVELS,
+  SEASONS,
+  TROUBLE_TYPES,
+  type HeatBand,
+  type ReputationBand,
+  type TierName,
+  type TroubleType,
+} from '../config/gameConfig';
+import type { JobDef, Requirements, StatChange } from '../data/actions';
+import type { LocationId } from '../data/locations';
+import { brandPiece, findClothing } from '../data/clothing';
+import { OFFERS, findOffer, type OfferDef } from '../data/creators';
+import { EQUIPMENT_LINES, equipmentTier } from '../data/equipment';
+import { findFurniture } from '../data/furniture';
+import { findHome } from '../data/homes';
+import { findNiche } from '../data/niches';
+import { traitValue } from '../data/traits';
+import { findTrend } from '../data/trends';
+import { BRAND_PIECE, GAMING_DONATIONS, TRAVEL_RULES } from '../config/contentConfig';
+import { findPet } from '../data/pets';
+import { staffInRole, managerPay, staffWage } from './staff';
+import { AD_REVENUE, CONTRACTS, FAME_PAY, LIVING_COST_PER_SLOT, MONETISATION_FROM, SHOUTOUT_PAY_PER_FOLLOWER, TAX_RATE_BY_HOME_TIER } from '../config/economyConfig';
+import type { EventChoice } from '../data/events';
+
+/** Does a band meet a requirement list? Notorious counts as Infamous (Milestone 4, decided Dec 14). */
+export function bandMeets(band: ReputationBand, list: readonly ReputationBand[]): boolean {
+  return list.includes(band) || (band === 'Notorious' && list.includes('Infamous'));
+}
+
+/** Can the player take this event choice? Reputation and Heat conditions (SD 8.4, 9.10). */
+export function choiceAvailable(player: PlayerStats, choice: EventChoice): boolean {
+  if (choice.requires && !bandMeets(player.reputationBand, choice.requires)) return false;
+  const heat = getHeat(player);
+  if (choice.heatMin !== undefined && heat < choice.heatMin) return false;
+  if (choice.heatMax !== undefined && heat > choice.heatMax) return false;
+  return true;
+}
+import type { GameState, PlayerStats } from './types';
+
+// ── Audience ──
+
+export function getFollowers(player: PlayerStats): number {
+  return player.fans + player.haters;
+}
+
+export function getTier(player: PlayerStats): TierName {
+  return tierFor(getFollowers(player));
+}
+
+export function tierFor(followers: number): TierName {
+  let tier: TierName = FOLLOWER_TIERS[0].name;
+  for (const t of FOLLOWER_TIERS) if (followers >= t.minFollowers) tier = t.name;
+  return tier;
+}
+
+export function hasReachedTier(player: PlayerStats, required: TierName): boolean {
+  const order = FOLLOWER_TIERS.map((t) => t.name as TierName);
+  return order.indexOf(getTier(player)) >= order.indexOf(required);
+}
+
+/** Progress from the current tier's line to the next: 0–1, and the next tier's name. */
+export function tierProgress(player: PlayerStats): { next: string | null; fraction: number; needed: number } {
+  const followers = getFollowers(player);
+  const index = FOLLOWER_TIERS.findIndex((t) => t.name === getTier(player));
+  const current = FOLLOWER_TIERS[index];
+  const next = FOLLOWER_TIERS[index + 1];
+  if (!next) return { next: null, fraction: 1, needed: 0 };
+  return {
+    next: next.name,
+    fraction: (followers - current.minFollowers) / (next.minFollowers - current.minFollowers),
+    needed: next.minFollowers - followers,
+  };
+}
+
+export function haterShare(player: PlayerStats): number {
+  const followers = getFollowers(player);
+  return followers ? player.haters / followers : 0;
+}
+
+/** Niche × reputation archetype (SD 4.7). */
+export function getArchetype(player: PlayerStats): string {
+  return findNiche(player.niche).archetypes[player.reputationBand];
+}
+
+// ── Heat (SD 3.6) ──
+
+export function getHeat(player: PlayerStats): number {
+  return Math.min(HEAT_MAX, TROUBLE_TYPES.reduce((sum, t) => sum + player.trouble[t], 0));
+}
+
+export function heatBandFor(heat: number): HeatBand {
+  let band: HeatBand = HEAT_BANDS[0].name;
+  for (const b of HEAT_BANDS) if (heat >= b.min) band = b.name;
+  return band;
+}
+
+export function getHeatBand(player: PlayerStats): HeatBand {
+  return heatBandFor(getHeat(player));
+}
+
+/** The main trouble type: the largest sub-total. */
+export function mainTrouble(player: PlayerStats): TroubleType | null {
+  let best: TroubleType | null = null;
+  for (const t of TROUBLE_TYPES) if (player.trouble[t] > 0 && (!best || player.trouble[t] > player.trouble[best])) best = t;
+  return best;
+}
+
+// ── Calendar (SD 9.6): 112-day years, four 28-day seasons, 7-day weeks ──
+
+export function calendar(day: number) {
+  const year = Math.floor((day - 1) / DAYS_PER_YEAR) + 1;
+  const dayOfYear = ((day - 1) % DAYS_PER_YEAR) + 1;
+  const seasonIndex = Math.floor((dayOfYear - 1) / DAYS_PER_SEASON);
+  const dayOfSeason = ((dayOfYear - 1) % DAYS_PER_SEASON) + 1;
+  const dayOfWeek = ((day - 1) % DAYS_PER_WEEK) + 1;
+  return {
+    year,
+    season: SEASONS[seasonIndex],
+    dayOfSeason,
+    dayOfWeek,
+    seasonFraction: dayOfSeason / DAYS_PER_SEASON,
+    label: `${SEASONS[seasonIndex]} ${dayOfSeason}, Year ${year}`,
+    weeklyCostsDue: dayOfWeek === DAYS_PER_WEEK,
+  };
+}
+
+export function petsUnlocked(state: GameState): boolean {
+  return state.player.day >= PETS_UNLOCK_DAY;
+}
+
+// ── Requirements and slots ──
+
+export function meetsRequirements(player: PlayerStats, requires?: Requirements): boolean {
+  if (!requires) return true;
+  if (requires.tier && !hasReachedTier(player, requires.tier)) return false;
+  if (requires.reputation && !bandMeets(player.reputationBand, requires.reputation)) return false;
+  return true;
+}
+
+/**
+ * A content type's requirements for this creator (Milestone 6):
+ * Travel gets Brand deals one tier early (its strength).
+ */
+export function contentRequirements(player: PlayerStats, content: { id: string; requires?: Requirements }): Requirements | undefined {
+  const r = content.requires;
+  if (content.id !== 'brand-deal' || player.niche !== TRAVEL_RULES.niche || !r?.tier) return r;
+  const i = FOLLOWER_TIERS.findIndex((t) => t.name === r.tier);
+  return { ...r, tier: FOLLOWER_TIERS[Math.max(0, i - 1)].name };
+}
+
+export function describeRequirements(requires?: Requirements): string {
+  if (!requires) return 'None';
+  const parts: string[] = [];
+  if (requires.tier) parts.push(`${requires.tier}+`);
+  if (requires.reputation) parts.push(requires.reputation.join(' or '));
+  return parts.join(' · ');
+}
+
+export const NIGHT_INDEX = DAY_SLOTS.length - 1;
+
+/** Slots left for actions today. While tonight's moderation is scheduled, Night is taken. */
+export function slotsLeft(state: GameState): number {
+  const usable = state.day.moderation === 'scheduled' ? NIGHT_INDEX : DAY_SLOTS.length;
+  return Math.max(0, usable - state.day.slotIndex);
+}
+
+// ── Money ──
+
+/** Charged every night: the home's daily cost, equipment upkeep, furniture upkeep. */
+export function getDailyFixedCosts(state: GameState): number {
+  const home = findHome(state.owned.homeId).dailyCost;
+  const equipment = EQUIPMENT_LINES.reduce((sum, line) => sum + (equipmentTier(line.id, state.owned.equipment[line.id])?.upkeep ?? 0), 0);
+  const furniture = Object.values(state.owned.placed).reduce((sum, id) => sum + (id ? findFurniture(id)?.upkeep ?? 0 : 0), 0);
+  return home + equipment + furniture;
+}
+
+/** Living costs per slot, by the creator's tier (Milestone 5, E-6: scales steeply). */
+export function livingCostPerSlot(state: GameState): number {
+  return Math.round(LIVING_COST_PER_SLOT[getTier(state.player)] * traitValue('livingCost', state.player.trait, 1));
+}
+
+/** Household value: the home's price plus every piece of furniture owned, placed or stored (Milestone 5), and Studio sets (Milestone 7). */
+export function householdValue(state: GameState): number {
+  const home = findHome(state.owned.homeId).price;
+  const items = [...Object.values(state.owned.placed), ...state.owned.storage];
+  const sets = (state.owned.sets ?? []).reduce((sum, id) => sum + (findStudioSet(id)?.price ?? 0), 0);
+  return home + sets + items.reduce((sum, id) => sum + (id ? findFurniture(id)?.price ?? 0 : 0), 0);
+}
+
+/** Tonight's household tax, like The Sims' bills: household value × the home's tax rate (Milestone 5). */
+export function getHouseholdTax(state: GameState): number {
+  const home = findHome(state.owned.homeId);
+  const rate = home.taxRate ?? TAX_RATE_BY_HOME_TIER[home.tier - 1] ?? 0;
+  return Math.round(householdValue(state) * rate);
+}
+
+/** Charged on day 7 of each week: team wages and pet food. */
+export function getWeeklyCosts(state: GameState): number {
+  const wages = state.owned.team.reduce((sum, m) => sum + staffWage(m), 0);
+  const food = state.owned.pets.reduce((sum, id) => sum + (findPet(id)?.weeklyFood ?? 0), 0);
+  return wages + food;
+}
+
+// ── Income (Milestone 5) ──
+
+/** From 5K followers, follower-based income starts (decided Dec 14). */
+export function isMonetised(player: PlayerStats): boolean {
+  return getFollowers(player) >= MONETISATION_FROM;
+}
+
+/** How much more a "fame" job pays at this audience size: 1 below 5K, then (followers / 5K) ^ exponent. */
+export function fameMultiplier(player: PlayerStats): number {
+  const f = getFollowers(player);
+  return f < MONETISATION_FROM ? 1 : (f / MONETISATION_FROM) ** FAME_PAY.exponent;
+}
+
+/** A job's pay at 3 stars for this creator: fixed for everyday jobs, rising with followers for fame jobs. */
+export function jobPay(state: GameState, job: JobDef): number {
+  return Math.round((job.fame ? job.pay * fameMultiplier(state.player) : job.pay) * traitValue('jobPay', state.player.trait, 1));
+}
+
+/** Ad revenue for a video's views (decided Dec 14: video posts only, from 5K followers). */
+export function adRevenue(state: GameState, views: number | undefined): number {
+  if (!views || !isMonetised(state.player)) return 0;
+  return Math.round((views / 1000) * AD_REVENUE.perThousandViews);
+}
+
+/** Gaming's strength (Milestone 6): donations on every stream, from 5K followers, by the stream's hearts. */
+export function streamDonations(state: GameState, likes: number): number {
+  if (state.player.niche !== GAMING_DONATIONS.niche || !isMonetised(state.player)) return 0;
+  return Math.round((likes / 1000) * GAMING_DONATIONS.perThousandLikes);
+}
+
+/** Travel's weakness (Milestone 6): every post costs this much to make. */
+export function productionCost(state: GameState): number {
+  if (state.player.niche !== TRAVEL_RULES.niche) return 0;
+  return TRAVEL_RULES.productionCost[getTier(state.player)] ?? 0;
+}
+
+/** One-off offer pay (a paid shout-out): the larger of its base fee and its per-follower fee, lifted by a Manager. */
+export function offerPay(state: GameState, offer: OfferDef): number {
+  if (!offer.pay) return 0;
+  const scaled = Math.max(offer.pay, getFollowers(state.player) * (offer.payPerFollower ?? SHOUTOUT_PAY_PER_FOLLOWER));
+  return Math.round(scaled * managerPay(state) * nicheBrandMult(state) * brandPieceMult(state, offer.brandId));
+}
+
+/** Milestone 7 (M7-08): wearing a brand's own piece adds a small share to that brand's pay. */
+export function wearsBrandPiece(state: GameState, brandId: string): boolean {
+  const piece = brandPiece(brandId);
+  return Boolean(piece && Object.values(state.wardrobe.equipped).includes(piece.id));
+}
+
+export function brandPieceMult(state: GameState, brandId: string): number {
+  return wearsBrandPiece(state, brandId) ? 1 + BRAND_PIECE.bonus : 1;
+}
+
+/** Travel's strength: bigger sponsor deals (Milestone 6). */
+export function nicheBrandMult(state: GameState): number {
+  return state.player.niche === TRAVEL_RULES.niche ? TRAVEL_RULES.brandPayMult : 1;
+}
+
+/** A brand contract's nightly fee: followers × its rate, lifted by a Manager. */
+export function contractFee(state: GameState, offer: OfferDef): number {
+  if (!offer.contract) return 0;
+  // Milestone 7: a contract post made today in the brand's piece lifts tonight's fee a little.
+  const piece = state.flaunt.offers[offer.id]?.pieceDay === state.player.day ? 1 + BRAND_PIECE.bonus : 1;
+  return Math.round(getFollowers(state.player) * offer.contract.feePerFollower * managerPay(state) * nicheBrandMult(state) * piece);
+}
+
+/** How many brand contracts can run at once (a Manager adds one). */
+export function contractSlots(state: GameState): number {
+  return CONTRACTS.slots + (staffInRole(state, 'Manager') ? CONTRACTS.managerExtraSlots : 0);
+}
+
+export function activeContracts(state: GameState): OfferDef[] {
+  return OFFERS.filter((o) => o.contract && state.flaunt.offers[o.id]?.status === 'active');
+}
+
+// ── Outfit and trend ──
+
+/** The outfit's main style: the most common style tag among equipped pieces. */
+export function outfitStyle(state: GameState): string | null {
+  const counts: Record<string, number> = {};
+  for (const id of Object.values(state.wardrobe.equipped)) {
+    const style = id ? findClothing(id)?.style : undefined;
+    if (style) counts[style] = (counts[style] ?? 0) + 1;
+  }
+  const best = Object.entries(counts).sort((a, b) => b[1] - a[1])[0];
+  return best ? best[0] : null;
+}
+
+export function wearsTrend(state: GameState): boolean {
+  const def = findTrend(state.player.niche, state.trend.tag);
+  return def?.kind === 'style' && outfitStyle(state)?.toLowerCase() === def.main;
+}
+
+/** Does a shooting location suit today's trend? (v0.5: from data/trends.ts; trendCompat in game/performance.ts.) */
+export function locationFitsTrend(state: GameState, location: LocationId): boolean {
+  return Boolean(findTrend(state.player.niche, state.trend.tag)?.locations.includes(location));
+}
+
+/** Does a pose suit today's trend? (v0.5: poses count, decided Dec 15.) */
+export function poseFitsTrend(state: GameState, pose: string): boolean {
+  return Boolean(findTrend(state.player.niche, state.trend.tag)?.poses.includes(pose));
+}
+
+/** Today's trend topic, when the trend is about a topic (a genre, a prank, a dish, a workout). */
+export function trendTopic(state: GameState): string | null {
+  const def = findTrend(state.player.niche, state.trend.tag);
+  return def?.kind === 'topic' ? def.main : null;
+}
+
+// ── Flaunt ──
+
+export function rapportLevel(points: number): string {
+  let level: string = RAPPORT_LEVELS[0].name;
+  for (const l of RAPPORT_LEVELS) if (points >= l.min) level = l.name;
+  return level;
+}
+
+/** Placeholder fit rating for a brand offer (SD 2.10): low, good or great. */
+export function offerFit(state: GameState, offer: OfferDef): 'low' | 'good' | 'great' {
+  const p = state.player;
+  if (!hasReachedTier(p, offer.minTier)) return 'low';
+  const heatOk = ['Calm', 'Buzzing'].includes(getHeatBand(p));
+  switch (offer.fitRule) {
+    case 'family':
+      return ['Beloved', 'Relatable'].includes(p.reputationBand) ? (heatOk ? 'great' : 'good') : 'low';
+    case 'fashion-trend':
+      return p.niche === 'Fashion' ? (wearsTrend(state) ? 'great' : 'good') : 'low';
+    case 'edgy':
+      return bandMeets(p.reputationBand, ['Controversial', 'Infamous']) ? 'good' : 'low';
+    case 'couture':
+      return heatOk && p.niche === 'Fashion' ? 'good' : 'low';
+    case 'reviewer':
+      return 'low';
+  }
+}
+
+/** Accepted one-off offers waiting to be posted as a Gifted post (contracts are separate). */
+export function acceptedOffers(state: GameState): OfferDef[] {
+  return OFFERS.filter((o) => !o.contract && state.flaunt.offers[o.id]?.status === 'accepted');
+}
+
+export function newFeedCount(state: GameState): number {
+  return Math.max(0, state.flaunt.feed.length - state.flaunt.seen);
+}
+
+export function findOfferStatus(state: GameState, offerId: string) {
+  return state.flaunt.offers[offerId] ?? { status: 'open' as const };
+}
+
+export { findOffer };
+
+// ── Event hints (SD 9.10) ──
+
+function arrows(n: number): string {
+  return n === 1 ? '▲' : n === 2 ? '▲▲' : '▲▲▲';
+}
+
+function sizeOfCount(value: number): number {
+  const v = Math.abs(value);
+  return v <= 20 ? 1 : v <= 60 ? 2 : 3;
+}
+
+function sizeOfHeat(points: number): number {
+  const v = Math.abs(points);
+  return v <= HEAT_ARROW_POINTS[1] ? 1 : v <= HEAT_ARROW_POINTS[2] ? 2 : 3;
+}
+
+/**
+ * The hint chips for a choice: direction and rough size, never exact numbers
+ * (except fixed money). Fans and haters come from the choice's sizes (Milestone 4);
+ * Meltdown shares show as their direction. "?" marks a rolled result.
+ */
+export function choiceHints(choice: EventChoice): string[] {
+  const c: StatChange = choice.change;
+  const hints: string[] = [];
+  const dir = (value: number, size: number) => (value < 0 ? arrows(size).replace(/▲/g, '▼') : arrows(size));
+  const unit = (n: number) => Math.min(3, Math.max(1, Math.abs(Math.round(n))));
+  const fans = choice.size?.fans ?? (c.fans ? Math.sign(c.fans) * sizeOfCount(c.fans) : 0);
+  const haters = choice.size?.haters ?? (c.haters ? Math.sign(c.haters) * sizeOfCount(c.haters) : 0);
+  if (fans) hints.push(`Fans ${dir(fans, unit(fans))}`);
+  if (haters) hints.push(`Haters ${dir(haters, unit(haters))}`);
+  if (choice.fanLossShare) hints.push('Fans ▼');
+  if (choice.share?.followers) hints.push('Followers ▼▼');
+  if (choice.share?.haters) hints.push('Haters ▲▲');
+  if (choice.share?.money) hints.push('Money ▼▼');
+  if (c.money) hints.push(c.money < 0 ? `Money −$${(-c.money).toLocaleString('en-US')}` : `Money +$${c.money.toLocaleString('en-US')}`);
+  if (choice.moneyRange) {
+    const fmt = (v: number) => (v < 0 ? `−$${(-v).toLocaleString('en-US')}` : `$${v.toLocaleString('en-US')}`);
+    hints.push(`Money ${fmt(choice.moneyRange[0])} to ${fmt(choice.moneyRange[1])}`);
+  }
+  if (c.heat) hints.push(`Heat ${dir(c.heat, sizeOfHeat(c.heat))}${c.heat > 0 && c.trouble ? ` ${c.trouble}` : ''}`);
+  if (choice.rolled) hints.push('?');
+  if (choice.followUp) hints.push('↻');
+  if (choice.opensSpecial) hints.push('Opens a special action');
+  return hints;
+}
+
+// ── Profile ──
+
+/** Handle rules (placeholder): 3–20 letters, numbers, "." or "_", shown with a leading @. */
+export function checkHandle(raw: string): { handle: string; error: string | null } {
+  const name = raw.trim().replace(/^@+/, '');
+  const handle = `@${name}`;
+  if (name.length < 3) return { handle, error: 'At least 3 characters.' };
+  if (name.length > 20) return { handle, error: 'At most 20 characters.' };
+  if (!/^[A-Za-z0-9._]+$/.test(name)) return { handle, error: 'Only letters, numbers, "." and "_".' };
+  return { handle, error: null };
+}
+
+/** Heat change as arrows (▲ to ▲▲▲, ▼ to ▼▼▼): the exact number stays in Flaunt Stats. */
+export function heatArrows(points: number): string {
+  const a = arrows(sizeOfHeat(points));
+  return points < 0 ? a.replace(/▲/g, '▼') : a;
+}

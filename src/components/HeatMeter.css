@@ -1,0 +1,43 @@
+.heat-meter {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.heat-meter__track {
+  position: relative;
+  display: flex;
+  height: 10px;
+  border: var(--border-width) solid var(--color-border);
+  border-radius: 2px;
+  overflow: hidden;
+}
+
+/* Four band segments: faint until filled */
+.heat-meter__segment {
+  flex: 1;
+  border-right: var(--border-width) solid var(--color-border);
+}
+
+.heat-meter__segment:last-of-type {
+  border-right: none;
+}
+
+.heat-meter__segment--calm { background: var(--color-heat-calm); }
+.heat-meter__segment--buzzing { background: var(--color-heat-buzzing); }
+.heat-meter__segment--hot { background: var(--color-heat-hot); }
+.heat-meter__segment--danger { background: var(--color-heat-danger); }
+
+/* The fill is a dark bar over the segments, up to the current Heat */
+.heat-meter__fill {
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  background: var(--color-accent);
+  opacity: 0.75;
+}
+
+.heat-meter__number {
+  font-variant-numeric: tabular-nums;
+}

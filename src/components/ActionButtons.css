@@ -1,0 +1,44 @@
+/* Manual on top, Automatic directly underneath, same width */
+.action-buttons {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.action-button {
+  font: inherit;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  padding: var(--space-3) var(--space-4);
+  border: var(--border-width) solid var(--color-accent);
+  border-radius: var(--radius);
+  text-align: left;
+  cursor: pointer;
+}
+
+.action-button--manual {
+  background: var(--color-accent);
+  color: var(--color-accent-text);
+}
+
+.action-button--auto {
+  background: var(--color-surface);
+  color: var(--color-text);
+}
+
+.action-button__title {
+  font-weight: 600;
+}
+
+.action-button__sub {
+  font-size: var(--font-size-small);
+  opacity: 0.8;
+}
+
+.action-button:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}

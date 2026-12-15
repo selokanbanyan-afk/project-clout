@@ -1,0 +1,306 @@
+# Clout Tycoon
+
+*Working title* · a game by **Selokan**
+
+A browser-based, 2D pixel-art life sim about **the business of attention**. You start as a nobody with a cracked phone in a bedroom corner and grow into an internet star, one decision at a time. Haters are part of your audience: drama works, and the question is never just *"how do I grow?"* but *"what kind of creator am I willing to become to grow?"*
+
+> **Attention is currency.**
+
+This repository holds the **gameplay prototype**: a playable, placeholder-art build that follows the game's design documents (GDD v0.5, Systems Design v0.5). It is the gameplay baseline the finished game will be built on, not an early version of the finished game.
+
+---
+
+## Contents
+
+- [The game in brief](#the-game-in-brief)
+- [What the prototype does today](#what-the-prototype-does-today)
+- [Running it](#running-it)
+- [How the screen is built](#how-the-screen-is-built)
+- [Map of the project](#map-of-the-project)
+- [Rules that keep the code flexible](#rules-that-keep-the-code-flexible)
+- [Where you can experiment](#where-you-can-experiment)
+- [Design documents](#design-documents)
+- [Not built yet](#not-built-yet)
+- [Team](#team)
+
+---
+
+## The game in brief
+
+Summarised from the [Game Design Document v0.5](docs/GAME_DESIGN_DOCUMENT.md).
+
+### The four pillars
+
+| Pillar | What it means |
+|---|---|
+| **Numbers go up, satisfyingly** | Likes pile up, counters roll, tiers unlock with fanfare. Growth is earned, not rushed. |
+| **Your reputation shapes your path** | Your share of haters becomes your reputation, and it opens and closes doors. There is no single right way to play. |
+| **Bite-sized days** | One in-game day is a complete session of a few minutes. |
+| **Your look and your setup tell your story** | Outfits, gear, furniture and homes are visible progress in the Studio. |
+
+### The core loop
+
+```
+Choose the next action ─► Perform it (automatic or manual mini-game) ─► See it land on Flaunt
+        ▲                                                                       │
+        │                                                               Resolve events
+        │                                                                       │
+   Grow: stores, Home, Team ◄─ End the day: expenses, household tax, tally, save ◄┘
+```
+
+Each day has four time slots (**Morning, Afternoon, Evening, Night**), spent one decision at a time. There is no Energy: the pressures are **time** and **money**.
+
+### Systems at a glance
+
+- **Actions:** content creation (photos, short videos, livestreams, collabs, brand deals, unboxings and each niche's own post), jobs, night moderation and special actions. Every action can resolve **automatically** for reduced rewards, or **manually** through one of **twenty mini-games** scored from zero to three stars.
+- **The composer:** caption tone (wholesome, neutral, spicy), pose, shooting location, Sound and partner, with an estimate before you commit. Today's trend is never chosen; the game scores the match from main tag (60%), place (20%) and pose (20%).
+- **Flaunt:** the game's own, fictional social media app. Posts, likes that climb through the day, going viral, a rival for every niche, other creators and rapport, brand offers and contracts.
+- **Audience and reputation:** followers are fans plus haters. Five reputation bands (Beloved, Relatable, Controversial, Infamous, Notorious) by hater share, moving slowly.
+- **Heat:** short-term trouble from 0 to 100, in four bands and four trouble types (Outrage, Legal, Obsession, Burnout). At 100, a comic **Meltdown** plays.
+- **Events:** scheduled, stat-triggered and chance events, plus job and content events. Always a careful choice and a tempting one.
+- **Money:** income follows fame (jobs, shout-outs, contracts, ad revenue); living costs rise steeply with tier, plus a nightly household tax. Debt has a ladder of consequences and a one-time lifeline.
+- **Progression:** follower tiers from Nobody (0) to Icon (10M) and beyond, with a **Goals** layer between them. Target: at least 50 hours to reach Icon.
+- **Niches:** Fashion, Travel, Gaming, Sport and Comedy are playable; Product Reviewer is designed. Secondary niche from the end of year 1, rebrand from the end of year 2.
+- **Upgrades and stores:** eight equipment tiers in four lines, 22 homes at the Real-Estate Office, furniture that raises post quality, Studio sets, and the Yin and Yang Van (mystery boxes sold by twin cats). In-game money only.
+- **Team:** a Moderator (from Rising), an Editor and a Manager, hired from weekly candidates and paid weekly.
+- **Characters:** a modular pixel-art kit posed by a 2D skeletal rig; eight starting traits; outfits are content.
+
+---
+
+## What the prototype does today
+
+The prototype was built in milestones. Each is recorded in [`docs/ARCHITECTURE_DECISIONS.md`](docs/ARCHITECTURE_DECISIONS.md) (ADR-001 to ADR-022).
+
+| Milestone | What it added |
+|---|---|
+| Wireframe (ADR-007 to ADR-012) | The game screen's layers, the five-item navigation, the two-step composer |
+| M1 Content Creation (ADR-013) | One performance model for every post; estimates; shooting locations |
+| M2 Daily Schedule (ADR-014) | Living costs per slot, night moderation from the day's comments, the debt ladder |
+| M3 Flaunt (ADR-015) | A feed generated from game state; a rival and creators that track the player |
+| M4 Events and Reputation (ADR-016) | One event engine, five reputation bands, Meltdowns, job and content events |
+| M5 Economy and Progression (ADR-017) | Fame-based income, contracts, household tax, the Real-Estate Office, staff tiers |
+| M6 Adoption (ADR-018, ADR-019) | Saves, traits, five niches, 20 mini-games, the Goals layer, niche posts and trends |
+| M7 Studio, Home and Stores (ADR-020) | Studio sets, furniture ceilings, clothing grades, brand pieces, Van Specials |
+| Trends and Team passes (ADR-021, ADR-022) | Bandwagoning; Moderators from Rising, starting with bots |
+
+**Saving:** the game autosaves after every change, keeps a morning backup, and offers save codes you can copy between devices (Settings → Saves). Old saves are migrated to the current save version.
+
+**Where you start:** the game opens on **Maya's Day 6 demo** so there is something to look at. Profile → *New creator (Day 1)* starts fresh, and Settings → *Prototype tools* jumps to events, tiers, paydays, debt or a Heat band.
+
+> All art, names, numbers and event text are **placeholders**. Balance values live in `src/config/` and are tuned through simulation, not final.
+
+---
+
+## Running it
+
+### One-time setup (Mac)
+
+1. **Install Node.js** (the LTS version) from <https://nodejs.org>.
+2. **Get the code:**
+   ```
+   git clone https://github.com/selokanbanyan-afk/project-clout.git
+   cd project-clout
+   ```
+3. **Install the packages** (React, Vite, TypeScript and the test tools go into `node_modules/`):
+   ```
+   npm install
+   ```
+
+### Every day
+
+```
+npm run dev
+```
+
+Open the address it prints (usually <http://localhost:5173>). The browser updates by itself when you save a file. Press **Ctrl + C** in Terminal to stop.
+
+### All commands
+
+| Command | What it does |
+|---|---|
+| `npm run dev` | Runs the game locally while you work |
+| `npm run typecheck` | Checks the whole project for TypeScript mistakes |
+| `npm run build` | Typecheck, then builds the publishable version in `dist/` |
+| `npm run preview` | Serves the built version from `dist/` |
+| `npm test` | Runs the game-rule tests (Vitest) |
+| `npm run simulate` | Checks the content model against the likes table and pacing targets (`-- --fit` re-fits the calibration) |
+| `npm run simulate:events` | Simulates a year of events for strong, typical and reckless players |
+| `npm run simulate:economy` | Simulates four years of the full economy for a range of play styles |
+
+**Stack:** React 19 + TypeScript + Vite, plain CSS with design tokens, Vitest for tests, tsx for the simulation scripts. No router, no state library, no backend. Phaser 4 is planned for the room, the character and the mini-games but isn't installed yet (ADR-001, ADR-006).
+
+---
+
+## How the screen is built
+
+The game screen is a set of independent layers stacked on top of each other:
+
+```
+ ┌────────────────────────────────────────────────────────────────┐
+ │ [▣ @handle] [HUD: Day 6 ▬ │ 1,420 │ $320 │ Buzzing ▮▮▯▯]         │  ← src/profile/, src/hud/
+ │ ┌ Today ─────┐                               ┌────────────┐     │
+ │ │ ✓ Morning  │      ┌── Studio (4:3) ──┐      │ panel      │     │  ← src/daytrack/, src/panels/
+ │ │ ▶ Afternoon│      │ character, gear, │      │ (sheet)    │     │  ← src/world/ underneath
+ │ │ [Next action]     │ furniture, pets  │      └────────────┘     │
+ │        ( Studio  Action  Flaunt  Map  Team )                    │  ← src/dock/
+ └────────────────────────────────────────────────────────────────┘
+   + day-flow screens on top when something happens                 ← src/flow/
+```
+
+- **Studio** (`src/world/`): always there, centred. Clicking the character opens Style; other objects open their store or panel.
+- **Profile badge** (`src/profile/`): picture, handle, tier, niche and archetype; opens Profile and Settings.
+- **Day track** (`src/daytrack/`): the four slots, living costs, Next action and Sleep.
+- **HUD** (`src/hud/`): day and season, followers, money, Heat band and meter.
+- **Navigation** (`src/dock/`): Studio · Action · Flaunt · Map · Team.
+- **Panels** (`src/panels/`): each has a presentation: **sheet** (side panel: Action, Style, Profile, Settings), **focus** (large: Team, Home, Goals), **app** (phone-shaped: Flaunt) or **map** (the town: Map and its five places).
+- **Flow** (`src/flow/`): mini-games, results, celebrations, milestones, events, night moderation and the daily tally, driven by `flow.phase`.
+
+Only `src/app/App.tsx` puts the layers together.
+
+### A day in code terms
+
+The day flow lives in `src/game/commands.ts`:
+
+```
+Morning: trend of the day, brand answers, scheduled events, weekly specials
+idle ──(Action panel)──► mini-game (manual) or straight on (automatic)
+  ▲                                       │
+  │                                       ▼
+  │      result ──► celebration / milestone ──► event check (at most 3 a day)
+  └──── next slot ◄────────────────────────────────┘
+        Night: moderation (manual, automatic, a Moderator, or skipped)
+        ──► costs, household tax, wages, Heat cooling, reputation drift ──► tally ──► next day
+```
+
+---
+
+## Map of the project
+
+```
+.
+├── index.html            The page that loads the game
+├── package.json          Scripts and dependencies
+├── vite.config.ts        Build settings (rarely touched)
+├── tsconfig.json         TypeScript settings
+├── CLAUDE.md             Working notes for AI-assisted development sessions
+├── docs/
+│   ├── GAME_DESIGN_DOCUMENT.md      The vision (v0.5)
+│   └── ARCHITECTURE_DECISIONS.md    ADR-001 to ADR-022
+├── scripts/              Simulations: content model, events, economy
+├── art-source/           Editable source art (.aseprite) will live here
+├── public/assets/        Exported sprites the game loads will live here
+└── src/
+    ├── main.tsx          Starting point
+    ├── app/              Puts the layers together; the list of panels (panels.ts)
+    ├── world/            The Studio
+    ├── profile/          The top-left profile badge
+    ├── daytrack/         The day at a glance
+    ├── hud/              The stats strip
+    ├── dock/             The navigation
+    ├── panels/           PanelFrame + Action, Flaunt, Map (five places), Team, Style, Home, Goals, Profile, Settings
+    ├── flow/             Day-flow screens and the 20 mini-games (flow/minigames/)
+    ├── components/       Small reusable pieces: Button, ActionButtons, ItemCard, Modal, Icon, HeatMeter, Bits …
+    ├── game/             State and rules: commands, performance, events, flaunt, progress, shopping, home, team,
+    │                     staff, specials, save, selectors. Plain TypeScript, no React. Tests sit beside them (*.test.ts).
+    ├── data/             Content lists: actions, events, job and content events, creators, niches, trends, traits,
+    │                     goals, clothing, furniture, homes, equipment, studio sets, the Van, team, pets …
+    ├── config/           Tuning values: game, content, Flaunt, events, economy
+    ├── styles/           tokens.css (every colour, size and font) and base.css
+    └── utils/            Number formatting
+```
+
+---
+
+## Rules that keep the code flexible
+
+1. `src/game/`, `src/data/` and `src/config/` **never import interface code** and never import React.
+2. The interface changes game state **only** through command functions in `src/game/`.
+3. Numbers and lists live in `config/` or `data/`, never hard-coded in panels.
+4. Which panels exist, and where they appear, is defined only in `src/app/panels.ts`.
+5. Colours, spacing and fonts come only from `var(--token)` in `src/styles/tokens.css`.
+6. Fictional names only: no real people, platforms or brands.
+
+```
+config/ + data/  →  game/store.ts  →  app/useGameState.ts  →  HUD, day track, panels and flow show it
+                         ↑
+        interface calls game/ commands (startAction, buyClothing, placeItem, hire, …)
+```
+
+### Naming conventions
+
+| Thing | Style | Example |
+|---|---|---|
+| Components and their files | PascalCase | `Button.tsx`, `ActionPanel` |
+| Functions and variables | camelCase | `startAction`, `slotsLeft` |
+| Fixed lists and settings | UPPER_SNAKE_CASE | `DAY_SLOTS`, `SAVE_VERSION` |
+| Ids inside data | kebab-case | `'short-video'`, `'factory'` |
+| CSS classes | `block__part--variant` | `dock__button`, `panel-frame--sheet` |
+
+---
+
+## Where you can experiment
+
+**Safe: change freely and watch the browser update**
+
+- `src/styles/tokens.css`: colours, spacing, sizes and the Studio room's shape.
+- `src/config/*.ts`: tuning values (living costs, tiers, bands, trend bonus, event rates, wages …).
+- `src/data/*.ts`: jobs, content types, events, creators, brands, clothing, furniture, homes, equipment, Van boxes and more.
+- `src/app/panels.ts`: the navigation's order, labels, icons and presentations.
+- `src/components/Icon.tsx`: every icon in one place.
+- Text inside any panel or flow screen.
+
+After changing balance values, run `npm test` and the simulations to see the effect.
+
+**Careful: ask or read first**
+
+`src/game/store.ts`, `src/game/commands.ts`, `src/game/types.ts`, `src/game/save.ts` (bump `SAVE_VERSION` and add a migration when the state's shape changes), `src/app/App.tsx`, `src/panels/PanelFrame.tsx`, `src/flow/FlowLayer.tsx`, and the build files.
+
+### Adding a panel
+
+1. Create `src/panels/Example/ExamplePanel.tsx` (copy `Settings/SettingsPanel.tsx` as a start).
+2. Add `'example'` to `PanelId` in `src/app/panelTypes.ts`.
+3. Add a line to `PANELS` in `src/app/panels.ts` with its label, icon, placement and presentation.
+
+---
+
+## Design documents
+
+| Document | Holds | Where |
+|---|---|---|
+| **Game Design Document v0.5** | The vision: concept, pillars, core loop, systems in summary | [`docs/GAME_DESIGN_DOCUMENT.md`](docs/GAME_DESIGN_DOCUMENT.md) |
+| **Systems Design v0.5** | Every rule, number and system; the source of truth for gameplay | Selokan's design workspace |
+| **Visual & Interface Design Bible v0.5** | Art direction, characters and rig, environments, interface | Selokan's design workspace |
+| **Architecture decisions** | ADR-001 to ADR-022: stack, structure and each milestone | [`docs/ARCHITECTURE_DECISIONS.md`](docs/ARCHITECTURE_DECISIONS.md) |
+
+Where documents disagree, Systems Design wins for gameplay.
+
+---
+
+## Not built yet
+
+On purpose, for now:
+
+- **Final art:** the room, characters, post pictures and store items are placeholders. The skeletal rig and environment art exist as separate packages and will be integrated with Phaser.
+- **Interface style:** no visual direction is approved yet (the current pixel style, *Sticker Wall* and *Y2K Netspace* are being compared).
+- **Pets:** designed, with slots in homes, but no price or effect.
+- **Anniversary events and the late-game deck;** milestone events (total hate, eight billion fans).
+- **Product Reviewer** niche; the new niches' peak-season events and event decks.
+- **Tutorial:** after the mid-testing period.
+- **Backend, accounts and monetization:** none in the first release (ADR-002).
+- `src/game/tools.ts` (Prototype tools) is for testing only and will be removed.
+
+---
+
+## Team
+
+**Selokan** is a small, sibling-owned studio. *Clout Tycoon* is its first game.
+
+| Role | Responsibility |
+|---|---|
+| Project lead | Game design, development and art direction |
+| Business and partnerships | Financing and networking |
+| Marketing and playtesting | Promotion, community and testing |
+
+Development is AI-assisted, with freelance support for specialist art and audio.
+
+*Clout Tycoon is a working title. Everything here may change through prototyping and playtesting.*

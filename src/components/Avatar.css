@@ -1,0 +1,19 @@
+/* Square, like the initial draft's portrait */
+.avatar {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  overflow: hidden;
+  object-fit: cover;
+  background: var(--color-placeholder);
+  border: var(--border-width) solid var(--color-border);
+  border-radius: var(--radius);
+  color: var(--color-text-muted);
+}
+
+.avatar--preset {
+  font-weight: 600;
+  border-style: dashed;
+}

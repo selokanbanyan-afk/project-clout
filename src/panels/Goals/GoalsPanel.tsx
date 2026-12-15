@@ -1,0 +1,94 @@
+// ─────────────────────────────────────────────────────────────
+// GOALS (Milestone 6, v0.5): the creator request, the career goal
+// board (three at a time, no timers), this week's briefs, mastery
+// by mini-game, achievements and the next milestone.
+// Wireframe only. Opened from the button beside the HUD.
+// ─────────────────────────────────────────────────────────────
+
+import type { PanelProps } from '../../app/panelTypes';
+import { useGameState } from '../../app/useGameState';
+import { Chip } from '../../components/Bits';
+import { findCreator } from '../../data/creators';
+import { ACHIEVEMENTS, BRIEFS, GOALS, MILESTONES, REQUESTS } from '../../data/goals';
+import { GAMES, type GameId } from '../../data/minigames';
+import { findTrait } from '../../data/traits';
+import { hybridTag } from '../../data/niches';
+import { rankOf } from '../../game/minigames';
+import { openGoals } from '../../game/progress';
+import { formatMoney, formatNumber } from '../../utils/format';
+
+export function GoalsPanel(_: PanelProps) {
+  const state = useGameState();
+  const p = state.progress;
+  const request = p.request && REQUESTS.find((r) => r.id === p.request!.id);
+  const week = p.week;
+  const nextMilestone = MILESTONES[p.milestones];
+  const trait = findTrait(state.player.trait);
+  const hybrid = hybridTag(state.player.niche, state.player.niche2);
+
+  return (
+    <div className="stack" style={{ gap: 'var(--space-4)' }}>
+      <section className="stack" style={{ gap: 'var(--space-1)' }}>
+        <h3 className="section-title">You</h3>
+        <span className="small">
+          {state.player.niche}{state.player.niche2 ? ` + ${state.player.niche2}` : ''}{hybrid ? ` · ${hybrid}` : ''}
+          {trait ? ` · ${trait.name}: ${trait.note}` : ''}
+        </span>
+        <span className="small muted">Tokens: {state.van.tokens}{nextMilestone ? ` · next milestone: ${nextMilestone.name} at ${formatNumber(nextMilestone.at)}` : ''}</span>
+      </section>
+
+      <section className="stack" style={{ gap: 'var(--space-2)' }}>
+        <h3 className="section-title">Message for you</h3>
+        {request && p.request ? (
+          <div className="reward">
+            <strong>{findCreator(request.who)?.handle ?? request.who}</strong>
+            <p className="small" style={{ margin: 0 }}>“{request.text}”</p>
+            <span className="small muted">By day {p.request.until} · pays {formatMoney(p.request.pay)}, rapport and a few fans</span>
+          </div>
+        ) : <span className="small muted">No requests right now. They arrive every few days.</span>}
+      </section>
+
+      <section className="stack" style={{ gap: 'var(--space-2)' }}>
+        <h3 className="section-title">Career goals</h3>
+        {openGoals(state).map((g) => {
+          const v = Math.min(g.target, g.value(state));
+          const reward = [g.reward.money && formatMoney(g.reward.money), g.reward.tokens && `${g.reward.tokens} tokens`].filter(Boolean).join(' + ');
+          return (
+            <div key={g.id} className="reward">
+              <span className="row" style={{ justifyContent: 'space-between' }}><strong>{g.text}</strong><span className="small">{reward}</span></span>
+              <span className="small muted">{formatNumber(v)} / {formatNumber(g.target)} · {g.hint}</span>
+            </div>
+          );
+        })}
+        <span className="small muted">{Object.keys(p.goalsDone).length} of {GOALS.length} done. No timers, no streaks.</span>
+      </section>
+
+      <section className="stack" style={{ gap: 'var(--space-2)' }}>
+        <h3 className="section-title">This week’s briefs <Chip>Optional</Chip></h3>
+        {week.ids.length ? week.ids.map((id) => {
+          const b = BRIEFS.find((x) => x.id === id);
+          if (!b) return null;
+          const v = Math.min(b.target, (p.stats[b.stat] ?? 0) - (week.base[b.stat] ?? 0));
+          return <div key={id} className="row small" style={{ justifyContent: 'space-between' }}><span>{week.done.includes(id) ? '✓ ' : ''}{b.text}</span><span>{v} / {b.target}</span></div>;
+        }) : <span className="small muted">Briefs start at 100 followers, each Monday.</span>}
+      </section>
+
+      <section className="stack" style={{ gap: 'var(--space-2)' }}>
+        <h3 className="section-title">Mini-game mastery</h3>
+        {Object.entries(p.mastery).length ? Object.entries(p.mastery).map(([id, m]) => (
+          <div key={id} className="row small" style={{ justifyContent: 'space-between' }}>
+            <span>{GAMES[id as GameId]?.name ?? id}</span>
+            <span>{rankOf(m.threes)} · {m.threes} three-star of {m.plays}</span>
+          </div>
+        )) : <span className="small muted">Play actions on Manual to build mastery: Bronze at 3 three-star runs, Silver 10, Gold 25, Platinum 60.</span>}
+      </section>
+
+      <section className="stack" style={{ gap: 'var(--space-2)' }}>
+        <h3 className="section-title">Achievements · {p.achievements.length} of {ACHIEVEMENTS.length}</h3>
+        <ul className="small" style={{ margin: 0, paddingLeft: '1.2em' }}>
+          {ACHIEVEMENTS.map((a) => <li key={a.id} className={p.achievements.includes(a.id) ? '' : 'muted'}>{p.achievements.includes(a.id) ? '✓' : '·'} {a.name}: {a.text}</li>)}
+        </ul>
+      </section>
+    </div>
+  );
+}

@@ -1,0 +1,98 @@
+/* ─────────────────────────────────────────────────────────────
+   DESIGN TOKENS: every colour, size and font in one place.
+
+   SAFE TO EXPERIMENT. Components never write a colour like
+   #e9407a directly; they write var(--color-accent). Change a
+   value here and every button, panel and label using it changes.
+
+   This wireframe is deliberately grey. The real Clout Tycoon
+   look will mostly be a new set of values in this file.
+   ───────────────────────────────────────────────────────────── */
+
+:root {
+  /* Colours */
+  --color-background: #f2f2f2;
+  --color-surface: #ffffff;
+  --color-border: #9a9a9a;
+  --color-border-soft: #d0d0d0;
+  --color-text: #1e1e1e;
+  --color-text-muted: #6b6b6b;
+  --color-accent: #333333;
+  --color-accent-text: #ffffff;
+  --color-placeholder: #e6e6e6;
+
+  /* Fans, haters and bots: distinguishable, but muted until the real
+     palette (the prototype's teal, lavender and grey, Bible 5.6). */
+  --color-fan: #3f7f76;
+  --color-hater: #6f6496;
+  --color-bot: #8a8a8a;
+  --color-fan-bg: #e4f1ef;
+  --color-hater-bg: #ebe8f3;
+  --color-bot-bg: #ededed;
+
+  /* Heat bands: muted placeholders for teal, yellow, orange, red (Bible 6.7) */
+  --color-heat-calm: #d6ece8;
+  --color-heat-buzzing: #f3ecc8;
+  --color-heat-hot: #f3dcc6;
+  --color-heat-danger: #f0cfcf;
+
+  /* Rarity (mystery boxes): placeholder greys, darker = rarer */
+  --color-rarity-common: #f2f2f2;
+  --color-rarity-rare: #dcdcdc;
+  --color-rarity-epic: #bdbdbd;
+  --color-rarity-legendary: #8f8f8f;
+
+  /* Spacing scale */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --space-6: 32px;
+
+  /* Shape */
+  --border-width: 1px;
+  --radius: 4px;
+
+  /* Type */
+  --font-body: system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-size-small: 12px;
+  --font-size-body: 14px;
+  --font-size-heading: 20px;
+  --font-size-title: 28px;
+
+  --radius-pill: 999px;
+
+  /* World (studio placeholder) */
+  --color-world: #dcdcdc;
+  --color-world-room: #ebebeb;
+  --room-aspect: 4 / 3;      /* width / height of the Studio room */
+  --room-max-width: 760px;
+
+  /* Overlays */
+  --color-scrim: rgba(0, 0, 0, 0.35);
+  /* Solid backdrop behind full-screen panels (hides the Studio) */
+  --color-backdrop: #d9d9d9;
+
+  /* Layout of the game screen */
+  --edge-gap: 12px;          /* distance from screen edges */
+  --hud-height: 50px;       /* height of the profile badge and the HUD */
+  --top-bar-height: var(--hud-height); /* space kept free at the top for them */
+  --dock-height: 64px;
+  --sheet-width: 460px;      /* side panels */
+  --daytrack-width: 260px;   /* the day track card */
+  /* Space kept free on each side of the Studio for the day track */
+  --side-gutter: calc(var(--daytrack-width) + 2 * var(--edge-gap));
+  --focus-max-width: 1000px; /* large focused panels */
+  --app-width: 440px;        /* the Flaunt app window */
+  --map-max-width: 1180px;   /* the Map overlay */
+  --daybar-height: 0px;      /* the phone's compact day bar (0 on desktop) */
+}
+
+/* Narrow screens: the profile badge and the HUD sit on two rows */
+@media (max-width: 700px) {
+  :root {
+    --top-bar-height: calc(2 * var(--hud-height) + var(--space-2));
+    --daybar-height: 52px;
+  }
+}

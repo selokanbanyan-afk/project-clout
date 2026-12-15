@@ -1,0 +1,19 @@
+/* A list of stat changes, e.g. "Fans +35" */
+.change-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: var(--space-1) var(--space-4);
+}
+
+.change-list li {
+  display: contents;
+}
+
+.change-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-4);
+}

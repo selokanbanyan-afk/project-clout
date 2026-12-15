@@ -1,0 +1,140 @@
+.item-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: var(--space-3);
+}
+
+.item-grid--wide {
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+}
+
+.item {
+  display: flex;
+  flex-direction: column;
+  background: var(--color-surface);
+  border: var(--border-width) solid var(--color-border-soft);
+  border-radius: var(--radius);
+  overflow: hidden;
+}
+
+.item:hover {
+  border-color: var(--color-border);
+}
+
+.item__open {
+  font: inherit;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-1);
+  padding: var(--space-2) var(--space-2) 0;
+  background: none;
+  border: none;
+  text-align: left;
+  color: var(--color-text);
+  cursor: pointer;
+}
+
+.item__pic {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--color-placeholder);
+  border-radius: 2px;
+  color: var(--color-text-muted);
+}
+
+.item--wide .item__pic {
+  aspect-ratio: auto;
+  height: 56px;
+}
+
+.item__owned,
+.item__count {
+  position: absolute;
+  top: 4px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+}
+
+.item__owned { right: 4px; width: 22px; height: 22px; background: var(--color-accent); color: var(--color-accent-text); }
+.item__count { left: 4px; padding: 0 6px; border-radius: var(--radius-pill); background: var(--color-accent); color: var(--color-accent-text); font-size: 11px; font-weight: 700; }
+
+.item__name {
+  font-weight: 600;
+  font-size: var(--font-size-small);
+  line-height: 1.25;
+}
+
+.item__badge {
+  font-size: 11px;
+  color: var(--color-text-muted);
+}
+
+.item__foot {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-2);
+  margin-top: auto;
+}
+
+.item__price {
+  font-size: var(--font-size-body);
+}
+
+.item__buy {
+  font: inherit;
+  padding: 2px var(--space-3);
+  font-size: var(--font-size-small);
+  font-weight: 600;
+  background: var(--color-accent);
+  color: var(--color-accent-text);
+  border: var(--border-width) solid var(--color-accent);
+  border-radius: var(--radius);
+  cursor: pointer;
+}
+
+.item__buy:disabled {
+  background: var(--color-surface);
+  color: var(--color-text-muted);
+  border-color: var(--color-border-soft);
+  cursor: not-allowed;
+}
+
+/* Detail view facts: label left, value right */
+.facts {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  font-size: var(--font-size-small);
+}
+
+.facts li {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
+.facts li span:first-child {
+  color: var(--color-text-muted);
+}
+
+.detail-pic {
+  aspect-ratio: 16 / 9;
+  background: var(--color-placeholder);
+  border-radius: var(--radius);
+}
+
+/* Keeps the footer the same height when a locked item has no Buy button */
+.item__buy-spacer {
+  display: inline-block;
+  height: 24px;
+}

@@ -1,0 +1,866 @@
+// ─────────────────────────────────────────────────────────────
+// DAY-FLOW COMMANDS: the day, one decision at a time (GDD 4.2).
+//
+//   choose action → (mini-game) → result → [tier celebration]
+//   → [event] → next action … → night moderation → sleep
+//   → end-of-day check → tally → next day (morning check)
+//
+// Other command files: shopping.ts (the Map's stores),
+// flaunt.ts (likes, offers), style.ts, home.ts, tools.ts.
+//
+// Content results come from game/performance.ts (Milestone 1); jobs,
+// moderation and special actions use the fixed rewards in data/.
+// Event selection and outcomes are in game/events.ts (Milestone 4).
+// ─────────────────────────────────────────────────────────────
+
+import { brandPiece } from '../data/clothing';
+import {
+  AUTO_REWARD_MULTIPLIER,
+  CHANCE_BASE,
+  CHANCE_HEAT_BONUS,
+  DAY_SLOTS,
+  HEAT_DAILY_COOLING,
+  LIKES_SHOWN_AT_RESULT,
+  DEBT,
+  MAX_EVENTS_PER_DAY,
+  MODERATION_COOLING,
+  MODERATION_WIN_OVER,
+  STAR_MULTIPLIERS,
+} from '../config/gameConfig';
+import { findLocation } from '../data/locations';
+import { STILL_TRENDING, VIEWS_PER_LIKE } from '../config/contentConfig';
+import { MODERATION, findAction, type ActionMode, type StatChange } from '../data/actions';
+import { BEST_MOVE, type CommentKind } from '../data/comments';
+import { findOffer, findBrand, findCreator } from '../data/creators';
+import { findEvent } from '../data/events';
+import type { FeedComment, FeedPost } from '../data/feed';
+import { EQUIPMENT_LINES } from '../data/equipment';
+import { HOMES, findHome } from '../data/homes';
+import { findNiche } from '../data/niches';
+import { findBoxTier } from '../data/van';
+import { bandwagonFor, measureEngagement, rollPost, rollSidePost, type HeatEntry, type PostMode } from './performance';
+import { defaultRng, seededRng } from './rng';
+import { addToFeed, applyChange, makeComments, newId, queueEvent, sortQueue, sumChanges } from './helpers';
+import { rivalFor, afterActionFeed, creatorPost, likeBacks, morningFeed } from './feed';
+import { MISSED_OFFER, COLLAB, OFFER_RETURN_DAYS } from '../config/flauntConfig';
+import { book, capGain, chanceCheck, contentCheck, fadeTags, jobCheck, markShown, nightTrouble, outcomeChange, queueDueBooked, rememberTags, reputationNight, rollOutcome, scheduledFor, startMeltdownCap, statCheck } from './events';
+import {
+  NIGHT_INDEX,
+  calendar,
+  choiceAvailable,
+  slotsLeft,
+  getArchetype,
+  activeContracts,
+  adRevenue,
+  contractFee,
+  contractSlots,
+  getDailyFixedCosts,
+  getHouseholdTax,
+  getFollowers,
+  jobPay,
+  livingCostPerSlot,
+  offerPay,
+  wearsBrandPiece,
+  getHeat,
+  getHeatBand,
+  getTier,
+  getWeeklyCosts,
+  offerFit,
+  productionCost,
+  streamDonations,
+  tierFor,
+} from './selectors';
+import { grantPull, rollPull } from './shopping';
+import { refitRoom } from './home';
+import { createDay, createInitialState, getState, updateState, type NewGameOptions, type StartPoint } from './store';
+import type { ActionResult, ComposerOptions, EventResult, GameState, OfferEntry } from './types';
+import { growStaff, moderatorNight, staffInRole } from './staff';
+import { removeStaffState } from './team';
+import { gameFor, recordPlay, starsFor, twistBonus, twistFor } from './minigames';
+import { TWISTS } from '../data/minigames';
+import { TRENDS, findTrend } from '../data/trends';
+import { traitValue } from '../data/traits';
+import { FITNESS_RULES, TREND_ROTATION } from '../config/contentConfig';
+import { bumpStat, checkProgress, morningProgress, trackAction } from './progress';
+import { specialOutcome, weeklySpecials } from './specials';
+import { CONTRACTS, VAN_SPECIAL_EFFECTS } from '../config/economyConfig';
+import { formatMoney } from '../utils/format';
+
+/** Automatic content skips the composer: these are its settings (the trend match still counts the outfit). */
+export const DEFAULT_OPTIONS: ComposerOptions = { tone: 'neutral', pose: 'Stand', location: 'home', music: false };
+
+// ── Starting and resolving actions ────────────────────────────
+
+/** Start an action: automatic resolves now; manual opens its mini-game first. */
+export function startAction(actionId: string, mode: ActionMode, options?: ComposerOptions): void {
+  // An action that needs more slots than are left can't start (SD 1.2). The interface blocks it too.
+  const action = findAction(actionId);
+  const state = getState();
+  if (!action || state.flow.phase !== 'idle' || action.def.slots > slotsLeft(state)) return;
+  if (mode === 'manual') {
+    updateState((state) => ({ ...state, flow: { phase: 'minigame', actionId, options } }));
+  } else {
+    updateState((state) => resolveAction(state, actionId, 'auto', options ?? DEFAULT_OPTIONS));
+  }
+}
+
+/**
+ * The mini-game is over (Milestone 6): its score (0–1) becomes 0–3
+ * stars. A number above 1 is read as stars (the old placeholder,
+ * kept for tests and the prototype tools).
+ */
+export function finishMiniGame(score: number): void {
+  updateState((state) => {
+    if (state.flow.phase !== 'minigame') return state;
+    const stars = score > 1 ? (Math.min(3, Math.round(score)) as 1 | 2 | 3) : starsFor(Math.max(0, Math.min(1, score)));
+    return resolveAction(state, state.flow.actionId, 'manual', state.flow.options ?? DEFAULT_OPTIONS, stars, undefined, score > 1 ? undefined : score);
+  });
+}
+
+/** The player pressed Start on the mini-game's intro (the twist and difficulty are fixed from here). */
+export function beginMiniGame(): void {
+  updateState((state) => (state.flow.phase === 'minigame' ? { ...state, flow: { ...state.flow, started: true } } : state));
+}
+
+/** Leave a mini-game without doing the action. No slot is spent. */
+export function cancelMiniGame(): void {
+  updateState((state) => afterTurn(state));
+}
+
+/** Manual moderation's outcome, worked out by the mini-game (cooling and haters turned into fans). */
+type ModerationOutcome = { cooling: number; converted: number };
+
+/**
+ * Every action goes through here (Milestone 2, M2-01): its slots are
+ * spent and charged, it is logged, and the after-action check runs.
+ */
+function resolveAction(state: GameState, actionId: string, mode: ActionMode, options: ComposerOptions, stars?: number, moderation?: ModerationOutcome, score?: number): GameState {
+  const action = findAction(actionId);
+  if (!action) return state;
+  const slotCount = action.def.slots;
+  const slots = DAY_SLOTS.slice(state.day.slotIndex, state.day.slotIndex + slotCount);
+  const slotName = slots[0] ?? 'Night';
+  // Milestone 6: manual play pays by stars (0–3) and today's twist; Night owls earn more at Night.
+  const game = gameFor(actionId);
+  const twist = mode === 'manual' && game ? twistFor(state, game) : null;
+  const extra = twistBonus(twist) * (slotName === 'Night' ? traitValue('nightReward', state.player.trait, 1) : 1);
+  const multiplier = (mode === 'auto' ? AUTO_REWARD_MULTIPLIER : STAR_MULTIPLIERS[(stars ?? 2) as 0 | 1 | 2 | 3] ?? 1) * extra;
+  const tierBefore = getTier(state.player);
+  const heatBefore = getHeat(state.player);
+
+  let change: StatChange = {};
+  let post: FeedPost | undefined;
+  let tags: string[] = [];
+  let next = state;
+  let pull: ActionResult['pull'];
+
+  let heatEntries: HeatEntry[] = [];
+  let specialText: string | undefined;
+  let bandwagonChance = 0;
+  if (action.kind === 'content') {
+    const content = action.def;
+    const postMode: PostMode = mode === 'auto' ? { kind: 'auto' } : { kind: 'manual', stars: (stars ?? 2) as 0 | 1 | 2 | 3, bonus: extra };
+    const roll = rollPost(state, content.id, options, postMode, defaultRng);
+    bandwagonChance = bandwagonFor(state, roll.trend)?.accuseChance ?? 0;
+    change = { fans: roll.fans, haters: roll.haters };
+    heatEntries = roll.heat;
+    const location = findLocation(options.location);
+    tags = [...roll.tags, `tone:${options.tone}`];
+    let caption = `${content.name} · ${location.name.toLowerCase()}`;
+    let postTags: FeedPost['tags'];
+
+    if (content.id === 'gifted' && options.offerId) {
+      const offer = findOffer(options.offerId);
+      caption = `Thank you ${offer ? offer.brandId : 'brand'}! 💖`;
+      postTags = ['ad'];
+      if (offer?.pay) change = sumChanges(change, { money: Math.round(offerPay(state, offer) * multiplier) });
+      next = { ...next, flaunt: { ...next.flaunt, offers: { ...next.flaunt.offers, [options.offerId]: { status: 'done' } } } };
+      // Milestone 7: the gift includes the brand's own piece.
+      const piece = offer ? brandPiece(offer.brandId) : undefined;
+      if (piece && !next.wardrobe.owned.includes(piece.id)) next = { ...next, wardrobe: { ...next.wardrobe, owned: [...next.wardrobe.owned, piece.id] } };
+    }
+    // Brand contract (Milestone 5): a Brand deal post counts towards the contract's goal; the pay is the nightly fee.
+    if (content.id === 'brand-deal' && options.offerId && next.flaunt.offers[options.offerId]?.status === 'active') {
+      const offer = findOffer(options.offerId);
+      const entry = next.flaunt.offers[options.offerId];
+      caption = `#ad ${offer ? findBrand(offer.brandId)?.name ?? 'brand' : 'brand'} partner post`;
+      postTags = ['ad'];
+      const pieceDay = offer && wearsBrandPiece(state, offer.brandId) ? state.player.day : entry.pieceDay;
+      next = { ...next, flaunt: { ...next.flaunt, offers: { ...next.flaunt.offers, [options.offerId]: { ...entry, progress: (entry.progress ?? 0) + 1, pieceDay } } } };
+    }
+    // Ad revenue (Milestone 5): video posts only, from 5K followers, by views.
+    const ads = adRevenue(state, roll.views);
+    if (ads > 0) change = sumChanges(change, { money: ads });
+    // Milestone 6 niche rules: Gaming donations on streams; Travel pays to make every post.
+    const donations = content.id === 'livestream' ? streamDonations(state, roll.likesFinal) : 0;
+    if (donations > 0) change = sumChanges(change, { money: donations });
+    const production = productionCost(state);
+    if (production > 0) change = sumChanges(change, { money: -production });
+    // Sport: a post straight after another post today adds Burnout Heat (its weakness).
+    if (state.player.niche === FITNESS_RULES.niche && state.day.log.some((e) => findAction(e.actionId)?.kind === 'content')) {
+      heatEntries = [...heatEntries, { points: FITNESS_RULES.backToBackBurnout, trouble: 'Burnout', label: 'Back-to-back posts (Fitness)' }];
+    }
+    // Van Special (Milestone 7): wearing the cheap "designer" bag on camera, a fan may spot the fake.
+    if (Object.values(state.wardrobe.equipped).includes('cheap-designer-bag') && seededRng(state.player.day * 131 + state.day.slotIndex * 17 + 7)() < VAN_SPECIAL_EFFECTS.fakeBagChance) {
+      heatEntries = [...heatEntries, { points: VAN_SPECIAL_EFFECTS.fakeBagHeat, trouble: 'Legal', label: 'A fan spotted the fake bag' }];
+    }
+    // Collab: the partner who accepted in Flaunt is tagged (SD 2.9, 2.15).
+    const partner = content.id === 'collab' && state.flaunt.collab && state.flaunt.collab.untilDay >= state.player.day ? findCreator(state.flaunt.collab.creatorId) : undefined;
+    if (partner) caption = `Collab with ${partner.handle} · ${location.name.toLowerCase()}`;
+    if (content.id === 'unboxing' && next.van.toFilm) {
+      const rolled = rollPull(next.van, next.van.toFilm);
+      pull = rolled.pull;
+      next = grantPull({ ...next, van: { ...rolled.van, toFilm: null } }, rolled.pull);
+      caption = `Unboxing a ${findBoxTier(state.van.toFilm ?? '').name} box: ${pull.rarity}!`;
+      tags.push(`box:${pull.rarity.toLowerCase()}`);
+    }
+    const likesShown = Math.round(roll.likesFinal * LIKES_SHOWN_AT_RESULT);
+    post = {
+      id: newId('p'),
+      author: 'player',
+      kind: content.views ? 'video' : content.id === 'livestream' ? 'stream' : content.id === 'gifted' ? 'sponsored' : 'photo',
+      day: state.player.day,
+      slot: slotName,
+      caption,
+      trendTag: roll.trend.rides ? `#${roll.trend.tag}` : undefined,
+      likes: likesShown,
+      likesFinal: roll.likesFinal,
+      views: roll.views,
+      reach: roll.reach,
+      comments: makeComments(options.tone, Math.min(4, Math.max(1, roll.comments))),
+      tags: postTags,
+      earned: { fans: roll.fans, haters: roll.haters, money: change.money },
+      actionId: content.id,
+      pose: options.pose,
+      tone: options.tone,
+      stillTrending: roll.reach !== 'ordinary',
+      mode,
+      stars: mode === 'manual' ? stars ?? 3 : undefined,
+      location: location.name,
+      commentCount: roll.comments,
+      engagementSample: roll.engagementSample,
+      outfitIds: roll.outfitIds,
+      breakdown: roll.factors.map((f) => ({ label: f.label, value: f.value, acts: f.acts })),
+      heat: roll.heat,
+      partner: partner?.id,
+    };
+  } else if (action.kind === 'job') {
+    const job = action.def;
+    change = { money: Math.round(jobPay(state, job) * multiplier), fans: job.fans ? Math.round(job.fans * multiplier) : undefined };
+    if (job.heat) heatEntries = [{ points: job.heat.points, trouble: job.heat.trouble, label: job.name }];
+    tags = job.tags;
+    if (job.postsWork) {
+      post = {
+        id: newId('p'), author: 'player', kind: 'work', day: state.player.day, slot: slotName, caption: `${job.name} today 📸`, tags: ['work'],
+        likes: 40, likesFinal: 100, reach: 'ordinary', comments: makeComments('neutral', 2), earned: { fans: change.fans ?? 0, haters: 0, money: change.money }, actionId: job.id,
+      };
+    }
+  } else if (action.kind === 'moderation') {
+    // Automatic: −4 Heat; Manual: −4 to −8 by stars, and some haters turned into fans (SD 1.6).
+    // Sport converts haters faster (its strength, Milestone 6).
+    const convertMult = state.player.niche === FITNESS_RULES.niche ? FITNESS_RULES.conversionMult : 1;
+    const converted = Math.round((moderation ? moderation.converted : 3) * convertMult);
+    change = { heat: -(moderation ? moderation.cooling : MODERATION_COOLING.auto), fans: converted, haters: -converted };
+    tags = ['moderation'];
+  } else if (action.kind === 'special') {
+    const reward = action.def.reward;
+    change = { ...reward, fans: reward.fans ? Math.round(reward.fans * multiplier) : undefined };
+    next = { ...next, specials: next.specials.filter((id) => id !== actionId) };
+    // Milestone 6: specials with their own rules (duel, pop-up, merch, runway, dance-off, expansion, rebrand).
+    const outcome = specialOutcome(next, actionId, score ?? (stars ?? 2) / 3, options);
+    if (outcome) {
+      next = outcome.state;
+      change = sumChanges(change, outcome.change);
+      specialText = outcome.text;
+    }
+  }
+
+  // The gain cap (Milestone 6): one action never adds more than a third of the gap to the next tier.
+  if ((change.fans ?? 0) > 0 || (change.haters ?? 0) > 0) {
+    const capped = capGain(state.player, change.fans ?? 0, change.haters ?? 0);
+    change = { ...change, fans: change.fans !== undefined ? capped.fans : undefined, haters: change.haters !== undefined ? capped.haters : undefined };
+    if (post?.earned) post = { ...post, earned: { ...post.earned, fans: change.fans ?? 0, haters: change.haters ?? 0 } };
+  }
+
+  const livingCost = livingCostPerSlot(state) * slots.length;
+  // Each Heat rise keeps its own trouble type (SD 3.7).
+  let player = applyChange(applyChange(next.player, change), { money: -livingCost });
+  for (const h of heatEntries) player = applyChange(player, { heat: h.points, trouble: h.trouble });
+  const isTonightsModeration = action.kind === 'moderation' && state.day.slotIndex >= NIGHT_INDEX && state.day.moderation === 'scheduled';
+
+  next = {
+    ...next,
+    player,
+    day: {
+      ...next.day,
+      slotIndex: next.day.slotIndex + slots.length,
+      log: [...next.day.log, { actionId, mode, slots, postId: post?.id }],
+      moderation: isTonightsModeration ? 'done' : next.day.moderation,
+      income: next.day.income + Math.max(0, change.money ?? 0),
+      livingCosts: next.day.livingCosts + livingCost,
+      slotsCharged: next.day.slotsCharged + slots.length,
+      tags: [...next.day.tags, ...tags],
+    },
+  };
+  next = rememberTags(next, tags);
+
+  // Earlier posts today keep climbing (SD 2.3).
+  next = climbLikes(next, 0.5);
+  if (post) {
+    next = addToFeed(next, [post]);
+    if (action.kind === 'content') {
+      // Mutual creators may like it back (SD 2.9); a ridden trend is a cue for the rival (SD 2.8).
+      next = likeBacks(next, post.id, defaultRng);
+      if (post.trendTag) next = { ...next, flaunt: { ...next.flaunt, rivalCue: post.trendTag } };
+      // A collab makes the partner a Friend (SD 2.9).
+      if (post.partner) next = { ...next, flaunt: { ...next.flaunt, collab: null, rapport: { ...next.flaunt.rapport, [post.partner]: Math.max(COLLAB.friendRapport, next.flaunt.rapport[post.partner] ?? 0) } } };
+    }
+    // Engagement is measured from the last 7 days of posts (SD 2.13, D-05).
+    if (post.engagementSample !== undefined) next = { ...next, player: { ...next.player, engagement: measureEngagement(next) } };
+  }
+  next = afterActionFeed(next, defaultRng);
+
+  // Tier celebration (SD 9.7) with a headline in the feed.
+  const tierAfter = tierFor(getFollowers(player));
+  let tierReached: string | undefined;
+  if (tierAfter !== tierBefore) {
+    tierReached = tierAfter;
+    next = addToFeed({ ...next, pendingCelebration: tierAfter }, [
+      headlinePost(next, slotName, `${tierAfter} tier reached! Thank you! 🎉`),
+    ]);
+  }
+
+  // Milestone 6: practice (mastery), lifetime counters, the creator request, then goals, briefs, milestones, achievements.
+  if (mode === 'manual' && game) next = { ...next, progress: { ...next.progress, mastery: recordPlay(next.progress.mastery, game, stars ?? 0) } };
+  next = trackAction(next, { actionId, kind: action.kind, mode, stars, post, options });
+  const progressed = checkProgress(next);
+  next = progressed.state;
+
+  next = afterActionCheck(next, heatBefore, action.kind === 'content' ? actionId : undefined, action.kind === 'job' ? actionId : undefined, bandwagonChance);
+  player = next.player;
+
+  const result: ActionResult = {
+    actionId,
+    mode,
+    stars,
+    score,
+    twist: twist ? TWISTS[twist].name : undefined,
+    news: progressed.news.length || specialText ? [...(specialText ? [specialText] : []), ...progressed.news] : undefined,
+    change,
+    livingCost,
+    slots,
+    heat: heatEntries,
+    tierReached,
+    pull,
+    post: post ? { id: post.id, likesShown: post.likes, likesFinal: post.likesFinal ?? post.likes, views: post.views, reach: post.reach, comments: post.comments, commentCount: post.commentCount, trendTag: post.trendTag } : undefined,
+  };
+  return { ...next, flow: { phase: 'result', result } };
+}
+
+/** Raise today's posts' likes part of the way to their final count. */
+function climbLikes(state: GameState, share: number): GameState {
+  const feed = state.flaunt.feed.map((p) =>
+    p.author === 'player' && p.day === state.player.day && p.likesFinal && p.likes < p.likesFinal
+      ? { ...p, likes: share >= 1 ? p.likesFinal : Math.round(p.likes + (p.likesFinal - p.likes) * share) }
+      : p,
+  );
+  return { ...state, flaunt: { ...state.flaunt, feed } };
+}
+
+// ── Event checks (SD 9.4) ─────────────────────────────────────
+
+/** After each action: due follow-ups, stat events, and the chance event on chance days (SD 9.4). */
+function afterActionCheck(state: GameState, _heatBefore: number, contentId?: string, jobId?: string, bandwagonChance = 0): GameState {
+  let next = queueDueBooked(state);
+  next = statCheck(next, defaultRng);
+  // A shift or a post may bring one of its own cards (a job's, a content type's);
+  // then the general chance roll waits for the next action.
+  const queuedBefore = next.eventQueue.length;
+  next = jobCheck(next, jobId, defaultRng);
+  next = contentCheck(next, contentId, defaultRng, bandwagonChance);
+  if (next.eventQueue.length > queuedBefore) return next;
+  return chanceCheck(next, contentId, defaultRng);
+}
+
+/** A headline post about the player (SD 2.11), liked through the shared model. */
+function headlinePost(state: GameState, slot: FeedPost['slot'], caption: string): FeedPost {
+  const rolled = rollSidePost(getFollowers(state.player), defaultRng);
+  return { id: newId('h'), author: 'player', kind: 'headline', day: state.player.day, slot, caption, likes: rolled.likes, likesFinal: rolled.likes, reach: rolled.reach, commentCount: rolled.commentCount, comments: makeComments('wholesome', 1) };
+}
+
+/** Show the highest waiting event (at most one per check point, three a day), or move on. */
+function nextEventOrTurn(state: GameState): GameState {
+  const queue = sortQueue(state.eventQueue);
+  const [first, ...rest] = queue;
+  if (first && state.day.eventsToday < MAX_EVENTS_PER_DAY) {
+    const event = findEvent(first.id);
+    let next: GameState = {
+      ...state,
+      // Displaced chance events expire; others wait (SD 9.5).
+      eventQueue: rest.filter((q) => q.category !== 'chance'),
+      day: { ...state.day, eventsToday: state.day.eventsToday + 1 },
+      flow: { phase: 'event', eventId: first.id, chosen: null },
+    };
+    next = markShown(next, first.id);
+    // The cause is the creator's own post, liked by their own audience (SD 2.8, 2.11).
+    if (event?.causePost) next = creatorPost(next, event.causePost.authorId, defaultRng, { kind: 'event', caption: event.causePost.caption, eventId: first.id });
+    return next;
+  }
+  // Daily cap reached: chance events expire, the rest wait for Morning.
+  return afterTurn({ ...state, eventQueue: state.day.eventsToday >= MAX_EVENTS_PER_DAY ? queue.filter((q) => q.category !== 'chance') : queue });
+}
+
+/** Decide what comes after a result or an event. */
+function afterTurn(state: GameState): GameState {
+  if (state.day.slotIndex >= DAY_SLOTS.length) return endOfDay(state);
+  if (state.day.slotIndex >= NIGHT_INDEX && state.day.moderation === 'scheduled') return { ...state, flow: { phase: 'moderation' } };
+  return { ...state, flow: { phase: 'idle' } };
+}
+
+export function continueAfterResult(): void {
+  updateState((state) => {
+    if (state.pendingCelebration) return { ...state, flow: { phase: 'celebration', tier: state.pendingCelebration }, pendingCelebration: null };
+    if (state.pendingMilestone !== null) return { ...state, flow: { phase: 'milestone', index: state.pendingMilestone }, pendingMilestone: null };
+    return nextEventOrTurn(state);
+  });
+}
+
+/** After a tier celebration or a milestone: a milestone that was waiting, then events. */
+export function continueAfterCelebration(): void {
+  updateState((state) => {
+    if (state.pendingMilestone !== null) return { ...state, flow: { phase: 'milestone', index: state.pendingMilestone }, pendingMilestone: null };
+    return nextEventOrTurn(state);
+  });
+}
+
+/**
+ * Pick one of an event's choices: roll it if it has "?", apply what it
+ * does (sizes are shares of the audience, Milestone 4) and show the outcome.
+ * The stat check runs again after the choice (SD 9.4).
+ */
+export function chooseEventOption(index: number): void {
+  updateState((state) => applyEventChoice(state, index));
+}
+
+export function applyEventChoice(state: GameState, index: number, rng = defaultRng): GameState {
+  if (state.flow.phase !== 'event' || state.flow.chosen !== null) return state;
+  const event = findEvent(state.flow.eventId);
+  const choice = event?.choices[index];
+  if (!event || !choice || !choiceAvailable(state.player, choice)) return state;
+
+  const { variant, outcome } = rollOutcome(choice, rng);
+  const change = outcomeChange(state.player, outcome, rng);
+  let next: GameState = { ...state, player: applyChange(state.player, change) };
+  // Debt (SD 8.4): a rescue clears the balance; any lifeline choice, Refuse included, counts as used.
+  if (choice.clearDebt && next.player.money < 0) next = { ...next, player: { ...next.player, money: 0, debt: { ...next.player.debt, since: null } } };
+  if (event.id === 'lifeline') next = { ...next, player: { ...next.player, debt: { ...next.player.debt, lastLifelineDay: next.player.day } } };
+  if (event.id === 'debt-asset') next = loseAsset(next);
+  if (event.id.startsWith('meltdown-')) next = bumpStat({ ...next, player: startMeltdownCap(next.player) }, 'melts');
+  if (outcome.opensSpecial && !next.specials.includes(outcome.opensSpecial)) next = { ...next, specials: [...next.specials, outcome.opensSpecial] };
+  if (outcome.followUp) next = book(next, outcome.followUp, outcome.followUpDays ?? 0);
+  if (outcome.flag && !next.flags.includes(outcome.flag)) next = { ...next, flags: [...next.flags, outcome.flag] };
+  if (outcome.flag === 'ally:sasha') next = { ...next, flaunt: { ...next.flaunt, rapport: { ...next.flaunt.rapport, sasha: 15 } } };
+  if (choice.fanLossShare) next = { ...next, player: { ...next.player, fans: Math.round(next.player.fans * (1 - choice.fanLossShare)) } };
+  if (outcome.feedPost) {
+    // Outcome posts follow the same rules as any post and carry the choice's mood (SD 2.11).
+    const tone = (change.haters ?? 0) > 0 ? 'spicy' : 'wholesome';
+    const rolled = rollSidePost(getFollowers(next.player), defaultRng, { tone });
+    next = addToFeed(next, [{ id: newId('e'), author: 'player', kind: 'event', day: next.player.day, slot: DAY_SLOTS[Math.min(next.day.slotIndex, NIGHT_INDEX)], caption: outcome.feedPost, likes: rolled.likes, likesFinal: rolled.likes, reach: rolled.reach, commentCount: rolled.commentCount, comments: makeComments(tone, 2), eventId: event.id, tone }]);
+  }
+  // A Meltdown or a band change is news (SD 2.11).
+  if (event.id.startsWith('meltdown-')) next = addToFeed(next, [headlinePost(next, DAY_SLOTS[Math.min(next.day.slotIndex, NIGHT_INDEX)], `MELTDOWN: ${event.title}. The internet will remember this (for about a week).`)]);
+  next = statCheck(next, rng);
+  const result: EventResult = { variant, outcome: outcome.outcome, change, followUp: outcome.followUp, feedPost: Boolean(outcome.feedPost), opensSpecial: outcome.opensSpecial };
+  return { ...next, flow: { phase: 'event', eventId: event.id, chosen: index, result } };
+}
+
+export function continueAfterEvent(): void {
+  updateState((state) => afterTurn(state));
+}
+
+// ── Night moderation (SD 1.6, 2.12) ───────────────────────────
+
+export function moderateAutomatically(): void {
+  updateState((state) => resolveAction(state, MODERATION.id, 'auto', DEFAULT_OPTIONS));
+}
+
+/** Comments waiting for moderation: today's own posts only (SD 1.6, 2.12). */
+export function commentsToModerate(state: GameState): FeedComment[] {
+  return state.flaunt.feed.filter((p) => p.author === 'player' && p.day === state.player.day).flatMap((p) => p.comments);
+}
+
+/** Manual moderation: the Block / Reply / Like mini-game on today's comments. Nothing to moderate: no mini-game (T-03). */
+export function moderateManually(): void {
+  updateState((state) => {
+    const comments = commentsToModerate(state);
+    if (!comments.length) return state;
+    return { ...state, flow: { phase: 'moderating', comments: comments.slice(0, 6), index: 0, correct: 0 } };
+  });
+}
+
+export function moderationPick(move: 'Block' | 'Reply' | 'Like'): void {
+  updateState((state) => {
+    if (state.flow.phase !== 'moderating') return state;
+    const { comments, index, correct } = state.flow;
+    const right = BEST_MOVE[comments[index].kind as CommentKind] === move;
+    const nextIndex = index + 1;
+    if (nextIndex < comments.length) return { ...state, flow: { ...state.flow, index: nextIndex, correct: correct + (right ? 1 : 0) } };
+
+    return moderationResult(state, (correct + (right ? 1 : 0)) / comments.length);
+  });
+}
+
+/**
+ * Comment Duty's result (Milestone 6, two-shot build): the score (0–1)
+ * cools Heat by 4 to 8 and wins over 0.4% to 2.4% of the haters.
+ */
+function moderationResult(state: GameState, score: number): GameState {
+  const q = Math.max(0, Math.min(1, score));
+  const cooling = Math.round(MODERATION_COOLING.auto + q * (MODERATION_COOLING.manualMax - MODERATION_COOLING.auto));
+  const converted = Math.round(state.player.haters * (MODERATION_WIN_OVER.base + MODERATION_WIN_OVER.perScore * q));
+  return resolveAction(state, MODERATION.id, 'manual', DEFAULT_OPTIONS, starsFor(q), { cooling, converted }, q);
+}
+
+/** The timed Comment Duty mini-game is over (Milestone 6). */
+export function finishModeration(score: number): void {
+  updateState((state) => (state.flow.phase === 'moderating' ? moderationResult(state, score) : state));
+}
+
+/** Skip tonight's moderation: frees the Night slot, at a risk (SD 1.6). */
+export function skipTonightsModeration(): void {
+  updateState((state) => afterTurn({ ...state, day: { ...state.day, moderation: 'skipped' } }));
+}
+
+export function restoreTonightsModeration(): void {
+  updateState((state) => (state.day.slotIndex < NIGHT_INDEX ? { ...state, day: { ...state.day, moderation: 'scheduled' } } : state));
+}
+
+/** Go to sleep now, leaving free slots unused. Moderation still runs if scheduled. */
+export function goToSleep(): void {
+  updateState((state) => {
+    const slotIndex = state.day.moderation === 'scheduled' ? Math.max(state.day.slotIndex, NIGHT_INDEX) : DAY_SLOTS.length;
+    return afterTurn({ ...state, day: { ...state.day, slotIndex } });
+  });
+}
+
+// ── End of day and the next Morning ───────────────────────────
+
+/**
+ * End-of-day check (SD 9.4), after night moderation. Settles once:
+ * living costs for slots that passed unused (T-01), upkeep, weekly bills
+ * on day 7, Heat cooling, final likes, the skip-moderation risk (T-02)
+ * and debt (SD 8.4). At most one event plays here (one per check point);
+ * the rest wait for Morning. Then the tally.
+ */
+function endOfDay(state: GameState): GameState {
+  let next = state;
+  if (!next.day.settledCosts) {
+    const unpaidSlots = Math.max(0, DAY_SLOTS.length - next.day.slotsCharged);
+    const living = unpaidSlots * livingCostPerSlot(next);
+    const fixed = getDailyFixedCosts(next);
+    const payday = calendar(next.player.day).weeklyCostsDue;
+    const weekly = payday ? getWeeklyCosts(next) : 0;
+    // Household tax, like The Sims' bills (Milestone 5).
+    const tax = getHouseholdTax(next);
+    // A Moderator handles tonight's comments (Milestone 5): Heat cooled and haters won over by skill.
+    const staffNight = next.day.moderation === 'staff' ? moderatorNight(next, seededRng(next.player.day * 7_919 + 13)()) : null;
+    const staffConverted = staffNight ? Math.round(staffNight.converted * (next.player.niche === FITNESS_RULES.niche ? FITNESS_RULES.conversionMult : 1)) : 0;
+    if (staffNight) next = { ...next, player: applyChange(next.player, { heat: -staffNight.cooling, fans: staffConverted - staffNight.misblocked, haters: staffNight.misblocked - staffConverted }) };
+    // TM-04: a botched night is reported.
+    if (staffNight?.mistake) next = { ...next, toast: `${staffInRole(next, 'Moderator')?.name ?? 'Your moderator'} botched tonight's moderation: blocked the wrong people (${staffNight.misblocked} fans annoyed).` };
+    // Brand contracts pay every night they run; the goal is checked on the last night (Milestone 5).
+    next = settleContracts(next);
+    // Van Special (Milestone 7): the cursed hamster wheel, now and then a noise complaint.
+    const noisy = Object.values(next.owned.placed).includes('cursed-wheel') && seededRng(next.player.day * 977 + 3)() < VAN_SPECIAL_EFFECTS.wheelChance;
+    const fine = noisy ? VAN_SPECIAL_EFFECTS.wheelFine : 0;
+    if (noisy) next = { ...next, toast: `The hamster wheel ran all night. A noise complaint: ${formatMoney(fine)}.` };
+    // Daily trouble and the hater tilt come before the night's cooling (SD 3.4, 3.7).
+    next = nightTrouble({ ...next, player: applyChange(next.player, { money: -(living + fixed + weekly + tax + fine) }) });
+    const quiet = findHome(next.owned.homeId).perk;
+    const cooling = HEAT_DAILY_COOLING + (quiet?.kind === 'quiet' ? quiet.value : 0) + traitValue('nightCooling', next.player.trait, 0);
+    const player = applyChange(next.player, { heat: -cooling });
+    next = climbLikes({ ...next, player }, 1);
+    // Payday: staff grow a little each week, up to their potential.
+    if (payday && next.owned.team.length) next = { ...next, owned: { ...next.owned, team: growStaff(next.owned.team) } };
+    const likesToday = next.flaunt.feed.filter((p) => p.author === 'player' && p.day === next.player.day).reduce((s, p) => s + p.likes, 0);
+    next = { ...next, day: { ...next.day, settledCosts: { fixed: fixed + fine, weekly, tax }, likesToday, livingCosts: next.day.livingCosts + living, slotsCharged: DAY_SLOTS.length } };
+
+    // Skipping moderation carries a risk (SD 1.6): the chance roll, read at the end of the day.
+    if (next.day.moderation === 'skipped' && Math.random() < CHANCE_BASE + CHANCE_HEAT_BONUS[getHeatBand(next.player)]) next = queueEvent(next, 'unmoderated');
+    next = debtCheck(next);
+    // Reputation follows the hater share slowly (SD 3.4, O-M11).
+    const rep = reputationNight(next);
+    next = { ...rep.state, day: { ...rep.state.day, reputationDrift: rep.drift } };
+    if (rep.changed) next = addToFeed(next, [headlinePost(next, 'Night', `${next.player.handle} is now ${next.player.reputationBand}. ${rep.changed === 'worse' ? 'The internet has thoughts.' : 'The internet is softening.'}`)]);
+  }
+  if (!next.day.endEventShown && next.eventQueue.length > 0 && next.day.eventsToday < MAX_EVENTS_PER_DAY) {
+    const [first, ...rest] = sortQueue(next.eventQueue);
+    return markShown({ ...next, eventQueue: rest, day: { ...next.day, endEventShown: true, eventsToday: next.day.eventsToday + 1 }, flow: { phase: 'event', eventId: first.id, chosen: null } }, first.id);
+  }
+  const p = next.player;
+  const costs = next.day.settledCosts ?? { fixed: 0, weekly: 0, tax: 0 };
+  return {
+    ...next,
+    flow: {
+      phase: 'tally',
+      tally: {
+        day: p.day,
+        fansChange: p.fans - next.day.start.fans,
+        hatersChange: p.haters - next.day.start.haters,
+        followersEnd: getFollowers(p),
+        likesToday: next.day.likesToday,
+        income: next.day.income,
+        livingCosts: next.day.livingCosts,
+        fixedCosts: costs.fixed,
+        weeklyCosts: costs.weekly,
+        tax: costs.tax,
+        moneyEnd: p.money,
+        heatStart: next.day.start.heat,
+        heatEnd: getHeat(p),
+        reputation: p.reputationBand,
+        reputationDrift: next.day.reputationDrift ?? 'flat',
+        reputationScore: p.reputationScore,
+        archetype: getArchetype(p),
+      },
+    },
+  };
+}
+
+/**
+ * Brand contracts at night (Milestone 5): each active contract pays its fee
+ * (followers × rate, lifted by a Manager). On its last night the goal is
+ * checked: met → a bonus of a few days' fees; missed → the contract ends,
+ * fans leave and the brand pauses for a season (M3's missed offer).
+ */
+export function settleContracts(state: GameState): GameState {
+  let next = state;
+  const today = next.player.day;
+  let paid = 0;
+  for (const offer of activeContracts(next)) {
+    const entry = next.flaunt.offers[offer.id];
+    const contract = offer.contract!;
+    const fee = contractFee(next, offer);
+    paid += fee;
+    let updated: OfferEntry = { ...entry, paid: (entry.paid ?? 0) + fee };
+    let toast = next.toast;
+    let player = next.player;
+    let pausedUntil = next.flaunt.brandPausedUntil;
+    if (today >= (entry.dueDay ?? today)) {
+      if ((entry.progress ?? 0) >= contract.posts) {
+        const bonus = fee * CONTRACTS.completionBonusDays;
+        paid += bonus;
+        updated = { ...updated, status: 'done', paid: (updated.paid ?? 0) + bonus };
+        toast = `${findBrand(offer.brandId)?.name ?? 'A brand'} contract complete: ${formatMoney(bonus)} bonus.`;
+      } else {
+        const lost = Math.round(player.fans * CONTRACTS.missedFanShare);
+        player = { ...player, fans: player.fans - lost };
+        pausedUntil = { ...pausedUntil, [offer.brandId]: today + MISSED_OFFER.pauseDays };
+        updated = { ...updated, status: 'missed' };
+        toast = `You missed a contract's goal: the pay stops, ${lost} fans left, and the brand paused for a season.`;
+      }
+    }
+    next = { ...next, player, toast, flaunt: { ...next.flaunt, brandPausedUntil: pausedUntil, offers: { ...next.flaunt.offers, [offer.id]: updated } } };
+  }
+  if (!paid) return next;
+  return { ...next, player: { ...next.player, money: next.player.money + paid }, day: { ...next.day, income: next.day.income + paid, contractPay: (next.day.contractPay ?? 0) + paid } };
+}
+
+/** Debt (SD 8.4): day 0 warning, followers fall from day 3, lifeline on day 5, an asset every two days from day 7. */
+export function debtCheck(state: GameState): GameState {
+  let next = state;
+  const p = next.player;
+  const today = p.day;
+  if (p.money >= 0) return p.debt.since === null ? next : bumpStat({ ...next, player: { ...p, debt: { ...p.debt, since: null } } }, 'recovered');
+
+  const since = p.debt.since ?? today;
+  const days = today - since;
+  let player = { ...p, debt: { ...p.debt, since } };
+  if (days === 0) next = queueEvent(next, 'bills-overdue');
+  if (days >= DEBT.lossFromDay) {
+    player = { ...player, fans: Math.max(0, player.fans - Math.round(player.fans * DEBT.fanLossShare)), haters: Math.max(0, player.haters - Math.round(player.haters * DEBT.haterLossShare)) };
+  }
+  const last = p.debt.lastLifelineDay;
+  if (days === DEBT.lifelineDay && (last === null || today - last >= DEBT.lifelineCooldownDays)) next = queueEvent(next, 'lifeline');
+  if (days >= DEBT.assetFromDay && (days - DEBT.assetFromDay) % DEBT.assetEveryDays === 0 && nextAsset(next) !== null) next = queueEvent(next, 'debt-asset');
+  return { ...next, player };
+}
+
+const ASSET_ORDER = ['equipment', 'team', 'pet', 'home'] as const;
+type AssetKind = (typeof ASSET_ORDER)[number];
+
+/** The next asset debt can take, in SD 8.4's order, rotating, skipping what the player doesn't have. */
+function nextAsset(state: GameState): AssetKind | null {
+  for (let i = 0; i < ASSET_ORDER.length; i++) {
+    const kind = ASSET_ORDER[(state.player.debt.assetTurn + i) % ASSET_ORDER.length];
+    if (kind === 'equipment' && Object.values(state.owned.equipment).some((t) => t > 0)) return kind;
+    if (kind === 'team' && state.owned.team.length > 0) return kind;
+    if (kind === 'pet' && state.owned.pets.length > 0) return kind;
+    if (kind === 'home' && findHome(state.owned.homeId).tier > 1) return kind;
+  }
+  return null;
+}
+
+/** Take one asset (SD 8.4): equipment repossessed, a team member leaves, a pet runs away, or the home drops a tier. */
+export function loseAsset(state: GameState): GameState {
+  const kind = nextAsset(state);
+  if (!kind) return state;
+  const turn = (ASSET_ORDER.indexOf(kind) + 1) % ASSET_ORDER.length;
+  const owned = { ...state.owned };
+  let toast = '';
+  if (kind === 'equipment') {
+    const line = EQUIPMENT_LINES.reduce((best, l) => (owned.equipment[l.id] > owned.equipment[best.id] ? l : best), EQUIPMENT_LINES[0]);
+    owned.equipment = { ...owned.equipment, [line.id]: owned.equipment[line.id] - 1 };
+    toast = `${line.name} repossessed: down one tier`;
+  } else if (kind === 'team') {
+    // The most recent hire leaves; a Moderator covering tonight hands moderation back (TM-02).
+    const leaving = owned.team[owned.team.length - 1];
+    const after = removeStaffState({ ...state, owned }, leaving.id);
+    return { ...after, player: { ...after.player, debt: { ...after.player.debt, assetTurn: turn } }, toast: `${leaving.name}, your ${leaving.role.toLowerCase()}, left: you couldn't pay them` };
+  } else if (kind === 'pet') {
+    owned.pets = owned.pets.slice(0, -1);
+    toast = 'Your pet ran away';
+  } else {
+    const current = findHome(owned.homeId);
+    const lower = HOMES.find((h) => h.tier === current.tier - 1) ?? current;
+    Object.assign(owned, refitRoom(owned, lower));
+    toast = `Moved down to ${lower.name}`;
+  }
+  return { ...state, owned, player: { ...state.player, debt: { ...state.player.debt, assetTurn: turn } }, toast };
+}
+
+/** From the tally: start the next day and run the Morning check (SD 9.4). */
+export function startNextDay(): void {
+  updateState((state) => morningOf(state, state.player.day + 1));
+}
+
+/** Set up the Morning of a given day: trend, brand answers, feed, scheduled events. */
+export function morningOf(state: GameState, day: number): GameState {
+  const player = { ...state.player, day };
+  const niche = findNiche(player.niche);
+  let next: GameState = { ...state, player, day: createDay(player), flow: { phase: 'idle' } };
+  // A Moderator takes tonight's moderation, so the Night is free for an action (Milestone 5).
+  if (staffInRole(next, 'Moderator')) next = { ...next, day: { ...next.day, moderation: 'staff' } };
+
+  // Trend of the day: a popular trend can stay up to three days (SD 2.5).
+  const keep = state.trend.dayOfTrend < 3 && (day % 3 !== 0);
+  // v0.5: the next trend is a weighted pick from the niche's trends (harsh pranks come round more often), never today's again.
+  const tag = keep ? state.trend.tag : pickTrend(player, state.trend.tag);
+  next = { ...next, trend: { tag, dayOfTrend: keep ? state.trend.dayOfTrend + 1 : 1 } };
+
+  // Brand answers arrive in the Morning: great and good fit accepted, low declined (SD 2.10).
+  const offers = { ...next.flaunt.offers };
+  const missedBrands: string[] = [];
+  let wardrobe = next.wardrobe;
+  for (const [id, entry] of Object.entries(offers)) {
+    const offer = findOffer(id);
+    if (!offer) continue;
+    if (entry.status === 'applied') {
+      const fit = offerFit(next, offer);
+      if (fit === 'low') offers[id] = { status: 'declined' };
+      else if (offer.contract) {
+        // A contract starts the morning it's accepted, if a contract slot is free (Milestone 5).
+        const running = Object.entries(offers).filter(([oid, e]) => e.status === 'active' && findOffer(oid)?.contract).length;
+        offers[id] = running < contractSlots(next) ? { status: 'active', startDay: day, dueDay: day + offer.contract.days - 1, progress: 0, paid: 0 } : { status: 'declined' };
+      } else {
+        offers[id] = { status: 'accepted', dueDay: day + offer.dueInDays };
+        if (offer.giftItemId && !wardrobe.owned.includes(offer.giftItemId)) wardrobe = { ...wardrobe, owned: [...wardrobe.owned, offer.giftItemId] };
+      }
+    } else if (entry.status === 'accepted' && entry.dueDay !== undefined && entry.dueDay < day) {
+      // Missed due day (SD 2.10; decided Dec 14): the brand pauses for a season, fans leave, and the rival may take the deal.
+      offers[id] = { status: 'missed' };
+      missedBrands.push(offer.brandId);
+    }
+  }
+  // TM-03: closed offers (done, declined, missed) come back a season later, with a feed post.
+  const returning: string[] = [];
+  for (const [id, entry] of Object.entries(offers)) {
+    if (entry.status !== 'done' && entry.status !== 'declined' && entry.status !== 'missed') continue;
+    if (entry.closedDay === undefined) offers[id] = { ...entry, closedDay: day };
+    else if (day - entry.closedDay >= OFFER_RETURN_DAYS) {
+      delete offers[id];
+      returning.push(id);
+    }
+  }
+  next = { ...next, wardrobe, flaunt: { ...next.flaunt, offers } };
+  for (const id of returning) {
+    const offer = findOffer(id);
+    const brand = offer ? findBrand(offer.brandId) : undefined;
+    if (offer && brand) next = addToFeed(next, [{ id: newId('o'), author: offer.brandId, kind: 'offer', day, slot: 'Morning', caption: `${brand.name} is looking for creators again: ${offer.type.toLowerCase()}.`, likes: 0, reach: 'ordinary', comments: [], offerId: id }]);
+  }
+  for (const brandId of missedBrands) {
+    const lost = Math.round(next.player.fans * MISSED_OFFER.fanLossShare);
+    next = {
+      ...next,
+      player: { ...next.player, fans: next.player.fans - lost },
+      flaunt: { ...next.flaunt, brandPausedUntil: { ...next.flaunt.brandPausedUntil, [brandId]: day + MISSED_OFFER.pauseDays } },
+      toast: `You missed a brand's due day: they paused your offers for a season, and ${lost} fans left.`,
+    };
+    if (Math.random() < MISSED_OFFER.rivalTakesChance) {
+      const brand = findBrand(brandId);
+      next = creatorPost(next, rivalFor(next).id, defaultRng, { kind: 'sponsored', tags: ['ad'], caption: `${brand?.name ?? 'a brand'} sent me this. some of us post on time 💅`, eventId: 'rival-took-deal' });
+      next = queueEvent(next, 'rival-took-deal');
+    }
+  }
+
+  // Still trending (SD 2.3): Popular-or-better posts keep gaining likes and a few followers for two more days.
+  let gainFans = 0;
+  let gainHaters = 0;
+  const feed = next.flaunt.feed.map((p) => {
+    if (p.author !== 'player' || !p.stillTrending) return p;
+    const age = day - p.day;
+    if (age > STILL_TRENDING.days) return { ...p, stillTrending: false };
+    if (age < 1) return p;
+    const base = p.likesFinal ?? p.likes;
+    const extra = Math.round(base * STILL_TRENDING.likesShare);
+    gainFans += Math.round((p.earned?.fans ?? 0) * STILL_TRENDING.followersShare);
+    gainHaters += Math.round((p.earned?.haters ?? 0) * STILL_TRENDING.followersShare);
+    return { ...p, likes: p.likes + extra, likesFinal: base + extra, views: p.views ? p.views + extra * VIEWS_PER_LIKE : p.views };
+  });
+  next = { ...next, flaunt: { ...next.flaunt, feed }, player: { ...next.player, fans: next.player.fans + gainFans, haters: next.player.haters + gainHaters } };
+  next = { ...next, player: { ...next.player, engagement: measureEngagement(next) }, day: { ...next.day, start: { ...next.day.start, fans: next.player.fans, haters: next.player.haters } } };
+
+  next = addToFeed(next, [{ id: newId('t'), author: 'flaunt', kind: 'trend', day, slot: 'Morning', caption: `Trending today in ${findTrend(niche.id, tag)?.niche ?? niche.name}`, trendTag: `#${tag}`, likes: 0, reach: 'ordinary', comments: [] }]);
+  next = morningFeed(next, defaultRng);
+
+  // Milestone 6: this week's briefs, a creator request, and the weekly specials.
+  next = morningProgress(next);
+  next = weeklySpecials(next);
+
+  // Action tags fade each night (SD 9.8); scheduled events by date (SD 9.6).
+  next = fadeTags(next);
+  for (const id of scheduledFor(next, day)) next = queueEvent(next, id);
+  if (next.pendingMilestone !== null) return { ...next, flow: { phase: 'milestone', index: next.pendingMilestone }, pendingMilestone: null };
+  return next.eventQueue.length > 0 ? nextEventOrTurn(next) : next;
+}
+
+/**
+ * The next trend (decided Dec 15): a weighted pick from the shared pool,
+ * never today's again. The player's niches' trends come up normally;
+ * other niches' trends only rarely (TREND_ROTATION).
+ */
+export function pickTrend(player: { niche: string; niche2: string | null }, current: string, rng: () => number = defaultRng): string {
+  const list = TRENDS.filter((t) => t.tag !== current);
+  const w = (t: (typeof TRENDS)[number]) => (t.weight ?? 1) * (t.niche === player.niche || t.niche === player.niche2 ? TREND_ROTATION.ownNiche : TREND_ROTATION.otherNiche);
+  let r = rng() * list.reduce((a, t) => a + w(t), 0);
+  for (const t of list) { r -= w(t); if (r <= 0) return t.tag; }
+  return list[list.length - 1]?.tag ?? current;
+}
+
+/** Start over (Settings → Prototype tools, or Profile). */
+export function resetGame(start: StartPoint = 'demo', options: NewGameOptions = {}): void {
+  updateState(() => {
+    // Milestone 6: the first day gets its week's briefs, a request and any weekly specials, as a Morning would.
+    const fresh = weeklySpecials(morningProgress(createInitialState(start, options)));
+    return start === 'new' ? nextEventOrTurn(fresh) : fresh;
+  });
+}
+
+/** Replace the game with a loaded one (a backup or a save code, Milestone 6). */
+export function loadGame(state: GameState): void {
+  updateState(() => state);
+}
+
+/** Change the profile picture and handle (Profile → Edit profile). Never touches the character. */
+export function updateProfile(handle: string, avatar: GameState['player']['avatar']): void {
+  updateState((state) => ({ ...state, player: { ...state.player, handle, avatar } }));
+}

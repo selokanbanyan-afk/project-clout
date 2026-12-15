@@ -1,0 +1,216 @@
+// ─────────────────────────────────────────────────────────────
+// PROGRESSION (Milestone 6, v0.5): counters, the career goal board,
+// weekly briefs, creator requests, follower milestones and
+// achievements. Content is in data/goals.ts.
+//
+//   trackAction   after every action: counters, mastery is done
+//                 in commands; the waiting request is checked.
+//   checkProgress after actions and at Morning: goals, briefs,
+//                 milestones and achievements pay out.
+//   morningProgress at Morning: a new week's briefs, a new request.
+//
+// Pure functions: state in, state out.
+// ─────────────────────────────────────────────────────────────
+
+import { REFERENCE_DAY_INCOME } from '../config/economyConfig';
+import { ACHIEVEMENTS, ACHIEVEMENT_TOKENS, BRIEFS, BRIEF_REWARD, GOALS, MILESTONES, REQUESTS, REQUEST_RULES, type Request, type Reward } from '../data/goals';
+import { findAction, type ActionKind, type ActionMode } from '../data/actions';
+import type { FeedPost } from '../data/feed';
+import { findCreator } from '../data/creators';
+import { traitValue } from '../data/traits';
+import { capGain, sizeToCount } from './events';
+import { getFollowers, getTier, outfitStyle } from './selectors';
+import type { ComposerOptions, GameState, Progress } from './types';
+import { formatMoney } from '../utils/format';
+
+const WEEK = 7;
+export const weekOf = (day: number) => Math.floor((day - 1) / WEEK);
+
+/** A typical day's income at this tier (sizes brief and request pay). */
+export function referenceIncome(state: GameState): number {
+  return REFERENCE_DAY_INCOME[getTier(state.player)];
+}
+
+function withProgress(state: GameState, change: Partial<Progress>): GameState {
+  return { ...state, progress: { ...state.progress, ...change } };
+}
+
+export function bumpStat(state: GameState, key: string, n = 1): GameState {
+  const stats = state.progress.stats;
+  return withProgress(state, { stats: { ...stats, [key]: (stats[key] ?? 0) + n } });
+}
+
+/** Rapport for a creator, sped up by the Charming trait. */
+export function addRapport(state: GameState, creatorId: string, points: number): GameState {
+  const gain = points * traitValue('rapport', state.player.trait, 1);
+  return { ...state, flaunt: { ...state.flaunt, rapport: { ...state.flaunt.rapport, [creatorId]: (state.flaunt.rapport[creatorId] ?? 0) + gain } } };
+}
+
+/** Pay out a reward in any currency. `fans` is an event size (1 = a small ▲), capped like every gain. */
+export function giveReward(state: GameState, reward: Reward): { state: GameState; text: string } {
+  let next = state;
+  const parts: string[] = [];
+  if (reward.money) { next = { ...next, player: { ...next.player, money: next.player.money + reward.money } }; parts.push(`+${formatMoney(reward.money)}`); }
+  if (reward.tokens) { next = { ...next, van: { ...next.van, tokens: next.van.tokens + reward.tokens } }; parts.push(`+${reward.tokens} tokens`); }
+  if (reward.fans) {
+    const followers = getFollowers(next.player);
+    const fans = capGain(next.player, sizeToCount(reward.fans, followers, followers), 0).fans;
+    next = { ...next, player: { ...next.player, fans: next.player.fans + fans } };
+    parts.push(`+${fans} fans`);
+  }
+  if (reward.rapport) {
+    next = addRapport(next, reward.rapport.creator, reward.rapport.points);
+    parts.push(`closer to ${findCreator(reward.rapport.creator)?.handle ?? reward.rapport.creator}`);
+  }
+  return { state: next, text: parts.join(', ') };
+}
+
+// ── After an action ───────────────────────────────────────────
+
+export type ActionInfo = { actionId: string; kind: ActionKind; mode: ActionMode; stars?: number; post?: FeedPost; options: ComposerOptions };
+
+/** Lifetime counters for goals, briefs and achievements. */
+export function trackAction(state: GameState, info: ActionInfo): GameState {
+  const add: Record<string, number> = {};
+  const inc = (k: string) => { add[k] = (add[k] ?? 0) + 1; };
+  if (info.mode === 'manual') { inc('manual'); if (info.stars === 3) inc('threes'); }
+  if (info.kind === 'content' && info.post) {
+    inc('posts');
+    inc(`c_${info.actionId}`);
+    inc(`l_${info.options.location}`);
+    inc(`t_${info.options.tone}`);
+    const style = outfitStyle(state);
+    if (style) inc(`s_${style.toLowerCase()}`);
+    if (info.post.trendTag) inc('trend');
+    if (info.post.reach === 'popular') inc('pops');
+    if (info.post.reach === 'viral') inc('virals');
+    if (info.post.reach === 'mega') inc('megas');
+  }
+  if (info.kind === 'job') { inc('jobs'); inc(`j_${info.actionId}`); }
+  if (info.kind === 'moderation' && info.mode === 'manual') inc('mods');
+  if (info.kind === 'special') inc('specials');
+  const stats = { ...state.progress.stats };
+  for (const [k, n] of Object.entries(add)) stats[k] = (stats[k] ?? 0) + n;
+  return checkRequest(withProgress(state, { stats }), info);
+}
+
+/** Does this action fulfil the waiting creator request? */
+function meets(state: GameState, r: Request, info: ActionInfo): boolean {
+  const n = r.need;
+  if (n.job) return info.actionId === n.job;
+  if (info.kind !== 'content' || !info.post) return false;
+  if (n.content && info.actionId !== n.content) return false;
+  if (n.location && info.options.location !== n.location) return false;
+  if (n.tone && info.options.tone !== n.tone) return false;
+  if (n.style && outfitStyle(state)?.toLowerCase() !== n.style) return false;
+  if (n.stars && (info.mode !== 'manual' || (info.stars ?? 0) < n.stars)) return false;
+  return true;
+}
+
+function checkRequest(state: GameState, info: ActionInfo): GameState {
+  const waiting = state.progress.request;
+  const r = waiting && REQUESTS.find((q) => q.id === waiting.id);
+  if (!waiting || !r || state.player.day > waiting.until || !meets(state, r, info)) return state;
+  let next = withProgress(state, {
+    request: null,
+    nextRequestDay: state.player.day + REQUEST_RULES.gapDays,
+    requestsDone: { ...state.progress.requestsDone, [r.id]: (state.progress.requestsDone[r.id] ?? 0) + 1 },
+  });
+  next = bumpStat(next, 'reqs');
+  const paid = giveReward(next, { money: waiting.pay, fans: REQUEST_RULES.fans, rapport: { creator: r.who, points: REQUEST_RULES.rapport } });
+  next = paid.state;
+  return withProgress(next, { news: [...next.progress.news, `${findCreator(r.who)?.handle ?? r.who}: “${r.thanks}” ${paid.text}`] });
+}
+
+// ── Goals, briefs, milestones, achievements ──────────────────
+
+/** The three goals on the board now. */
+export function openGoals(state: GameState) {
+  return GOALS.filter((g) => !state.progress.goalsDone[g.id]).slice(0, 3);
+}
+
+/**
+ * Pay out everything just completed. Returns the state and the lines
+ * to show; a reached milestone waits in `pendingMilestone`.
+ */
+export function checkProgress(state: GameState): { state: GameState; news: string[] } {
+  let next = withProgress(state, { news: [] });
+  const news: string[] = [...state.progress.news];
+  const pay = (reward: Reward, line: string) => { const r = giveReward(next, reward); next = r.state; news.push(`${line} · ${r.text}`); };
+
+  // Goals: a finished goal frees its place for the next one, so check until nothing more is done.
+  for (let guard = 0; guard < GOALS.length; guard++) {
+    const done = openGoals(next).find((g) => g.value(next) >= g.target);
+    if (!done) break;
+    next = withProgress(next, { goalsDone: { ...next.progress.goalsDone, [done.id]: next.player.day } });
+    pay(done.reward, `Goal: ${done.text}`);
+  }
+
+  // Briefs: counted from the week's start.
+  const week = next.progress.week;
+  for (const id of week.ids) {
+    const b = BRIEFS.find((x) => x.id === id);
+    if (!b || week.done.includes(id)) continue;
+    if ((next.progress.stats[b.stat] ?? 0) - (week.base[b.stat] ?? 0) < b.target) continue;
+    next = withProgress(next, { week: { ...next.progress.week, done: [...next.progress.week.done, id] } });
+    next = bumpStat(next, 'briefs');
+    pay({ money: Math.round(Math.max(BRIEF_REWARD.minMoney, referenceIncome(next) * BRIEF_REWARD.incomeShare)), tokens: BRIEF_REWARD.tokens }, `Brief: ${b.text}`);
+    if (next.progress.week.done.length === 3) pay(BRIEF_REWARD.allThree, 'All three briefs this week');
+  }
+
+  // Milestones: by the most followers ever, so a dip never replays one. One shows at a time.
+  const peak = Math.max(next.progress.peak, getFollowers(next.player));
+  next = withProgress(next, { peak });
+  const m = MILESTONES[next.progress.milestones];
+  if (m && peak >= m.at && next.pendingMilestone === null) {
+    next = withProgress(next, { milestones: next.progress.milestones + 1 });
+    const r = giveReward(next, m.gift);
+    next = { ...r.state, pendingMilestone: next.progress.milestones - 1 };
+  }
+
+  // Achievements.
+  for (const a of ACHIEVEMENTS) {
+    if (next.progress.achievements.includes(a.id) || !a.done(next)) continue;
+    next = withProgress(next, { achievements: [...next.progress.achievements, a.id] });
+    pay({ tokens: ACHIEVEMENT_TOKENS }, `Achievement: ${a.name}`);
+  }
+  return { state: next, news };
+}
+
+// ── Morning ──────────────────────────────────────────────────
+
+/** A stable order for this week (no randomness, so reloading never rerolls the briefs). */
+function weekShuffle<T extends { id: string }>(list: T[], week: number): T[] {
+  const key = (id: string) => { let h = 7 + week * 131; for (const c of id) h = (h * 31 + c.charCodeAt(0)) % 100_003; return h; };
+  return [...list].sort((a, b) => key(a.id) - key(b.id));
+}
+
+/** Morning: a new week brings three briefs; a new creator request may arrive. */
+export function morningProgress(state: GameState): GameState {
+  let next = state;
+  const day = state.player.day;
+  const followers = getFollowers(state.player);
+  const week = weekOf(day);
+  if (week !== state.progress.week.n && followers >= 100) {
+    const ids = weekShuffle(BRIEFS.filter((b) => followers >= b.from), week).slice(0, 3).map((b) => b.id);
+    next = withProgress(next, { week: { n: week, ids, base: { ...next.progress.stats }, done: [] } });
+  }
+  // An expired request is dropped quietly.
+  const waiting = next.progress.request;
+  if (waiting && day > waiting.until) next = withProgress(next, { request: null, nextRequestDay: day + 1 });
+  if (!next.progress.request && day >= next.progress.nextRequestDay) next = offerRequest(next);
+  return checkProgress(next).state;
+}
+
+function offerRequest(state: GameState): GameState {
+  const day = state.player.day;
+  const followers = getFollowers(state.player);
+  const open = REQUESTS.filter((r) => followers >= r.from && day - (state.progress.requestOffered[r.id] ?? -99) >= REQUEST_RULES.repeatAfterDays && (!r.need.job || findAction(r.need.job)));
+  if (!open.length) return state;
+  const fresh = open.filter((r) => !state.progress.requestsDone[r.id]);
+  const pool = fresh.length ? fresh : open;
+  const r = pool[day % pool.length];
+  const times = state.progress.requestsDone[r.id] ?? 0;
+  const pay = Math.round(Math.max(r.money, referenceIncome(state) * REQUEST_RULES.incomeShare) * (1 + times * REQUEST_RULES.repeatRaise));
+  return withProgress(state, { request: { id: r.id, until: day + r.days, pay }, requestOffered: { ...state.progress.requestOffered, [r.id]: day } });
+}

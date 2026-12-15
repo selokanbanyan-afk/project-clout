@@ -1,0 +1,203 @@
+// ─────────────────────────────────────────────────────────────
+// GAME STORE: holds the current game state and tells the
+// interface when it changes.
+//
+// HANDLE WITH CARE: every part of the interface depends on this.
+//   getState()    → read the current state
+//   updateState() → replace it with a new version
+//   subscribe()   → "call me when the state changes"
+// This file knows nothing about React or the page.
+// ─────────────────────────────────────────────────────────────
+
+import { DEMO_CREATOR, NEW_CREATOR } from '../config/gameConfig';
+import { DEMO_FEED } from '../data/feed';
+import { findNiche } from '../data/niches';
+import { BOX_TIERS } from '../data/van';
+import { CREATORS } from '../data/creators';
+import { findTrait, randomTrait } from '../data/traits';
+import { MILESTONES } from '../data/goals';
+import type { DayState, GameState, PlayerStats, Progress, Weekly } from './types';
+
+export function createDay(player: PlayerStats): DayState {
+  const heat = player.trouble.Outrage + player.trouble.Legal + player.trouble.Obsession + player.trouble.Burnout;
+  return {
+    slotIndex: 0,
+    log: [],
+    moderation: 'scheduled',
+    start: { fans: player.fans, haters: player.haters, heat, money: player.money },
+    income: 0,
+    livingCosts: 0,
+    slotsCharged: 0,
+    likesToday: 0,
+    eventsToday: 0,
+    chanceFired: false,
+    tags: [],
+    settledCosts: null,
+  };
+}
+
+export type StartPoint = 'demo' | 'new';
+
+/** Choices for a new game (Milestone 6). Missing values: Fashion, a random trait. */
+export type NewGameOptions = { niche?: string; trait?: string; handle?: string };
+
+/** Fresh progression state (Milestone 6). */
+export function emptyProgress(followers: number, day: number): Progress {
+  return {
+    stats: {},
+    goalsDone: {},
+    week: { n: -1, ids: [], base: {}, done: [] },
+    request: null,
+    requestsDone: {},
+    requestOffered: {},
+    nextRequestDay: day,
+    // A creator who starts past some milestones (the day-6 test creator) doesn't replay them.
+    milestones: MILESTONES.filter((m) => m.at <= followers).length,
+    achievements: [],
+    mastery: {},
+    peak: followers,
+    news: [],
+  };
+}
+
+export function emptyWeekly(): Weekly {
+  return { duel: null, popupWeek: -1, merchWeek: -1 };
+}
+
+/** Creators start at their usual multiple of the player's followers (SD 2.9). */
+function initialCreators(playerFollowers: number): GameState['flaunt']['creators'] {
+  return Object.fromEntries(CREATORS.map((c) => [c.id, { followers: Math.round(Math.max(50, playerFollowers) * c.followerFactor), lastPostDay: 0, captionIndex: 0 }]));
+}
+
+function followersOf(p: { fans: number; haters: number }): number {
+  return p.fans + p.haters;
+}
+
+export function createInitialState(start: StartPoint = 'demo', options: NewGameOptions = {}): GameState {
+  const base = start === 'demo' ? DEMO_CREATOR : NEW_CREATOR;
+  // The day-6 test creator gets a random trait (Dec 15); a new creator gets the chosen one.
+  // Under the test runner nobody gets a trait unless a test asks for one, so results stay repeatable.
+  const testing = Boolean((globalThis as { process?: { env?: Record<string, string | undefined> } }).process?.env?.VITEST);
+  const trait = options.trait && findTrait(options.trait) ? options.trait : testing ? 'none' : randomTrait();
+  const startShare = start === 'new' ? findTrait(trait)?.startHaterShare : undefined;
+  const followers0 = base.fans + base.haters;
+  const haters = startShare !== undefined ? Math.round(followers0 * startShare) : base.haters;
+  const player: PlayerStats = {
+    ...base,
+    handle: options.handle ?? base.handle,
+    haters,
+    fans: followers0 - haters,
+    trait,
+    niche2: null,
+    rebrand: { lastDay: null, rebuildUntil: 0, rebuildMult: 1 },
+    trouble: { ...base.trouble },
+    avatar: { kind: 'character' },
+    niche: options.niche ?? 'Fashion',
+    engagement: start === 'demo' ? 1.1 : 1,
+    debt: { since: null, lastLifelineDay: null, assetTurn: 0 },
+    reputationScore: haters / Math.max(1, followers0),
+    meltdownCapUntil: null,
+  };
+  const niche = findNiche(player.niche);
+  const counters: GameState['van']['counters'] = {};
+  for (const t of BOX_TIERS) counters[t.id] = { sinceEpic: 0, sinceLegendary: 0 };
+
+  const isDemo = start === 'demo';
+  return {
+    player,
+    look: { bodyType: 0, skinTone: 2, hairstyle: 4, hairColour: 1, expression: 'Happy' },
+    wardrobe: isDemo
+      ? {
+          owned: ['white-tee', 'jeans', 'canvas-shoes', 'baby-tee', 'denim-mini', 'platform-sneakers', 'butterfly-clips', 'hoop-earrings'],
+          equipped: { Tops: 'baby-tee', Bottoms: 'denim-mini', Shoes: 'platform-sneakers', Headwear: 'butterfly-clips' },
+          outfits: [{ Tops: 'baby-tee', Bottoms: 'denim-mini', Shoes: 'platform-sneakers', Headwear: 'butterfly-clips' }, { Tops: 'white-tee', Bottoms: 'jeans', Shoes: 'canvas-shoes' }, null],
+        }
+      : {
+          owned: ['white-tee', 'jeans', 'canvas-shoes'],
+          equipped: { Tops: 'white-tee', Bottoms: 'jeans', Shoes: 'canvas-shoes' },
+          outfits: [null, null, null],
+        },
+    owned: {
+      homeId: 'bedroom-corner',
+      placed: isDemo ? { floorR: 'single-bed', shelf: 'full-length-mirror' } : { floorR: 'single-bed' },
+      storage: [],
+      equipment: { camera: 0, lighting: 0, audio: 0, editing: 0 },
+      team: [],
+      pets: [],
+      sets: [],
+      setUp: null,
+    },
+    van: { boxes: {}, tokens: 0, collection: [], counters, toFilm: null, lastPull: null },
+    flaunt: {
+      feed: isDemo ? DEMO_FEED.map((p) => ({ ...p, comments: [...p.comments] })) : [],
+      liked: [],
+      rapport: isDemo ? { june: 5, priya: 3, sasha: 0 } : {},
+      likedOn: {},
+      offers: {},
+      seen: isDemo ? 6 : 0,
+      nextPoolIndex: 0,
+      creators: initialCreators(followersOf(player)),
+      // The first day starts without a Morning hook, so it gets its creator posts from the after-action hook (SD 2.7).
+      creatorQuota: { day: player.day, left: 4 },
+      rivalCue: null,
+      rivalPassed: false,
+      brandPausedUntil: {},
+      collab: null,
+      collabAskedOn: {},
+    },
+    trend: isDemo && niche.id === 'Fashion' ? { tag: 'Y2K', dayOfTrend: 2 } : { tag: niche.trendPool[0], dayOfTrend: 1 },
+    day: createDay(player),
+    flow: { phase: 'idle' },
+    eventQueue: start === 'new' ? [{ id: 'welcome', category: 'scheduled' }] : [],
+    specials: [],
+    flags: [],
+    booked: [],
+    // The demo creator is already past the first hater wave and Heat 25: those cards don't replay.
+    memory: isDemo ? { seen: { 'first-hater-wave': 0 }, seenSeason: {}, castSeen: {}, fired: ['heat:25'], tagWeights: {} } : { seen: {}, seenSeason: {}, castSeen: {}, fired: [], tagWeights: {} },
+    progress: emptyProgress(followers0, base.day),
+    weekly: emptyWeekly(),
+    pendingMilestone: null,
+    pendingCelebration: null,
+    toast: null,
+  };
+}
+
+/**
+ * Fill in anything an older save is missing (Milestone 6): new
+ * fields get their fresh defaults, so old saves keep loading.
+ */
+export function withDefaults(saved: GameState): GameState {
+  const fresh = createInitialState('demo');
+  const player = { ...fresh.player, ...saved.player, trait: saved.player.trait ?? fresh.player.trait };
+  const followers = player.fans + player.haters;
+  return {
+    ...fresh,
+    ...saved,
+    player,
+    progress: { ...emptyProgress(followers, player.day), ...(saved.progress ?? {}) },
+    weekly: { ...emptyWeekly(), ...(saved.weekly ?? {}) },
+    pendingMilestone: saved.pendingMilestone ?? null,
+  };
+}
+
+let state: GameState = createInitialState('demo');
+const listeners = new Set<() => void>();
+
+export function getState(): GameState {
+  return state;
+}
+
+/**
+ * Replace the state with a new version made from the old one.
+ * Always return a NEW object rather than editing the old one;
+ * that's how the interface notices something changed.
+ */
+export function updateState(change: (current: GameState) => GameState): void {
+  state = change(state);
+  listeners.forEach((listener) => listener());
+}
+
+export function subscribe(listener: () => void): () => void {
+  listeners.add(listener);
+  return () => listeners.delete(listener);
+}

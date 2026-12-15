@@ -1,0 +1,64 @@
+.flow__scrim {
+  position: absolute;
+  inset: 0;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--edge-gap);
+  background: var(--color-scrim);
+}
+
+.flow {
+  display: flex;
+  flex-direction: column;
+  max-height: 100%;
+  background: var(--color-surface);
+  border: var(--border-width) solid var(--color-border);
+  border-radius: var(--radius);
+}
+
+.flow--card {
+  width: min(440px, 100%);
+}
+
+.flow--large {
+  width: min(760px, 100%);
+}
+
+.flow__header {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  padding: var(--space-4) var(--space-4) var(--space-3);
+  border-bottom: var(--border-width) solid var(--color-border-soft);
+}
+
+.flow__header h2 {
+  font-size: var(--font-size-heading);
+}
+
+.flow__kicker {
+  font-size: var(--font-size-small);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--color-text-muted);
+}
+
+.flow__body {
+  overflow-y: auto;
+  padding: var(--space-4);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+/* A choice: button with a hint underneath */
+.flow-choice {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  padding: var(--space-3);
+  border: var(--border-width) solid var(--color-border-soft);
+  border-radius: var(--radius);
+}

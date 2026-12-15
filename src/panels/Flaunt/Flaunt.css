@@ -1,0 +1,324 @@
+/* The Flaunt app: its own top bar, a scrolling middle, its own bottom tabs */
+.flaunt {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 0;
+}
+
+.flaunt__bar {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  padding: var(--space-2) var(--space-4);
+  border-bottom: var(--border-width) solid var(--color-border-soft);
+}
+
+.flaunt__logo {
+  font-size: 22px;
+  font-weight: 800;
+  font-style: italic;
+  letter-spacing: -0.02em;
+}
+
+.flaunt__scroll {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  background: var(--color-background);
+}
+
+.flaunt__feed {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding: var(--space-3);
+}
+
+.flaunt__divider {
+  margin: var(--space-1) 0 var(--space-3);
+  padding: var(--space-1) 0;
+  border-top: 2px solid var(--color-accent);
+  font-size: 11px;
+  font-weight: 600;
+  text-align: center;
+  color: var(--color-text-muted);
+}
+
+.flaunt__tabs {
+  display: flex;
+  border-top: var(--border-width) solid var(--color-border);
+  background: var(--color-surface);
+}
+
+.flaunt__tab {
+  font: inherit;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: var(--space-2) 0;
+  background: none;
+  border: none;
+  font-size: 11px;
+  color: var(--color-text-muted);
+  cursor: pointer;
+}
+
+.flaunt__tab.is-active {
+  color: var(--color-text);
+  font-weight: 700;
+  box-shadow: inset 0 3px 0 var(--color-accent);
+}
+
+/* Post cards */
+.post {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: var(--space-3);
+  background: var(--color-surface);
+  border: var(--border-width) solid var(--color-border-soft);
+  border-radius: var(--radius);
+}
+
+.post--trend {
+  border: 2px dashed var(--color-border);
+  text-align: center;
+  align-items: center;
+}
+
+.post__trend-tag {
+  font-size: 24px;
+}
+
+.post--headline {
+  border-width: 2px;
+  border-color: var(--color-text);
+}
+
+.post__headline {
+  padding: var(--space-4);
+  background: var(--color-placeholder);
+  font-size: 18px;
+  font-weight: 700;
+  text-align: center;
+}
+
+.post__head {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.post__who {
+  flex: 1;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1);
+  min-width: 0;
+}
+
+.post__handle {
+  font-weight: 700;
+}
+
+.post__avatar {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border: var(--border-width) solid var(--color-border);
+  border-radius: var(--radius);
+  background: var(--color-placeholder);
+  font-weight: 700;
+  color: var(--color-text-muted);
+}
+
+.post__avatar--big {
+  width: 56px;
+  height: 56px;
+  font-size: 22px;
+}
+
+/* The post image keeps the room's 4:3 shape (SD 2.6) */
+.post__image {
+  font: inherit;
+  aspect-ratio: 4 / 3;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-1);
+  background: var(--color-placeholder);
+  border: var(--border-width) dashed var(--color-border);
+  border-radius: 2px;
+  color: var(--color-text-muted);
+  cursor: pointer;
+}
+
+.post__image.is-static {
+  cursor: default;
+}
+
+.post__caption {
+  font-size: var(--font-size-body);
+}
+
+.post__tag {
+  font-weight: 600;
+}
+
+.post__stats {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+  font-weight: 600;
+}
+
+.post__comment {
+  color: var(--color-text);
+}
+
+.post__action {
+  display: flex;
+}
+
+.post__btn {
+  font: inherit;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  padding: var(--space-1) var(--space-3);
+  background: var(--color-surface);
+  border: var(--border-width) solid var(--color-border);
+  border-radius: var(--radius-pill);
+  font-size: var(--font-size-small);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.post__btn--primary,
+.post__btn.is-liked {
+  background: var(--color-accent);
+  border-color: var(--color-accent);
+  color: var(--color-accent-text);
+}
+
+.post__btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+/* Detail views: post, creator, my posts, offers, stats */
+.flaunt__detail {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-4);
+}
+
+.flaunt__profile-head {
+  display: flex;
+  gap: var(--space-3);
+  align-items: center;
+}
+
+.flaunt__grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 3px;
+}
+
+.flaunt__tile {
+  font: inherit;
+  position: relative;
+  aspect-ratio: 4 / 3;
+  display: flex;
+  align-items: flex-end;
+  justify-content: flex-start;
+  padding: 4px;
+  background: var(--color-placeholder);
+  border: var(--border-width) solid var(--color-border-soft);
+  cursor: pointer;
+}
+
+.flaunt__pin,
+.flaunt__reach {
+  position: absolute;
+  top: 3px;
+  font-size: 9px;
+  font-weight: 700;
+  padding: 0 4px;
+  background: var(--color-accent);
+  color: var(--color-accent-text);
+}
+
+.flaunt__pin { left: 3px; }
+.flaunt__reach { right: 3px; }
+
+.flaunt__play {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--color-text-muted);
+}
+
+.offer {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-3);
+  background: var(--color-surface);
+  border: var(--border-width) solid var(--color-border-soft);
+  border-radius: var(--radius);
+}
+
+.offer__head {
+  font: inherit;
+  flex: 1;
+  display: flex;
+  gap: var(--space-2);
+  align-items: center;
+  padding: 0;
+  background: none;
+  border: none;
+  text-align: left;
+  color: var(--color-text);
+  cursor: pointer;
+}
+
+.offer__fit {
+  font-size: 12px;
+  letter-spacing: 1px;
+}
+
+.stat-block {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding-bottom: var(--space-3);
+  border-bottom: var(--border-width) solid var(--color-border-soft);
+}
+
+.stat-big {
+  font-size: 20px;
+}
+
+/* Fans and haters as one split bar: never a gradient (Bible 6.8) */
+.split-bar {
+  display: flex;
+  height: 12px;
+  border: var(--border-width) solid var(--color-border);
+}
+
+.split-bar__fans { background: var(--color-fan); }
+.split-bar__haters { background: var(--color-hater); }

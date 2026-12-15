@@ -1,0 +1,111 @@
+/* The space between the top bar and the dock */
+.panel-frame {
+  position: absolute;
+  top: calc(var(--top-bar-height) + 2 * var(--edge-gap));
+  bottom: calc(var(--dock-height) + 2 * var(--edge-gap));
+  z-index: 5;
+  display: flex;
+  flex-direction: column;
+  background: var(--color-surface);
+  border: var(--border-width) solid var(--color-border);
+  border-radius: var(--radius);
+}
+
+/* Side sheet: right edge, Studio visible beside it */
+.panel-frame--sheet {
+  right: var(--edge-gap);
+  width: var(--sheet-width);
+}
+
+/* Focus: wide and centred; the Studio dims */
+.panel-frame--focus {
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(var(--focus-max-width), calc(100% - 2 * var(--edge-gap)));
+}
+
+/* App: a tall, phone-like window, centred over the Studio (Flaunt) */
+.panel-frame--app {
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(var(--app-width), calc(100% - 2 * var(--edge-gap)));
+  border-width: 2px;
+  border-color: var(--color-text);
+  border-radius: 14px;
+  overflow: hidden;
+}
+
+/* Map: a large overlay, centred over the Studio */
+.panel-frame--map {
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(var(--map-max-width), calc(100% - 2 * var(--edge-gap)));
+  overflow: hidden;
+}
+
+.panel-frame__header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: var(--space-3) var(--space-4);
+  border-bottom: var(--border-width) solid var(--color-border-soft);
+}
+
+.panel-frame__header h2 {
+  font-size: var(--font-size-heading);
+}
+
+.panel-frame__close {
+  display: flex;
+  padding: var(--space-1);
+  background: none;
+  border: none;
+  border-radius: 50%;
+  color: var(--color-text-muted);
+  cursor: pointer;
+}
+
+.panel-frame__close:hover {
+  color: var(--color-text);
+  background: var(--color-placeholder);
+}
+
+/* Contents scroll inside the panel, not the whole page */
+.panel-frame__body {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding: var(--space-4);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+/* The app and the map manage their own inner layout and scrolling */
+.panel-frame--app .panel-frame__body,
+.panel-frame--map .panel-frame__body {
+  padding: 0;
+  gap: 0;
+  overflow: hidden;
+}
+
+/* Phones (Bible 4.8): sheets become bottom sheets; focus panels,
+   the app and the map go full screen above the dock. */
+@media (max-width: 700px) {
+  .panel-frame--sheet {
+    left: var(--edge-gap);
+    right: var(--edge-gap);
+    width: auto;
+    top: 34%;
+  }
+
+  .panel-frame--focus,
+  .panel-frame--app,
+  .panel-frame--map {
+    top: var(--edge-gap);
+    left: var(--edge-gap);
+    right: var(--edge-gap);
+    width: auto;
+    transform: none;
+  }
+}

@@ -1,0 +1,14 @@
+.toast {
+  position: absolute;
+  bottom: calc(var(--dock-height) + var(--daybar-height) + 3 * var(--edge-gap));
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 30;
+  max-width: min(460px, calc(100% - 2 * var(--edge-gap)));
+  padding: var(--space-2) var(--space-4);
+  background: var(--color-accent);
+  color: var(--color-accent-text);
+  border-radius: var(--radius);
+  font-size: var(--font-size-small);
+  cursor: pointer;
+}

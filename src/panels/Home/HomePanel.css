@@ -1,0 +1,124 @@
+.home {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.furnish {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+/* The room as a 4:3 diagram of its fixed anchors */
+.room-diagram {
+  position: relative;
+  width: 100%;
+  max-width: 640px;
+  aspect-ratio: 4 / 3;
+  background: var(--color-surface);
+  border: var(--border-width) solid var(--color-border);
+  border-radius: var(--radius);
+}
+
+.room-diagram::after {
+  /* floor line */
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 48%;
+  border-top: var(--border-width) dashed var(--color-border-soft);
+  pointer-events: none;
+}
+
+.room-diagram__anchor,
+.room-diagram__fixed {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 2px;
+  font: inherit;
+  font-size: 11px;
+  text-align: center;
+  border-radius: 2px;
+  overflow: hidden;
+}
+
+.room-diagram__anchor {
+  background: var(--color-surface);
+  border: var(--border-width) solid var(--color-text);
+  cursor: pointer;
+  z-index: 1;
+}
+
+.room-diagram__anchor.is-niche { border-style: dotted; border-width: 2px; }
+.room-diagram__anchor.is-signature { border-width: 3px; }
+
+.room-diagram__anchor.is-unused {
+  border: var(--border-width) dashed var(--color-border-soft);
+  background: transparent;
+  cursor: default;
+}
+
+.room-diagram__anchor.is-selected {
+  background: var(--color-accent);
+  border-color: var(--color-accent);
+  color: var(--color-accent-text);
+}
+
+.room-diagram__fixed {
+  background: var(--color-placeholder);
+  color: var(--color-text-muted);
+  border: var(--border-width) dashed var(--color-border-soft);
+}
+
+/* Real estate */
+.estate {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: var(--space-2);
+}
+
+.estate__tier {
+  font: inherit;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  padding: var(--space-2);
+  background: var(--color-surface);
+  border: var(--border-width) solid var(--color-border-soft);
+  border-radius: var(--radius);
+  text-align: left;
+  cursor: pointer;
+}
+
+.estate__tier.is-current { border: 2px solid var(--color-text); }
+.estate__tier.is-selected { background: var(--color-accent); color: var(--color-accent-text); border-color: var(--color-accent); }
+.estate__tier.is-selected .muted { color: inherit; }
+
+.compare-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--font-size-small);
+}
+
+.compare-table th,
+.compare-table td {
+  text-align: left;
+  padding: var(--space-1) var(--space-2);
+  border-bottom: var(--border-width) solid var(--color-border-soft);
+}
+
+.swatch {
+  width: 22px;
+  height: 22px;
+  border: var(--border-width) solid var(--color-border);
+  background: var(--color-placeholder);
+}
+
+@media (max-width: 700px) {
+  .estate { grid-template-columns: repeat(2, 1fr); }
+}

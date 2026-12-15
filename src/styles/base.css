@@ -1,0 +1,255 @@
+/* ─────────────────────────────────────────────────────────────
+   BASE STYLES: page defaults plus a few layout helpers that
+   any page can use. Colours and sizes come from tokens.css.
+   ───────────────────────────────────────────────────────────── */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+/* The game fills the browser window; panels scroll inside themselves. */
+html,
+body,
+#root {
+  height: 100%;
+}
+
+body {
+  margin: 0;
+  overflow: hidden;
+  font-family: var(--font-body);
+  font-size: var(--font-size-body);
+  color: var(--color-text);
+  background: var(--color-background);
+}
+
+h1,
+h2,
+h3,
+p {
+  margin: 0;
+}
+
+ul {
+  margin: 0;
+  padding-left: var(--space-4);
+}
+
+/* Layout helpers */
+
+/* Items stacked vertically with a gap */
+.stack {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+/* Items side by side, wrapping when there isn't room */
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  align-items: center;
+}
+
+/* Responsive grid: as many columns as fit, each at least 220px */
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: var(--space-4);
+}
+
+/* Two columns on wide screens, one on narrow */
+.columns-2 {
+  display: grid;
+  grid-template-columns: 2fr 1fr;
+  gap: var(--space-4);
+  align-items: start;
+}
+
+@media (max-width: 900px) {
+  .columns-2 {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* Small uppercase heading for a group inside a panel */
+.section-title {
+  font-size: var(--font-size-small);
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--color-text-muted);
+}
+
+/* A list of rows separated by thin lines */
+.list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.list > li {
+  padding: var(--space-3) 0;
+  border-bottom: var(--border-width) solid var(--color-border-soft);
+}
+
+.list > li:last-child {
+  border-bottom: none;
+}
+
+/* A button that looks like a link */
+.text-button {
+  font: inherit;
+  padding: 0;
+  background: none;
+  border: none;
+  color: var(--color-text-muted);
+  text-decoration: underline;
+  text-align: left;
+  cursor: pointer;
+}
+
+.text-button:hover {
+  color: var(--color-text);
+}
+
+.muted {
+  color: var(--color-text-muted);
+}
+
+.small {
+  font-size: var(--font-size-small);
+}
+
+/* Single-line text field */
+.text-input {
+  font: inherit;
+  padding: var(--space-2) var(--space-3);
+  border: var(--border-width) solid var(--color-border);
+  border-radius: var(--radius);
+  background: var(--color-surface);
+  color: var(--color-text);
+}
+
+.text-input[aria-invalid='true'] {
+  border-width: 2px;
+}
+
+/* Hidden on screen but still usable by keyboards and screen readers */
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+.block {
+  display: block;
+}
+
+.center {
+  text-align: center;
+}
+
+/* A simple progress meter; an <i> inside marks a threshold */
+.meter {
+  position: relative;
+  height: 8px;
+  border: var(--border-width) solid var(--color-border);
+  border-radius: 2px;
+  background: var(--color-surface);
+}
+
+.meter span {
+  display: block;
+  height: 100%;
+  background: var(--color-accent);
+}
+
+.meter i {
+  position: absolute;
+  top: -3px;
+  bottom: -3px;
+  border-left: 2px solid var(--color-text);
+}
+
+/* Pills: small toggle/choice buttons used across panels */
+.pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1);
+}
+
+.pill {
+  font: inherit;
+  justify-self: start;
+  align-self: flex-start;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: var(--space-1) var(--space-3);
+  font-size: var(--font-size-small);
+  background: var(--color-surface);
+  border: var(--border-width) solid var(--color-border);
+  border-radius: var(--radius-pill);
+  cursor: pointer;
+}
+
+.pill.is-on {
+  background: var(--color-accent);
+  border-color: var(--color-accent);
+  color: var(--color-accent-text);
+}
+
+.pill:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+
+/* Trend tag on any choice that fits today's trend */
+.trend-tag {
+  display: inline-block;
+  padding: 0 5px;
+  border-radius: var(--radius-pill);
+  background: var(--color-accent);
+  color: var(--color-accent-text);
+  font-size: 10px;
+  font-weight: 700;
+}
+
+
+/* Reputation bar (Flaunt Stats, Milestone 4): five bands by hater share, with the score marker. */
+.rep-bar {
+  position: relative;
+  display: flex;
+  height: 18px;
+  margin: var(--space-2) 0 var(--space-1);
+  border: var(--border-width) solid var(--color-border);
+  border-radius: 2px;
+  background: var(--color-surface);
+  font-size: 10px;
+  line-height: 16px;
+}
+.rep-bar__band {
+  overflow: hidden;
+  padding: 0 2px;
+  border-right: 1px dashed var(--color-border);
+  color: var(--color-text-muted, inherit);
+  white-space: nowrap;
+  text-overflow: clip;
+}
+.rep-bar__band:last-of-type { border-right: 0; }
+.rep-bar__band.is-current { background: var(--color-accent); color: var(--color-surface); font-weight: 600; }
+.rep-bar__marker {
+  position: absolute;
+  top: -4px;
+  bottom: -4px;
+  border-left: 2px solid var(--color-text);
+  box-shadow: 0 0 0 1px var(--color-surface);
+}

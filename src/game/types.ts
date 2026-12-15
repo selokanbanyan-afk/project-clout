@@ -1,0 +1,339 @@
+// ─────────────────────────────────────────────────────────────
+// GAME TYPES: the "shape" of the game's data.
+//
+// A type is a description, not a value: it says what fields
+// something must have. TypeScript uses these to warn you when
+// code expects a field that doesn't exist.
+// ─────────────────────────────────────────────────────────────
+
+import type { DaySlot, ReputationBand, TroubleType } from '../config/gameConfig';
+import type { ActionMode, StatChange, ToneId } from '../data/actions';
+import type { WardrobeSlot } from '../data/clothing';
+import type { FeedComment, FeedPost, Reach } from '../data/feed';
+import type { EquipmentLineId } from '../data/equipment';
+import type { LocationId } from '../data/locations';
+import type { AnchorId } from '../data/homes';
+import type { Rarity } from '../data/van';
+import type { StaffMember } from '../data/team';
+
+/**
+ * The profile picture. Separate from the character: changing it
+ * never changes how the character looks in the Studio.
+ */
+export type Avatar = { kind: 'character' } | { kind: 'preset'; id: string } | { kind: 'upload'; src: string };
+
+export type PlayerStats = {
+  handle: string;
+  avatar: Avatar;
+  niche: string;
+  day: number;
+  money: number;
+  fans: number;
+  haters: number;
+  /** Heat is the sum of these four sub-totals, 0–100 (SD 3.7). */
+  trouble: Record<TroubleType, number>;
+  reputationBand: ReputationBand;
+  /** Reputation score: the hater share, followed slowly (Milestone 4, SD 3.4). The band moves only past its line plus a margin. */
+  reputationScore: number;
+  /** After a Meltdown, Heat can't pass 99 until this day (SD 3.9). */
+  meltdownCapUntil: number | null;
+  /** Engagement multiplier, ×0.7 to ×1.5, measured from the last 7 days of posts (SD 2.13, D-05). */
+  engagement: number;
+  /** Debt (SD 8.4): the day the balance first ended a night below $0 (null = not in debt), the last lifeline, the asset rotation. */
+  debt: { since: number | null; lastLifelineDay: number | null; assetTurn: number };
+  /** Starting trait (Milestone 6, data/traits.ts). */
+  trait: string;
+  /** Secondary niche, chosen through the Expansion special (SD 4.9; Milestone 6). */
+  niche2: string | null;
+  /** Rebrand (SD 4.10): the last rebrand day and the "Rebuilding" slowdown. */
+  rebrand: { lastDay: number | null; rebuildUntil: number; rebuildMult: number };
+};
+
+/** Mini-game practice (Milestone 6): plays and three-star runs per mini-game. */
+export type Mastery = Record<string, { plays: number; threes: number }>;
+
+/**
+ * Progression (Milestone 6): counters behind goals, briefs and
+ * achievements; which goals, briefs, requests and milestones are done.
+ */
+export type Progress = {
+  /** Lifetime counters: posts, jobs, threes, trend rides, places (l_park) and more. */
+  stats: Record<string, number>;
+  /** Career goals done, with the day. Three open at a time (data/goals.ts). */
+  goalsDone: Record<string, number>;
+  /** This week's three briefs and the counters when the week began. */
+  week: { n: number; ids: string[]; base: Record<string, number>; done: string[] };
+  /** The creator request waiting to be fulfilled. */
+  request: { id: string; until: number; pay: number } | null;
+  /** Times each request was fulfilled, and when each was last offered. */
+  requestsDone: Record<string, number>;
+  requestOffered: Record<string, number>;
+  nextRequestDay: number;
+  /** How many follower milestones have been reached (index into MILESTONES). */
+  milestones: number;
+  achievements: string[];
+  mastery: Mastery;
+  /** Most followers ever: milestones never replay after a fall. */
+  peak: number;
+  /** Lines to show the player (a goal done, a brief done). Shown on the result and tally screens. */
+  news: string[];
+};
+
+/** Weekly specials (Milestone 6): the rival duel, the pop-up stall and the merch drop. */
+export type Weekly = {
+  duel: { week: number; target: number; done: boolean; score?: number; won?: boolean } | null;
+  popupWeek: number;
+  merchWeek: number;
+};
+
+/** The character's appearance (Style). Not the profile picture. */
+export type Look = {
+  bodyType: number;
+  skinTone: number;
+  hairstyle: number;
+  hairColour: number;
+  expression: string;
+};
+
+export type Wardrobe = {
+  owned: string[];
+  equipped: Partial<Record<WardrobeSlot, string>>;
+  /** Saved outfits (three placeholders). */
+  outfits: (Partial<Record<WardrobeSlot, string>> | null)[];
+};
+
+export type Owned = {
+  homeId: string;
+  /** What sits on each anchor of the room. */
+  placed: Partial<Record<AnchorId, string>>;
+  /** Bought furniture not yet placed. */
+  storage: string[];
+  equipment: Record<EquipmentLineId, number>;
+  /** Hired staff, one per role (Milestone 5). */
+  team: StaffMember[];
+  pets: string[];
+  /** Studio sets owned (Milestone 7). */
+  sets: string[];
+  /** The set standing behind the filming spot, if any (needs the City apartment or bigger). */
+  setUp: string | null;
+};
+
+export type Van = {
+  /** Unopened boxes by tier id. */
+  boxes: Record<string, number>;
+  tokens: number;
+  collection: { name: string; rarity: Rarity; tier: string }[];
+  /** Boxes opened since the last Epic+ / Legendary, per tier. */
+  counters: Record<string, { sinceEpic: number; sinceLegendary: number }>;
+  /** A box set aside to film as Unboxing content. */
+  toFilm: string | null;
+  lastPull: { name: string; rarity: Rarity; tier: string; duplicate: boolean; tokens: number } | null;
+};
+
+/** 'active' = a running brand contract (Milestone 5). */
+export type OfferStatus = 'open' | 'applied' | 'accepted' | 'active' | 'declined' | 'done' | 'missed';
+
+/** An offer's progress. Contracts add their window and goal progress. */
+export type OfferEntry = { status: OfferStatus; dueDay?: number; startDay?: number; progress?: number; paid?: number; /** Milestone 7: last day a contract post wore the brand's piece. */ pieceDay?: number; /** TM-03: the Morning the offer was first seen closed (done, declined or missed). */ closedDay?: number };
+
+export type Flaunt = {
+  feed: FeedPost[];
+  liked: string[];
+  rapport: Record<string, number>;
+  /** Day each creator was last liked (likes raise rapport at most +1 a day). */
+  likedOn: Record<string, number>;
+  offers: Record<string, OfferEntry>;
+  /** How many feed items the player has seen (the dock shows the rest as new). */
+  seen: number;
+  /** Whose turn it is among the other creators (not the rival) to post next. */
+  nextPoolIndex: number;
+  /** Milestone 3: each creator's followers and last post day, kept in state (SD 2.8, 2.9). */
+  creators: Record<string, { followers: number; lastPostDay: number; captionIndex: number }>;
+  /** Other creators' posts still due today (SD 2.7: 3–5 a day). */
+  creatorQuota: { day: number; left: number };
+  /** A trend the player just rode; the rival may copy it on her next post (SD 2.8). */
+  rivalCue: string | null;
+  /** The player has passed the rival (the stat event fired). */
+  rivalPassed: boolean;
+  /** Brands paused after a missed due day, until this day (SD 2.10). */
+  brandPausedUntil: Record<string, number>;
+  /** An accepted collab request: who, and the last day it can be made (SD 2.9). */
+  collab: { creatorId: string; untilDay: number } | null;
+  /** Creators asked for a collab today (one ask a day each). */
+  collabAskedOn: Record<string, number>;
+};
+
+/** One action the player took today. */
+export type DayLogEntry = {
+  actionId: string;
+  mode: ActionMode;
+  slots: DaySlot[];
+  postId?: string;
+};
+
+export type DayState = {
+  /** Index into DAY_SLOTS of the next free slot; = DAY_SLOTS.length when the day is used up. */
+  slotIndex: number;
+  log: DayLogEntry[];
+  /** 'staff' = a Moderator handles tonight; the Night slot is free for an action (Milestone 5). */
+  moderation: 'scheduled' | 'skipped' | 'done' | 'staff';
+  start: { fans: number; haters: number; heat: number; money: number };
+  income: number;
+  livingCosts: number;
+  /** Slots whose living cost has been taken today (each slot once, used or passed). */
+  slotsCharged: number;
+  likesToday: number;
+  eventsToday: number;
+  chanceFired: boolean;
+  /** A job event has played (or been queued) today: at most one a day (Milestone 4). */
+  jobEventFired?: boolean;
+  /** A content event has played (or been queued) today: at most one a day (Milestone 4). */
+  contentEventFired?: boolean;
+  /** Action tags from today, read by chance events (SD 1.8). */
+  tags: string[];
+  /** The end-of-day check has played its one event (SD 9.4: one per check point). */
+  endEventShown?: boolean;
+  /** Tonight's reputation drift, for the tally (Milestone 4). */
+  reputationDrift?: 'up' | 'down' | 'flat';
+  /** The end-of-day costs, once settled (null until then). */
+  settledCosts: { fixed: number; weekly: number; tax: number } | null;
+  /** Brand contract fees paid tonight (Milestone 5). */
+  contractPay?: number;
+};
+
+/**
+ * Options set in the post composer (SD 1.3). There is no "ride the
+ * trend" switch (D-02): trend compatibility is worked out from the
+ * content type, outfit and location (performance.trendCompat). The
+ * pose is cosmetic.
+ */
+export type ComposerOptions = {
+  tone: ToneId;
+  pose: string;
+  location: LocationId;
+  /** Trending sound (the old "popular music" extra), videos and streams. */
+  music: boolean;
+  partnerId?: string;
+  offerId?: string;
+  /** With a secondary niche: which niche the post is made for (SD 4.9, Milestone 6). */
+  forNiche?: 'primary' | 'secondary';
+  /** A niche content action's topic (a genre, prank, dish, workout), v0.5. */
+  topic?: string;
+  /** Expansion and Rebrand reveal: the niche chosen before playing (Milestone 6). */
+  nicheChoice?: string;
+};
+
+export type ActionResult = {
+  actionId: string;
+  mode: ActionMode;
+  stars?: number;
+  /** The mini-game's raw score, 0–1 (Milestone 6). */
+  score?: number;
+  /** Today's twist on this mini-game, if one paid extra. */
+  twist?: string;
+  /** Goals, briefs and requests completed by this action. */
+  news?: string[];
+  change: StatChange;
+  livingCost: number;
+  slots: DaySlot[];
+  post?: { id: string; likesShown: number; likesFinal: number; views?: number; reach: Reach; comments: FeedComment[]; commentCount?: number; trendTag?: string };
+  /** Heat the action added, one entry per source and trouble type (SD 3.7). */
+  heat?: { points: number; trouble: TroubleType; label: string }[];
+  pull?: Van['lastPull'];
+  tierReached?: string;
+};
+
+export type DayTally = {
+  day: number;
+  fansChange: number;
+  hatersChange: number;
+  followersEnd: number;
+  likesToday: number;
+  income: number;
+  livingCosts: number;
+  fixedCosts: number;
+  weeklyCosts: number;
+  /** Household tax tonight (Milestone 5). */
+  tax: number;
+  moneyEnd: number;
+  heatStart: number;
+  heatEnd: number;
+  reputation: ReputationBand;
+  /** Which way reputation moved tonight: towards Beloved (up), towards Notorious (down), or neither. */
+  reputationDrift: 'up' | 'down' | 'flat';
+  reputationScore: number;
+  archetype: string;
+};
+
+/**
+ * The DAY FLOW: which step of the day is on screen.
+ *   idle        → the player chooses the next action
+ *   minigame    → the manual version of an action
+ *   result      → what an action did (and its post in Flaunt)
+ *   celebration → a follower tier was crossed
+ *   event       → an event card (chosen = picked choice, once picked)
+ *   moderation  → tonight's moderation: manual, automatic or skip
+ *   moderating  → the Block / Reply / Like mini-game
+ *   tally       → end-of-day summary
+ */
+export type FlowState =
+  | { phase: 'idle' }
+  | { phase: 'minigame'; actionId: string; options?: ComposerOptions; started?: boolean }
+  | { phase: 'result'; result: ActionResult }
+  | { phase: 'celebration'; tier: string }
+  | { phase: 'milestone'; index: number }
+  | { phase: 'event'; eventId: string; chosen: number | null; result?: EventResult }
+  | { phase: 'moderation' }
+  | { phase: 'moderating'; comments: FeedComment[]; index: number; correct: number }
+  | { phase: 'tally'; tally: DayTally };
+
+/** How a picked choice turned out: the rolled version and what actually changed (Milestone 4). */
+export type EventResult = { variant: 'good' | 'bad' | 'unique'; outcome: string; change: StatChange; followUp?: string; feedPost?: boolean; opensSpecial?: string };
+
+/** What the event engine remembers (SD 9.9): when each event and cast last appeared, armed lines, fresh action tags. */
+export type EventMemory = {
+  seen: Record<string, number>;
+  seenSeason: Record<string, string>;
+  castSeen: Record<string, number>;
+  /** Stat lines that have fired and wait to re-arm (Heat 25 / 50 / 75, outnumbered). */
+  fired: string[];
+  /** Action tags, 1 when used, fading each night (SD 9.8). */
+  tagWeights: Record<string, number>;
+};
+
+export type BookedEvent = { id: string; day: number };
+
+export type QueuedEvent = { id: string; category: 'scheduled' | 'stat' | 'chance' };
+
+export type TrendState = { tag: string; dayOfTrend: number };
+
+/** Everything the game needs to remember. One object, one place. */
+export type GameState = {
+  player: PlayerStats;
+  look: Look;
+  wardrobe: Wardrobe;
+  owned: Owned;
+  van: Van;
+  flaunt: Flaunt;
+  trend: TrendState;
+  day: DayState;
+  flow: FlowState;
+  /** Events waiting to be shown, highest priority first. */
+  eventQueue: QueuedEvent[];
+  /** Special actions currently opened by events. */
+  specials: string[];
+  /** Memory flags set by event choices (SD 9.11). */
+  flags: string[];
+  /** Follow-up events booked by choices; they fire after the next action at stat priority (SD 9.5). */
+  booked: BookedEvent[];
+  memory: EventMemory;
+  /** Goals, briefs, requests, milestones, achievements, mastery (Milestone 6). */
+  progress: Progress;
+  weekly: Weekly;
+  /** A follower milestone waiting to be shown after the current result (Milestone 6). */
+  pendingMilestone: number | null;
+  /** A tier celebration waiting to play after the current result. */
+  pendingCelebration: string | null;
+  /** A short message for the player (toast), e.g. after buying something. */
+  toast: string | null;
+};
