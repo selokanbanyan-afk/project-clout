@@ -1,7 +1,7 @@
 import type { AnchorId } from '../data/homes';
 
 // The id of every panel. The Studio isn't a panel: Studio means no panel is open.
-export type PanelId = 'action' | 'flaunt' | 'map' | 'team' | 'style' | 'home' | 'profile' | 'settings' | 'goals';
+export type PanelId = 'action' | 'flaunt' | 'map' | 'team' | 'style' | 'home' | 'profile' | 'settings' | 'goals' | 'appearance' | 'cash' | 'creator';
 
 /** The Map's destinations (SD 6.2), plus the Real-Estate Office (Milestone 5, decided Dec 14). */
 export type StoreId = 'furniture' | 'equipment' | 'van' | 'clothing' | 'realestate';

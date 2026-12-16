@@ -1,0 +1,228 @@
+// ─────────────────────────────────────────────────────────────
+// CHARACTER CREATOR (M10, ADR-028): opened by Settings → New game.
+// The character stays on screen on the left; six tabs on the right:
+//   Body · Face · Hair · Outfit · Identity · Review
+// Every tab can be opened in any order and every choice is kept while
+// moving between them. Start Day 1 builds the new game from what was
+// chosen (game/commands.ts resetGame); Cancel leaves the game as it is.
+//
+// Every option comes from data/character.ts (the kit's real assets),
+// data/niches.ts and data/traits.ts. Nothing here changes game rules.
+// ─────────────────────────────────────────────────────────────
+
+import { useMemo, useState, type ReactNode } from 'react';
+import type { PanelProps } from '../../app/panelTypes';
+import { Button } from '../../components/Button';
+import { CharacterView } from '../../character/CharacterView';
+import {
+  BODIES, DEFAULT_LOOK, DEFAULT_STARTER, HAIRSTYLES, HAIR_COLOURS, PREVIEW_EXPRESSIONS, SKIN_TONES, STARTER_CHOICES,
+  kitWardrobe, randomLook, randomStarter, type CharacterLook, type Option, type StarterOutfit,
+} from '../../data/character';
+import { FaceFields, HairFields } from './LookFields';
+import { findClothing } from '../../data/clothing';
+import { NICHES } from '../../data/niches';
+import { TRAITS } from '../../data/traits';
+import { resetGame } from '../../game/commands';
+import { checkHandle } from '../../game/selectors';
+import './CharacterCreator.css';
+
+type Tab = 'body' | 'face' | 'hair' | 'outfit' | 'identity' | 'review';
+const TABS: { key: Tab; label: string }[] = [
+  { key: 'body', label: 'Body' }, { key: 'face', label: 'Face' }, { key: 'hair', label: 'Hair' },
+  { key: 'outfit', label: 'Outfit' }, { key: 'identity', label: 'Identity' }, { key: 'review', label: 'Review' },
+];
+
+export function CharacterCreator({ onOpen }: PanelProps) {
+  const [tab, setTab] = useState<Tab>('body');
+  // Step by step: a step opens once the player reaches it with Next; reached steps stay open to go back to.
+  const [reached, setReached] = useState(0);
+  const [look, setLook] = useState<CharacterLook>(DEFAULT_LOOK);
+  const [outfit, setOutfit] = useState<StarterOutfit>(DEFAULT_STARTER);
+  const [handle, setHandle] = useState('');
+  const [niche, setNiche] = useState(NICHES[0].id);
+  const [trait, setTrait] = useState('random');
+  const [expr, setExpr] = useState('calm');
+
+  const wardrobe = useMemo(() => kitWardrobe(outfit), [outfit]);
+  const handleCheck = checkHandle(handle);
+  const handleOk = handle.trim() !== '' && !handleCheck.error;
+  const index = TABS.findIndex((t) => t.key === tab);
+  const canNext = tab !== 'identity' || handleOk;
+  const next = () => { if (!canNext) return; const i = index + 1; setReached((r) => Math.max(r, i)); setTab(TABS[i].key); };
+
+  const face = (change: Partial<CharacterLook['face']>) => setLook((l) => ({ ...l, face: { ...l.face, ...change } }));
+  const randomise = () => { setLook(randomLook()); setOutfit(randomStarter()); };
+  const start = () => {
+    resetGame('new', { niche, trait: trait === 'random' ? undefined : trait, handle: handleCheck.handle, look, outfit });
+    onOpen(null);
+  };
+
+  return (
+    <div className="creator">
+      <section className="creator__stage" aria-label="Your character">
+        <div className="creator__set">
+          <CharacterView look={look} wardrobe={wardrobe} activity={{ kind: 'pose', pose: 'stand', expression: expr }} className="creator__figure" label="Your character" />
+        </div>
+        <div className="creator__tools">
+          <div className="seg" role="radiogroup" aria-label="Preview expression">
+            {PREVIEW_EXPRESSIONS.map((e) => (
+              <button key={e.id} type="button" role="radio" aria-checked={expr === e.id} className={`segb ${expr === e.id ? 'on' : ''}`} onClick={() => setExpr(e.id)}>{e.name}</button>
+            ))}
+          </div>
+          <Button variant="secondary" onClick={randomise} title="A random body, face, hair and outfit. Your name, niche and trait stay.">Randomise look</Button>
+        </div>
+      </section>
+
+      <section className="creator__panel" aria-label="Choices">
+        <ol className="csteps" role="tablist" aria-label="Steps">
+          {TABS.map((t, i) => {
+            const state = i === index ? 'now' : i <= reached ? 'done' : 'next';
+            return (
+              <li key={t.key} className={`cstep cstep--${state}`}>
+                <button type="button" role="tab" aria-selected={i === index} disabled={i > reached} onClick={() => setTab(t.key)} title={i > reached ? 'Finish the steps before this one first' : undefined}>
+                  <span className="cstep__n" aria-hidden="true">{state === 'done' && i < reached ? '✓' : i + 1}</span>
+                  <span className="cstep__l">{t.label}</span>
+                </button>
+              </li>
+            );
+          })}
+        </ol>
+        <div className="creator__body">
+          {tab === 'body' && (
+            <>
+              <Row label="Body type" note="Fixed once you start; every body can wear everything.">
+                <Choices options={BODIES} value={look.body} onPick={(body) => setLook((l) => ({ ...l, body, face: { ...l.face, lash: body === 'male' ? 'soft' : 'flick', lips: body === 'male' ? 'm' : 'f' } }))} big />
+              </Row>
+              <Row label="Skin tone" note="Fixed once you start.">
+                <Swatches options={SKIN_TONES} value={look.tone} onPick={(tone) => setLook((l) => ({ ...l, tone }))} />
+              </Row>
+            </>
+          )}
+
+          {tab === 'face' && <FaceFields look={look} onFace={face} />}
+
+          {tab === 'hair' && <HairFields look={look} onLook={setLook} />}
+
+          {tab === 'outfit' && STARTER_CHOICES.map((c) => (
+            <Row key={c.slot} label={c.label} note="Basic piece; more in the Clothing Stores.">
+              <div className="creator__thumbs creator__thumbs--wide">
+                {c.items.map((id) => {
+                  const item = findClothing(id)!;
+                  const on = outfit[c.slot] === id;
+                  return (
+                    <button key={id} type="button" className={`creator__thumb ${on ? 'on' : ''}`} aria-pressed={on} onClick={() => setOutfit((o) => ({ ...o, [c.slot]: id }))}>
+                      <CharacterView look={look} wardrobe={kitWardrobe({ ...outfit, [c.slot]: id })} activity={{ kind: 'still' }} scale={1} label={item.name} />
+                      <span>{item.name}</span>
+                      <span className="mu">#{item.style}</span>
+                    </button>
+                  );
+                })}
+              </div>
+            </Row>
+          ))}
+
+          {tab === 'identity' && (
+            <>
+              <Row label="Handle">
+                <label className="creator__handle">
+                  <span aria-hidden="true">@</span>
+                  <input className="text-input" value={handle} onChange={(e) => setHandle(e.target.value)} placeholder="your.name" maxLength={21} aria-label="Handle" />
+                </label>
+                <span className={handleCheck.error && handle ? 'inline-error' : 'small muted'}>{handle ? (handleCheck.error ?? `You'll be ${handleCheck.handle}`) : '3 to 20 letters, numbers, "." or "_".'}</span>
+              </Row>
+              <Row label="Niche">
+                <div className="tgrid creator__cards">
+                  {NICHES.map((n) => (
+                    <button key={n.id} type="button" className={`tcard ${niche === n.id ? 'sel' : ''}`} aria-pressed={niche === n.id} onClick={() => setNiche(n.id)}>
+                      <span className="nm">{n.name}<span className="pick">PICKED</span></span>
+                      <span className="ds">{n.fantasy}</span>
+                      <span className="ds">+ {n.strength}</span>
+                      <span className="ds">− {n.weakness}</span>
+                    </button>
+                  ))}
+                </div>
+              </Row>
+              <Row label="Trait">
+                <div className="tgrid creator__cards">
+                  <button type="button" className={`tcard ${trait === 'random' ? 'sel' : ''}`} aria-pressed={trait === 'random'} onClick={() => setTrait('random')}>
+                    <span className="nm">Surprise me<span className="pick">PICKED</span></span>
+                    <span className="ds">A random trait when you start</span>
+                  </button>
+                  {TRAITS.map((t) => (
+                    <button key={t.id} type="button" className={`tcard ${trait === t.id ? 'sel' : ''}`} aria-pressed={trait === t.id} onClick={() => setTrait(t.id)}>
+                      <span className="nm">{t.name}<span className="pick">PICKED</span></span>
+                      <span className="ds">{t.note}</span>
+                    </button>
+                  ))}
+                </div>
+              </Row>
+            </>
+          )}
+
+          {tab === 'review' && (
+            <div className="creator__review">
+              <div className="creator__portrait"><CharacterView look={look} wardrobe={wardrobe} activity={{ kind: 'still', expression: 'happy' }} view="head" scale={3} label="Profile picture" /></div>
+              <dl className="creator__facts">
+                <Fact label="Handle" to={() => setTab('identity')}>{handleOk ? handleCheck.handle : <span className="inline-error">Choose a handle</span>}</Fact>
+                <Fact label="Niche" to={() => setTab('identity')}>{NICHES.find((n) => n.id === niche)?.name}</Fact>
+                <Fact label="Trait" to={() => setTab('identity')}>{trait === 'random' ? 'Surprise me' : TRAITS.find((t) => t.id === trait)?.name}</Fact>
+                <Fact label="Body" to={() => setTab('body')}>{BODIES.find((b) => b.id === look.body)?.name}, {SKIN_TONES.find((t) => t.id === look.tone)?.name}</Fact>
+                <Fact label="Hair" to={() => setTab('hair')}>{HAIRSTYLES.find((h) => h.id === look.hair.style)?.name}, {HAIR_COLOURS.find((c) => c.id === look.hair.color)?.name}</Fact>
+                <Fact label="Outfit" to={() => setTab('outfit')}>{Object.values(outfit).map((id) => findClothing(id!)?.name).join(', ')}</Fact>
+              </dl>
+              <p className="small muted">Body and skin tone stay as they are. Hair, face and makeup can change later in Style.</p>
+            </div>
+          )}
+        </div>
+
+        <footer className="creator__foot">
+          <Button variant="tertiary" onClick={() => onOpen(null)}>Cancel</Button>
+          <span className="creator__steps">{index + 1} of {TABS.length}</span>
+          {index > 0 && <Button variant="secondary" onClick={() => setTab(TABS[index - 1].key)}>Back</Button>}
+          {tab !== 'review'
+            ? <Button onClick={next} disabled={!canNext} sub={canNext ? undefined : 'Choose a handle first'}>Next: {TABS[index + 1].label}</Button>
+            : <Button onClick={start} disabled={!handleOk} sub={handleOk ? undefined : 'Choose a handle first'}>Start Day 1</Button>}
+        </footer>
+      </section>
+    </div>
+  );
+}
+
+export function Row({ label, note, children }: { label: string; note?: ReactNode; children: ReactNode }) {
+  return (
+    <div className="creator__row">
+      <div className="creator__rowh"><b>{label}</b>{note && <span className="mu">{note}</span>}</div>
+      {children}
+    </div>
+  );
+}
+
+export function Choices<T extends string>({ options, value, onPick, big }: { options: Option<T>[]; value: T; onPick: (v: T) => void; big?: boolean }) {
+  return (
+    <div className={`seg ${big ? 'seg--big' : ''}`} role="radiogroup">
+      {options.map((o) => (
+        <button key={o.id} type="button" role="radio" aria-checked={o.id === value} className={`segb ${o.id === value ? 'on' : ''}`} onClick={() => onPick(o.id)}>{o.name}</button>
+      ))}
+    </div>
+  );
+}
+
+export function Swatches<T extends string | number>({ options, value, onPick }: { options: Option<T>[]; value: T; onPick: (v: T) => void }) {
+  return (
+    <div className="creator__swatches" role="radiogroup">
+      {options.map((o) => (
+        <button key={String(o.id)} type="button" role="radio" aria-checked={o.id === value} aria-label={o.name} title={o.name} className={`creator__swatch ${o.id === value ? 'on' : ''}`} style={{ background: o.swatch }} onClick={() => onPick(o.id)} />
+      ))}
+    </div>
+  );
+}
+
+function Fact({ label, children, to }: { label: string; children: ReactNode; to: () => void }) {
+  return (
+    <div className="creator__fact">
+      <dt>{label}</dt>
+      <dd>{children}</dd>
+      <button type="button" className="link" onClick={to}>Change</button>
+    </div>
+  );
+}

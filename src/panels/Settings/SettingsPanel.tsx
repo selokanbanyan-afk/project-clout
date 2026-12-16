@@ -1,6 +1,7 @@
 // ─────────────────────────────────────────────────────────────
-// SETTINGS: opened from Profile. Saves and new game (Milestone 6);
-// sound and language are placeholders. Below them, PROTOTYPE TOOLS: shortcuts
+// SETTINGS (M9 scope, decided Dec 15): exactly these rows, in order:
+//   Save and load · New game · Appearance · Background motion
+// then, below a divider, PROTOTYPE TOOLS: shortcuts
 // to moments that are slow to reach by playing (events, tier-ups,
 // Summer 1 for pets, debt, Heat bands). Not game features.
 // ─────────────────────────────────────────────────────────────
@@ -8,34 +9,39 @@
 import type { PanelProps } from '../../app/panelTypes';
 import { Chip } from '../../components/Bits';
 import { Button } from '../../components/Button';
-import { Icon } from '../../components/Icon';
-import { Placeholder } from '../../components/Placeholder';
 import { REPUTATION_BANDS } from '../../config/gameConfig';
 import { EVENTS } from '../../data/events';
 import { addMoney, jumpToDay, setHeat, setReputation, triggerEvent, triggerNextTier } from '../../game/tools';
 import { useGameState } from '../../app/useGameState';
 import { SavesSection } from './SavesSection';
+import { MotionControl } from './MotionControl';
+import { THEMES, useUiSettings } from '../../app/uiSettings';
 
 export function SettingsPanel({ onOpen }: PanelProps) {
   const state = useGameState();
   const close = () => onOpen(null);
+  const ui = useUiSettings();
 
   return (
     <>
-      <div>
-        <Button variant="secondary" onClick={() => onOpen({ id: 'profile' })}>
-          <span className="row" style={{ gap: 'var(--space-1)' }}>
-            <Icon name="back" size={16} /> Profile
-          </span>
-        </Button>
-      </div>
-      <SavesSection close={close} />
-      <Placeholder label="Settings: sound, language, accessibility (later)" height={60} />
+      <SavesSection close={close} onOpen={onOpen} />
 
+      <section className="settings-row" aria-label="Appearance">
+        <h3 className="settings-row__title">Appearance</h3>
+        <p className="settings-row__note">Theme: {THEMES.find((t) => t.id === ui.theme)?.name}. All ten themes are open.</p>
+        <div><Button variant="secondary" onClick={() => onOpen({ id: 'appearance' })}>Open Appearance</Button></div>
+      </section>
+
+      <section className="settings-row" aria-label="Background motion">
+        <h3 className="settings-row__title">Background motion</h3>
+        <MotionControl />
+      </section>
+
+      <div className="settings-divider" role="separator">Prototype tools · not part of the game</div>
       <div className="stack" style={{ gap: 'var(--space-3)' }}>
-        <h3 className="section-title">
-          Prototype tools <Chip tone="warn">Wireframe only</Chip>
-        </h3>
+        <p className="small muted">
+          Development shortcuts for testing <Chip tone="warn">Prototype only</Chip>
+        </p>
 
         <div className="stack" style={{ gap: 'var(--space-1)' }}>
           <span className="small muted">Show an event card now</span>

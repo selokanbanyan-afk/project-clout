@@ -69,7 +69,7 @@ ul {
   align-items: start;
 }
 
-@media (max-width: 900px) {
+@container app (max-width: 899px) {
   .columns-2 {
     grid-template-columns: 1fr;
   }

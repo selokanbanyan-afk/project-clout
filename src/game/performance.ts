@@ -72,7 +72,7 @@ import { findNiche, hybridTag } from '../data/niches';
 import { findTrait, traitValue } from '../data/traits';
 import { TOPIC_HEAT, findTrend } from '../data/trends';
 import type { Rng } from './rng';
-import { calendar, getFollowers, getTier, getHeatBand, outfitStyle, tierProgress } from './selectors';
+import { calendar, getFollowers, getTier, getHeatBand, outfitStyles, tierProgress } from './selectors';
 import type { ComposerOptions, GameState } from './types';
 
 // ── Types ─────────────────────────────────────────────────────
@@ -292,8 +292,8 @@ export function trendCompat(state: GameState, contentId: string, options: Compos
   const tag = state.trend.tag;
   const def = findTrend(state.player.niche, tag);
   const content = TREND_CONTENT.includes(contentId);
-  const style = outfitStyle(state)?.toLowerCase();
-  const outfit = def?.kind === 'style' && style === def.main;
+  // Dec 16 (M10 expansion): the outfit matches if the trend's style is among its styles.
+  const outfit = def?.kind === 'style' && outfitStyles(state).includes(def.main);
   // A topic trend is ridden by choosing its topic in the niche's own content action.
   const main = def ? (def.kind === 'style' ? outfit : options.topic === def.main && (findContent(contentId)?.options.includes('topic') ?? false)) : false;
   // Milestone 7: a Studio set at home stands in for the places it shows (no reach, no Heat).

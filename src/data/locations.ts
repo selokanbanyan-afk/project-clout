@@ -26,14 +26,16 @@ export type LocationDef = {
   trendFit: string[];
   /** Which content option makes it available ('location' or 'landmark'); none = always. */
   needs?: 'location' | 'landmark';
+  /** The post's caption here (M10 expansion, decision B12: fixed, by location only, for now). SAFE TO EXPERIMENT. */
+  caption: string;
 };
 
 export const LOCATIONS: LocationDef[] = [
-  { id: 'home', name: 'Home', reach: 1, trendFit: ['minimalist'] },
-  { id: 'park', name: 'Park', reach: 1, trendFit: ['cottagecore', 'sporty'], needs: 'location' },
-  { id: 'thrift', name: 'Thrift shop', reach: 1, trendFit: ['y2k', 'grunge', 'vintage'], needs: 'location' },
-  { id: 'street', name: 'City street', reach: 1.15, heat: { points: 4, trouble: 'Obsession' }, tag: 'risk:location', trendFit: ['grunge', 'streetwear'], needs: 'location' },
-  { id: 'landmark', name: 'Landmark', reach: 1.35, heat: { points: 20, trouble: 'Legal' }, tag: 'risk:landmark', trendFit: [], needs: 'landmark' },
+  { id: 'home', name: 'Home', reach: 1, trendFit: ['minimalist'], caption: 'cozy day in ✨' },
+  { id: 'park', name: 'Park', reach: 1, trendFit: ['cottagecore', 'sporty'], needs: 'location', caption: 'touching grass 🌿' },
+  { id: 'thrift', name: 'Thrift shop', reach: 1, trendFit: ['y2k', 'grunge', 'vintage'], needs: 'location', caption: 'thrifted the whole fit' },
+  { id: 'street', name: 'City street', reach: 1.15, heat: { points: 4, trouble: 'Obsession' }, tag: 'risk:location', trendFit: ['grunge', 'streetwear'], needs: 'location', caption: 'city mode on 🏙️' },
+  { id: 'landmark', name: 'Landmark', reach: 1.35, heat: { points: 20, trouble: 'Legal' }, tag: 'risk:landmark', trendFit: [], needs: 'landmark', caption: 'had to get the shot 📸' },
 ];
 
 /** Reach shown as arrows: ▲ for a small boost, ▲▲ for a big one. */

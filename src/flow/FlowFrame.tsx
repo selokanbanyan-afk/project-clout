@@ -13,19 +13,24 @@ type FlowFrameProps = {
   kicker: string;
   title: string;
   size?: 'card' | 'large';
+  /** Shown large at the right of the title bar, e.g. a mini-game's stars. */
+  badge?: ReactNode;
   children: ReactNode;
 };
 
-export function FlowFrame({ kicker, title, size = 'card', children }: FlowFrameProps) {
+export function FlowFrame({ kicker, title, size = 'card', badge, children }: FlowFrameProps) {
+  // E flow card (styles/e2.css): a scrim, then a window with the pink-to-aqua dialog bar.
   return (
-    <div className="flow__scrim">
-      <section className={`flow flow--${size}`} role="dialog" aria-label={title}>
-        <header className="flow__header">
-          <span className="flow__kicker">{kicker}</span>
+    <>
+      <div className="scrim" />
+      <section className={`flow win flow--${size}`} role="dialog" aria-label={title}>
+        <header className={`wh dlg ${badge ? 'wh--badge' : ''}`}>
+          <span className="tag">{kicker}</span>
           <h2>{title}</h2>
+          {badge && <div className="wh__badge">{badge}</div>}
         </header>
-        <div className="flow__body">{children}</div>
+        <div className="wb flow__body">{children}</div>
       </section>
-    </div>
+    </>
   );
 }

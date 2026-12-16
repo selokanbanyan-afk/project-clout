@@ -1,0 +1,56 @@
+{
+ "_comment": "32x32 cells, 2px apart. Rows (y = row * 34): 0 netspace, 1 cyber-sigil, 2 sugar-gloss, 3 night-terminal, 4 nostalgic, 5 aero, 6 metro, 7 crimson. Each entry gives row 0; add row * 34 to y for a theme.",
+ "_rows": [
+  "netspace",
+  "cyber-sigil",
+  "sugar-gloss",
+  "night-terminal",
+  "nostalgic",
+  "aero",
+  "metro",
+  "crimson"
+ ],
+ "_row_step": 34,
+ "studio": {
+  "x": 0,
+  "y": 0,
+  "w": 32,
+  "h": 32,
+  "row": 0
+ },
+ "action": {
+  "x": 34,
+  "y": 0,
+  "w": 32,
+  "h": 32,
+  "row": 0
+ },
+ "flaunt": {
+  "x": 68,
+  "y": 0,
+  "w": 32,
+  "h": 32,
+  "row": 0
+ },
+ "map": {
+  "x": 102,
+  "y": 0,
+  "w": 32,
+  "h": 32,
+  "row": 0
+ },
+ "team": {
+  "x": 136,
+  "y": 0,
+  "w": 32,
+  "h": 32,
+  "row": 0
+ },
+ "menu": {
+  "x": 170,
+  "y": 0,
+  "w": 32,
+  "h": 32,
+  "row": 0
+ }
+}

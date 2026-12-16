@@ -14,6 +14,7 @@ import { ActionButtons } from '../../components/ActionButtons';
 import { LockOverlay, Stat } from '../../components/Bits';
 import { SPECIALS } from '../../data/actions';
 import { startAction } from '../../game/commands';
+import { askConfirm } from '../../components/ConfirmDialog';
 import { slotsLeft } from '../../game/selectors';
 
 /** Expansion and Rebrand need a niche chosen first (Milestone 6). */
@@ -52,7 +53,19 @@ export function SpecialTab({ onCommitted }: { onCommitted: () => void }) {
             miniGame={s.miniGame}
             manualOnly
             disabled={s.slots > slotsLeft(state) || (nicheOptions(state, s.id).length > 0 && !choice[s.id])}
-            onManual={() => { onCommitted(); startAction(s.id, 'manual', { ...DEFAULT_OPTIONS, nicheChoice: choice[s.id] }); }}
+            onManual={() => {
+              const go = () => { onCommitted(); startAction(s.id, 'manual', { ...DEFAULT_OPTIONS, nicheChoice: choice[s.id] }); };
+              // V3 (M9): a rebrand is confirmed, naming the old and the new niche.
+              if (s.id !== 'rebrand-reveal') return go();
+              const to = NICHES.find((n) => n.id === choice[s.id])?.name ?? choice[s.id];
+              askConfirm({
+                title: `Rebrand to ${to}?`,
+                body: <>You leave {state.player.niche} behind. The rebrand plays now and uses {slotsOf(s.slots)} slot{s.slots === 1 ? '' : 's'}.</>,
+                confirm: `Rebrand to ${to}`,
+                keep: `Keep ${state.player.niche}`,
+                onConfirm: go,
+              });
+            }}
             onAuto={() => undefined}
           />
         </div>

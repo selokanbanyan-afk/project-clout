@@ -9,6 +9,7 @@
 // This file knows nothing about React or the page.
 // ─────────────────────────────────────────────────────────────
 
+import { DEFAULT_LOOK, DEFAULT_STARTER, MAYA_LOOK, normalizeLook, type CharacterLook, type StarterOutfit } from '../data/character';
 import { DEMO_CREATOR, NEW_CREATOR } from '../config/gameConfig';
 import { DEMO_FEED } from '../data/feed';
 import { findNiche } from '../data/niches';
@@ -39,7 +40,7 @@ export function createDay(player: PlayerStats): DayState {
 export type StartPoint = 'demo' | 'new';
 
 /** Choices for a new game (Milestone 6). Missing values: Fashion, a random trait. */
-export type NewGameOptions = { niche?: string; trait?: string; handle?: string };
+export type NewGameOptions = { niche?: string; trait?: string; handle?: string; /** M10: the created character and the starter outfit. */ look?: CharacterLook; outfit?: StarterOutfit };
 
 /** Fresh progression state (Milestone 6). */
 export function emptyProgress(followers: number, day: number): Progress {
@@ -105,18 +106,18 @@ export function createInitialState(start: StartPoint = 'demo', options: NewGameO
   const isDemo = start === 'demo';
   return {
     player,
-    look: { bodyType: 0, skinTone: 2, hairstyle: 4, hairColour: 1, expression: 'Happy' },
+    look: isDemo ? MAYA_LOOK : normalizeLook(options.look ?? DEFAULT_LOOK),
     wardrobe: isDemo
       ? {
           owned: ['white-tee', 'jeans', 'canvas-shoes', 'baby-tee', 'denim-mini', 'platform-sneakers', 'butterfly-clips', 'hoop-earrings'],
           equipped: { Tops: 'baby-tee', Bottoms: 'denim-mini', Shoes: 'platform-sneakers', Headwear: 'butterfly-clips' },
           outfits: [{ Tops: 'baby-tee', Bottoms: 'denim-mini', Shoes: 'platform-sneakers', Headwear: 'butterfly-clips' }, { Tops: 'white-tee', Bottoms: 'jeans', Shoes: 'canvas-shoes' }, null],
         }
-      : {
-          owned: ['white-tee', 'jeans', 'canvas-shoes'],
-          equipped: { Tops: 'white-tee', Bottoms: 'jeans', Shoes: 'canvas-shoes' },
-          outfits: [null, null, null],
-        },
+      : (() => {
+          // M10 (A2): a new creator owns and wears the starter pieces they chose: one T-shirt, bottom and pair of shoes.
+          const equipped = { ...DEFAULT_STARTER, ...(options.outfit ?? {}) };
+          return { owned: Object.values(equipped).filter((id): id is string => Boolean(id)), equipped, outfits: [null, null, null] };
+        })(),
     owned: {
       homeId: 'bedroom-corner',
       placed: isDemo ? { floorR: 'single-bed', shelf: 'full-length-mirror' } : { floorR: 'single-bed' },
@@ -174,6 +175,7 @@ export function withDefaults(saved: GameState): GameState {
     ...fresh,
     ...saved,
     player,
+    look: normalizeLook(saved.look),
     progress: { ...emptyProgress(followers, player.day), ...(saved.progress ?? {}) },
     weekly: { ...emptyWeekly(), ...(saved.weekly ?? {}) },
     pendingMilestone: saved.pendingMilestone ?? null,

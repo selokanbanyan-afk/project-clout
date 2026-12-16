@@ -91,7 +91,7 @@
 
 /* Phones (Bible 4.8): sheets become bottom sheets; focus panels,
    the app and the map go full screen above the dock. */
-@media (max-width: 700px) {
+@container app (max-width: 599px) {
   .panel-frame--sheet {
     left: var(--edge-gap);
     right: var(--edge-gap);

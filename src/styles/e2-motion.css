@@ -1,0 +1,159 @@
+/* ───────────────────────────────────────────────────────
+   MOTION (v0.6, ADR-027): everything that moves in the E shell.
+
+   1 · Backgrounds: six layers per theme, moved only with transform and
+       opacity (cheap for the browser, so they stay smooth):
+         bg-c  soft colour clouds that orbit slowly
+         bg-a  far pattern, drifting
+         bg-b  near pattern or theme piece, moving faster or another way
+         bg-d  a theme accent (sparkles, embers, bubbles, data rain)
+         bg-g  one floating light
+         bg-e  a gloss sweep (Netspace and Sugar Gloss)
+       Every drift moves by a whole number of pattern tiles, so the loop
+       has no visible jump.
+       Background motion setting: Full = all layers; Reduced = only the
+       clouds and the light; Off = still. App pauses it during play.
+   2 · Navigation: the selection plate slides between the five items.
+   3 · Screens: a window unrolls from its top edge; what it replaced
+       settles back in when it closes.
+   4 · Notification cards slide in one after another.
+   Interface motion (2 to 4) is off when Background motion is Off or the
+   device asks for reduced motion.
+   ─────────────────────────────────────────────────────── */
+
+/* ── 1 · Backgrounds ───────────────────────────────────── */
+.e2 .bg i { will-change: transform, opacity; backface-visibility: hidden; }
+@keyframes bg-pan { to { transform: translate3d(var(--dx, 0), var(--dy, 0), 0); } }
+@keyframes bg-orbit {
+  0% { transform: translate3d(-5%, -3%, 0) rotate(0deg) scale(1); }
+  33% { transform: translate3d(4%, 2%, 0) rotate(7deg) scale(1.08); }
+  66% { transform: translate3d(1%, 6%, 0) rotate(-5deg) scale(1.03); }
+  100% { transform: translate3d(-5%, -3%, 0) rotate(0deg) scale(1); }
+}
+@keyframes bg-float { 0% { transform: translate3d(-22%, -4%, 0) scale(1); } 50% { transform: translate3d(-2%, 12%, 0) scale(1.12); } 100% { transform: translate3d(12%, 2%, 0) scale(.96); } }
+@keyframes bg-breathe { from { opacity: var(--lo, .35); } to { opacity: var(--hi, 1); } }
+@keyframes bg-spin { to { transform: rotate(360deg); } }
+@keyframes bg-sweep { 0% { transform: translate3d(-75%, 0, 0); } 45%, 100% { transform: translate3d(75%, 0, 0); } }
+
+/* Netspace: white dots at two depths, sparkles that twinkle in turn, pastel clouds, a gloss sweep */
+.e2 .bg-c { inset: -22%; background:
+  radial-gradient(closest-side, rgba(255, 255, 255, .42), transparent) 10% 18% / 44% 58% no-repeat,
+  radial-gradient(closest-side, rgba(124, 247, 240, .30), transparent) 88% 78% / 50% 60% no-repeat,
+  radial-gradient(closest-side, rgba(255, 170, 230, .30), transparent) 62% 8% / 36% 46% no-repeat; }
+.e2 .bg-a { inset: -184px; background: var(--pat-a); background-size: var(--pat-a-size); --dx: 92px; --dy: 46px; }
+.e2 .bg-b { inset: -184px; --dx: -92px; --dy: 184px; --lo: .45; --hi: 1; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='184' height='184' fill='white'%3E%3Cpath fill-opacity='.9' d='M40 22l3.4 10.6L54 36l-10.6 3.4L40 50l-3.4-10.6L26 36l10.6-3.4z'/%3E%3Cpath fill-opacity='.7' d='M140 108l2.2 6.8 6.8 2.2-6.8 2.2-2.2 6.8-2.2-6.8-6.8-2.2 6.8-2.2z'/%3E%3Ccircle fill-opacity='.75' cx='96' cy='60' r='1.8'/%3E%3Ccircle fill-opacity='.6' cx='24' cy='132' r='1.5'/%3E%3Ccircle fill-opacity='.7' cx='164' cy='30' r='1.3'/%3E%3C/svg%3E") 0 0 / 184px 184px; }
+.e2 .bg-d { inset: -184px; --dx: 184px; --dy: 92px; --lo: 1; --hi: .3; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='184' height='184' fill='white'%3E%3Cpath fill-opacity='.85' d='M128 28l2.6 8 8 2.6-8 2.6-2.6 8-2.6-8-8-2.6 8-2.6z'/%3E%3Cpath fill-opacity='.8' d='M58 118l3 9.2 9.2 3-9.2 3-3 9.2-3-9.2-9.2-3 9.2-3z'/%3E%3Ccircle fill='none' stroke='white' stroke-opacity='.5' stroke-width='1.2' cx='150' cy='150' r='6'/%3E%3Ccircle fill-opacity='.7' cx='16' cy='40' r='1.6'/%3E%3C/svg%3E") 0 0 / 184px 184px; }
+.e2 .bg-g { width: 70%; aspect-ratio: 1; left: 45%; top: -30%; background: var(--glow); }
+.e2 .bg-e { inset: 0 -60%; background: linear-gradient(112deg, transparent 43%, rgba(255, 255, 255, .15) 50%, transparent 57%); }
+
+html[data-motion="full"] .e2 .bg-a { animation: bg-pan 13s linear infinite; }
+html[data-motion="full"] .e2 .bg-b { animation: bg-pan 17s linear infinite, bg-breathe 2.8s ease-in-out infinite alternate; }
+html[data-motion="full"] .e2 .bg-d { animation: bg-pan 23s linear infinite, bg-breathe 2.8s ease-in-out infinite alternate; }
+html[data-motion="full"] .e2 .bg-e { animation: bg-sweep 10s cubic-bezier(.45, 0, .25, 1) infinite; }
+html[data-motion="full"] .e2 .bg-c { animation: bg-orbit 24s ease-in-out infinite; }
+html[data-motion="full"] .e2 .bg-g { animation: bg-float 16s ease-in-out infinite alternate; }
+html[data-motion="reduced"] .e2 .bg-c { animation: bg-orbit 48s ease-in-out infinite; }
+html[data-motion="reduced"] .e2 .bg-g { animation: bg-float 32s ease-in-out infinite alternate; }
+html:not([data-motion="full"]) .e2 .bg-e { display: none; }
+
+/* Cyber Sigil: glyphs rise, the great sigil turns and breathes, embers climb, violet clouds */
+html[data-theme="cyber-sigil"] .e2 .bg-c { background:
+  radial-gradient(closest-side, rgba(162, 89, 255, .30), transparent) 8% 70% / 50% 62% no-repeat,
+  radial-gradient(closest-side, rgba(255, 79, 216, .16), transparent) 90% 20% / 42% 54% no-repeat,
+  radial-gradient(closest-side, rgba(89, 160, 255, .14), transparent) 55% 95% / 38% 44% no-repeat; }
+html[data-theme="cyber-sigil"] .e2 .bg-a { inset: -240px; --dx: 0px; --dy: -240px; }
+html[data-theme="cyber-sigil"] .e2 .bg-b { inset: auto; width: 420px; height: 420px; right: -90px; top: 8%; background: var(--pat-b) center / 420px 420px no-repeat; --lo: .3; --hi: .75; }
+html[data-theme="cyber-sigil"] .e2 .bg-d { inset: -320px 0; --dx: 0px; --dy: -320px; --lo: .45; --hi: 1; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Ccircle fill='%23C4A1FF' fill-opacity='.85' cx='22' cy='30' r='1.8'/%3E%3Ccircle fill='%23FF7AE0' fill-opacity='.7' cx='96' cy='12' r='1.3'/%3E%3Ccircle fill='%23C4A1FF' fill-opacity='.6' cx='134' cy='88' r='2.2'/%3E%3Ccircle fill='white' fill-opacity='.6' cx='58' cy='112' r='1.2'/%3E%3Ccircle fill='%23A259FF' fill-opacity='.8' cx='110' cy='146' r='1.6'/%3E%3C/svg%3E") 0 0 / 160px 160px; }
+html[data-theme="cyber-sigil"] .e2 .bg-e { display: none; }
+html[data-theme="cyber-sigil"][data-motion="full"] .e2 .bg-a { animation: bg-pan 22s linear infinite; }
+html[data-theme="cyber-sigil"][data-motion="full"] .e2 .bg-b { animation: bg-spin 70s linear infinite, bg-breathe 5s ease-in-out infinite alternate; }
+html[data-theme="cyber-sigil"][data-motion="full"] .e2 .bg-d { animation: bg-pan 15s linear infinite, bg-breathe 2.2s ease-in-out infinite alternate; }
+
+/* Sugar Gloss: hearts drift, dots twinkle the other way, bubbles rise, candy clouds, a gloss sweep */
+html[data-theme="sugar-gloss"] .e2 .bg-c { background:
+  radial-gradient(closest-side, rgba(255, 255, 255, .55), transparent) 12% 16% / 44% 58% no-repeat,
+  radial-gradient(closest-side, rgba(255, 214, 170, .40), transparent) 86% 80% / 48% 58% no-repeat,
+  radial-gradient(closest-side, rgba(170, 245, 220, .34), transparent) 64% 6% / 34% 44% no-repeat; }
+html[data-theme="sugar-gloss"] .e2 .bg-a { inset: -150px; --dx: 150px; --dy: 150px; }
+html[data-theme="sugar-gloss"] .e2 .bg-b { inset: -152px; --dx: -76px; --dy: 76px; --lo: .3; --hi: 1; background: var(--pat-b); background-size: var(--pat-b-size); }
+html[data-theme="sugar-gloss"] .e2 .bg-d { inset: -440px 0; --dx: 0px; --dy: -440px; --lo: .55; --hi: 1; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220' fill='none' stroke='white'%3E%3Ccircle stroke-opacity='.6' stroke-width='1.6' cx='44' cy='60' r='13'/%3E%3Cpath stroke-opacity='.75' stroke-width='1.6' stroke-linecap='round' d='M37 54a9 9 0 0 1 6-4'/%3E%3Ccircle stroke-opacity='.5' stroke-width='1.4' cx='158' cy='34' r='7'/%3E%3Ccircle stroke-opacity='.55' stroke-width='1.6' cx='176' cy='150' r='18'/%3E%3Cpath stroke-opacity='.7' stroke-width='1.6' stroke-linecap='round' d='M166 142a12 12 0 0 1 8-6'/%3E%3Ccircle stroke-opacity='.45' stroke-width='1.2' cx='84' cy='176' r='5'/%3E%3C/svg%3E") 0 0 / 220px 220px; }
+html[data-theme="sugar-gloss"] .e2 .bg-e { background: linear-gradient(112deg, transparent 42%, rgba(255, 255, 255, .22) 50%, transparent 58%); }
+html[data-theme="sugar-gloss"][data-motion="full"] .e2 .bg-a { animation: bg-pan 19s linear infinite; }
+html[data-theme="sugar-gloss"][data-motion="full"] .e2 .bg-b { animation: bg-pan 11s linear infinite, bg-breathe 2.4s ease-in-out infinite alternate; }
+html[data-theme="sugar-gloss"][data-motion="full"] .e2 .bg-d { animation: bg-pan 26s linear infinite, bg-breathe 4s ease-in-out infinite alternate; }
+
+/* Night Terminal: the grid slides, a scan line passes, data rains down, green glow */
+html[data-theme="night-terminal"] .e2 .bg-c { background:
+  radial-gradient(closest-side, rgba(61, 255, 138, .16), transparent) 10% 80% / 50% 60% no-repeat,
+  radial-gradient(closest-side, rgba(61, 255, 200, .10), transparent) 88% 18% / 44% 54% no-repeat; }
+html[data-theme="night-terminal"] .e2 .bg-a { inset: -160px; --dx: 80px; --dy: 40px; }
+html[data-theme="night-terminal"] .e2 .bg-b { inset: auto; left: 0; right: 0; top: -520px; height: 520px; background: var(--pat-b) 0 0 / 100% 520px no-repeat; --dx: 0px; --dy: 1900px; }
+html[data-theme="night-terminal"] .e2 .bg-d { inset: -720px 0; --dx: 0px; --dy: 720px; --lo: .5; --hi: 1; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='360' fill='%233DFF8A'%3E%3Crect fill-opacity='.5' x='20' y='18' width='2' height='34'/%3E%3Crect fill-opacity='.9' x='20' y='52' width='2' height='4'/%3E%3Crect fill-opacity='.35' x='100' y='140' width='2' height='52'/%3E%3Crect fill-opacity='.85' x='100' y='192' width='2' height='4'/%3E%3Crect fill-opacity='.4' x='180' y='250' width='2' height='26'/%3E%3Crect fill-opacity='.9' x='180' y='276' width='2' height='4'/%3E%3Crect fill-opacity='.3' x='60' y='300' width='2' height='40'/%3E%3Crect fill-opacity='.8' x='60' y='340' width='2' height='4'/%3E%3Crect fill-opacity='.3' x='220' y='80' width='2' height='20'/%3E%3Crect fill-opacity='.8' x='220' y='100' width='2' height='4'/%3E%3C/svg%3E") 0 0 / 240px 360px; }
+html[data-theme="night-terminal"] .e2 .bg-e { display: none; }
+html[data-theme="night-terminal"][data-motion="full"] .e2 .bg-a { animation: bg-pan 9s linear infinite; }
+html[data-theme="night-terminal"][data-motion="full"] .e2 .bg-b { animation: bg-pan 7.5s linear infinite; }
+html[data-theme="night-terminal"][data-motion="full"] .e2 .bg-d { animation: bg-pan 8s linear infinite, bg-breathe 1.7s ease-in-out infinite alternate; }
+
+/* Paused during mini-games, events, the tally and a hidden tab (App sets data-motion-paused) */
+.e2[data-motion-paused] .bg i { animation-play-state: paused; }
+
+/* ── 2 · Navigation: one plate slides between the items ── */
+.e2 .nav { position: relative; --nav-pad: 6px; --nav-gap: 6px; }
+.e2 .nav .ind { position: absolute; top: var(--nav-pad); bottom: var(--nav-pad); left: var(--nav-pad); width: calc((100% - 2 * var(--nav-pad) - 4 * var(--nav-gap)) / 5); border-radius: 9px; background: color-mix(in srgb, var(--navc) 16%, transparent); box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--navc) 60%, transparent); transform: translate3d(calc(var(--i) * (100% + var(--nav-gap))), 0, 0); transition: transform .42s cubic-bezier(.34, 1.36, .5, 1); pointer-events: none; }
+.e2 .navi { z-index: 1; transition: color .2s ease; }
+.e2 .navi.on { background: none; box-shadow: none; }
+.e2 .navi::after { content: ""; position: absolute; left: 22%; right: 22%; bottom: 3px; height: 3px; border-radius: 2px; background: var(--navc); transform: scaleX(0); transition: transform .3s cubic-bezier(.3, .8, .3, 1) .08s; }
+.e2 .navi.on::after { transform: scaleX(1); }
+.e2 .navi .icon { transition: transform .2s ease; }
+.e2 .navi:hover .icon { transform: translateY(-2px); }
+.e2 .navi.on .icon { animation: nav-pick .44s cubic-bezier(.3, 1.5, .5, 1); }
+@keyframes nav-pick { 0% { transform: translateY(0) scale(1); } 40% { transform: translateY(-5px) scale(1.12); } 100% { transform: translateY(0) scale(1); } }
+@container app (max-width: 599px) {
+  .e2 .nav { --nav-pad: 4px; --nav-gap: 2px; }
+  .e2 .navi::after { left: 30%; right: 30%; bottom: 2px; }
+}
+@container app (max-height: 479px) {
+  .e2 .nav { --nav-pad: 4px; --nav-gap: 3px; }
+  .e2 .nav .ind { right: var(--nav-pad); bottom: auto; width: auto; height: calc((100% - 2 * var(--nav-pad) - 4 * var(--nav-gap)) / 5); transform: translate3d(0, calc(var(--i) * (100% + var(--nav-gap))), 0); }
+  .e2 .navi::after { left: 3px; right: auto; top: 22%; bottom: 22%; width: 3px; height: auto; transform: scaleY(0); }
+  .e2 .navi.on::after { transform: scaleY(1); }
+}
+
+/* ── 3 · Screens ───────────────────────────────────────── */
+/* A window unrolls from its top edge, like a tab pulled down; its contents follow a beat later */
+@keyframes win-unroll {
+  from { clip-path: inset(-6px -6px 100% -6px); transform: translate3d(0, -14px, 0); opacity: .4; }
+  60% { opacity: 1; }
+  to { clip-path: inset(-6px -6px -6px -6px); transform: none; opacity: 1; }
+}
+@keyframes rise-in { from { transform: translate3d(0, 10px, 0); opacity: 0; } to { transform: none; opacity: 1; } }
+@keyframes settle-in { from { transform: translate3d(0, -8px, 0) scale(.985); opacity: 0; } to { transform: none; opacity: 1; } }
+@keyframes slide-in { from { transform: translate3d(18px, 0, 0); opacity: 0; } to { transform: none; opacity: 1; } }
+.e2 .app > .panel { animation: win-unroll .44s cubic-bezier(.2, .85, .25, 1) backwards; }
+.e2 .app > .panel > .wb > * { animation: rise-in .36s cubic-bezier(.2, .8, .3, 1) .12s backwards; }
+/* Closing a window: what it replaced settles back in */
+.e2[data-presentation="studio"][data-from="sheet"] .side { animation: slide-in .34s cubic-bezier(.2, .8, .3, 1) backwards; }
+.e2[data-presentation="studio"][data-from="full"] :is(.hud, .stage, .side),
+.e2[data-presentation="sheet"][data-from="full"] :is(.hud, .stage) { animation: settle-in .36s cubic-bezier(.2, .8, .3, 1) backwards; }
+.e2[data-presentation="studio"][data-from="full"] .stage { animation-delay: .05s; }
+.e2[data-presentation="studio"][data-from="full"] .side { animation-delay: .1s; }
+/* The Studio makes room for a side window by sliding, not jumping */
+@container app (min-width: 840px) and (min-height: 480px) {
+  .e2 .app { transition: grid-template-columns .38s cubic-bezier(.3, .8, .25, 1); }
+}
+/* Flow cards (results, events, moderation, the tally) rise into place */
+@keyframes flow-in { from { transform: translate3d(0, 18px, 0) scale(.97); opacity: 0; } to { transform: none; opacity: 1; } }
+@keyframes scrim-in { from { opacity: 0; } to { opacity: 1; } }
+.e2 .scrim { animation: scrim-in .24s ease backwards; }
+.e2 .scrim > .flow { animation: flow-in .36s cubic-bezier(.2, .9, .3, 1.1) backwards; }
+
+/* ── 4 · Notification cards arrive one after another ── */
+.e2 .ncard { animation: slide-in .4s cubic-bezier(.2, .8, .3, 1) backwards; animation-delay: calc(var(--i, 0) * 70ms + 80ms); }
+.e2 .ncard.alert .nic { animation: note-ring 2.4s ease-in-out infinite; }
+@keyframes note-ring { 0%, 100% { box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--pri) 55%, var(--line)), 0 0 0 0 color-mix(in srgb, var(--pri) 40%, transparent); } 50% { box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--pri) 55%, var(--line)), 0 0 0 5px transparent; } }
+
+/* ── Interface motion off ──────────────────────────────── */
+html[data-motion="off"] .e2 :is(.app, .panel, .panel *, .side, .stage, .hud, .ncard, .ncard *, .scrim, .flow, .nav .ind, .navi, .navi *, .navi::after, .slink) { animation: none !important; transition: none !important; }
+@media (prefers-reduced-motion: reduce) {
+  .e2 :is(.app, .panel, .panel *, .side, .stage, .hud, .ncard, .ncard *, .scrim, .flow, .nav .ind, .navi, .navi *, .navi::after, .slink) { animation: none !important; transition: none !important; }
+}

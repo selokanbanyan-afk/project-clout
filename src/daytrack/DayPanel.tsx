@@ -1,0 +1,194 @@
+// ─────────────────────────────────────────────────────────────
+// SIDE COLUMN (v0.6, ADR-027): the Today card and, under it, the
+// notification cards. It sits to the right of the Studio on wide
+// screens; styles/e2.css and e2-build.css arrange it for each size.
+//
+// Today card: the boards' list stepper (four slots, one primary).
+// The primary changes when the answer to "what now?" does:
+//   a slot is free      → Next action (opens the Action list)
+//   the night slot      → Moderate comments · Auto-moderate · Skip tonight
+//   every slot used     → Sleep
+// "Sleep early" is a text link until the day is done. Skipping moderation
+// before the night stays in Action → Moderation.
+//
+// Notification cards: one small window each. They only show state the
+// game already has and open the panel that owns it:
+//   events waiting · a special action open · a brand deal to deliver ·
+//   today's trend · the next goal · brand offers open to you
+//
+// Presentation only: every button calls the command the day track called.
+// ─────────────────────────────────────────────────────────────
+
+import { useGameState } from '../app/useGameState';
+import { Button } from '../components/Button';
+import { Icon, type IconName } from '../components/Icon';
+import { DAY_SLOTS } from '../config/gameConfig';
+import type { PanelRequest } from '../app/panelTypes';
+import { SPECIALS, actionName } from '../data/actions';
+import { OFFERS, findBrand } from '../data/creators';
+import { findTrend } from '../data/trends';
+import { commentsToModerate, goToSleep, moderateAutomatically, moderateManually, skipTonightsModeration } from '../game/commands';
+import { openGoals } from '../game/progress';
+import { NIGHT_INDEX, hasReachedTier, slotsLeft, tierProgress, nextTrendDay } from '../game/selectors';
+import type { GameState } from '../game/types';
+import type { CSSProperties, ReactNode } from 'react';
+import { formatNumber } from '../utils/format';
+
+type Status = 'done' | 'now' | '';
+
+const SLOT_ICON: IconName[] = ['morning', 'afternoon', 'evening', 'night'];
+
+function slotView(state: GameState, index: number, nightModeration: boolean): { tx: string; status: Status } {
+  const slot = DAY_SLOTS[index];
+  const entry = state.day.log.find((e) => e.slots.includes(slot));
+  if (entry) return { tx: `${actionName(entry.actionId)}`, status: 'done' };
+  const current = index === state.day.slotIndex;
+  const past = index < state.day.slotIndex;
+  if (index === NIGHT_INDEX) {
+    if (state.day.moderation === 'done') return { tx: 'Moderated', status: 'done' };
+    if (current) return { tx: nightModeration ? '' : '', status: 'now' };
+    if (past) return { tx: 'Unused', status: 'done' };
+    return { tx: state.day.moderation === 'scheduled' ? 'Moderation' : state.day.moderation === 'staff' ? 'Moderator' : 'Free', status: '' };
+  }
+  if (current) return { tx: '', status: 'now' };
+  return past ? { tx: 'Unused', status: 'done' } : { tx: 'Free', status: '' };
+}
+
+/** "Fashion posts with a Y2K outfit fit best" (a style trend) or "Posts about … fit best" (a topic). */
+function trendLine(state: GameState): string {
+  const def = findTrend(state.player.niche, state.trend.tag);
+  if (!def) return 'Posts that match it reach further';
+  return def.kind === 'style' ? `${def.niche} posts with a ${state.trend.tag} outfit fit best` : `${def.niche} posts about ${def.main} fit best`;
+}
+
+type NoteProps = { index: number; tone?: 'alert'; icon: IconName; cap: string; title: ReactNode; children?: ReactNode; onClick?: () => void };
+
+/** One notification card. A card with somewhere to go is a button; the rest are plain. */
+function Note({ index, tone, icon, cap, title, children, onClick }: NoteProps) {
+  const body = (
+    <>
+      <span className="nic"><Icon name={icon} size={16} /></span>
+      <span className="nb"><span className="cap">{cap}</span><b>{title}</b>{children}</span>
+      {onClick && <span className="go" aria-hidden="true">›</span>}
+    </>
+  );
+  const style = { ['--i' as string]: index } as CSSProperties;
+  return onClick
+    ? <button type="button" className={`ncard ${tone ?? ''}`} style={style} onClick={onClick}>{body}</button>
+    : <div className={`ncard ${tone ?? ''}`} style={style}>{body}</div>;
+}
+
+/** Brand deals the player has to deliver (accepted one-offs with a due day, running contracts). */
+function dealsToDeliver(state: GameState) {
+  return OFFERS.filter((o) => { const s = state.flaunt.offers[o.id]?.status; return s === 'accepted' || s === 'active'; });
+}
+/** Offers the player could apply to today. */
+function offersOpen(state: GameState) {
+  return OFFERS.filter((o) => (state.flaunt.offers[o.id]?.status ?? 'open') === 'open' && hasReachedTier(state.player, o.minTier) && (state.flaunt.brandPausedUntil[o.brandId] ?? 0) <= state.player.day);
+}
+
+export function DayPanel({ onNextAction, onOpen }: { onNextAction: () => void; onOpen: (request: PanelRequest) => void }) {
+  const state = useGameState();
+  const { day, eventQueue, specials, player, trend } = state;
+  const left = slotsLeft(state);
+  // The night slot with moderation still to do (slotsLeft does not count it as a free slot).
+  const nightModeration = day.slotIndex === NIGHT_INDEX && day.moderation === 'scheduled';
+  const dayDone = left === 0 && !nightModeration;
+  const current = DAY_SLOTS[day.slotIndex];
+  const goal = openGoals(state)[0];
+  const tier = tierProgress(player);
+  const openSpecials = SPECIALS.filter((sp) => specials.includes(sp.id));
+  const deals = dealsToDeliver(state);
+  const offers = offersOpen(state);
+  let n = 0;
+
+  return (
+    <aside className="side" aria-label="Today and notifications">
+      <section className={`day win ${nightModeration ? 'n2' : ''}`} aria-label="Today">
+        <div className="wb">
+          <div className="dayh">
+            <b>{dayDone ? `Day ${player.day} done` : 'Today'}</b>
+            <span className="mu">{dayDone ? 'All slots used' : `Day ${player.day}`}</span>
+            <span className="ph">{dayDone ? `Day ${player.day} done` : `Day ${player.day} · ${current}`}</span>
+          </div>
+
+          <ol className="slots" aria-label="Today's slots">
+            {DAY_SLOTS.map((slot, index) => {
+              const { tx, status } = slotView(state, index, nightModeration);
+              return (
+                <li key={slot} className={`slot ${status}`} aria-current={status === 'now' ? 'step' : undefined} title={`${slot}${tx ? `: ${tx}` : ''}`}>
+                  <span className="dot" />
+                  <Icon name={SLOT_ICON[index]} size={16} />
+                  <span className="nm">{slot}</span>
+                  <span className="tx">{tx}</span>
+                </li>
+              );
+            })}
+          </ol>
+
+          <div className="acts">
+            {dayDone ? (
+              <Button onClick={goToSleep} sub={`End Day ${player.day} · see the tally`}>Sleep</Button>
+            ) : nightModeration ? (
+              <>
+                <Button onClick={commentsToModerate(state).length ? moderateManually : moderateAutomatically} sub="Night slot · cools Heat">Moderate comments</Button>
+                <span className="sec2"><Button variant="secondary" onClick={moderateAutomatically} sub="Reduced rewards">Auto-moderate</Button></span>
+                <span className="row2"><Button variant="tertiary" onClick={skipTonightsModeration} title="Frees the Night slot for one more action. Risk: an event at the end of the day that can cost money or fans.">Skip tonight</Button></span>
+              </>
+            ) : (
+              <>
+                <Button onClick={onNextAction} sub={`${current} slot`}>Next action</Button>
+                <span className="row2"><Button variant="tertiary" onClick={goToSleep} title="Ends the day now. Sleeping early still pays the full day's living costs.">Sleep early</Button></span>
+              </>
+            )}
+          </div>
+        </div>
+      </section>
+
+      <div className="notes" aria-label="Notifications">
+        {eventQueue.length > 0 && (
+          <Note index={n++} tone="alert" icon="warning" cap="Waiting" title={`${eventQueue.length} event${eventQueue.length > 1 ? 's' : ''} waiting`}>
+            <span className="mu">Coming up</span>
+          </Note>
+        )}
+        {openSpecials.length > 0 && (
+          <Note index={n++} tone="alert" icon="star" cap="Special action open" title={openSpecials[0].name} onClick={() => onOpen({ id: 'action', tab: 'special' })}>
+            <span className="mu">{openSpecials.length > 1 ? `and ${openSpecials.length - 1} more · ` : ''}Action → Special</span>
+          </Note>
+        )}
+        {deals.length > 0 && (
+          <Note index={n++} tone="alert" icon="mail" cap="Brand deal to deliver" title={findBrand(deals[0].brandId)?.name ?? 'Brand deal'} onClick={() => onOpen({ id: 'flaunt', tab: 'offers' })}>
+            <span className="mu">{(() => { const e = state.flaunt.offers[deals[0].id]; return e?.dueDay ? `Due by Day ${e.dueDay}` : deals[0].type; })()}{deals.length > 1 ? ` · and ${deals.length - 1} more` : ''}</span>
+          </Note>
+        )}
+        {trend.tag ? (
+          <Note index={n++} icon="trend" cap="Trending today" title={`#${trend.tag}${trend.dayOfTrend > 1 ? ` · day ${trend.dayOfTrend}` : ''}`} onClick={() => onOpen({ id: 'action', tab: 'content' })}>
+            <span className="mu">{trendLine(state)}</span>
+          </Note>
+        ) : (
+          <Note index={n++} icon="trend" cap="Trending" title="No trend right now">
+            <span className="mu">The next one starts on Day {nextTrendDay(state)}</span>
+          </Note>
+        )}
+        {goal ? (
+          <Note index={n++} icon="trophy" cap="Next goal" title={goal.text} onClick={() => onOpen({ id: 'goals' })}>
+            <span className="meter"><i style={{ width: `${Math.min(100, Math.round((goal.value(state) / goal.target) * 100))}%` }} /></span>
+            <span className="mu">{goal.hint}</span>
+          </Note>
+        ) : tier.next ? (
+          <Note index={n++} icon="trophy" cap="Next goal" title={`Reach ${tier.next}`} onClick={() => onOpen({ id: 'goals' })}>
+            <span className="meter"><i style={{ width: `${Math.round(tier.fraction * 100)}%` }} /></span>
+            <span className="mu">{formatNumber(tier.needed)} followers to go</span>
+          </Note>
+        ) : (
+          <Note index={n++} icon="trophy" cap="Next goal" title="Top tier reached" />
+        )}
+        {offers.length > 0 && (
+          <Note index={n++} icon="mail" cap="Brand offers" title={`${offers.length} open to you`} onClick={() => onOpen({ id: 'flaunt', tab: 'offers' })}>
+            <span className="mu">Flaunt → Offers</span>
+          </Note>
+        )}
+      </div>
+    </aside>
+  );
+}

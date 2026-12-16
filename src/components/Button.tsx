@@ -4,7 +4,14 @@ import './Button.css';
 type ButtonProps = {
   children: ReactNode;
   onClick?: () => void;
-  variant?: 'primary' | 'secondary';
+  /**
+   * V1 (M9): primary = the one action that moves the game forward (one per view,
+   * or none); secondary = a real alternative; tertiary = optional or occasional
+   * (text style). Unavailable is `disabled` (dashed).
+   */
+  variant?: 'primary' | 'secondary' | 'tertiary';
+  /** A second, smaller line inside the button ("Morning slot"). */
+  sub?: ReactNode;
   disabled?: boolean;
   selected?: boolean;
   title?: string;
@@ -14,6 +21,7 @@ type ButtonProps = {
  * The one button used everywhere.
  *   <Button onClick={...}>Label</Button>
  *   <Button variant="secondary">Label</Button>
+ *   <Button variant="tertiary">Sleep early</Button>
  */
 export function Button({
   children,
@@ -22,14 +30,19 @@ export function Button({
   disabled = false,
   selected = false,
   title,
+  sub,
 }: ButtonProps) {
-  const classes = ['button', `button--${variant}`, selected ? 'button--selected' : '']
+  // E hierarchy (design stylesheet, styles/e2.css): .btn is the flat secondary; .pri the one glossy
+  // primary; .ter text only; .off unavailable (dashed). A second line makes it a two-line button.
+  const level = variant === 'primary' ? 'pri' : variant === 'tertiary' ? 'ter sm' : '';
+  const classes = ['button', `button--${variant}`, 'btn', disabled ? 'off' : level, sub ? 'two' : '', variant === 'primary' && sub ? 'lg' : '', selected ? 'button--selected' : '']
     .filter(Boolean)
     .join(' ');
 
   return (
     <button type="button" className={classes} onClick={onClick} disabled={disabled} title={title}>
-      {children}
+      {sub ? <span>{children}</span> : children}
+      {sub ? <small>{sub}</small> : null}
     </button>
   );
 }

@@ -41,26 +41,27 @@ export function EventCard({ eventId, chosen, result, onOpen }: Props) {
         <span className="small muted">{player.niche} · {getTier(player)}</span>
       </div>
 
-      <div className="event__art">
-        <span className="event__cast">{event.cast}</span>
-        <span className="event__face" title="Your expression">{picked ? '' : event.expression}</span>
+      <div className="cast">
+        <span>{event.cast}</span>
+        {!picked && event.expression && <span className="chip" title="Your expression">{event.expression}</span>}
       </div>
 
       <p>{event.story}</p>
 
       {!picked ? (
-        <div className="event__choices">
+        <div className="choices">
+          {/* Each choice looks the same: a flat button and its hints, so colour never steers the decision (Bible 9.3). */}
           {event.choices.map((choice, i) => {
             const locked = !choiceAvailable(player, choice);
             if (locked && event.hideLocked) return null;
             const need = [choice.requires?.join(' / '), choice.heatMin !== undefined ? `Heat ${choice.heatMin}+` : '', choice.heatMax !== undefined ? `Heat under ${choice.heatMax + 1}` : ''].filter(Boolean).join(' · ');
             return (
-              <button key={choice.label} type="button" className={`event__choice ${locked ? 'is-locked' : ''}`} disabled={locked} onClick={() => chooseEventOption(i)}>
-                <strong>{choice.label}</strong>
-                <span className="event__hints">
-                  {locked ? <span className="row" style={{ gap: 4 }}><Icon name="lock" size={12} /> {need}</span> : choiceHints(choice).map((h) => <span key={h} className="event__hint">{h}</span>)}
+              <div key={choice.label} className="choice">
+                <button type="button" className={`btn lg event__choice ${locked ? 'off' : ''}`} disabled={locked} onClick={() => chooseEventOption(i)}>{choice.label}</button>
+                <span className="hints">
+                  {locked ? <span className="stat"><Icon name="lock" size={16} /> {need}</span> : choiceHints(choice).map((h) => <span key={h} className="stat">{h}</span>)}
                 </span>
-              </button>
+              </div>
             );
           })}
         </div>

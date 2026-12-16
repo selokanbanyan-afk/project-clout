@@ -25,7 +25,7 @@ import {
 } from '../config/gameConfig';
 import type { JobDef, Requirements, StatChange } from '../data/actions';
 import type { LocationId } from '../data/locations';
-import { brandPiece, findClothing } from '../data/clothing';
+import { brandPiece, findClothing, itemStyles } from '../data/clothing';
 import { OFFERS, findOffer, type OfferDef } from '../data/creators';
 import { EQUIPMENT_LINES, equipmentTier } from '../data/equipment';
 import { findFurniture } from '../data/furniture';
@@ -33,7 +33,7 @@ import { findHome } from '../data/homes';
 import { findNiche } from '../data/niches';
 import { traitValue } from '../data/traits';
 import { findTrend } from '../data/trends';
-import { BRAND_PIECE, GAMING_DONATIONS, TRAVEL_RULES } from '../config/contentConfig';
+import { BRAND_PIECE, GAMING_DONATIONS, TRAVEL_RULES, TREND_TIMING } from '../config/contentConfig';
 import { findPet } from '../data/pets';
 import { staffInRole, managerPay, staffWage } from './staff';
 import { AD_REVENUE, CONTRACTS, FAME_PAY, LIVING_COST_PER_SLOT, MONETISATION_FROM, SHOUTOUT_PAY_PER_FOLLOWER, TAX_RATE_BY_HOME_TIER } from '../config/economyConfig';
@@ -296,19 +296,28 @@ export function activeContracts(state: GameState): OfferDef[] {
 // ── Outfit and trend ──
 
 /** The outfit's main style: the most common style tag among equipped pieces. */
-export function outfitStyle(state: GameState): string | null {
+/**
+ * The outfit's styles (Dec 16, M10 expansion: an item can have several styles). Every worn item counts once
+ * for each style it carries; the outfit's styles are the ones the most items share (ties all count).
+ */
+export function outfitStyles(state: GameState): string[] {
   const counts: Record<string, number> = {};
   for (const id of Object.values(state.wardrobe.equipped)) {
-    const style = id ? findClothing(id)?.style : undefined;
-    if (style) counts[style] = (counts[style] ?? 0) + 1;
+    const item = id ? findClothing(id) : undefined;
+    if (item) for (const st of itemStyles(item)) counts[st] = (counts[st] ?? 0) + 1;
   }
-  const best = Object.entries(counts).sort((a, b) => b[1] - a[1])[0];
-  return best ? best[0] : null;
+  const top = Math.max(0, ...Object.values(counts));
+  return top ? Object.keys(counts).filter((k) => counts[k] === top) : [];
+}
+
+/** The outfit's leading style, for display: the first of its styles. */
+export function outfitStyle(state: GameState): string | null {
+  return outfitStyles(state)[0] ?? null;
 }
 
 export function wearsTrend(state: GameState): boolean {
   const def = findTrend(state.player.niche, state.trend.tag);
-  return def?.kind === 'style' && outfitStyle(state)?.toLowerCase() === def.main;
+  return def?.kind === 'style' && outfitStyles(state).includes(def.main);
 }
 
 /** Does a shooting location suit today's trend? (v0.5: from data/trends.ts; trendCompat in game/performance.ts.) */
@@ -431,4 +440,17 @@ export function checkHandle(raw: string): { handle: string; error: string | null
 export function heatArrows(points: number): string {
   const a = arrows(sizeOfHeat(points));
   return points < 0 ? a.replace(/▲/g, '▼') : a;
+}
+
+/** The day the next trend starts (TREND_TIMING, Dec 16): today when one is running. */
+export function nextTrendDay(state: GameState): number {
+  if (state.trend.tag) return state.player.day;
+  const every = TREND_TIMING.everyDays;
+  return state.player.day + (every - ((state.player.day - 1) % every));
+}
+
+/** Does this item count for today's style trend? (Items can carry several styles, Dec 16.) */
+export function itemRidesTrend(state: GameState, item: { style: string; styles?: string[] }): boolean {
+  const def = findTrend(state.player.niche, state.trend.tag);
+  return def?.kind === 'style' && (item.styles ?? [item.style.toLowerCase()]).includes(def.main);
 }

@@ -2,7 +2,7 @@
 // STYLE (GDD 7.1–7.4, SD 6.5): opened by clicking the character.
 // A preview of the character, then three tabs:
 //   Outfit  the wardrobe slots; wear or take off what you OWN
-//   Looks   body type, skin tone, hair, expression
+//   Looks   hair, face and makeup (M10: body and tone are fixed; the expression is picked per post)
 //   Saved   saved outfits to swap in one click
 // Buying clothes is separate: Map → Clothing Stores.
 // ─────────────────────────────────────────────────────────────
@@ -13,8 +13,11 @@ import { useGameState } from '../../app/useGameState';
 import { Chip, Open } from '../../components/Bits';
 import { Tabs } from '../../components/Tabs';
 import { WARDROBE_SLOTS, findClothing, type WardrobeSlot } from '../../data/clothing';
-import { BODY_TYPES, EXPRESSIONS, HAIRSTYLES, HAIR_COLOURS, SKIN_TONES } from '../../data/look';
-import { outfitStyle, wearsTrend } from '../../game/selectors';
+import { kitWardrobe } from '../../data/character';
+import { CharacterView } from '../../character/CharacterView';
+import { FaceFields, HairFields } from '../Creator/LookFields';
+import '../Creator/CharacterCreator.css';
+import { itemRidesTrend, outfitStyle, wearsTrend } from '../../game/selectors';
 import { equip, saveOutfit, setLook, wearOutfit } from '../../game/style';
 import './StylePanel.css';
 
@@ -34,19 +37,16 @@ export function StylePanel({ onOpen }: PanelProps) {
       {/* Character preview */}
       <div className="style__preview">
         <div className="style__figure" aria-label="Character preview">
-          <span className="style__head">{look.expression}</span>
-          <span className="style__body small">
-            {BODY_TYPES[look.bodyType]} · {SKIN_TONES[look.skinTone]}
-            <br />
-            {HAIRSTYLES[look.hairstyle]}, {HAIR_COLOURS[look.hairColour]}
-          </span>
+          <CharacterView look={look} wardrobe={kitWardrobe(wardrobe.equipped)} activity={{ kind: 'pose', pose: 'stand', expression: 'calm' }} scale={2} label="Your character in this outfit" />
         </div>
         <div className="stack" style={{ gap: 'var(--space-2)' }}>
           <span className="section-title">Style</span>
           <strong>#{style ?? 'none'}</strong>
-          <span title={trending ? `Your outfit rides today's #${state.trend.tag}` : `Today's trend is #${state.trend.tag}`}>
-            {trending ? <Chip tone="dark">★ Trending</Chip> : <Chip>#{state.trend.tag} today</Chip>}
-          </span>
+          {state.trend.tag && (
+            <span title={trending ? `Your outfit rides today's #${state.trend.tag}` : `Today's trend is #${state.trend.tag}`}>
+              {trending ? <Chip tone="dark">★ Trending</Chip> : <Chip>#{state.trend.tag} today</Chip>}
+            </span>
+          )}
         </div>
       </div>
 
@@ -73,7 +73,7 @@ export function StylePanel({ onOpen }: PanelProps) {
                 <button key={c!.id} type="button" className={`style__item ${worn ? 'is-worn' : ''}`} onClick={() => equip(slot, worn ? null : c!.id)} aria-pressed={worn} title={worn ? 'Take off' : 'Wear'}>
                   <span className="style__swatch" aria-hidden="true" />
                   <strong className="small">{c!.name}</strong>
-                  {c!.style === state.trend.tag.toLowerCase() ? <span className="trend-tag">#{state.trend.tag}</span> : <span className="small muted">#{c!.style}</span>}
+                  {itemRidesTrend(state, c!) ? <span className="trend-tag">#{state.trend.tag}</span> : <span className="small muted">#{c!.style}</span>}
                 </button>
               );
             })}
@@ -84,13 +84,10 @@ export function StylePanel({ onOpen }: PanelProps) {
       )}
 
       {tab === 'looks' && (
-        <div className="stack">
-          <LookRow label="Body type" options={BODY_TYPES} value={look.bodyType} onChange={(v) => setLook({ bodyType: v })} />
-          <LookRow label="Skin tone" options={SKIN_TONES} value={look.skinTone} onChange={(v) => setLook({ skinTone: v })} />
-          <LookRow label="Hairstyle" options={HAIRSTYLES} value={look.hairstyle} onChange={(v) => setLook({ hairstyle: v })} />
-          <LookRow label="Hair colour" options={HAIR_COLOURS} value={look.hairColour} onChange={(v) => setLook({ hairColour: v })} />
-          <LookRow label="Face / expression" options={EXPRESSIONS} value={EXPRESSIONS.indexOf(look.expression)} onChange={(v) => setLook({ expression: EXPRESSIONS[v] })} />
-          <Open>Whether looks can change after character creation (SD 6.5).</Open>
+        <div className="stack creator">
+          <p className="small muted">Body and skin tone are set when the character is created. Hair, face and makeup can change any time.</p>
+          <HairFields look={look} onLook={(next) => setLook({ hair: next.hair, face: next.face })} />
+          <FaceFields look={look} onFace={(face) => setLook({ face: { ...look.face, ...face } })} />
         </div>
       )}
 
@@ -108,21 +105,6 @@ export function StylePanel({ onOpen }: PanelProps) {
           ))}
         </div>
       )}
-    </div>
-  );
-}
-
-function LookRow({ label, options, value, onChange }: { label: string; options: string[]; value: number; onChange: (v: number) => void }) {
-  return (
-    <div className="look-row">
-      <span className="section-title">{label}</span>
-      <div className="look-row__options">
-        {options.map((o, i) => (
-          <button key={o} type="button" className={`look-row__opt ${i === value ? 'is-active' : ''}`} onClick={() => onChange(i)} aria-pressed={i === value} title={o}>
-            {options.length > 9 ? i + 1 : o}
-          </button>
-        ))}
-      </div>
     </div>
   );
 }

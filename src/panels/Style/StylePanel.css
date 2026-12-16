@@ -12,15 +12,12 @@
 }
 
 .style__figure {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: var(--space-1);
+  /* M10: the assembled character on the stage colour, at 2× (scaled by CharacterView) */
+  display: grid;
+  place-items: end center;
   padding: var(--space-2);
-  background: var(--color-placeholder);
-  border: var(--border-width) dashed var(--color-border);
+  background: var(--stage, var(--color-placeholder));
   border-radius: var(--radius);
-  aspect-ratio: 3 / 4;
 }
 
 .style__head {

@@ -5,6 +5,7 @@
 
 import { findClothing, type WardrobeSlot } from '../data/clothing';
 import { updateState } from './store';
+import { normalizeLook } from '../data/character';
 import type { Look } from './types';
 
 /** Wear an owned piece in its slot, or take the slot off (null). */
@@ -18,8 +19,15 @@ export function equip(slot: WardrobeSlot, itemId: string | null): void {
   });
 }
 
-export function setLook(change: Partial<Look>): void {
-  updateState((state) => ({ ...state, look: { ...state.look, ...change } }));
+/**
+ * Change the look after creation (A6, Dec 16): hair and face only (the expression is picked per post now, M10 expansion). Body and skin tone are
+ * fixed once the character is made, so they are ignored here.
+ */
+export function setLook(change: Partial<Pick<Look, 'hair' | 'face'>>): void {
+  updateState((state) => ({
+    ...state,
+    look: normalizeLook({ ...state.look, ...change, body: state.look.body, tone: state.look.tone, face: { ...state.look.face, ...(change.face ?? {}) }, hair: { ...state.look.hair, ...(change.hair ?? {}) } }),
+  }));
 }
 
 export function saveOutfit(index: number): void {

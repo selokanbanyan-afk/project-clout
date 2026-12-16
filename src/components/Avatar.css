@@ -17,3 +17,6 @@
   font-weight: 600;
   border-style: dashed;
 }
+
+/* The character still: 36×36 art pixels scaled up crisply */
+.avatar--character { image-rendering: pixelated; object-fit: contain; background: var(--stage, var(--color-placeholder)); }

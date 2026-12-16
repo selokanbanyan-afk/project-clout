@@ -80,14 +80,14 @@ import { gameFor, recordPlay, starsFor, twistBonus, twistFor } from './minigames
 import { TWISTS } from '../data/minigames';
 import { TRENDS, findTrend } from '../data/trends';
 import { traitValue } from '../data/traits';
-import { FITNESS_RULES, TREND_ROTATION } from '../config/contentConfig';
+import { FITNESS_RULES, TREND_ROTATION, TREND_TIMING } from '../config/contentConfig';
 import { bumpStat, checkProgress, morningProgress, trackAction } from './progress';
 import { specialOutcome, weeklySpecials } from './specials';
 import { CONTRACTS, VAN_SPECIAL_EFFECTS } from '../config/economyConfig';
 import { formatMoney } from '../utils/format';
 
 /** Automatic content skips the composer: these are its settings (the trend match still counts the outfit). */
-export const DEFAULT_OPTIONS: ComposerOptions = { tone: 'neutral', pose: 'Stand', location: 'home', music: false };
+export const DEFAULT_OPTIONS: ComposerOptions = { tone: 'neutral', pose: 'Stand', location: 'home', music: false, rigPose: 'stand', expression: 'calm' };
 
 // ── Starting and resolving actions ────────────────────────────
 
@@ -166,7 +166,8 @@ function resolveAction(state: GameState, actionId: string, mode: ActionMode, opt
     heatEntries = roll.heat;
     const location = findLocation(options.location);
     tags = [...roll.tags, `tone:${options.tone}`];
-    let caption = `${content.name} · ${location.name.toLowerCase()}`;
+    // M10 expansion (B12): a fixed caption by location; gifted, brand, collab and unboxing posts keep their own.
+    let caption = location.caption;
     let postTags: FeedPost['tags'];
 
     if (content.id === 'gifted' && options.offerId) {
@@ -232,6 +233,8 @@ function resolveAction(state: GameState, actionId: string, mode: ActionMode, opt
       earned: { fans: roll.fans, haters: roll.haters, money: change.money },
       actionId: content.id,
       pose: options.pose,
+      rigPose: options.rigPose,
+      expression: options.expression,
       tone: options.tone,
       stillTrending: roll.reach !== 'ordinary',
       mode,
@@ -294,7 +297,7 @@ function resolveAction(state: GameState, actionId: string, mode: ActionMode, opt
     day: {
       ...next.day,
       slotIndex: next.day.slotIndex + slots.length,
-      log: [...next.day.log, { actionId, mode, slots, postId: post?.id }],
+      log: [...next.day.log, { actionId, mode, slots, postId: post?.id, money: change.money ?? 0 }],
       moderation: isTonightsModeration ? 'done' : next.day.moderation,
       income: next.day.income + Math.max(0, change.money ?? 0),
       livingCosts: next.day.livingCosts + livingCost,
@@ -741,11 +744,13 @@ export function morningOf(state: GameState, day: number): GameState {
   // A Moderator takes tonight's moderation, so the Night is free for an action (Milestone 5).
   if (staffInRole(next, 'Moderator')) next = { ...next, day: { ...next.day, moderation: 'staff' } };
 
-  // Trend of the day: a popular trend can stay up to three days (SD 2.5).
-  const keep = state.trend.dayOfTrend < 3 && (day % 3 !== 0);
-  // v0.5: the next trend is a weighted pick from the niche's trends (harsh pranks come round more often), never today's again.
-  const tag = keep ? state.trend.tag : pickTrend(player, state.trend.tag);
-  next = { ...next, trend: { tag, dayOfTrend: keep ? state.trend.dayOfTrend + 1 : 1 } };
+  // Trends run about twice a month for a few days (TREND_TIMING, Dec 16); the days between are quiet.
+  // v0.5: a new trend is a weighted pick from the niche's trends (harsh pranks come round more often), never the last one again.
+  const phase = (day - 1) % TREND_TIMING.everyDays;
+  const running = phase < TREND_TIMING.lastsDays;
+  const starts = phase === 0 || (running && !state.trend.tag);
+  const tag = !running ? '' : starts ? pickTrend(player, state.trend.tag || state.trend.last || '') : state.trend.tag;
+  next = { ...next, trend: { tag, dayOfTrend: !running ? 0 : starts ? 1 : state.trend.dayOfTrend + 1, last: tag || state.trend.tag || state.trend.last } };
 
   // Brand answers arrive in the Morning: great and good fit accepted, low declined (SD 2.10).
   const offers = { ...next.flaunt.offers };
@@ -819,7 +824,7 @@ export function morningOf(state: GameState, day: number): GameState {
   next = { ...next, flaunt: { ...next.flaunt, feed }, player: { ...next.player, fans: next.player.fans + gainFans, haters: next.player.haters + gainHaters } };
   next = { ...next, player: { ...next.player, engagement: measureEngagement(next) }, day: { ...next.day, start: { ...next.day.start, fans: next.player.fans, haters: next.player.haters } } };
 
-  next = addToFeed(next, [{ id: newId('t'), author: 'flaunt', kind: 'trend', day, slot: 'Morning', caption: `Trending today in ${findTrend(niche.id, tag)?.niche ?? niche.name}`, trendTag: `#${tag}`, likes: 0, reach: 'ordinary', comments: [] }]);
+  if (tag) next = addToFeed(next, [{ id: newId('t'), author: 'flaunt', kind: 'trend', day, slot: 'Morning', caption: `Trending today in ${findTrend(niche.id, tag)?.niche ?? niche.name}`, trendTag: `#${tag}`, likes: 0, reach: 'ordinary', comments: [] }]);
   next = morningFeed(next, defaultRng);
 
   // Milestone 6: this week's briefs, a creator request, and the weekly specials.
@@ -858,6 +863,14 @@ export function resetGame(start: StartPoint = 'demo', options: NewGameOptions = 
 /** Replace the game with a loaded one (a backup or a save code, Milestone 6). */
 export function loadGame(state: GameState): void {
   updateState(() => state);
+}
+
+/** The profile picture's framing. Raise it when HEAD_VIEW changes, so stills taken with the old framing are retaken once. */
+export const PORTRAIT_FRAME = 3;
+
+/** Store the captured still of the character's face, if the profile picture is still the character. */
+export function setCharacterPortrait(src: string): void {
+  updateState((state) => (state.player.avatar.kind === 'character' ? { ...state, player: { ...state.player, avatar: { kind: 'character', src, frame: PORTRAIT_FRAME } } } : state));
 }
 
 /** Change the profile picture and handle (Profile → Edit profile). Never touches the character. */

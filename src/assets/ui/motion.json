@@ -1,0 +1,182 @@
+{
+ "_comment": "Durations in ms unless named _s. Tokens of the same name live in tokens.css as --motion-*. 'reduced' and 'off' are the Background motion setting (S6); Off keeps change feedback as a static chip so the number change is still announced.",
+ "setting": {
+  "options": [
+   "full",
+   "reduced",
+   "off"
+  ],
+  "default": "the device's prefers-reduced-motion → reduced, else full; phones (game box < 600 wide) start at reduced",
+  "stored": "settings storage, outside the save (v4 unchanged)",
+  "html_attribute": "data-motion on <html>",
+  "pause_when": [
+   "a mini-game is open",
+   "an event card is open",
+   "the end-of-day tally is open",
+   "the tab is hidden (visibilitychange)"
+  ],
+  "pause_attribute": "data-motion-paused on .game"
+ },
+ "change_feedback": {
+  "normal": {
+   "count_ms": 400,
+   "chip_ms": 1500,
+   "ring_ms": 300,
+   "easing": "cubic-bezier(0.2, 0.8, 0.2, 1)"
+  },
+  "big": {
+   "count_ms": 900,
+   "chip_ms": 3000,
+   "ring_ms": 300,
+   "easing": "cubic-bezier(0.2, 0.8, 0.2, 1)",
+   "when": "a tier change, or a gain of 100% or more of the value before it (the value at least doubles)"
+  },
+  "batching": {
+   "max_chips_per_well_per_s": 1,
+   "rule": "changes inside the same second add into one chip; the count-up restarts from the shown value"
+  },
+  "reduced": {
+   "count_ms": 0,
+   "chip_ms": 1500,
+   "ring_ms": 0,
+   "note": "number jumps; chip appears and fades with no movement"
+  },
+  "off": {
+   "count_ms": 0,
+   "chip_ms": 1500,
+   "ring_ms": 0,
+   "note": "number jumps; chip shows without fade, then disappears"
+  }
+ },
+ "ambient": {
+  "tile_loop_px": 256,
+  "themes": {
+   "netspace": {
+    "drift_loop_s": 120,
+    "drift_px_per_s": 2.13,
+    "light_period_s": 26
+   },
+   "cyber-sigil": {
+    "drift_loop_s": 140,
+    "drift_px_per_s": 1.83,
+    "light_period_s": 30
+   },
+   "sugar-gloss": {
+    "drift_loop_s": 110,
+    "drift_px_per_s": 2.33,
+    "light_period_s": 24
+   },
+   "night-terminal": {
+    "drift_loop_s": 160,
+    "drift_px_per_s": 1.6,
+    "light_period_s": 34
+   }
+  },
+  "max_px_per_s": 3,
+  "reduced": {
+   "drift": "×3 slower (≤ 0.8 px/s)",
+   "light": "held still"
+  },
+  "off": {
+   "drift": "none",
+   "light": "held still"
+  },
+  "scenes": {
+   "_comment": "v5: every theme is a scene. Speeds are screen px/s at 2×. The 3 px/s ambient cap from the handoff no longer applies to scene themes (team, Dec 16). Large areas never change more than twice a second (below the 3-flashes rule). Netspace, Cyber Sigil, Sugar Gloss and Night Terminal also keep their original drifting pattern (.game::before, 256 px loop) on top of the scene at 70% opacity.",
+   "nostalgic": {
+    "clouds-far": "drift right 1 width / 150 s (12.8 px/s)",
+    "clouds-near": "1 width / 80 s (24 px/s)",
+    "wind": "gusts over the hill, 1 width / 24 s (80 px/s), masked to the hill",
+    "birds": "flock crosses the sky every 40 s, 4 wing frames / 600 ms",
+    "grass": "front fringe sways, 4 frames / 1.6 s"
+   },
+   "aero": {
+    "rays": "sun rays turn, 4 frames / 3 s",
+    "clouds-far": "1 width / 150 s",
+    "clouds-near": "1 width / 80 s",
+    "bubbles-back": "rise 1 height / 40 s (27 px/s) with a sideways sway",
+    "bubbles-front": "rise 1 height / 18 s (60 px/s) with a sway",
+    "water": "glints, 4 frames / 1.2 s",
+    "butterfly": "4 wing frames / 400 ms, path loop 36 s"
+   },
+   "metro": {
+    "bokeh-far": "diagonal 1 width + 1 height / 60 s",
+    "bokeh-near": "opposite diagonal / 30 s",
+    "stars": "diagonal / 45 s",
+    "beams": "three spotlights swing, 8 frames / 2.4 s",
+    "stage": "8 frames on a 120 BPM beat (1 s): speakers pump and the glow brightens on each beat, rings shift colour twice a second, the DJ nods, platter highlights spin, equaliser bars bounce"
+   },
+   "reduced": "drifting layers 3× slower; frame layers and sprites (floor, globe, lightning, liquid, deco, dancer, orb, grass, birds, rays, water, butterfly, beams, stage, crows, train, figure) hold their first frame",
+   "off": "still picture",
+   "paused": ".game[data-motion-paused] pauses every layer",
+   "netspace": {
+    "wisps": "drift right 1 width / 120 s",
+    "floor": "grid rushes toward you, 8 frames / 0.8 s",
+    "globe": "turns 20° per loop with three satellites riding the orbit, 12 frames / 6 s",
+    "float": "browser windows, smileys, envelopes and cursors drift left, 1 width / 90 s"
+   },
+   "cyber-sigil": {
+    "bokeh": "diagonal 1 width + 1 height / 50 s",
+    "lightning": "thin forked arcs from the hub, 6 frames / 3 s (2 changes a second, thin lines only, no full-screen flash)",
+    "cubes": "data cubes stream right, 1 width / 20 s",
+    "liquid": "chrome tubes and drops wobble, 4 frames / 1.6 s"
+   },
+   "sugar-gloss": {
+    "deco": "dashed rings turn both ways, 8 frames / 4 s",
+    "flowers": "flowers and butterflies drift down-left / 50 s",
+    "dancer": "4 frames / 0.9 s: arms, kicked leg, ponytail and skirt move to the beat",
+    "notes": "music notes rise 1 height / 30 s"
+   },
+   "night-terminal": {
+    "rain": "code rain falls 2 heights / 40 s",
+    "orb": "8 frames / 2 s: energy swirls inside the orb, three wisps orbit, pulses run to the nodes, signal rings turn; the prompt cursor blinks once a second"
+   },
+   "crimson": {
+    "clouds": "streaks drift right 1 width / 200 s",
+    "crows": "flock crosses every 30 s, 4 wing frames / 640 ms",
+    "train": "crosses on the elevated track every 16 s",
+    "figure": "scarf streams and hair ruffles, 4 frames / 0.8 s",
+    "embers": "embers and petals drift up-left / 40 s"
+   }
+  }
+ },
+ "surfaces": {
+  "sheet": {
+   "open_ms": 220,
+   "close_ms": 160,
+   "open_easing": "cubic-bezier(0.2, 0.8, 0.2, 1)",
+   "close_easing": "cubic-bezier(0.4, 0, 1, 1)",
+   "move": "slides 24px from its edge + fades"
+  },
+  "popover": {
+   "open_ms": 220,
+   "close_ms": 120,
+   "open_easing": "cubic-bezier(0.2, 0.8, 0.2, 1)",
+   "close_easing": "cubic-bezier(0.4, 0, 1, 1)",
+   "move": "4px down + fade"
+  },
+  "menu": {
+   "open_ms": 220,
+   "close_ms": 120,
+   "open_easing": "cubic-bezier(0.2, 0.8, 0.2, 1)",
+   "close_easing": "cubic-bezier(0.4, 0, 1, 1)",
+   "move": "4px down + fade"
+  },
+  "theme_preview": {
+   "crossfade_ms": 200
+  },
+  "press": {
+   "ms": 80,
+   "move": "1px down, smaller glow"
+  },
+  "reduced": {
+   "open_ms": 120,
+   "close_ms": 0,
+   "move": "fade only"
+  },
+  "off": {
+   "open_ms": 0,
+   "close_ms": 0
+  }
+ }
+}

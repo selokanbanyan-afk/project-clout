@@ -1,48 +1,53 @@
 /* ─────────────────────────────────────────────────────────────
-   DESIGN TOKENS: every colour, size and font in one place.
+   DESIGN TOKENS · Clout Tycoon UI · E · Y2K Netspace (M9)
 
-   SAFE TO EXPERIMENT. Components never write a colour like
-   #e9407a directly; they write var(--color-accent). Change a
-   value here and every button, panel and label using it changes.
+   Every colour, size and font the interface uses, in one place.
+   Components and theme-e.css read these with var(--token); no other
+   file contains a hex colour.
 
-   This wireframe is deliberately grey. The real Clout Tycoon
-   look will mostly be a new set of values in this file.
+   Netspace is the default theme and lives in :root. The other three
+   themes are [data-theme="…"] blocks that override only what differs.
+   Set the theme on <html data-theme="cyber-sigil"> (Netspace needs no
+   attribute). Theme and motion are stored with settings, not the save.
+
+   Every name the wireframe already used is kept with its old meaning.
+   New names are marked NEW.
    ───────────────────────────────────────────────────────────── */
 
 :root {
-  /* Colours */
-  --color-background: #f2f2f2;
-  --color-surface: #ffffff;
-  --color-border: #9a9a9a;
-  --color-border-soft: #d0d0d0;
-  --color-text: #1e1e1e;
-  --color-text-muted: #6b6b6b;
-  --color-accent: #333333;
-  --color-accent-text: #ffffff;
-  --color-placeholder: #e6e6e6;
+  /* ── Surfaces and text (existing names) ─────────────────────── */
+  --color-background: #8FAAFF;          /* flat fallback for the ground */
+  --color-surface: #F8FAFF;             /* windows and panels */
+  --color-border: #75809E;              /* window and control edges (3:1 on windows) */
+  --color-border-soft: #C5CDE0;         /* dividers, card outlines */
+  --color-text: #0B1A4A;
+  --color-text-muted: #3D4A78;
+  --color-accent: #1C43CF;              /* SELECTED things: active tab line, segmented, owned badge. Not the primary action */
+  --color-accent-text: #FFFFFF;
+  --color-placeholder: #E9EEF9;         /* empty pictures, inset areas */
 
-  /* Fans, haters and bots: distinguishable, but muted until the real
-     palette (the prototype's teal, lavender and grey, Bible 5.6). */
-  --color-fan: #3f7f76;
-  --color-hater: #6f6496;
-  --color-bot: #8a8a8a;
-  --color-fan-bg: #e4f1ef;
-  --color-hater-bg: #ebe8f3;
-  --color-bot-bg: #ededed;
+  /* Fans, haters and bots (roles fixed in every theme) */
+  --color-fan: #0A7C83;
+  --color-hater: #6A4BD8;
+  --color-bot: #5E6680;
+  --color-fan-bg: #EAF8F7;
+  --color-hater-bg: #ECE6FF;
+  --color-bot-bg: #E6E9F0;
 
-  /* Heat bands: muted placeholders for teal, yellow, orange, red (Bible 6.7) */
-  --color-heat-calm: #d6ece8;
-  --color-heat-buzzing: #f3ecc8;
-  --color-heat-hot: #f3dcc6;
-  --color-heat-danger: #f0cfcf;
+  /* Heat bands, in order: cool, yellow, orange, red */
+  --color-heat-calm: #22D3D0;
+  --color-heat-buzzing: #FFE14D;
+  --color-heat-hot: #FF9A3D;
+  --color-heat-danger: #FF4D6D;
 
-  /* Rarity (mystery boxes): placeholder greys, darker = rarer */
-  --color-rarity-common: #f2f2f2;
-  --color-rarity-rare: #dcdcdc;
-  --color-rarity-epic: #bdbdbd;
-  --color-rarity-legendary: #8f8f8f;
+  /* Rarity, darker = rarer. Legendary carries white text (Map.css) */
+  --color-rarity-common: #D5DBE8;
+  --color-rarity-rare: #9CC3FF;
+  --color-rarity-epic: #D3B5FF;
+  --color-rarity-legendary: #8A4E00;
+  --color-rarity-legendary-text: #FFFFFF;   /* NEW: text on legendary (was #fff in Map.css) */
 
-  /* Spacing scale */
+  /* Spacing */
   --space-1: 4px;
   --space-2: 8px;
   --space-3: 12px;
@@ -52,47 +57,767 @@
 
   /* Shape */
   --border-width: 1px;
-  --radius: 4px;
+  --radius: 8px;
+  --radius-pill: 999px;
+  --radius-window: 12px;                /* NEW */
 
   /* Type */
-  --font-body: system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-body: 'Varela Round', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-display: 'Michroma', 'Varela Round', system-ui, sans-serif;   /* NEW: titles only */
+  --font-pixel: 'Silkscreen', 'Varela Round', monospace;               /* NEW: 10 px capitals, tags only */
+  --font-size-pixel: 10px;              /* NEW */
   --font-size-small: 12px;
   --font-size-body: 14px;
-  --font-size-heading: 20px;
-  --font-size-title: 28px;
+  --font-size-heading: 17px;            /* Michroma runs wide: one step smaller than the wireframe's 20 */
+  --font-size-title: 24px;
+  --font-size-number: 24px;             /* NEW: Followers and Cash */
+  --font-size-number-small: 15px;       /* NEW: other wells, phone wells */
 
-  --radius-pill: 999px;
+  /* World and overlays (existing names) */
+  --color-world: #8FAAFF;
+  --color-world-room: #0B1A4A;          /* the mat behind the room */
+  --room-aspect: 4 / 3;
+  --room-max-width: 960px;
+  --color-scrim: rgba(11, 26, 74, 0.62);
+  --color-backdrop: #A9B9F2;            /* solid backdrop behind full-screen panels */
 
-  /* World (studio placeholder) */
-  --color-world: #dcdcdc;
-  --color-world-room: #ebebeb;
-  --room-aspect: 4 / 3;      /* width / height of the Studio room */
-  --room-max-width: 760px;
+  /* ── NEW colour roles ───────────────────────────────────────── */
+  --color-surface-2: #E9EEF9;           /* inset rows, inactive tabs */
+  --color-card: #FFFFFF;                /* cards inside windows */
+  --color-select: #2552F0;              /* active navigation tint and line, selected outlines */
+  --color-select-text: #FFFFFF;
+  --color-link: #1A3FCC;
+  --color-focus: #2B5BFF;               /* focus-visible ring, 3:1 or more on every surface */
+  --color-focus-on-mat: #8FB0FF;        /* NEW: focus ring on the dark Studio mat (object tags) */
+  --color-focus-on-bar: #FFFFFF;        /* NEW: focus ring inside title and dialog bars */
+  --color-focus-on-dialogbar: #FFFFFF;   /* NEW: focus ring inside dialog bars (Metro’s is bright, its title bar dark) */
+  --color-gain: #08743A;
+  --color-loss: #B3164F;
+  --color-loss-tint: #FBE3EC;
 
-  /* Overlays */
-  --color-scrim: rgba(0, 0, 0, 0.35);
-  /* Solid backdrop behind full-screen panels (hides the Studio) */
-  --color-backdrop: #d9d9d9;
+  /* The green family */
+  --color-green-fill: #2EE06E;          /* chips, finished slots, progress fills */
+  --color-green-highlight: #8CFFB8;     /* top edge of progress fills */
+  --color-green-outline: #0E9A4A;       /* edge of every green shape (3:1) */
+  --color-green-text: #08743A;          /* green words on light surfaces */
+  --color-green-tint: #DDF9E7;          /* green-tinted surfaces */
+  --color-green-ink: #03341A;           /* text on the green fill */
 
-  /* Layout of the game screen */
-  --edge-gap: 12px;          /* distance from screen edges */
-  --hud-height: 50px;       /* height of the profile badge and the HUD */
-  --top-bar-height: var(--hud-height); /* space kept free at the top for them */
-  --dock-height: 64px;
-  --sheet-width: 460px;      /* side panels */
-  --daytrack-width: 260px;   /* the day track card */
-  /* Space kept free on each side of the Studio for the day track */
+  /* The primary action only */
+  --color-primary: #CF1B83;
+  --color-primary-dark: #A90C67;
+  --color-primary-edge: #8A0F55;
+  --color-primary-text: #FFFFFF;
+  --color-primary-glow: rgba(207, 27, 131, 0.45);
+  --color-primary-halo: rgba(207, 27, 131, 0.20);
+  --color-primary-tint: #FBE2F0;        /* current slot */
+
+  /* Secondary buttons */
+  --color-secondary: #FFFFFF;
+  --color-secondary-edge: #75809E;
+  --color-secondary-text: #0B1A4A;
+
+  /* Title bars, dialog bars, chrome, mat, wells */
+  --color-titlebar-start: #3564EE;
+  --color-titlebar-end: #1B41CC;
+  --color-titlebar-text: #FFFFFF;
+  --color-dialogbar-start: #D01C8E;
+  --color-dialogbar-mid: #7B55E8;
+  --color-dialogbar-end: #0E7FA0;
+  --color-dialogbar-text: #FFFFFF;
+  --color-chrome-top: #FDFEFF;
+  --color-chrome-mid: #E6EAF3;
+  --color-chrome-band: #C9D1E0;
+  --color-chrome-bottom: #E8ECF4;
+  --color-chrome-text: #0B1A4A;
+  --color-mat: #0B1A4A;
+  --color-mat-top: #22327A;
+  --color-well: #FFFFFF;
+  --color-well-top: #E8EDF8;
+  --color-well-edge: #AEB9D3;
+  --color-lcd: #0B1A4A;
+  --color-lcd-text: #7CF7F0;
+  --color-tag: rgba(10, 8, 20, 0.66);   /* Studio object tags */
+  --color-tag-text: #FFFFFF;
+  --color-tag-edge: rgba(255, 255, 255, 0.5);
+  --color-edge-highlight: rgba(255, 255, 255, 0.95);
+  --color-shadow: rgba(11, 26, 74, 0.28);
+
+  --gradient-ground: linear-gradient(160deg, #6FA0FF, #C3B4FF);
+
+  /* Legendary rainbow edge (the text sits on the solid legendary colour, so contrast holds) */
+  --gradient-rainbow: linear-gradient(90deg, #FF4D6D, #FF9A3D, #FFE14D, #3DF58A, #22D3D0, #6F8BFF, #C77DFF, #FF4D6D, #FF9A3D, #FFE14D, #3DF58A, #22D3D0, #6F8BFF, #C77DFF, #FF4D6D);  /* the spectrum twice, so it loops */
+  --motion-rainbow: 1600ms;             /* NEW: one pass of the rainbow edge; Reduced and Off hold it still */
+
+  /* Gloss: only on things you press. The top highlight ends above every label */
+  --gloss: linear-gradient(180deg, rgba(255, 255, 255, 0.72) 0, rgba(255, 255, 255, 0.30) 24%, rgba(255, 255, 255, 0) 26%),
+           radial-gradient(120% 60% at 50% 112%, rgba(255, 255, 255, 0.20), transparent 60%);
+  --sheen: linear-gradient(180deg, rgba(255, 255, 255, 0.55), rgba(255, 255, 255, 0) 55%);  /* secondary buttons: a faint sheen only */
+
+  /* Ambient background (see backgrounds/lights.json) */
+  --bg-tile-a: url('/assets/ui/backgrounds/bg_netspace_a.png');
+  --bg-tile-b: url('/assets/ui/backgrounds/bg_netspace_b.png');
+  --bg-tile-a-size: 128px;              /* tile art size × 2 */
+  --bg-tile-b-size: 64px;
+  --bg-light: radial-gradient(closest-side, rgba(255, 255, 255, 0.34), transparent);
+  --icon-row: 0;                        /* row of the icon sprites for this theme */
+
+  /* ── Sizes ──────────────────────────────────────────────────── */
+  --size-primary: 56px;                 /* NEW: primary button height */
+  --size-primary-phone: 52px;           /* NEW */
+  --size-touch: 44px;                   /* NEW: smallest control with touch */
+  --size-pointer: 28px;                 /* NEW: smallest control with a pointer */
+  --size-icon: 16px;                    /* NEW: inline icons, shown at 2× = 32 px in the dock */
+  --size-browser-bar: 36px;             /* NEW */
+  --size-well: 62px;                    /* NEW: HUD row height */
+  --safe-top: env(safe-area-inset-top, 0px);       /* NEW */
+  --safe-bottom: env(safe-area-inset-bottom, 0px); /* NEW */
+
+  /* ── Layout of the game screen (existing names, new values) ─── */
+  --edge-gap: 8px;
+  --hud-height: var(--size-well);
+  --top-bar-height: calc(var(--size-browser-bar) + var(--space-2) + var(--size-well));
+  --dock-height: 60px;
+  --sheet-width: 460px;
+  --daytrack-width: 300px;
   --side-gutter: calc(var(--daytrack-width) + 2 * var(--edge-gap));
-  --focus-max-width: 1000px; /* large focused panels */
-  --app-width: 440px;        /* the Flaunt app window */
-  --map-max-width: 1180px;   /* the Map overlay */
-  --daybar-height: 0px;      /* the phone's compact day bar (0 on desktop) */
+  --focus-max-width: 1000px;
+  --app-width: 440px;
+  --map-max-width: 1180px;
+  --daybar-height: 0px;
+  --day-strip-height: 236px;            /* NEW: tablet portrait day strip */
+  --phone-head-height: 112px;           /* NEW: phone header (handle row + wells) */
+
+  /* ── Motion (values in motion/motion.json) ──────────────────── */
+  --motion-count: 400ms;                /* NEW: count-up, normal change */
+  --motion-count-big: 900ms;            /* NEW */
+  --motion-chip: 1500ms;                /* NEW: change chip visible */
+  --motion-chip-big: 3000ms;            /* NEW */
+  --motion-ring: 300ms;                 /* NEW */
+  --motion-batch: 1000ms;               /* NEW: at most one chip per well per second */
+  --motion-sheet: 220ms;                /* NEW: sheets, popovers, menu: open */
+  --motion-sheet-close: 160ms;          /* NEW */
+  --motion-popover-close: 120ms;        /* NEW: popovers and the phone menu */
+  --motion-press: 80ms;                 /* NEW */
+  --motion-ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);   /* NEW */
+  --motion-ease-in: cubic-bezier(0.4, 0, 1, 1);        /* NEW */
+  --motion-drift-a: 120s;               /* NEW: one 256 px loop of the tile layer = 2.1 px/s (max 3) */
+  --motion-drift-b: 120s;               /* NEW */
+  --motion-light: 26s;                  /* NEW */
 }
 
-/* Narrow screens: the profile badge and the HUD sit on two rows */
-@media (max-width: 700px) {
-  :root {
-    --top-bar-height: calc(2 * var(--hud-height) + var(--space-2));
-    --daybar-height: 52px;
-  }
+/* ── Cyber Sigil: black and white sigils, one electric violet ─── */
+[data-theme="cyber-sigil"] {
+  --color-background: #0A090D;
+  --color-surface: #17141D;
+  --color-border: #CFC6E6;
+  --color-border-soft: #3F3750;
+  --color-text: #F3EEFA;
+  --color-text-muted: #B9B0CC;
+  --color-accent: #C4A1FF;
+  --color-accent-text: #120F18;
+  --color-placeholder: #0F0D14;
+  --color-fan: #5EEAD4;
+  --color-hater: #B79BFF;
+  --color-bot: #A7A2B5;
+  --color-fan-bg: #10302C;
+  --color-hater-bg: #241A3D;
+  --color-bot-bg: #221F29;
+  --color-heat-calm: #2DD4BF;
+  --color-heat-buzzing: #FACC15;
+  --color-heat-hot: #FB923C;
+  --color-heat-danger: #F43F5E;
+  --color-rarity-common: #3F3750;
+  --color-rarity-rare: #1E3A8A;
+  --color-rarity-epic: #5B21B6;
+  --color-rarity-legendary: #8A4E00;
+  --color-world: #0A090D;
+  --color-world-room: #060508;
+  --color-scrim: rgba(0, 0, 0, 0.7);
+  --color-backdrop: #0F0D14;
+  --color-surface-2: #0F0D14;
+  --color-card: #211C2B;
+  --color-select: #C4A1FF;
+  --color-select-text: #120F18;
+  --color-link: #C4A1FF;
+  --color-focus: #C4A1FF;
+  --color-focus-on-mat: #C4A1FF;
+  --color-focus-on-bar: #C4A1FF;
+  --color-focus-on-dialogbar: #C4A1FF;
+  --color-gain: #5CF59A;
+  --color-loss: #FF7DA8;
+  --color-loss-tint: #3A1525;
+  --color-green-fill: #3DF58A;
+  --color-green-highlight: #B9FFD3;
+  --color-green-outline: #22C55E;
+  --color-green-text: #5CF59A;
+  --color-green-tint: #10301F;
+  --color-green-ink: #02200D;
+  --color-primary: #8A3BF2;
+  --color-primary-dark: #6423CC;
+  --color-primary-edge: #E3D0FF;
+  --color-primary-text: #FFFFFF;
+  --color-primary-glow: rgba(138, 59, 242, 0.45);
+  --color-primary-halo: rgba(138, 59, 242, 0.20);
+  --color-primary-tint: #2A1D45;
+  --color-secondary: #211C2B;
+  --color-secondary-edge: #8F85A6;
+  --color-secondary-text: #F3EEFA;
+  --color-titlebar-start: #2A2433;
+  --color-titlebar-end: #121017;
+  --color-titlebar-text: #F3EEFA;
+  --color-dialogbar-start: #6D28D9;
+  --color-dialogbar-mid: #9D1F8E;
+  --color-dialogbar-end: #3B0764;
+  --color-dialogbar-text: #FFFFFF;
+  --color-chrome-top: #2B2634;
+  --color-chrome-mid: #221E2A;
+  --color-chrome-band: #1A1720;
+  --color-chrome-bottom: #16131C;
+  --color-chrome-text: #F3EEFA;
+  --color-mat: #060508;
+  --color-mat-top: #15121B;
+  --color-well: #15121B;
+  --color-well-top: #0A080E;
+  --color-well-edge: #4E4560;
+  --color-lcd: #000000;
+  --color-lcd-text: #C4A1FF;
+  --color-edge-highlight: #000000;
+  --color-shadow: rgba(0, 0, 0, 0.7);
+  --gradient-ground: radial-gradient(120% 90% at 50% 0, #1D1826, #0A090D 70%);
+  --gloss: linear-gradient(180deg, rgba(255, 255, 255, 0.26) 0, rgba(255, 255, 255, 0.10) 24%, rgba(255, 255, 255, 0) 26%),
+           radial-gradient(120% 60% at 50% 112%, rgba(255, 255, 255, 0.08), transparent 60%);
+  --sheen: linear-gradient(180deg, rgba(255, 255, 255, 0.10), rgba(255, 255, 255, 0) 55%);
+  --bg-tile-a: url('/assets/ui/backgrounds/bg_cyber-sigil_a.png');
+  --bg-tile-b: url('/assets/ui/backgrounds/bg_cyber-sigil_b.png');
+  --bg-tile-a-size: 256px;
+  --bg-tile-b-size: 256px;
+  --bg-light: radial-gradient(closest-side, rgba(162, 89, 255, 0.26), transparent);
+  --icon-row: 1;
+  --motion-drift-a: 140s;
+  --motion-drift-b: 180s;
+  --motion-light: 30s;
+}
+
+/* ── Sugar Gloss: bubblegum pink, peach and mint ───────────────── */
+[data-theme="sugar-gloss"] {
+  --color-background: #FFC0C8;
+  --color-surface: #FFF8FB;
+  --color-border: #C76A9B;
+  --color-border-soft: #F0B9D4;
+  --color-text: #4A1238;
+  --color-text-muted: #7A3460;
+  --color-accent: #9C0E58;
+  --color-accent-text: #FFFFFF;
+  --color-placeholder: #FFE6F1;
+  --color-fan: #08675F;
+  --color-hater: #5B3FC4;
+  --color-bot: #6B5A66;
+  --color-fan-bg: #DDF5F1;
+  --color-hater-bg: #ECE6FF;
+  --color-bot-bg: #F2E9EE;
+  --color-rarity-common: #F2DCE7;
+  --color-rarity-rare: #B9D3FF;
+  --color-rarity-epic: #DCC2FF;
+  --color-world: #FFC0C8;
+  --color-world-room: #3A0F2D;
+  --color-scrim: rgba(74, 18, 56, 0.6);
+  --color-backdrop: #FFD9E6;
+  --color-surface-2: #FFE6F1;
+  --color-card: #FFFFFF;
+  --color-select: #B0125F;
+  --color-select-text: #FFFFFF;
+  --color-link: #A30F5C;
+  --color-focus: #B0125F;
+  --color-focus-on-mat: #FF9ACB;
+  --color-focus-on-bar: #FFFFFF;
+  --color-focus-on-dialogbar: #FFFFFF;
+  --color-gain: #06704A;
+  --color-loss: #A8201A;
+  --color-loss-tint: #FDE4E2;
+  --color-green-fill: #33E39B;
+  --color-green-highlight: #B8FFE0;
+  --color-green-outline: #0E9564;
+  --color-green-text: #06704A;
+  --color-green-tint: #DDF8EC;
+  --color-green-ink: #03331F;
+  --color-primary: #6BE8D4;
+  --color-primary-dark: #22B8A4;
+  --color-primary-edge: #0B7F78;
+  --color-primary-text: #04332E;
+  --color-primary-glow: rgba(34, 184, 164, 0.45);
+  --color-primary-halo: rgba(34, 184, 164, 0.20);
+  --color-primary-tint: #DCF7F3;
+  --color-secondary: #FFFFFF;
+  --color-secondary-edge: #C76A9B;
+  --color-secondary-text: #4A1238;
+  --color-titlebar-start: #CB2579;
+  --color-titlebar-end: #9C0E58;
+  --color-titlebar-text: #FFFFFF;
+  --color-dialogbar-start: #B3125F;
+  --color-dialogbar-mid: #C93A85;
+  --color-dialogbar-end: #B04A08;
+  --color-dialogbar-text: #FFFFFF;
+  --color-chrome-top: #FFFDFE;
+  --color-chrome-mid: #FFE9F3;
+  --color-chrome-band: #F9CFE2;
+  --color-chrome-bottom: #FFEAF3;
+  --color-chrome-text: #4A1238;
+  --color-mat: #3A0F2D;
+  --color-mat-top: #6A1F52;
+  --color-well: #FFFFFF;
+  --color-well-top: #FFE4EF;
+  --color-well-edge: #E3A2C4;
+  --color-lcd: #4A1238;
+  --color-lcd-text: #FFD1E8;
+  --color-shadow: rgba(122, 20, 80, 0.26);
+  --gradient-ground: linear-gradient(165deg, #FF9FCF, #FFD3A8 60%, #FFF0B8);
+  --bg-tile-a: url('/assets/ui/backgrounds/bg_sugar-gloss_a.png');
+  --bg-tile-b: url('/assets/ui/backgrounds/bg_sugar-gloss_b.png');
+  --bg-tile-a-size: 128px;
+  --bg-tile-b-size: 64px;
+  --bg-light: radial-gradient(closest-side, rgba(255, 255, 255, 0.5), transparent);
+  --icon-row: 2;
+  --motion-drift-a: 110s;
+  --motion-drift-b: 150s;
+  --motion-light: 24s;
+}
+
+/* ── Night Terminal: green phosphor grid, bright green primary ─── */
+[data-theme="night-terminal"] {
+  --color-background: #020A05;
+  --color-surface: #081C11;
+  --color-border: #14E06A;
+  --color-border-soft: #22603C;
+  --color-text: #E9FFF1;
+  --color-text-muted: #A6E3BE;
+  --color-accent: #3DFF8A;
+  --color-accent-text: #02180B;
+  --color-placeholder: #04120A;
+  --color-fan: #5EEAD4;
+  --color-hater: #C4A1FF;
+  --color-bot: #9DB8A8;
+  --color-fan-bg: #0E2E2A;
+  --color-hater-bg: #241A3D;
+  --color-bot-bg: #12241A;
+  --color-heat-calm: #2DD4BF;
+  --color-heat-buzzing: #FACC15;
+  --color-heat-hot: #FB923C;
+  --color-heat-danger: #F43F5E;
+  --color-rarity-common: #22603C;
+  --color-rarity-rare: #1E3A8A;
+  --color-rarity-epic: #5B21B6;
+  --color-rarity-legendary: #8A4E00;
+  --color-world: #020A05;
+  --color-world-room: #020805;
+  --color-scrim: rgba(0, 0, 0, 0.7);
+  --color-backdrop: #04120A;
+  --color-surface-2: #04120A;
+  --color-card: #0D2A1A;
+  --color-select: #3DFF8A;
+  --color-select-text: #02180B;
+  --color-link: #7CFFB0;
+  --color-focus: #FFC53D;               /* amber stays for focus and warnings */
+  --color-focus-on-mat: #FFC53D;
+  --color-focus-on-bar: #02180B;
+  --color-focus-on-dialogbar: #02180B;
+  --color-gain: #6BFFA6;
+  --color-loss: #FF8A8A;
+  --color-loss-tint: #3A1212;
+  --color-green-fill: #3DFF8A;
+  --color-green-highlight: #C9FFDD;
+  --color-green-outline: #14E06A;
+  --color-green-text: #6BFFA6;
+  --color-green-tint: #0D3320;
+  --color-green-ink: #02180B;
+  --color-primary: #7CFFB4;
+  --color-primary-dark: #24E274;
+  --color-primary-edge: #C9FFDD;
+  --color-primary-text: #02180B;
+  --color-primary-glow: rgba(61, 255, 138, 0.45);
+  --color-primary-halo: rgba(61, 255, 138, 0.20);
+  --color-primary-tint: #0D3320;
+  --color-secondary: #0E2A1C;
+  --color-secondary-edge: #2E8A58;
+  --color-secondary-text: #E9FFF1;
+  --color-titlebar-start: #19D266;
+  --color-titlebar-end: #0FA552;
+  --color-titlebar-text: #02180B;
+  --color-dialogbar-start: #1ED870;
+  --color-dialogbar-mid: #14B8A0;
+  --color-dialogbar-end: #12A2C2;
+  --color-dialogbar-text: #02180B;
+  --color-chrome-top: #12341F;
+  --color-chrome-mid: #0E2818;
+  --color-chrome-band: #0B2014;
+  --color-chrome-bottom: #081A10;
+  --color-chrome-text: #E9FFF1;
+  --color-mat: #020805;
+  --color-mat-top: #0A2416;
+  --color-well: #0A2015;
+  --color-well-top: #03100A;
+  --color-well-edge: #22603C;
+  --color-lcd: #000000;
+  --color-lcd-text: #3DFF8A;
+  --color-edge-highlight: #000000;
+  --color-shadow: rgba(0, 0, 0, 0.7);
+  --gradient-ground: radial-gradient(120% 90% at 50% 0, #0E3A22, #020A05 72%);
+  --gloss: linear-gradient(180deg, rgba(255, 255, 255, 0.30) 0, rgba(255, 255, 255, 0.12) 24%, rgba(255, 255, 255, 0) 26%),
+           radial-gradient(120% 60% at 50% 112%, rgba(255, 255, 255, 0.08), transparent 60%);
+  --sheen: linear-gradient(180deg, rgba(255, 255, 255, 0.10), rgba(255, 255, 255, 0) 55%);
+  --bg-tile-a: url('/assets/ui/backgrounds/bg_night-terminal_a.png');
+  --bg-tile-b: url('/assets/ui/backgrounds/bg_night-terminal_b.png');
+  --bg-tile-a-size: 64px;
+  --bg-tile-b-size: 256px;
+  --bg-light: radial-gradient(closest-side, rgba(61, 255, 138, 0.22), transparent);
+  --icon-row: 3;
+  --motion-drift-a: 160s;
+  --motion-drift-b: 200s;
+  --motion-light: 34s;
+}
+
+/* ── Nostalgic: a classic desktop. Rolling green hill, deep blue sky, glossy blue ───
+   Scene theme: a layered pixel background (backgrounds/bg_nostalgic_*.png) instead of tiles. */
+[data-theme="nostalgic"] {
+  --color-background: #123AB8;
+  --color-surface: #F7F5EC;
+  --color-border: #6E7890;
+  --color-border-soft: #CFCBB8;
+  --color-text: #10204A;
+  --color-text-muted: #3F4A68;
+  --color-accent: #1446C4;
+  --color-accent-text: #FFFFFF;
+  --color-placeholder: #ECE9D8;
+  --color-fan-bg: #EEF9F7;
+  --color-hater-bg: #ECE6FF;
+  --color-world: #123AB8;
+  --color-world-room: #0F2A63;
+  --color-scrim: rgba(10, 24, 66, 0.6);
+  --color-backdrop: #B7CCF2;
+  --color-surface-2: #ECE9D8;
+  --color-card: #FFFFFF;
+  --color-select: #1446C4;
+  --color-select-text: #FFFFFF;
+  --color-link: #0B44C4;
+  --color-focus: #1E5BFF;
+  --color-focus-on-mat: #8DB2FF;
+  --color-focus-on-bar: #FFFFFF;
+  --color-focus-on-dialogbar: #FFFFFF;
+  --color-gain: #1D6B1D;
+  --color-loss: #B11C2B;
+  --color-loss-tint: #FBE3E5;
+  --color-green-fill: #4CC64C;
+  --color-green-highlight: #B4F2A6;
+  --color-green-outline: #2A8A2A;
+  --color-green-text: #1D6B1D;
+  --color-green-tint: #E2F6DF;
+  --color-green-ink: #06300A;
+  --color-primary: #2B6FE8;
+  --color-primary-dark: #1245B8;
+  --color-primary-edge: #0A2E80;
+  --color-primary-text: #FFFFFF;
+  --color-primary-glow: rgba(43, 111, 232, 0.45);
+  --color-primary-halo: rgba(43, 111, 232, 0.20);
+  --color-primary-tint: #DFE9FC;
+  --color-secondary: #FFFFFF;
+  --color-secondary-edge: #6E7890;
+  --color-secondary-text: #10204A;
+  --color-titlebar-start: #2A6BDF;
+  --color-titlebar-end: #1A4FCC;
+  --color-titlebar-text: #FFFFFF;
+  --color-dialogbar-start: #1A4FCC;
+  --color-dialogbar-mid: #2A6AE0;
+  --color-dialogbar-end: #1A6E3A;
+  --color-dialogbar-text: #FFFFFF;
+  --color-chrome-top: #FFFFFF;
+  --color-chrome-mid: #EFEDE2;
+  --color-chrome-band: #DCD8C6;
+  --color-chrome-bottom: #F3F1E8;
+  --color-chrome-text: #10204A;
+  --color-mat: #0F2A63;
+  --color-mat-top: #1F4A9E;
+  --color-well: #FFFFFF;
+  --color-well-top: #EEF2FB;
+  --color-well-edge: #A9B6D2;
+  --color-lcd: #10204A;
+  --color-lcd-text: #9DE0FF;
+  --gradient-ground: linear-gradient(#123AB8, #123AB8);
+  --bg-light: linear-gradient(transparent, transparent);
+  --icon-row: 4;
+  --motion-drift-a: 1440s;              /* one scene loop: far clouds 1 width, near clouds 2 widths */
+  --motion-light: 26s;
+}
+
+/* ── Aero: glass, water and a bright meadow; glossy green primary ───────────── */
+[data-theme="aero"] {
+  --color-background: #082AA8;
+  --color-surface: #F5FBF8;
+  --color-border: #5E8A79;
+  --color-border-soft: #C3E0D3;
+  --color-text: #0B2E22;
+  --color-text-muted: #2F5A4A;
+  --color-accent: #0B6CA8;
+  --color-accent-text: #FFFFFF;
+  --color-placeholder: #E3F4EC;
+  --color-fan: #08707A;
+  --color-fan-bg: #E2F6F3;
+  --color-hater-bg: #ECE6FF;
+  --color-world: #082AA8;
+  --color-world-room: #0B3A55;
+  --color-scrim: rgba(6, 40, 60, 0.58);
+  --color-backdrop: #BFE6FF;
+  --color-surface-2: #E3F4EC;
+  --color-card: #FFFFFF;
+  --color-select: #0B6CA8;
+  --color-select-text: #FFFFFF;
+  --color-link: #0A62A0;
+  --color-focus: #0B6CA8;
+  --color-focus-on-mat: #7FD4FF;
+  --color-focus-on-bar: #04233A;
+  --color-focus-on-dialogbar: #04233A;
+  --color-gain: #1D7012;
+  --color-loss: #B4203F;
+  --color-loss-tint: #FCE3E8;
+  --color-green-fill: #6BDB3A;
+  --color-green-highlight: #CBFF9E;
+  --color-green-outline: #2C8F18;
+  --color-green-text: #1D7012;
+  --color-green-tint: #E4F8D9;
+  --color-green-ink: #0B3305;
+  --color-primary: #8BE84F;
+  --color-primary-dark: #3FB521;
+  --color-primary-edge: #1F6B12;
+  --color-primary-text: #072B05;
+  --color-primary-glow: rgba(107, 219, 58, 0.50);
+  --color-primary-halo: rgba(107, 219, 58, 0.24);
+  --color-primary-tint: #E2F8D6;
+  --color-secondary: #FFFFFF;
+  --color-secondary-edge: #5E8A79;
+  --color-secondary-text: #0B2E22;
+  --color-titlebar-start: #7FD8F8;
+  --color-titlebar-end: #2BA8E0;
+  --color-titlebar-text: #04233A;
+  --color-dialogbar-start: #2BA8E0;
+  --color-dialogbar-mid: #36C98E;
+  --color-dialogbar-end: #8BDA3A;
+  --color-dialogbar-text: #032018;
+  --color-chrome-top: #FFFFFF;
+  --color-chrome-mid: #E6F6FD;
+  --color-chrome-band: #C6E8F7;
+  --color-chrome-bottom: #EAF7FD;
+  --color-chrome-text: #0B2E3A;
+  --color-mat: #0B3A55;
+  --color-mat-top: #1C6E95;
+  --color-well: #FFFFFF;
+  --color-well-top: #E8F7FD;
+  --color-well-edge: #9CCFE3;
+  --color-lcd: #0B2E3A;
+  --color-lcd-text: #8CFFD0;
+  --gradient-ground: linear-gradient(#082AA8, #082AA8);
+  --bg-light: linear-gradient(transparent, transparent);
+  --icon-row: 5;
+  --motion-drift-a: 1440s;              /* clouds 1 and 2 widths, bubbles rise 4 heights */
+  --motion-light: 26s;
+}
+
+/* ── Metro: flat black club lights; hot pink primary, cyan selection, yellow focus ── */
+[data-theme="metro"] {
+  --color-background: #050507;
+  --color-surface: #141416;
+  --color-border: #8C8C96;
+  --color-border-soft: #34343A;
+  --color-text: #FFFFFF;
+  --color-text-muted: #C4C4CC;
+  --color-accent: #00C8FF;
+  --color-accent-text: #00151C;
+  --color-placeholder: #0B0B0D;
+  --color-fan: #3DF2E0;
+  --color-hater: #C79BFF;
+  --color-bot: #A6A6B0;
+  --color-fan-bg: #0E2E2B;
+  --color-hater-bg: #261A3D;
+  --color-bot-bg: #222228;
+  --color-heat-calm: #2DD4BF;
+  --color-heat-buzzing: #FACC15;
+  --color-heat-hot: #FB923C;
+  --color-heat-danger: #F43F5E;
+  --color-rarity-common: #34343A;
+  --color-rarity-rare: #1E3A8A;
+  --color-rarity-epic: #5B21B6;
+  --color-world: #050507;
+  --color-world-room: #050507;
+  --color-scrim: rgba(0, 0, 0, 0.72);
+  --color-backdrop: #0B0B0D;
+  --color-surface-2: #0B0B0D;
+  --color-card: #1E1E22;
+  --color-select: #00C8FF;
+  --color-select-text: #00151C;
+  --color-link: #5CDBFF;
+  --color-focus: #FFE600;
+  --color-focus-on-mat: #FFE600;
+  --color-focus-on-bar: #FFE600;
+  --color-focus-on-dialogbar: #1A000D;
+  --color-gain: #8CFF5A;
+  --color-loss: #FF7A95;
+  --color-loss-tint: #3A0F1A;
+  --color-green-fill: #7CFF3D;
+  --color-green-highlight: #D4FFB0;
+  --color-green-outline: #4CD41A;
+  --color-green-text: #8CFF5A;
+  --color-green-tint: #15300A;
+  --color-green-ink: #0C2600;
+  --color-primary: #FF5CB0;
+  --color-primary-dark: #FF2D95;
+  --color-primary-edge: #FFC2E0;
+  --color-primary-text: #1A000D;
+  --color-primary-glow: rgba(255, 45, 149, 0.50);
+  --color-primary-halo: rgba(255, 45, 149, 0.22);
+  --color-primary-tint: #3A0F28;
+  --color-secondary: #1E1E22;
+  --color-secondary-edge: #8C8C96;
+  --color-secondary-text: #FFFFFF;
+  --color-titlebar-start: #2A2A30;
+  --color-titlebar-end: #141416;
+  --color-titlebar-text: #FFFFFF;
+  --color-dialogbar-start: #FF5CB0;
+  --color-dialogbar-mid: #FF8A3D;
+  --color-dialogbar-end: #FFD21A;
+  --color-dialogbar-text: #1A000D;
+  --color-chrome-top: #2A2A30;
+  --color-chrome-mid: #1F1F24;
+  --color-chrome-band: #18181C;
+  --color-chrome-bottom: #141416;
+  --color-chrome-text: #FFFFFF;
+  --color-mat: #050507;
+  --color-mat-top: #17171C;
+  --color-well: #1A1A1E;
+  --color-well-top: #0D0D10;
+  --color-well-edge: #4A4A52;
+  --color-lcd: #000000;
+  --color-lcd-text: #00E5FF;
+  --color-tag: rgba(0, 0, 0, 0.72);
+  --color-edge-highlight: #000000;
+  --color-shadow: rgba(0, 0, 0, 0.72);
+  --gradient-ground: linear-gradient(#050507, #050507);
+  --bg-light: linear-gradient(transparent, transparent);
+  --gloss: linear-gradient(180deg, rgba(255, 255, 255, 0.34) 0, rgba(255, 255, 255, 0.12) 24%, rgba(255, 255, 255, 0) 26%),
+           radial-gradient(120% 60% at 50% 112%, rgba(255, 255, 255, 0.08), transparent 60%);
+  --sheen: linear-gradient(180deg, rgba(255, 255, 255, 0.08), rgba(255, 255, 255, 0) 55%);
+  --icon-row: 6;
+  --motion-drift-a: 1800s;              /* bokeh and stars drift diagonally, 1–2 tiles a loop */
+  --motion-light: 26s;
+}
+
+/* ── Crimson: an anime dusk; charcoal-burgundy panels, red title bars, red primary, amber selection ── */
+[data-theme="crimson"] {
+  --color-background: #1A020A;
+  --color-surface: #1C0E11;
+  --color-border: #A07A82;
+  --color-border-soft: #3D2128;
+  --color-text: #FFFFFF;
+  --color-text-muted: #E2C2C8;
+  --color-accent: #FFB13B;
+  --color-accent-text: #1A0A00;
+  --color-placeholder: #120709;
+  --color-fan: #5EEAD4;
+  --color-hater: #C79BFF;
+  --color-bot: #B8A0A6;
+  --color-fan-bg: #0E2E2B;
+  --color-hater-bg: #261A3D;
+  --color-bot-bg: #2A1A1E;
+  --color-heat-calm: #2DD4BF;
+  --color-heat-buzzing: #FACC15;
+  --color-heat-hot: #FB923C;
+  --color-heat-danger: #F43F5E;
+  --color-rarity-common: #3D2128;
+  --color-rarity-rare: #1E3A8A;
+  --color-rarity-epic: #5B21B6;
+  --color-world: #1A020A;
+  --color-world-room: #120207;
+  --color-scrim: rgba(10, 0, 4, 0.72);
+  --color-backdrop: #12070A;
+  --color-surface-2: #120709;
+  --color-card: #26141A;
+  --color-select: #FFB13B;
+  --color-select-text: #1A0A00;
+  --color-link: #FF9AA6;
+  --color-focus: #FFD24A;
+  --color-focus-on-mat: #FFD24A;
+  --color-focus-on-bar: #FFD24A;
+  --color-focus-on-dialogbar: #1A0006;
+  --color-gain: #8CFF5A;
+  --color-loss: #FF8A9A;
+  --color-loss-tint: #3A0F1A;
+  --color-green-fill: #7CFF3D;
+  --color-green-highlight: #D4FFB0;
+  --color-green-outline: #4CD41A;
+  --color-green-text: #8CFF5A;
+  --color-green-tint: #15300A;
+  --color-green-ink: #0C2600;
+  --color-primary: #FF5A6B;
+  --color-primary-dark: #E8283F;
+  --color-primary-edge: #FFC2C9;
+  --color-primary-text: #1A0006;
+  --color-primary-glow: rgba(255, 58, 80, 0.50);
+  --color-primary-halo: rgba(255, 58, 80, 0.22);
+  --color-primary-tint: #3A0E18;
+  --color-secondary: #26141A;
+  --color-secondary-edge: #A07A82;
+  --color-secondary-text: #FFFFFF;
+  --color-titlebar-start: #D0182F;
+  --color-titlebar-end: #7A0A1C;
+  --color-titlebar-text: #FFFFFF;
+  --color-dialogbar-start: #FF9A4A;
+  --color-dialogbar-mid: #FF5A3A;
+  --color-dialogbar-end: #E8283F;
+  --color-dialogbar-text: #1A0006;
+  --color-chrome-top: #2E1A1E;
+  --color-chrome-mid: #24141A;
+  --color-chrome-band: #1C0F13;
+  --color-chrome-bottom: #170C10;
+  --color-chrome-text: #FFFFFF;
+  --color-mat: #0E0206;
+  --color-mat-top: #2A0710;
+  --color-well: #1E0E12;
+  --color-well-top: #12070A;
+  --color-well-edge: #5A3038;
+  --color-lcd: #000000;
+  --color-lcd-text: #FF7A6A;
+  --color-tag: rgba(0, 0, 0, 0.72);
+  --color-edge-highlight: #000000;
+  --color-shadow: rgba(0, 0, 0, 0.72);
+  --gradient-ground: linear-gradient(#1A020A, #1A020A);
+  --bg-light: linear-gradient(transparent, transparent);
+  --gloss: linear-gradient(180deg, rgba(255, 255, 255, 0.34) 0, rgba(255, 255, 255, 0.12) 24%, rgba(255, 255, 255, 0) 26%),
+           radial-gradient(120% 60% at 50% 112%, rgba(255, 255, 255, 0.08), transparent 60%);
+  --sheen: linear-gradient(180deg, rgba(255, 255, 255, 0.08), rgba(255, 255, 255, 0) 55%);
+  --icon-row: 7;
+  --motion-light: 26s;
+}
+
+/* Scene themes: the background is a 960×540 layered pixel picture at a whole-number scale,
+   anchored to the bottom centre. 2× (1920×1080 shows all of it); 3× on screens 2000×1100 or larger. */
+:root { --scene-scale: 2; }
+@media (min-width: 2000px) and (min-height: 1100px) { :root { --scene-scale: 3; } }
+
+/* ── Gradients built from the colour roles ──────────────────────
+   Declared on :root AND on every [data-theme] element, so they are
+   rebuilt from that theme's colours wherever a theme is set (the
+   whole page, or a single Appearance preview card). */
+:root, [data-theme] {
+  --gradient-titlebar: linear-gradient(180deg, var(--color-titlebar-start), var(--color-titlebar-end));
+  --gradient-dialogbar: linear-gradient(90deg, var(--color-dialogbar-start), var(--color-dialogbar-mid) 55%, var(--color-dialogbar-end));
+  --gradient-chrome: linear-gradient(180deg, var(--color-chrome-top) 0, var(--color-chrome-mid) 45%, var(--color-chrome-band) 52%, var(--color-chrome-bottom) 100%);
+  --gradient-primary: linear-gradient(180deg, var(--color-primary), var(--color-primary-dark));
+  --gradient-mat: linear-gradient(180deg, var(--color-mat-top), var(--color-mat));
+  --gradient-well: linear-gradient(180deg, var(--color-well-top), var(--color-well));
+  --gradient-green: linear-gradient(180deg, var(--color-green-highlight), var(--color-green-fill) 60%, var(--color-green-outline));
+}
+
+/* ── Added by the build (M9 import) ───────────────────────────
+   The Appearance swatches set data-theme on one element. Netspace
+   lives in :root, so a Netspace swatch inside another theme needs its
+   ground restated here. Same value as :root above. */
+[data-theme="netspace"] {
+  --gradient-ground: linear-gradient(160deg, #6FA0FF, #C3B4FF);
 }

@@ -7,10 +7,15 @@
 //            posts right away with the default settings Neutral ·
 //            Stand · Home, skipping step 2 (D-01). Short video is
 //            Automatic only for now (D-07).
-//   Step 2 · Customise: the post preview, then outfit, tone, pose,
-//            shooting location, sound and offer (those this type
-//            uses), the Manual estimate, and CREATE (plays the
-//            mini-game).
+//   Step 2 · Customise (M10 expansion): the Studio on the left becomes
+//            the post's preview (the location's placeholder backdrop
+//            and the character in the chosen pose and expression);
+//            on phones, where the Studio is covered, the composer has
+//            its own preview at the top. On the right: location,
+//            pose (one button per family, each click the next pose),
+//            expression, outfit, tone, sound and offer (those this
+//            type uses), the caption (fixed, by location), the Manual
+//            estimate, and CREATE (plays the mini-game).
 //
 // The trend is NOT a setting (D-02). Trend compatibility comes from
 // the content type, the outfit style and the location; the pose is
@@ -18,10 +23,10 @@
 // Estimates and results both come from game/performance.ts.
 // ─────────────────────────────────────────────────────────────
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import type { PanelRequest } from '../../app/panelTypes';
 import { useGameState } from '../../app/useGameState';
-import { AffinityDots, LockOverlay, Open, Segmented, Stat } from '../../components/Bits';
+import { Open, Segmented, Stat } from '../../components/Bits';
 import { Icon } from '../../components/Icon';
 import { SOUND } from '../../config/contentConfig';
 import { CAPTION_TONES, CONTENT, type ContentDef, type ToneId } from '../../data/actions';
@@ -29,16 +34,19 @@ import { findClothing } from '../../data/clothing';
 import { findBrand } from '../../data/creators';
 import { findCreator } from '../../data/creators';
 import { LOCATIONS, findLocation, reachArrows } from '../../data/locations';
-import { POSES } from '../../data/look';
+import { POSE_FAMILIES, poseFamily, poseName } from '../../data/look';
+import { EXPRESSIONS, kitWardrobe } from '../../data/character';
+import { CharacterView } from '../../character/CharacterView';
+import { LocationBackdrop } from '../../world/LocationBackdrop';
+import { setStudioPreview } from '../../app/studioPreview';
 import { findNiche } from '../../data/niches';
 import { TOPIC_HEAT, topicsFor } from '../../data/trends';
 import { findBoxTier } from '../../data/van';
 import { DEFAULT_OPTIONS, startAction } from '../../game/commands';
 import { assessPost, type Assessment } from '../../game/performance';
-import { acceptedOffers, activeContracts, describeRequirements, heatArrows, locationFitsTrend, poseFitsTrend, trendTopic, contentRequirements, meetsRequirements, outfitStyle, slotsLeft } from '../../game/selectors';
+import { acceptedOffers, activeContracts, describeRequirements, heatArrows, locationFitsTrend, poseFitsTrend, trendTopic, contentRequirements, meetsRequirements, outfitStyle, slotsLeft, nextTrendDay } from '../../game/selectors';
 import type { ComposerOptions, GameState } from '../../game/types';
 import { formatPercent, formatRange } from '../../utils/format';
-import { PostPreview } from './PostPreview';
 
 type ComposerProps = {
   onCommitted: () => void;
@@ -87,56 +95,67 @@ function ContentPicker({ onPick, onCommitted }: { onPick: (id: string) => void; 
   const firstContract = activeContracts(state)[0]?.id;
 
   return (
-    <ul className="content-list" aria-label="Content type">
-      {visibleContent(state).map((c) => {
-        const locked = !meetsRequirements(state.player, contentRequirements(state.player, c));
-        const offerFor = c.id === 'brand-deal' ? firstContract : firstOffer;
-        const blocked = blockedReason(state, c, offerFor);
-        const autoOnly = c.manual === false;
-        const auto = locked ? null : assessPost(state, c.id, { ...DEFAULT_OPTIONS, offerId: offerFor }, { kind: 'auto' });
-        return (
-          <li key={c.id} className="content-row lockable">
-            <button
-              type="button"
-              className="content-row__main"
-              onClick={() => onPick(c.id)}
-              disabled={locked || autoOnly}
-              title={autoOnly ? `${c.description} Automatic only for now: its mini-game is still to be designed.` : `${c.description} Click to create it yourself.`}
-            >
-              <strong>{c.name}</strong>
-              <span className="content-row__meta">
-                <AffinityDots value={niche.affinity[c.affinityKind]} />
-                <Stat icon="slot" value={c.slots} label="Slots" tone="muted" />
-                {auto && (
-                  <span className="content-row__estimate" title="Automatic estimate: default settings, reduced rewards">
-                    <Stat icon="fan" value={`+${formatRange(auto.range.fans)}`} label="Fans (Automatic)" tone="good" />
-                    <Stat icon="heart" value={formatRange(auto.range.likes)} label="Likes (Automatic)" />
-                  </span>
-                )}
-                {autoOnly && !locked && <span className="small muted">Automatic only</span>}
-                {c.conditional === 'unboxing' && state.van.toFilm && <span className="small muted">{findBoxTier(state.van.toFilm).name}</span>}
-              </span>
-            </button>
-            <span className="content-row__actions">
+    <>
+      {/* The Action list as on the design boards: a row opens the composer; Auto-post is the row's secondary. */}
+      <ul className="rows" aria-label="Content type">
+        {visibleContent(state).map((c) => {
+          const requires = contentRequirements(state.player, c);
+          const locked = !meetsRequirements(state.player, requires);
+          const offerFor = c.id === 'brand-deal' ? firstContract : firstOffer;
+          const blocked = blockedReason(state, c, offerFor);
+          const autoOnly = c.manual === false;
+          const auto = locked ? null : assessPost(state, c.id, { ...DEFAULT_OPTIONS, offerId: offerFor }, { kind: 'auto' });
+          const fit = niche.affinity[c.affinityKind];
+          if (locked) {
+            return (
+              <li key={c.id} className="arow lock" title={`Needs ${describeRequirements(requires)}`}>
+                <span className="nm"><Icon name="lock" size={16} />{c.name}</span>
+                <span className="meta"><span className="stat">Unlocks at {describeRequirements(requires)}</span></span>
+              </li>
+            );
+          }
+          return (
+            <li key={c.id} className="arow">
               <button
                 type="button"
-                className="mini-btn mini-btn--auto"
-                disabled={Boolean(blocked)}
-                title={blocked ?? 'Post now with default settings'}
-                onClick={() => {
-                  onCommitted();
-                  startAction(c.id, 'auto', { ...DEFAULT_OPTIONS, offerId: offerFor });
-                }}
+                className="arow__open"
+                onClick={() => onPick(c.id)}
+                disabled={autoOnly}
+                title={autoOnly ? `${c.description} Auto-post only for now: its mini-game is still to be designed.` : `${c.description} Open it to set up the post and play it.`}
               >
-                Automatic
-                <span>Reduced rewards</span>
+                <span className={`nm ${autoOnly ? 'nm--plain' : ''}`}>
+                  {c.name}
+                  {auto?.trend.content && <span className="chip go">Trend match</span>}
+                </span>
+                <span className="meta">
+                  <span className="stat" title={`Niche affinity: ${fit} of 3`}>Fit <span className="fit">{[1, 2, 3].map((n) => <i key={n} className={n <= fit ? 'on' : ''} />)}</span></span>
+                  <span className="stat"><Icon name="slot" size={16} /><b>{c.slots} slot{c.slots === 1 ? '' : 's'}</b></span>
+                  {auto && <span className="stat fans" title="Fans (Auto-post estimate)"><Icon name="fan" size={16} />Fans <b className="up">+{formatRange(auto.range.fans)}</b></span>}
+                  {auto && <span className="stat" title="Likes (Auto-post estimate)"><Icon name="heart" size={16} /><b>{formatRange(auto.range.likes)}</b></span>}
+                  {autoOnly && <span className="stat">Auto-post only</span>}
+                  {c.conditional === 'unboxing' && state.van.toFilm && <span className="stat">{findBoxTier(state.van.toFilm).name}</span>}
+                </span>
               </button>
-            </span>
-            {locked && <LockOverlay compact why={describeRequirements(contentRequirements(state.player, c))} />}
-          </li>
-        );
-      })}
-    </ul>
+              <span className="go">
+                <button
+                  type="button"
+                  className={`btn sm ${blocked ? 'off' : ''}`}
+                  disabled={Boolean(blocked)}
+                  title={blocked ?? 'Post now with default settings, for a smaller result'}
+                  onClick={() => {
+                    onCommitted();
+                    startAction(c.id, 'auto', { ...DEFAULT_OPTIONS, offerId: offerFor });
+                  }}
+                >
+                  Auto-post
+                </button>
+              </span>
+            </li>
+          );
+        })}
+      </ul>
+      <div className="note"><Icon name="info" size={16} /><span>Tap a row to set up the post and play it. Auto-post skips the mini-game for a smaller result.</span></div>
+    </>
   );
 }
 
@@ -163,6 +182,28 @@ function Customise({ content, onBack, onCommitted, onOpen }: CustomiseProps) {
   const style = outfitStyle(state);
   const blocked = blockedReason(state, content, options.offerId);
 
+  const location = findLocation(options.location);
+  const rigPose = options.rigPose ?? 'stand';
+  const expression = options.expression ?? 'calm';
+  const family = poseFamily(rigPose);
+  const offer = offers.find((o) => o.id === options.offerId);
+  const caption = content.id === 'gifted' && offer ? `Thank you ${findBrand(offer.brandId)?.name}! 💖`
+    : content.id === 'brand-deal' && offer ? `#ad ${findBrand(offer.brandId)?.name} partner post`
+    : location.caption;
+
+  // The Studio shows this post while the composer is open.
+  useEffect(() => {
+    setStudioPreview({ location: options.location, pose: rigPose, expression, label: location.name });
+  }, [options.location, rigPose, expression, location.name]);
+  useEffect(() => () => setStudioPreview(null), []);
+
+  /** A family button: picks the family, or the family's next pose if it is already picked. */
+  function pickFamily(id: string) {
+    const f = POSE_FAMILIES.find((x) => x.id === id)!;
+    const next = f.id === family.id ? f.poses[(f.poses.indexOf(rigPose) + 1) % f.poses.length] : f.poses[0];
+    set({ rigPose: next, pose: f.trend });
+  }
+
   function create() {
     onCommitted();
     startAction(content.id, 'manual', options);
@@ -177,6 +218,9 @@ function Customise({ content, onBack, onCommitted, onOpen }: CustomiseProps) {
       </div>
 
       {/* Trend: context, not a setting */}
+      {!state.trend.tag ? (
+        <div className="trend-line"><span className="small muted">No trend right now. Posts do as well as usual; the next trend starts on Day {nextTrendDay(state)}.</span></div>
+      ) : (
       <div className="trend-line" title="Trend match: the main tag (your outfit's style, or the topic of your niche's own post) 60%, the place 20%, the pose 20%.">
         <span className="small muted">Trending</span>
         <strong>#{state.trend.tag}</strong>
@@ -187,10 +231,70 @@ function Customise({ content, onBack, onCommitted, onOpen }: CustomiseProps) {
         {content.options.includes('pose') && <span className={`trend-chip ${match.pose ? 'is-on' : ''}`}>{match.pose ? '✓' : '✗'} Pose</span>}
         {match.repeat && match.rides && <span className="small muted" title="Riding the same trend again within a week pays less">ridden this week</span>}
       </div>
+      )}
 
-      <PostPreview content={content} options={options} match={match} />
+      {/* Phones: the Studio is covered by this sheet, so the preview sits here (decision B10). */}
+      <div className="composer__stage" aria-label="Post preview">
+        <LocationBackdrop location={options.location} label={location.name} />
+        <CharacterView look={state.look} wardrobe={kitWardrobe(state.wardrobe.equipped)} activity={{ kind: 'pose', pose: rigPose, expression }} label={`Your character: ${poseName(rigPose)}, ${expression}`} />
+      </div>
 
       <div className="composer__options">
+        {locations.length > 1 && (
+          <div className="option-row option-row--top">
+            <span className="option-row__label">Location</span>
+            <div className="location-grid" role="radiogroup" aria-label="Shooting location">
+              {locations.map((l) => (
+                <button
+                  key={l.id}
+                  type="button"
+                  role="radio"
+                  aria-checked={options.location === l.id}
+                  className={`location ${options.location === l.id ? 'is-on' : ''}`}
+                  onClick={() => set({ location: l.id })}
+                  title={[reachArrows(l.reach) ? `Reach ${reachArrows(l.reach)}` : '', l.heat ? `Heat ${heatArrows(l.heat.points)} ${l.heat.trouble}` : ''].filter(Boolean).join(' · ') || 'Safe: no bonus, no Heat'}
+                >
+                  <span>{l.name}</span>
+                  <span className="location__fx">
+                    {locationFitsTrend(state, l.id) && <TrendTag tag={tag} />}
+                    {reachArrows(l.reach) && <span>{reachArrows(l.reach)}</span>}
+                    {l.heat && <Icon name="heat" size={12} />}
+                  </span>
+                </button>
+              ))}
+            </div>
+          </div>
+        )}
+
+        {content.options.includes('pose') && (
+          <div className="option-row option-row--top">
+            <span className="option-row__label">Pose</span>
+            <div className="stack" style={{ gap: 'var(--space-2)' }}>
+              <div className="pose-grid pose-grid--families" role="radiogroup" aria-label="Pose family. Click again for the next pose">
+                {POSE_FAMILIES.map((f) => {
+                  const on = f.id === family.id;
+                  return (
+                    <button key={f.id} type="button" role="radio" aria-checked={on} className={`location ${on ? 'is-on' : ''}`} onClick={() => pickFamily(f.id)} title={on ? `Next ${f.name.toLowerCase()} pose` : `${f.poses.length} poses`}>
+                      <span>{f.name}{on && <span className="pose-count"> {f.poses.indexOf(rigPose) + 1}/{f.poses.length}</span>}</span>
+                      {poseFitsTrend(state, f.trend) && <TrendTag tag={tag} />}
+                    </button>
+                  );
+                })}
+              </div>
+              <span className="small muted">{poseName(rigPose)} · click {family.name} again for the next pose</span>
+            </div>
+          </div>
+        )}
+
+        <div className="option-row option-row--top">
+          <span className="option-row__label">Face</span>
+          <div className="pills expr-pills" role="radiogroup" aria-label="Expression">
+            {EXPRESSIONS.map((e) => (
+              <button key={e.id} type="button" role="radio" aria-checked={expression === e.id} className={`pill ${expression === e.id ? 'is-on' : ''}`} onClick={() => set({ expression: e.id })}>{e.name}</button>
+            ))}
+          </div>
+        </div>
+
         <div className="option-row">
           <span className="option-row__label">Outfit</span>
           <span className="row" style={{ gap: 'var(--space-2)' }}>
@@ -238,46 +342,6 @@ function Customise({ content, onBack, onCommitted, onOpen }: CustomiseProps) {
           />
         </div>
 
-        {content.options.includes('pose') && (
-          <div className="option-row">
-            <span className="option-row__label">Pose</span>
-            <div className="pose-grid" role="radiogroup" aria-label="Pose">
-              {POSES.map((p) => (
-                <button key={p} type="button" role="radio" aria-checked={options.pose === p} className={`location ${options.pose === p ? 'is-on' : ''}`} onClick={() => set({ pose: p })}>
-                  <span>{p}</span>
-                  {poseFitsTrend(state, p) && <TrendTag tag={tag} />}
-                </button>
-              ))}
-            </div>
-          </div>
-        )}
-
-        {locations.length > 1 && (
-          <div className="option-row option-row--top">
-            <span className="option-row__label">Location</span>
-            <div className="location-grid" role="radiogroup" aria-label="Shooting location">
-              {locations.map((l) => (
-                <button
-                  key={l.id}
-                  type="button"
-                  role="radio"
-                  aria-checked={options.location === l.id}
-                  className={`location ${options.location === l.id ? 'is-on' : ''}`}
-                  onClick={() => set({ location: l.id })}
-                  title={[reachArrows(l.reach) ? `Reach ${reachArrows(l.reach)}` : '', l.heat ? `Heat ${heatArrows(l.heat.points)} ${l.heat.trouble}` : ''].filter(Boolean).join(' · ') || 'Safe: no bonus, no Heat'}
-                >
-                  <span>{l.name}</span>
-                  <span className="location__fx">
-                    {locationFitsTrend(state, l.id) && <TrendTag tag={tag} />}
-                    {reachArrows(l.reach) && <span>{reachArrows(l.reach)}</span>}
-                    {l.heat && <Icon name="heat" size={12} />}
-                  </span>
-                </button>
-              ))}
-            </div>
-          </div>
-        )}
-
         {content.options.includes('music') && (
           <div className="option-row">
             <span className="option-row__label">Sound</span>
@@ -314,6 +378,11 @@ function Customise({ content, onBack, onCommitted, onOpen }: CustomiseProps) {
       {content.id === 'collab' && state.flaunt.collab && (
         <p className="small">Collab with <strong>{findCreator(state.flaunt.collab.creatorId)?.handle}</strong>: they become a Friend once it's posted.</p>
       )}
+
+      <div className="composer__caption" title="The caption comes from the location for now">
+        <span className="option-row__label">Caption</span>
+        <p><strong>{state.player.handle}</strong> {caption}{match.rides && <span className="post__tag"> #{state.trend.tag}</span>}</p>
+      </div>
 
       {/* Manual estimate (D-04): the range covers every Perfect Shot result, 1★ to 3★ */}
       <EstimateRow estimate={estimate} slots={content.slots} />

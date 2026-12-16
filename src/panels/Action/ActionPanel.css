@@ -338,7 +338,7 @@
   font-size: var(--font-size-small);
 }
 
-@media (max-width: 480px) {
+@container app (max-width: 479px) {
   .content-row__actions { width: 112px; }
   .option-row { grid-template-columns: 1fr; }
   .option-row > :nth-child(2):last-child { grid-column: auto; }
@@ -376,7 +376,7 @@
   cursor: not-allowed;
 }
 
-@media (max-width: 480px) {
+@container app (max-width: 479px) {
   .pose-grid { grid-template-columns: repeat(3, 1fr); }
 }
 
@@ -385,3 +385,67 @@
 .estimate__why { margin-top: var(--space-2); }
 .estimate__why summary { cursor: pointer; color: var(--color-text-muted); }
 .estimate__why ul { margin: var(--space-1) 0 0; padding-left: var(--space-4); }
+
+/* M9 build note: the composer's Create is the view's primary (handoff section 5:
+   "Create (primary)"); theme-e.css lists .create-btn with the secondaries. */
+.panel-frame .create-btn {
+  background: var(--gloss), var(--gradient-primary);
+  color: var(--color-primary-text);
+  border: 1.5px solid var(--color-primary-edge);
+  box-shadow: 0 0 0 3px var(--color-primary-halo), 0 4px 14px var(--color-primary-glow);
+  font-weight: 700;
+  min-height: var(--size-primary);
+}
+.panel-frame .create-btn:disabled { background: transparent; color: var(--color-text-muted); border: 1.5px dashed var(--color-border); box-shadow: none; }
+
+/* Equal sizes (Dec 16): every card in a list is as tall as the tallest, locked or not.
+   Jobs: two columns, all rows the same height, the lock chip at the card's foot.
+   Content and Special: one column, every row the same height. */
+.job-grid { grid-auto-rows: 1fr; }
+.job-card { height: 100%; box-sizing: border-box; }
+.job-card > .lock-overlay { margin-top: auto; }
+.content-list, .special-list { display: grid; grid-auto-rows: 1fr; }
+.content-row, .special-row { box-sizing: border-box; min-height: 100%; }
+
+/* ── M10 expansion: the composer's preview, pose families, expressions, caption ── */
+/* Phones and tablet portrait: the sheet covers the Studio, so the composer has its own preview stage (B10).
+   On wider screens the Studio on the left is the preview and this stays hidden. */
+.composer__stage { display: none; }
+@container app (max-width: 839px) or (max-height: 479px) {
+  .composer__stage {
+    display: block;
+    position: relative;
+    height: 220px;
+    overflow: hidden;
+    border: var(--border-width) solid var(--color-border);
+    border-radius: var(--radius);
+    background: var(--stage, var(--color-placeholder));
+  }
+  .composer__stage canvas { position: absolute; left: 50%; bottom: 8px; width: 82px; height: 150px; margin-left: -41px; image-rendering: pixelated; }
+}
+@container app (max-width: 839px) and (min-height: 700px) {
+  .composer__stage { height: 330px; }
+  .composer__stage canvas { width: 164px; height: 300px; margin-left: -82px; }
+}
+
+.pose-grid--families { grid-template-columns: repeat(4, 1fr); }
+@container app (max-width: 479px) { .pose-grid--families { grid-template-columns: repeat(2, 1fr); } }
+.pose-count { font-weight: 600; opacity: 0.75; font-size: 11px; }
+.expr-pills { flex-wrap: wrap; }
+
+.composer__caption { display: grid; grid-template-columns: auto 1fr; gap: var(--space-2); align-items: baseline; }
+.composer__caption p { margin: 0; padding: var(--space-2); background: var(--color-surface-2); border-radius: var(--radius); }
+.composer .expr-pills { flex-wrap: wrap; overflow: visible; margin-inline: 0; padding-inline: 0; }
+/* A phone held sideways: a short preview so the choices stay in view */
+@container app (max-height: 479px) {
+  .composer__stage { height: 168px; }
+  .composer__stage canvas { width: 82px; height: 150px; margin-left: -41px; bottom: 6px; }
+}
+/* The preview stays in view while scrolling through the choices (phones and tablet portrait) */
+@container app (max-width: 839px) {
+  .composer__stage { position: sticky; top: 0; z-index: 2; box-shadow: 0 6px 12px -8px rgba(0, 0, 0, .45); }
+}
+@container app (max-width: 599px) {
+  .composer__stage { height: 200px; }
+  .composer__stage canvas { width: 82px; height: 150px; margin-left: -41px; }
+}

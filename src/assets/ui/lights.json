@@ -1,0 +1,161 @@
+{
+ "_comment": "One slow light per theme, drawn as a radial gradient over the ground and tiles. period_s is one full back-and-forth; Reduced and Off hold it at \"from\".",
+ "netspace": {
+  "gradient": "radial-gradient(closest-side, rgba(255,255,255,0.34), transparent)",
+  "size": "70% 90%",
+  "from": "30% 20%",
+  "to": "75% 60%",
+  "period_s": 26,
+  "note": "the light is under the scene now; the drifting tiles (bg_netspace_a/_b) stay on top of the picture"
+ },
+ "cyber-sigil": {
+  "gradient": "radial-gradient(closest-side, rgba(162,89,255,0.26), transparent)",
+  "size": "70% 90%",
+  "from": "30% 20%",
+  "to": "75% 60%",
+  "period_s": 30,
+  "note": "the light is under the scene now; the drifting tiles (bg_cyber-sigil_a/_b) stay on top of the picture"
+ },
+ "sugar-gloss": {
+  "gradient": "radial-gradient(closest-side, rgba(255,255,255,0.5), transparent)",
+  "size": "70% 90%",
+  "from": "30% 20%",
+  "to": "75% 60%",
+  "period_s": 24,
+  "note": "the light is under the scene now; the drifting tiles (bg_sugar-gloss_a/_b) stay on top of the picture"
+ },
+ "night-terminal": {
+  "gradient": "radial-gradient(closest-side, rgba(61,255,138,0.22), transparent)",
+  "size": "70% 90%",
+  "from": "30% 20%",
+  "to": "75% 60%",
+  "period_s": 34,
+  "note": "the light is under the scene now; the drifting tiles (bg_night-terminal_a/_b) stay on top of the picture"
+ },
+ "tiles": {
+  "bg_netspace_a.png": {
+   "art_px": 64,
+   "scale": 2,
+   "shown_px": 128
+  },
+  "bg_netspace_b.png": {
+   "art_px": 32,
+   "scale": 2,
+   "shown_px": 64
+  },
+  "bg_cyber-sigil_a.png": {
+   "art_px": 128,
+   "scale": 2,
+   "shown_px": 256
+  },
+  "bg_cyber-sigil_b.png": {
+   "art_px": 128,
+   "scale": 2,
+   "shown_px": 256
+  },
+  "bg_sugar-gloss_a.png": {
+   "art_px": 64,
+   "scale": 2,
+   "shown_px": 128
+  },
+  "bg_sugar-gloss_b.png": {
+   "art_px": 32,
+   "scale": 2,
+   "shown_px": 64
+  },
+  "bg_night-terminal_a.png": {
+   "art_px": 32,
+   "scale": 2,
+   "shown_px": 64
+  },
+  "bg_night-terminal_b.png": {
+   "art_px": 128,
+   "scale": 2,
+   "shown_px": 256
+  }
+ },
+ "nostalgic": {
+  "gradient": "none",
+  "note": "scene theme: light is painted into the picture (Aero has its own sun)"
+ },
+ "aero": {
+  "gradient": "none",
+  "note": "scene theme: light is painted into the picture (Aero has its own sun)"
+ },
+ "metro": {
+  "gradient": "none",
+  "note": "scene theme: light is painted into the picture (Aero has its own sun)"
+ },
+ "scenes": {
+  "_comment": "v5: all eight themes; 960\u00d7540 art px layers at --scene-scale (2\u00d7; 3\u00d7 on 2000\u00d71100+), bottom-centre. Frame sheets stack frames vertically (stage, beams, rays, water, grass) or horizontally (birds, butterfly). *_preview.png is frame 0 of everything, for the Appearance card.",
+  "nostalgic": [
+   "sky",
+   "clouds-far",
+   "birds (4\u00d748\u00d720)",
+   "clouds-near",
+   "hill",
+   "wind (masked to the hill)",
+   "grass (4 frames, 960\u00d748)"
+  ],
+  "aero": [
+   "sky",
+   "rays (4 frames)",
+   "clouds-far",
+   "clouds-near",
+   "bubbles-back",
+   "land",
+   "water (4 frames)",
+   "butterfly (4\u00d724\u00d720)",
+   "bubbles-front"
+  ],
+  "metro": [
+   "bokeh-far",
+   "beams (8 frames)",
+   "bokeh-near",
+   "stars",
+   "stage (8 frames)"
+  ],
+  "netspace": [
+   "sky",
+   "wisps",
+   "floor (8 frames)",
+   "globe (12 frames)",
+   "float"
+  ],
+  "cyber-sigil": [
+   "back",
+   "bokeh",
+   "lightning (6 frames)",
+   "cubes",
+   "hub",
+   "liquid (4 frames)"
+  ],
+  "sugar-gloss": [
+   "back",
+   "deco (8 frames)",
+   "flowers",
+   "dancer (4 frames)",
+   "notes"
+  ],
+  "night-terminal": [
+   "back",
+   "rain",
+   "orb (8 frames)",
+   "scan"
+  ],
+  "crimson": [
+   "sky",
+   "clouds",
+   "crows (4\u00d756\u00d720)",
+   "city",
+   "train (320\u00d716)",
+   "roof",
+   "figure (4 frames)",
+   "embers"
+  ]
+ },
+ "crimson": {
+  "gradient": "none",
+  "note": "scene theme: the sun is painted into the picture"
+ }
+}

@@ -1,13 +1,15 @@
 // ─────────────────────────────────────────────────────────────
 // AVATAR: the player's profile picture, at any size.
-//   character → a placeholder figure (later: a portrait drawn from
-//               the character's current sprite layers)
+//   character → a still of the character's face (M10), taken at creation
 //   preset    → a placeholder tile
 //   upload    → the picture the player chose
 // ─────────────────────────────────────────────────────────────
 
 import { findAvatarPreset } from '../data/avatars';
 import type { Avatar as AvatarValue } from '../game/types';
+import { useGameState } from '../app/useGameState';
+import { CharacterView } from '../character/CharacterView';
+import { kitWardrobe } from '../data/character';
 import './Avatar.css';
 
 type AvatarProps = {
@@ -30,13 +32,19 @@ export function Avatar({ avatar, size = 40 }: AvatarProps) {
     );
   }
 
-  // Default: drawn from the character (placeholder head-and-shoulders figure)
+  // The character (M10): the still taken at creation or when the player last re-picked it.
+  if (avatar.src) {
+    return <img className="avatar avatar--character" style={style} src={avatar.src} alt="Profile picture: your character" />;
+  }
+  // No still yet (it is taken a moment after a new game or an older save loads): draw the character live meanwhile.
+  return <CharacterAvatar size={size} />;
+}
+function CharacterAvatar({ size }: { size: number }) {
+  const { look, wardrobe } = useGameState();
+  const scale = Math.max(1, Math.round(size / 40));
   return (
-    <span className="avatar avatar--character" style={style} role="img" aria-label="Profile picture: your character">
-      <svg viewBox="0 0 40 40" width="100%" height="100%" aria-hidden="true">
-        <circle cx="20" cy="15" r="7" fill="none" stroke="currentColor" strokeWidth="2" />
-        <path d="M8 38 C9 27 31 27 32 38" fill="none" stroke="currentColor" strokeWidth="2" />
-      </svg>
+    <span className="avatar avatar--character" style={{ width: size, height: size, display: 'inline-grid', placeItems: 'center', overflow: 'hidden' }} role="img" aria-label="Profile picture: your character">
+      <CharacterView look={look} wardrobe={kitWardrobe(wardrobe.equipped)} view="head" scale={scale} label="" />
     </span>
   );
 }

@@ -24,7 +24,11 @@ export function ResultCard({ result, onOpen }: { result: ActionResult; onOpen: (
   const extra: [string, number][] = result.livingCost ? [['Living cost', -result.livingCost]] : [];
 
   return (
-    <FlowFrame kicker={`Result · ${result.slots.join(' + ')} · ${result.mode === 'auto' ? 'Automatic · reduced rewards' : `${'★'.repeat(result.stars ?? 0)}${'☆'.repeat(3 - (result.stars ?? 0))}${result.twist ? ` · ${result.twist}` : ''}`}`} title={actionName(result.actionId)}>
+    <FlowFrame
+      kicker={`Result · ${result.slots.join(' + ')} · ${result.mode === 'auto' ? 'Automatic · reduced rewards' : `Manual${result.twist ? ` · ${result.twist}` : ''}`}`}
+      title={actionName(result.actionId)}
+      badge={result.mode === 'auto' ? undefined : <ResultStars stars={result.stars ?? 0} />}
+    >
       {post && (
         <div className="result-post">
           {REACH_BANNER[post.reach] && <div className="result-post__banner">{REACH_BANNER[post.reach]}</div>}
@@ -66,5 +70,20 @@ export function ResultCard({ result, onOpen }: { result: ActionResult; onOpen: (
         )}
       </div>
     </FlowFrame>
+  );
+}
+
+const STAR_WORDS = ['Missed it', 'Good', 'Great', 'Perfect!'] as const;
+
+/** The mini-game's stars, large, at the right of the result's title bar. */
+function ResultStars({ stars }: { stars: number }) {
+  const n = Math.max(0, Math.min(3, stars));
+  return (
+    <div className={`rstars rstars--${n}`} role="img" aria-label={`${n} of 3 stars`}>
+      <div className="rstars__row" aria-hidden="true">
+        {[0, 1, 2].map((i) => <span key={i} className={`rstar ${i < n ? 'on' : ''}`} style={{ ['--i' as string]: i }}>★</span>)}
+      </div>
+      <span className="rstars__word">{STAR_WORDS[n]}</span>
+    </div>
   );
 }

@@ -209,6 +209,13 @@ export const GAMING_COLLAB_SOUR = { niche: 'Gaming', chance: 0.3 };
 /** Trend rotation (decided Dec 15): a trend from the player's niche (or secondary niche) has full weight; another niche's trend comes up rarely. */
 export const TREND_ROTATION = { ownNiche: 1, otherNiche: 0.12 };
 
+/**
+ * When trends run (lead, Dec 16, M10 expansion): about twice a month, for a few days each. A trend starts
+ * on day 1 of every `everyDays` (days 1 and 15 of a 28-day month) and runs `lastsDays` days; the days
+ * between are quiet, with no trend. Before this, a new trend came every three days. SAFE TO EXPERIMENT.
+ */
+export const TREND_TIMING = { everyDays: 14, lastsDays: 4 };
+
 // ── Milestone 7: clothing (M7-07, M7-08, decided Dec 15) ──
 /** The Trendy "New in" rail (SD 6.5): this many Trendy pieces each week, rotating. Brand pieces are always stocked. */
 export const TRENDY_RAIL = { size: 8 };

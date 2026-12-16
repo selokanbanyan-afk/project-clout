@@ -1,47 +1,69 @@
 // ─────────────────────────────────────────────────────────────
 // SAVES AND NEW GAME (Milestone 6). The game saves itself after
 // every change; this section shows the saves, loads this morning's
-// backup, copies and pastes save codes, and starts a new game with
-// a chosen niche and trait. Wireframe only: no final look.
+// backup, copies and pastes save codes, and starts a new game
+// (M10: New game opens the character creator). M9: two Settings rows (Save and load,
+// New game); loading a code and a new game are confirmed (V3).
 // ─────────────────────────────────────────────────────────────
 
 import { useState } from 'react';
 import { Button } from '../../components/Button';
-import { NICHES } from '../../data/niches';
-import { TRAITS } from '../../data/traits';
+import type { PanelProps } from '../../app/panelTypes';
 import { loadGame, resetGame } from '../../game/commands';
 import { canSave, describeSave, exportCode, importCode, loadBackup } from '../../game/save';
 import { useGameState } from '../../app/useGameState';
+import { askConfirm } from '../../components/ConfirmDialog';
 
 function when(iso: string): string {
   const d = new Date(iso);
   return Number.isNaN(d.getTime()) ? '' : d.toLocaleString();
 }
 
-export function SavesSection({ close }: { close: () => void }) {
+export function SavesSection({ close, onOpen }: { close: () => void; onOpen: PanelProps['onOpen'] }) {
   const state = useGameState();
   const [code, setCode] = useState('');
   const [pasted, setPasted] = useState('');
   const [message, setMessage] = useState<string | null>(null);
-  const [niche, setNiche] = useState(NICHES[0].id);
-  const [trait, setTrait] = useState('random');
   const backup = describeSave('backup');
   const current = describeSave('save');
 
   const load = () => {
     const { state: loaded, error } = importCode(pasted);
     if (!loaded) { setMessage(error); return; }
-    loadGame(loaded);
     setMessage(null);
-    close();
+    // V3 (M9): loading a code replaces the game, so it is confirmed.
+    askConfirm({
+      title: 'Load this save code?',
+      body: <>It replaces the current game ({state.player.handle}, day {state.player.day}) with {loaded.player.handle}, day {loaded.player.day}. This morning’s backup is kept.</>,
+      confirm: 'Load the code',
+      keep: 'Cancel',
+      onConfirm: () => { loadGame(loaded); close(); },
+    });
   };
 
-  const options = { niche, trait: trait === 'random' ? undefined : trait };
+  // V3 (M9): a new game replaces the autosave, so it is confirmed.
+  const startNew = (start: 'demo' | 'new') => askConfirm({
+    title: 'Start a new game?',
+    body: <>It replaces the autosave of {state.player.handle} (day {state.player.day}). This morning’s backup is kept until tomorrow.</>,
+    confirm: 'Start new game',
+    keep: 'Keep playing',
+    onConfirm: () => { resetGame(start); close(); },
+  });
+
+  // M10: New game opens the character creator; the game is replaced only when the creator starts Day 1.
+  const newGame = () => askConfirm({
+    title: 'Start a new game?',
+    body: <>You’ll create a new character. When you start Day 1 it replaces the autosave of {state.player.handle} (day {state.player.day}). Cancelling keeps this game.</>,
+    confirm: 'Create a character',
+    keep: 'Keep playing',
+    onConfirm: () => onOpen({ id: 'creator' }),
+  });
 
   return (
-    <div className="stack" style={{ gap: 'var(--space-3)' }}>
-      <h3 className="section-title">Saves</h3>
-      <p className="small muted">
+    <>
+    <section className="settings-row" aria-label="Save and load">
+      <h3 className="settings-row__title">Save and load</h3>
+      <p className="settings-row__note">
         {canSave() ? 'Saved automatically after every action.' : 'This browser is not keeping saves (private mode or full storage). Copy a save code to keep your game.'}
         {current && ` Last save: ${current.handle}, day ${current.day}, ${when(current.savedAt)}.`}
       </p>
@@ -68,29 +90,17 @@ export function SavesSection({ close }: { close: () => void }) {
         <textarea className="text-input" rows={2} value={pasted} onChange={(e) => setPasted(e.target.value)} placeholder="Paste a code that starts with CT1." />
         <div><Button variant="secondary" disabled={!pasted.trim()} onClick={load}>Load code</Button></div>
       </div>
-      {message && <p className="small">{message}</p>}
+      {message && <p className={message === 'Copied.' ? 'small' : 'inline-error'}>{message}</p>}
+    </section>
 
-      <h3 className="section-title">New game</h3>
+    <section className="settings-row" aria-label="New game">
+      <h3 className="settings-row__title">New game</h3>
+      <p className="settings-row__note">Create your character, choose a niche and a trait, and start on Day 1. A new game replaces the autosave; this morning’s backup is kept until tomorrow.</p>
       <div className="row" style={{ gap: 'var(--space-2)', flexWrap: 'wrap' }}>
-        <label className="stack small" style={{ gap: 2 }}>
-          Niche
-          <select className="text-input" value={niche} onChange={(e) => setNiche(e.target.value)}>
-            {NICHES.map((n) => <option key={n.id} value={n.id}>{n.name}</option>)}
-          </select>
-        </label>
-        <label className="stack small" style={{ gap: 2 }}>
-          Trait
-          <select className="text-input" value={trait} onChange={(e) => setTrait(e.target.value)}>
-            <option value="random">Surprise me</option>
-            {TRAITS.map((t) => <option key={t.id} value={t.id}>{t.name}: {t.note}</option>)}
-          </select>
-        </label>
+        <Button onClick={() => newGame()}>New game</Button>
+        <Button variant="secondary" onClick={() => startNew('demo')}>Test creator (day 6)</Button>
       </div>
-      <div className="row" style={{ gap: 'var(--space-2)', flexWrap: 'wrap' }}>
-        <Button variant="secondary" onClick={() => { resetGame('demo', options); close(); }}>Test creator (day 6)</Button>
-        <Button variant="secondary" onClick={() => { resetGame('new', options); close(); }}>New creator (day 1)</Button>
-      </div>
-      <p className="small muted">A new game replaces the autosave. This morning’s backup is kept until tomorrow.</p>
-    </div>
+    </section>
+    </>
   );
 }

@@ -10,9 +10,11 @@ import type { Rarity } from './van';
 import { VAN_CLOTHING } from './vanItems';
 import { TRENDY_RAIL } from '../config/contentConfig';
 import { seededRng } from '../game/rng';
+import { KIT_ART, KIT_CLOTHING } from './kitClothing';
+import { KIT_ART6, KIT_CLOTHING6, KIT_STYLES } from './kitCatalog';
 
-/** The nine slots the GDD names. The kit has fifteen; the other six aren't named in the docs (OPEN). */
-export const WARDROBE_SLOTS = ['Tops', 'Bottoms', 'Dresses', 'Outerwear', 'Shoes', 'Bags', 'Jewellery', 'Eyewear', 'Headwear'] as const;
+/** The nine slots the GDD names, plus Legwear (socks, tights, leg warmers; M10 expansion B1, Dec 16). Gloves, rings, piercings and pins are Jewellery. */
+export const WARDROBE_SLOTS = ['Tops', 'Bottoms', 'Dresses', 'Outerwear', 'Shoes', 'Legwear', 'Bags', 'Jewellery', 'Eyewear', 'Headwear'] as const;
 export type WardrobeSlot = (typeof WARDROBE_SLOTS)[number];
 
 export type ClothingGrade = 'Basic' | 'Trendy' | 'Designer' | 'Couture';
@@ -29,8 +31,10 @@ export type ClothingItem = {
   name: string;
   slot: WardrobeSlot;
   grade: ClothingGrade;
-  /** Style tag (GDD 7.2 proposal); wearing today's trending style rides the trend. */
+  /** Main style tag (GDD 7.2 proposal), shown on the item. */
   style: string;
+  /** Every style the item counts for (Character v0.6 game styles, Dec 16: an item can have several). Unset = only `style`. */
+  styles?: string[];
   price: number;
   /** Not sold in stores (gifts, starter pieces, Van finds). */
   notForSale?: boolean;
@@ -38,9 +42,11 @@ export type ClothingItem = {
   rarity?: Rarity;
   /** Brand pieces (Milestone 7): this brand's own accessory, always in stock and given with its Gifted post. */
   brandId?: string;
+  /** M10: the character wardrobe piece drawn for this item (Character v0.6 IDs; unset = no art). */
+  kit?: string;
 };
 
-export const CLOTHING: ClothingItem[] = [
+const BASE_CLOTHING: ClothingItem[] = [
   // Basic
   { id: 'white-tee', name: 'White tee', slot: 'Tops', grade: 'Basic', style: 'minimalist', price: 15 },
   { id: 'striped-tee', name: 'Striped tee', slot: 'Tops', grade: 'Basic', style: 'casual', price: 20 },
@@ -93,6 +99,21 @@ export const CLOTHING: ClothingItem[] = [
   { id: 'used-crown', name: 'Slightly used crown', slot: 'Headwear', grade: 'Designer', style: 'formal', price: 45, notForSale: true },
   { id: 'cheap-designer-bag', name: 'Suspiciously cheap designer bag', slot: 'Bags', grade: 'Designer', style: 'formal', price: 160, notForSale: true },
 ];
+
+/** Every piece in the game: the pieces above with their kit art (A3), then the kit pieces added in M10. */
+/** v0.6 (Dec 16): every item with art also counts for the styles its piece carries (KIT_STYLES), its own style first. */
+function withArt(c: ClothingItem): ClothingItem {
+  const kit = KIT_ART6[c.id] ?? KIT_ART[c.id] ?? c.kit;
+  if (!kit) return c;
+  const styles = [...new Set([c.style.toLowerCase(), ...(KIT_STYLES[kit] ?? [])])];
+  return { ...c, kit, styles };
+}
+export const CLOTHING: ClothingItem[] = [...BASE_CLOTHING, ...KIT_CLOTHING, ...KIT_CLOTHING6].map(withArt);
+
+/** The styles an item counts for, lower case. */
+export function itemStyles(item: ClothingItem): string[] {
+  return item.styles ?? [item.style.toLowerCase()];
+}
 
 /** A brand's own accessory (Milestone 7). */
 export function brandPiece(brandId: string): ClothingItem | undefined {

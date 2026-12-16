@@ -9,7 +9,6 @@
 // ─────────────────────────────────────────────────────────────
 
 import { Icon, type IconName } from '../components/Icon';
-import './Dock.css';
 
 export type DockItem = {
   key: string;
@@ -25,23 +24,19 @@ type DockProps = {
 };
 
 export function Dock({ items, activeKey, onSelect }: DockProps) {
+  // E navigation (styles/e2.css): a taskbar across the whole bottom on wide screens, a bottom bar on
+  // phones, a rail on a phone held sideways. Five items, always labelled, always in the same order.
   return (
-    <nav className="dock" aria-label="Main navigation">
+    <nav className="nav" aria-label="Main navigation" style={{ ['--i' as string]: Math.max(0, items.findIndex((item) => item.key === activeKey)) }}>
+      {/* The selection is one plate that slides between the five items */}
+      <span className="ind" aria-hidden="true" />
       {items.map((item) => {
         const active = item.key === activeKey;
         return (
-          <button
-            key={item.key}
-            type="button"
-            className={`dock__button ${active ? 'is-active' : ''}`}
-            aria-current={active ? 'page' : undefined}
-            onClick={() => onSelect(item.key)}
-          >
-            <span className="dock__icon">
-              <Icon name={item.icon} />
-              {item.badge ? <span className="dock__badge" aria-label={`${item.badge} new`}>{item.badge > 9 ? '9+' : item.badge}</span> : null}
-            </span>
-            <span className="dock__label">{item.label}</span>
+          <button key={item.key} type="button" className={`navi ${active ? 'on' : ''}`} aria-current={active ? 'page' : undefined} onClick={() => onSelect(item.key)}>
+            <Icon name={item.icon} size={32} />
+            <span>{item.label}</span>
+            {item.badge ? <span className="cnt" aria-label={`${item.badge} new`}>{item.badge > 9 ? '9+' : item.badge}</span> : null}
           </button>
         );
       })}

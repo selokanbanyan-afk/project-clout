@@ -33,6 +33,9 @@ export type FeedPost = {
   /** The action that made it, and the options used. */
   actionId?: string;
   pose?: string;
+  /** M10 expansion: the Character v0.6 pose and face the post was made with. */
+  rigPose?: string;
+  expression?: string;
   tone?: string;
   /** Still trending (Popular and above keep gaining for up to two days). */
   stillTrending?: boolean;

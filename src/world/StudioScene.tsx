@@ -1,27 +1,32 @@
 // ─────────────────────────────────────────────────────────────
-// WORLD: the Studio, the room the player films in, always on
-// screen (SD "Terminology"). Phaser will draw it later; today it's
-// a wireframe of WHERE things stand (Bible 7.1, 7.3):
-//   - the character, front centre, never covered
-//   - the filming spot beside it, showing each equipment line's tier
-//   - the current home's furniture, niche and signature slots on
-//     their fixed anchors (at most 8 objects)
-//   - up to two pet spots
+// STUDIO (v0.6, ADR-027): the Studio window, character only.
 //
-// Everything is clickable. The scene doesn't open panels itself:
-// it reports what was clicked, and App decides (Bible 4.7).
+// The room picture that stood in for every home is gone: until each
+// home has its own art, the window is a plain stage in the theme's
+// stage colour with the character standing on it. M10: the character
+// is the player's own, assembled by the rig (character/CharacterView). Without room art
+// the window has no fixed width, so it takes all the space the side
+// column leaves.
+//
+// - The character sprite keeps a whole-number scale, chosen from the
+//   window's height (styles/e2-build.css, container "set").
+// - M10 expansion: the character idles, uses the phone while Action is
+//   open, and while the post composer is open the window becomes the
+//   post's preview (location backdrop, the chosen pose and face).
+// - Clicking the character opens Style. Home and Equipment, which were
+//   objects in the room, are labelled shortcuts in the corner.
+// - The scene doesn't open panels itself: it reports what was clicked
+//   and App decides (Bible 4.7).
 // ─────────────────────────────────────────────────────────────
 
-import { Icon } from '../components/Icon';
 import { EQUIPMENT_LINES } from '../data/equipment';
-import { findClothing } from '../data/clothing';
-import { findFurniture } from '../data/furniture';
-import { STUDIO_SPOTS, findAnchor, type AnchorId, type HomeDef } from '../data/homes';
-import { findPet } from '../data/pets';
-import { outfitStyle, petsUnlocked, wearsTrend } from '../game/selectors';
+import type { AnchorId, HomeDef } from '../data/homes';
 import { activeStudioSet } from '../game/performance';
 import type { GameState } from '../game/types';
-import './StudioScene.css';
+import { CharacterView, type Activity } from '../character/CharacterView';
+import type { StudioPreview } from '../app/studioPreview';
+import { LocationBackdrop } from './LocationBackdrop';
+import { kitWardrobe } from '../data/character';
 
 export type StudioTarget = { kind: 'character' } | { kind: 'equipment' } | { kind: 'anchor'; anchor: AnchorId } | { kind: 'pet' };
 
@@ -29,85 +34,34 @@ type StudioSceneProps = {
   state: GameState;
   home: HomeDef;
   onSelect: (target: StudioTarget) => void;
+  /** What the character is doing: idle by default, on the phone while Action is open (M10 expansion). */
+  activity?: Activity;
+  /** While the post composer is open: the post's location and the character's pose and face (M10 expansion). */
+  preview?: StudioPreview | null;
 };
 
-type Box = { left: number; top: number; width: number; height: number };
-const place = (b: Box) => ({ left: `${b.left}%`, top: `${b.top}%`, width: `${b.width}%`, height: `${b.height}%` });
 
-const KIND_LABEL = { furniture: 'Furniture', niche: 'Niche slot', signature: 'Signature slot' };
-
-export function StudioScene({ state, home, onSelect }: StudioSceneProps) {
-  const { owned, look, wardrobe } = state;
-  const pieces = Object.values(wardrobe.equipped).map((id) => (id ? findClothing(id)?.name : null)).filter(Boolean);
-  const style = outfitStyle(state);
-  const unlocked = petsUnlocked(state);
+export function StudioScene({ state, home, onSelect, activity = { kind: 'idle' }, preview = null }: StudioSceneProps) {
+  const { owned } = state;
   const set = activeStudioSet(state);
+  const firstSlot = home.slots[0];
+  const gear = `${EQUIPMENT_LINES.map((line) => `${line.name}: ${line.tiers[owned.equipment[line.id]]?.name}`).join('\n')}${set ? `\nStudio set: ${set.name}` : ''}`;
 
   return (
-    <div className="world" aria-label="Studio">
-      <div className="world__room" data-tier={home.tier}>
-        <span className="world__caption">
-          {home.name}
-        </span>
-        {home.customisation.includes('Window view') && <span className="world__window" aria-hidden="true">window view</span>}
-        <span className="world__floor-line" aria-hidden="true" />
-        {/* Milestone 7: the Studio set behind the filming spot (placeholder: a labelled panel) */}
-        {set && <span className="world__set" style={place({ left: 23, top: 38, width: 18, height: 48 })}>{set.name}</span>}
-
-        {/* Furniture, niche and signature slots on their fixed anchors */}
-        {home.slots.map((slot) => {
-          const itemId = owned.placed[slot.anchor];
-          const item = itemId ? findFurniture(itemId) : undefined;
-          return (
-            <button
-              key={slot.anchor}
-              type="button"
-              className={`world__spot world__spot--${slot.kind} ${item ? 'is-filled' : ''} ${slot.size === 'large' ? 'is-large' : ''}`}
-              style={place(findAnchor(slot.anchor).box)}
-              onClick={() => onSelect({ kind: 'anchor', anchor: slot.anchor })}
-              title={`${KIND_LABEL[slot.kind]}${slot.size === 'large' ? ' (large)' : ''}: ${item ? item.name : 'empty'}`}
-            >
-              <span>{item ? item.name : '+'}</span>
-            </button>
-          );
-        })}
-
-        {/* Filming spot: every equipment tier shows on screen (SD 8.3, Pillar 4) */}
-        <button
-          type="button"
-          className="world__spot world__spot--equipment"
-          style={place(STUDIO_SPOTS.filming)}
-          onClick={() => onSelect({ kind: 'equipment' })}
-          title={EQUIPMENT_LINES.map((line) => `${line.name}: ${line.tiers[owned.equipment[line.id]]?.name}`).join('\n')}
-        >
-          <Icon name="equipment" size={22} />
-          <span className="world__gear-bars" aria-label="Equipment tiers">
-            {EQUIPMENT_LINES.map((line) => (
-              <span key={line.id} className="world__gear-bar" style={{ height: `${((owned.equipment[line.id] + 1) / 8) * 100}%` }} />
-            ))}
-          </span>
+    <main className="stage win" aria-label={preview ? `Post preview · ${preview.label}` : `Studio · ${home.name}`}>
+      <div className={`wb set ${preview ? 'set--preview' : ''}`}>
+        {preview && <LocationBackdrop location={preview.location} label={preview.label} />}
+        {!preview && <span className="set__where">{home.name}</span>}
+        <span className="set__floor" aria-hidden="true" />
+        <button type="button" className="set__ch" onClick={() => onSelect({ kind: 'character' })} title="Your character: open Style" aria-label="Your character. Open Style">
+          <CharacterView look={state.look} wardrobe={kitWardrobe(state.wardrobe.equipped)} activity={preview ? { kind: 'pose', pose: preview.pose, expression: preview.expression } : activity} label="" />
         </button>
-
-        {/* The character, front centre (Bible 5.1). Click → Style. */}
-        <button type="button" className="world__character" style={place(STUDIO_SPOTS.character)} onClick={() => onSelect({ kind: 'character' })} title="Your character: open Style">
-          <span className="world__expression">{look.expression}</span>
-          <svg viewBox="0 0 40 80" className="world__figure" aria-hidden="true">
-            <circle cx="20" cy="13" r="8" />
-            <path d="M8 76 L10 34 Q20 26 30 34 L32 76" />
-          </svg>
-          {style && <span className="world__style" title={pieces.join(' · ')}>#{style}{wearsTrend(state) ? ' ★' : ''}</span>}
-        </button>
-
-        {/* Pet spots: unlock on Summer 1; at most two (SD 7.5) */}
-        {[STUDIO_SPOTS.pet1, STUDIO_SPOTS.pet2].slice(0, home.petSlots).map((box, i) => {
-          const petId = owned.pets[i];
-          return (
-            <button key={i} type="button" className={`world__spot world__spot--pet ${unlocked ? '' : 'is-locked'}`} style={place(box)} onClick={() => onSelect({ kind: 'pet' })} title={unlocked ? 'Pet spot' : 'Pets unlock on Summer 1'}>
-              {!unlocked ? <Icon name="lock" size={14} /> : petId ? findPet(petId)?.name : '+'}
-            </button>
-          );
-        })}
+        <div className="set__links" hidden={Boolean(preview)}>
+          <button type="button" className="slink" onClick={() => onSelect({ kind: 'character' })}>Style</button>
+          {firstSlot && <button type="button" className="slink" onClick={() => onSelect({ kind: 'anchor', anchor: firstSlot.anchor })}>Home</button>}
+          <button type="button" className="slink" title={gear} onClick={() => onSelect({ kind: 'equipment' })}>Equipment</button>
+        </div>
       </div>
-    </div>
+    </main>
   );
 }

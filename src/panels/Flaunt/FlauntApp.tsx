@@ -50,7 +50,9 @@ export function FlauntApp({ request }: PanelProps) {
   return (
     <div className="flaunt">
       <header className="flaunt__bar">
-        <span className="small"><strong>#{state.trend.tag}</strong> trending{state.trend.dayOfTrend > 1 ? ` · day ${state.trend.dayOfTrend}` : ''}</span>
+        {state.trend.tag
+          ? <span className="small"><strong>#{state.trend.tag}</strong> trending{state.trend.dayOfTrend > 1 ? ` · day ${state.trend.dayOfTrend}` : ''}</span>
+          : <span className="small">No trend right now</span>}
         <span className="small muted">Day {state.player.day}</span>
       </header>
 

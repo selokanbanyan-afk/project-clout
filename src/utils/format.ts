@@ -3,11 +3,17 @@ export function formatNumber(value: number): string {
   return Math.round(value).toLocaleString('en-US');
 }
 
-/** Large numbers shortened: 1234 → "1.2K", 3_400_000 → "3.4M" (SD 2.3). */
+/**
+ * Large numbers shortened from 100,000 (M9, R4): 1234 → "1,234",
+ * 99,999 → "99,999", 124,500 → "124.5K", 3,200,000 → "3.2M".
+ * The exact value is in the breakdown (popovers, Flaunt Stats).
+ */
 export function formatCompact(value: number): string {
   const abs = Math.abs(value);
-  if (abs >= 1_000_000) return `${(value / 1_000_000).toFixed(abs >= 10_000_000 ? 0 : 1)}M`;
-  if (abs >= 10_000) return `${(value / 1_000).toFixed(abs >= 100_000 ? 0 : 1)}K`;
+  const sign = value < 0 ? '−' : '';
+  const one = (n: number) => n.toFixed(1).replace(/\.0$/, '');
+  if (abs >= 1_000_000) return `${sign}${one(abs / 1_000_000)}M`;
+  if (abs >= 100_000) return `${sign}${one(abs / 1_000)}K`;
   return formatNumber(value);
 }
 

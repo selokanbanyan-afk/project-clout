@@ -1,0 +1,110 @@
+/* ───────────────────────────────────────────────────────
+   SCENE THEMES (UI package v3–v5, Dec 16): Nostalgic, Aero, Metro, Crimson.
+
+   The package's tokens.css blocks are restated here as the boards'
+   design variables (the E shell reads --bar, --pri, --stage…).
+
+   UI package v4: the scene itself is the package's own: a .scene
+   element with nine .scene__layer children (App.tsx), drawn and moved
+   entirely by theme-e.css (960×540 art px at --scene-scale, anchored
+   bottom-centre). v5 gives every theme a scene; the shell's .bg layers
+   are off for all of them (e2-build.css).
+   ─────────────────────────────────────────────────────── */
+
+/* ── Design variables, from the package tokens ───────────────────── */
+html[data-theme="nostalgic"] .e2, .thscope.th-nostalgic {
+  --bg: #123AB8; --pat-a: none; --pat-b: none; --glow: none;
+  --ink: #10204A; --mu: #3F4A68; --surface: #F7F5EC; --surface2: #ECE9D8; --card: #FFFFFF; --line: #CFCBB8; --edge: #6E7890; --edge-hi: rgba(255, 255, 255, .95); --shadow: rgba(10, 24, 66, .3);
+  --bar: linear-gradient(180deg, #2A6BDF, #1A4FCC); --bar-ink: #FFFFFF;
+  --dlg: linear-gradient(90deg, #1A4FCC, #2A6AE0 55%, #1A6E3A); --dlg-ink: #FFFFFF;
+  --chrome: linear-gradient(180deg, #FFFFFF 0, #EFEDE2 45%, #DCD8C6 52%, #F3F1E8 100%); --chrome-ink: #10204A;
+  /* Call to action (Dec 16): hot pink, as the Bible's primary (6.4), so it stands apart from the blue
+     chrome and selection instead of matching them. White label 4.6:1 on #D63370. */
+  --pri: linear-gradient(#F0508A, #D63370); --pri-ink: #FFFFFF; --pri-edge: #8E1747; --pri-c: #E9407A;
+  --color-primary: #E9407A; --color-primary-dark: #D63370; --color-primary-edge: #8E1747; --color-primary-text: #FFFFFF;
+  --color-primary-glow: rgba(233, 64, 122, .5); --color-primary-halo: rgba(233, 64, 122, .22); --color-primary-tint: #FDE3EC;
+  --sec: linear-gradient(#FFFFFF, #DCD8C6); --sec-ink: #10204A; --sec-edge: #6E7890;
+  --sel: linear-gradient(#2A63E0, #1446C4); --sel-ink: #FFFFFF; --sel-edge: #0A2E80; --focus: #1E5BFF;
+  --link: #0B44C4; --gain: #1D6B1D; --loss: #B11C2B;
+  --well: linear-gradient(180deg, #EEF2FB, #FFFFFF); --well-edge: #A9B6D2; --lcd: #10204A; --lcd-ink: #9DE0FF;
+  --stage: linear-gradient(180deg, #1F4A9E, #0F2A63);
+  --go: #4CC64C; --go-hi: #B4F2A6; --go-ink: #06300A; --go-txt: #1D6B1D; --go-edge: #2A8A2A; --go-surf: #E2F6DF;
+  /* Active navigation: warm amber, as the Bible's yellow active item (6.6), readable on the beige bar. */
+  --navc: #F29A0C; --sheen: .55; --row: 4;
+}
+html[data-theme="aero"] .e2, .thscope.th-aero {
+  --bg: #082AA8; --pat-a: none; --pat-b: none; --glow: none;
+  --ink: #0B2E22; --mu: #2F5A4A; --surface: #F5FBF8; --surface2: #E3F4EC; --card: #FFFFFF; --line: #C3E0D3; --edge: #5E8A79; --edge-hi: rgba(255, 255, 255, .95); --shadow: rgba(6, 40, 60, .3);
+  --bar: linear-gradient(180deg, #7FD8F8, #2BA8E0); --bar-ink: #04233A;
+  --dlg: linear-gradient(90deg, #2BA8E0, #36C98E 55%, #8BDA3A); --dlg-ink: #032018;
+  --chrome: linear-gradient(180deg, #FFFFFF 0, #E6F6FD 45%, #C6E8F7 52%, #EAF7FD 100%); --chrome-ink: #0B2E3A;
+  --pri: linear-gradient(#8BE84F, #3FB521); --pri-ink: #072B05; --pri-edge: #1F6B12; --pri-c: #6BDB3A;
+  --sec: linear-gradient(#FFFFFF, #C6E8F7); --sec-ink: #0B2E22; --sec-edge: #5E8A79;
+  --sel: linear-gradient(#2A8CCB, #0B6CA8); --sel-ink: #FFFFFF; --sel-edge: #064A75; --focus: #0B6CA8;
+  --link: #0A62A0; --gain: #1D7012; --loss: #B4203F; --fan: #08707A;
+  --well: linear-gradient(180deg, #E8F7FD, #FFFFFF); --well-edge: #9CCFE3; --lcd: #0B2E3A; --lcd-ink: #8CFFD0;
+  --stage: linear-gradient(180deg, #1C6E95, #0B3A55);
+  --go: #6BDB3A; --go-hi: #CBFF9E; --go-ink: #0B3305; --go-txt: #1D7012; --go-edge: #2C8F18; --go-surf: #E4F8D9;
+  --navc: #0B6CA8; --sheen: .55; --row: 5;
+}
+html[data-theme="metro"] .e2, .thscope.th-metro {
+  --bg: #050507; --pat-a: none; --pat-b: none; --glow: none;
+  --ink: #FFFFFF; --mu: #C4C4CC; --surface: #141416; --surface2: #0B0B0D; --card: #1E1E22; --line: #34343A; --edge: #8C8C96; --edge-hi: #000000; --shadow: rgba(0, 0, 0, .72);
+  --bar: linear-gradient(180deg, #2A2A30, #141416); --bar-ink: #FFFFFF;
+  --dlg: linear-gradient(90deg, #FF5CB0, #FF8A3D 55%, #FFD21A); --dlg-ink: #1A000D;
+  --chrome: linear-gradient(180deg, #2A2A30 0, #1F1F24 45%, #18181C 52%, #141416 100%); --chrome-ink: #FFFFFF;
+  --pri: linear-gradient(#FF5CB0, #FF2D95); --pri-ink: #1A000D; --pri-edge: #FFC2E0; --pri-c: #FF5CB0;
+  --sec: linear-gradient(#2A2A30, #1E1E22); --sec-ink: #FFFFFF; --sec-edge: #8C8C96;
+  --sel: linear-gradient(#5CE1FF, #00C8FF); --sel-ink: #00151C; --sel-edge: #B8F3FF; --focus: #FFE600;
+  --link: #5CDBFF; --gain: #8CFF5A; --loss: #FF7A95; --fan: #3DF2E0; --hater: #C79BFF;
+  --h1: #2DD4BF; --h2: #FACC15; --h3: #FB923C; --h4: #F43F5E;
+  --well: linear-gradient(180deg, #0D0D10, #1A1A1E); --well-edge: #4A4A52; --lcd: #000000; --lcd-ink: #00E5FF;
+  --gloss: linear-gradient(180deg, rgba(255, 255, 255, .34) 0, rgba(255, 255, 255, .12) 24%, rgba(255, 255, 255, 0) 26%), radial-gradient(120% 60% at 50% 112%, rgba(255, 255, 255, .08), transparent 60%);
+  --stage: linear-gradient(180deg, #17171C, #050507);
+  --go: #7CFF3D; --go-hi: #D4FFB0; --go-ink: #0C2600; --go-txt: #8CFF5A; --go-edge: #4CD41A; --go-surf: #15300A;
+  --navc: #00C8FF; --sheen: .1; --row: 6; --like-row: 6;
+}
+
+html[data-theme="crimson"] .e2, .thscope.th-crimson {
+  --bg: #1A020A; --pat-a: none; --pat-b: none; --glow: none;
+  --ink: #FFFFFF; --mu: #E2C2C8; --surface: #1C0E11; --surface2: #120709; --card: #26141A; --line: #3D2128; --edge: #A07A82; --edge-hi: #000000; --shadow: rgba(0, 0, 0, .72);
+  --bar: linear-gradient(180deg, #D0182F, #7A0A1C); --bar-ink: #FFFFFF;
+  --dlg: linear-gradient(90deg, #FF9A4A, #FF5A3A 55%, #E8283F); --dlg-ink: #1A0006;
+  --chrome: linear-gradient(180deg, #2E1A1E 0, #24141A 45%, #1C0F13 52%, #170C10 100%); --chrome-ink: #FFFFFF;
+  /* Call to action (Dec 16): gold, so it stands apart from the red title bars instead of matching them;
+     selection moves from amber to rose so the two never look alike. */
+  --pri: linear-gradient(#FFD46A, #F5A50C); --pri-ink: #1A0A00; --pri-edge: #FFE9B0; --pri-c: #FFC23D;
+  --color-primary: #FFC23D; --color-primary-dark: #F5A50C; --color-primary-edge: #FFE9B0; --color-primary-text: #1A0A00;
+  --color-primary-glow: rgba(255, 194, 61, .5); --color-primary-halo: rgba(255, 194, 61, .22); --color-primary-tint: #3A2A08;
+  --sec: linear-gradient(#2E1A1E, #26141A); --sec-ink: #FFFFFF; --sec-edge: #A07A82;
+  --sel: linear-gradient(#FFB0BA, #F0647A); --sel-ink: #1A0006; --sel-edge: #FFD6DC; --focus: #FFD24A;
+  --link: #FF9AA6; --gain: #8CFF5A; --loss: #FF8A9A; --fan: #5EEAD4; --hater: #C79BFF;
+  --h1: #2DD4BF; --h2: #FACC15; --h3: #FB923C; --h4: #F43F5E;
+  --well: linear-gradient(180deg, #12070A, #1E0E12); --well-edge: #5A3038; --lcd: #000000; --lcd-ink: #FF7A6A;
+  --gloss: linear-gradient(180deg, rgba(255, 255, 255, .34) 0, rgba(255, 255, 255, .12) 24%, rgba(255, 255, 255, 0) 26%), radial-gradient(120% 60% at 50% 112%, rgba(255, 255, 255, .08), transparent 60%);
+  --stage: linear-gradient(180deg, #2A0710, #0E0206);
+  --go: #7CFF3D; --go-hi: #D4FFB0; --go-ink: #0C2600; --go-txt: #8CFF5A; --go-edge: #4CD41A; --go-surf: #15300A;
+  --navc: #FFB13B; --sheen: .1; --row: 7; --like-row: 7;
+}
+
+/* Appearance cards: the flattened scene */
+.e2 .thscope.th-nostalgic .tprev { background: #123AB8 url('/assets/ui/backgrounds/bg_nostalgic_preview.png') center bottom / cover no-repeat; image-rendering: pixelated; }
+.e2 .thscope.th-aero .tprev { background: #082AA8 url('/assets/ui/backgrounds/bg_aero_preview.png') center bottom / cover no-repeat; image-rendering: pixelated; }
+.e2 .thscope.th-metro .tprev { background: #050507 url('/assets/ui/backgrounds/bg_metro_preview.png') center bottom / cover no-repeat; image-rendering: pixelated; }
+.e2 .thscope.th-crimson .tprev { background: #1A020A url('/assets/ui/backgrounds/bg_crimson_preview.png') center bottom / cover no-repeat; image-rendering: pixelated; }
+/* v5: the first four themes' cards show their scenes too */
+.e2 .thscope.th-net .tprev { background: url('/assets/ui/backgrounds/bg_netspace_preview.png') center bottom / cover no-repeat; image-rendering: pixelated; }
+.e2 .thscope.th-sigil .tprev { background: url('/assets/ui/backgrounds/bg_cyber-sigil_preview.png') center bottom / cover no-repeat; image-rendering: pixelated; }
+.e2 .thscope.th-sugar .tprev { background: url('/assets/ui/backgrounds/bg_sugar-gloss_preview.png') center bottom / cover no-repeat; image-rendering: pixelated; }
+.e2 .thscope.th-term .tprev { background: url('/assets/ui/backgrounds/bg_night-terminal_preview.png') center bottom / cover no-repeat; image-rendering: pixelated; }
+.e2 .thscope .tprev::before { display: none; }
+
+
+/* ── Classic variants (Dec 16): Netspace Classic and Sugar Gloss Classic ──
+   The base theme's colours (data-theme) with the boards' original drifting patterns (.bg,
+   e2-motion.css) and no scene or tile overlay: the calmer look from before UI package v5. */
+html[data-variant="classic"] .game .scene { display: none; }
+html[data-variant="classic"] .game::before { content: none; }
+html[data-variant="classic"] .e2 .bg { display: block; }
+.e2 .thscope.th-classic .tprev { background: var(--bg); }
+.e2 .thscope.th-classic .tprev::before { display: block; }

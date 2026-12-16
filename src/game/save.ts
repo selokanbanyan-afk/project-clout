@@ -13,6 +13,8 @@
 // Nothing here knows about React.
 // ─────────────────────────────────────────────────────────────
 
+import { MAYA_LOOK, lookFromLegacy, normalizeLook } from '../data/character';
+import { DEMO_CREATOR } from '../config/gameConfig';
 import { getState, subscribe, updateState, withDefaults } from './store';
 import { resetGame } from './commands';
 import { grantPull } from './shopping';
@@ -21,7 +23,7 @@ import { NICHE_TRENDS, findTrend } from '../data/trends';
 import type { GameState } from './types';
 
 /** Bump this when the shape of the saved state changes, and add a step to `migrate`. */
-export const SAVE_VERSION = 4;
+export const SAVE_VERSION = 6;
 export const SAVE_KEY = 'clout-tycoon/save';
 export const BACKUP_KEY = 'clout-tycoon/backup';
 const CODE_PREFIX = 'CT';
@@ -82,6 +84,27 @@ function migrate(file: SaveFile): SaveFile {
     const o = next.state.owned;
     if (o) next.state = { ...next.state, owned: { ...o, sets: o.sets ?? [], setUp: o.setUp ?? null } };
     next.v = 4;
+  }
+  if (next.v < 5) {
+    // v5 (Dec 16, M10): the look becomes the kit's character format. The Day 6 test creator becomes Maya (A9);
+    // any other creator keeps their body and tone and gets the kit style and colour at their old numbers.
+    const old = next.state.look as unknown as Parameters<typeof lookFromLegacy>[0] | undefined;
+    const isMaya = next.state.player?.handle === DEMO_CREATOR.handle;
+    next.state = { ...next.state, look: isMaya ? MAYA_LOOK : lookFromLegacy(old ?? {}) };
+    next.v = 5;
+  }
+  if (next.v < 6) {
+    // v6 (Dec 16, M10 expansion): Character v0.6. The look drops its expression (picked per post now) and its
+    // hair version; every face value is checked against v0.6. Patterned socks move from Shoes to the new Legwear slot.
+    let s = next.state;
+    s = { ...s, look: normalizeLook(s.look) };
+    const eq = s.wardrobe?.equipped;
+    if (eq?.Shoes === 'van-patterned-socks') {
+      const { Shoes: _socks, ...rest } = eq;
+      s = { ...s, wardrobe: { ...s.wardrobe, equipped: { ...rest, Legwear: 'van-patterned-socks' } } };
+    }
+    next.state = s;
+    next.v = 6;
   }
   return next;
 }

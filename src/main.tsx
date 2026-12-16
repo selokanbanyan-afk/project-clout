@@ -4,12 +4,25 @@
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { App } from './app/App';
+import { startUiSettings } from './app/uiSettings';
 import { startSaving } from './game/save';
 import './styles/tokens.css';
 import './styles/base.css';
+// M9: the E · Y2K Netspace skin. Loaded LAST, after every component stylesheet
+// (App and its components import theirs above), so it wins ties.
+import './styles/theme-e.css';
+// v0.6 layout pass: shared spacing, container, icon and locked-state rules (no colours).
+import './styles/layout.css';
+// v0.6 rebuild: the UI Design chat's own stylesheet for the boards, then what the build adds to it.
+import './styles/e2.css';
+import './styles/e2-build.css';
+import './styles/e2-motion.css';
+import './styles/e2-scenes.css';
 
 // Load the last game and autosave from here on (Milestone 6).
 startSaving();
+// Theme and background motion (stored outside the save).
+startUiSettings();
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>

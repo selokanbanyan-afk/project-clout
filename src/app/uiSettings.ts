@@ -1,0 +1,162 @@
+// ─────────────────────────────────────────────────────────────
+// UI SETTINGS (M9, S3 + S6): the theme and the background motion.
+//
+// These belong to the player, not to a game: they are stored in
+// their own browser key, OUTSIDE the save (save format v4 is
+// unchanged), so every save opens in the player's theme.
+//
+//   - Theme: ten, all available from the start (theme acquisition is
+//     deferred, S4). Nostalgic is the default (Dec 16). Netspace Classic
+//     and Sugar Gloss Classic are the calmer original looks: the same
+//     colours with the boards' drifting patterns and no scene.
+//   - Motion: full · reduced · off. Until the player picks one, the
+//     default follows the device: reduced-motion → reduced, a phone
+//     (game box under 600 px wide) → reduced, else full.
+//
+// Both are applied as attributes on <html> (data-theme, data-motion);
+// tokens.css and theme-e.css do the rest. A theme can be PREVIEWED
+// (Appearance) without being saved: preview, then apply or cancel.
+// ─────────────────────────────────────────────────────────────
+
+import { useSyncExternalStore } from 'react';
+
+export const THEMES = [
+  { id: 'netspace', name: 'Netspace', note: 'A glass globe over a chrome grid. Sky blue, chrome and gloss.' },
+  { id: 'netspace-classic', name: 'Netspace Classic', note: 'The original: sky blue patterns, no scene. Calmer.' },
+  { id: 'cyber-sigil', name: 'Cyber Sigil', note: 'Black and white sigils, one electric violet.' },
+  { id: 'sugar-gloss', name: 'Sugar Gloss', note: 'A dancer on a checkered floor. Bubblegum pink, peach and mint.' },
+  { id: 'sugar-gloss-classic', name: 'Sugar Gloss Classic', note: 'The original: pink patterns, no scene. Calmer.' },
+  { id: 'night-terminal', name: 'Night Terminal', note: 'Green phosphor grid, bright green.' },
+  // UI package v3 (Dec 16): scene themes, a layered pixel picture instead of patterns.
+  { id: 'nostalgic', name: 'Nostalgic', note: 'A green hill under a deep blue sky. Glossy blue.' },
+  { id: 'aero', name: 'Aero', note: 'Glass domes, a meadow and a river. Glossy green.' },
+  { id: 'metro', name: 'Metro', note: 'Club lights on black. Hot pink and cyan.' },
+  // UI package v5 (Dec 16).
+  { id: 'crimson', name: 'Crimson', note: 'An anime dusk over the city. Red and amber.' },
+] as const;
+export type ThemeId = (typeof THEMES)[number]['id'];
+/** The theme a new player starts with (Dec 16: Nostalgic). */
+export const DEFAULT_THEME: ThemeId = 'nostalgic';
+
+export const MOTION_OPTIONS = [
+  { id: 'full', name: 'Full', note: 'The whole background moves, and screens slide and unroll' },
+  { id: 'reduced', name: 'Reduced', note: 'Only the clouds and the light move, slowly; numbers swap without counting' },
+  { id: 'off', name: 'Off', note: 'A still background and no screen transitions' },
+] as const;
+export type MotionSetting = (typeof MOTION_OPTIONS)[number]['id'];
+
+export const UI_SETTINGS_KEY = 'clout-tycoon/ui-settings';
+
+type Stored = { theme?: ThemeId; motion?: MotionSetting };
+export type UiSettings = {
+  /** The applied theme (what is saved). */
+  theme: ThemeId;
+  /** A theme being previewed in Appearance, or null. */
+  preview: ThemeId | null;
+  /** The motion setting the player chose, or null when following the device. */
+  motionChoice: MotionSetting | null;
+  /** The motion in effect (the choice, or the device default). */
+  motion: MotionSetting;
+};
+
+const isTheme = (v: unknown): v is ThemeId => THEMES.some((t) => t.id === v);
+const isMotion = (v: unknown): v is MotionSetting => MOTION_OPTIONS.some((m) => m.id === v);
+
+function readStored(): Stored {
+  try {
+    const raw = globalThis.localStorage?.getItem(UI_SETTINGS_KEY);
+    if (!raw) return {};
+    const parsed = JSON.parse(raw) as Stored;
+    return { theme: isTheme(parsed.theme) ? parsed.theme : undefined, motion: isMotion(parsed.motion) ? parsed.motion : undefined };
+  } catch {
+    return {};
+  }
+}
+
+function writeStored(s: Stored): void {
+  try { globalThis.localStorage?.setItem(UI_SETTINGS_KEY, JSON.stringify(s)); } catch { /* private mode: the choice lasts this visit */ }
+}
+
+/** The device default for background motion (motion.json → setting.default). */
+export function deviceMotionDefault(): MotionSetting {
+  const w = globalThis.window;
+  if (!w) return 'full';
+  if (w.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return 'reduced';
+  if (w.innerWidth < 600) return 'reduced';
+  return 'full';
+}
+
+const stored = readStored();
+let current: UiSettings = {
+  theme: stored.theme ?? DEFAULT_THEME,
+  preview: null,
+  motionChoice: stored.motion ?? null,
+  motion: stored.motion ?? deviceMotionDefault(),
+};
+const listeners = new Set<() => void>();
+
+function apply(): void {
+  const root = globalThis.document?.documentElement;
+  if (!root) return;
+  const theme: string = current.preview ?? current.theme;
+  // A "-classic" theme is its base theme's colours (data-theme) with the original patterns and no
+  // scene (data-variant="classic", e2-scenes.css). Netspace is the default token set: no attribute.
+  const classic = theme.endsWith('-classic');
+  const base = classic ? theme.slice(0, -'-classic'.length) : theme;
+  if (base === 'netspace') root.removeAttribute('data-theme');
+  else root.setAttribute('data-theme', base);
+  if (classic) root.setAttribute('data-variant', 'classic');
+  else root.removeAttribute('data-variant');
+  root.setAttribute('data-motion', current.motion);
+}
+
+function set(next: Partial<UiSettings>): void {
+  current = { ...current, ...next };
+  apply();
+  listeners.forEach((l) => l());
+}
+
+export function getUiSettings(): UiSettings {
+  return current;
+}
+
+export function subscribeUiSettings(listener: () => void): () => void {
+  listeners.add(listener);
+  return () => listeners.delete(listener);
+}
+
+export function useUiSettings(): UiSettings {
+  return useSyncExternalStore(subscribeUiSettings, getUiSettings);
+}
+
+/** Show a theme everywhere without saving it (Appearance preview). */
+export function previewTheme(theme: ThemeId | null): void {
+  set({ preview: theme === current.theme ? null : theme });
+}
+
+/** Keep the previewed (or given) theme. */
+export function applyTheme(theme: ThemeId = current.preview ?? current.theme): void {
+  writeStored({ theme, motion: current.motionChoice ?? undefined });
+  set({ theme, preview: null });
+}
+
+/** Drop the preview: the applied theme comes back. */
+export function cancelPreview(): void {
+  if (current.preview) set({ preview: null });
+}
+
+export function setMotion(motion: MotionSetting): void {
+  writeStored({ theme: current.theme, motion });
+  set({ motionChoice: motion, motion });
+}
+
+/** Put the attributes on <html> once at start-up (main.tsx). */
+export function startUiSettings(): void {
+  apply();
+}
+
+/** Tests only: back to defaults. */
+export function resetUiSettingsForTests(): void {
+  current = { theme: DEFAULT_THEME, preview: null, motionChoice: null, motion: 'full' };
+  listeners.clear();
+}

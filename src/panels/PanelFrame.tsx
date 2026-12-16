@@ -11,7 +11,6 @@
 
 import type { ReactNode } from 'react';
 import type { PanelPresentation } from '../app/panelTypes';
-import { Icon } from '../components/Icon';
 import './PanelFrame.css';
 
 type PanelFrameProps = {
@@ -22,15 +21,14 @@ type PanelFrameProps = {
 };
 
 export function PanelFrame({ title, presentation, onClose, children }: PanelFrameProps) {
+  // E window frame (styles/e2.css): .panel.win with a .wh title bar and a .wb body.
   return (
-    <section className={`panel-frame panel-frame--${presentation}`} aria-label={title}>
-      <header className="panel-frame__header">
+    <section className={`panel win panel--${presentation} panel-frame--${presentation}`} aria-label={title}>
+      <header className="wh">
         <h2>{title}</h2>
-        <button type="button" className="panel-frame__close" onClick={onClose} aria-label="Close">
-          <Icon name="close" size={18} />
-        </button>
+        <button type="button" className="x" onClick={onClose} aria-label="Close" />
       </header>
-      <div className="panel-frame__body">{children}</div>
+      <div className="wb panel-frame__body">{children}</div>
     </section>
   );
 }

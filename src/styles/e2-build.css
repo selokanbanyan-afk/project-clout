@@ -1,0 +1,334 @@
+/* ─────────────────────────────────────────────────────────────
+   E · BUILD ADDITIONS (v0.6). What the game needs that the design
+   boards did not draw. Loaded after e2.css. Everything here reads the
+   design's own variables (e2.css); the only colours are the scrims'.
+
+   1  Root and token bridge      6  Popovers on wide screens
+   2  Wells as buttons, icons     7  Flow cards and dialogs
+   3  Day card extras             8  Phone Menu
+   4  Studio: hotspots, pan       9  The panels' own controls
+   5  Panel presentations        10  Sizes the boards did not cover
+   ───────────────────────────────────────────────────────────── */
+
+/* ── 1 · Root ─────────────────────────────────────────────── */
+/* UI package v5: every theme is a scene (.scene, theme-e.css), with the first four themes' tile pattern
+   (.game::before, theme-e.css) drifting over it at 70%. The boards' own pattern layers (.bg) are off. */
+.game.e2 { animation: none; }
+.e2 .bg { display: none; }
+.e2 .win { border: 0; }
+/* The panels' own components read the package tokens: point them at the boards' values, so the
+   inside of a window matches its frame in every theme. */
+.e2 {
+  --color-surface: var(--surface); --color-surface-2: var(--surface2); --color-card: var(--card);
+  --color-text: var(--ink); --color-text-muted: var(--mu); --color-border-soft: var(--line);
+  --color-link: var(--link); --color-gain: var(--gain); --color-loss: var(--loss); --color-select: var(--navc);
+  --color-fan: var(--fan); --color-hater: var(--hater);
+  --color-green-fill: var(--go); --color-green-highlight: var(--go-hi); --color-green-outline: var(--go-edge);
+  --color-green-text: var(--go-txt); --color-green-tint: var(--go-surf); --color-green-ink: var(--go-ink);
+  --color-lcd: var(--lcd); --color-lcd-text: var(--lcd-ink);
+  --color-heat-calm: var(--h1); --color-heat-buzzing: var(--h2); --color-heat-hot: var(--h3); --color-heat-danger: var(--h4);
+}
+.e2 :focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+
+/* ── 2 · Wells ────────────────────────────────────────────── */
+.e2 .well > .ic { grid-area: ic; }
+.e2 .well > .ic.s16 { display: none; }
+.e2 button.well { cursor: pointer; text-align: left; font: inherit; color: inherit; }
+.e2 button.well:hover, .e2 button.well[aria-expanded='true'] { box-shadow: inset 0 1px 2px var(--shadow), 0 0 0 2px var(--navc); }
+.e2 .well.warn .sub { color: var(--loss); font-weight: 700; }
+.e2 .well .sub { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.e2 .well .delta { animation: e2-delta-in 1.5s ease-out both; }
+.e2 .well .delta.bigd { animation-duration: 3s; }
+.e2 .well.hit.gain { animation: e2-hit-gain .3s ease-out; }
+.e2 .well.hit.loss { animation: e2-hit-loss .3s ease-out; }
+@keyframes e2-delta-in { 0% { opacity: 0; transform: translateY(6px); } 12%, 80% { opacity: 1; transform: none; } 100% { opacity: 0; transform: translateY(-4px); } }
+@keyframes e2-hit-gain { 50% { box-shadow: inset 0 1px 2px var(--shadow), 0 0 0 2px var(--gain), 0 0 0 6px color-mix(in srgb, var(--gain) 35%, transparent); } }
+@keyframes e2-hit-loss { 50% { box-shadow: inset 0 1px 2px var(--shadow), 0 0 0 2px var(--loss), 0 0 0 6px color-mix(in srgb, var(--loss) 35%, transparent); } }
+html[data-motion='reduced'] .e2 .well .delta, html[data-motion='off'] .e2 .well .delta { animation-name: e2-delta-still; }
+html[data-motion='reduced'] .e2 .well.hit, html[data-motion='off'] .e2 .well.hit { animation: none; }
+@keyframes e2-delta-still { 0%, 90% { opacity: 1; } 100% { opacity: 0; } }
+/* The badge shows the player's own picture when they uploaded one */
+.e2 .av .avatar { display: grid; place-items: center; width: 100%; height: 100%; }
+.e2 .av img.avatar { width: 100%; height: 100%; object-fit: cover; image-rendering: auto; }
+.e2 .av .avatar--preset { font-weight: 700; }
+.e2 .badge, .e2 .goals, .e2 .tool { cursor: pointer; }
+.e2 .goals[aria-pressed='true'] { box-shadow: 0 0 0 1px var(--edge-hi), 0 0 0 2px var(--navc); }
+@container app (max-width: 599px) { .e2 .well > .ic.x2 { display: none; } .e2 .well > .ic.s16 { display: inline-block; } }
+@container app (max-height: 479px) { .e2 .well > .ic.x2 { display: none; } .e2 .well > .ic.s16 { display: inline-block; } }
+
+/* ── 5 · Panels ───────────────────────────────────────────── */
+.e2 .panel .wb { overflow-y: auto; }
+.e2 .panel .wh h2 { font-size: 12px; }
+.e2 .x { cursor: pointer; color: inherit; }
+/* Focus (Team, Home) and the Map take the whole middle band; the Flaunt app is a phone-wide window */
+.e2 .panel--focus, .e2 .panel--map { left: 8px; right: 8px; width: auto; transform: none; }
+.e2 .panel--app { left: 50%; right: auto; width: min(440px, calc(100% - 16px)); transform: translateX(-50%); }
+.e2 .panel--app .wb, .e2 .panel--map .wb { padding: 0; gap: 0; overflow: hidden; }
+.e2 .veil { position: absolute; z-index: 4; left: 0; right: 0; top: 120px; bottom: 64px; background: color-mix(in srgb, var(--lcd) 46%, transparent); }
+.e2 .tabs { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
+.e2 .tab { cursor: pointer; white-space: nowrap; flex: none; }
+/* Action rows: the row's name and facts are one button that opens the composer */
+.e2 .rows { overflow: visible; flex: none; }
+.e2 .arow__open { grid-area: 1 / 1 / 3 / 2; display: flex; flex-direction: column; align-items: flex-start; gap: 6px; min-width: 0; cursor: pointer; }
+.e2 .arow__open:disabled { cursor: default; }
+.e2 .arow .nm--plain::after { content: none; }
+.e2 .arow .meta .icon { margin-right: 0; }
+.e2 .applybar { position: sticky; bottom: -12px; background: var(--surface); padding-bottom: 2px; }
+.e2 .tcard, .e2 .segb, .e2 .mrow, .e2 .link { cursor: pointer; }
+.e2 .setrow > span:first-child { min-width: 0; }
+.e2 .tcard .pick { white-space: nowrap; }
+@container app (max-width: 839px) {
+  .e2 .panel--focus, .e2 .panel--map, .e2 .panel--app { left: 8px; right: 8px; width: auto; transform: none; top: 200px; bottom: 80px; height: auto; }
+  .e2 .veil { top: 192px; bottom: 72px; }
+}
+@container app (max-width: 599px) {
+  .e2 .panel--focus, .e2 .panel--map, .e2 .panel--app { left: 6px; right: 6px; top: 105px; bottom: 98px; }
+  .e2 .veil { top: 100px; bottom: 92px; }
+}
+/* A phone held sideways: a full window beside the rail (layouts board) */
+@container app (max-height: 479px) {
+  .e2 .panel, .e2 .panel--focus, .e2 .panel--map, .e2 .panel--app { left: 96px; right: 6px; top: 6px; bottom: 6px; width: auto; height: auto; transform: none; }
+  .e2 .panel.half { top: 6px; bottom: 6px; }
+  .e2 .veil { display: none; }
+}
+
+/* ── 6 · Popovers ─────────────────────────────────────────── */
+.e2 .pop { display: flex; position: absolute; z-index: 7; left: var(--pop-left, 52px); top: var(--pop-top, 100px); width: 280px; flex-direction: column; gap: 8px; padding: 12px; border-radius: 12px; background: var(--surface); color: var(--ink); box-shadow: 0 0 0 1px var(--edge-hi), 0 0 0 2px var(--edge), 0 10px 26px var(--shadow); font-size: 13px; }
+.e2 .pop::before { content: ''; position: absolute; top: -7px; left: var(--pop-arrow, 44px); width: 12px; height: 12px; background: var(--surface); transform: rotate(45deg); box-shadow: -2px -2px 0 0 var(--edge); }
+.e2 .pop .link { align-self: flex-start; }
+@container app (max-width: 599px) { .e2 .pop { left: 52px; top: 100px; width: 250px; } .e2 .pop::before { left: 44px; } }
+@container app (max-height: 479px) { .e2 .pop { left: auto; right: 8px; top: 56px; max-height: calc(100% - 64px); overflow: auto; } .e2 .pop::before { content: none; } }
+
+/* ── 7 · Flow cards and dialogs ───────────────────────────── */
+.e2 .flow .wb { overflow-y: auto; }
+.e2 .flow.flow--large { width: min(760px, calc(100% - 24px)); }
+.e2 .flow .wh .tag { text-transform: uppercase; letter-spacing: .06em; }
+.e2 .scrim--modal { z-index: 10; }
+.e2 .modal-win { z-index: 11; width: min(480px, calc(100% - 24px)); }
+.e2 .modal-win .wh { flex-direction: row; align-items: center; height: 34px; padding: 0 6px 0 12px; }
+.e2 .modal-win .wh h2 { font-size: 12px; line-height: 1; white-space: nowrap; }
+.e2 .choice .btn { width: 100%; white-space: normal; text-align: center; line-height: 1.2; padding-block: 6px; }
+.e2 .cast { position: relative; text-align: center; padding: 0 12px; }
+.e2 .cast .chip { position: absolute; right: 8px; bottom: 8px; }
+.e2 .sheet-actions { display: flex; gap: 8px; justify-content: flex-end; align-items: center; padding-top: 10px; border-top: 1px solid var(--line); }
+
+/* ── 8 · Phone Menu ───────────────────────────────────────── */
+.e2 .menu { cursor: pointer; }
+.e2 .menu-sheet { z-index: 6; }
+.e2 .mrow .mav { width: 36px; height: 36px; border-radius: 8px; overflow: hidden; display: grid; place-items: center; background: var(--surface2); flex: none; }
+.e2 .mrow .msw { width: 20px; height: 20px; border-radius: 50%; background: var(--bg); box-shadow: 0 0 0 1px var(--line); flex: none; }
+.e2 .mrow { text-align: left; }
+@container app (min-width: 600px) and (min-height: 480px) { .e2 .menu-sheet { display: none; } }
+
+/* ── 9 · The panels' own controls, on the boards' button levels ── */
+.e2 :is(.action-button, .mini-btn, .item__buy, .post__btn, .create-btn, .recruit-btn) {
+  border: 0; border-radius: 999px;
+  background: linear-gradient(180deg, rgba(255, 255, 255, var(--sheen)), rgba(255, 255, 255, 0) 55%), var(--card);
+  box-shadow: inset 0 0 0 1.5px var(--sec-edge); color: var(--ink); font-weight: 700;
+}
+.e2 :is(.action-button--manual, .create-btn) {
+  background: var(--gloss), var(--pri); color: var(--pri-ink);
+  box-shadow: 0 0 0 1px var(--pri-edge), 0 4px 12px color-mix(in srgb, var(--pri-c) 45%, transparent), 0 0 0 5px color-mix(in srgb, var(--pri-c) 20%, transparent);
+}
+.e2 .create-btn { min-height: 56px; font-size: 17px; margin: 5px; }
+.e2 :is(.action-button, .mini-btn, .item__buy, .post__btn, .create-btn, .recruit-btn):disabled {
+  background: var(--surface2); box-shadow: none; border: 1.5px dashed var(--line); color: var(--mu); font-weight: 400; cursor: default;
+}
+.e2 .btn.off { cursor: default; }
+.e2 .btn { cursor: pointer; }
+.e2 .text-button { color: var(--link); }
+.e2 .seg .segb { border: 0; background: none; }
+.e2 .seg .segb.on { background: var(--gloss), var(--sel); color: var(--sel-ink); }
+.e2 .toast { z-index: 12; }
+
+/* ── 10 · Sizes the boards did not cover ──────────────────── */
+/* 840 to 999 px: the list stepper column; the room is cropped evenly, never scaled */
+@container app (max-width: 999px) and (min-width: 840px) { .e2 .well .sub .t { display: none; } }
+/* Touch: the panels' own controls also reach 44 px */
+.e2.touch :is(.action-button, .mini-btn, .item__buy, .post__btn, .pill, .store__cat, .text-input, .segb) { min-height: 44px; }
+.e2.touch .tab { height: 44px; }
+.e2.touch .hot.keep { min-height: 28px; }
+
+/* base.css has an older .meter (a bordered bar with a threshold mark): inside the E shell the boards' meter wins */
+.e2 :is(.well, .ctxc, .pop) .meter { border: 0; position: static; }
+.e2 :is(.well, .ctxc, .pop) .meter i { position: static; border: 0; top: auto; bottom: auto; }
+.e2 .av .avatar--character { display: block; }
+.e2 .av .avatar--character img { width: 64px; height: 64px; }
+.icon { display: inline-block; }
+
+/* ── Phone: the boards draw a 47 px status bar and a 34 px home bar as part of the device.
+      In the build those are the real safe areas, so nothing is left empty on a plain browser. ── */
+.e2 { --sat: max(6px, env(safe-area-inset-top)); --sab: max(6px, env(safe-area-inset-bottom)); }
+@container app (max-width: 599px) {
+  .e2 .app { padding: var(--sat) 6px var(--sab); }
+  .e2 .panel, .e2 .panel--focus, .e2 .panel--map, .e2 .panel--app { top: calc(var(--sat) + 58px); bottom: calc(var(--sab) + 64px); }
+  .e2 .panel.half { top: auto; bottom: calc(var(--sab) + 64px); }
+  .e2 .veil { top: calc(var(--sat) + 53px); bottom: calc(var(--sab) + 58px); }
+  .e2 .flow { bottom: var(--sab); }
+}
+@container app (max-height: 479px) {
+  .e2 .panel.half { top: 6px; bottom: 6px; }
+}
+
+/* ── Panel placement (ADR-026) ─────────────────────────────────────────────
+   Panels are grid items of .app, so they take the place of what they replace:
+   · a sheet (Action, Style, Profile, Goals, Settings, Appearance, Cash) takes the Today card's cell; the Studio stays;
+   · a full screen (Flaunt, Map and its stores, Team, Home) takes every row between the first row
+     (the address bar; on a phone, the status row) and the navigation. What it replaces is hidden. */
+.e2 .app > .panel { position: relative; inset: auto; width: auto; height: auto; min-width: 0; min-height: 0; transform: none; }
+.e2 .app > .veil { position: relative; inset: auto; z-index: 4; grid-row: 2 / -2; grid-column: 1 / -1; background: none; }
+.e2 .app > :is(.panel--focus, .panel--map, .panel--app) { grid-row: 2 / -2; grid-column: 1 / -1; }
+.e2 .app > .panel--app { justify-self: center; width: min(440px, 100%); }
+.e2:is([data-presentation="focus"], [data-presentation="map"], [data-presentation="app"]) :is(.side, .stage) { visibility: hidden; }
+@container app (min-width: 600px) {
+  .e2:is([data-presentation="focus"], [data-presentation="map"], [data-presentation="app"]) .hud { visibility: hidden; }
+}
+/* Tablet portrait has no left column: a sheet takes the Studio and day rows; the status rows stay */
+@container app (min-width: 600px) and (max-width: 839px) {
+  .e2 .app > .panel--sheet { grid-row: 3 / -2; grid-column: 1 / -1; }
+  .e2[data-presentation="sheet"] :is(.side, .stage) { visibility: hidden; }
+}
+/* Phone: every panel fills the space between the status row and the navigation, as on the phone boards */
+@container app (max-width: 599px) {
+  .e2 .app > .panel { grid-row: 2 / -2; grid-column: 1 / -1; }
+  .e2 .app > .panel--app { width: auto; justify-self: stretch; }
+}
+/* A phone held sideways: a full window beside the rail */
+@container app (max-height: 479px) {
+  .e2 .app > .panel { position: absolute; left: 96px; right: 6px; top: 6px; bottom: 6px; grid-area: auto; width: auto; justify-self: auto; }
+  .e2 .app > .veil { display: none; }
+  .e2:is([data-presentation="focus"], [data-presentation="map"], [data-presentation="app"]) .hud { visibility: visible; }
+}
+
+/* The Cash well's note drops the word "living" where the well is narrow */
+@container app (max-width: 1129px) { .e2 .well .sub .w-opt { display: none; } }
+
+/* ══ Layout v3 (ADR-027): a wide Studio on the left, the side column on the right ══════════ */
+
+/* ── Side column: the Today card, then one small window per notification ── */
+.e2 .side { grid-area: day; display: flex; flex-direction: column; gap: 8px; min-width: 0; min-height: 0; align-self: stretch; overflow: auto; scrollbar-width: thin; padding: 2px; margin: -2px; }
+.e2 .side .day { flex: none; max-height: none; align-self: auto; }
+.e2 .slot { min-width: 0; }
+.e2 .slot .nm, .e2 .slot .tx { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.e2 .day .acts .sec2 { display: flex; }
+.e2 .day .acts .sec2 .btn { width: 100%; }
+.e2 .notes { display: flex; flex-direction: column; gap: 8px; }
+.e2 .ncard { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 10px; align-items: start; width: 100%; padding: 10px 12px; border: 0; border-radius: var(--r); background: var(--surface); box-shadow: 0 0 0 1px var(--edge-hi), 0 0 0 2px var(--edge); color: var(--ink); font: 400 13px/1.3 var(--fb); text-align: left; }
+.e2 button.ncard { cursor: pointer; transition: transform .18s ease, background-color .18s ease; }
+.e2 button.ncard:hover { background: var(--surface2); transform: translateX(-2px); }
+.e2 button.ncard:hover .go { transform: translateX(3px); color: var(--link); }
+.e2 .ncard .nic { width: 28px; height: 28px; border-radius: 8px; display: grid; place-items: center; background: var(--surface2); box-shadow: inset 0 0 0 1px var(--line); }
+.e2 .ncard.alert .nic { background: color-mix(in srgb, var(--pri) 20%, var(--surface)); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--pri) 55%, var(--line)); }
+.e2 .ncard .nb { display: flex; flex-direction: column; gap: 5px; min-width: 0; }
+.e2 .ncard .nb b { font-size: 14px; line-height: 1.2; overflow-wrap: anywhere; }
+.e2 .ncard .nb .meter { flex: none; }
+.e2 .ncard .go { align-self: center; color: var(--mu); font-size: 18px; line-height: 1; transition: transform .18s ease, color .18s ease; }
+
+/* ── Studio: a plain stage with the character (no room art until each home has its own) ── */
+.e2 .stage { align-self: stretch; min-height: 0; }
+.e2 .stage .wb.set { position: relative; container: set / size; overflow: hidden; padding: 0; background: var(--stage); }
+.e2 .set::before { content: ""; position: absolute; inset: 0; background: radial-gradient(ellipse 34% 62% at 50% 58%, rgba(255, 255, 255, .17), transparent 72%); pointer-events: none; }
+.e2 .set__floor { position: absolute; left: 0; right: 0; bottom: 0; height: 24%; background: linear-gradient(180deg, rgba(255, 255, 255, .12), rgba(255, 255, 255, .03)); box-shadow: 0 -1px 0 rgba(255, 255, 255, .2); }
+.e2 .set__ch { --z: 2; position: absolute; left: 50%; bottom: 9%; width: calc(82px * var(--z)); height: calc(150px * var(--z)); margin-left: calc(-41px * var(--z)); padding: 0; border: 0; border-radius: 8px; background: none; cursor: pointer; }
+.e2 .set__ch::before { content: ""; position: absolute; left: 14%; right: 14%; bottom: calc(0px * var(--z)); height: calc(7px * var(--z)); border-radius: 50%; background: rgba(0, 0, 0, .38); }
+.e2 .set__ch canvas { position: relative; display: block; width: 100%; height: 100%; pointer-events: none; }
+.e2 .set__ch:hover canvas { filter: drop-shadow(0 0 0 #fff) drop-shadow(0 0 6px rgba(255, 255, 255, .55)); }
+.e2 .set__ch:focus-visible { outline: 3px solid #fff; outline-offset: 4px; }
+@container set (max-height: 319px) { .e2 .set__ch { --z: 1; } }
+@container set (min-height: 480px) { .e2 .set__ch { --z: 3; } }
+@container set (min-height: 640px) { .e2 .set__ch { --z: 4; } }
+@container set (min-height: 800px) { .e2 .set__ch { --z: 5; } }
+.e2 .set__where { position: absolute; left: 12px; top: 10px; font: 700 12px/1 var(--fb); letter-spacing: .02em; color: rgba(255, 255, 255, .78); }
+.e2 .set__links { position: absolute; left: 10px; bottom: 10px; display: flex; flex-direction: column; align-items: flex-start; gap: 6px; }
+@container set (min-width: 560px) { .e2 .set__links { flex-direction: row; } }
+.e2 .slink { display: inline-flex; align-items: center; gap: 4px; height: 26px; padding: 0 10px 0 9px; border: 0; border-radius: 13px; background: var(--gloss), var(--sec); box-shadow: 0 0 0 1px var(--sec-edge), 0 2px 5px rgba(0, 0, 0, .35); color: var(--sec-ink); font: 700 12px/1 var(--fb); white-space: nowrap; cursor: pointer; transition: transform .16s ease; }
+.e2 .slink::after { content: "›"; font-size: 14px; line-height: 1; }
+.e2 .slink:hover { transform: translateY(-1px); }
+.e2.touch .slink { height: 36px; padding: 0 14px; }
+
+/* ── Columns: the Studio takes what the side column leaves; a side window is wider than the Today card ── */
+@container app (min-width: 840px) and (min-height: 480px) {
+  .e2 .app { grid-template-areas: "bar bar" "hud hud" "stage day" "nav nav"; grid-template-columns: minmax(0, 1fr) 272px; }
+  .e2[data-presentation="sheet"] .app { grid-template-columns: minmax(0, 1fr) 400px; }
+  .e2 .app > .panel--sheet { grid-area: day; }
+  .e2[data-presentation="sheet"] .side { display: none; }
+}
+@container app (min-width: 1100px) and (min-height: 480px) {
+  .e2 .app { grid-template-columns: minmax(0, 1fr) 300px; }
+  .e2[data-presentation="sheet"] .app { grid-template-columns: minmax(0, 1fr) 460px; }
+}
+/* Tablet portrait: the day strip, then the notifications side by side when the screen is tall enough */
+@container app (min-width: 600px) and (max-width: 839px) {
+  .e2 .app { grid-template-rows: auto auto minmax(260px, 1fr) auto auto; }
+  .e2 .side { overflow: visible; }
+  .e2 .notes { display: none; }
+}
+@container app (min-width: 600px) and (max-width: 839px) and (min-height: 900px) {
+  .e2 .notes { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); }
+}
+/* Phone: the notifications are one row that scrolls sideways, on a screen tall enough to spare it */
+@container app (max-width: 599px) {
+  .e2 .side { overflow: visible; gap: 6px; }
+  .e2 .notes { display: none; }
+}
+@container app (max-width: 599px) and (min-height: 700px) {
+  .e2 .notes { display: flex; flex-direction: row; gap: 6px; overflow-x: auto; scrollbar-width: none; padding: 2px; margin: -2px; scroll-snap-type: x proximity; }
+  .e2 .ncard { flex: 1 0 46%; padding: 7px 9px; gap: 8px; scroll-snap-align: start; }
+  .e2 .ncard .nic, .e2 .ncard .go, .e2 .ncard .mu { display: none; }
+  .e2 .ncard .nb { gap: 4px; }
+  .e2 .ncard .nb b { font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+}
+/* A phone held sideways: the Today card only */
+@container app (max-height: 479px) {
+  .e2 .side { overflow: auto; }
+  .e2 .notes { display: none; }
+}
+/* A phone held sideways: the Studio has no room art to size it, so it shares the width with the Today card */
+@container app (max-height: 479px) {
+  .e2 .app { grid-template-columns: 84px minmax(0, 1fr) minmax(0, 1.15fr); }
+}
+@container app (max-height: 479px) {
+  /* the character itself opens Style, so the small stage keeps only the other two shortcuts */
+  .e2 .set__links .slink:first-child { display: none; }
+  .e2.touch .slink { height: 30px; padding: 0 10px; }
+}
+
+/* M10: an assembled character canvas is pixel art: never smoothed when scaled */
+.charview { image-rendering: pixelated; image-rendering: crisp-edges; display: block; }
+
+/* M10: the character creator is the whole game box under the address bar: no status row, no navigation */
+.e2[data-panel="creator"] :is(.nav, .hud, .side, .stage) { visibility: hidden; }
+.e2[data-panel="creator"] .app > .panel--focus { grid-row: 2 / -1; grid-column: 1 / -1; }
+@container app (max-width: 599px) {
+  .e2[data-panel="creator"] .app > .panel { position: absolute; inset: var(--sat, 6px) 6px var(--sab, 6px) 6px; grid-area: auto; }
+}
+@container app (max-height: 479px) {
+  .e2[data-panel="creator"] .app > .panel { position: absolute; inset: var(--sat, 6px) 6px var(--sab, 6px) 6px; grid-area: auto; }
+}
+
+/* Result stars (after a mini-game): large, at the right of the title bar */
+.e2 .flow .wh.wh--badge { display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "tag badge" "title badge"; column-gap: 12px; row-gap: 5px; align-items: center; }
+.e2 .flow .wh--badge .tag { grid-area: tag; }
+.e2 .flow .wh--badge h2 { grid-area: title; }
+.e2 .wh__badge { grid-area: badge; }
+.e2 .rstars { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 4px 10px 5px; border-radius: 12px; background: rgba(0, 0, 0, .18); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .25); }
+.e2 .rstars__row { display: flex; gap: 2px; }
+.e2 .rstar { font: 400 30px/1 var(--fb); color: rgba(255, 255, 255, .28); text-shadow: 0 1px 0 rgba(0, 0, 0, .25); }
+.e2 .rstar.on { color: #ffd23f; text-shadow: 0 0 0 #7a4a00, 0 2px 0 #b86f00, 0 0 12px rgba(255, 210, 63, .75); }
+.e2 .rstars__word { font: 400 10px/1 var(--px); letter-spacing: .06em; text-transform: uppercase; white-space: nowrap; }
+.e2 .rstars--3 { background: rgba(255, 210, 63, .22); box-shadow: inset 0 0 0 1px rgba(255, 230, 140, .7), 0 0 16px rgba(255, 210, 63, .45); }
+@container app (max-width: 599px) { .e2 .rstar { font-size: 24px; } }
+html:not([data-motion="off"]) .e2 .rstar.on { animation: rstar-pop .45s cubic-bezier(.3, 1.6, .5, 1) both; animation-delay: calc(.15s + var(--i) * .18s); }
+@keyframes rstar-pop { from { transform: scale(0) rotate(-40deg); opacity: 0; } to { transform: none; opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .e2 .rstar.on { animation: none !important; } }
+.e2 .flow .wh--badge .tag { min-width: 0; white-space: normal; line-height: 1.35; }
+
+/* ── M10 expansion: Character v0.6 is 82×150 in its full view (character/characterAssets.ts FULL_VIEW) ── */
+.e2 .set__ch canvas, .charview { image-rendering: pixelated; }
+/* The post preview in the Studio while the composer is open: a wireframe location (B11) */
+.lbd { position: absolute; inset: 0; pointer-events: none; }
+.lbd__lines { position: absolute; inset: 0; width: 100%; height: 100%; fill: none; stroke: rgba(255, 255, 255, .55); stroke-width: .7; stroke-linecap: round; stroke-linejoin: round; }
+.lbd__name { position: absolute; left: 12px; top: 10px; padding: 3px 8px; border-radius: 999px; background: rgba(0, 0, 0, .35); font: 700 12px/1 var(--fb); color: #fff; }
+.lbd__note { position: absolute; right: 12px; top: 12px; font: 600 10px/1 var(--fb); color: rgba(255, 255, 255, .7); }
+.e2 .set--preview .set__ch { cursor: default; }
+.e2 .set__links[hidden] { display: none; }

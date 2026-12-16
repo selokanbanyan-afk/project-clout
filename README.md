@@ -6,7 +6,7 @@ A browser-based, 2D pixel-art life sim about **the business of attention**. You 
 
 > **Attention is currency.**
 
-This repository holds the **gameplay prototype**: a playable, placeholder-art build that follows the game's design documents (GDD v0.5, Systems Design v0.5). It is the gameplay baseline the finished game will be built on, not an early version of the finished game.
+This repository holds the **gameplay prototype**: a playable build that follows the game's design documents (GDD v0.5, Systems Design v0.5). Since v0.6 it has its real interface (direction E · Y2K Netspace, ten themes) and the rigged pixel-art character (Character v0.6, animated); locations, rooms and most item pictures are still placeholders. It is the baseline the finished game will be built on, not an early version of the finished game.
 
 ---
 
@@ -63,13 +63,13 @@ Each day has four time slots (**Morning, Afternoon, Evening, Night**), spent one
 - **Niches:** Fashion, Travel, Gaming, Sport and Comedy are playable; Product Reviewer is designed. Secondary niche from the end of year 1, rebrand from the end of year 2.
 - **Upgrades and stores:** eight equipment tiers in four lines, 22 homes at the Real-Estate Office, furniture that raises post quality, Studio sets, and the Yin and Yang Van (mystery boxes sold by twin cats). In-game money only.
 - **Team:** a Moderator (from Rising), an Editor and a Manager, hired from weekly candidates and paid weekly.
-- **Characters:** a modular pixel-art kit posed by a 2D skeletal rig; eight starting traits; outfits are content.
+- **Characters:** a modular pixel-art kit posed by a 2D skeletal rig (45 poses, 13 expressions, an idle and a phone-use animation), made in the character creator; eight starting traits; outfits are content.
 
 ---
 
 ## What the prototype does today
 
-The prototype was built in milestones. Each is recorded in [`docs/ARCHITECTURE_DECISIONS.md`](docs/ARCHITECTURE_DECISIONS.md) (ADR-001 to ADR-022).
+The prototype was built in milestones. Each is recorded in [`docs/ARCHITECTURE_DECISIONS.md`](docs/ARCHITECTURE_DECISIONS.md) (ADR-001 to ADR-033).
 
 | Milestone | What it added |
 |---|---|
@@ -82,12 +82,16 @@ The prototype was built in milestones. Each is recorded in [`docs/ARCHITECTURE_D
 | M6 Adoption (ADR-018, ADR-019) | Saves, traits, five niches, 20 mini-games, the Goals layer, niche posts and trends |
 | M7 Studio, Home and Stores (ADR-020) | Studio sets, furniture ceilings, clothing grades, brand pieces, Van Specials |
 | Trends and Team passes (ADR-021, ADR-022) | Bandwagoning; Moderators from Rising, starting with bots |
+| M9 Interface, v0.6 (ADR-023 to ADR-027) | The E · Y2K Netspace interface: browser bar, status row, wide Studio, side column with notification cards, panels that take the place of what they replace, motion |
+| M10 Character (ADR-028, ADR-029) | The rigged character in the Studio, Style and the profile picture; the step-by-step character creator |
+| Themes (ADR-030 to ADR-032) | Ten themes, eight of them animated scenes; calls to action that stand out in every theme |
+| M10 expansion (ADR-033) | Character v0.6 (all face, makeup and hair options); idle and phone-use animations; the Studio as the post preview with pose and expression; a Legwear slot and 139 new pieces; trends about twice a month |
 
 **Saving:** the game autosaves after every change, keeps a morning backup, and offers save codes you can copy between devices (Settings → Saves). Old saves are migrated to the current save version.
 
-**Where you start:** the game opens on **Maya's Day 6 demo** so there is something to look at. Profile → *New creator (Day 1)* starts fresh, and Settings → *Prototype tools* jumps to events, tiers, paydays, debt or a Heat band.
+**Where you start:** the game opens on **Maya's Day 6 demo** so there is something to look at. Settings → *New game* opens the character creator and starts on Day 1, and Settings → *Prototype tools* jumps to events, tiers, paydays, debt or a Heat band.
 
-> All art, names, numbers and event text are **placeholders**. Balance values live in `src/config/` and are tuned through simulation, not final.
+> Location and room art, most item pictures, names, numbers and event text are **placeholders**. Balance values live in `src/config/` and are tuned through simulation, not final.
 
 ---
 
@@ -127,35 +131,36 @@ Open the address it prints (usually <http://localhost:5173>). The browser update
 | `npm run simulate:events` | Simulates a year of events for strong, typical and reckless players |
 | `npm run simulate:economy` | Simulates four years of the full economy for a range of play styles |
 
-**Stack:** React 19 + TypeScript + Vite, plain CSS with design tokens, Vitest for tests, tsx for the simulation scripts. No router, no state library, no backend. Phaser 4 is planned for the room, the character and the mini-games but isn't installed yet (ADR-001, ADR-006).
+**Stack:** React 19 + TypeScript + Vite, plain CSS with design tokens, Vitest for tests, tsx for the simulation scripts. No router, no state library, no backend. The character is drawn by the character package's own runtime (`src/character/rig6.js`) on a canvas; Phaser is not used (ADR-033).
 
 ---
 
 ## How the screen is built
 
-The game screen is a set of independent layers stacked on top of each other:
+The game screen is a set of independent layers stacked on top of each other (wide-screen layout shown):
 
 ```
- ┌────────────────────────────────────────────────────────────────┐
- │ [▣ @handle] [HUD: Day 6 ▬ │ 1,420 │ $320 │ Buzzing ▮▮▯▯]         │  ← src/profile/, src/hud/
- │ ┌ Today ─────┐                               ┌────────────┐     │
- │ │ ✓ Morning  │      ┌── Studio (4:3) ──┐      │ panel      │     │  ← src/daytrack/, src/panels/
- │ │ ▶ Afternoon│      │ character, gear, │      │ (sheet)    │     │  ← src/world/ underneath
- │ │ [Next action]     │ furniture, pets  │      └────────────┘     │
- │        ( Studio  Action  Flaunt  Map  Team )                    │  ← src/dock/
- └────────────────────────────────────────────────────────────────┘
-   + day-flow screens on top when something happens                 ← src/flow/
+ ┌──────────────────────────────────────────────────────────────────┐
+ │ Clout Tycoon  [ flaunt.net / maya.makes / Studio ]  Theme Settings │  ← src/shell/ (browser bar)
+ │ [▣ @handle] [Day 6] [Followers] [Cash] [Heat]              [Goals] │  ← src/shell/ (status row)
+ │ ┌─────────── Studio ───────────────┐  ┌ Today ──────┐              │
+ │ │  the character (idles; on the    │  │ ● Morning   │  ← src/daytrack/ (side column
+ │ │  phone while Action is open;     │  │ [Next action]│    with notification cards)
+ │ │  the post preview while composing)│  └─────────────┘              │
+ │ └──────────────────────────────────┘  a panel takes this column    │  ← src/world/, src/panels/
+ │      ( Studio   Action   Flaunt   Map   Team )                     │  ← src/dock/
+ └──────────────────────────────────────────────────────────────────┘
+   + day-flow screens on top when something happens                    ← src/flow/
 ```
 
-- **Studio** (`src/world/`): always there, centred. Clicking the character opens Style; other objects open their store or panel.
-- **Profile badge** (`src/profile/`): picture, handle, tier, niche and archetype; opens Profile and Settings.
-- **Day track** (`src/daytrack/`): the four slots, living costs, Next action and Sleep.
-- **HUD** (`src/hud/`): day and season, followers, money, Heat band and meter.
+- **Shell** (`src/shell/`): the browser bar, the status row (profile chip, day, Followers, Cash, Heat, Goals) and their popovers; on phones, the status row and the Menu.
+- **Studio** (`src/world/`): the character on a stage. It idles, uses the phone while Action is open, and becomes the post preview (location backdrop, pose and expression) while the composer is open. Clicking the character opens Style.
+- **Side column** (`src/daytrack/`): the four slots, Next action and Sleep, and notification cards (trend, next goal, events, offers).
 - **Navigation** (`src/dock/`): Studio · Action · Flaunt · Map · Team.
-- **Panels** (`src/panels/`): each has a presentation: **sheet** (side panel: Action, Style, Profile, Settings), **focus** (large: Team, Home, Goals), **app** (phone-shaped: Flaunt) or **map** (the town: Map and its five places).
+- **Panels** (`src/panels/`): a **sheet** (Action, Style, Profile, Settings, Goals, Appearance) takes the side column; a full screen (Flaunt, the Map and its places, Team, Home, the creator) takes everything between the browser bar and the navigation.
 - **Flow** (`src/flow/`): mini-games, results, celebrations, milestones, events, night moderation and the daily tally, driven by `flow.phase`.
 
-Only `src/app/App.tsx` puts the layers together.
+Only `src/app/App.tsx` puts the layers together. Layout follows the game box's size (container queries), from phones to wide monitors.
 
 ### A day in code terms
 
@@ -185,19 +190,22 @@ idle ──(Action panel)──► mini-game (manual) or straight on (automatic)
 ├── CLAUDE.md             Working notes for AI-assisted development sessions
 ├── docs/
 │   ├── GAME_DESIGN_DOCUMENT.md      The vision (v0.5)
-│   └── ARCHITECTURE_DECISIONS.md    ADR-001 to ADR-022
-├── scripts/              Simulations: content model, events, economy
+│   └── ARCHITECTURE_DECISIONS.md    ADR-001 to ADR-033
+├── scripts/              Simulations (content model, events, economy); scripts/character/ installs the
+│                         character package and generates the clothing catalogue
 ├── art-source/           Editable source art (.aseprite) will live here
-├── public/assets/        Exported sprites the game loads will live here
+├── public/assets/        character/ (the Character v0.6 atlases, rig, poses and clips) and ui/ (fonts,
+│                         icon sheets, theme scenes and tiles)
 └── src/
     ├── main.tsx          Starting point
     ├── app/              Puts the layers together; the list of panels (panels.ts)
-    ├── world/            The Studio
-    ├── profile/          The top-left profile badge
-    ├── daytrack/         The day at a glance
-    ├── hud/              The stats strip
+    ├── world/            The Studio and the placeholder location backdrops
+    ├── shell/            Browser bar, status row, popovers, phone Menu
+    ├── character/        Draws and animates the character (rig6.js is the package's runtime, unchanged)
+    ├── daytrack/         The side column: the day and notification cards
     ├── dock/             The navigation
-    ├── panels/           PanelFrame + Action, Flaunt, Map (five places), Team, Style, Home, Goals, Profile, Settings
+    ├── panels/           PanelFrame + Action, Flaunt, Map (five places), Team, Style, Home, Goals, Profile,
+    │                     Settings, Appearance, Cash breakdown and the character Creator
     ├── flow/             Day-flow screens and the 20 mini-games (flow/minigames/)
     ├── components/       Small reusable pieces: Button, ActionButtons, ItemCard, Modal, Icon, HeatMeter, Bits …
     ├── game/             State and rules: commands, performance, events, flaunt, progress, shopping, home, team,
@@ -205,7 +213,9 @@ idle ──(Action panel)──► mini-game (manual) or straight on (automatic)
     ├── data/             Content lists: actions, events, job and content events, creators, niches, trends, traits,
     │                     goals, clothing, furniture, homes, equipment, studio sets, the Van, team, pets …
     ├── config/           Tuning values: game, content, Flaunt, events, economy
-    ├── styles/           tokens.css (every colour, size and font) and base.css
+    ├── assets/ui/        Icon map, atlases, motion and lights (read as values)
+    ├── styles/           tokens.css (every colour, size and font), the E interface (e2*.css, theme-e.css),
+    │                     layout.css and base.css
     └── utils/            Number formatting
 ```
 
@@ -242,9 +252,11 @@ config/ + data/  →  game/store.ts  →  app/useGameState.ts  →  HUD, day tra
 
 **Safe: change freely and watch the browser update**
 
-- `src/styles/tokens.css`: colours, spacing, sizes and the Studio room's shape.
+- `src/styles/tokens.css`: colours, spacing, sizes and fonts for every theme.
 - `src/config/*.ts`: tuning values (living costs, tiers, bands, trend bonus, event rates, wages …).
-- `src/data/*.ts`: jobs, content types, events, creators, brands, clothing, furniture, homes, equipment, Van boxes and more.
+- `src/data/*.ts`: jobs, content types, events, creators, brands, clothing, furniture, homes, equipment, Van boxes and more. Also the composer's pose families (`look.ts`), the location captions (`locations.ts`) and the character options (`character.ts`).
+- `TREND_TIMING` in `src/config/contentConfig.ts`: how often trends run and for how long.
+- New clothing prices and grades: edit `scripts/character/gen_kit_catalog.py` and re-run it (it writes `src/data/kitCatalog.ts`).
 - `src/app/panels.ts`: the navigation's order, labels, icons and presentations.
 - `src/components/Icon.tsx`: every icon in one place.
 - Text inside any panel or flow screen.
@@ -270,7 +282,7 @@ After changing balance values, run `npm test` and the simulations to see the eff
 | **Game Design Document v0.5** | The vision: concept, pillars, core loop, systems in summary | [`docs/GAME_DESIGN_DOCUMENT.md`](docs/GAME_DESIGN_DOCUMENT.md) |
 | **Systems Design v0.5** | Every rule, number and system; the source of truth for gameplay | Selokan's design workspace |
 | **Visual & Interface Design Bible v0.5** | Art direction, characters and rig, environments, interface | Selokan's design workspace |
-| **Architecture decisions** | ADR-001 to ADR-022: stack, structure and each milestone | [`docs/ARCHITECTURE_DECISIONS.md`](docs/ARCHITECTURE_DECISIONS.md) |
+| **Architecture decisions** | ADR-001 to ADR-033: stack, structure and each milestone | [`docs/ARCHITECTURE_DECISIONS.md`](docs/ARCHITECTURE_DECISIONS.md) |
 
 Where documents disagree, Systems Design wins for gameplay.
 
@@ -280,8 +292,9 @@ Where documents disagree, Systems Design wins for gameplay.
 
 On purpose, for now:
 
-- **Final art:** the room, characters, post pictures and store items are placeholders. The skeletal rig and environment art exist as separate packages and will be integrated with Phaser.
-- **Interface style:** no visual direction is approved yet (the current pixel style, *Sticker Wall* and *Y2K Netspace* are being compared).
+- **Environment art:** rooms, shooting locations (wireframe stand-ins for now) and post pictures. Location art comes with the next character version.
+- **Item pictures in the stores:** clothing is drawn on the character, but store cards still use placeholders.
+- **More animations:** the character has an idle and phone use; jobs and other scenes don't animate yet.
 - **Pets:** designed, with slots in homes, but no price or effect.
 - **Anniversary events and the late-game deck;** milestone events (total hate, eight billion fans).
 - **Product Reviewer** niche; the new niches' peak-season events and event decks.

@@ -90,7 +90,7 @@
 }
 
 /* Phones: a taller map so the pins have room */
-@media (max-width: 700px) {
+@container app (max-width: 599px) {
   .town { padding: var(--space-2); }
   .town__map { aspect-ratio: 3 / 4; max-height: none; }
 }
@@ -208,7 +208,7 @@
 .rarity--common { background: var(--color-rarity-common); }
 .rarity--rare { background: var(--color-rarity-rare); }
 .rarity--epic { background: var(--color-rarity-epic); }
-.rarity--legendary { background: var(--color-rarity-legendary); color: #fff; }
+.rarity--legendary { background: var(--color-rarity-legendary); color: var(--color-rarity-legendary-text); }
 
 .rarity-dot {
   display: inline-block;

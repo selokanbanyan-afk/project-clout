@@ -13,6 +13,7 @@ import { Modal } from '../../components/Modal';
 import { TAX_RATE_BY_HOME_TIER } from '../../config/economyConfig';
 import { LISTINGS, findHome, type HomeDef } from '../../data/homes';
 import { moveCost, moveHome, resaleValue } from '../../game/home';
+import { askConfirm } from '../../components/ConfirmDialog';
 import { formatMoney } from '../../utils/format';
 
 const TIERS = [...new Set(LISTINGS.map((h) => h.tier))];
@@ -27,6 +28,18 @@ export function RealEstateOffice() {
   const [tier, setTier] = useState(Math.min(current.tier + 1, TIERS[TIERS.length - 1]));
   const [detail, setDetail] = useState<HomeDef | null>(null);
   const listings = LISTINGS.filter((h) => h.tier === tier);
+
+  /** V3 (M9): moving is confirmed, naming the home and the cost. */
+  const confirmMove = (h: HomeDef) => {
+    const cost = moveCost(state, h.id);
+    askConfirm({
+      title: `Move to ${h.name}?`,
+      body: <>You sell {current.name} for <strong>{formatMoney(resaleValue(state))}</strong>; the move costs <strong>{formatMoney(cost)}</strong>. Daily cost there: {formatMoney(h.dailyCost)}.</>,
+      confirm: cost > 0 ? `Move · ${formatMoney(cost)}` : 'Move',
+      keep: 'Stay',
+      onConfirm: () => moveHome(h.id),
+    });
+  };
 
   return (
     <>
@@ -56,7 +69,7 @@ export function RealEstateOffice() {
               canAfford={state.player.money >= cost}
               buyLabel={cost > 0 ? `Move · ${formatMoney(cost)}` : 'Move'}
               onOpen={() => setDetail(h)}
-              onBuy={() => moveHome(h.id)}
+              onBuy={() => confirmMove(h)}
             >
               <span className="small muted">{formatMoney(h.dailyCost)}/day · tax {(taxRate(h) * 100).toFixed(1)}%/day · {h.slots.length} slots</span>
             </ItemCard>
@@ -85,7 +98,7 @@ export function RealEstateOffice() {
           {detail.id === current.id ? (
             <Chip tone="dark">You live here</Chip>
           ) : (
-            <Button variant="primary" disabled={state.player.money < moveCost(state, detail.id)} onClick={() => { moveHome(detail.id); setDetail(null); }}>
+            <Button variant="primary" disabled={state.player.money < moveCost(state, detail.id)} onClick={() => { setDetail(null); confirmMove(detail); }}>
               Move here · {formatMoney(moveCost(state, detail.id))}
             </Button>
           )}

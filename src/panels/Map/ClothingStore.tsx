@@ -15,7 +15,7 @@ import { Facts, ItemCard, ItemGrid } from '../../components/ItemCard';
 import { Modal } from '../../components/Modal';
 import { CLOTHING, GRADES, WARDROBE_SLOTS, inStock, type ClothingGrade, type ClothingItem } from '../../data/clothing';
 import { findBrand } from '../../data/creators';
-import { hasReachedTier } from '../../game/selectors';
+import { hasReachedTier, itemRidesTrend } from '../../game/selectors';
 import { buyClothing, storePrice } from '../../game/shopping';
 import { SaleNote } from './SaleNote';
 import { formatMoney } from '../../utils/format';
@@ -30,7 +30,7 @@ export function ClothingStore() {
   const items = CLOTHING.filter((c) => inStock(c, state.player.day) && c.grade === grade && (slot === 'All' || c.slot === slot));
   const price = (c: ClothingItem) => storePrice(state, 'clothing', c.price);
   const daysLeft = 7 - ((state.player.day - 1) % 7);
-  const trending = (c: ClothingItem) => c.style === state.trend.tag.toLowerCase();
+  const trending = (c: ClothingItem) => itemRidesTrend(state, c);
 
   return (
     <>

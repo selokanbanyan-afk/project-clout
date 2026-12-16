@@ -119,6 +119,6 @@
   background: var(--color-placeholder);
 }
 
-@media (max-width: 700px) {
+@container app (max-width: 599px) {
   .estate { grid-template-columns: repeat(2, 1fr); }
 }

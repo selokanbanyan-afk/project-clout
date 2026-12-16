@@ -184,7 +184,7 @@ describe('M7 stage 4: Mega Sale, Van Specials, saves', () => {
     const back = deserialize(JSON.stringify({ v: 3, savedAt: '', state: old }))!;
     expect(back.owned.sets).toEqual([]);
     expect(back.owned.setUp).toBeNull();
-    expect(SAVE_VERSION).toBe(4);
+    expect(SAVE_VERSION).toBeGreaterThanOrEqual(4); // v5 (M10) changed the look; Studio sets are unchanged
   });
 });
 

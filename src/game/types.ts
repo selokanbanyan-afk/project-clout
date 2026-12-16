@@ -9,6 +9,7 @@
 import type { DaySlot, ReputationBand, TroubleType } from '../config/gameConfig';
 import type { ActionMode, StatChange, ToneId } from '../data/actions';
 import type { WardrobeSlot } from '../data/clothing';
+import type { CharacterLook } from '../data/character';
 import type { FeedComment, FeedPost, Reach } from '../data/feed';
 import type { EquipmentLineId } from '../data/equipment';
 import type { LocationId } from '../data/locations';
@@ -20,7 +21,8 @@ import type { StaffMember } from '../data/team';
  * The profile picture. Separate from the character: changing it
  * never changes how the character looks in the Studio.
  */
-export type Avatar = { kind: 'character' } | { kind: 'preset'; id: string } | { kind: 'upload'; src: string };
+/** The profile picture. `character` holds a still of the character's face (`src`), captured at creation and again whenever the player re-picks it. */
+export type Avatar = { kind: 'character'; src?: string; /** The framing the still was taken with (PORTRAIT_FRAME); an older framing is retaken once. */ frame?: number } | { kind: 'preset'; id: string } | { kind: 'upload'; src: string };
 
 export type PlayerStats = {
   handle: string;
@@ -86,14 +88,8 @@ export type Weekly = {
   merchWeek: number;
 };
 
-/** The character's appearance (Style). Not the profile picture. */
-export type Look = {
-  bodyType: number;
-  skinTone: number;
-  hairstyle: number;
-  hairColour: number;
-  expression: string;
-};
+/** The character's appearance (Style), M10: the kit's character format (data/character.ts). Not the profile picture. */
+export type Look = CharacterLook;
 
 export type Wardrobe = {
   owned: string[];
@@ -169,6 +165,8 @@ export type DayLogEntry = {
   mode: ActionMode;
   slots: DaySlot[];
   postId?: string;
+  /** Money this action earned (M9 cash breakdown). Optional: entries from older saves have none. */
+  money?: number;
 };
 
 export type DayState = {
@@ -221,6 +219,10 @@ export type ComposerOptions = {
   topic?: string;
   /** Expansion and Rebrand reveal: the niche chosen before playing (Milestone 6). */
   nicheChoice?: string;
+  /** M10 expansion: the Character v0.6 pose (data/look.ts POSE_FAMILIES); `pose` holds its trend name. Cosmetic. */
+  rigPose?: string;
+  /** M10 expansion: the face in this post (one of the 13 expressions). Cosmetic. */
+  expression?: string;
 };
 
 export type ActionResult = {
@@ -305,7 +307,8 @@ export type BookedEvent = { id: string; day: number };
 
 export type QueuedEvent = { id: string; category: 'scheduled' | 'stat' | 'chance' };
 
-export type TrendState = { tag: string; dayOfTrend: number };
+/** Today's trend. `tag` is '' on quiet days between trends (TREND_TIMING, Dec 16); `last` remembers the previous trend so the next differs. */
+export type TrendState = { tag: string; dayOfTrend: number; last?: string };
 
 /** Everything the game needs to remember. One object, one place. */
 export type GameState = {

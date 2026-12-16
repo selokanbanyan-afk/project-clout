@@ -19,7 +19,7 @@ export function Tabs<T extends string>({ tabs, active, onChange }: TabsProps<T>)
           type="button"
           role="tab"
           aria-selected={tab.key === active}
-          className={`tabs__tab ${tab.key === active ? 'is-active' : ''}`}
+          className={`tab ${tab.key === active ? 'on' : ''}`}
           onClick={() => onChange(tab.key)}
         >
           {tab.label}

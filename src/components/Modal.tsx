@@ -7,7 +7,6 @@
 // ─────────────────────────────────────────────────────────────
 
 import type { ReactNode } from 'react';
-import { Icon } from './Icon';
 import './Modal.css';
 
 type ModalProps = {
@@ -17,17 +16,17 @@ type ModalProps = {
 };
 
 export function Modal({ title, onClose, children }: ModalProps) {
+  // E window (styles/e2.css): same frame as panels, centred over a scrim.
   return (
-    <div className="modal__backdrop" onClick={onClose}>
-      <div className="modal" role="dialog" aria-label={title} onClick={(event) => event.stopPropagation()}>
-        <div className="modal__header">
+    <>
+      <div className="scrim scrim--modal" onClick={onClose} />
+      <div className="flow win modal-win" role="dialog" aria-label={title}>
+        <div className="wh">
           <h2>{title}</h2>
-          <button type="button" className="modal__close" onClick={onClose} aria-label="Close">
-            <Icon name="close" size={18} />
-          </button>
+          <button type="button" className="x" onClick={onClose} aria-label="Close" />
         </div>
-        <div className="modal__body">{children}</div>
+        <div className="wb modal__body">{children}</div>
       </div>
-    </div>
+    </>
   );
 }

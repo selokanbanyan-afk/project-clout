@@ -1,0 +1,179 @@
+/* ─────────────────────────────────────────────────────────────
+   LAYOUT RULES (v0.6, after M9): the shared spacing, container,
+   icon, locked-state, button and text rules for every screen.
+
+   Loaded LAST (after theme-e.css). It holds no colours: everything
+   visual still comes from the tokens and the E skin. It only decides
+   where things sit, how much room they get and how they wrap.
+
+   L1  Spacing scale 4 / 8 / 12 / 16 / 24. Panel body 16 (12 on phones),
+       card 12, between cards 8, between sections 16, heading → content 8,
+       icon → text 6.
+   L2  Three container levels: window → section (no frame) → card
+       (1 px border, radius, 12 px padding). Text stays ≥ 8 px from a border.
+   L3  One section heading style.
+   L4  Icons: 16 px beside text, 32 px only in the dock and the wells;
+       centred on the line, never shrunk, 6 px from their text.
+   L5  Locked: the item is dimmed in place; the lock and requirement are
+       one chip in the normal flow (end of a row, foot of a tile).
+       Disabled actions inside a locked item are hidden.
+   L6  Buttons: one height per level; labels never wrap past two lines.
+   L7  Text: reading text ≥ 12 px, line height 1.35; single-line labels in
+       tight spots end in an ellipsis.
+   L8  Responsive: grids reflow by minimum width; nothing leaves the
+       game box.
+   ───────────────────────────────────────────────────────────── */
+
+:root {
+  --gap-icon: 6px;          /* L4 */
+  --pad-card: var(--space-3); /* L1/L2: 12 */
+  --gap-cards: var(--space-2); /* L1: 8 */
+  --gap-sections: var(--space-4); /* L1: 16 */
+}
+
+/* ── L7 · text ─────────────────────────────────────────────── */
+body { line-height: 1.35; }
+h1, h2, h3, .section-title { line-height: 1.2; }
+.small { line-height: 1.35; }
+
+/* ── L4 · icons ────────────────────────────────────────────── */
+.icon { flex: none; }
+.stat { gap: var(--gap-icon); align-items: center; }
+.stat .icon, .row > .icon, .button .icon, .text-button .icon { vertical-align: middle; }
+.row:has(> .icon) { column-gap: var(--gap-icon); }
+.section-title .icon { margin-inline-end: var(--gap-icon); }
+
+/* ── L3 · section headings: one style ──────────────────────── */
+.section-title {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  font-family: var(--font-display);
+  font-size: var(--font-size-small);
+  font-weight: 400;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--color-text-muted);
+  margin: 0;
+}
+/* A heading leads its content by 8 px wherever it sits in a stack */
+.stack > .section-title + *, .section-title + .list, .section-title + .item-grid { margin-top: 0; }
+
+/* ── L1/L2 · windows and sections ──────────────────────────── */
+.panel-frame__body { padding: var(--space-4); gap: var(--gap-sections); }
+.modal__body { padding: var(--space-4); display: flex; flex-direction: column; gap: var(--space-3); }
+.flow__body { padding: var(--space-4); }
+/* Notes that explain a section sit inside it, not between sections */
+.panel-frame__body > p.small, .panel-frame__body > .small.muted { margin: calc(-1 * var(--space-2)) 0 0; }
+
+/* ── L2 · cards: one padding, one gap ─────────────────────── */
+.job-card, .offer, .reward, .team-card, .stat-block, .recruit-slot { padding: var(--pad-card); }
+.content-row__main { padding: 10px var(--pad-card); gap: 4px; }
+.special-row { padding: 10px var(--pad-card); gap: var(--space-3); }
+.item__open { padding: 10px 10px 0; gap: 6px; }
+.item__foot { padding: 8px 10px 10px; gap: var(--space-2); align-items: center; }
+.item__name { line-height: 1.25; }
+.item-grid { gap: var(--gap-cards); }
+.list > li { padding-block: 6px; }
+.team__cards, .job-grid, .special-list, .offers, .content-list { gap: var(--gap-cards); }
+.job-card__meta { display: flex; align-items: center; gap: var(--space-3); }
+.content-row__meta { gap: var(--space-3); flex-wrap: wrap; row-gap: 4px; }
+.content-row__estimate { gap: var(--space-3); }
+
+/* ── L5 · locked: dimmed in place, one chip in the flow ───── */
+.lockable:has(> .lock-overlay) > :not(.lock-overlay),
+.lockable:has(> .lock-overlay) > .content-row__main,
+.lockable:has(> .lock-overlay) > .offer__head > * { opacity: 0.55; }
+.lock-overlay,
+.lock-overlay--compact {
+  position: static;
+  inset: auto;
+  z-index: auto;
+  transform: none;
+  flex: none;
+  align-self: flex-start;
+  display: inline-flex;
+  flex-direction: row;
+  align-items: center;
+  gap: var(--gap-icon);
+  max-width: 100%;
+  padding: 3px 10px 3px 6px;
+  border-radius: var(--radius-pill);
+  background: var(--color-surface);
+  border: 1.5px dashed var(--color-border);
+  color: var(--color-text);
+  opacity: 1;
+  pointer-events: none;
+}
+.lock-overlay__why {
+  max-width: none;
+  font-size: var(--font-size-small);
+  font-weight: 600;
+  line-height: 1.25;
+  white-space: normal;
+  text-align: left;
+}
+/* Rows put the chip at their end, centred; tiles at their foot */
+.content-row.lockable, .offer.lockable, .special-row.lockable { align-items: center; }
+.content-row > .lock-overlay, .offer > .lock-overlay, .special-row > .lock-overlay { align-self: center; margin: 0 var(--pad-card) 0 auto; }
+.special-row > .lock-overlay { margin-right: 0; order: 2; }
+.special-row.lockable:has(> .lock-overlay) > .stat { order: 3; }
+.job-card > .lock-overlay { margin-top: 4px; }
+.item > .lock-overlay { margin: 0 10px 10px; }
+/* Nothing to press in a locked item */
+.lockable:has(> .lock-overlay) :is(.mini-btn, .item__buy, .post__btn, .action-button):disabled,
+.lockable:has(> .lock-overlay) .item__buy-spacer,
+.content-row.lockable:has(> .lock-overlay) > .content-row__actions,
+.offer.lockable:has(> .lock-overlay) > :is(.post__btn, .offer__fit) { display: none; }
+/* A locked tile is still a whole card */
+.lockable:has(> .lock-overlay) { border-style: dashed; }
+
+/* ── L6 · buttons ──────────────────────────────────────────── */
+.mini-btn { padding: 4px var(--space-2); line-height: 1.2; justify-content: center; }
+.mini-btn span, .action-button__sub { white-space: nowrap; }
+.content-row__actions { width: auto; min-width: 136px; padding: var(--space-2) var(--pad-card) var(--space-2) 0; }
+.item__buy { min-height: 28px; padding: 0 var(--space-3); }
+/* Button rows: 8 px apart, wrapping, the primary last */
+.sheet-actions, .button-row { gap: var(--space-2); flex-wrap: wrap; }
+
+/* ── Tabs, pills and segmented: same rhythm ────────────────── */
+.tabs { gap: var(--space-1); margin-bottom: 0; }
+.pills, .store__cats { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+.segmented__option { padding-inline: var(--space-3); }
+
+/* ── L7 · text containment ─────────────────────────────────── */
+.rep-bar__band { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+.item__name, .offer__head strong, .team-card strong { overflow-wrap: anywhere; }
+
+/* ── L8 · phones and narrow boxes ──────────────────────────── */
+/* Touch layouts: every control 44 px (overrides the pointer heights above) */
+@container app (max-width: 599px) {
+  .button, .button--secondary, .button--tertiary, .button:disabled { min-height: var(--size-touch); }
+}
+@container app (max-height: 479px) {
+  .button, .button--secondary, .button--tertiary, .button:disabled { min-height: var(--size-touch); }
+}
+@container app (max-width: 599px) {
+  .panel-frame__body { padding: var(--space-3); gap: var(--space-3); }
+  .content-row__actions { min-width: 120px; }
+  .post__btn, .offer__head, .flaunt__tab, .store__cat, .item__buy { min-height: var(--size-touch); }
+  .item-grid { grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); }
+  .item-grid--wide { grid-template-columns: 1fr; }
+}
+@container app (max-height: 479px) {
+  .panel-frame__body { padding: var(--space-3); gap: var(--space-3); }
+  .post__btn, .offer__head, .flaunt__tab, .store__cat, .item__buy { min-height: var(--size-touch); }
+}
+
+/* Phones: a locked row puts its chip on a second line; filter rows scroll sideways on one line */
+@container app (max-width: 599px) {
+  .special-row.lockable:has(> .lock-overlay) { flex-wrap: wrap; row-gap: 6px; }
+  .special-row.lockable:has(> .lock-overlay) > :first-child { flex: 1 1 100%; }
+  .special-row > .lock-overlay { margin-left: 0; }
+  .special-row.lockable:has(> .lock-overlay) > .stat { margin-left: auto; }
+  .pills, .store__cats { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; padding-bottom: 2px; margin-inline: calc(-1 * var(--space-3)); padding-inline: var(--space-3); }
+  .pills > *, .store__cats > * { flex: none; }
+  .pills, .store__cats { flex-shrink: 0; min-height: calc(var(--size-touch) + 2px); }
+}
+

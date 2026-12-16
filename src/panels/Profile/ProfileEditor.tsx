@@ -4,12 +4,13 @@
 // from the character: the character in the Studio stays as it is.
 // ─────────────────────────────────────────────────────────────
 
-import { useState, type ChangeEvent } from 'react';
+import { useEffect, useState, type ChangeEvent } from 'react';
+import { capturePlayerPortrait } from '../../character/portrait';
 import { useGameState } from '../../app/useGameState';
 import { Avatar } from '../../components/Avatar';
 import { Button } from '../../components/Button';
 import { AVATAR_PRESETS } from '../../data/avatars';
-import { updateProfile } from '../../game/commands';
+import { PORTRAIT_FRAME, updateProfile } from '../../game/commands';
 import { checkHandle } from '../../game/selectors';
 import type { Avatar as AvatarValue } from '../../game/types';
 import './ProfileEditor.css';
@@ -19,9 +20,20 @@ type ProfileEditorProps = {
 };
 
 export function ProfileEditor({ onDone }: ProfileEditorProps) {
-  const { player } = useGameState();
+  const state = useGameState();
+  const { player } = state;
   const [handleInput, setHandleInput] = useState(player.handle);
   const [avatar, setAvatar] = useState<AvatarValue>(player.avatar);
+  // A fresh still of the character as they look now. Picking "My character" (again) uses it, so the
+  // profile picture catches up with a new haircut only when the player asks.
+  const [fresh, setFresh] = useState<string | undefined>();
+  useEffect(() => {
+    let live = true;
+    capturePlayerPortrait(state).then((src) => { if (live) setFresh(src); }).catch(() => {});
+    return () => { live = false; };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+  const characterOption: AvatarValue = { kind: 'character', src: fresh, frame: PORTRAIT_FRAME };
   const { handle, error } = checkHandle(handleInput);
 
   // Read a chosen image file into the page (it stays in this browser tab; saving comes later)
@@ -49,7 +61,7 @@ export function ProfileEditor({ onDone }: ProfileEditorProps) {
         <div className="row" style={{ gap: 'var(--space-4)' }}>
           <Avatar avatar={avatar} size={96} />
           <p className="muted small" style={{ flex: 1 }}>
-            Only your profile picture changes. Your character in the Studio keeps its look.
+            Only your profile picture changes. Your character in the Studio keeps its look. Changed your hair or outfit? Pick My character again to update the picture.
           </p>
         </div>
 
@@ -57,9 +69,10 @@ export function ProfileEditor({ onDone }: ProfileEditorProps) {
           <button
             type="button"
             className={`avatar-option ${isSelected({ kind: 'character' }) ? 'is-active' : ''}`}
-            onClick={() => setAvatar({ kind: 'character' })}
+            onClick={() => fresh && setAvatar(characterOption)}
+            title="Your character as they look now"
           >
-            <Avatar avatar={{ kind: 'character' }} size={48} />
+            <Avatar avatar={characterOption} size={48} />
             <span className="small">My character</span>
           </button>
           {AVATAR_PRESETS.map((preset) => (

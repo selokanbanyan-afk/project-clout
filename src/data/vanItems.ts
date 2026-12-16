@@ -24,7 +24,7 @@ const P = (tier: string, rarity: Rarity, name: string): VanThing => ({ kind: 'pe
 /** One item per tier and rarity. The names match data/van.ts (pullName). */
 const THINGS: VanThing[] = BOX_TIERS.flatMap((t): VanThing[] => {
   const common: Record<string, [WardrobeSlot, string]> = {
-    glovebox: ['Tops', 'casual'], backseat: ['Shoes', 'casual'], trunk: ['Headwear', 'grunge'], 'roof-rack': ['Eyewear', 'Y2K'],
+    glovebox: ['Tops', 'casual'], backseat: ['Legwear', 'casual'], trunk: ['Headwear', 'grunge'], 'roof-rack': ['Eyewear', 'Y2K'],
     'secret-compartment': ['Jewellery', 'formal'], 'velvet-case': ['Outerwear', 'formal'], 'under-the-tarp': ['Jewellery', 'grunge'],
   };
   const legendaryClothing: Record<string, [WardrobeSlot, string]> = { glovebox: ['Shoes', 'Y2K'], trunk: ['Outerwear', 'Y2K'], 'velvet-case': ['Outerwear', 'artsy'] };

@@ -20,6 +20,7 @@ import { ROLE_MIN_STAFF_TIER, STAFF_TIER_OPENS } from '../../config/economyConfi
 import { ROLES, type StaffMember, type TeamRole } from '../../data/team';
 import { hiringFee, staffEffectText, staffWage } from '../../game/staff';
 import { candidatesFor, hire, letGo, openStaffTier } from '../../game/team';
+import { askConfirm } from '../../components/ConfirmDialog';
 import { formatMoney } from '../../utils/format';
 import './TeamPanel.css';
 
@@ -105,7 +106,7 @@ function Recruitment({ filter, onFilter, onOpen }: { filter: TeamRole | 'all'; o
       </div>
       <div className="team__cards">
         {candidates.map((c) => (
-          <PersonCard key={c.id} person={c} showRole onOpen={() => onOpen(c)} action={<Button variant="primary" disabled={filled(c.role) || state.player.money < hiringFee(c)} onClick={() => hire(c)} title={filled(c.role) ? `Let your current ${c.role.toLowerCase()} go first` : undefined}>Hire · {formatMoney(hiringFee(c))}</Button>} />
+          <PersonCard key={c.id} person={c} showRole onOpen={() => onOpen(c)} action={<Button variant="secondary" disabled={filled(c.role) || state.player.money < hiringFee(c)} onClick={() => confirmHire(c)} title={filled(c.role) ? `Let your current ${c.role.toLowerCase()} go first` : undefined}>Hire · {formatMoney(hiringFee(c))}</Button>} />
         ))}
       </div>
       {candidates.length === 0 && !roles.some((r) => ROLE_MIN_STAFF_TIER[r] > openStaffTier(state.player)) && <p className="small muted">{openStaffTier(state.player) === 0 ? `Hiring opens at ${STAFF_TIER_OPENS[1]}.` : 'No one is looking right now.'}</p>}
@@ -114,6 +115,17 @@ function Recruitment({ filter, onFilter, onOpen }: { filter: TeamRole | 'all'; o
       ))}
     </>
   );
+}
+
+/** V3 (M9): hiring is confirmed, naming the person and the fee. */
+function confirmHire(person: Person): void {
+  askConfirm({
+    title: `Hire ${person.name}?`,
+    body: <>The hiring fee is <strong>{formatMoney(hiringFee(person))}</strong> now, then <strong>{formatMoney(staffWage(person))}</strong> a week in wages.</>,
+    confirm: `Hire ${person.name} · ${formatMoney(hiringFee(person))}`,
+    keep: 'Not now',
+    onConfirm: () => hire(person),
+  });
 }
 
 function PersonCard({ person, onOpen, action, showRole = false }: { person: Person; onOpen: () => void; action?: ReactNode; showRole?: boolean }) {
@@ -158,7 +170,7 @@ function PersonDetail({ person, hired, onClose }: { person: Person; hired: boole
       {hired ? (
         <Button variant="secondary" onClick={() => { letGo(person.id); onClose(); }}>Let go</Button>
       ) : (
-        <Button variant="primary" onClick={() => { hire(person); onClose(); }}>Hire · {formatMoney(hiringFee(person))}</Button>
+        <Button variant="primary" onClick={() => { onClose(); confirmHire(person); }}>Hire · {formatMoney(hiringFee(person))}</Button>
       )}
     </Modal>
   );
