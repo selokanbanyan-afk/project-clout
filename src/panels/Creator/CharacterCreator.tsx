@@ -15,7 +15,7 @@ import type { PanelProps } from '../../app/panelTypes';
 import { Button } from '../../components/Button';
 import { CharacterView } from '../../character/CharacterView';
 import {
-  BODIES, DEFAULT_LOOK, DEFAULT_STARTER, HAIRSTYLES, HAIR_COLOURS, PREVIEW_EXPRESSIONS, SKIN_TONES, STARTER_CHOICES,
+  BODIES, BUILDS, DEFAULT_LOOK, DEFAULT_STARTER, HAIRSTYLES, HAIR_COLOURS, PREVIEW_EXPRESSIONS, SKIN_TONES, STARTER_CHOICES,
   kitWardrobe, randomLook, randomStarter, type CharacterLook, type Option, type StarterOutfit,
 } from '../../data/character';
 import { FaceFields, HairFields } from './LookFields';
@@ -61,7 +61,8 @@ export function CharacterCreator({ onOpen }: PanelProps) {
     <div className="creator">
       <section className="creator__stage" aria-label="Your character">
         <div className="creator__set">
-          <CharacterView look={look} wardrobe={wardrobe} activity={{ kind: 'pose', pose: 'stand', expression: expr }} className="creator__figure" label="Your character" />
+          {/* Lead, Dec 17: on the Body step the character is shown in their undergarments. */}
+          <CharacterView look={look} wardrobe={tab === 'body' ? [] : wardrobe} activity={{ kind: 'pose', pose: 'stand', expression: expr }} className="creator__figure" label="Your character" />
         </div>
         <div className="creator__tools">
           <div className="seg" role="radiogroup" aria-label="Preview expression">
@@ -90,11 +91,15 @@ export function CharacterCreator({ onOpen }: PanelProps) {
         <div className="creator__body">
           {tab === 'body' && (
             <>
-              <Row label="Body type" note="Fixed once you start; every body can wear everything.">
-                <Choices options={BODIES} value={look.body} onPick={(body) => setLook((l) => ({ ...l, body, face: { ...l.face, lash: body === 'male' ? 'soft' : 'flick', lips: body === 'male' ? 'm' : 'f' } }))} big />
+              <p className="creator__lead mu">Body, build and skin can't change once you start.</p>
+              <Row label="Body type" note="Sets your pronouns">
+                <BodyThumbs options={BODIES} value={look.body} look={(body) => ({ ...look, body })} onPick={(body) => setLook((l) => ({ ...l, body }))} />
               </Row>
-              <Row label="Skin tone" note="Fixed once you start.">
-                <Swatches options={SKIN_TONES} value={look.tone} onPick={(tone) => setLook((l) => ({ ...l, tone }))} />
+              <Row label="Build">
+                <BodyThumbs options={BUILDS} value={look.build} look={(build) => ({ ...look, build })} onPick={(build) => setLook((l) => ({ ...l, build }))} />
+              </Row>
+              <Row label="Skin tone">
+                <Swatches options={SKIN_TONES} value={look.skin} onPick={(skin) => setLook((l) => ({ ...l, skin }))} />
               </Row>
             </>
           )}
@@ -103,8 +108,9 @@ export function CharacterCreator({ onOpen }: PanelProps) {
 
           {tab === 'hair' && <HairFields look={look} onLook={setLook} />}
 
+          {tab === 'outfit' && <p className="creator__lead mu">More clothes in the Clothing Stores.</p>}
           {tab === 'outfit' && STARTER_CHOICES.map((c) => (
-            <Row key={c.slot} label={c.label} note="Basic piece; more in the Clothing Stores.">
+            <Row key={c.slot} label={c.label}>
               <div className="creator__thumbs creator__thumbs--wide">
                 {c.items.map((id) => {
                   const item = findClothing(id)!;
@@ -166,8 +172,8 @@ export function CharacterCreator({ onOpen }: PanelProps) {
                 <Fact label="Handle" to={() => setTab('identity')}>{handleOk ? handleCheck.handle : <span className="inline-error">Choose a handle</span>}</Fact>
                 <Fact label="Niche" to={() => setTab('identity')}>{NICHES.find((n) => n.id === niche)?.name}</Fact>
                 <Fact label="Trait" to={() => setTab('identity')}>{trait === 'random' ? 'Surprise me' : TRAITS.find((t) => t.id === trait)?.name}</Fact>
-                <Fact label="Body" to={() => setTab('body')}>{BODIES.find((b) => b.id === look.body)?.name}, {SKIN_TONES.find((t) => t.id === look.tone)?.name}</Fact>
-                <Fact label="Hair" to={() => setTab('hair')}>{HAIRSTYLES.find((h) => h.id === look.hair.style)?.name}, {HAIR_COLOURS.find((c) => c.id === look.hair.color)?.name}</Fact>
+                <Fact label="Body" to={() => setTab('body')}>{BODIES.find((b) => b.id === look.body)?.name}, {BUILDS.find((b) => b.id === look.build)?.name}, {SKIN_TONES.find((t) => t.id === look.skin)?.name}</Fact>
+                <Fact label="Hair" to={() => setTab('hair')}>{HAIRSTYLES.find((h) => h.id === look.hair.id)?.name}, {HAIR_COLOURS.find((c) => c.id === look.hair.color)?.name}</Fact>
                 <Fact label="Outfit" to={() => setTab('outfit')}>{Object.values(outfit).map((id) => findClothing(id!)?.name).join(', ')}</Fact>
               </dl>
               <p className="small muted">Body and skin tone stay as they are. Hair, face and makeup can change later in Style.</p>
@@ -184,6 +190,20 @@ export function CharacterCreator({ onOpen }: PanelProps) {
             : <Button onClick={start} disabled={!handleOk} sub={handleOk ? undefined : 'Choose a handle first'}>Start Day 1</Button>}
         </footer>
       </section>
+    </div>
+  );
+}
+
+/** Body and build choices as pictures of the character in their undergarments (lead, Dec 17). */
+function BodyThumbs<T extends string>({ options, value, look, onPick }: { options: Option<T>[]; value: T; look: (id: T) => CharacterLook; onPick: (id: T) => void }) {
+  return (
+    <div className="creator__thumbs creator__thumbs--body" role="radiogroup">
+      {options.map((o) => (
+        <button key={o.id} type="button" role="radio" aria-checked={o.id === value} className={`creator__thumb ${o.id === value ? 'on' : ''}`} title={o.name} onClick={() => onPick(o.id)}>
+          <CharacterView look={look(o.id)} wardrobe={[]} activity={{ kind: 'still' }} scale={1} label={o.name} />
+          <span>{o.name}</span>
+        </button>
+      ))}
     </div>
   );
 }

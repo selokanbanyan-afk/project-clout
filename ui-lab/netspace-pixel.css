@@ -1,0 +1,143 @@
+/* ─────────────────────────────────────────────────────────────
+   NETSPACE PIXEL (ADR-048): the look of every screen, on the same layout.
+
+   REVIEW COPY, not in the game. Loaded last by netspace.tsx. Nothing here moves a part of the screen. It sets:
+     1  shapes: dark outlines, stepped pixel corners and flat bevels, like
+        the rooms and the character
+     2  colours: coloured plates and dark "screens" (values in
+        netspace-pixel-tokens.css; no colours are written here)
+     3  numbers in the pixel face; the Michroma titles stay
+     4  the taskbar: the theme's scene runs across its five keys
+   In the E skin --ink is the TEXT colour; the outline is --color-outline.
+   .e2.e2 is written twice on purpose, so these rules win over e2*.css.
+   ───────────────────────────────────────────────────────────── */
+
+.e2.e2 { --r: 0px; --gloss: linear-gradient(transparent, transparent); --sheen: 0; --bar: linear-gradient(var(--color-plate), var(--color-plate)); --bar-ink: var(--color-plate-text); --dlg: linear-gradient(var(--color-plate), var(--color-plate)); --dlg-ink: var(--color-plate-text);
+  --pri: linear-gradient(var(--color-action), var(--color-action)); --pri-c: var(--color-action); --pri-ink: var(--color-action-text); --pri-edge: var(--color-outline); --color-primary: var(--color-action); --color-primary-dark: var(--color-action-dark); --color-primary-text: var(--color-action-text); }
+
+/* The shell's read-outs are dark screens in every theme: text, lines and inner surfaces follow */
+.e2.e2 :is(.hud .res, .side, .bar .url, .pop) {
+  --ink: var(--color-screen-text); --mu: var(--color-screen-text-muted); --surface: var(--color-outline); --surface2: var(--color-screen); --card: var(--color-screen); --line: var(--color-screen-line); --link: var(--color-screen-link); --sec-edge: var(--color-screen-edge); --gain: var(--color-screen-gain); --loss: var(--color-screen-loss); --go-txt: var(--color-screen-gain); color: var(--ink);
+}
+.e2.e2 .side .btn:not(.pri) { color: var(--ink); } .e2.e2 .side .btn.ter { color: var(--link); }
+
+/* ── 2 · Shapes ── */
+.e2.e2 :is(.win, .ncard, .badge, .goals, .res, .bar, .nav, .navi, .btn:not(.ter):not(.off), .tool, .slink, .well, .url, .tab, .chip, .rdy, .cnt, .tcard, .arow, .pop, .menu, .slot.now, .mrow, .choice, .content-row, .x::before,
+  .action-button, .mini-btn, .item__buy, .post__btn, .create-btn, .recruit-btn) {
+  --s: 4px; border-radius: 0;
+  clip-path: polygon(var(--s) 0, calc(100% - var(--s)) 0, calc(100% - var(--s)) var(--s), 100% var(--s), 100% calc(100% - var(--s)), calc(100% - var(--s)) calc(100% - var(--s)), calc(100% - var(--s)) 100%, var(--s) 100%, var(--s) calc(100% - var(--s)), 0 calc(100% - var(--s)), 0 var(--s), var(--s) var(--s));
+}
+.e2.e2 :is(.chip, .rdy, .cnt, .tool, .slink, .tab, .x::before) { --s: 2px; }
+.e2.e2 .pop { clip-path: none; border: 4px solid var(--color-outline); box-shadow: none; } .e2.e2 .pop::before { background: var(--color-outline); box-shadow: none; }
+
+/* Windows: ink frame, body-coloured title bar lit from above */
+.e2.e2 .win { border: 4px solid var(--color-outline); box-shadow: none; }
+.e2.e2 .wh { background: var(--color-plate); color: var(--color-plate-text); box-shadow: inset 0 4px 0 var(--color-plate-light), inset 0 -4px 0 var(--color-plate-dark); min-height: 42px; }
+.e2.e2 .flow .wh { padding-block: 14px 13px; }
+.e2.e2 .x::before { width: 24px; height: 24px; background: var(--color-outline); box-shadow: none; opacity: 1; } .e2.e2 .x::after { color: var(--color-on-outline); }
+
+/* The shell's plates: browser bar, profile, status row, Goals, taskbar */
+.e2.e2 :is(.bar, .badge, .res, .goals, .nav) { background: var(--color-plate); color: var(--color-plate-text); border: 0; box-shadow: inset 0 0 0 4px var(--color-outline), inset 0 8px 0 var(--color-plate-light), inset 0 -8px 0 var(--color-plate-dark); }
+.e2.e2 .bar { height: 48px; padding: 2px 12px 0 18px; }
+.e2.e2 .bar .url { height: 26px; background: var(--color-outline); box-shadow: none; } .e2.e2 .bar .url b { color: var(--color-on-outline); }
+.e2.e2 .tool, .e2.e2 .tool.on { background: var(--color-outline); color: var(--color-screen-text); box-shadow: none; } .e2.e2 .tool:hover { background: var(--color-screen-raised); } .e2.e2 .tool.on { background: var(--color-action); color: var(--color-action-text); }
+.e2.e2 .tool .sw { border-radius: 0; background: linear-gradient(var(--color-plate) 50%, var(--color-action) 50%); box-shadow: none; }
+.e2.e2 .badge { padding: 10px 16px 10px 12px; } .e2.e2 .badge .av { border-radius: 0; background: var(--color-outline); box-shadow: 0 0 0 4px var(--color-outline); margin-right: 4px; } .e2.e2 .badge .av .avatar { border-radius: 0; border: 0; }
+.e2.e2 .chip.tier { background: var(--color-action); color: var(--color-action-text); box-shadow: none; }
+.e2.e2 .goals { padding: 0 18px; } .e2.e2 .rdy { border-radius: 0; box-shadow: none; background: var(--color-action); color: var(--color-action-text); }
+.e2.e2 :is(.badge, .goals):hover { filter: brightness(1.08); }
+
+/* Status row: four screens set into the plate */
+.e2.e2 .res { padding: 10px; gap: 6px; }
+.e2.e2 .well { background: var(--color-outline); box-shadow: none; padding: 6px 12px 7px 10px; }
+.e2.e2 button.well:hover, .e2.e2 button.well[aria-expanded='true'] { background: var(--color-screen-raised); box-shadow: none; }
+.e2.e2 .well .val { font-family: Silkscreen, monospace; font-weight: 400; letter-spacing: -.04em; } .e2.e2 .well.mid .val { font-size: 16px; }
+.e2.e2 .lcd { background: none; color: var(--ink); padding: 0; font: 400 16px/1 Silkscreen, monospace; letter-spacing: -.02em; }
+.e2.e2 .well .delta { border-radius: 0; }
+.e2.e2 .meter, .e2.e2 .meter i { border-radius: 0; } .e2.e2 .meter { height: 8px; background: var(--color-screen-raised); box-shadow: none; } .e2.e2 .meter i { background: var(--color-action); }
+.e2.e2 .meter.split .f { background: var(--fan); } .e2.e2 .meter.split .h { background: var(--hater); }
+/* Heat is a level meter: the bands up to the needle are lit */
+.e2.e2 .heat { height: 12px; gap: 2px; } .e2.e2 .heat i { border-radius: 0; opacity: .25; } .e2.e2 .heat i:has(~ .on), .e2.e2 .heat i.on { opacity: 1; box-shadow: none; }
+.e2.e2 .heat i { -webkit-mask: repeating-linear-gradient(90deg, black 0 6px, transparent 6px 8px); mask: repeating-linear-gradient(90deg, black 0 6px, transparent 6px 8px); }
+.e2.e2 .heat u { width: 4px; border-radius: 0; background: var(--color-on-outline); box-shadow: 0 0 0 2px var(--color-outline); }
+
+/* ── Buttons: flat, lit from above, pressed when pressed ── */
+.e2.e2 :is(.btn:not(.ter, .off, .pri), .action-button:not(.action-button--manual), .mini-btn, .item__buy, .post__btn, .recruit-btn):not(:disabled) { background: var(--card); box-shadow: inset 0 0 0 2px var(--sec-edge), inset 0 -5px 0 var(--line); }
+.e2.e2 :is(.btn.pri:not(.off), .action-button.action-button--manual, .create-btn):not(:disabled) { background: var(--color-action); color: var(--color-action-text); box-shadow: inset 0 -5px 0 var(--color-action-dark); }
+.e2.e2 .btn.pri.lg:not(.off, :disabled) { min-height: 64px; padding-bottom: 8px; box-shadow: inset 0 -8px 0 var(--color-action-dark); }
+.e2.e2 :is(.btn.pri:not(.off), .action-button.action-button--manual, .create-btn):not(:disabled):hover { filter: brightness(1.06); }
+.e2.e2 :is(.btn.pri:not(.off), .action-button.action-button--manual, .create-btn):not(:disabled):active { padding-bottom: 0; box-shadow: inset 0 5px 0 var(--color-action-dark); transform: none; }
+.e2.e2 .slink { background: var(--color-outline); color: var(--color-screen-text); box-shadow: none; height: 30px; padding: 0 12px; } .e2.e2 .slink:hover { background: var(--color-screen-raised); transform: none; }
+.e2.e2 .set__where { color: var(--color-on-outline); paint-order: stroke fill; -webkit-text-stroke: 4px var(--color-outline); text-shadow: none; }
+
+/* ── Side column: Today is a window with a title bar; its slots are the day's four clips ── */
+.e2.e2 .day { background: var(--color-outline); } .e2.e2 .day .wb { padding-top: 0; }
+@container app (min-width: 840px) and (min-height: 480px) {
+  .e2.e2 .dayh { margin: 0 -12px; padding: 0 14px; min-height: 42px; background: var(--color-plate); color: var(--color-plate-text); box-shadow: inset 0 4px 0 var(--color-plate-light), inset 0 -4px 0 var(--color-plate-dark); }
+  .e2.e2 .dayh b { font: 400 12px/1 var(--fd); letter-spacing: .05em; } .e2.e2 .dayh .mu { color: inherit; font: 400 16px/1 Silkscreen, monospace; }
+  .e2.e2 .slots { gap: 4px; } .e2.e2 .slot { background: var(--color-screen); padding: 0 12px 0 6px; } .e2.e2 .slot::before { content: none !important; }
+}
+.e2.e2 .slot .dot { border-radius: 0; width: 10px; height: 10px; box-shadow: none; background: var(--color-screen-dot); }
+.e2.e2 .slot.now { background: var(--color-action); color: var(--color-action-text); box-shadow: none; border-radius: 0; } .e2.e2 .slot.now .dot { background: var(--color-action-text); box-shadow: none; } .e2.e2 .slot.now .tx { color: inherit; }
+.e2.e2 .slot.now .icon { filter: drop-shadow(1px 0 var(--color-outline)) drop-shadow(-1px 0 var(--color-outline)) drop-shadow(0 1px var(--color-outline)) drop-shadow(0 -1px var(--color-outline)); }
+.e2.e2 .slot.done .dot { width: 14px; height: 14px; }
+.e2.e2 .ncard { background: var(--color-outline); box-shadow: none; padding: 12px 14px; } .e2.e2 button.ncard:hover { background: var(--color-screen-raised); transform: none; }
+.e2.e2 .ncard .nic { width: 36px; height: 36px; border-radius: 0; background: var(--color-plate); box-shadow: inset 0 4px 0 var(--color-plate-light), inset 0 -4px 0 var(--color-plate-dark); } .e2.e2 .ncard.alert .nic { background: var(--color-action); box-shadow: none; animation: none; }
+
+/* ── Panels: the same parts on the theme's own window colour ── */
+.e2.e2 .tabs { gap: 4px; border-bottom: 4px solid var(--color-outline); } .e2.e2 .tab { border: 0; background: var(--surface2); box-shadow: none; } .e2.e2 .tab.on { background: var(--color-action); color: var(--color-action-text); box-shadow: none; margin-bottom: 0; height: 36px; }
+.e2.e2 :is(.arow, .tcard, .mrow, .choice) { background: var(--card); box-shadow: none; } .e2.e2 .arow.lock { background: var(--surface2); }
+.e2.e2 .tcard.sel { background: var(--color-action); box-shadow: none; } .e2.e2 .tcard.sel :is(.nm, .ds) { color: var(--color-action-text); } .e2.e2 .tcard .pick { border-radius: 0; background: var(--color-outline); color: var(--color-on-outline); }
+.e2.e2 .tprev { border-radius: 0; box-shadow: inset 0 0 0 4px var(--color-outline); }
+.e2.e2 .tprev .w { left: 12px; top: 14px; right: 48%; bottom: 14px; border-radius: 0; background: var(--color-outline); box-shadow: 0 0 0 3px var(--color-outline); } .e2.e2 .tprev .w::before { background: var(--color-plate); box-shadow: inset 0 2px 0 var(--color-plate-light); } .e2.e2 .tprev .w::after { border-radius: 0; background: var(--color-action); box-shadow: none; }
+.e2.e2 .tprev .n { border-radius: 0; background: var(--color-outline); color: var(--color-on-outline); box-shadow: none; font: 400 8px/1 Silkscreen, monospace; } .e2.e2 .tprev .s { border-radius: 0; background: var(--color-plate); box-shadow: 0 0 0 3px var(--color-outline); }
+.e2.e2 .seg { border-radius: 0; box-shadow: inset 0 0 0 2px var(--sec-edge); } .e2.e2 .seg .segb.on { background: var(--color-action); color: var(--color-action-text); }
+.e2.e2 :is(.cast, .note, .lock-overlay) { border-radius: 0; }
+
+/* Chosen filters and slots use the action colour, like tabs and the taskbar */
+.e2.e2 :is(.store__cat, .trend-chip, .pill, .filter):is(.is-active, .is-on) { background: var(--color-action); border-color: var(--color-action-dark); color: var(--color-action-text); box-shadow: none; }
+.e2.e2 :is(.slot-tile.is-selected, .hang-person.is-on, .location.is-on) { border-color: var(--color-action-dark); outline-color: var(--color-action-dark); box-shadow: inset 0 0 0 2px var(--color-action-dark); }
+/* Map signs: small outlined plates */
+.e2.e2 .town__callout { background: var(--color-plate); color: var(--color-plate-text); border: 3px solid var(--color-outline); box-shadow: inset 0 3px 0 var(--color-plate-light), inset 0 -3px 0 var(--color-plate-dark); }
+.e2.e2 .town__pin:is(:hover, :focus-visible) .town__callout { background: var(--color-action); color: var(--color-action-text); box-shadow: inset 0 -3px 0 var(--color-action-dark); }
+
+/* Nothing inside a window is rounded: pictures, pills, fields and cards are all square-cut */
+.e2.e2 :is(.panel, .flow, .modal-win) .wb :is(*, *::before, *::after) { border-radius: 0; }
+
+/* ── Web-era details ── */
+/* Grip lines fill a window's title bar beside its name */
+.e2.e2 .panel > .wh h2 { display: flex; align-items: center; gap: 14px; }
+.e2.e2 .panel > .wh h2::after { content: ""; flex: 1; height: 14px; min-width: 0; background: repeating-linear-gradient(var(--color-plate-light) 0 2px, transparent 2px 4px, var(--color-plate-dark) 4px 6px, transparent 6px 6px); opacity: .7; }
+/* Profile-page section headings: a solid strip with the section's name */
+.e2.e2 .panel .section-title { background: var(--color-plate); color: var(--color-plate-text); padding: 7px 12px; text-transform: none; font-size: 12px; box-shadow: inset 4px 0 0 var(--color-action); }
+/* Online now */
+.e2.e2 .badge .av { position: relative; overflow: visible; }
+.e2.e2 .badge .av::after { content: ""; position: absolute; right: -6px; bottom: -6px; width: 10px; height: 10px; background: var(--color-online); box-shadow: 0 0 0 3px var(--color-outline); }
+
+/* ── 4 · Taskbar: five keys, one picture. Each key shows its own part of the theme's scene (960 × 540 at 2×) ── */
+.e2.e2 .nav { --nav-pad: 10px; --nav-gap: 6px; padding: 10px; gap: 6px; --pitch: calc((100cqw - 36px + 6px) / 5); }
+.e2.e2 .nav .ind, .e2.e2 .navi::after { display: none; }
+.e2.e2 .navi { --k: 0; min-height: 60px; gap: 10px; box-shadow: inset 0 0 0 4px var(--color-outline); image-rendering: pixelated;
+  background: var(--taskbar-scene) calc((100cqw - 1920px) / 2 - var(--k) * var(--pitch)) var(--taskbar-scene-y) / 1920px 1080px, var(--color-screen); }
+.e2.e2 .navi:nth-of-type(2) { --k: 1; } .e2.e2 .navi:nth-of-type(3) { --k: 2; } .e2.e2 .navi:nth-of-type(4) { --k: 3; } .e2.e2 .navi:nth-of-type(5) { --k: 4; }
+.e2.e2 .navi .icon { filter: drop-shadow(2px 0 var(--color-outline)) drop-shadow(-2px 0 var(--color-outline)) drop-shadow(0 2px var(--color-outline)) drop-shadow(0 -2px var(--color-outline)); }
+.e2.e2 .navi > span:not(.icon):not(.cnt) { background: var(--color-outline); color: var(--color-screen-text); padding: 6px 12px; font-weight: 700; }
+.e2.e2 .navi:hover > span:not(.icon):not(.cnt) { background: var(--color-screen-raised); }
+.e2.e2 .navi.on { box-shadow: inset 0 0 0 4px var(--color-action); } .e2.e2 .navi.on > span:not(.icon):not(.cnt) { background: var(--color-action); color: var(--color-action-text); }
+.e2.e2 .cnt { border-radius: 0; background: var(--color-on-outline); color: var(--color-outline); font: 400 16px/1 Silkscreen, monospace; height: 22px; min-width: 22px; }
+.e2.e2 .navi .cnt { top: 8px; right: calc(50% - 92px); }
+
+/* ── Smaller boxes: the same rearrangements as today, with tighter plates ── */
+@container app (max-width: 839px) { .e2.e2 .day .wb { padding-top: 10px; } .e2.e2 .slot { border-radius: 0; background: var(--color-screen); } .e2.e2 .slot.now { background: var(--color-action); } .e2.e2 .navi { gap: 6px; } .e2.e2 .navi > span:not(.icon):not(.cnt) { padding: 5px 8px; font-size: 13px; } .e2.e2 .navi .cnt { right: 8px; } }
+@container app (max-width: 599px) {
+  .e2.e2 .hud { background: var(--color-plate); padding: 10px 8px; box-shadow: inset 0 0 0 4px var(--color-outline), inset 0 8px 0 var(--color-plate-light), inset 0 -8px 0 var(--color-plate-dark); }
+  .e2.e2 .badge { background: none; box-shadow: none; padding: 0; clip-path: none; } .e2.e2 .res { background: none; box-shadow: none; padding: 0; gap: 4px; clip-path: none; } .e2.e2 .well { padding: 4px 6px; } .e2.e2 .menu { color: var(--color-plate-text); }
+  .e2.e2 .well.mid .val { font-size: 12px; } .e2.e2 .well .val, .e2.e2 .well.big .val { font-size: 16px; } .e2.e2 .well.mid .val { font-size: 11px; }
+  .e2.e2 .nav { --nav-pad: 10px; --pitch: calc((100cqw - 28px + 3px) / 5); padding: 10px 8px; gap: 3px; } .e2.e2 .navi { min-height: 62px; gap: 1px; box-shadow: inset 0 0 0 3px var(--color-outline); } .e2.e2 .navi.on { box-shadow: inset 0 0 0 3px var(--color-action); }
+  .e2.e2 .navi > span:not(.icon):not(.cnt) { align-self: stretch; text-align: center; padding: 3px 0; font-size: 12px; } .e2.e2 .navi .cnt { top: 4px; right: 4px; height: 18px; min-width: 18px; }
+  .e2.e2 .slot.done { background: var(--go); } .e2.e2 .ncard { padding: 10px; }
+}
+@container app (max-height: 479px) {
+  .e2.e2 .badge { padding: 8px 12px; } .e2.e2 .badge .av { width: 28px; height: 28px; } .e2.e2 .nav { padding: 10px 8px; gap: 3px; } .e2.e2 .navi { min-height: 0; gap: 0; background-position: 30% 70%; } .e2.e2 .navi .icon { transform: scale(.75); margin: -6px; }
+  .e2.e2 .navi > span:not(.icon):not(.cnt) { padding: 1px 6px; font-size: 11px; } .e2.e2 .day .wb { padding-top: 8px; } .e2.e2 .navi .cnt { top: 4px; right: 4px; }
+}

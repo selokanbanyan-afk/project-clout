@@ -10,6 +10,7 @@
 // After choosing: the outcome and what changed.
 // ─────────────────────────────────────────────────────────────
 
+import { castText } from '../../game/social';
 import type { PanelRequest } from '../../app/panelTypes';
 import { useGameState } from '../../app/useGameState';
 import { Chip } from '../../components/Bits';
@@ -28,13 +29,16 @@ type Props = { eventId: string; chosen: number | null; result?: EventResult; onO
 const VARIANT_LABEL: Record<EventResult['variant'], string> = { good: 'It went well', bad: 'It went badly', unique: 'Something unexpected' };
 
 export function EventCard({ eventId, chosen, result, onOpen }: Props) {
-  const { player } = useGameState();
+  const state = useGameState();
+  const { player } = state;
   const event = findEvent(eventId);
   if (!event) return null;
+  // M11: the rival's name and pronouns in the text are tokens ({rival}); fill them for this player.
+  const t = (text: string) => castText(state, text);
   const picked = chosen !== null ? event.choices[chosen] : null;
 
   return (
-    <FlowFrame kicker={`${EVENT_CATEGORY_LABEL[event.category]} event`} title={event.title}>
+    <FlowFrame kicker={`${EVENT_CATEGORY_LABEL[event.category]} event`} title={t(event.title)}>
       <div className="event__tags">
         <Chip tone="dark">{EVENT_CATEGORY_LABEL[event.category]}</Chip>
         {event.trouble && <Chip tone="warn">{event.trouble}</Chip>}
@@ -42,11 +46,11 @@ export function EventCard({ eventId, chosen, result, onOpen }: Props) {
       </div>
 
       <div className="cast">
-        <span>{event.cast}</span>
+        <span>{t(event.cast)}</span>
         {!picked && event.expression && <span className="chip" title="Your expression">{event.expression}</span>}
       </div>
 
-      <p>{event.story}</p>
+      <p>{t(event.story)}</p>
 
       {!picked ? (
         <div className="choices">
@@ -57,7 +61,7 @@ export function EventCard({ eventId, chosen, result, onOpen }: Props) {
             const need = [choice.requires?.join(' / '), choice.heatMin !== undefined ? `Heat ${choice.heatMin}+` : '', choice.heatMax !== undefined ? `Heat under ${choice.heatMax + 1}` : ''].filter(Boolean).join(' · ');
             return (
               <div key={choice.label} className="choice">
-                <button type="button" className={`btn lg event__choice ${locked ? 'off' : ''}`} disabled={locked} onClick={() => chooseEventOption(i)}>{choice.label}</button>
+                <button type="button" className={`btn lg event__choice ${locked ? 'off' : ''}`} disabled={locked} onClick={() => chooseEventOption(i)}>{t(choice.label)}</button>
                 <span className="hints">
                   {locked ? <span className="stat"><Icon name="lock" size={16} /> {need}</span> : choiceHints(choice).map((h) => <span key={h} className="stat">{h}</span>)}
                 </span>
@@ -68,9 +72,9 @@ export function EventCard({ eventId, chosen, result, onOpen }: Props) {
       ) : (
         <>
           <div className="reward">
-            <span className="section-title">{picked.label}</span>
+            <span className="section-title">{t(picked.label)}</span>
             {picked.rolled && result && <Chip tone={result.variant === 'bad' ? 'warn' : 'dark'}>? {VARIANT_LABEL[result.variant]}</Chip>}
-            <p>{result?.outcome ?? picked.outcome}</p>
+            <p>{result?.outcome ?? t(picked.outcome)}</p>
             <ChangeList change={result?.change ?? picked.change} />
             {picked.clearDebt && <p className="small">Balance back to $0.</p>}
             {(result?.followUp || result?.feedPost) && (

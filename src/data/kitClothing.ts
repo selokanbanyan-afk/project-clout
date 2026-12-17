@@ -8,12 +8,12 @@
 // SAFE TO EXPERIMENT with names, prices and styles; `kit` must stay a kit ID.
 // ─────────────────────────────────────────────────────────────
 
-import type { ClothingItem } from './clothing';
+import type { ClothingSource } from './clothing';
 
-const K = (kit: string, name: string, slot: ClothingItem['slot'], grade: ClothingItem['grade'], style: string, price: number): ClothingItem =>
+const K = (kit: string, name: string, slot: ClothingSource['slot'], grade: ClothingSource['grade'], style: string, price: number): ClothingSource =>
   ({ id: `k-${kit.replace(/_/g, '-')}`, name, slot, grade, style, price, kit });
 
-export const KIT_CLOTHING: ClothingItem[] = [
+export const KIT_CLOTHING: ClothingSource[] = [
   // Basic
   K('tank_ribbed_white', 'Ribbed white tank', 'Tops', 'Basic', 'minimalist', 15),
   K('tank_racer_teal', 'Teal racer tank', 'Tops', 'Basic', 'sporty', 22),

@@ -10,69 +10,6 @@
   gap: var(--space-3);
 }
 
-/* The room as a 4:3 diagram of its fixed anchors */
-.room-diagram {
-  position: relative;
-  width: 100%;
-  max-width: 640px;
-  aspect-ratio: 4 / 3;
-  background: var(--color-surface);
-  border: var(--border-width) solid var(--color-border);
-  border-radius: var(--radius);
-}
-
-.room-diagram::after {
-  /* floor line */
-  content: '';
-  position: absolute;
-  left: 0;
-  right: 0;
-  top: 48%;
-  border-top: var(--border-width) dashed var(--color-border-soft);
-  pointer-events: none;
-}
-
-.room-diagram__anchor,
-.room-diagram__fixed {
-  position: absolute;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 2px;
-  font: inherit;
-  font-size: 11px;
-  text-align: center;
-  border-radius: 2px;
-  overflow: hidden;
-}
-
-.room-diagram__anchor {
-  background: var(--color-surface);
-  border: var(--border-width) solid var(--color-text);
-  cursor: pointer;
-  z-index: 1;
-}
-
-.room-diagram__anchor.is-niche { border-style: dotted; border-width: 2px; }
-.room-diagram__anchor.is-signature { border-width: 3px; }
-
-.room-diagram__anchor.is-unused {
-  border: var(--border-width) dashed var(--color-border-soft);
-  background: transparent;
-  cursor: default;
-}
-
-.room-diagram__anchor.is-selected {
-  background: var(--color-accent);
-  border-color: var(--color-accent);
-  color: var(--color-accent-text);
-}
-
-.room-diagram__fixed {
-  background: var(--color-placeholder);
-  color: var(--color-text-muted);
-  border: var(--border-width) dashed var(--color-border-soft);
-}
 
 /* Real estate */
 .estate {
@@ -122,3 +59,36 @@
 @container app (max-width: 599px) {
   .estate { grid-template-columns: repeat(2, 1fr); }
 }
+
+/* M12-3: the home scene, then the slots as tiles. */
+.furnish__scene { flex: none; height: 216px; --stage: transparent; }
+@media (min-height: 860px) and (min-width: 900px) { .furnish__scene { height: 432px; } }
+
+.slot-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(112px, 1fr));
+  gap: var(--space-1);
+}
+
+.slot-tile {
+  position: relative;
+  font: inherit;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  min-height: 44px;
+  padding: var(--space-1) var(--space-2);
+  text-align: left;
+  background: var(--color-surface);
+  border: var(--border-width) solid var(--color-border-soft);
+  border-radius: var(--radius);
+  cursor: pointer;
+}
+
+.slot-tile__label { font-size: 11px; color: var(--color-text-muted); }
+.slot-tile__item { font-size: var(--font-size-small); }
+.slot-tile:not(.is-filled) .slot-tile__item { color: var(--color-text-muted); font-weight: 400; }
+.slot-tile.is-niche { border-style: dotted; border-width: 2px; }
+.slot-tile.is-signature { border-width: 2px; border-color: var(--color-border); }
+.slot-tile.is-selected { outline: 2px solid var(--color-accent); outline-offset: -1px; }

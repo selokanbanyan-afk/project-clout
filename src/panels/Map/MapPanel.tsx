@@ -16,6 +16,8 @@ import { ElectronicStore } from './ElectronicStore';
 import { FurnitureStore } from './FurnitureStore';
 import { RealEstateOffice } from './RealEstateOffice';
 import { VanStore } from './VanStore';
+import { PlaceScene } from '../../world/PlaceScene';
+import { STORE_SCENE } from '../../data/sceneMap';
 import './Map.css';
 
 type Destination = { id: StoreId; name: string; sells: string; x: number; y: number };
@@ -42,6 +44,7 @@ export function MapPanel({ request }: PanelProps) {
           <strong>{STORE_NAMES[store]}</strong>
         </div>
         <div className="store__body">
+          <PlaceScene key={store} place={STORE_SCENE[store]} label={`${STORE_NAMES[store]}: your character inside`} className="store__scene" />
           {store === 'furniture' && <FurnitureStore />}
           {store === 'equipment' && <ElectronicStore />}
           {store === 'van' && <VanStore />}

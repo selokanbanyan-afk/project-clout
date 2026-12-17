@@ -1,4 +1,3 @@
-import type { AnchorId } from '../data/homes';
 
 // The id of every panel. The Studio isn't a panel: Studio means no panel is open.
 export type PanelId = 'action' | 'flaunt' | 'map' | 'team' | 'style' | 'home' | 'profile' | 'settings' | 'goals' | 'appearance' | 'cash' | 'creator';
@@ -15,12 +14,15 @@ export type StoreId = 'furniture' | 'equipment' | 'van' | 'clothing' | 'realesta
  */
 export type PanelPresentation = 'sheet' | 'focus' | 'app' | 'map';
 
-/** What to open, and optionally where inside it (a store, a tab, a room anchor). */
+/** What to open, and optionally where inside it (a store, a tab, a home slot). */
 export type PanelRequest = {
   id: PanelId;
   store?: StoreId;
   tab?: string;
-  anchor?: AnchorId;
+  /** A home slot (data/homes.ts HomeSlot.id). */
+  slot?: string;
+  /** M11 S4: a person to start with (Action → Hangouts from the relationship panel). */
+  person?: string;
 };
 
 /** Every panel receives these. */

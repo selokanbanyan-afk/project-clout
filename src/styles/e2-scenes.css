@@ -20,8 +20,9 @@ html[data-theme="nostalgic"] .e2, .thscope.th-nostalgic {
   --chrome: linear-gradient(180deg, #FFFFFF 0, #EFEDE2 45%, #DCD8C6 52%, #F3F1E8 100%); --chrome-ink: #10204A;
   /* Call to action (Dec 16): hot pink, as the Bible's primary (6.4), so it stands apart from the blue
      chrome and selection instead of matching them. White label 4.6:1 on #D63370. */
-  --pri: linear-gradient(#F0508A, #D63370); --pri-ink: #FFFFFF; --pri-edge: #8E1747; --pri-c: #E9407A;
-  --color-primary: #E9407A; --color-primary-dark: #D63370; --color-primary-edge: #8E1747; --color-primary-text: #FFFFFF;
+  /* M11 (S-D3): the top colour darkened from #F0508A so white text reaches 4.9:1 (the Social v1 package's contrast check). */
+  --pri: linear-gradient(#CF2F6B, #B01F57); --pri-ink: #FFFFFF; --pri-edge: #8E1747; --pri-c: #CF2F6B;
+  --color-primary: #CF2F6B; --color-primary-dark: #B01F57; --color-primary-edge: #8E1747; --color-primary-text: #FFFFFF;
   --color-primary-glow: rgba(233, 64, 122, .5); --color-primary-halo: rgba(233, 64, 122, .22); --color-primary-tint: #FDE3EC;
   --sec: linear-gradient(#FFFFFF, #DCD8C6); --sec-ink: #10204A; --sec-edge: #6E7890;
   --sel: linear-gradient(#2A63E0, #1446C4); --sel-ink: #FFFFFF; --sel-edge: #0A2E80; --focus: #1E5BFF;
@@ -86,6 +87,28 @@ html[data-theme="crimson"] .e2, .thscope.th-crimson {
   --go: #7CFF3D; --go-hi: #D4FFB0; --go-ink: #0C2600; --go-txt: #8CFF5A; --go-edge: #4CD41A; --go-surf: #15300A;
   --navc: #FFB13B; --sheen: .1; --row: 7; --like-row: 7;
 }
+
+/* Nebula (Dec 17, dark theme candidates; replaces Netspace in the list). The shell's design variables from its
+   tokens: blue-violet title bars, lime call to action, pink selection (the package's contrast checks). Icon row 8 in
+   the boards' sheets (built from the package's row 9, cell for cell). */
+html[data-theme="nebula"] .e2, .thscope.th-nebula {
+  --bg: #14123A; --pat-a: none; --pat-b: none; --glow: none;
+  --ink: #F0EEFF; --mu: #B8B3EA; --surface: #1E1B4D; --surface2: #18163F; --card: #262262; --line: #3C3780; --edge: #9C8EFF; --edge-hi: #090820; --shadow: rgba(5, 4, 20, .6);
+  --bar: linear-gradient(180deg, #5161DE, #3A44BC); --bar-ink: #FFFFFF;
+  --dlg: linear-gradient(90deg, #4C5CDA, #7450D2 55%, #A443BE); --dlg-ink: #FFFFFF;
+  --chrome: linear-gradient(180deg, #28266C 0, #222060 45%, #1C1A54 52%, #171548 100%); --chrome-ink: #F0EEFF;
+  --pri: linear-gradient(#CCF76E, #9CDD3C); --pri-ink: #13280A; --pri-edge: #ECFFC2; --pri-c: #CCF76E;
+  --sec: linear-gradient(#29256A, #222060); --sec-ink: #F0EEFF; --sec-edge: #7068D0;
+  --sel: linear-gradient(#FF9ADB, #FF74CC); --sel-ink: #2A0420; --sel-edge: #FFC6EA; --focus: #FFD45C;
+  --link: #8FD8FF; --gain: #7CF0B0; --loss: #FF9E9E; --fan: #7FE7FF; --hater: #D9AEFF;
+  --h1: #2DD4BF; --h2: #FACC15; --h3: #FB923C; --h4: #F43F5E;
+  --well: linear-gradient(180deg, #131138, #0E0C2C); --well-edge: #4A4596; --lcd: #090820; --lcd-ink: #CCF76E;
+  --gloss: linear-gradient(180deg, rgba(255, 255, 255, .30) 0, rgba(255, 255, 255, .12) 24%, rgba(255, 255, 255, 0) 26%), radial-gradient(120% 60% at 50% 112%, rgba(255, 255, 255, .08), transparent 60%);
+  --stage: linear-gradient(180deg, #2C2670, #100E30);
+  --go: #7CFF3D; --go-hi: #D4FFB0; --go-ink: #0C2600; --go-txt: #7CF0B0; --go-edge: #4CD41A; --go-surf: #16383E;
+  --navc: #FF74CC; --sheen: .1; --row: 8; --like-row: 0;
+}
+.e2 .thscope.th-nebula .tprev { background: #14123A url('/assets/ui/backgrounds/bg_nebula_preview.png') center bottom / cover no-repeat; image-rendering: pixelated; }
 
 /* Appearance cards: the flattened scene */
 .e2 .thscope.th-nostalgic .tprev { background: #123AB8 url('/assets/ui/backgrounds/bg_nostalgic_preview.png') center bottom / cover no-repeat; image-rendering: pixelated; }

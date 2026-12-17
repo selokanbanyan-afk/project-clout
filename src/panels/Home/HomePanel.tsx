@@ -2,19 +2,20 @@
 // HOME (GDD 6.11, SD chapter 7): the housing system. Not the Studio
 // (the main screen) and not the Map's Home furniture store.
 // Tabs:
-//   Furnish      the room's fixed anchors and what sits on them;
-//                place from storage or take back (Bible 7.3)
+//   Furnish      the home's scene and its fixed slots (M12-3: the
+//                engine's furniture slots, plus niche and signature
+//                slots); place from storage or take back (Bible 7.3)
 //   Real estate  the eight tiers; pick one to compare with yours
 //   Pets         unlock on Summer 1; up to two at home, rest at daycare
 //   Customise    what this tier lets you change
-// Opened from the Studio: a furniture slot opens Furnish with that
-// anchor selected; a pet spot opens Pets.
+// Opened from the Studio: Home opens Furnish with a slot selected;
+// a pet spot opens Pets.
 // ─────────────────────────────────────────────────────────────
 
 import { useState } from 'react';
 import type { PanelProps } from '../../app/panelTypes';
 import { useGameState } from '../../app/useGameState';
-import { Chip, Open, Stat } from '../../components/Bits';
+import { Chip, LockOverlay, Open, Stat } from '../../components/Bits';
 import { Icon } from '../../components/Icon';
 import { Button } from '../../components/Button';
 import { Facts, ItemCard, ItemGrid } from '../../components/ItemCard';
@@ -22,7 +23,8 @@ import { Modal } from '../../components/Modal';
 import { Tabs } from '../../components/Tabs';
 import { findFurniture } from '../../data/furniture';
 import { TAX_RATE_BY_HOME_TIER } from '../../config/economyConfig';
-import { ANCHORS, HOMES, findHome, type AnchorId, type HomeDef } from '../../data/homes';
+import { HOMES, findHome, type HomeDef } from '../../data/homes';
+import { HomeScene } from '../../world/HomeScene';
 import { PETS, findPet, type PetDef } from '../../data/pets';
 import { adoptPet, fitsSlot, minHomeTier, placeItem, removeItem, rehomePet } from '../../game/home';
 import { petsUnlocked } from '../../game/selectors';
@@ -49,7 +51,7 @@ export function HomePanel({ request, onOpen }: PanelProps) {
         active={tab}
         onChange={(k) => setTab(k as HomeTab)}
       />
-      {tab === 'furnish' && <Furnish home={home} initialAnchor={request.anchor as AnchorId | undefined} onShop={() => onOpen({ id: 'map', store: 'furniture' })} />}
+      {tab === 'furnish' && <Furnish home={home} initialSlot={request.slot} onShop={() => onOpen({ id: 'map', store: 'furniture' })} />}
       {tab === 'estate' && <RealEstate current={home} onVisit={() => onOpen({ id: 'map', store: 'realestate' })} />}
       {tab === 'pets' && <Pets home={home} />}
       {tab === 'customise' && <Customise home={home} />}
@@ -59,48 +61,54 @@ export function HomePanel({ request, onOpen }: PanelProps) {
 
 // ── Furnish ──
 
-function Furnish({ home, initialAnchor, onShop }: { home: HomeDef; initialAnchor?: AnchorId; onShop: () => void }) {
+/**
+ * M12-3: the home as its moving scene (what is placed is drawn; pieces with
+ * no art yet are placed but not drawn), then every slot as a tile. Pick a
+ * slot to place from storage or take back.
+ */
+function Furnish({ home, initialSlot, onShop }: { home: HomeDef; initialSlot?: string; onShop: () => void }) {
   const state = useGameState();
-  const [selected, setSelected] = useState<AnchorId | null>(initialAnchor ?? home.slots[0]?.anchor ?? null);
-  const slot = home.slots.find((s) => s.anchor === selected);
+  const [selected, setSelected] = useState<string | null>(initialSlot && home.slots.some((s) => s.id === initialSlot) ? initialSlot : home.slots[0]?.id ?? null);
+  const slot = home.slots.find((s) => s.id === selected);
   const placedId = selected ? state.owned.placed[selected] : undefined;
   const storage = [...new Set(state.owned.storage)];
 
   return (
     <div className="furnish">
-      {/* The room, as a diagram of its anchors */}
-      <div className="room-diagram" aria-label="Room anchors">
-        {ANCHORS.map((a) => {
-          const s = home.slots.find((x) => x.anchor === a.id);
-          const item = state.owned.placed[a.id];
+      <HomeScene home={home} className="furnish__scene" />
+      <div className="slot-grid" role="radiogroup" aria-label="Home slots">
+        {home.slots.map((s) => {
+          const item = state.owned.placed[s.id];
+          const piece = item ? findFurniture(item) : undefined;
+          const needs = s.on && !state.owned.placed[s.on] ? home.slots.find((x) => x.id === s.on)?.label : undefined;
           return (
             <button
-              key={a.id}
+              key={s.id}
               type="button"
-              disabled={!s}
-              className={`room-diagram__anchor ${s ? `is-${s.kind}` : 'is-unused'} ${selected === a.id ? 'is-selected' : ''}`}
-              style={{ left: `${a.box.left}%`, top: `${a.box.top}%`, width: `${a.box.width}%`, height: `${a.box.height}%` }}
-              onClick={() => setSelected(a.id)}
-              title={a.label}
+              role="radio"
+              aria-checked={selected === s.id}
+              className={`slot-tile lockable is-${s.kind} ${selected === s.id ? 'is-selected' : ''} ${item ? 'is-filled' : ''}`}
+              onClick={() => setSelected(s.id)}
+              title={piece && piece.kind === 'furniture' && !piece.piece ? `${piece.name}: art coming` : s.label}
             >
-              {s ? (item ? findFurniture(item)?.name : `+ ${KIND_LABEL[s.kind]}`) : ''}
+              <span className="slot-tile__label">{s.label}</span>
+              <strong className="slot-tile__item">{piece?.name ?? '+'}</strong>
+              {needs && <LockOverlay why={needs} />}
             </button>
           );
         })}
-        <span className="room-diagram__fixed" style={{ left: '42%', top: '30%', width: '16%', height: '67%' }}>You</span>
-        <span className="room-diagram__fixed" style={{ left: '25%', top: '44%', width: '14%', height: '50%' }}>Gear</span>
       </div>
 
       {slot && (
         <div className="reward">
-          <span className="section-title">{ANCHORS.find((a) => a.id === slot.anchor)?.label}</span>
+          <span className="section-title">{slot.label}</span>
           <span className="small">
-            <Chip>{KIND_LABEL[slot.kind]} slot</Chip> <Chip>{slot.size}</Chip> {slot.only && <Chip>{slot.only} only</Chip>}
+            <Chip>{KIND_LABEL[slot.kind]}</Chip> {slot.kind !== 'furniture' && <Chip>{slot.size}</Chip>}
           </span>
           {placedId && (
             <span className="row" style={{ gap: 'var(--space-2)' }}>
               <strong>{findFurniture(placedId)?.name}</strong>
-              <button type="button" className="text-button small" onClick={() => removeItem(slot.anchor)}>Remove</button>
+              <button type="button" className="text-button small" onClick={() => removeItem(slot.id)}>Remove</button>
             </span>
           )}
           <span className="section-title">Storage</span>
@@ -109,7 +117,7 @@ function Furnish({ home, initialAnchor, onShop }: { home: HomeDef; initialAnchor
               const item = findFurniture(id);
               const fits = fitsSlot(item, slot, home);
               return (
-                <button key={id} type="button" className="pill" disabled={!fits} onClick={() => placeItem(slot.anchor, id)} title={fits ? 'Place here' : item && home.tier < minHomeTier(item) ? `Needs the ${HOMES[minHomeTier(item) - 1]?.name} or bigger` : 'Doesn’t fit this slot'}>
+                <button key={id} type="button" className="pill" disabled={!fits} onClick={() => placeItem(slot.id, id)} title={fits ? 'Place here' : item && home.tier < minHomeTier(item) ? `Needs the ${HOMES[minHomeTier(item) - 1]?.name} or bigger` : 'Doesn’t fit this slot'}>
                   {item?.name}
                 </button>
               );

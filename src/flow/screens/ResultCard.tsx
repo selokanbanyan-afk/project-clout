@@ -16,6 +16,7 @@ import { heatArrows } from '../../game/selectors';
 import type { ActionResult } from '../../game/types';
 import { formatCompact } from '../../utils/format';
 import { FlowFrame } from '../FlowFrame';
+import { HangoutScene, hangoutTitle } from './HangoutScene';
 
 const REACH_BANNER = { ordinary: '', popular: 'Popular!', viral: 'VIRAL!', mega: 'MEGA-VIRAL!' } as const;
 
@@ -25,10 +26,12 @@ export function ResultCard({ result, onOpen }: { result: ActionResult; onOpen: (
 
   return (
     <FlowFrame
-      kicker={`Result · ${result.slots.join(' + ')} · ${result.mode === 'auto' ? 'Automatic · reduced rewards' : `Manual${result.twist ? ` · ${result.twist}` : ''}`}`}
-      title={actionName(result.actionId)}
-      badge={result.mode === 'auto' ? undefined : <ResultStars stars={result.stars ?? 0} />}
+      kicker={result.hangout ? `${result.hangout.date ? 'Date' : 'Hangout'} · ${result.slots.join(' + ')}` : `Result · ${result.slots.join(' + ')} · ${result.mode === 'auto' ? 'Automatic · reduced rewards' : `Manual${result.twist ? ` · ${result.twist}` : ''}`}`}
+      title={result.hangout ? hangoutTitle(result.hangout) : actionName(result.actionId)}
+      badge={result.mode === 'auto' || result.hangout ? undefined : <ResultStars stars={result.stars ?? 0} />}
     >
+      {/* M11 S4: a hangout or date shows the two of you at the spot. */}
+      {result.hangout && <HangoutScene scene={result.hangout} />}
       {post && (
         <div className="result-post">
           {REACH_BANNER[post.reach] && <div className="result-post__banner">{REACH_BANNER[post.reach]}</div>}
@@ -62,7 +65,8 @@ export function ResultCard({ result, onOpen }: { result: ActionResult; onOpen: (
       {result.news && <ul className="small" style={{ margin: 0, paddingLeft: '1.2em' }}>{result.news.map((n) => <li key={n}>{n}</li>)}</ul>}
 
       <div className="row" style={{ gap: 'var(--space-2)', flexWrap: 'wrap' }}>
-        <Button variant="primary" onClick={continueAfterResult}>Continue</Button>
+        {/* A date with the partner waits for its ending before moving on. */}
+        <Button variant="primary" onClick={continueAfterResult} disabled={Boolean(result.hangout?.endings && !result.hangout.ending)}>Continue</Button>
         {post && (
           <Button variant="secondary" onClick={() => { continueAfterResult(); onOpen({ id: 'flaunt', tab: 'mine' }); }}>
             Open in Flaunt

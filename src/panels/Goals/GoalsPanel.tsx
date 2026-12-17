@@ -43,7 +43,7 @@ export function GoalsPanel(_: PanelProps) {
           <div className="reward">
             <strong>{findCreator(request.who)?.handle ?? request.who}</strong>
             <p className="small" style={{ margin: 0 }}>“{request.text}”</p>
-            <span className="small muted">By day {p.request.until} · pays {formatMoney(p.request.pay)}, rapport and a few fans</span>
+            <span className="small muted">By day {p.request.until} · pays {formatMoney(p.request.pay)}, a closer bond and a few fans</span>
           </div>
         ) : <span className="small muted">No requests right now. They arrive every few days.</span>}
       </section>

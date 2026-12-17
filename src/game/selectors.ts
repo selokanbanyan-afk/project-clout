@@ -1,3 +1,4 @@
+import { UNDRESSED_HEAT } from '../config/contentConfig';
 // ─────────────────────────────────────────────────────────────
 // SELECTORS: values worked out from the state, not stored in it.
 // e.g. followers = fans + haters; Heat = its four sub-totals.
@@ -15,7 +16,6 @@ import {
   HEAT_BANDS,
   HEAT_MAX,
   PETS_UNLOCK_DAY,
-  RAPPORT_LEVELS,
   SEASONS,
   TROUBLE_TYPES,
   type HeatBand,
@@ -24,7 +24,7 @@ import {
   type TroubleType,
 } from '../config/gameConfig';
 import type { JobDef, Requirements, StatChange } from '../data/actions';
-import type { LocationId } from '../data/locations';
+import { trendPlaces, type LocationId } from '../data/locations';
 import { brandPiece, findClothing, itemStyles } from '../data/clothing';
 import { OFFERS, findOffer, type OfferDef } from '../data/creators';
 import { EQUIPMENT_LINES, equipmentTier } from '../data/equipment';
@@ -322,7 +322,8 @@ export function wearsTrend(state: GameState): boolean {
 
 /** Does a shooting location suit today's trend? (v0.5: from data/trends.ts; trendCompat in game/performance.ts.) */
 export function locationFitsTrend(state: GameState, location: LocationId): boolean {
-  return Boolean(findTrend(state.player.niche, state.trend.tag)?.locations.includes(location));
+  const def = findTrend(state.player.niche, state.trend.tag);
+  return Boolean(def && trendPlaces(location).some((p) => def.locations.includes(p)));
 }
 
 /** Does a pose suit today's trend? (v0.5: poses count, decided Dec 15.) */
@@ -337,12 +338,6 @@ export function trendTopic(state: GameState): string | null {
 }
 
 // ── Flaunt ──
-
-export function rapportLevel(points: number): string {
-  let level: string = RAPPORT_LEVELS[0].name;
-  for (const l of RAPPORT_LEVELS) if (points >= l.min) level = l.name;
-  return level;
-}
 
 /** Placeholder fit rating for a brand offer (SD 2.10): low, good or great. */
 export function offerFit(state: GameState, offer: OfferDef): 'low' | 'good' | 'great' {
@@ -453,4 +448,21 @@ export function nextTrendDay(state: GameState): number {
 export function itemRidesTrend(state: GameState, item: { style: string; styles?: string[] }): boolean {
   const def = findTrend(state.player.niche, state.trend.tag);
   return def?.kind === 'style' && (item.styles ?? [item.style.toLowerCase()]).includes(def.main);
+}
+
+/** Is the player out in their underwear (lead, Dec 17)? 'topless', 'underwear', 'both' or null. */
+export function undressed(state: GameState): 'topless' | 'underwear' | 'both' | null {
+  const w = state.wardrobe.equipped;
+  const dress = Boolean(w.Dresses);
+  const top = dress || Boolean(w.Tops) || Boolean(w.Outerwear);
+  const bottom = dress || Boolean(w.Bottoms);
+  return !top && !bottom ? 'both' : !top ? 'topless' : !bottom ? 'underwear' : null;
+}
+
+/** The Heat entry for going out undressed, or null. */
+export function undressedHeat(state: GameState): { points: number; trouble: 'Legal'; label: string } | null {
+  const u = undressed(state);
+  if (!u) return null;
+  const label = u === 'both' ? 'Out in your underwear, topless' : u === 'topless' ? 'Out topless' : 'Out in your underwear';
+  return { points: UNDRESSED_HEAT[u], trouble: UNDRESSED_HEAT.trouble, label };
 }

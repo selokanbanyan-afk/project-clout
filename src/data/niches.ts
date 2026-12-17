@@ -36,7 +36,6 @@ export type NicheDef = {
   nicheContent: string;
   /** How Perfect Shot is dressed for this niche (SD 4.4). */
   miniGameFlavour: string;
-  rivalId: string;
   signatureSteps: string[];
   nicheItems: string[];
   peakSeason: string;
@@ -55,7 +54,6 @@ export const NICHES: NicheDef[] = [
     trendPool: NICHE_TRENDS['Fashion'].map((t) => t.tag),
     nicheContent: 'outfit-transition',
     miniGameFlavour: 'Strike the pose',
-    rivalId: 'sasha',
     signatureSteps: ['clothes-rail', 'vanity-mirror', 'walk-in-wardrobe', 'atelier-wall'],
     nicheItems: ['mannequin', 'shoe-wall', 'sewing-machine', 'full-length-mirror'],
     peakSeason: 'Spring Fashion Week (Spring 20–24)',
@@ -72,7 +70,6 @@ export const NICHES: NicheDef[] = [
     trendPool: NICHE_TRENDS['Comedy'].map((t) => t.tag),
     nicheContent: 'prank-video',
     miniGameFlavour: 'Catch the reaction face',
-    rivalId: 'joke-thief',
     signatureSteps: ['stool-and-mic', 'mic-stand', 'prop-chest', 'mini-comedy-stage'],
     nicheItems: ['neon-lol-sign', 'costume-rack', 'rubber-chicken-shelf', 'laugh-track-speaker'],
     peakSeason: 'Comedy Festival (date OPEN)',
@@ -89,7 +86,6 @@ export const NICHES: NicheDef[] = [
     trendPool: NICHE_TRENDS['Gaming'].map((t) => t.tag),
     nicheContent: 'game-clip',
     miniGameFlavour: 'Freeze the highlight frame',
-    rivalId: 'rage-streamer',
     signatureSteps: ['old-console', 'gaming-desk', 'gaming-rig', 'battle-station'],
     nicheItems: ['led-strips', 'figurine-shelf', 'gaming-chair', 'second-monitor'],
     peakSeason: 'Game Expo (date OPEN)',
@@ -106,7 +102,6 @@ export const NICHES: NicheDef[] = [
     trendPool: NICHE_TRENDS['Travel'].map((t) => t.tag),
     nicheContent: 'taste-test',
     miniGameFlavour: 'Plate the dish',
-    rivalId: 'harsh-critic',
     signatureSteps: ['hot-plate', 'kitchen-counter', 'kitchen-island', 'chefs-kitchen'],
     nicheItems: ['spice-rack', 'souvenir-shelf', 'globe', 'suitcase-stack'],
     peakSeason: 'Summer Festival (date OPEN)',
@@ -123,7 +118,6 @@ export const NICHES: NicheDef[] = [
     trendPool: NICHE_TRENDS['Sport'].map((t) => t.tag),
     nicheContent: 'workout-challenge',
     miniGameFlavour: 'Hold the pose at peak form',
-    rivalId: 'supplement-guru',
     signatureSteps: ['yoga-mat', 'dumbbell-rack', 'gym-rack', 'full-home-gym'],
     nicheItems: ['yoga-blocks', 'mirror-wall', 'smoothie-bar', 'punch-bag'],
     peakSeason: 'Resolution Week (date OPEN)',

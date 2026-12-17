@@ -229,15 +229,16 @@ html[data-motion='reduced'] .e2 .well.hit, html[data-motion='off'] .e2 .well.hit
 .e2 .stage .wb.set { position: relative; container: set / size; overflow: hidden; padding: 0; background: var(--stage); }
 .e2 .set::before { content: ""; position: absolute; inset: 0; background: radial-gradient(ellipse 34% 62% at 50% 58%, rgba(255, 255, 255, .17), transparent 72%); pointer-events: none; }
 .e2 .set__floor { position: absolute; left: 0; right: 0; bottom: 0; height: 24%; background: linear-gradient(180deg, rgba(255, 255, 255, .12), rgba(255, 255, 255, .03)); box-shadow: 0 -1px 0 rgba(255, 255, 255, .2); }
-.e2 .set__ch { --z: 2; position: absolute; left: 50%; bottom: 9%; width: calc(82px * var(--z)); height: calc(150px * var(--z)); margin-left: calc(-41px * var(--z)); padding: 0; border: 0; border-radius: 8px; background: none; cursor: pointer; }
+.e2 .set__ch { --z: 2; position: absolute; left: 50%; bottom: 9%; width: calc(112px * var(--z)); height: calc(170px * var(--z)); margin-left: calc(-56px * var(--z)); padding: 0; border: 0; border-radius: 8px; background: none; cursor: pointer; }
 .e2 .set__ch::before { content: ""; position: absolute; left: 14%; right: 14%; bottom: calc(0px * var(--z)); height: calc(7px * var(--z)); border-radius: 50%; background: rgba(0, 0, 0, .38); }
 .e2 .set__ch canvas { position: relative; display: block; width: 100%; height: 100%; pointer-events: none; }
 .e2 .set__ch:hover canvas { filter: drop-shadow(0 0 0 #fff) drop-shadow(0 0 6px rgba(255, 255, 255, .55)); }
 .e2 .set__ch:focus-visible { outline: 3px solid #fff; outline-offset: 4px; }
-@container set (max-height: 319px) { .e2 .set__ch { --z: 1; } }
-@container set (min-height: 480px) { .e2 .set__ch { --z: 3; } }
-@container set (min-height: 640px) { .e2 .set__ch { --z: 4; } }
-@container set (min-height: 800px) { .e2 .set__ch { --z: 5; } }
+/* M12-1: the Neon full view is 170 px tall; the scale steps keep it inside the window. */
+@container set (max-height: 379px) { .e2 .set__ch { --z: 1; } }
+@container set (min-height: 540px) { .e2 .set__ch { --z: 3; } }
+@container set (min-height: 720px) { .e2 .set__ch { --z: 4; } }
+@container set (min-height: 900px) { .e2 .set__ch { --z: 5; } }
 .e2 .set__where { position: absolute; left: 12px; top: 10px; font: 700 12px/1 var(--fb); letter-spacing: .02em; color: rgba(255, 255, 255, .78); }
 .e2 .set__links { position: absolute; left: 10px; bottom: 10px; display: flex; flex-direction: column; align-items: flex-start; gap: 6px; }
 @container set (min-width: 560px) { .e2 .set__links { flex-direction: row; } }
@@ -246,15 +247,17 @@ html[data-motion='reduced'] .e2 .well.hit, html[data-motion='off'] .e2 .well.hit
 .e2 .slink:hover { transform: translateY(-1px); }
 .e2.touch .slink { height: 36px; padding: 0 14px; }
 
-/* ── Columns: the Studio takes what the side column leaves; a side window is wider than the Today card ── */
+/* ── Columns: the Studio takes what the side column leaves. Since M12 (lead, Dec 17) the side column is as
+   wide for the Today card as for a side window (400 px; 460 from 1100), so the Studio never changes width
+   when Action or another side window opens: no resize animation, the same view everywhere. ── */
 @container app (min-width: 840px) and (min-height: 480px) {
-  .e2 .app { grid-template-areas: "bar bar" "hud hud" "stage day" "nav nav"; grid-template-columns: minmax(0, 1fr) 272px; }
+  .e2 .app { grid-template-areas: "bar bar" "hud hud" "stage day" "nav nav"; grid-template-columns: minmax(0, 1fr) 400px; }
   .e2[data-presentation="sheet"] .app { grid-template-columns: minmax(0, 1fr) 400px; }
   .e2 .app > .panel--sheet { grid-area: day; }
   .e2[data-presentation="sheet"] .side { display: none; }
 }
 @container app (min-width: 1100px) and (min-height: 480px) {
-  .e2 .app { grid-template-columns: minmax(0, 1fr) 300px; }
+  .e2 .app { grid-template-columns: minmax(0, 1fr) 460px; }
   .e2[data-presentation="sheet"] .app { grid-template-columns: minmax(0, 1fr) 460px; }
 }
 /* Tablet portrait: the day strip, then the notifications side by side when the screen is tall enough */
@@ -332,3 +335,10 @@ html:not([data-motion="off"]) .e2 .rstar.on { animation: rstar-pop .45s cubic-be
 .lbd__note { position: absolute; right: 12px; top: 12px; font: 600 10px/1 var(--fb); color: rgba(255, 255, 255, .7); }
 .e2 .set--preview .set__ch { cursor: default; }
 .e2 .set__links[hidden] { display: none; }
+
+/* ── M12-2: the Studio is the home scene (world/SceneView). The scene fills the window; the
+   spotlight and floor band of the plain stage are not drawn over it. ── */
+.e2 .set--scene::before { display: none; }
+.e2 .set--scene .scene-view { position: absolute; inset: 0; }
+.e2 .set--scene .set__where { z-index: 1; text-shadow: 0 1px 0 rgba(0, 0, 0, .45); }
+.e2 .set--scene .set__links { z-index: 1; }

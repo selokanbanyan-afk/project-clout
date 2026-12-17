@@ -11,20 +11,23 @@
 //   ACHIEVEMENTS lifetime feats, 10 tokens each.
 //
 // Rewards spread across every currency: money, tokens, fans and
-// rapport. Counters live in state.progress.stats (game/progress.ts).
+// bond (M11: was rapport). Counters live in state.progress.stats (game/progress.ts).
 // SAFE TO EXPERIMENT: amounts are placeholders.
 // ─────────────────────────────────────────────────────────────
 
+import { PEOPLE } from './people';
 import type { GameState } from '../game/types';
 import { findHome } from './homes';
 import { findOffer } from './creators';
 
-export type Reward = { money?: number; tokens?: number; fans?: number; rapport?: { creator: string; points: number } };
+export type Reward = { money?: number; tokens?: number; fans?: number; bond?: { creator: string; points: number; why?: string } };
 
 const st = (k: string) => (s: GameState) => s.progress.stats[k] ?? 0;
 const followers = (s: GameState) => s.player.fans + s.player.haters;
 const count = (prefix: string) => (s: GameState) => Object.keys(s.progress.stats).filter((k) => k.startsWith(prefix)).length;
-const rapportAtLeast = (min: number) => (s: GameState) => Object.values(s.flaunt.rapport).filter((r) => r >= min).length;
+// M11: the Best Friend's bond is given, not earned, so it doesn't count towards goals.
+const GIVEN = new Set(PEOPLE.filter((p) => p.kind === 'bestFriend').map((p) => p.id));
+const bondAtLeast = (min: number) => (s: GameState) => Object.entries(s.social.bonds).filter(([id, b]) => !GIVEN.has(id) && b.score >= min).length;
 const minEquipment = (s: GameState) => Math.min(...Object.values(s.owned.equipment));
 const homeTier = (s: GameState) => findHome(s.owned.homeId).tier;
 const threesIn = (min: number) => (s: GameState) => Object.values(s.progress.mastery).filter((m) => m.threes >= min).length;
@@ -39,7 +42,7 @@ export const GOALS: Goal[] = [
   { id: 'g-trend', text: 'Ride a trend', value: st('trend'), target: 1, reward: { money: 30 }, hint: 'Wear the trending style, or shoot where it fits' },
   { id: 'g-three', text: 'Get 3 stars in any mini-game', value: st('threes'), target: 1, reward: { tokens: 5 }, hint: 'Manual pays better than Automatic' },
   { id: 'g-gear', text: 'Upgrade any equipment', value: st('gear'), target: 1, reward: { tokens: 5 }, hint: 'Map → Equipment' },
-  { id: 'g-mutual', text: 'Become Mutuals with a creator', value: rapportAtLeast(5), target: 1, reward: { money: 40 }, hint: 'Like their posts on different days' },
+  { id: 'g-mutual', text: 'Get acquainted with a creator', value: bondAtLeast(5), target: 1, reward: { money: 40 }, hint: 'Like their posts on different days' },
   { id: 'g-manual-mod', text: 'Moderate a night yourself', value: st('mods'), target: 1, reward: { tokens: 5 }, hint: 'Night → Moderate → Manual' },
   { id: 'g-1k', text: 'Reach 1,000 followers', value: followers, target: 1_000, reward: { money: 80 }, hint: 'Good posts, on trend' },
   { id: 'g-jobkinds', text: 'Try 4 different jobs', value: count('j_'), target: 4, reward: { money: 90 }, hint: 'Reputation opens some jobs' },
@@ -49,7 +52,7 @@ export const GOALS: Goal[] = [
   { id: 'g-places', text: 'Post from 4 different places', value: count('l_'), target: 4, reward: { tokens: 10 }, hint: 'Places open as you grow' },
   { id: 'g-10k', text: 'Reach 10,000 followers', value: followers, target: 10_000, reward: { money: 400 }, hint: 'Rising is close' },
   { id: 'g-hire', text: 'Hire someone', value: (s) => s.owned.team.length, target: 1, reward: { money: 200 }, hint: 'Team' },
-  { id: 'g-collab', text: 'Post a collab', value: st('c_collab'), target: 1, reward: { tokens: 20, rapport: { creator: 'rio', points: 2 } }, hint: 'Ask a Mutual in Flaunt' },
+  { id: 'g-collab', text: 'Post a collab', value: st('c_collab'), target: 1, reward: { tokens: 20, bond: { creator: 'rio', points: 2 } }, hint: 'Ask a creator you know in Flaunt' },
   { id: 'g-gear4', text: 'Get all equipment to tier 4', value: minEquipment, target: 4, reward: { money: 900 }, hint: 'Every line counts' },
   { id: 'g-duel', text: 'Win a Flaunt Duel', value: st('duels'), target: 1, reward: { tokens: 30 }, hint: 'Weekly, from 25K' },
   { id: 'g-viral', text: 'Have a post go Viral', value: st('virals'), target: 1, reward: { money: 800 }, hint: 'Trend, three stars and luck' },
@@ -57,7 +60,7 @@ export const GOALS: Goal[] = [
   { id: 'g-100k', text: 'Reach 100,000 followers', value: followers, target: 100_000, reward: { money: 5_000 }, hint: 'Influencer tier' },
   { id: 'g-wardrobe', text: 'Own 25 clothing pieces', value: (s) => s.wardrobe.owned.length, target: 25, reward: { money: 900 }, hint: 'Clothing store' },
   { id: 'g-trends20', text: 'Ride 20 trends', value: st('trend'), target: 20, reward: { tokens: 30 }, hint: 'Style and place both count' },
-  { id: 'g-friends', text: 'Make 3 Friends', value: rapportAtLeast(15), target: 3, reward: { money: 1_500 }, hint: 'A collab makes a Mutual a Friend' },
+  { id: 'g-friends', text: 'Make 3 Friends', value: bondAtLeast(15), target: 3, reward: { money: 1_500 }, hint: 'A collab makes them a Friend' },
   { id: 'g-popups', text: 'Run 3 pop-up stalls', value: st('popups'), target: 3, reward: { money: 2_500 }, hint: 'Weekly, from 35K' },
   { id: 'g-gold', text: 'Reach Gold in any mini-game', value: (s) => Math.max(0, ...Object.values(s.progress.mastery).map((m) => m.threes)), target: 25, reward: { money: 3_000 }, hint: '25 three-star runs' },
   { id: 'g-requests10', text: 'Finish 10 creator requests', value: st('reqs'), target: 10, reward: { tokens: 50 }, hint: 'They come back with better pay' },
@@ -125,11 +128,17 @@ export const REQUESTS: Request[] = [
   { id: 'theo-minimal', who: 'theo', text: 'Go minimalist for one post. Less is drip.', need: { style: 'minimalist' }, days: 5, money: 150, from: 5_000, thanks: 'Beautifully nothing.' },
   { id: 'nova-live', who: 'nova', text: 'Go live. I want to raid your stream with my chat.', need: { content: 'livestream' }, days: 6, money: 400, from: 10_000, thanks: 'My chat says you are "mid but nice". High praise.' },
   { id: 'june-collab', who: 'june', text: 'Make a collab with anyone. Friendship is content!', need: { content: 'collab' }, days: 7, money: 500, from: 10_000, thanks: 'I made bread to celebrate.' },
+  // M11 S4: the Best Friend's story asks for this one (never drawn at random: see `STORY_REQUESTS`).
+  { id: 'bff-stall-beth', who: 'beth', text: 'Could you post from the city street this week? The stall is right there.', need: { location: 'street' }, days: 5, money: 0, from: 0, thanks: 'Three people came because of you. THREE.' },
+  { id: 'bff-stall-brian', who: 'brian', text: 'Could you post from the city street this week? The stall is right there.', need: { location: 'street' }, days: 5, money: 0, from: 0, thanks: 'Three people came because of you. THREE.' },
   { id: 'rio-wholesome-three', who: 'rio', text: 'A wholesome 3-star post, please. My mum is watching.', need: { tone: 'wholesome', stars: 3 }, days: 5, money: 600, from: 25_000, thanks: 'Mum cried. In a good way.' },
 ];
 
+/** Requests only the Best Friend's story gives (M11 S4). */
+export const STORY_REQUESTS = new Set(['bff-stall-beth', 'bff-stall-brian']);
+
 /** Requests: one every few days after the last; a creator's request returns after 25 days. */
-export const REQUEST_RULES = { gapDays: 3, repeatAfterDays: 25, incomeShare: 0.5, repeatRaise: 0.5, rapport: 3, fans: 1 };
+export const REQUEST_RULES = { gapDays: 3, repeatAfterDays: 25, incomeShare: 0.5, repeatRaise: 0.5, bond: 3, fans: 1 };
 
 /** Follower milestones between the tiers (the tiers keep their own celebration). Unlock lines describe our game. */
 export type Milestone = { at: number; name: string; unlocks: string[]; who: string; say: string; gift: Reward };
@@ -164,7 +173,7 @@ export const ACHIEVEMENTS: Achievement[] = [
   { id: 'a-jobs', name: 'Employee of the month', text: 'Work 25 shifts', done: (s) => st('jobs')(s) >= 25 },
   { id: 'a-rich', name: 'Comfortable', text: 'Hold $100,000', done: (s) => s.player.money >= 100_000 },
   { id: 'a-wardrobe', name: 'Nothing to wear', text: 'Own 30 clothing pieces', done: (s) => s.wardrobe.owned.length >= 30 },
-  { id: 'a-friends', name: 'Inner circle', text: 'Make 5 Friends', done: (s) => rapportAtLeast(15)(s) >= 5 },
+  { id: 'a-friends', name: 'Inner circle', text: 'Make 5 Friends', done: (s) => bondAtLeast(15)(s) >= 5 },
   { id: 'a-legendary', name: 'The 1.5%', text: 'Pull a Legendary', done: (s) => s.van.collection.some((c) => c.rarity === 'Legendary') },
   { id: 'a-100', name: 'Day 100', text: 'Reach day 100', done: (s) => s.player.day >= 100 },
   { id: 'a-year', name: 'Anniversary', text: 'Play a full year', done: (s) => s.player.day >= 113 },

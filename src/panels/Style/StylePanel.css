@@ -6,13 +6,13 @@
 
 .style__preview {
   display: grid;
-  grid-template-columns: 120px 1fr;
+  grid-template-columns: auto 1fr; /* the figure sets its own width (M12-1: the Neon full view, 112 × 170 at 1×) */
   gap: var(--space-3);
   align-items: start;
 }
 
 .style__figure {
-  /* M10: the assembled character on the stage colour, at 2× (scaled by CharacterView) */
+  /* The assembled character on the stage colour, at 1× (M12-1) */
   display: grid;
   place-items: end center;
   padding: var(--space-2);

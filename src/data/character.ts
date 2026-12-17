@@ -4,106 +4,98 @@
 // (face.json, palettes.json, assets.json). Nothing here is invented
 // art: each option names something the v0.6 rig draws.
 //
-// A character is saved in the rig's own character format (body,
-// tone, face, hair). What it wears is not saved here: the equipped
+// M12-4 (save v10): a character is saved in the Neon rig's terms
+// (body, build, skin, face, hair; data/neonLook.ts lists what it
+// draws). v0.6 looks convert with lookFromV06. What it wears is not saved here: the equipped
 // clothing supplies piece IDs at render time (kitWardrobe), so
 // shopping changes the character. Expressions are not part of the
 // character either (Dec 16): a post chooses its own, and the
 // animations play their own faces.
 //
-// Body and skin tone are fixed after creation (A6, Dec 16); hair,
-// face and makeup can change in Style → Looks.
+// Body, build and skin are fixed after creation (A6; lead, Dec 17);
+// hair, colours, face and makeup change in Style → Looks.
 // SAFE TO EXPERIMENT with labels and swatches; IDs must match the rig.
 // ─────────────────────────────────────────────────────────────
 
 import { findClothing, type WardrobeSlot } from './clothing';
+import { NEON_OPTIONS, V06 } from './neonLook';
 
-export type BodyId = 'female' | 'male';
-export type Tone = 1 | 2 | 3 | 4 | 5;
-export type Beard = 'stubble' | 'beard' | 'mustache' | 'goatee' | 'soul_patch' | null;
-export type TwoTone = 'split' | 'tips' | 'streak';
+export type BodyId = 'feminine' | 'masculine' | 'neutral';
+export type BuildId = 'slim' | 'curvy' | 'broad';
+export type HairFx = 'none' | 'tips' | 'split' | 'streaks';
 
+/** The face, in the Neon rig's terms. Colours are ids from the lists below (drawn with their swatch). */
 export type CharacterFace = {
+  shape: string;
   eyes: string;
-  lash: 'flick' | 'soft';
   iris: string;
-  brow: string;
-  /** Any hair colour. Facial hair takes the brow colour (a rig rule). */
-  brow_color: string;
+  brows: string;
+  nose: string;
   lips: string;
-  blush: boolean;
-  freckles: boolean;
-  mole: 'cheek' | 'lip' | 'eye' | null;
-  beard: Beard;
-  makeup: { liner: string | null; shadow: string | null };
+  /** Lip colour id, or null for the skin's own. */
+  lipColor: string | null;
+  beard: string;
+  /** Any of freckles, mole, blush, bandage, stars. */
+  marks: string[];
+  liner: string;
+  /** Eyeshadow id, or null. */
+  shadow: string | null;
 };
 
-export type CharacterHair = { style: string; color: string; color2?: string; two_tone?: TwoTone };
+export type CharacterHair = { id: string; color: string; color2: string; fx: HairFx };
 
-/** The saved character, in the rig's format (without id, name and wardrobe). */
+/**
+ * The saved character (save v10, M12-4): body, build and skin are fixed after creation;
+ * hair, colours, face and makeup change in Style. What is worn is not part of it.
+ */
 export type CharacterLook = {
   body: BodyId;
-  tone: Tone;
+  build: BuildId;
+  skin: string;
   face: CharacterFace;
   hair: CharacterHair;
 };
 
 export type Option<T extends string | number = string> = { id: T; name: string; swatch?: string };
 
-/** "Body 1" and "Body 2", no gender words; any body wears anything (A8). */
+const title = (id: string) => (id.charAt(0).toUpperCase() + id.slice(1)).replace(/_/g, ' ');
+const opts = (ids: readonly string[], names: Record<string, string> = {}): Option[] => ids.map((id) => ({ id, name: names[id] ?? title(id) }));
+
+/**
+ * The three bodies, named (lead, Dec 17; replaces A8's "Body 1–3"). The body is also the player's
+ * pronouns, for anything that talks about the player (PLAYER_PRONOUNS). Most clothes fit every body;
+ * some are made for one or two (data/clothing.ts fitsBody).
+ */
 export const BODIES: Option<BodyId>[] = [
-  { id: 'female', name: 'Body 1' },
-  { id: 'male', name: 'Body 2' },
+  { id: 'neutral', name: 'Neutral' },
+  { id: 'feminine', name: 'Feminine' },
+  { id: 'masculine', name: 'Masculine' },
 ];
 
-/** The five hand-tuned tones (the same ramps as v0.3); swatches are each ramp's midtone. */
-export const SKIN_TONES: Option<Tone>[] = [
-  { id: 1, name: 'Tone 1', swatch: '#f0c6b8' },
-  { id: 2, name: 'Tone 2', swatch: '#ecb594' },
-  { id: 3, name: 'Tone 3', swatch: '#cc7d66' },
-  { id: 4, name: 'Tone 4', swatch: '#9d5d43' },
-  { id: 5, name: 'Tone 5', swatch: '#5b3330' },
+/** The player's pronouns by body (lead, Dec 17), for NPC text: castText fills {player.she}, {player.her}, {player.hers}. */
+export const PLAYER_PRONOUNS: Record<BodyId, { she: string; her: string; hers: string }> = {
+  feminine: { she: 'she', her: 'her', hers: 'her' },
+  masculine: { she: 'he', her: 'him', hers: 'his' },
+  neutral: { she: 'they', her: 'them', hers: 'their' },
+};
+
+export const BUILDS: Option<BuildId>[] = [
+  { id: 'slim', name: 'Slim' },
+  { id: 'curvy', name: 'Curvy' },
+  { id: 'broad', name: 'Broad' },
 ];
 
-/** 34 styles: the 22 from v0.3 and 12 new in v0.6. */
-export const HAIRSTYLES: Option[] = [
-  { id: 'wavy_curtain', name: 'Wavy curtain' },
-  { id: 'voluminous_waves', name: 'Voluminous waves' },
-  { id: 'long_sleek', name: 'Long sleek' },
-  { id: 'long_layered', name: 'Long layered' },
-  { id: 'hime_cut', name: 'Hime cut' },
-  { id: 'curtain_bob', name: 'Curtain bob' },
-  { id: 'wolf_cut', name: 'Wolf cut' },
-  { id: 'shag_mullet', name: 'Shag mullet' },
-  { id: 'emo_fringe', name: 'Emo fringe' },
-  { id: 'pixie_swept', name: 'Pixie swept' },
-  { id: 'textured_crop', name: 'Textured crop' },
-  { id: 'two_block', name: 'Two-block' },
-  { id: 'undercut_swept', name: 'Swept undercut' },
-  { id: 'side_part', name: 'Side part' },
-  { id: 'slick_back', name: 'Slick back' },
-  { id: 'quiff', name: 'Quiff' },
-  { id: 'mohawk', name: 'Mohawk' },
-  { id: 'buzz', name: 'Buzz cut' },
-  { id: 'curly_top_fade', name: 'Curly top fade' },
-  { id: 'curly_mop', name: 'Curly mop' },
-  { id: 'big_curls', name: 'Big curls' },
-  { id: 'afro', name: 'Afro' },
-  { id: 'afro_puff', name: 'Afro puff' },
-  { id: 'short_twists', name: 'Short twists' },
-  { id: 'cornrows', name: 'Cornrows' },
-  { id: 'locs_long', name: 'Long locs' },
-  { id: 'box_braids', name: 'Box braids' },
-  { id: 'twin_braids', name: 'Twin braids' },
-  { id: 'twin_tails', name: 'Twin tails' },
-  { id: 'high_ponytail', name: 'High ponytail' },
-  { id: 'high_ponytail_lift', name: 'Ponytail lift' },
-  { id: 'space_buns', name: 'Space buns' },
-  { id: 'man_bun', name: 'Top knot' },
-  { id: 'chignon_updo', name: 'Chignon updo' },
-];
+/** 12 skin tones, light to dark: v0.6's five and the Neon cast's own. PLACEHOLDER selection (M12-4, lead: a wider fixed palette). */
+export const SKIN_TONES: Option[] = [
+  '#fbe0cc', '#f0c6b8', '#f6c9a0', '#ecb594', '#e6a283', '#c98558', '#b97854', '#a5673f', '#8a4b35', '#764636', '#63372b', '#472722',
+].map((swatch, i) => ({ id: `tone${i + 1}`, name: `Tone ${i + 1}`, swatch }));
 
-/** 18 colours, all palette ramps in v0.6. Swatch = ramp step 5 of 7. */
+/** The Neon rig's 32 hairstyles. */
+export const HAIRSTYLES: Option[] = opts([...NEON_OPTIONS.hair.filter((h) => h !== 'bald'), 'bald'], {
+  big_curls: 'Big curls', curly_fade: 'Curly fade', two_block: 'Two-block', side_part: 'Side part', box_braids: 'Box braids', man_bun: 'Man bun',
+  afro_puff: 'Afro puff', hime: 'Hime cut', twin_tails: 'Twin tails', swoop: 'Swoop', crop: 'Crop', slick: 'Slicked back', long: 'Long',
+});
+
 export const HAIR_COLOURS: (Option & { natural: boolean })[] = [
   { id: 'black', name: 'Black', swatch: '#3d2f45', natural: true },
   { id: 'darkbrown', name: 'Dark brown', swatch: '#674029', natural: true },
@@ -125,25 +117,15 @@ export const HAIR_COLOURS: (Option & { natural: boolean })[] = [
   { id: 'mint', name: 'Mint', swatch: '#68b49a', natural: false },
 ];
 
-/** Brows and facial hair can take any hair colour in v0.6. */
-export const BROW_COLOURS = HAIR_COLOURS;
-
-export const TWO_TONE: Option<TwoTone | 'none'>[] = [
+export const HAIR_FX: Option<HairFx>[] = [
   { id: 'none', name: 'One colour' },
   { id: 'split', name: 'Split' },
   { id: 'tips', name: 'Dyed tips' },
-  { id: 'streak', name: 'Front streaks' },
+  { id: 'streaks', name: 'Streaks' },
 ];
 
-export const EYE_SHAPES: Option[] = [
-  { id: 'round', name: 'Round' },
-  { id: 'almond', name: 'Almond' },
-  { id: 'upturned', name: 'Upturned' },
-  { id: 'downturned', name: 'Downturned' },
-  { id: 'monolid', name: 'Monolid' },
-  { id: 'doe', name: 'Doe' },
-];
-
+export const FACE_SHAPES = opts(NEON_OPTIONS.face.shape);
+export const EYE_SHAPES = opts(NEON_OPTIONS.face.eyes, { cat: 'Upturned', droopy: 'Downturned' });
 export const IRIS_COLOURS: Option[] = [
   { id: 'brown', name: 'Brown', swatch: '#e0b060' },
   { id: 'dark', name: 'Dark', swatch: '#8a5a3a' },
@@ -154,75 +136,19 @@ export const IRIS_COLOURS: Option[] = [
   { id: 'amber', name: 'Amber', swatch: '#e8b44a' },
 ];
 
-export const LASHES: Option<CharacterFace['lash']>[] = [
-  { id: 'flick', name: 'Flicked' },
-  { id: 'soft', name: 'Soft' },
-];
+export const BROW_SHAPES = opts(NEON_OPTIONS.face.brows, { flat: 'Straight' });
+export const NOSES = opts(NEON_OPTIONS.face.nose);
+export const LIP_SHAPES = opts(NEON_OPTIONS.face.lips);
+export const LIP_COLOURS: Option[] = [{ id: 'none', name: 'Natural' }, ...Object.entries(V06.lips).map(([id, swatch]) => ({ id, name: title(id), swatch }))];
+export const EYELINERS = opts(NEON_OPTIONS.face.liner, { wing: 'Winged' });
+export const EYESHADOWS: Option[] = [{ id: 'none', name: 'None' }, ...Object.entries(V06.shadow).map(([id, swatch]) => ({ id, name: title(id), swatch }))];
+export const MARKS = opts(NEON_OPTIONS.face.marks.filter((m) => m !== 'none'));
+export const FACIAL_HAIR = opts(NEON_OPTIONS.face.beard, { soul_patch: 'Soul patch' });
 
-export const BROW_SHAPES: Option[] = [
-  { id: 'arched', name: 'Arched' },
-  { id: 'straight', name: 'Straight' },
-  { id: 'thick', name: 'Thick' },
-  { id: 'thin', name: 'Thin' },
-  { id: 'rounded', name: 'Rounded' },
-  { id: 'sharp', name: 'Sharp' },
-];
-
-/** Lip colours. "Rosy" and "Natural" follow the skin tone; their swatches show tone 3. */
-export const LIP_SETS: Option[] = [
-  { id: 'f', name: 'Rosy', swatch: '#f0a7a0' },
-  { id: 'm', name: 'Natural', swatch: '#dc9c80' },
-  { id: 'nude', name: 'Nude', swatch: '#e2b4a4' },
-  { id: 'pink', name: 'Pink', swatch: '#f6a4c4' },
-  { id: 'coral', name: 'Coral', swatch: '#f8a48c' },
-  { id: 'red', name: 'Red', swatch: '#e8575a' },
-  { id: 'berry', name: 'Berry', swatch: '#cc6688' },
-  { id: 'wine', name: 'Wine', swatch: '#c46068' },
-  { id: 'plum', name: 'Plum', swatch: '#ac5a90' },
-  { id: 'dark', name: 'Dark', swatch: '#8e6278' },
-  { id: 'black', name: 'Black', swatch: '#5a4e62' },
-];
-
-/** Makeup (Dec 16: all of it in the creator). "None" leaves the eyes bare. */
-export const EYELINERS: Option[] = [
-  { id: 'none', name: 'None' },
-  { id: 'black', name: 'Black', swatch: '#1b1020' },
-  { id: 'brown', name: 'Brown', swatch: '#3a2216' },
-  { id: 'plum', name: 'Plum', swatch: '#3c1630' },
-  { id: 'navy', name: 'Navy', swatch: '#1a2440' },
-  { id: 'white', name: 'White', swatch: '#f4ecef' },
-];
-
-export const EYESHADOWS: Option[] = [
-  { id: 'none', name: 'None' },
-  { id: 'rose', name: 'Rose', swatch: '#e0a0a8' },
-  { id: 'smoke', name: 'Smoke', swatch: '#7c7a90' },
-  { id: 'gold', name: 'Gold', swatch: '#dcb85e' },
-  { id: 'blue', name: 'Blue', swatch: '#70a0d8' },
-  { id: 'lilac', name: 'Lilac', swatch: '#b09cd8' },
-  { id: 'green', name: 'Green', swatch: '#70b084' },
-];
-
-export const MOLES: Option[] = [
-  { id: 'none', name: 'None' },
-  { id: 'cheek', name: 'Cheek' },
-  { id: 'lip', name: 'Above the lip' },
-  { id: 'eye', name: 'Under the eye' },
-];
-
-export const FACIAL_HAIR: Option<string>[] = [
-  { id: 'none', name: 'None' },
-  { id: 'stubble', name: 'Stubble' },
-  { id: 'mustache', name: 'Moustache' },
-  { id: 'goatee', name: 'Goatee' },
-  { id: 'soul_patch', name: 'Soul patch' },
-  { id: 'beard', name: 'Beard' },
-];
-
-/** The rig's 13 expressions, offered when composing a post (Dec 16: a post's own, never the player's). */
 export const EXPRESSIONS: Option[] = [
   { id: 'neutral', name: 'Neutral' },
   { id: 'calm', name: 'Calm' },
+  { id: 'smile', name: 'Smile' },
   { id: 'happy', name: 'Happy' },
   { id: 'delighted', name: 'Delighted' },
   { id: 'smug', name: 'Smug' },
@@ -232,6 +158,7 @@ export const EXPRESSIONS: Option[] = [
   { id: 'tongue_out', name: 'Tongue out' },
   { id: 'shocked', name: 'Shocked' },
   { id: 'upset', name: 'Upset' },
+  { id: 'bored', name: 'Bored' },
   { id: 'angry', name: 'Angry' },
   { id: 'asleep', name: 'Asleep' },
 ];
@@ -248,61 +175,39 @@ export const STARTER_CHOICES: { slot: WardrobeSlot; label: string; items: string
 export type StarterOutfit = Partial<Record<WardrobeSlot, string>>;
 export const DEFAULT_STARTER: StarterOutfit = { Tops: 'white-tee', Bottoms: 'jeans', Shoes: 'canvas-shoes' };
 
-const FACE: CharacterFace = { eyes: 'round', lash: 'flick', iris: 'brown', brow: 'arched', brow_color: 'darkbrown', lips: 'f', blush: false, freckles: false, mole: null, beard: null, makeup: { liner: null, shadow: null } };
+const FACE: CharacterFace = { shape: 'oval', eyes: 'round', iris: 'brown', brows: 'arched', nose: 'button', lips: 'natural', lipColor: null, beard: 'none', marks: [], liner: 'none', shadow: null };
 
-/** A new creator before any choice: tone 3 (the original kit tone), dark brown hair. */
+/** A new creator before any choice: dark brown wavy hair. */
 export const DEFAULT_LOOK: CharacterLook = {
-  body: 'female',
-  tone: 3,
+  body: 'feminine', build: 'slim', skin: 'tone5',
   face: { ...FACE },
-  hair: { style: 'wavy_curtain', color: 'darkbrown' },
+  hair: { id: 'wavy', color: 'darkbrown', color2: 'pink', fx: 'none' },
 };
 
-/** The Day 6 test creator: Maya's config from the kit (A9). */
+/** The Day 6 test creator, Maya (A9). */
 export const MAYA_LOOK: CharacterLook = {
-  body: 'female',
-  tone: 5,
-  face: { ...FACE, eyes: 'upturned', iris: 'amber', lips: 'berry', blush: true },
-  hair: { style: 'space_buns', color: 'pink' },
+  body: 'feminine', build: 'slim', skin: 'tone10',
+  face: { ...FACE, eyes: 'cat', iris: 'amber', lipColor: 'berry', marks: ['blush'] },
+  hair: { id: 'buns', color: 'pink', color2: 'pink', fx: 'none' },
 };
 
 const pick = <T,>(list: readonly T[], rng: () => number): T => list[Math.floor(rng() * list.length)];
 
-/** Natural hair colours keep matching brows; expressive colours get dark brows, as on the showcase characters. */
-export function browColourFor(hairColour: string, rng: () => number = Math.random): string {
-  const colour = HAIR_COLOURS.find((c) => c.id === hairColour);
-  if (colour?.natural) return colour.id;
-  return rng() < 0.5 ? 'darkbrown' : 'black';
-}
-
 /** A random appearance (identity is never randomised). Makeup and two-tone hair come up now and then. */
-export function randomLook(rng: () => number = Math.random, fixed?: { body: BodyId; tone: Tone }): CharacterLook {
+export function randomLook(rng: () => number = Math.random, fixed?: { body: BodyId; build: BuildId; skin: string }): CharacterLook {
   const body = fixed?.body ?? pick(BODIES, rng).id;
-  const style = pick(HAIRSTYLES, rng);
-  const color = pick(HAIR_COLOURS, rng).id;
-  const beard = body === 'male' && rng() < 0.4 ? (pick(FACIAL_HAIR.slice(1), rng).id as Beard) : null;
-  const two = rng() < 0.15 ? pick(TWO_TONE.slice(1), rng).id as TwoTone : undefined;
-  const hair: CharacterHair = two ? { style: style.id, color, color2: pick(HAIR_COLOURS, rng).id, two_tone: two } : { style: style.id, color };
+  const marks = MARKS.filter((m) => ['freckles', 'mole', 'blush'].includes(m.id) && rng() < 0.2).map((m) => m.id);
   return {
     body,
-    tone: fixed?.tone ?? pick(SKIN_TONES, rng).id,
+    build: fixed?.build ?? pick(BUILDS, rng).id,
+    skin: fixed?.skin ?? pick(SKIN_TONES, rng).id,
     face: {
-      eyes: pick(EYE_SHAPES, rng).id,
-      lash: pick(LASHES, rng).id,
-      iris: pick(IRIS_COLOURS, rng).id,
-      brow: pick(BROW_SHAPES, rng).id,
-      brow_color: browColourFor(color, rng),
-      lips: pick(LIP_SETS, rng).id,
-      blush: rng() < 0.4,
-      freckles: rng() < 0.25,
-      mole: rng() < 0.15 ? (pick(MOLES.slice(1), rng).id as CharacterFace['mole']) : null,
-      beard,
-      makeup: {
-        liner: rng() < 0.3 ? pick(EYELINERS.slice(1), rng).id : null,
-        shadow: rng() < 0.2 ? pick(EYESHADOWS.slice(1), rng).id : null,
-      },
+      shape: pick(FACE_SHAPES, rng).id, eyes: pick(EYE_SHAPES, rng).id, iris: pick(IRIS_COLOURS, rng).id, brows: pick(BROW_SHAPES, rng).id,
+      nose: pick(NOSES, rng).id, lips: pick(LIP_SHAPES, rng).id, lipColor: rng() < 0.4 ? pick(LIP_COLOURS.slice(1), rng).id : null,
+      beard: body === 'masculine' && rng() < 0.4 ? pick(FACIAL_HAIR.slice(1), rng).id : 'none', marks,
+      liner: rng() < 0.3 ? pick(EYELINERS.slice(1), rng).id : 'none', shadow: rng() < 0.2 ? pick(EYESHADOWS.slice(1), rng).id : null,
     },
-    hair,
+    hair: { id: pick(HAIRSTYLES, rng).id, color: pick(HAIR_COLOURS, rng).id, color2: pick(HAIR_COLOURS, rng).id, fx: rng() < 0.15 ? pick(HAIR_FX.slice(1), rng).id : 'none' },
   };
 }
 
@@ -311,80 +216,97 @@ export function randomStarter(rng: () => number = Math.random): StarterOutfit {
 }
 
 const has = <T,>(list: { id: T }[], id: unknown): id is T => list.some((o) => o.id === id);
-const orNone = (list: Option[], v: unknown): string | null => (typeof v === 'string' && v !== 'none' && has(list, v) ? v : null);
+const orNull = (list: Option[], v: unknown): string | null => (typeof v === 'string' && v !== 'none' && has(list, v) ? v : null);
 
-/**
- * Any stored look (an old save, a save code) made safe: unknown values fall back to the default's.
- * v0.3 looks carry hair.version and an expression; both are dropped (save version 6).
- */
+/** Any stored look (an old save, a save code) made safe: unknown values fall back to the default's. */
 export function normalizeLook(raw: unknown): CharacterLook {
   const r = (raw ?? {}) as Partial<CharacterLook> & { face?: Partial<CharacterFace>; hair?: Partial<CharacterHair> };
-  const d = DEFAULT_LOOK;
-  const f: Partial<CharacterFace> = r.face ?? {};
-  const h: Partial<CharacterHair> = r.hair ?? {};
-  const color = has(HAIR_COLOURS, h.color) ? h.color : d.hair.color;
-  const hair: CharacterHair = { style: has(HAIRSTYLES, h.style) ? h.style : d.hair.style, color };
-  if (h.two_tone && has(TWO_TONE, h.two_tone) && has(HAIR_COLOURS, h.color2)) { hair.two_tone = h.two_tone; hair.color2 = h.color2; }
+  const d = DEFAULT_LOOK, f: Partial<CharacterFace> = r.face ?? {}, h: Partial<CharacterHair> = r.hair ?? {};
+  const one = <T extends string>(list: Option<T>[], v: unknown, fallback: T): T => (has(list, v) ? (v as T) : fallback);
   return {
-    body: has(BODIES, r.body) ? r.body : d.body,
-    tone: has(SKIN_TONES, r.tone) ? r.tone : d.tone,
+    body: one(BODIES, r.body, d.body),
+    build: one(BUILDS, r.build, d.build),
+    skin: one(SKIN_TONES, r.skin, d.skin),
     face: {
-      eyes: has(EYE_SHAPES, f.eyes) ? f.eyes : d.face.eyes,
-      lash: has(LASHES, f.lash) ? f.lash : d.face.lash,
-      iris: has(IRIS_COLOURS, f.iris) ? f.iris : d.face.iris,
-      brow: has(BROW_SHAPES, f.brow) ? f.brow : d.face.brow,
-      brow_color: has(BROW_COLOURS, f.brow_color) ? f.brow_color : d.face.brow_color,
-      lips: has(LIP_SETS, f.lips) ? f.lips : d.face.lips,
-      blush: typeof f.blush === 'boolean' ? f.blush : d.face.blush,
-      freckles: typeof f.freckles === 'boolean' ? f.freckles : d.face.freckles,
-      mole: orNone(MOLES, f.mole) as CharacterFace['mole'],
-      beard: orNone(FACIAL_HAIR, f.beard) as Beard,
-      makeup: { liner: orNone(EYELINERS, f.makeup?.liner), shadow: orNone(EYESHADOWS, f.makeup?.shadow) },
+      shape: one(FACE_SHAPES, f.shape, d.face.shape), eyes: one(EYE_SHAPES, f.eyes, d.face.eyes), iris: one(IRIS_COLOURS, f.iris, d.face.iris),
+      brows: one(BROW_SHAPES, f.brows, d.face.brows), nose: one(NOSES, f.nose, d.face.nose), lips: one(LIP_SHAPES, f.lips, d.face.lips),
+      lipColor: orNull(LIP_COLOURS, f.lipColor), beard: one(FACIAL_HAIR, f.beard, 'none'),
+      marks: Array.isArray(f.marks) ? f.marks.filter((m) => has(MARKS, m)) : [],
+      liner: one(EYELINERS, f.liner, 'none'), shadow: orNull(EYESHADOWS, f.shadow),
     },
-    hair,
+    hair: { id: one(HAIRSTYLES, h.id, d.hair.id), color: one(HAIR_COLOURS, h.color, d.hair.color), color2: one(HAIR_COLOURS, h.color2, d.hair.color2), fx: one(HAIR_FX, h.fx, 'none') },
   };
 }
 
-/** The pre-M10 look (five numbers) turned into a character: same body and tone, the style and colour at that index. */
-export function lookFromLegacy(old: { bodyType?: number; skinTone?: number; hairstyle?: number; hairColour?: number }): CharacterLook {
-  const v03 = ['black', 'darkbrown', 'plum', 'copper', 'honey', 'platinum', 'pink', 'teal', 'silver'];
-  const v03Styles = ['wavy_curtain', 'voluminous_waves', 'long_sleek', 'long_layered', 'wolf_cut', 'shag_mullet', 'pixie_swept', 'textured_crop', 'undercut_swept', 'buzz', 'curly_top_fade', 'curly_mop', 'big_curls', 'afro', 'afro_puff', 'box_braids', 'twin_braids', 'high_ponytail', 'high_ponytail_lift', 'space_buns', 'man_bun', 'chignon_updo'];
-  const style = v03Styles[Math.min(v03Styles.length - 1, Math.max(0, old.hairstyle ?? 0))];
-  const colour = v03[Math.min(v03.length - 1, Math.max(0, old.hairColour ?? 0))];
+/** The tone (1–5) of a v0.6 look as one of the 12 tones: the same colour. */
+const V06_TONE = ['tone2', 'tone4', 'tone5', 'tone7', 'tone10'];
+
+/**
+ * A v0.6 look (saves before v10, the people's looks) as a Neon look, with the package's own tables
+ * (data/neonLook.ts, from from-v06.js): the same rules as the rig's converter.
+ */
+export function lookFromV06(raw: unknown): CharacterLook {
+  const v = (raw ?? {}) as { body?: string; tone?: number; face?: Record<string, unknown>; hair?: Record<string, unknown> };
+  const f = v.face ?? {}, h = v.hair ?? {}, mk = (f.makeup ?? {}) as { liner?: string | null; shadow?: string | null };
+  const body = V06.body[v.body ?? 'female'] ?? V06.body.female;
+  const str = (x: unknown) => (typeof x === 'string' ? x : '');
   return normalizeLook({
-    ...DEFAULT_LOOK,
-    body: old.bodyType === 1 ? 'male' : 'female',
-    tone: (Math.min(4, Math.max(0, old.skinTone ?? 2)) + 1) as Tone,
-    hair: { style, color: colour },
-    face: { ...DEFAULT_LOOK.face, brow_color: browColourFor(colour, () => 0) },
+    body: body.body, build: body.build, skin: V06_TONE[Math.min(4, Math.max(0, (v.tone ?? 3) - 1))],
+    face: {
+      shape: body.shape, eyes: V06.eyes[str(f.eyes)] ?? (f.lash === 'soft' ? 'almond' : 'round'), iris: str(f.iris) || 'brown', brows: V06.brows[str(f.brow)] ?? 'soft',
+      nose: 'button', lips: 'natural', lipColor: V06.lips[str(f.lips)] ? str(f.lips) : null, beard: V06.beards[str(f.beard)] ?? 'none',
+      marks: ['freckles', 'mole', 'blush'].filter((k) => f[k]), liner: mk.liner ? 'wing' : 'none', shadow: mk.shadow && V06.shadow[mk.shadow] ? mk.shadow : null,
+    },
+    hair: { id: V06.hair[str(h.style)] ?? 'bob', color: str(h.color) || 'darkbrown', color2: str(h.color2) || 'pink', fx: (V06.dye[str(h.two_tone)] ?? 'none') as HairFx },
   });
 }
 
-/**
- * The piece IDs to draw for what is worn, with the layering rules (spec G3, G4): a dress replaces the
- * top and the bottom; items with no art (clothing.kit unset) draw nothing. The rig adds underwear by
- * itself when there is no top and bottom. Legwear (B1) draws under shoes; leg warmers over them.
- */
-export function kitWardrobe(equipped: Partial<Record<WardrobeSlot, string>>): string[] {
-  const kitOf = (slot: WardrobeSlot) => {
-    const id = equipped[slot];
-    return id ? findClothing(id)?.kit : undefined;
-  };
-  const dress = kitOf('Dresses');
-  const rest: WardrobeSlot[] = ['Legwear', 'Outerwear', 'Shoes', 'Bags', 'Jewellery', 'Eyewear', 'Headwear'];
-  const slots: WardrobeSlot[] = dress ? ['Dresses', ...rest] : ['Tops', 'Bottoms', ...rest];
-  return slots.map(kitOf).filter((k): k is string => Boolean(k));
+/** The pre-M10 look (five numbers): same body and tone, the style and colour at that index. */
+export function lookFromLegacy(old: { bodyType?: number; skinTone?: number; hairstyle?: number; hairColour?: number }): CharacterLook {
+  const v03 = ['black', 'darkbrown', 'plum', 'copper', 'honey', 'platinum', 'pink', 'teal', 'silver'];
+  const v03Styles = ['wavy_curtain', 'voluminous_waves', 'long_sleek', 'long_layered', 'wolf_cut', 'shag_mullet', 'pixie_swept', 'textured_crop', 'undercut_swept', 'buzz', 'curly_top_fade', 'curly_mop', 'big_curls', 'afro', 'afro_puff', 'box_braids', 'twin_braids', 'high_ponytail', 'high_ponytail_lift', 'space_buns', 'man_bun', 'chignon_updo'];
+  return lookFromV06({
+    body: old.bodyType === 1 ? 'male' : 'female',
+    tone: Math.min(4, Math.max(0, old.skinTone ?? 2)) + 1,
+    hair: { style: v03Styles[Math.min(v03Styles.length - 1, Math.max(0, old.hairstyle ?? 0))], color: v03[Math.min(v03.length - 1, Math.max(0, old.hairColour ?? 0))] },
+  });
 }
 
-/** The rig's character format. Unset options are left out, as the rig expects. */
-export function rigCharacter(look: CharacterLook, wardrobe: string[]) {
-  const { mole, beard, makeup, ...face } = look.face;
-  const out: Record<string, unknown> = { ...face };
-  if (mole) out.mole = mole;
-  if (beard) out.beard = beard;
-  const m: Record<string, string> = {};
-  if (makeup?.liner) m.liner = makeup.liner;
-  if (makeup?.shadow) m.shadow = makeup.shadow;
-  if (Object.keys(m).length) out.makeup = m;
-  return { body: look.body, tone: look.tone, face: out, hair: { ...look.hair }, wardrobe };
+/** A look's colours as the rig takes them (hex). */
+export function lookColours(look: CharacterLook) {
+  const hex = (list: Option[], id: string | null | undefined, fallback: string) => list.find((o) => o.id === id)?.swatch ?? fallback;
+  return {
+    skin: hex(SKIN_TONES, look.skin, '#e6a283'),
+    iris: V06.iris[look.face.iris] ?? '#6b4226',
+    hair: V06.hairColors[look.hair.color] ?? hex(HAIR_COLOURS, look.hair.color, '#4a2f2a'),
+    hair2: V06.hairColors[look.hair.color2] ?? hex(HAIR_COLOURS, look.hair.color2, '#ff8fb8'),
+    lip: look.face.lipColor ? V06.lips[look.face.lipColor] ?? null : null,
+    shadow: look.face.shadow ? V06.shadow[look.face.shadow] ?? null : null,
+  };
+}
+
+/** A worn piece as the drawing code takes it: a v0.6 kit id (converted when drawn) or a Neon piece. */
+export type WornPiece = string | { neon: [string, string, string, string | null, string] };
+
+/**
+ * The pieces to draw for what is worn (spec G3, G4; M12-4): a dress replaces the top and the bottom;
+ * items with no art draw nothing. The rig adds underwear by itself when there is no top and bottom.
+ * Accessories are drawn whatever their number (one per part).
+ */
+export function kitWardrobe(equipped: Partial<Record<string, string>>): WornPiece[] {
+  const items = Object.entries(equipped).map(([key, id]) => [key, id ? findClothing(id) : undefined] as const);
+  const dress = items.some(([key, c]) => key === 'Dresses' && c && (c.kit || c.neon));
+  const out: WornPiece[] = [];
+  for (const [key, c] of items) {
+    if (!c || (dress && (key === 'Tops' || key === 'Bottoms'))) continue;
+    if (c.kit) out.push(c.kit);
+    else if (c.neon) out.push({ neon: c.neon });
+  }
+  // Layer order the rig expects for the converter (dress or top and bottom first).
+  return out;
+}
+
+/** What the drawing code takes: the look and the clothing piece ids worn (data/clothing.ts kit ids). */
+export function rigCharacter(look: CharacterLook, wardrobe: WornPiece[]) {
+  return { look, wardrobe };
 }

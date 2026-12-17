@@ -173,11 +173,11 @@ const FACTORY: GameEvent[] = [
 // ── Boutique shift ($30, Fashion) ────────────────────────────
 const BOUTIQUE: GameEvent[] = [
   job('boutique-shift', {
-    id: 'boutique-sasha', mood: 'trouble', trouble: 'Outrage', title: 'Sasha Comes Shopping', cast: '@sasha.slays (rival)', expression: 'Smug',
-    story: '@sasha.slays walks into your shop and asks for "help finding something original, if you know what that is".',
+    id: 'boutique-sasha', mood: 'trouble', trouble: 'Outrage', title: '{rival} Comes Shopping', cast: '{rival.handle} (rival)', expression: 'Smug',
+    story: '{rival.handle} walks into your shop and asks for "help finding something original, if you know what that is".',
     choices: [
-      ch('Serve her perfectly', 'Flawless service. She buys nothing. You win, morally.', { change: { heat: -2 } }),
-      ch('Style her badly', 'She posts the look. Her fans hate it. They find out who styled it.', { change: heat(8, 'Outrage'), size: { fans: 2, haters: 2 }, flag: 'feud:sasha' }),
+      ch('Serve {rival.him} perfectly', 'Flawless service. {rival.She} buys nothing. You win, morally.', { change: { heat: -2 } }),
+      ch('Style {rival.him} badly', '{rival.She} posts the look. {rival.His} fans hate it. They find out who styled it.', { change: heat(8, 'Outrage'), size: { fans: 2, haters: 2 }, flag: 'feud:sasha' }),
     ],
   }),
   job('boutique-shift', {
@@ -370,11 +370,11 @@ const CHARITY: GameEvent[] = [
     ],
   }),
   job('charity-drive', {
-    id: 'charity-sasha-shows-up', mood: 'comedy', title: 'Sasha Volunteers Too', cast: '@sasha.slays (rival), holding a ladle', expression: 'Smug',
-    story: 'Sasha turns up at the same drive with a film crew. She serves one bowl of soup, eleven times, for different angles.',
+    id: 'charity-sasha-shows-up', mood: 'comedy', title: '{rival} Volunteers Too', cast: '{rival.handle} (rival), holding a ladle', expression: 'Smug',
+    story: '{rival} turns up at the same drive with a film crew. {rival.She} serves one bowl of soup, eleven times, for different angles.',
     choices: [
-      ch('Ignore her, keep working', 'The crowd notices who\'s actually working.', { size: { fans: 2 } }),
-      ch('Film her filming', 'Hilarious. Also, petty. The internet loves petty.', { change: heat(4, 'Outrage'), size: { fans: 2, haters: 1 } }),
+      ch('Ignore {rival.him}, keep working', 'The crowd notices who\'s actually working.', { size: { fans: 2 } }),
+      ch('Film {rival.him} filming', 'Hilarious. Also, petty. The internet loves petty.', { change: heat(4, 'Outrage'), size: { fans: 2, haters: 1 } }),
     ],
   }),
 ];

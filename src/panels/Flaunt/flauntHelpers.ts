@@ -1,5 +1,6 @@
 // Small helpers for the Flaunt app: who wrote a post, and their tier.
 
+import { roleOf } from '../../game/social';
 import { findBrand, findCreator } from '../../data/creators';
 import type { FeedPost } from '../../data/feed';
 import { getTier, tierFor } from '../../game/selectors';
@@ -12,7 +13,7 @@ export function authorOf(state: GameState, post: FeedPost): AuthorInfo {
   if (post.author === 'flaunt') return { name: 'Flaunt' };
   const creator = findCreator(post.author);
   if (creator) {
-    return { name: creator.handle, tier: tierFor(creatorFollowers(state, creator.id)), isRival: creator.isRival, creatorId: creator.id };
+    return { name: creator.handle, tier: tierFor(creatorFollowers(state, creator.id)), isRival: roleOf(state, creator.id) === 'rival', creatorId: creator.id };
   }
   const brand = findBrand(post.author);
   return { name: brand?.name ?? post.author, isBrand: true };

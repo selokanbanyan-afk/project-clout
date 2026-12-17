@@ -1,0 +1,33 @@
+/* M12-2: a scene from the Neon Editorial engine, scaled by a whole number and centred on the stage colour. */
+.scene-view { position: relative; display: grid; place-items: center; width: 100%; height: 100%; overflow: hidden; background: var(--stage, var(--color-surface-2)); }
+.scene-view__frame { position: relative; cursor: pointer; }
+.scene-view__frame canvas { position: absolute; inset: 0; width: 100%; height: 100%; image-rendering: pixelated; pointer-events: none; }
+.scene-view__frame.is-following { justify-self: start; }
+.scene-view__frame canvas.is-smooth { image-rendering: auto; } /* fractional scale: smoothed down from a whole-number enlargement */
+.scene-view__frame.is-cover { align-self: end; } /* cover: a box wider than the scene crops the top, never the floor */ /* wider than the box: pinned left, panned by the view (translateX) */
+
+/* A background person's line (M12-3): a speech bubble over the scene. */
+.scene-say {
+  position: absolute;
+  transform: translate(-50%, -100%);
+  max-width: min(60%, 220px);
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: var(--space-1) var(--space-2);
+  background: var(--color-surface);
+  color: var(--color-text);
+  border: var(--border-width) solid var(--color-border);
+  border-radius: var(--radius);
+  font-size: var(--font-size-small);
+  line-height: 1.25;
+  pointer-events: none;
+  z-index: 2;
+  animation: scene-say-in 0.18s ease-out;
+}
+
+.scene-say b { font-size: 11px; color: var(--color-text-muted); }
+
+@keyframes scene-say-in { from { opacity: 0; transform: translate(-50%, -90%); } }
+
+@media (prefers-reduced-motion: reduce) { .scene-say { animation: none; } }

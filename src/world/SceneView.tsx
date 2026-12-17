@@ -1,0 +1,334 @@
+// ─────────────────────────────────────────────────────────────
+// SCENE VIEW (M12-2, ADR-039): a moving home or location from the
+// Neon Editorial scene engine, with characters on its floor.
+//
+// Three stacked canvases at the engine's 440 × 216: the place's back
+// layer, the characters, and the front layer they walk behind. The
+// stack is scaled by a whole number when it fits (crisp pixels), and
+// centred on the theme's stage colour.
+//
+// - The place moves 10 times a second (lamps, water, screens, plants)
+//   and its people about 20 times a second. With Background motion
+//   Off the place is drawn once (a still); characters keep breathing,
+//   as before (lead, Dec 16).
+// - Characters: the first actor is the player. A click on a character
+//   calls onActorClick; a click on the floor walks the player there
+//   (when it is wandering).
+// - Until the engine has loaded, the view is a plain stage.
+// ─────────────────────────────────────────────────────────────
+
+import { useEffect, useRef, useState, type ReactNode } from 'react';
+import type { RigCharacter } from '../character/characterAssets';
+import { Actor, type ActorMode } from './actor';
+import { SCENE_H, SCENE_W, bounce, claim, enterPlace, isTop, loadScene, placeKey, release, tintForLight, type Live, type PlaceSpec, type SceneApi } from './scene';
+import './SceneView.css';
+
+export type ActorSpec = { key: string; character: RigCharacter; mode: ActorMode; dir?: 1 | -1; offset?: number };
+
+type Props = {
+  place: PlaceSpec;
+  actors: ActorSpec[];
+  motion: boolean;
+  label: string;
+  onActorClick?: (key: string) => void;
+  /** Clicking the floor walks the first actor there (the Studio). */
+  walkOnClick?: boolean;
+  className?: string;
+  /**
+   * 'whole' (default): the largest whole-number scale that fits, centred.
+   * 'cover' (M12-4 follow-up): fill the box completely at any scale, cropping the top or the sides
+   * (the sides follow the first character). Fractional scales are drawn "sharp bilinear": the scene is
+   * enlarged by a whole number first, then smoothed down to the size, so pixels stay even.
+   * 'height' (lead, Dec 17): the full height always shows; a box wider than the scene leaves margins at
+   * the sides, a narrower one crops the sides and follows the first character.
+   */
+  fit?: 'whole' | 'cover' | 'height';
+  children?: ReactNode;
+};
+
+const SHADOW: [number, number][] = [[17, -2], [23, -1], [25, 0], [23, 1], [17, 2]];
+const ACTOR_MS = 40;
+
+/** Where a character comes in: the home's or location's own entry point. */
+function entryX(api: SceneApi, place: PlaceSpec): number {
+  if (place.kind === 'home') return api.PIECES.HOMES[place.home][2];
+  return api.LOCATIONS.find((l) => l.id === place.id)?.x ?? SCENE_W / 2;
+}
+
+export function SceneView({ place, actors, motion, label, onActorClick, walkOnClick, className = '', fit = 'whole', children }: Props) {
+  const box = useRef<HTMLDivElement>(null);
+  const back = useRef<HTMLCanvasElement>(null);
+  const mid = useRef<HTMLCanvasElement>(null);
+  const front = useRef<HTMLCanvasElement>(null);
+  const frameEl = useRef<HTMLDivElement>(null);
+  const [api, setApi] = useState<SceneApi | null>(null);
+  const [scale, setScale] = useState(1);
+  const [say, setSay] = useState<{ name: string; line: string; x: number; y: number; at: number } | null>(null);
+  useEffect(() => {
+    if (!say) return;
+    const t = window.setTimeout(() => setSay(null), 3600);
+    return () => window.clearTimeout(t);
+  }, [say]);
+  const key = placeKey(place);
+
+  // Everything the loop reads lives here, so the loop never restarts.
+  const live = useRef({
+    api: null as SceneApi | null,
+    place,
+    placed: '',
+    furniture: {} as Record<string, string>,
+    scene: null as Live | null,
+    actors: new Map<string, Actor>(),
+    specs: actors,
+    motion,
+    dirty: true,
+    tick: 0,
+    lastTick: 0,
+    lastCrowd: 0,
+    lastActors: 0,
+    owner: null as ReturnType<typeof claim> | null,
+    token: 0,
+    o0: new ImageData(SCENE_W, SCENE_H),
+    o2: new ImageData(SCENE_W, SCENE_H),
+    boxW: 0,
+    pan: 0,
+    dropPending: false,
+  });
+  const s = live.current;
+  s.specs = actors;
+  s.motion = motion;
+
+  // Load the engine (once for the whole game).
+  useEffect(() => {
+    let on = true;
+    loadScene().then((a) => { if (on) { s.api = a; setApi(a); } }).catch(() => {});
+    return () => { on = false; };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  // Whole-number scaling to the box. A box narrower than the scene (phones, tall windows) is filled by
+  // height instead, and the view follows the first character sideways.
+  const [follow, setFollow] = useState(false);
+  useEffect(() => {
+    const el = box.current;
+    if (!el) return;
+    const ro = new ResizeObserver(([e]) => {
+      const { width, height } = e.contentRect;
+      if (fit === 'cover' || fit === 'height') {
+        const k = fit === 'height' ? height / SCENE_H : Math.max(width / SCENE_W, height / SCENE_H);
+        setScale(k); setFollow(SCENE_W * k > width + 1);
+      } else {
+        const fitK = Math.min(width / SCENE_W, height / SCENE_H);
+        const tall = Math.floor(height / SCENE_H);
+        if (fitK < 1.5 && tall >= 1 && SCENE_W * tall > width) { setScale(tall); setFollow(true); }
+        else { setScale(fitK >= 1 ? Math.floor(fitK) : Math.max(0.25, fitK)); setFollow(false); }
+      }
+      s.boxW = width;
+    });
+    ro.observe(el);
+    return () => ro.disconnect();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [fit]);
+
+  // Only a view that is on screen takes the engine (a hidden composer preview must not take it from the Studio).
+  const [shown, setShown] = useState(false);
+  useEffect(() => {
+    const el = box.current;
+    if (!el) return;
+    const io = new IntersectionObserver(([e]) => setShown(e.isIntersecting && e.intersectionRect.width > 0));
+    io.observe(el);
+    return () => io.disconnect();
+  }, []);
+
+  // Enter the place (and enter it again when this view comes back to the top).
+  useEffect(() => {
+    if (!api) return;
+    if (!shown) { if (s.owner) { release(s.owner); s.owner = null; } return; }
+    const enter = async () => {
+      const token = ++s.token;
+      const p = s.place;
+      // Furniture that changed since the last time drops in.
+      const dropped = new Set<string>();
+      if (p.kind === 'home') {
+        for (const [slot, f] of Object.entries(p.furniture)) if (s.furniture[slot] !== undefined && s.furniture[slot] !== f.v) dropped.add(slot);
+        s.furniture = Object.fromEntries(Object.entries(p.furniture).map(([k, f]) => [k, f.v]));
+      }
+      const scene = await enterPlace(api, p, s.scene, dropped);
+      if (token !== s.token || !s.owner || !isTop(s.owner)) return;
+      s.scene = scene;
+      // Placed while the Studio was covered (the Home screen): drop in when it shows again.
+      if (dropped.size) s.dropPending = true;
+      // A new place: characters come in at its entry point.
+      const where = p.kind === 'home' ? `home:${p.home}` : `loc:${p.id}`;
+      if (where !== s.placed) {
+        s.placed = where;
+        const x = entryX(api, p);
+        for (const [k, a] of s.actors) { const spec = s.specs.find((q) => q.key === k); a.place(x + (spec?.offset ?? 0)); }
+      }
+      s.dirty = true;
+    };
+    s.place = place;
+    if (!s.owner) s.owner = claim(() => { void enter(); });
+    void enter();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [api, key, shown]);
+
+  useEffect(() => () => { if (s.owner) release(s.owner); s.owner = null; }, [s]);
+
+  // Keep the actors in step with the props (look, mode, who is there).
+  useEffect(() => {
+    const seen = new Set<string>();
+    for (const spec of actors) {
+      seen.add(spec.key);
+      let a = s.actors.get(spec.key);
+      const x = (api ? entryX(api, s.place) : SCENE_W / 2) + (spec.offset ?? 0);
+      if (!a) { a = new Actor(spec.character, spec.mode, x, undefined, spec.dir ?? 1); s.actors.set(spec.key, a); }
+      a.character = spec.character;
+      if (JSON.stringify(a.mode) !== JSON.stringify(spec.mode)) {
+        a.mode = spec.mode;
+        // Holding a pose: stand at the spot, facing the right way.
+        if (spec.mode.kind !== 'wander') { a.place(x); if (spec.dir) a.dir = spec.dir; }
+      }
+    }
+    for (const k of [...s.actors.keys()]) if (!seen.has(k)) s.actors.delete(k);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [actors, api]);
+
+  // The loop.
+  useEffect(() => {
+    let raf = 0;
+    const b0 = new Uint32Array(s.o0.data.buffer), b2 = new Uint32Array(s.o2.data.buffer);
+    let checkedAt = 0, visible = true, paused = false;
+    const frame = (now: number) => {
+      raf = requestAnimationFrame(frame);
+      const a = s.api, scene = s.scene;
+      if (!a || !scene || !s.owner || !isTop(s.owner)) return;
+      // Nothing to do while the scene is covered (a full screen hides the Studio) or the tab is hidden.
+      if (now - checkedAt > 250) {
+        checkedAt = now;
+        const el = box.current;
+        visible = !document.hidden && Boolean(el && (el.checkVisibility ? el.checkVisibility({ visibilityProperty: true }) : el.offsetParent));
+        // Mini-games, events and the tally pause background motion (App sets data-motion-paused).
+        paused = Boolean(el?.closest('[data-motion-paused]'));
+      }
+      if (!visible) return;
+      if (s.dropPending) {
+        // Freshly placed furniture drops in now, one piece after another.
+        s.dropPending = false;
+        let i = 0;
+        for (const q of scene.live) if (q.at) q.at = now + 45 * i++;
+      }
+      const { RE, CROWD } = a;
+      const moving = s.motion && !paused;
+      let draw = s.dirty;
+      if (moving && now - s.lastTick >= 100) { s.lastTick = now; s.tick++; RE.advance(RE.room); draw = true; }
+      if (moving && scene.crowdId && now - s.lastCrowd >= 48) {
+        const dt = Math.min(0.1, (now - (s.lastCrowd || now)) / 1000);
+        s.lastCrowd = now;
+        RE.folk(CROWD.step(dt, now / 1000));
+        draw = true;
+      } else if (s.dirty && scene.crowdId) RE.folk(CROWD.step(0, now / 1000));
+      if (bounce(scene.live, now)) draw = true;
+      if (draw) {
+        RE.draw(s.tick, b0, b2, 0);
+        blit(back.current, s.o0);
+        blit(front.current, s.o2);
+        s.dirty = false;
+      }
+      // Characters, about 25 times a second.
+      if (now - s.lastActors < ACTOR_MS) return;
+      const dt = Math.min(0.1, (now - (s.lastActors || now)) / 1000);
+      s.lastActors = now;
+      const c = midSmall.getContext('2d');
+      if (!c || !mid.current) return;
+      c.clearRect(0, 0, SCENE_W, SCENE_H);
+      const list = [...s.actors.values()].sort((p, q) => p.y - q.y);
+      for (const actor of list) {
+        actor.step(dt);
+        const r = actor.render();
+        tintForLight(r.data, r.width, scene.mode);
+        const x = Math.round(actor.x), y = Math.round(actor.y);
+        c.fillStyle = 'rgba(22,10,48,.38)';
+        for (const [w, j] of SHADOW) c.fillRect(x - w + 3, y + j, 2 * w - 6, 1);
+        const img = new ImageData(r.data as Uint8ClampedArray<ArrayBuffer>, r.width, r.height);
+        // putImageData ignores transparency, so go through a small canvas.
+        buffer.width = r.width; buffer.height = r.height;
+        buffer.getContext('2d')!.putImageData(img, 0, 0);
+        c.drawImage(buffer, x - 64, y - 186);
+      }
+      blit(mid.current, null);
+      // Following: keep the first character in the middle of a narrow box, never past the scene's edges.
+      const el = frameEl.current, first = list.length ? s.actors.get(s.specs[0]?.key ?? '') : undefined;
+      if (el && el.dataset.follow === '1' && first) {
+        const k = Number(el.dataset.scale) || 1, want = s.boxW / 2 - first.x * k;
+        const pan = Math.round(Math.min(0, Math.max(s.boxW - SCENE_W * k, want)));
+        if (pan !== s.pan) { s.pan = pan; el.style.transform = `translateX(${pan}px)`; }
+      } else if (el && s.pan) { s.pan = 0; el.style.transform = ''; }
+    };
+    const buffer = document.createElement('canvas');
+    // Each layer is drawn at 440 × 216, then copied to its on-screen canvas enlarged by a whole number (crisp).
+    const midSmall = Object.assign(document.createElement('canvas'), { width: SCENE_W, height: SCENE_H });
+    const layer = Object.assign(document.createElement('canvas'), { width: SCENE_W, height: SCENE_H });
+    const blit = (to: HTMLCanvasElement | null, img: ImageData | null) => {
+      if (!to) return;
+      let from: HTMLCanvasElement = midSmall;
+      if (img) { layer.getContext('2d')!.putImageData(img, 0, 0); from = layer; }
+      const g = to.getContext('2d')!;
+      g.imageSmoothingEnabled = false;
+      g.clearRect(0, 0, to.width, to.height);
+      g.drawImage(from, 0, 0, to.width, to.height);
+    };
+    raf = requestAnimationFrame(frame);
+    return () => cancelAnimationFrame(raf);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  // Motion switched back on, or the place changed: draw again.
+  useEffect(() => { s.dirty = true; }, [motion, s]);
+
+  const toScene = (e: React.PointerEvent) => {
+    const r = (e.currentTarget as HTMLElement).getBoundingClientRect();
+    return [((e.clientX - r.left) / r.width) * SCENE_W, ((e.clientY - r.top) / r.height) * SCENE_H];
+  };
+  const onClick = (e: React.PointerEvent) => {
+    const [x, y] = toScene(e);
+    for (const [k, a] of s.actors) if (a.hit(x, y)) { onActorClick?.(k); return; }
+    // Background people say a line when clicked (the package's crowd, M12-3).
+    const a = s.api;
+    if (a && s.owner && isTop(s.owner) && s.scene?.crowdId) {
+      const px = Math.floor(x), py = Math.floor(y);
+      const n = px >= 0 && py >= 0 && px < SCENE_W && py < SCENE_H ? a.RE.who[py * SCENE_W + px] : 0;
+      const who = n && n !== 255 ? a.CROWD.list[n - 1] : undefined;
+      if (who?.says) {
+        const line = a.CROWD.hello(who);
+        setSay({ name: who.role ? `${who.name}, ${who.role.toLowerCase()}` : who.name ?? '', line, x: (x / SCENE_W) * 100, y: Math.max(6, (y - 60) / SCENE_H * 100), at: Date.now() });
+        s.dirty = true;
+        return;
+      }
+    }
+    const first = s.actors.get(actors[0]?.key ?? '');
+    if (walkOnClick && first && first.mode.kind === 'wander') first.goTo(x, y);
+  };
+
+  const w = Math.round(SCENE_W * scale), h = Math.round(SCENE_H * scale);
+  // The canvases' own size: the scene × the whole number at or above the scale (at most ×4).
+  const res = Math.min(4, Math.max(1, Math.ceil(scale - 0.001)));
+  const whole = Math.abs(scale - Math.round(scale)) < 0.001;
+  useEffect(() => { s.dirty = true; }, [res, s]);
+  return (
+    <div ref={box} className={`scene-view ${className}`} role="img" aria-label={label}>
+      <div ref={frameEl} className={`scene-view__frame ${follow ? 'is-following' : ''} ${fit !== 'whole' ? `is-${fit}` : ''}`} data-follow={follow ? '1' : '0'} data-scale={scale} style={{ width: w, height: h }} onPointerUp={onClick}>
+        <canvas ref={back} width={SCENE_W * res} height={SCENE_H * res} className={whole ? '' : 'is-smooth'} />
+        <canvas ref={mid} width={SCENE_W * res} height={SCENE_H * res} className={whole ? '' : 'is-smooth'} />
+        <canvas ref={front} width={SCENE_W * res} height={SCENE_H * res} className={whole ? '' : 'is-smooth'} />
+        {say && (
+          <div className="scene-say" style={{ left: `${Math.min(84, Math.max(16, say.x))}%`, top: `${say.y}%` }} role="status">
+            <b>{say.name}</b>
+            <span>{say.line}</span>
+          </div>
+        )}
+      </div>
+      {children}
+    </div>
+  );
+}

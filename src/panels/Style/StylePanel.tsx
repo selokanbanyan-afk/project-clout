@@ -10,14 +10,15 @@
 import { useState } from 'react';
 import type { PanelProps } from '../../app/panelTypes';
 import { useGameState } from '../../app/useGameState';
-import { Chip, Open } from '../../components/Bits';
+import { Chip } from '../../components/Bits';
 import { Tabs } from '../../components/Tabs';
-import { WARDROBE_SLOTS, findClothing, type WardrobeSlot } from '../../data/clothing';
+import { PART_NAMES, WARDROBE_SLOTS, findClothing, fitsBody, wearKey, type WardrobeSlot } from '../../data/clothing';
 import { kitWardrobe } from '../../data/character';
 import { CharacterView } from '../../character/CharacterView';
 import { FaceFields, HairFields } from '../Creator/LookFields';
 import '../Creator/CharacterCreator.css';
-import { itemRidesTrend, outfitStyle, wearsTrend } from '../../game/selectors';
+import { itemRidesTrend, outfitStyle, undressed, wearsTrend } from '../../game/selectors';
+import { Icon } from '../../components/Icon';
 import { equip, saveOutfit, setLook, wearOutfit } from '../../game/style';
 import './StylePanel.css';
 
@@ -37,11 +38,15 @@ export function StylePanel({ onOpen }: PanelProps) {
       {/* Character preview */}
       <div className="style__preview">
         <div className="style__figure" aria-label="Character preview">
-          <CharacterView look={look} wardrobe={kitWardrobe(wardrobe.equipped)} activity={{ kind: 'pose', pose: 'stand', expression: 'calm' }} scale={2} label="Your character in this outfit" />
+          <CharacterView look={look} wardrobe={kitWardrobe(wardrobe.equipped)} activity={{ kind: 'pose', pose: 'stand', expression: 'calm' }} scale={1} label="Your character in this outfit" />
         </div>
         <div className="stack" style={{ gap: 'var(--space-2)' }}>
           <span className="section-title">Style</span>
           <strong>#{style ?? 'none'}</strong>
+          {/* Lead, Dec 17: underwear or topless is fine at home, but any action or post brings a lot of Heat. */}
+          {undressed(state) && (
+            <span title="Any post or action like this brings a lot of Legal Heat"><Chip tone="dark"><Icon name="heat" size={12} /> {undressed(state) === 'topless' ? 'Topless' : 'In underwear'}</Chip></span>
+          )}
           {state.trend.tag && (
             <span title={trending ? `Your outfit rides today's #${state.trend.tag}` : `Today's trend is #${state.trend.tag}`}>
               {trending ? <Chip tone="dark">★ Trending</Chip> : <Chip>#{state.trend.tag} today</Chip>}
@@ -60,7 +65,7 @@ export function StylePanel({ onOpen }: PanelProps) {
         <>
           <div className="style__slots" role="tablist" aria-label="Wardrobe slots">
             {WARDROBE_SLOTS.map((s) => (
-              <button key={s} type="button" role="tab" aria-selected={s === slot} className={`style__slot ${s === slot ? 'is-active' : ''} ${wardrobe.equipped[s] ? 'is-filled' : ''}`} onClick={() => setSlot(s)}>
+              <button key={s} type="button" role="tab" aria-selected={s === slot} className={`style__slot ${s === slot ? 'is-active' : ''} ${Object.keys(wardrobe.equipped).some((k) => k === s || k.startsWith(`${s}:`)) ? 'is-filled' : ''}`} onClick={() => setSlot(s)}>
                 {s}
               </button>
             ))}
@@ -68,10 +73,11 @@ export function StylePanel({ onOpen }: PanelProps) {
           <div className="style__items">
             {ownedInSlot.length === 0 && <p className="small muted">Empty</p>}
             {ownedInSlot.map((c) => {
-              const worn = wardrobe.equipped[slot] === c!.id;
+              const key = wearKey(c!);
+              const worn = wardrobe.equipped[key] === c!.id;
               return (
-                <button key={c!.id} type="button" className={`style__item ${worn ? 'is-worn' : ''}`} onClick={() => equip(slot, worn ? null : c!.id)} aria-pressed={worn} title={worn ? 'Take off' : 'Wear'}>
-                  <span className="style__swatch" aria-hidden="true" />
+                <button key={c!.id} type="button" disabled={!fitsBody(c!, look.body) && !worn} className={`style__item ${worn ? 'is-worn' : ''}`} onClick={() => equip(key, worn ? null : c!.id)} aria-pressed={worn} title={!fitsBody(c!, look.body) ? 'Not made for your body' : `${worn ? 'Take off' : 'Wear'}${c!.part ? ` · ${PART_NAMES[c!.part] ?? c!.part}: one at a time` : ''}`}>
+                  <span className="style__swatch" aria-hidden="true" style={c!.neon ? { background: c!.neon[2] } : undefined} />
                   <strong className="small">{c!.name}</strong>
                   {itemRidesTrend(state, c!) ? <span className="trend-tag">#{state.trend.tag}</span> : <span className="small muted">#{c!.style}</span>}
                 </button>
@@ -79,13 +85,12 @@ export function StylePanel({ onOpen }: PanelProps) {
             })}
           </div>
           <button type="button" className="pill" onClick={() => onOpen({ id: 'map', store: 'clothing' })}>+ Shop</button>
-          <Open>The names of six more wardrobe slots (fifteen in total; nine named).</Open>
         </>
       )}
 
       {tab === 'looks' && (
         <div className="stack creator">
-          <p className="small muted">Body and skin tone are set when the character is created. Hair, face and makeup can change any time.</p>
+          <p className="small muted">Body, build and skin tone are set when the character is created. Hair, face and makeup can change any time.</p>
           <HairFields look={look} onLook={(next) => setLook({ hair: next.hair, face: next.face })} />
           <FaceFields look={look} onFace={(face) => setLook({ face: { ...look.face, ...face } })} />
         </div>

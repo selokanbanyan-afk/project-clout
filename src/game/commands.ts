@@ -41,8 +41,13 @@ import { findBoxTier } from '../data/van';
 import { bandwagonFor, measureEngagement, rollPost, rollSidePost, type HeatEntry, type PostMode } from './performance';
 import { defaultRng, seededRng } from './rng';
 import { addToFeed, applyChange, makeComments, newId, queueEvent, sortQueue, sumChanges } from './helpers';
+import { bondAtLeast, castText, rivalPerson } from './social';
+import { bandShiftNetwork, morningNetwork } from './network';
+import { hangoutDecline, hangoutOutcome, hangoutRefused, morningSocial, nightSocial, spotState } from './hangouts';
+import { findSpot, hangoutActionId } from '../data/hangouts';
+import { BOND_SET } from '../config/socialConfig';
 import { rivalFor, afterActionFeed, creatorPost, likeBacks, morningFeed } from './feed';
-import { MISSED_OFFER, COLLAB, OFFER_RETURN_DAYS } from '../config/flauntConfig';
+import { MISSED_OFFER, OFFER_RETURN_DAYS } from '../config/flauntConfig';
 import { book, capGain, chanceCheck, contentCheck, fadeTags, jobCheck, markShown, nightTrouble, outcomeChange, queueDueBooked, rememberTags, reputationNight, rollOutcome, scheduledFor, startMeltdownCap, statCheck } from './events';
 import {
   NIGHT_INDEX,
@@ -69,6 +74,7 @@ import {
   productionCost,
   streamDonations,
   tierFor,
+  undressedHeat,
 } from './selectors';
 import { grantPull, rollPull } from './shopping';
 import { refitRoom } from './home';
@@ -102,6 +108,23 @@ export function startAction(actionId: string, mode: ActionMode, options?: Compos
   } else {
     updateState((state) => resolveAction(state, actionId, 'auto', options ?? DEFAULT_OPTIONS));
   }
+}
+
+/**
+ * M11 S4: ask someone to hang out (or on a date) at a spot. One button, fixed effects (R1). If they
+ * say no, no slot is spent and the no arrives in the Inbox; if yes, it goes through the one action path.
+ */
+export function askHangout(personId: string, spotId: string, asDate: boolean): void {
+  const state = getState();
+  const spot = findSpot(spotId);
+  if (!spot || state.flow.phase !== 'idle') return;
+  const ok = spotState(state, personId, spot, asDate);
+  if (!ok.ok) { updateState((s) => ({ ...s, toast: ok.why })); return; }
+  if (Math.random() < hangoutDecline(state, personId)) {
+    updateState((s) => ({ ...hangoutRefused(s, personId), toast: 'They answered in your Inbox.' }));
+    return;
+  }
+  updateState((s) => resolveAction(s, hangoutActionId(spot.id), 'auto', { ...DEFAULT_OPTIONS, withPerson: personId, date: asDate }));
 }
 
 /**
@@ -157,6 +180,7 @@ function resolveAction(state: GameState, actionId: string, mode: ActionMode, opt
   let heatEntries: HeatEntry[] = [];
   let specialText: string | undefined;
   let bandwagonChance = 0;
+  let hangoutScene: ActionResult['hangout'];
   if (action.kind === 'content') {
     const content = action.def;
     const postMode: PostMode = mode === 'auto' ? { kind: 'auto' } : { kind: 'manual', stars: (stars ?? 2) as 0 | 1 | 2 | 3, bonus: extra };
@@ -265,6 +289,13 @@ function resolveAction(state: GameState, actionId: string, mode: ActionMode, opt
     const converted = Math.round((moderation ? moderation.converted : 3) * convertMult);
     change = { heat: -(moderation ? moderation.cooling : MODERATION_COOLING.auto), fans: converted, haters: -converted };
     tags = ['moderation'];
+  } else if (action.kind === 'hangout') {
+    // M11 S4: a hangout or date: bond, its cost, a little Burnout cooled; no followers.
+    const outcome = hangoutOutcome(next, action.def, options);
+    next = outcome.state;
+    change = outcome.change;
+    hangoutScene = outcome.scene;
+    tags = ['hangout'];
   } else if (action.kind === 'special') {
     const reward = action.def.reward;
     change = { ...reward, fans: reward.fans ? Math.round(reward.fans * multiplier) : undefined };
@@ -288,6 +319,9 @@ function resolveAction(state: GameState, actionId: string, mode: ActionMode, opt
   const livingCost = livingCostPerSlot(state) * slots.length;
   // Each Heat rise keeps its own trouble type (SD 3.7).
   let player = applyChange(applyChange(next.player, change), { money: -livingCost });
+  // Lead, Dec 17: a job, hangout or special while topless or in underwear (posts carry it in their estimate).
+  const bare = action.kind !== 'content' && action.kind !== 'moderation' ? undressedHeat(state) : null;
+  if (bare) heatEntries = [...heatEntries, bare];
   for (const h of heatEntries) player = applyChange(player, { heat: h.points, trouble: h.trouble });
   const isTonightsModeration = action.kind === 'moderation' && state.day.slotIndex >= NIGHT_INDEX && state.day.moderation === 'scheduled';
 
@@ -312,11 +346,11 @@ function resolveAction(state: GameState, actionId: string, mode: ActionMode, opt
   if (post) {
     next = addToFeed(next, [post]);
     if (action.kind === 'content') {
-      // Mutual creators may like it back (SD 2.9); a ridden trend is a cue for the rival (SD 2.8).
+      // Creators who know you may like it back (SD 2.9); a ridden trend is a cue for the rival (SD 2.8).
       next = likeBacks(next, post.id, defaultRng);
       if (post.trendTag) next = { ...next, flaunt: { ...next.flaunt, rivalCue: post.trendTag } };
-      // A collab makes the partner a Friend (SD 2.9).
-      if (post.partner) next = { ...next, flaunt: { ...next.flaunt, collab: null, rapport: { ...next.flaunt.rapport, [post.partner]: Math.max(COLLAB.friendRapport, next.flaunt.rapport[post.partner] ?? 0) } } };
+      // A collab makes the partner a Friend (SD 2.9; M11: bond).
+      if (post.partner) next = bondAtLeast({ ...next, flaunt: { ...next.flaunt, collab: null } }, post.partner, BOND_SET.collab, 'You collabbed');
     }
     // Engagement is measured from the last 7 days of posts (SD 2.13, D-05).
     if (post.engagementSample !== undefined) next = { ...next, player: { ...next.player, engagement: measureEngagement(next) } };
@@ -355,6 +389,7 @@ function resolveAction(state: GameState, actionId: string, mode: ActionMode, opt
     heat: heatEntries,
     tierReached,
     pull,
+    hangout: hangoutScene,
     post: post ? { id: post.id, likesShown: post.likes, likesFinal: post.likesFinal ?? post.likes, views: post.views, reach: post.reach, comments: post.comments, commentCount: post.commentCount, trendTag: post.trendTag } : undefined,
   };
   return { ...next, flow: { phase: 'result', result } };
@@ -406,7 +441,8 @@ function nextEventOrTurn(state: GameState): GameState {
     };
     next = markShown(next, first.id);
     // The cause is the creator's own post, liked by their own audience (SD 2.8, 2.11).
-    if (event?.causePost) next = creatorPost(next, event.causePost.authorId, defaultRng, { kind: 'event', caption: event.causePost.caption, eventId: first.id });
+    // M11: a cause post by "sasha" is by the player's own rival (Sasha or Simon).
+    if (event?.causePost) next = creatorPost(next, event.causePost.authorId === 'sasha' ? rivalPerson(next).id : event.causePost.authorId, defaultRng, { kind: 'event', caption: castText(next, event.causePost.caption), eventId: first.id });
     return next;
   }
   // Daily cap reached: chance events expire, the rest wait for Morning.
@@ -462,18 +498,19 @@ export function applyEventChoice(state: GameState, index: number, rng = defaultR
   if (outcome.opensSpecial && !next.specials.includes(outcome.opensSpecial)) next = { ...next, specials: [...next.specials, outcome.opensSpecial] };
   if (outcome.followUp) next = book(next, outcome.followUp, outcome.followUpDays ?? 0);
   if (outcome.flag && !next.flags.includes(outcome.flag)) next = { ...next, flags: [...next.flags, outcome.flag] };
-  if (outcome.flag === 'ally:sasha') next = { ...next, flaunt: { ...next.flaunt, rapport: { ...next.flaunt.rapport, sasha: 15 } } };
+  // Siding with the rival makes them a Friend (M11: the player's own rival, Sasha or Simon).
+  if (outcome.flag === 'ally:sasha') next = bondAtLeast(next, rivalPerson(next).id, BOND_SET.ally, 'You ended the feud as allies');
   if (choice.fanLossShare) next = { ...next, player: { ...next.player, fans: Math.round(next.player.fans * (1 - choice.fanLossShare)) } };
   if (outcome.feedPost) {
     // Outcome posts follow the same rules as any post and carry the choice's mood (SD 2.11).
     const tone = (change.haters ?? 0) > 0 ? 'spicy' : 'wholesome';
     const rolled = rollSidePost(getFollowers(next.player), defaultRng, { tone });
-    next = addToFeed(next, [{ id: newId('e'), author: 'player', kind: 'event', day: next.player.day, slot: DAY_SLOTS[Math.min(next.day.slotIndex, NIGHT_INDEX)], caption: outcome.feedPost, likes: rolled.likes, likesFinal: rolled.likes, reach: rolled.reach, commentCount: rolled.commentCount, comments: makeComments(tone, 2), eventId: event.id, tone }]);
+    next = addToFeed(next, [{ id: newId('e'), author: 'player', kind: 'event', day: next.player.day, slot: DAY_SLOTS[Math.min(next.day.slotIndex, NIGHT_INDEX)], caption: castText(next, outcome.feedPost), likes: rolled.likes, likesFinal: rolled.likes, reach: rolled.reach, commentCount: rolled.commentCount, comments: makeComments(tone, 2), eventId: event.id, tone }]);
   }
   // A Meltdown or a band change is news (SD 2.11).
-  if (event.id.startsWith('meltdown-')) next = addToFeed(next, [headlinePost(next, DAY_SLOTS[Math.min(next.day.slotIndex, NIGHT_INDEX)], `MELTDOWN: ${event.title}. The internet will remember this (for about a week).`)]);
+  if (event.id.startsWith('meltdown-')) next = addToFeed(next, [headlinePost(next, DAY_SLOTS[Math.min(next.day.slotIndex, NIGHT_INDEX)], `MELTDOWN: ${castText(next, event.title)}. The internet will remember this (for about a week).`)]);
   next = statCheck(next, rng);
-  const result: EventResult = { variant, outcome: outcome.outcome, change, followUp: outcome.followUp, feedPost: Boolean(outcome.feedPost), opensSpecial: outcome.opensSpecial };
+  const result: EventResult = { variant, outcome: castText(next, outcome.outcome), change, followUp: outcome.followUp, feedPost: Boolean(outcome.feedPost), opensSpecial: outcome.opensSpecial };
   return { ...next, flow: { phase: 'event', eventId: event.id, chosen: index, result } };
 }
 
@@ -591,9 +628,14 @@ function endOfDay(state: GameState): GameState {
     // Skipping moderation carries a risk (SD 1.6): the chance roll, read at the end of the day.
     if (next.day.moderation === 'skipped' && Math.random() < CHANCE_BASE + CHANCE_HEAT_BONUS[getHeatBand(next.player)]) next = queueEvent(next, 'unmoderated');
     next = debtCheck(next);
+    // M11 S4: missed hangouts, a partner who has had enough, rumours about a private couple.
+    next = nightSocial(next);
     // Reputation follows the hater share slowly (SD 3.4, O-M11).
+    const bandBefore = next.player.reputationBand;
     const rep = reputationNight(next);
     next = { ...rep.state, day: { ...rep.state.day, reputationDrift: rep.drift } };
+    // M11 S3 (S-D8): a fall to Controversial or worse costs Beloved followers and draws Controversial ones.
+    if (rep.changed === 'worse') next = bandShiftNetwork(next, bandBefore);
     if (rep.changed) next = addToFeed(next, [headlinePost(next, 'Night', `${next.player.handle} is now ${next.player.reputationBand}. ${rep.changed === 'worse' ? 'The internet has thoughts.' : 'The internet is softening.'}`)]);
   }
   if (!next.day.endEventShown && next.eventQueue.length > 0 && next.day.eventsToday < MAX_EVENTS_PER_DAY) {
@@ -826,6 +868,10 @@ export function morningOf(state: GameState, day: number): GameState {
 
   if (tag) next = addToFeed(next, [{ id: newId('t'), author: 'flaunt', kind: 'trend', day, slot: 'Morning', caption: `Trending today in ${findTrend(niche.id, tag)?.niche ?? niche.name}`, trendTag: `#${tag}`, likes: 0, reach: 'ordinary', comments: [] }]);
   next = morningFeed(next, defaultRng);
+  // M11 S2: follow-backs, requests answered, creators who follow on their own (seeded per day and person).
+  next = morningNetwork(next);
+  // M11 S4: the Best Friend (posts, check-ins, story) and invites.
+  next = morningSocial(next);
 
   // Milestone 6: this week's briefs, a creator request, and the weekly specials.
   next = morningProgress(next);

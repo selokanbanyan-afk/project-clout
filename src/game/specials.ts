@@ -101,7 +101,7 @@ export function specialOutcome(state: GameState, id: string, score: number, opti
     case 'runway-walk':
       return { state: next, change: win ? sized(state, 3) : sized(state, 1, 1), text: win ? 'The front row stood up. One of them on purpose.' : 'You walked the fire exit. With commitment.' };
     case 'dance-off': {
-      if (win) next = addRapport(next, 'lena', r.danceOffRapport);
+      if (win) next = addRapport(next, 'lena', r.danceOffRapport, 'You won the dance-off together');
       return { state: next, change: win ? sized(state, 3) : sized(state, 1), text: win ? 'The crowd chants your handle. Lena wants a rematch.' : 'You invented a new step. It was a fall.' };
     }
     case 'expansion': {

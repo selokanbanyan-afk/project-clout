@@ -821,3 +821,98 @@
 [data-theme="netspace"] {
   --gradient-ground: linear-gradient(160deg, #6FA0FF, #C3B4FF);
 }
+
+/* ── Nebula (dark theme candidates, Dec 17): replaces Netspace in the theme list. Netspace's tokens stay in :root
+   as the base the other themes build on (and for Netspace Classic). Icon row 9 in icons16 / nav32. ── */
+[data-theme="nebula"] {
+  --color-background: #14123A;
+  --color-surface: #1E1B4D;
+  --color-border: #9C8EFF;
+  --color-border-soft: #3C3780;
+  --color-text: #F0EEFF;
+  --color-text-muted: #B8B3EA;
+  --color-accent: #FF74CC;
+  --color-accent-text: #2A0420;
+  --color-placeholder: #18163F;
+  --color-fan: #7FE7FF;
+  --color-hater: #D9AEFF;
+  --color-bot: #B9B6D6;
+  --color-fan-bg: #123050;
+  --color-hater-bg: #2E1C58;
+  --color-bot-bg: #201E48;
+  --color-rarity-common: #3E427E;
+  --color-rarity-rare: #1E4FA8;
+  --color-rarity-epic: #6B3FC8;
+  --color-rarity-legendary: #8A5600;
+  --color-world: #14123A;
+  --color-world-room: #100E30;
+  --color-scrim: rgba(8, 6, 26, 0.70);
+  --color-backdrop: #18163F;
+  --color-surface-2: #18163F;
+  --color-card: #262262;
+  --color-select: #FF74CC;
+  --color-select-text: #2A0420;
+  --color-link: #8FD8FF;
+  --color-focus: #FFD45C;
+  --color-focus-on-mat: #FFD45C;
+  --color-focus-on-bar: #FFE58A;
+  --color-focus-on-dialogbar: #FFE58A;
+  --color-gain: #7CF0B0;
+  --color-loss: #FF9E9E;
+  --color-loss-tint: #40163A;
+  --color-green-fill: #5EE6A0;
+  --color-green-highlight: #C8FFE2;
+  --color-green-outline: #3FCB86;
+  --color-green-text: #7CF0B0;
+  --color-green-tint: #16383E;
+  --color-green-ink: #04210F;
+  --color-primary: #CCF76E;
+  --color-primary-dark: #9CDD3C;
+  --color-primary-edge: #ECFFC2;
+  --color-primary-text: #13280A;
+  --color-primary-glow: rgba(156, 221, 60, 0.45);
+  --color-primary-halo: rgba(156, 221, 60, 0.20);
+  --color-primary-tint: #2C3550;
+  --color-secondary: #29256A;
+  --color-secondary-edge: #7068D0;
+  --color-secondary-text: #F0EEFF;
+  --color-titlebar-start: #5161DE;
+  --color-titlebar-end: #3A44BC;
+  --color-titlebar-text: #FFFFFF;
+  --color-dialogbar-start: #4C5CDA;
+  --color-dialogbar-mid: #7450D2;
+  --color-dialogbar-end: #A443BE;
+  --color-dialogbar-text: #FFFFFF;
+  --color-chrome-top: #28266C;
+  --color-chrome-mid: #222060;
+  --color-chrome-band: #1C1A54;
+  --color-chrome-bottom: #171548;
+  --color-chrome-text: #F0EEFF;
+  --color-mat: #100E30;
+  --color-mat-top: #211E58;
+  --color-well: #131138;
+  --color-well-top: #0E0C2C;
+  --color-well-edge: #4A4596;
+  --color-lcd: #090820;
+  --color-lcd-text: #CCF76E;
+  --color-edge-highlight: #090820;
+  --color-shadow: rgba(5, 4, 20, 0.6);
+  --gradient-ground: radial-gradient(120% 90% at 50% 0, #2C2670, #14123A 72%);
+  --bg-light: radial-gradient(closest-side, rgba(255, 116, 204, 0.18), transparent);
+  --color-heat-calm: #2DD4BF;
+  --color-heat-buzzing: #FACC15;
+  --color-heat-hot: #FB923C;
+  --color-heat-danger: #F43F5E;
+  --gloss: linear-gradient(180deg, rgba(255, 255, 255, 0.30) 0, rgba(255, 255, 255, 0.12) 24%, rgba(255, 255, 255, 0) 26%),
+           radial-gradient(120% 60% at 50% 112%, rgba(255, 255, 255, 0.08), transparent 60%);
+  --sheen: linear-gradient(180deg, rgba(255, 255, 255, 0.10), rgba(255, 255, 255, 0) 55%);
+  --bg-tile-a: none;
+  --bg-tile-b: none;
+  --bg-tile-a-size: 64px;
+  --bg-tile-b-size: 256px;
+  --icon-row: 9;
+  --like-row: 0;
+  --motion-drift-a: 160s;
+  --motion-drift-b: 200s;
+  --motion-light: 34s;
+}

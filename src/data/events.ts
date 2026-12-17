@@ -124,21 +124,21 @@ const CORE_EVENTS: GameEvent[] = [
     ],
   },
 
-  // ── The Sasha feud chain (SD 9.11) ──
+  // ── The rival's feud chain ({rival} is Sasha or Simon, M11) (SD 9.11) ──
   {
-    id: 'sasha-copy', category: 'chance', mood: 'trouble', trouble: 'Outrage', title: 'Sasha says you copied her', cast: '@sasha.slays (rival)',
-    expression: 'Shocked', story: '@sasha.slays says your fit is a copy of hers. Her followers are already in your comments.',
+    id: 'sasha-copy', category: 'chance', mood: 'trouble', trouble: 'Outrage', title: '{rival} says you copied {rival.him}', cast: '{rival.handle} (rival)',
+    expression: 'Shocked', story: '{rival.handle} says your fit is a copy of {rival.hers}. {rival.His} followers are already in your comments.',
     causePost: { authorId: 'sasha', caption: 'some people copy EVERYTHING 🙄 #Y2K' },
     reactsTo: ['trend:'], niche: 'Fashion', repeat: 'once', weight: 3,
     choices: [
-      { label: 'Apologise publicly', outcome: 'The drama fizzles. Sasha seems… almost pleased?', change: { heat: -8 }, size: { fans: -1 }, followUp: 'sasha-collab', followUpDays: 3, feedPost: 'Sorry if my fit looked like yours, @sasha.slays! Inspiration goes around 💕' },
+      { label: 'Apologise publicly', outcome: 'The drama fizzles. {rival} seems… almost pleased?', change: { heat: -8 }, size: { fans: -1 }, followUp: 'sasha-collab', followUpDays: 3, feedPost: 'Sorry if my fit looked like yours, {rival.handle}! Inspiration goes around 💕' },
       { label: 'Clap back online', outcome: 'It works. Everybody is watching now.', change: { heat: 10, trouble: 'Outrage' }, size: { fans: 2, haters: 3 }, followUp: 'sasha-receipts', followUpDays: 3, flag: 'feud:sasha', feedPost: 'Wore it first, posted it first. Receipts available on request 💅' },
-      { label: 'Duet her post', outcome: 'You duet her accusation wearing the exact fit, eating popcorn. The internet picks you.', change: { heat: 8, trouble: 'Outrage' }, size: { fans: 3, haters: 2 }, requires: ['Infamous'], flag: 'feud:sasha' },
+      { label: 'Duet {rival.his} post', outcome: 'You duet {rival.his} accusation wearing the exact fit, eating popcorn. The internet picks you.', change: { heat: 8, trouble: 'Outrage' }, size: { fans: 3, haters: 2 }, requires: ['Infamous'], flag: 'feud:sasha' },
     ],
   },
   {
-    id: 'sasha-receipts', category: 'stat', trouble: 'Outrage', title: 'Sasha posts receipts', cast: '@sasha.slays (rival)',
-    expression: 'Shocked', story: 'Sasha posted a slideshow of "proof". It is mostly blurry, but it is trending.',
+    id: 'sasha-receipts', category: 'stat', trouble: 'Outrage', title: '{rival} posts receipts', cast: '{rival.handle} (rival)',
+    expression: 'Shocked', story: '{rival} posted a slideshow of "proof". It is mostly blurry, but it is trending.',
     causePost: { authorId: 'sasha', caption: 'RECEIPTS 🧾 swipe ➡️' },
     choices: [
       { label: 'Go live, explain', outcome: 'A damage-control livestream is now open in Action → Special.', change: {}, opensSpecial: 'damage-control' },
@@ -146,11 +146,11 @@ const CORE_EVENTS: GameEvent[] = [
     ],
   },
   {
-    id: 'sasha-collab', category: 'stat', title: 'Sasha offers a collab', cast: '@sasha.slays (rival)',
-    expression: 'Smug', story: 'After your apology, Sasha slides into your DMs: "collab? borrow my audience 👀"',
+    id: 'sasha-collab', category: 'stat', title: '{rival} offers a collab', cast: '{rival.handle} (rival)',
+    expression: 'Smug', story: 'After your apology, {rival} slides into your DMs: "collab? borrow my audience 👀"',
     choices: [
-      { label: 'Accept her offer', outcome: 'Sasha is now a Friend: collabs with her are easy.', change: {}, size: { fans: 2 }, flag: 'ally:sasha' },
-      { label: 'Politely decline', outcome: 'She leaves you on read. Classic.', change: {} },
+      { label: 'Accept {rival.his} offer', outcome: '{rival} is now a Friend: collabs with {rival.him} are easy.', change: {}, size: { fans: 2 }, flag: 'ally:sasha' },
+      { label: 'Politely decline', outcome: '{rival.She} leaves you on read. Classic.', change: {} },
     ],
   },
 
@@ -201,26 +201,35 @@ const CORE_EVENTS: GameEvent[] = [
     ],
   },
   {
-    id: 'rival-passed', category: 'stat', title: 'You passed @sasha.slays', cast: '@sasha.slays (rival)',
-    expression: 'Delighted', story: 'Months of rivalry, and today your follower count is bigger than hers. She has posted a picture of the sunset captioned "some of us have peace".',
+    id: 'rival-passed', category: 'stat', title: 'You passed {rival.handle}', cast: '{rival.handle} (rival)',
+    expression: 'Delighted', story: 'Months of rivalry, and today your follower count is bigger than {rival.hers}. {rival.She} has posted a picture of the sunset captioned "some of us have peace".',
     choices: [
       { label: 'Celebrate quietly', outcome: 'You screenshot it. Just for you. You look at it eleven times.', change: {}, size: { fans: 1 } },
-      { label: 'Post about it', outcome: 'The internet loves a comeback; Sasha does not.', change: { heat: 4, trouble: 'Outrage' }, size: { fans: 2, haters: 1 }, feedPost: 'not to be dramatic but… we did it 🏆' },
+      { label: 'Post about it', outcome: 'The internet loves a comeback; {rival} does not.', change: { heat: 4, trouble: 'Outrage' }, size: { fans: 2, haters: 1 }, feedPost: 'not to be dramatic but… we did it 🏆' },
     ],
   },
   {
-    id: 'sasha-fan', category: 'stat', title: 'Sasha thinks you are a fan now', cast: '@sasha.slays (rival)',
-    expression: 'Smug', story: 'You liked her post. She noticed, screenshotted it, and pinned it.',
+    id: 'sasha-fan', category: 'stat', title: '{rival} thinks you are a fan now', cast: '{rival.handle} (rival)',
+    expression: 'Smug', story: 'You liked {rival.his} post. {rival.She} noticed, screenshotted it, and pinned it.',
     choices: [
-      { label: 'Play along', outcome: 'Her fans find it funny. So do yours.', change: {}, size: { fans: 1 } },
+      { label: 'Play along', outcome: '{rival.His} fans find it funny. So do yours.', change: {}, size: { fans: 1 } },
       { label: 'Deny everything', outcome: 'The denial is funnier than the like. Mostly to other people.', change: {}, size: { haters: 1 } },
     ],
   },
+  // M11 S4: dating privately carries a small chance of a rumour (game/hangouts.ts nightSocial).
   {
-    id: 'rival-took-deal', category: 'stat', title: 'Sasha took your deal', cast: '@sasha.slays (rival)',
-    expression: 'Upset', story: 'You missed the due day. The brand went to Sasha instead, and she made sure everyone saw.',
+    id: 'dating-rumour', category: 'stat', title: 'Dating rumours', cast: 'A gossip account',
+    expression: 'Shocked', story: 'Someone posted a blurry photo of you on a date. The comments are already guessing who it is.',
     choices: [
-      { label: 'Let it go', outcome: 'Quiet, but followers drift to her.', change: {}, fanLossShare: 0.04 },
+      { label: 'Confirm it', outcome: 'Shippers lose their minds. You are a couple in public now.', change: { heat: 6, trouble: 'Obsession' }, size: { fans: 1 }, flag: 'romance:public' },
+      { label: 'No comment', outcome: 'The guessing goes on for days.', change: { heat: 3, trouble: 'Obsession' } },
+    ],
+  },
+  {
+    id: 'rival-took-deal', category: 'stat', title: '{rival} took your deal', cast: '{rival.handle} (rival)',
+    expression: 'Upset', story: 'You missed the due day. The brand went to {rival} instead, and {rival.she} made sure everyone saw.',
+    choices: [
+      { label: 'Let it go', outcome: 'Quiet, but followers drift to {rival.him}.', change: {}, fanLossShare: 0.04 },
       { label: 'Call it out', outcome: 'Fewer leave, but the comments turn ugly.', change: { heat: 6, trouble: 'Outrage' }, size: { haters: 1 }, fanLossShare: 0.02 },
     ],
   },

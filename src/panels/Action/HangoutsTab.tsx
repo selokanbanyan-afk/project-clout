@@ -1,0 +1,86 @@
+// ─────────────────────────────────────────────────────────────
+// HANGOUTS (M11 S4): spend time with someone. Pick a person, then a
+// spot. One button with fixed effects (R1): the cost, the slots, the
+// bond it adds and the Burnout it cools, shown up front. Dates appear
+// once there is a spark (or with your partner). People can say no:
+// the odds are words, never percentages, as in the relationship panel.
+// ─────────────────────────────────────────────────────────────
+
+import { useState } from 'react';
+import { useGameState } from '../../app/useGameState';
+import { PersonPic } from '../../character/PersonPic';
+import { Chip, LockOverlay, Stat } from '../../components/Bits';
+import { findCreator } from '../../data/creators';
+import { HANGOUT_SPOTS } from '../../data/hangouts';
+import { ROMANCE } from '../../config/socialConfig';
+import { ODDS_LINES, ODDS_WORDS } from '../../data/socialLines';
+import { askHangout } from '../../game/commands';
+import { bookedWith, canDate, hangoutDecline, hangoutPeople, isPartner, spotState } from '../../game/hangouts';
+import { getHeatBand } from '../../game/selectors';
+import { bondLevel, bondScore, roleOf } from '../../game/social';
+import { formatMoney } from '../../utils/format';
+
+export function HangoutsTab({ onCommitted, initialPerson }: { onCommitted: () => void; initialPerson?: string }) {
+  const state = useGameState();
+  const people = hangoutPeople(state);
+  const [who, setWho] = useState<string>(initialPerson && people.includes(initialPerson) ? initialPerson : people[0]);
+  const [asDate, setAsDate] = useState(false);
+  const dating = canDate(state, who);
+  const date = asDate && dating;
+  const decline = hangoutDecline(state, who);
+  const odds = decline <= ODDS_LINES.yes ? 'yes' : decline >= ODDS_LINES.no ? 'no' : 'maybe';
+  const oddsWords = `${ODDS_WORDS[odds]}${odds === 'no' && getHeatBand(state.player) === 'Danger' ? ': your Heat' : ''}`;
+
+  return (
+    <div className="hang">
+      <div className="hang-people" role="listbox" aria-label="Who">
+        {people.map((id) => {
+          const c = findCreator(id);
+          const tag = roleOf(state, id) === 'bestFriend' ? 'Best friend' : isPartner(state, id) ? 'Partner' : bondLevel(bondScore(state, id));
+          return (
+            <button key={id} type="button" role="option" aria-selected={who === id} className={`hang-person ${who === id ? 'is-on' : ''}`} onClick={() => { setWho(id); setAsDate(false); }}>
+              <PersonPic id={id} />
+              <span className="hang-person__name">{c?.handle ?? id}</span>
+              <span className="small muted">{bookedWith(state, id) ? 'Booked today' : tag}</span>
+            </button>
+          );
+        })}
+      </div>
+
+      <div className="hang-bar">
+        {dating ? (
+          <div className="seg" role="tablist" aria-label="Kind">
+            <button type="button" role="tab" aria-selected={!date} className={!date ? 'is-on' : ''} onClick={() => setAsDate(false)}>Hang out</button>
+            <button type="button" role="tab" aria-selected={date} className={date ? 'is-on' : ''} onClick={() => setAsDate(true)}>Date 💞</button>
+          </div>
+        ) : <span />}
+        <Chip tone={odds === 'no' ? 'warn' : 'plain'}>{oddsWords}</Chip>
+      </div>
+
+      <div className="job-grid">
+        {HANGOUT_SPOTS.filter((s) => (date ? s.date : !s.dateOnly)).map((spot) => {
+          const can = spotState(state, who, spot, date);
+          return (
+            <button
+              key={spot.id}
+              type="button"
+              className="job-card lockable"
+              disabled={!can.ok}
+              onClick={() => { if (!can.ok) return; onCommitted(); askHangout(who, spot.id, date); }}
+              title={can.ok ? `${date ? 'Date' : 'Hang out'}: ${spot.name}` : can.why}
+            >
+              <strong>{spot.name}</strong>
+              <span className="job-card__pay">{spot.cost ? formatMoney(spot.cost) : 'Free'}</span>
+              <span className="job-card__meta">
+                <Stat icon="slot" value={spot.slots} label="Slots" tone="muted" />
+                <Stat icon="bond" value={`+${Math.round(spot.bond * (date ? ROMANCE.dateBond : 1))}`} label="Bond" tone="good" />
+                <Stat icon="heat" value={`▼${-spot.burnout}`} label="Burnout Heat cooled" tone="good" />
+              </span>
+              {!can.ok && <LockOverlay why={can.why} />}
+            </button>
+          );
+        })}
+      </div>
+    </div>
+  );
+}

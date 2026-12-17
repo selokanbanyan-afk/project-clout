@@ -1,30 +1,26 @@
 // ─────────────────────────────────────────────────────────────
-// CHARACTER VIEW (M10; animated in the M10 expansion, ADR-033): the
-// player's character on a canvas, drawn by the Character v0.6 rig.
-// It draws at 1× (the art's own pixels) and the stylesheet scales it
-// by a whole number with crisp pixels, so nothing is ever stretched.
+// CHARACTER VIEW (M10; Neon Editorial rig since M12-1, ADR-038): the
+// player's character on a canvas. It draws at 1× (the art's own
+// pixels) and the stylesheet scales it by a whole number with crisp
+// pixels, so nothing is ever stretched.
 //
 // What the character is doing (`activity`):
-//   idle   the Studio idle clip, looping (the default)
-//   phone  the Action phone-use clip, looping
-//   pose   a pose and expression held, with a blink every few seconds
-//          (the composer's preview)
+//   idle   standing and breathing, blinking, now and then a glance to
+//          the side or a short idle pose (the default)
+//   phone  using the phone (while Action is open)
+//   pose   a pose and face held, breathing and blinking (the composer)
 //   still  one picture, no motion (thumbnails, the profile still)
 //
-// Switching between idle, phone and pose runs a short bridge: about
-// 4 frames at the clips' 12 frames a second, the bones moving from
-// where they are to the next activity's first frame in whole-pixel
-// steps; hands and props change halfway. (v0.6 has no blend between
-// clips, so the game makes this one, decision B13.)
-//
-// The background-motion setting does not affect the character (lead,
-// Dec 16). A hidden tab stops it, as the browser stops frames.
+// Any pose blends into the next in 0.22 s (the rig mixes skeletons, so
+// there is no jump). About 20 frames a second: a frame costs a few
+// milliseconds. The background-motion setting does not stop the
+// character (lead, Dec 16); a hidden tab does, as the browser stops frames.
+// Walking needs a floor: it comes with the home scenes (M12-2).
 // ─────────────────────────────────────────────────────────────
 
 import { useEffect, useRef, type CSSProperties } from 'react';
-import { rigCharacter, type CharacterLook } from '../data/character';
-import { FULL_VIEW, HEAD_VIEW, clipPlayer, paint, ready, renderCharacter, unknownPieces, type Clip, type ClipId, type RigCharacter } from './characterAssets';
-import type { ClipPlayer, Rig } from './rig6';
+import { rigCharacter, type CharacterLook, type WornPiece } from '../data/character';
+import { CT, FULL_VIEW, HEAD_VIEW, crop, paint, toNeon, type NeonSkeleton, type RigCharacter } from './characterAssets';
 
 export type Activity =
   | { kind: 'idle' }
@@ -34,7 +30,7 @@ export type Activity =
 
 type Props = {
   look: CharacterLook;
-  wardrobe: string[];
+  wardrobe: WornPiece[];
   activity?: Activity;
   view?: 'full' | 'head';
   scale?: number;
@@ -42,131 +38,101 @@ type Props = {
   label?: string;
 };
 
-const FPS = 12;
-const BRIDGE_FRAMES = 4;
-const BLINK_EVERY = 4.2;
-const BLINK = ['half', 'closed', 'half'];
+const FRAME_MS = 50;
+const BLEND = 0.22;
+const BLINK_EVERY = 3.9;
+/** Idle: each 12-second loop holds one idle pose from 5 s to 7.6 s and glances aside from 9.4 s to 10.6 s. */
+const IDLE_POSE_AT: [number, number] = [5, 7.6];
+const GLANCE_AT: [number, number] = [9.4, 10.6];
+const IDLE_POSES = ['hips', 'relaxed', 'pockets', 'crossed', 'neck'];
+const ease = (k: number) => k * k * (3 - 2 * k);
 
-type PoseData = { bones: Record<string, { rot?: number; x?: number; y?: number }>; hands?: unknown; props?: unknown; face?: Record<string, unknown>; draw_order?: unknown };
-type Bridge = { from: PoseData; to: PoseData; expression: string; frame: number; next: Activity };
-
-const clone = <T,>(v: T): T => JSON.parse(JSON.stringify(v));
-const clipOf = (a: Activity): ClipId | null => (a.kind === 'idle' ? 'studio_idle' : a.kind === 'phone' ? 'action_phone' : null);
-const sameActivity = (a: Activity, b: Activity) => JSON.stringify(a) === JSON.stringify(b);
-
-/** A pose between two poses: rotations eased, offsets rounded to whole pixels; hands, props and draw order switch halfway. */
-function between(from: PoseData, to: PoseData, k: number): PoseData {
-  const ease = k < 0.5 ? 2 * k * k : 1 - 2 * (1 - k) * (1 - k);
-  const bones: PoseData['bones'] = {};
-  for (const name of new Set([...Object.keys(from.bones ?? {}), ...Object.keys(to.bones ?? {})])) {
-    const a = from.bones?.[name] ?? {};
-    const b = to.bones?.[name] ?? {};
-    const lerp = (x = 0, y = 0) => x + (y - x) * ease;
-    bones[name] = { rot: lerp(a.rot, b.rot), x: Math.round(lerp(a.x, b.x)), y: Math.round(lerp(a.y, b.y)) };
-  }
-  const late = k >= 0.5 ? to : from;
-  return { bones, hands: late.hands, props: late.props, draw_order: late.draw_order, face: {} };
+/** What to draw at time t (seconds since the activity began). */
+function frameFor(a: Activity, t: number): { pose: string; expression: string; turn?: 'look'; dir?: 1 | -1; blink: boolean } {
+  const blink = a.kind !== 'still' && t % BLINK_EVERY > BLINK_EVERY - 0.14;
+  if (a.kind === 'phone') return { pose: 'phone', expression: 'calm', blink };
+  if (a.kind === 'pose') return { pose: a.pose, expression: a.expression, blink };
+  if (a.kind === 'still') return { pose: a.pose ?? 'stand', expression: a.expression ?? 'calm', blink: false };
+  // Idle: a 12-second loop; a different idle pose each loop, and a glance between.
+  const loop = Math.floor(t / 12), at = t % 12;
+  if (at >= IDLE_POSE_AT[0] && at < IDLE_POSE_AT[1]) return { pose: IDLE_POSES[loop % IDLE_POSES.length], expression: 'calm', blink };
+  if (at >= GLANCE_AT[0] && at < GLANCE_AT[1]) return { pose: 'stand', expression: 'calm', turn: 'look', dir: loop % 2 ? 1 : -1, blink };
+  return { pose: 'stand', expression: 'calm', blink };
 }
 
 export function CharacterView({ look, wardrobe, activity = { kind: 'idle' }, view = 'full', scale, className = '', label }: Props) {
   const canvas = useRef<HTMLCanvasElement>(null);
   const live = useRef({
-    rig: null as Rig | null,
-    clips: null as Record<ClipId, Clip> | null,
     character: null as RigCharacter | null,
-    players: {} as Partial<Record<ClipId, ClipPlayer>>,
-    current: activity,
-    target: activity,
-    started: 0,
-    bridge: null as Bridge | null,
-    lastFrame: -1,
-    lastKey: '',
-    /** Starts the frame loop if it has stopped (a still stops it once drawn). */
+    activity,
+    started: performance.now(),
+    /** The pose on screen and its skeleton, for blending into the next one. */
+    pose: '',
+    from: null as NeonSkeleton | null,
+    last: null as NeonSkeleton | null,
+    blendAt: -9,
+    lastDraw: 0,
+    drawnStill: false,
     wake: () => {},
   });
   const viewBox = view === 'head' ? HEAD_VIEW : FULL_VIEW;
-  const charKey = JSON.stringify([look.body, look.tone, look.face, look.hair, wardrobe]);
+  const charKey = JSON.stringify([look, wardrobe]);
 
-  // The character (re-made when the look or the outfit changes); kept frames are cleared.
+  // The character (re-made when the look or the outfit changes).
   useEffect(() => {
     const s = live.current;
-    let alive = true;
-    ready().then(({ rig, clips }) => {
-      if (!alive) return;
-      const c = rigCharacter(look, wardrobe) as RigCharacter;
-      const unknown = new Set(unknownPieces(rig, c));
-      if (unknown.size) c.wardrobe = c.wardrobe.filter((w) => !unknown.has(typeof w === 'string' ? w : w.id));
-      s.rig = rig; s.clips = clips; s.character = c;
-      for (const p of Object.values(s.players)) p?.setCharacter(c);
-      s.lastFrame = -1; s.lastKey = '';
-      s.wake();
-    }).catch((err) => console.warn('character load failed', err));
-    return () => { alive = false; };
+    s.character = rigCharacter(look, wardrobe) as RigCharacter;
+    s.drawnStill = false;
+    s.lastDraw = 0;
+    s.wake();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [charKey]);
 
-  // A new activity: bridge to it (or cut, for stills and first draws).
+  // A new activity: the next frames blend into it.
   useEffect(() => {
     const s = live.current;
-    if (sameActivity(activity, s.target)) return;
-    s.target = activity;
-    if (!s.rig || activity.kind === 'still' || s.current.kind === 'still' || s.lastKey === '') { s.current = activity; s.started = performance.now(); s.bridge = null; s.lastKey = ''; s.wake(); return; }
-    const from = poseNow(s, performance.now());
-    const to = firstPose(s, activity);
-    if (!from || !to) { s.current = activity; s.started = performance.now(); return; }
-    s.bridge = { from, to: to.pose, expression: to.expression, frame: 0, next: activity };
+    if (JSON.stringify(activity) === JSON.stringify(s.activity)) return;
+    s.activity = activity;
     s.started = performance.now();
+    s.drawnStill = false;
+    s.lastDraw = 0;
     s.wake();
   }, [activity]);
 
   // The frame loop.
   useEffect(() => {
     let raf = 0;
+    const draw = (now: number) => {
+      const s = live.current;
+      const target = canvas.current;
+      if (!s.character || !target) return;
+      if (s.activity.kind === 'still' && s.drawnStill) return;
+      if (now - s.lastDraw < FRAME_MS) return;
+      s.lastDraw = now;
+      const t = (now - s.started) / 1000;
+      const f = frameFor(s.activity, t);
+      const n = toNeon(s.character, f.pose, f.expression);
+      const style = CT.styles.neon;
+      let skeleton: NeonSkeleton | undefined;
+      if (s.activity.kind !== 'still') {
+        // Blend from the last pose into a new one.
+        if (n.pose !== s.pose) { s.from = s.last; s.blendAt = now; s.pose = n.pose; }
+        skeleton = CT.solve(style, n.character, n.pose, t);
+        const k = (now - s.blendAt) / 1000 / BLEND;
+        if (s.from && k < 1) skeleton = CT.mix(s.from, skeleton, ease(Math.max(0, k)));
+        s.last = skeleton;
+      }
+      const img = CT.render(n.character, { style: 'neon', pose: n.pose, expression: n.expression, t: s.activity.kind === 'still' ? 0 : t, blink: f.blink, turn: f.turn, dir: f.dir, skeleton });
+      paint(target, crop(img, viewBox));
+      if (s.activity.kind === 'still') s.drawnStill = true;
+    };
     const tick = (now: number) => {
       draw(now);
       const s = live.current;
       // A still that has been drawn needs no more frames.
-      raf = s.current.kind === 'still' && !s.bridge && s.lastKey !== '' ? 0 : requestAnimationFrame(tick);
+      raf = s.activity.kind === 'still' && s.drawnStill ? 0 : requestAnimationFrame(tick);
     };
     live.current.wake = () => { if (!raf) raf = requestAnimationFrame(tick); };
-    const draw = (now: number) => {
-      const s = live.current;
-      const target = canvas.current;
-      if (!s.rig || !s.character || !s.clips || !target) return;
-      const frame = Math.floor(((now - s.started) / 1000) * FPS);
-      if (s.bridge) {
-        if (frame === s.lastFrame) return;
-        s.lastFrame = frame;
-        const b = s.bridge;
-        if (frame >= BRIDGE_FRAMES) { s.bridge = null; s.current = b.next; s.started = now; s.lastFrame = -1; return; }
-        const k = (frame + 1) / BRIDGE_FRAMES;
-        paint(target, s.rig.render(s.character, between(b.from, b.to, k), b.expression, { scale: 1, mode: 'native', view: viewBox }));
-        return;
-      }
-      const a = s.current;
-      const clip = clipOf(a);
-      if (clip) {
-        const player = (s.players[clip] ??= clipPlayer(s.rig, s.character, s.clips[clip]));
-        const f = player.at((now - s.started) / 1000);
-        if (!f.changed && s.lastKey === clip) return;
-        s.lastKey = clip;
-        paint(target, f.image, viewBox);
-        return;
-      }
-      const pose = a.kind === 'pose' || a.kind === 'still' ? a.pose ?? 'stand' : 'stand';
-      const expression = a.kind === 'pose' || a.kind === 'still' ? a.expression ?? 'calm' : 'calm';
-      if (s.lastKey === 'still' && a.kind === 'still') return;
-      // A blink every few seconds while posing (three frames: half, closed, half).
-      const t = (now - s.started) / 1000;
-      const inBlink = a.kind === 'pose' ? Math.floor(((t % BLINK_EVERY) - (BLINK_EVERY - 0.3)) * FPS) : -1;
-      const eyes = inBlink >= 0 && inBlink < BLINK.length && expression !== 'asleep' ? BLINK[inBlink] : null;
-      const key = a.kind === 'still' ? 'still' : JSON.stringify([pose, expression, eyes]);
-      if (key === s.lastKey) return;
-      s.lastKey = key;
-      let poseData: string | PoseData = pose;
-      if (eyes) { poseData = clone(s.rig.resolvePose(pose)) as PoseData; poseData.face = { ...(poseData.face ?? {}), eyes }; }
-      paint(target, renderCharacter(s.rig, s.character, poseData, expression, viewBox));
-    };
     raf = requestAnimationFrame(tick);
     return () => { cancelAnimationFrame(raf); raf = 0; live.current.wake = () => {}; };
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -175,25 +141,4 @@ export function CharacterView({ look, wardrobe, activity = { kind: 'idle' }, vie
   const [, , w, h] = viewBox;
   const style = scale ? ({ width: `${w * scale}px`, height: `${h * scale}px` } as CSSProperties) : undefined;
   return <canvas ref={canvas} className={`charview charview--${view} ${className}`} width={w} height={h} style={style} role="img" aria-label={label ?? 'Your character'} data-activity={activity.kind} />;
-}
-
-/** The pose on screen right now (a clip's sample or the held pose). */
-function poseNow(s: { rig: Rig | null; clips: Record<ClipId, Clip> | null; current: Activity; started: number }, now: number): PoseData | null {
-  if (!s.rig || !s.clips) return null;
-  const clip = clipOf(s.current);
-  if (clip) return clone(s.rig.sampleClip(s.clips[clip], (now - s.started) / 1000).pose) as PoseData;
-  if (s.current.kind === 'pose') return clone(s.rig.resolvePose(s.current.pose)) as PoseData;
-  return clone(s.rig.resolvePose('stand')) as PoseData;
-}
-
-/** The first frame of an activity: its pose and face. */
-function firstPose(s: { rig: Rig | null; clips: Record<ClipId, Clip> | null }, a: Activity): { pose: PoseData; expression: string } | null {
-  if (!s.rig || !s.clips) return null;
-  const clip = clipOf(a);
-  if (clip) {
-    const sample = s.rig.sampleClip(s.clips[clip], 0);
-    return { pose: clone(sample.pose) as PoseData, expression: sample.expression ?? 'calm' };
-  }
-  if (a.kind === 'pose') return { pose: clone(s.rig.resolvePose(a.pose)) as PoseData, expression: a.expression };
-  return { pose: clone(s.rig.resolvePose('stand')) as PoseData, expression: 'calm' };
 }

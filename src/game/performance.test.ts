@@ -76,12 +76,12 @@ describe('invariant 3: a 3★ Manual post beats Automatic', () => {
 
 describe('invariant 5: every Heat rise keeps its own trouble type', () => {
   it('Spicy and Landmark add two entries', () => {
-    const s = makeState();
+    const s = makeState({ Tops: 'white-tee', Bottoms: 'jeans' }); // dressed: underwear adds its own Heat (Dec 17)
     const a = assessPost(s, 'photo', { ...OPTS, tone: 'spicy', location: 'landmark' }, { kind: 'auto' });
     expect(a.heat.map((h) => h.trouble).sort()).toEqual(['Legal', 'Outrage']);
   });
   it('safe locations add no Heat', () => {
-    const s = makeState();
+    const s = makeState({ Tops: 'white-tee', Bottoms: 'jeans' });
     for (const location of ['home', 'park', 'thrift'] as const) {
       expect(assessPost(s, 'photo', { ...OPTS, location }, { kind: 'auto' }).heat).toEqual([]);
     }

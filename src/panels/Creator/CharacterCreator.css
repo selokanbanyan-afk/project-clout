@@ -6,10 +6,10 @@
 .creator__set { position: relative; flex: 1; min-height: 0; display: grid; place-items: end center; padding-bottom: 6%; border-radius: var(--r); background: var(--stage); overflow: hidden; container: cset / size; }
 .creator__set::before { content: ""; position: absolute; inset: 0; background: radial-gradient(ellipse 40% 60% at 50% 58%, rgba(255, 255, 255, .18), transparent 72%); }
 .creator__set::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 18%; background: linear-gradient(180deg, rgba(255, 255, 255, .12), rgba(255, 255, 255, .03)); box-shadow: 0 -1px 0 rgba(255, 255, 255, .2); }
-.creator__figure { position: relative; z-index: 1; --z: 2; width: calc(82px * var(--z)); height: calc(150px * var(--z)); } /* Character v0.6 full view: 82×150 */
+.creator__figure { position: relative; z-index: 1; --z: 2; width: calc(112px * var(--z)); height: calc(170px * var(--z)); } /* Neon full view: 112×170 (M12-1) */
 @container cset (min-height: 470px) { .creator__figure { --z: 3; } }
 @container cset (min-height: 620px) { .creator__figure { --z: 4; } }
-@container cset (max-height: 300px) { .creator__figure { --z: 1; } }
+@container cset (max-height: 340px) { .creator__figure { --z: 1; } }
 .creator__tools { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
 .creator__stage, .creator__tools { min-width: 0; }
 .creator .creator__tools .seg { flex-wrap: nowrap; max-width: 100%; overflow-x: auto; scrollbar-width: none; border-radius: 12px; }
@@ -75,3 +75,10 @@
 .cstep--now .cstep__l { font-weight: 700; }
 .cstep--next .cstep__n { opacity: .55; }
 @container app (max-width: 599px) { .cstep__l { font-size: 11px; } .cstep { min-width: 48px; } }
+
+/* Lead, Dec 17: body and build pictures in undergarments */
+.creator__thumbs--body { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.creator__thumbs--body .creator__thumb canvas { width: 100%; height: auto; max-width: 112px; }
+
+/* One line at the top of a step (preview 9: said once, not on every row). */
+.creator__lead { margin: 0 0 var(--space-2); font-size: var(--font-size-small); }

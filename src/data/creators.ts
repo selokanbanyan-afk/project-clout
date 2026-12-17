@@ -1,11 +1,12 @@
 // ─────────────────────────────────────────────────────────────
 // CREATORS AND BRANDS in Flaunt (SD 2.7–2.10). All fictional.
-// The other creators are the character kit's roster (SD 2.9);
-// whether the roster's Sasha is @sasha.slays is OPEN (proposed yes).
+// M11: creators are built from data/people.ts (one Person each).
 // SAFE TO EXPERIMENT.
 // ─────────────────────────────────────────────────────────────
 
 import type { ReputationBand, TierName } from '../config/gameConfig';
+import { REPUTATION_LINES } from '../config/eventsConfig';
+import { PEOPLE } from './people';
 
 export type Creator = {
   id: string;
@@ -14,28 +15,43 @@ export type Creator = {
   repBand: ReputationBand;
   /** Followers as a multiple of the player's (rivals track the player, SD 2.8). */
   followerFactor: number;
+  /** A fixed follower count instead of a multiple (M11: the Best Friend). */
+  fixedFollowers?: number;
+  /** Both rivals carry this; only the player's own rival (rivalFor) acts as one (M11, S-D5). */
   isRival?: boolean;
+  isBestFriend?: boolean;
+  /** Posts in the feed's daily rotation (M11: the six creators v0.6 had). */
+  inRotation?: boolean;
   bio: string;
   /** What they usually post (SD 2.15 kinds). */
   postKind: 'photo' | 'video' | 'stream';
   /** PLACEHOLDER captions for generated posts (Milestone 3, O-12), used in turn. */
   captions: string[];
+  /** The rival only: captions by the player's niche. */
+  nicheCaptions?: Record<string, string[]>;
 };
 
-export const CREATORS: Creator[] = [
-  { id: 'sasha', handle: '@sasha.slays', niche: 'Fashion', repBand: 'Controversial', followerFactor: 1.5, isRival: true, bio: 'The copy accuser. Always wears it first. Allegedly.', postKind: 'photo', captions: ['trend? i AM the trend', 'wore it first. as usual', 'new fit, same queen', 'if you saw this somewhere else, it was here first'] },
-  { id: 'lena', handle: '@lena.lifts', niche: 'Sport', repBand: 'Beloved', followerFactor: 1.1, bio: 'Morning workouts and very loud protein shakes.', postKind: 'video', captions: ['10-minute desk stretch', 'leg day, emotionally', 'protein shake taste test (pain)', 'morning run, 6am, why'] },
-  { id: 'rio', handle: '@rio.creates', niche: 'Comedy', repBand: 'Relatable', followerFactor: 0.8, bio: 'Murals, bits and the occasional mural bit.', postKind: 'video', captions: ['painted a mural of my landlord (affectionate)', 'rating pigeons out of 10', 'this bit took 9 hours', 'my cat reviews my art'] },
-  { id: 'priya', handle: '@priya.paints', niche: 'Fashion', repBand: 'Beloved', followerFactor: 0.6, bio: 'Hand-painted denim. Slow fashion, fast replies.', postKind: 'photo', captions: ['drying rack full of painted tees', 'hand-painted denim, round two', 'slow fashion, fast coffee', 'paint on everything i own'] },
-  { id: 'june', handle: '@june.blooms', niche: 'Fashion', repBand: 'Relatable', followerFactor: 1.0, bio: 'Cottagecore every day of the year.', postKind: 'photo', captions: ['picnic fit, no picnic', 'linen season never ends', 'found the perfect meadow', 'flowers in my bag again'] },
-  { id: 'nova', handle: '@nova.void', niche: 'Gaming', repBand: 'Controversial', followerFactor: 2.4, bio: 'Big name. Bigger opinions.', postKind: 'stream', captions: ['stream recap: 9 hours, 0 wins', 'hot take incoming', 'new setup tour', 'the chat chose violence'] },
-  // Milestone 6: one rival per new niche (SD 4.4 archetypes). PLACEHOLDER handles and captions: characters are ours to design later.
-  { id: 'joke-thief', handle: '@stolen.bits', niche: 'Comedy', repBand: 'Controversial', followerFactor: 1.5, isRival: true, bio: 'The joke thief. Posts your bit an hour later, louder.', postKind: 'video', captions: ['original joke (mine) (do not check)', 'did this bit first, probably', 'new sketch, familiar punchline', 'comedy is sharing. mostly yours'] },
-  { id: 'rage-streamer', handle: '@rage.quit.rex', niche: 'Gaming', repBand: 'Infamous', followerFactor: 1.5, isRival: true, bio: 'The rage streamer. Loses loudly, every night.', postKind: 'stream', captions: ['the controller is broken (again)', '11 hour stream, 11 broken things', 'chat is wrong and i can prove it', 'not mad. typing in caps for fun'] },
-  { id: 'harsh-critic', handle: '@zero.stars.ever', niche: 'Travel', repBand: 'Controversial', followerFactor: 1.5, isRival: true, bio: 'The critic who hates everything. Two stars is a compliment.', postKind: 'video', captions: ['one star. the napkin was damp', 'overrated: this whole city', 'ate it so you never have to', 'tourist trap review, part 40'] },
-  { id: 'supplement-guru', handle: '@shake.guru', niche: 'Sport', repBand: 'Controversial', followerFactor: 1.5, isRival: true, bio: 'The supplement guru. Every problem is a shake.', postKind: 'video', captions: ['link in bio fixes everything', 'abs are a mindset (and a shake)', 'my secret? the code GURU10', 'cardio is a scam, buy this'] },
-  { id: 'theo', handle: '@theo.drip', niche: 'Fashion', repBand: 'Relatable', followerFactor: 0.9, bio: 'Streetwear, sneakers, more sneakers.', postKind: 'video', captions: ['rating my sneakers out of 10 (all 10s)', 'fit check: streetwear edition', 'thrift haul, no regrets', 'laces: a deep dive'] },
-];
+/** A reputation band from an account's hater share (the player's lines, SD 3.4). */
+function bandOf(score: number): ReputationBand {
+  return (REPUTATION_LINES.find((l) => score < l.below) ?? REPUTATION_LINES[REPUTATION_LINES.length - 1]).band;
+}
+
+/** M11: every Flaunt account belongs to a Person (data/people.ts); this flat view keeps older callers working. */
+export const CREATORS: Creator[] = PEOPLE.map((p) => ({
+  id: p.id,
+  handle: p.account.handle,
+  niche: p.account.niche,
+  repBand: bandOf(p.account.repScore),
+  followerFactor: p.account.followerFactor,
+  fixedFollowers: p.account.fixedFollowers,
+  isRival: p.kind === 'rival' || undefined,
+  isBestFriend: p.kind === 'bestFriend' || undefined,
+  inRotation: p.account.inRotation,
+  bio: p.account.bio,
+  postKind: p.account.postKind,
+  captions: p.account.captions,
+  nicheCaptions: p.account.nicheCaptions,
+}));
 
 export type Brand = {
   id: string;

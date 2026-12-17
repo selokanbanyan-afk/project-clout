@@ -1,0 +1,118 @@
+/* ── Netspace Pixel (ADR-048): the plates, screens and action colour of styles/netspace-pixel.css ──
+   plate = window title bars, browser bar, status row, taskbar (with its lit and shaded edge)
+   action = the main button and whatever is selected; screen = the dark read-outs, the same in every theme
+   taskbar-scene(-y) = the picture across the five keys, and how far up it is shifted
+   The .th-* names are the theme cards in Appearance, which show a theme that isn't in use.
+   Safe to edit. Keep plate-text and action-text readable on their colours (4.5:1). */
+:root, .th-net {
+  --color-outline: #160a30;
+  --color-screen: #21143f;
+  --color-screen-raised: #2f2058;
+  --color-plate: #4f66dc;
+  --color-plate-light: #a3b6ff;
+  --color-plate-dark: #2f3f9e;
+  --color-plate-text: #fff;
+  --color-action: #cf1b83;
+  --color-action-dark: #8a0f55;
+  --color-action-text: #fff;
+  --taskbar-scene: url('/assets/ui/backgrounds/bg_netspace_preview.png');
+  --taskbar-scene-y: -560px;
+  --color-screen-text: #f4efff;
+  --color-screen-text-muted: #b9addb;
+  --color-screen-line: #46356f;
+  --color-screen-link: #cdbcff;
+  --color-screen-edge: #8d7bc4;
+  --color-screen-gain: #8cf0a8;
+  --color-screen-loss: #ff9aa6;
+  --color-screen-dot: #5a488a;
+  --color-online: #5dff7a;
+  --color-on-outline: #fff;
+}
+html[data-theme='nebula'], .th-nebula {
+  --color-plate: #5b4fc0;
+  --color-plate-light: #8f84f0;
+  --color-plate-dark: #372d87;
+  --color-plate-text: #fff;
+  --color-action: #ccf76e;
+  --color-action-dark: #8fcf30;
+  --color-action-text: #13280a;
+  --taskbar-scene: url('/assets/ui/backgrounds/bg_nebula_preview.png');
+  --taskbar-scene-y: -690px;
+}
+html[data-theme='nostalgic'], .th-nostalgic {
+  --color-plate: #2c5fd2;
+  --color-plate-light: #7ea6ff;
+  --color-plate-dark: #173a94;
+  --color-plate-text: #fff;
+  --color-action: #cf2f6b;
+  --color-action-dark: #8e1747;
+  --color-action-text: #fff;
+  --taskbar-scene: url('/assets/ui/backgrounds/bg_nostalgic_preview.png');
+  --taskbar-scene-y: -630px;
+}
+html[data-theme='aero'], .th-aero {
+  --color-plate: #28794a;
+  --color-plate-light: #79cf92;
+  --color-plate-dark: #15492b;
+  --color-plate-text: #fff;
+  --color-action: #8be84f;
+  --color-action-dark: #3fb521;
+  --color-action-text: #072b05;
+  --taskbar-scene: url('/assets/ui/backgrounds/bg_aero_preview.png');
+  --taskbar-scene-y: -600px;
+}
+html[data-theme='sugar-gloss'], .th-sugar {
+  --color-plate: #f291be;
+  --color-plate-light: #ffd3e6;
+  --color-plate-dark: #bd5288;
+  --color-plate-text: #3d0d2d;
+  --color-action: #6be8d4;
+  --color-action-dark: #22b8a4;
+  --color-action-text: #04332e;
+  --taskbar-scene: url('/assets/ui/backgrounds/bg_sugar-gloss_preview.png');
+  --taskbar-scene-y: -500px;
+}
+html[data-theme='crimson'], .th-crimson {
+  --color-plate: #a3233a;
+  --color-plate-light: #e2596e;
+  --color-plate-dark: #5f1022;
+  --color-plate-text: #fff;
+  --color-action: #ffc23d;
+  --color-action-dark: #d98a06;
+  --color-action-text: #1a0a00;
+  --taskbar-scene: url('/assets/ui/backgrounds/bg_crimson_preview.png');
+  --taskbar-scene-y: -560px;
+}
+html[data-theme='metro'], .th-metro {
+  --color-plate: #2b2b33;
+  --color-plate-light: #62626f;
+  --color-plate-dark: #121217;
+  --color-plate-text: #fff;
+  --color-action: #ff5cb0;
+  --color-action-dark: #d11c74;
+  --color-action-text: #1a000d;
+  --taskbar-scene: url('/assets/ui/backgrounds/bg_metro_preview.png');
+  --taskbar-scene-y: -600px;
+}
+html[data-theme='night-terminal'], .th-term {
+  --color-plate: #14492f;
+  --color-plate-light: #33875b;
+  --color-plate-dark: #082415;
+  --color-plate-text: #e9fff1;
+  --color-action: #7cffb4;
+  --color-action-dark: #24c268;
+  --color-action-text: #02180b;
+  --taskbar-scene: url('/assets/ui/backgrounds/bg_night-terminal_preview.png');
+  --taskbar-scene-y: -500px;
+}
+html[data-theme='cyber-sigil'], .th-sigil {
+  --color-plate: #c5c1d3;
+  --color-plate-light: #fff;
+  --color-plate-dark: #7b7591;
+  --color-plate-text: #160a30;
+  --color-action: #8a3bf2;
+  --color-action-dark: #5a1cbc;
+  --color-action-text: #fff;
+  --taskbar-scene: url('/assets/ui/backgrounds/bg_cyber-sigil_preview.png');
+  --taskbar-scene-y: -500px;
+}

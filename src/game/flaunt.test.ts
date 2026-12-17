@@ -1,5 +1,6 @@
 // Tests for Flaunt as a social layer (Milestone 3). Run: npm test
 
+import { BOND_SET } from '../config/socialConfig';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { COLLAB, LIKE_BACK, MISSED_OFFER } from '../config/flauntConfig';
 import { continueAfterResult, continueAfterCelebration, goToSleep, moderateAutomatically, startAction, startNextDay, chooseEventOption, continueAfterEvent } from './commands';
@@ -116,7 +117,7 @@ describe('the rival (SD 2.8)', () => {
 
 describe('rapport and like-backs (SD 2.9)', () => {
   it('Mutual creators like your post back, adding likes', () => {
-    setState((s) => ({ ...s, flaunt: { ...s.flaunt, rapport: { june: 5, lena: 0 } } }));
+    setState((s) => ({ ...s, social: { ...s.social, follows: [['me', 'june'], ['june', 'me'], ['me', 'lena']], bonds: { june: { score: 5, history: [] }, lena: { score: 0, history: [] } } } }));
     startAction('photo', 'auto');
     const post = S().flaunt.feed.find((p) => p.author === 'player')!;
     const before = post.likesFinal!;
@@ -130,20 +131,24 @@ describe('rapport and like-backs (SD 2.9)', () => {
 
 describe('collab requests (SD 2.9; decided Dec 14)', () => {
   it('Mutual 30%, Friend 10%; Heat and haters raise it; Danger or a warzone make it impossible', () => {
-    setState((s) => ({ ...s, flaunt: { ...s.flaunt, rapport: { june: 5, priya: 15 } }, player: { ...s.player, fans: 9_000, haters: 2_000 } }));
+    setState((s) => ({ ...s, social: { ...s.social, follows: [['me', 'june'], ['june', 'me']], bonds: { june: { score: 5, history: [] }, priya: { score: 15, history: [] } } }, player: { ...s.player, fans: 9_000, haters: 2_000 } }));
     expect(collabOdds(S(), 'june').decline).toBeCloseTo(COLLAB.declineMutual);
     expect(collabOdds(S(), 'priya').decline).toBeCloseTo(COLLAB.declineFriend);
     expect(collabOdds(S(), 'lena').allowed).toBe(false);
     updateState((s) => ({ ...s, player: { ...s.player, trouble: { Outrage: 60, Legal: 0, Obsession: 0, Burnout: 0 } } }));
     expect(collabOdds(S(), 'june').decline).toBeCloseTo(COLLAB.declineMutual + COLLAB.heatAdds.Hot);
+    // S-D6: in Danger Heat the player may ask, but everyone says no, in the Inbox.
     updateState((s) => ({ ...s, player: { ...s.player, trouble: { Outrage: 80, Legal: 0, Obsession: 0, Burnout: 0 } } }));
-    expect(collabOdds(S(), 'priya').allowed).toBe(false);
+    expect(collabOdds(S(), 'priya').decline).toBe(1);
+    requestCollab('priya');
+    expect(S().flaunt.collab).toBeNull();
+    expect(S().social.inbox?.[0]).toMatchObject({ from: 'priya', kind: 'collabNo' });
     updateState((s) => ({ ...s, player: { ...s.player, trouble: { Outrage: 0, Legal: 0, Obsession: 0, Burnout: 0 }, fans: 3_000, haters: 7_000 } }));
     expect(collabOdds(S(), 'priya').allowed).toBe(false);
   });
 
   it('an accepted collab is made from the Action tab and makes them a Friend', () => {
-    setState((s) => ({ ...s, flaunt: { ...s.flaunt, rapport: { june: 5 } } }));
+    setState((s) => ({ ...s, social: { ...s.social, follows: [...s.social.follows, ['me', 'june'], ['june', 'me']], bonds: { ...s.social.bonds, june: { score: 5, history: [] } } } }));
     vi.spyOn(Math, 'random').mockReturnValue(0.99);
     requestCollab('june');
     expect(S().flaunt.collab?.creatorId).toBe('june');
@@ -151,7 +156,8 @@ describe('collab requests (SD 2.9; decided Dec 14)', () => {
     startAction('collab', 'auto');
     const post = S().flaunt.feed.find((p) => p.author === 'player')!;
     expect(post.partner).toBe('june');
-    expect(S().flaunt.rapport.june).toBe(COLLAB.friendRapport);
+    expect(S().social.bonds.june.score).toBe(BOND_SET.collab);
+    expect(S().social.bonds.june.history[0].text).toBe('You collabbed');
     expect(S().flaunt.collab).toBeNull();
   });
 
@@ -199,7 +205,7 @@ describe('persistence across screens and days', () => {
     // Settled at night; a Popular post keeps gaining while Still trending (SD 2.3).
     expect(S().flaunt.feed.find((p) => p.id === mine.id)!.likes).toBeGreaterThanOrEqual(mine.likesFinal!);
     expect(S().flaunt.liked).toContain(creatorPost.id);
-    expect(S().flaunt.rapport[creatorPost.author]).toBe(1);
+    expect(S().social.bonds[creatorPost.author].score).toBe(1);
     expect(getFollowers(S().player)).toBeGreaterThan(0);
   });
 });

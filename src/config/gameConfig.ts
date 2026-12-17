@@ -89,12 +89,6 @@ export const CHANCE_BASE = 0.25;
 export const CHANCE_HEAT_BONUS: Record<HeatBand, number> = { Calm: 0, Buzzing: 0.05, Hot: 0.1, Danger: 0.15 };
 export const MAX_EVENTS_PER_DAY = 3;
 
-// ── Rapport (SD 2.9) ──
-export const RAPPORT_LEVELS = [
-  { name: 'Stranger', min: 0 },
-  { name: 'Mutual', min: 5 },
-  { name: 'Friend', min: 15 },
-] as const;
 
 // ── Starting points ──
 /** A brand-new creator on Spring 1 (GDD 4.4). */

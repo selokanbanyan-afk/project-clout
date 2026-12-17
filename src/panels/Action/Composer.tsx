@@ -33,11 +33,10 @@ import { CAPTION_TONES, CONTENT, type ContentDef, type ToneId } from '../../data
 import { findClothing } from '../../data/clothing';
 import { findBrand } from '../../data/creators';
 import { findCreator } from '../../data/creators';
-import { LOCATIONS, findLocation, reachArrows } from '../../data/locations';
+import { LOCATIONS, LOCATION_GROUPS, findLocation, reachArrows, type LocationGroup } from '../../data/locations';
 import { POSE_FAMILIES, poseFamily, poseName } from '../../data/look';
-import { EXPRESSIONS, kitWardrobe } from '../../data/character';
-import { CharacterView } from '../../character/CharacterView';
-import { LocationBackdrop } from '../../world/LocationBackdrop';
+import { EXPRESSIONS } from '../../data/character';
+import { ComposerScene } from '../../world/ComposerScene';
 import { setStudioPreview } from '../../app/studioPreview';
 import { findNiche } from '../../data/niches';
 import { TOPIC_HEAT, topicsFor } from '../../data/trends';
@@ -68,7 +67,7 @@ function visibleContent(state: GameState): ContentDef[] {
 function blockedReason(state: GameState, content: ContentDef, offerId?: string): string | null {
   if (!meetsRequirements(state.player, contentRequirements(state.player, content))) return describeRequirements(contentRequirements(state.player, content));
   if (content.slots > slotsLeft(state)) return 'Not enough slots';
-  if (content.id === 'collab' && !(state.flaunt.collab && state.flaunt.collab.untilDay >= state.player.day)) return 'Ask a creator in Flaunt first (Mutual or Friend)';
+  if (content.id === 'collab' && !(state.flaunt.collab && state.flaunt.collab.untilDay >= state.player.day)) return 'Ask a creator in Flaunt first (Acquainted or Friend)';
   if (content.id === 'brand-deal' && !activeContracts(state).some((o) => o.id === offerId)) return 'Sign a brand contract in Flaunt → Offers first';
   if (content.id === 'gifted') {
     const offer = acceptedOffers(state).find((o) => o.id === offerId);
@@ -183,6 +182,9 @@ function Customise({ content, onBack, onCommitted, onOpen }: CustomiseProps) {
   const blocked = blockedReason(state, content, options.offerId);
 
   const location = findLocation(options.location);
+  const groups = LOCATION_GROUPS.filter((g) => locations.some((l) => l.group === g.id));
+  const [group, setGroup] = useState<LocationGroup>(location.group);
+  const shown = locations.filter((l) => l.group === group);
   const rigPose = options.rigPose ?? 'stand';
   const expression = options.expression ?? 'calm';
   const family = poseFamily(rigPose);
@@ -235,16 +237,27 @@ function Customise({ content, onBack, onCommitted, onOpen }: CustomiseProps) {
 
       {/* Phones: the Studio is covered by this sheet, so the preview sits here (decision B10). */}
       <div className="composer__stage" aria-label="Post preview">
-        <LocationBackdrop location={options.location} label={location.name} />
-        <CharacterView look={state.look} wardrobe={kitWardrobe(state.wardrobe.equipped)} activity={{ kind: 'pose', pose: rigPose, expression }} label={`Your character: ${poseName(rigPose)}, ${expression}`} />
+        <ComposerScene location={options.location} label={`${location.name}: your character, ${poseName(rigPose)}, ${expression}`} pose={rigPose} expression={expression} />
       </div>
 
       <div className="composer__options">
         {locations.length > 1 && (
           <div className="option-row option-row--top">
             <span className="option-row__label">Location</span>
+            <div className="location-picker">
+            {groups.length > 1 && (
+              <div className="location-groups" role="tablist" aria-label="Location groups">
+                {groups.map((g) => (
+                  <button key={g.id} type="button" role="tab" aria-selected={group === g.id} className={`location-group ${group === g.id ? 'is-on' : ''}`} onClick={() => setGroup(g.id)}>
+                    {g.name}
+                    {locations.some((l) => l.group === g.id && l.id === options.location) && <span className="location-group__dot" aria-label="(picked)" />}
+                    {locations.some((l) => l.group === g.id && locationFitsTrend(state, l.id)) && <span className="trend-tag" title={`A place here fits ${tag}`}>#</span>}
+                  </button>
+                ))}
+              </div>
+            )}
             <div className="location-grid" role="radiogroup" aria-label="Shooting location">
-              {locations.map((l) => (
+              {shown.map((l) => (
                 <button
                   key={l.id}
                   type="button"
@@ -262,6 +275,7 @@ function Customise({ content, onBack, onCommitted, onOpen }: CustomiseProps) {
                   </span>
                 </button>
               ))}
+            </div>
             </div>
           </div>
         )}

@@ -8,7 +8,7 @@
 
 import { HOME_BONUS, HOME_RESALE_SHARE } from '../config/economyConfig';
 import { findFurniture, type FurnitureItem } from '../data/furniture';
-import { HOMES, findHome, type AnchorId, type HomeDef, type HomeSlot } from '../data/homes';
+import { HOMES, findHome, type HomeDef, type HomeSlot } from '../data/homes';
 import { STUDIO_SET_MIN_HOME_TIER } from '../data/studioSets';
 import { updateState } from './store';
 import type { GameState, Owned } from './types';
@@ -18,23 +18,50 @@ export function minHomeTier(item: FurnitureItem): number {
   return item.kind === 'signature' ? HOME_BONUS.signatureMinHomeTier[(item.step ?? 1) - 1] ?? 1 : 1;
 }
 
-/** Does a piece fit this slot of this home? */
+/**
+ * Does a piece fit this slot of this home? Furniture fits a slot of its
+ * engine kind (M12-3: a sofa slot takes beds and sofas); niche and
+ * signature pieces keep their size rule.
+ */
 export function fitsSlot(item: FurnitureItem | undefined, slot: HomeSlot | undefined, home: HomeDef): boolean {
-  if (!item || !slot) return false;
-  if (item.kind !== slot.kind || (slot.only && item.type !== slot.only) || (item.size === 'large' && slot.size === 'small')) return false;
+  if (!item || !slot || item.kind !== slot.kind) return false;
+  if (slot.kind === 'furniture' ? item.fits !== slot.cat : item.size === 'large' && slot.size === 'small') return false;
   return home.tier >= minHomeTier(item);
 }
 
-/** Put the room's furniture into a new home: what has no matching anchor goes to storage. */
-export function refitRoom(owned: Owned, home: HomeDef): Owned {
+/**
+ * Put pieces into a home's slots: each keeps its slot if the home has one
+ * that fits, else takes the first free slot that fits; the rest go to storage.
+ * Pieces on top of another (a setup on a desk) need that one placed.
+ */
+export function fitPieces(pieces: [string, string][], home: HomeDef): { placed: Owned['placed']; left: string[] } {
   const placed: Owned['placed'] = {};
-  const storage = [...owned.storage];
-  for (const [anchor, id] of Object.entries(owned.placed)) {
-    if (!id) continue;
-    const slot = home.slots.find((sl) => sl.anchor === anchor);
-    if (fitsSlot(findFurniture(id), slot, home)) placed[anchor as AnchorId] = id;
-    else storage.push(id);
+  const left: string[] = [];
+  const wants = pieces.filter(([, id]) => id);
+  const free = (slot: HomeSlot) => !placed[slot.id];
+  const fits = (slot: HomeSlot, id: string) => free(slot) && fitsSlot(findFurniture(id), slot, home);
+  const rest: string[] = [];
+  for (const [key, id] of wants) {
+    const same = home.slots.find((sl) => sl.id === key);
+    if (same && fits(same, id)) placed[same.id] = id;
+    else rest.push(id);
   }
+  for (const id of rest) {
+    const slot = home.slots.find((sl) => fits(sl, id));
+    if (slot) placed[slot.id] = id;
+    else left.push(id);
+  }
+  for (const sl of home.slots) {
+    if (sl.on && placed[sl.id] && !placed[sl.on]) { left.push(placed[sl.id]!); delete placed[sl.id]; }
+  }
+  return { placed, left };
+}
+
+/** Put the room's furniture into a new home: what has no matching slot goes to storage. */
+export function refitRoom(owned: Owned, home: HomeDef): Owned {
+  const fitted = fitPieces(Object.entries(owned.placed).filter((e): e is [string, string] => Boolean(e[1])), home);
+  const placed = fitted.placed;
+  const storage = [...owned.storage, ...fitted.left];
   // Milestone 7: a smaller home has no room for a Studio set; it comes down and stays owned.
   const setUp = home.tier >= STUDIO_SET_MIN_HOME_TIER ? owned.setUp ?? null : null;
   return { ...owned, homeId: home.id, placed, storage, setUp };
@@ -77,30 +104,40 @@ export function moveHome(homeId: string): void {
   updateState((state) => moveHomeState(state, homeId));
 }
 
-/** Place a stored item on an anchor. Whatever was there goes back to storage (Bible 7.3). */
-export function placeItem(anchor: AnchorId, itemId: string): void {
-  updateState((state) => {
-    const home = findHome(state.owned.homeId);
-    const slot = home.slots.find((s) => s.anchor === anchor);
-    if (!state.owned.storage.includes(itemId)) return state;
-    if (!fitsSlot(findFurniture(itemId), slot, home)) return state;
-    const storage = [...state.owned.storage];
-    storage.splice(storage.indexOf(itemId), 1);
-    const old = state.owned.placed[anchor];
-    if (old) storage.push(old);
-    return { ...state, owned: { ...state.owned, placed: { ...state.owned.placed, [anchor]: itemId }, storage } };
-  });
+/** Place a stored item in a slot. Whatever was there goes back to storage (Bible 7.3). */
+export function placeItemState(state: GameState, slotId: string, itemId: string): GameState {
+  const home = findHome(state.owned.homeId);
+  const slot = home.slots.find((s) => s.id === slotId);
+  if (!slot || !state.owned.storage.includes(itemId)) return state;
+  if (!fitsSlot(findFurniture(itemId), slot, home)) return state;
+  if (slot.on && !state.owned.placed[slot.on]) return { ...state, toast: `Place a ${home.slots.find((s) => s.id === slot.on)?.label.toLowerCase() ?? slot.on} first.` };
+  const storage = [...state.owned.storage];
+  storage.splice(storage.indexOf(itemId), 1);
+  const old = state.owned.placed[slotId];
+  if (old) storage.push(old);
+  return { ...state, owned: { ...state.owned, placed: { ...state.owned.placed, [slotId]: itemId }, storage } };
 }
 
-/** Take an item off its anchor, back into storage. */
-export function removeItem(anchor: AnchorId): void {
-  updateState((state) => {
-    const old = state.owned.placed[anchor];
-    if (!old) return state;
-    const placed = { ...state.owned.placed };
-    delete placed[anchor];
-    return { ...state, owned: { ...state.owned, placed, storage: [...state.owned.storage, old] } };
-  });
+export function placeItem(slotId: string, itemId: string): void {
+  updateState((state) => placeItemState(state, slotId, itemId));
+}
+
+/** Take an item out of its slot, back into storage; what sat on it comes off too. */
+export function removeItemState(state: GameState, slotId: string): GameState {
+  const old = state.owned.placed[slotId];
+  if (!old) return state;
+  const placed = { ...state.owned.placed };
+  const storage = [...state.owned.storage, old];
+  delete placed[slotId];
+  for (const sl of findHome(state.owned.homeId).slots) {
+    const top = sl.on === slotId ? placed[sl.id] : undefined;
+    if (top) { storage.push(top); delete placed[sl.id]; }
+  }
+  return { ...state, owned: { ...state.owned, placed, storage } };
+}
+
+export function removeItem(slotId: string): void {
+  updateState((state) => removeItemState(state, slotId));
 }
 
 /**

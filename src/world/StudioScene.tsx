@@ -1,64 +1,102 @@
 // ─────────────────────────────────────────────────────────────
-// STUDIO (v0.6, ADR-027): the Studio window, character only.
+// STUDIO (v0.6, ADR-027; the home scene since M12-2, ADR-039): the
+// Studio window is the player's home, drawn and animated by the Neon
+// Editorial scene engine (world/SceneView): the home of the current
+// home tier, in day light until the Evening, with the furniture the
+// player has placed (pieces with no art are left blank) and their pets.
 //
-// The room picture that stood in for every home is gone: until each
-// home has its own art, the window is a plain stage in the theme's
-// stage colour with the character standing on it. M10: the character
-// is the player's own, assembled by the rig (character/CharacterView). Without room art
-// the window has no fixed width, so it takes all the space the side
-// column leaves.
-//
-// - The character sprite keeps a whole-number scale, chosen from the
-//   window's height (styles/e2-build.css, container "set").
-// - M10 expansion: the character idles, uses the phone while Action is
-//   open, and while the post composer is open the window becomes the
-//   post's preview (location backdrop, the chosen pose and face).
-// - Clicking the character opens Style. Home and Equipment, which were
-//   objects in the room, are labelled shortcuts in the corner.
+// - The character walks around the room on its own, glances and takes
+//   idle poses; a click on the floor walks it there. It uses the phone
+//   while Action is open.
+// - While the post composer is open the window becomes the post's
+//   preview: the location's scene (or the home), the chosen pose and
+//   face.
+// - Clicking the character opens Style. Home and Equipment are
+//   labelled shortcuts in the corner.
 // - The scene doesn't open panels itself: it reports what was clicked
 //   and App decides (Bible 4.7).
 // ─────────────────────────────────────────────────────────────
 
+import { useMemo } from 'react';
 import { EQUIPMENT_LINES } from '../data/equipment';
-import type { AnchorId, HomeDef } from '../data/homes';
+import type { HomeDef } from '../data/homes';
+import { FURNITURE_PIECE, locationScene, PET_NIGHT, PET_SCENE } from '../data/sceneMap';
+import { findFurniture } from '../data/furniture';
 import { activeStudioSet } from '../game/performance';
 import type { GameState } from '../game/types';
-import { CharacterView, type Activity } from '../character/CharacterView';
+import type { Activity } from '../character/CharacterView';
+import type { RigCharacter } from '../character/characterAssets';
 import type { StudioPreview } from '../app/studioPreview';
-import { LocationBackdrop } from './LocationBackdrop';
-import { kitWardrobe } from '../data/character';
+import { useUiSettings } from '../app/uiSettings';
+import { kitWardrobe, rigCharacter } from '../data/character';
+import { SceneView, type ActorSpec } from './SceneView';
+import { homeFurniture, lightFor, useSceneApi, type PlaceSpec } from './scene';
 
-export type StudioTarget = { kind: 'character' } | { kind: 'equipment' } | { kind: 'anchor'; anchor: AnchorId } | { kind: 'pet' };
+export type StudioTarget = { kind: 'character' } | { kind: 'equipment' } | { kind: 'slot'; slot: string } | { kind: 'pet' };
 
 type StudioSceneProps = {
   state: GameState;
   home: HomeDef;
   onSelect: (target: StudioTarget) => void;
-  /** What the character is doing: idle by default, on the phone while Action is open (M10 expansion). */
+  /** What the character is doing: idle (walking about) by default, on the phone while Action is open. */
   activity?: Activity;
-  /** While the post composer is open: the post's location and the character's pose and face (M10 expansion). */
+  /** While the post composer is open: the post's location and the character's pose and face. */
   preview?: StudioPreview | null;
 };
 
+/** The scene for the player's home, or for a location (the composer's preview). */
+/** The engine piece that draws a placed item: furniture in its own slot, niche and signature pieces anywhere free. */
+export function scenePiece(id: string): { cat: string; piece: string; own: boolean } | undefined {
+  const item = findFurniture(id);
+  if (item?.kind === 'furniture') return item.piece && item.fits ? { cat: item.fits, piece: item.piece, own: true } : undefined;
+  const m = FURNITURE_PIECE[id];
+  return m ? { cat: m[0], piece: m[1], own: false } : undefined;
+}
+
+export function usePlace(state: GameState, home: HomeDef, location?: string): PlaceSpec {
+  const api = useSceneApi();
+  const slot = state.day.slotIndex;
+  const placedKey = JSON.stringify([state.owned.placed, state.owned.pets]);
+  return useMemo(() => {
+    if (location && location !== 'home') return { kind: 'location', id: location, light: lightFor(api, { kind: 'location', id: location }, slot), crowd: true };
+    const tier = Math.min(8, Math.max(1, home.tier)) - 1;
+    const night = lightFor(api, { kind: 'home' }, slot) === 1;
+    const pets = night ? { ...PET_SCENE, ...PET_NIGHT } : PET_SCENE;
+    const furniture = api ? homeFurniture(api, tier, Object.entries(state.owned.placed).filter((e): e is [string, string] => Boolean(e[1])), state.owned.pets.slice(0, home.petSlots), scenePiece, pets) : {};
+    return { kind: 'home', home: tier, light: lightFor(api, { kind: 'home' }, slot), furniture };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [api, location, slot, home.tier, placedKey]);
+}
 
 export function StudioScene({ state, home, onSelect, activity = { kind: 'idle' }, preview = null }: StudioSceneProps) {
   const { owned } = state;
   const set = activeStudioSet(state);
   const firstSlot = home.slots[0];
   const gear = `${EQUIPMENT_LINES.map((line) => `${line.name}: ${line.tiers[owned.equipment[line.id]]?.name}`).join('\n')}${set ? `\nStudio set: ${set.name}` : ''}`;
+  const motion = useUiSettings().motion !== 'off';
+  const place = usePlace(state, home, preview ? locationScene(preview.location) : undefined);
+  const character = useMemo(() => rigCharacter(state.look, kitWardrobe(state.wardrobe.equipped)) as RigCharacter,
+    [state.look, state.wardrobe.equipped]);
+  const actors: ActorSpec[] = useMemo(() => [{
+    key: 'me',
+    character,
+    mode: preview ? { kind: 'pose', pose: preview.pose, expression: preview.expression }
+      : activity.kind === 'phone' ? { kind: 'phone' }
+      : activity.kind === 'pose' ? { kind: 'pose', pose: activity.pose, expression: activity.expression }
+      : { kind: 'wander' },
+  }], [character, preview, activity]);
 
   return (
     <main className="stage win" aria-label={preview ? `Post preview · ${preview.label}` : `Studio · ${home.name}`}>
-      <div className={`wb set ${preview ? 'set--preview' : ''}`}>
-        {preview && <LocationBackdrop location={preview.location} label={preview.label} />}
-        {!preview && <span className="set__where">{home.name}</span>}
-        <span className="set__floor" aria-hidden="true" />
-        <button type="button" className="set__ch" onClick={() => onSelect({ kind: 'character' })} title="Your character: open Style" aria-label="Your character. Open Style">
-          <CharacterView look={state.look} wardrobe={kitWardrobe(state.wardrobe.equipped)} activity={preview ? { kind: 'pose', pose: preview.pose, expression: preview.expression } : activity} label="" />
-        </button>
+      <div className={`wb set set--scene ${preview ? 'set--preview' : ''}`}>
+        <SceneView place={place} actors={actors} motion={motion} fit="height" walkOnClick={!preview}
+          label={preview ? `${preview.label}: your character, ${preview.pose}` : `${home.name}: your character walking around`}
+          onActorClick={() => onSelect({ kind: 'character' })}>
+          <span className="set__where">{preview ? preview.label : home.name}</span>
+        </SceneView>
         <div className="set__links" hidden={Boolean(preview)}>
           <button type="button" className="slink" onClick={() => onSelect({ kind: 'character' })}>Style</button>
-          {firstSlot && <button type="button" className="slink" onClick={() => onSelect({ kind: 'anchor', anchor: firstSlot.anchor })}>Home</button>}
+          {firstSlot && <button type="button" className="slink" onClick={() => onSelect({ kind: 'slot', slot: firstSlot.id })}>Home</button>}
           <button type="button" className="slink" title={gear} onClick={() => onSelect({ kind: 'equipment' })}>Equipment</button>
         </div>
       </div>

@@ -10,10 +10,11 @@
 // Automatic earns less (AUTO_REWARD_MULTIPLIER in config).
 // ─────────────────────────────────────────────────────────────
 
+import { findSpot, type HangoutSpot } from './hangouts';
 import type { ReputationBand, TierName, TroubleType } from '../config/gameConfig';
 import type { ContentKind } from './niches';
 
-export type ActionKind = 'content' | 'job' | 'moderation' | 'special';
+export type ActionKind = 'content' | 'job' | 'moderation' | 'special' | 'hangout';
 export type ActionMode = 'auto' | 'manual';
 export type Level = 'Low' | 'Medium' | 'High' | 'Very high';
 
@@ -170,7 +171,8 @@ export type AnyAction =
   | { kind: 'content'; def: ContentDef }
   | { kind: 'job'; def: JobDef }
   | { kind: 'moderation'; def: typeof MODERATION }
-  | { kind: 'special'; def: SpecialDef };
+  | { kind: 'special'; def: SpecialDef }
+  | { kind: 'hangout'; def: HangoutSpot };
 
 export function findAction(id: string): AnyAction | undefined {
   const content = CONTENT.find((c) => c.id === id);
@@ -180,6 +182,9 @@ export function findAction(id: string): AnyAction | undefined {
   if (id === MODERATION.id) return { kind: 'moderation', def: MODERATION };
   const special = SPECIALS.find((s) => s.id === id);
   if (special) return { kind: 'special', def: special };
+  // M11 S4: a hangout at a spot ("hangout-park").
+  const spot = id.startsWith('hangout-') ? findSpot(id.slice('hangout-'.length)) : undefined;
+  if (spot) return { kind: 'hangout', def: spot };
   return undefined;
 }
 

@@ -68,14 +68,29 @@ export type IconName =
   | 'morning'
   | 'afternoon'
   | 'evening'
-  | 'night';
+  | 'night'
+  // New in the Social v1 package (M11 S2)
+  | 'follow'
+  | 'following'
+  | 'mutual'
+  | 'follow_request'
+  | 'inbox'
+  | 'message'
+  | 'bond'
+  | 'search'
+  | 'discover'
+  | 'insights'
+  | 'pinned';
 
 type Cell = { x: number; y: number; w: number; h: number };
 type Sheet = { url: string; cells: Record<string, Cell>; step: number; width: number; height: number };
 
+/** Rows in the boards' own sheets (e2_icons16, e2_nav32): 8 themes, then Nebula (row 8, Dec 17). */
+const E2_ROWS = 9;
+
 const SHEETS: Record<'icons16' | 'nav32', Sheet> = {
-  icons16: { url: '/assets/ui/icons/icons16.png', cells: ICONS16 as unknown as Record<string, Cell>, step: ICONS16._row_step, width: 826, height: 142 },
-  nav32: { url: '/assets/ui/icons/nav32.png', cells: NAV32 as unknown as Record<string, Cell>, step: NAV32._row_step, width: 202, height: 270 },
+  icons16: { url: '/assets/ui/icons/icons16.png', cells: ICONS16 as unknown as Record<string, Cell>, step: ICONS16._row_step, width: 988, height: 196 },
+  nav32: { url: '/assets/ui/icons/nav32.png', cells: NAV32 as unknown as Record<string, Cell>, step: NAV32._row_step, width: 202, height: 372 },
 };
 
 const MAP = ICON_MAP as unknown as Record<string, string> & { _inline: Record<string, string> };
@@ -127,7 +142,7 @@ export function Icon({ name, size = 20, className = '' }: IconProps) {
       width: s,
       height: s,
       backgroundImage: `url('/assets/ui/icons/${sheetName === 'nav32' ? 'e2_nav32' : 'e2_icons16'}.png')`,
-      backgroundSize: `${count * s}px ${8 * s}px`,
+      backgroundSize: `${count * s}px ${E2_ROWS * s}px`,
       // Likes are always a bright pink or red heart (Dec 16): the Netspace row unless the theme names its own (--like-row).
       backgroundPosition: `${-e2Index * s}px calc(${sprite === 'like' ? 'var(--like-row, 0)' : 'var(--row, 0)'} * ${-s}px)`,
     };

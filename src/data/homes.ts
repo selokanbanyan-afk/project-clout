@@ -4,10 +4,14 @@
 // location (the furniture store).
 //
 // Eight tiers, priced and counted as in SD 7.2 and 7.3. Every
-// object sits on a FIXED ANCHOR in the room (Bible 7.3), so
-// objects never overlap and keep their places when moving home.
+// object sits on a FIXED SLOT in the room (Bible 7.3), so objects
+// never overlap. M12-3 (decision M12-D4): furniture slots are the
+// scene engine's slots for the tier's home (data/homeSlots.ts,
+// generated); niche and signature slots keep their anchors.
 // SAFE TO EXPERIMENT.
 // ─────────────────────────────────────────────────────────────
+
+import { ENGINE_HOME_SLOTS } from './homeSlots';
 
 export type AnchorId = 'wallL' | 'wallC' | 'wallR' | 'shelf' | 'floorL' | 'floorR' | 'cornerL' | 'cornerR';
 export type SlotKind = 'furniture' | 'niche' | 'signature';
@@ -40,11 +44,17 @@ export const STUDIO_SPOTS = {
 };
 
 export type HomeSlot = {
-  anchor: AnchorId;
+  /** The key in owned.placed: the engine's slot id for furniture, the anchor for niche and signature slots. */
+  id: string;
   kind: SlotKind;
+  label: string;
   size: 'small' | 'large';
-  /** Only this furniture category fits (the starting home's bed slot). */
-  only?: string;
+  /** Niche and signature slots: where they sit in the old room diagram. */
+  anchor?: AnchorId;
+  /** Furniture slots: the kind of piece that fits (the engine's: sofa, chair, rug, wall…). */
+  cat?: string;
+  /** Furniture slots on top of another (a setup on the desk): that slot's id. */
+  on?: string;
 };
 
 export type HomeDef = {
@@ -72,52 +82,55 @@ export type HomeDef = {
  */
 export type HomePerk = { kind: 'photo' | 'video' | 'quiet'; value: number; label: string };
 
-// Which anchors each tier uses, in order: 4 furniture, 2 niche, 2 signature at most (8 objects, SD 7.3).
-const f = (anchor: AnchorId, size: 'small' | 'large' = 'small', only?: string): HomeSlot => ({ anchor, kind: 'furniture', size, only });
-const n = (anchor: AnchorId, size: 'small' | 'large' = 'small'): HomeSlot => ({ anchor, kind: 'niche', size });
-const s = (anchor: AnchorId): HomeSlot => ({ anchor, kind: 'signature', size: 'large' });
+// Niche and signature slots by anchor; furniture slots come from the engine's home (pets have their own slots).
+const n = (anchor: AnchorId, size: 'small' | 'large' = 'small'): HomeSlot => ({ id: anchor, anchor, kind: 'niche', size, label: findAnchor(anchor).label });
+const s = (anchor: AnchorId): HomeSlot => ({ id: anchor, anchor, kind: 'signature', size: 'large', label: findAnchor(anchor).label });
+const furnished = (home: string, ...more: HomeSlot[]): HomeSlot[] => [
+  ...(ENGINE_HOME_SLOTS[home] ?? []).filter(([, cat]) => cat !== 'pet').map(([id, cat, label, on]): HomeSlot => ({ id, kind: 'furniture', size: 'large', label, cat, ...(on ? { on } : {}) })),
+  ...more,
+];
 
 export const HOMES: HomeDef[] = [
   {
     id: 'bedroom-corner', tier: 1, name: 'Bedroom corner', pricedFor: 'Start', price: 0, dailyCost: 5,
-    slots: [f('floorR', 'small', 'bed'), n('shelf')],
+    slots: furnished('bedroom-corner', n('shelf')),
     // No pet slot in the first home; every home after it has one (decided Dec 14).
     petSlots: 0, petOptions: [], customisation: [], blurb: 'A corner of your childhood bedroom. Free, cramped, familiar.',
   },
   {
     id: 'rented-room', blurb: "A room in a shared flat. Your housemate's cat thinks it owns it.", tier: 2, name: 'Rented room', pricedFor: 'Nobody', price: 680, dailyCost: 8,
-    slots: [f('floorR'), f('wallL'), n('shelf'), s('wallC')],
-    petSlots: 1, petOptions: ['hamster'], customisation: ['Wall colour'],
+    slots: furnished('rented-room', n('shelf'), s('wallC')),
+    petSlots: 1, petOptions: ['hamster', 'bunny'], customisation: ['Wall colour'],
   },
   {
     id: 'small-apartment', blurb: "A place of your own, if you don't mind the stairs.", tier: 3, name: 'Small apartment', pricedFor: 'Micro', price: 1_200, dailyCost: 14,
-    slots: [f('floorR', 'large'), f('wallL'), f('floorL'), n('shelf'), s('wallC')],
-    petSlots: 1, petOptions: ['hamster', 'cat'], customisation: ['Wall colour', 'Floor'],
+    slots: furnished('small-apartment', n('shelf'), s('wallC')),
+    petSlots: 1, petOptions: ['hamster', 'bunny', 'cat'], customisation: ['Wall colour', 'Floor'],
   },
   {
     id: 'city-apartment', blurb: 'Central, bright, and the neighbours have heard of you.', tier: 4, name: 'City apartment', pricedFor: 'Rising', price: 3_700, dailyCost: 40,
-    slots: [f('floorR', 'large'), f('wallL'), f('floorL'), n('shelf'), n('cornerR'), s('wallC')],
-    petSlots: 1, petOptions: ['hamster', 'cat', 'dog'], customisation: ['Wall colour', 'Floor', 'Window view'],
+    slots: furnished('city-apartment', n('shelf'), n('cornerR'), s('wallC')),
+    petSlots: 1, petOptions: ['hamster', 'bunny', 'cat', 'dog'], customisation: ['Wall colour', 'Floor', 'Window view'],
   },
   {
     id: 'loft', blurb: 'Brick walls and big windows: the creator dream.', tier: 5, name: 'Loft', pricedFor: 'Late Rising', price: 5_200, dailyCost: 60,
-    slots: [f('floorR', 'large'), f('wallL', 'large'), f('floorL'), f('wallR'), n('shelf'), n('cornerR'), s('wallC')],
-    petSlots: 2, petOptions: ['hamster', 'cat', 'dog', 'parrot'], customisation: ['Wall colour', 'Floor', 'Window view', 'Background'],
+    slots: furnished('loft', n('shelf'), n('cornerR'), s('wallC')),
+    petSlots: 2, petOptions: ['hamster', 'bunny', 'cat', 'dog', 'parrot'], customisation: ['Wall colour', 'Floor', 'Window view', 'Background'],
   },
   {
     id: 'townhouse', blurb: 'Three floors, a staircase for content, a door you can close.', tier: 6, name: 'Townhouse', pricedFor: 'Influencer', price: 21_000, dailyCost: 240,
-    slots: [f('floorR', 'large'), f('wallL', 'large'), f('floorL', 'large'), f('wallR'), n('shelf'), n('cornerR'), s('wallC'), s('cornerL')],
-    petSlots: 2, petOptions: ['hamster', 'cat', 'dog', 'parrot'], customisation: ['Wall colour', 'Floor', 'Window view', 'Background', 'Lighting mood'],
+    slots: furnished('townhouse', n('shelf'), n('cornerR'), s('wallC'), s('cornerL')),
+    petSlots: 2, petOptions: ['hamster', 'bunny', 'cat', 'dog', 'parrot'], customisation: ['Wall colour', 'Floor', 'Window view', 'Background', 'Lighting mood'],
   },
   {
     id: 'mansion', blurb: 'Gates, a pool, and a staff entrance.', tier: 7, name: 'Mansion', pricedFor: 'Celebrity', price: 100_000, dailyCost: 1_200,
-    slots: [f('floorR', 'large'), f('wallL', 'large'), f('floorL', 'large'), f('wallR', 'large'), n('shelf', 'large'), n('cornerR'), s('wallC'), s('cornerL')],
-    petSlots: 2, petOptions: ['hamster', 'cat', 'dog', 'parrot', 'exotic'], customisation: ['Wall colour', 'Floor', 'Window view', 'Background', 'Lighting mood', 'Room layout'],
+    slots: furnished('mansion', n('shelf', 'large'), n('cornerR'), s('wallC'), s('cornerL')),
+    petSlots: 2, petOptions: ['hamster', 'bunny', 'cat', 'dog', 'parrot', 'exotic'], customisation: ['Wall colour', 'Floor', 'Window view', 'Background', 'Lighting mood', 'Room layout'],
   },
   {
     id: 'penthouse', blurb: 'The top floor. The whole city is your backdrop.', tier: 8, name: 'Penthouse', pricedFor: 'Icon', price: 630_000, dailyCost: 7_200,
-    slots: [f('floorR', 'large'), f('wallL', 'large'), f('floorL', 'large'), f('wallR', 'large'), n('shelf', 'large'), n('cornerR', 'large'), s('wallC'), s('cornerL')],
-    petSlots: 2, petOptions: ['hamster', 'cat', 'dog', 'parrot', 'exotic'], customisation: ['Full customisation'],
+    slots: furnished('penthouse', n('shelf', 'large'), n('cornerR', 'large'), s('wallC'), s('cornerL')),
+    petSlots: 2, petOptions: ['hamster', 'bunny', 'cat', 'dog', 'parrot', 'exotic'], customisation: ['Full customisation'],
   },
 ];
 

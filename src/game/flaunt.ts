@@ -5,14 +5,17 @@
 
 import { traitValue } from '../data/traits';
 import { COLLAB, RIVAL_FAN_EVENT_CHANCE } from '../config/flauntConfig';
-import { RAPPORT_LEVELS } from '../config/gameConfig';
+import { BOND_SET, LIKE_BOND } from '../config/socialConfig';
+import { addBond, bondScore, isMutual, rivalPerson, roleOf } from './social';
+import { COLLAB_NO, COLLAB_YES } from '../data/inboxLines';
+import { sendMessage } from './inbox';
 import { findCreator, findOffer } from '../data/creators';
 import { applyChange, queueEvent } from './helpers';
 import { getFollowers, getHeatBand, hasReachedTier } from './selectors';
 import { updateState } from './store';
 import type { GameState } from './types';
 
-/** Like or unlike a post. Liking a creator builds rapport, at most +1 a day, up to Mutual (SD 2.9). */
+/** Like or unlike a post. Liking a creator builds bond, at most +1 a day, up to Acquainted (SD 2.9; M11). */
 export function toggleLike(postId: string): void {
   updateState((state) => {
     const post = state.flaunt.feed.find((p) => p.id === postId);
@@ -23,15 +26,16 @@ export function toggleLike(postId: string): void {
 
     const creator = findCreator(post.author);
     if (!liked && creator && next.flaunt.likedOn[creator.id] !== state.player.day) {
-      const points = next.flaunt.rapport[creator.id] ?? 0;
-      // Likes alone reach Mutual (5) but never Friend (15).
-      // Charming creators warm faster (Milestone 6 trait).
-      const rapport = { ...next.flaunt.rapport, [creator.id]: points < 5 ? Math.min(5, points + traitValue('rapport', state.player.trait, 1)) : points };
-      next = { ...next, flaunt: { ...next.flaunt, rapport, likedOn: { ...next.flaunt.likedOn, [creator.id]: state.player.day } } };
+      // Likes alone reach Acquainted (5) but never Friend (15); Charming warms them faster (×1.5).
+      const points = bondScore(next, creator.id);
+      if (points < LIKE_BOND.upTo) next = addBond(next, creator.id, Math.min(LIKE_BOND.upTo - points, LIKE_BOND.perDay * traitValue('bond', state.player.trait, 1)) / traitValue('bond', state.player.trait, 1));
+      next = { ...next, flaunt: { ...next.flaunt, likedOn: { ...next.flaunt.likedOn, [creator.id]: state.player.day } } };
       // During a feud, liking the rival calms things a little (Heat −2 Outrage, once a day, SD 2.8).
-      if (creator.isRival && state.flags.includes('feud:sasha')) next = { ...next, player: applyChange(next.player, { heat: -2, trouble: 'Outrage' }), toast: 'Liking Sasha during the feud calmed things a little.' };
+      // (M11: the player's own rival, Sasha or Simon; the feud's flags keep the name "sasha".)
+      const isRival = roleOf(state, creator.id) === 'rival';
+      if (isRival && state.flags.includes('feud:sasha')) next = { ...next, player: applyChange(next.player, { heat: -2, trouble: 'Outrage' }), toast: `Liking ${rivalPerson(state).name} during the feud calmed things a little.` };
       // Outside a feud it can start a comic event, once (SD 2.8).
-      else if (creator.isRival && !state.flags.includes('sasha-fan') && Math.random() < RIVAL_FAN_EVENT_CHANCE) next = { ...queueEvent(next, 'sasha-fan'), flags: [...next.flags, 'sasha-fan'] };
+      else if (isRival && !state.flags.includes('sasha-fan') && Math.random() < RIVAL_FAN_EVENT_CHANCE) next = { ...queueEvent(next, 'sasha-fan'), flags: [...next.flags, 'sasha-fan'] };
     }
     return next;
   });
@@ -60,39 +64,41 @@ export function markFeedSeen(): void {
 /** Whether a creator would collab, and how likely a refusal is (SD 2.9; decided Dec 14, amounts OPEN). */
 export function collabOdds(state: GameState, creatorId: string): { allowed: boolean; decline: number; reason: string } {
   const creator = findCreator(creatorId);
-  const points = state.flaunt.rapport[creatorId] ?? 0;
+  const points = bondScore(state, creatorId);
   if (!creator) return { allowed: false, decline: 1, reason: 'Unknown creator' };
   if (!hasReachedTier(state.player, 'Rising')) return { allowed: false, decline: 1, reason: 'Collabs unlock at Rising' };
-  if (points < RAPPORT_LEVELS[1].min) return { allowed: false, decline: 1, reason: 'Needs Mutual rapport (like their posts)' };
+  // M11 S2 (brief): ask a mutual follow or a Friend.
+  const friend = points >= BOND_SET.collab;
+  if (!friend && !isMutual(state, creatorId)) return { allowed: false, decline: 1, reason: 'Needs Mutual or Friend' };
   if (state.flaunt.collabAskedOn[creatorId] === state.player.day) return { allowed: false, decline: 1, reason: 'Already asked today' };
   const band = getHeatBand(state.player);
   const followers = Math.max(1, getFollowers(state.player));
   const haterShare = state.player.haters / followers;
-  if (band === 'Danger') return { allowed: false, decline: 1, reason: 'Nobody collabs with you in Danger Heat' };
+  // S-D6: in Danger Heat everyone says no, a Close friend included; the player can still ask, and the no comes as a message.
+  if (band === 'Danger') return { allowed: true, decline: 1, reason: 'your Heat' };
   if (haterShare >= COLLAB.impossibleHaterShare) return { allowed: false, decline: 1, reason: 'Your comments are a warzone: nobody will collab' };
-  const friend = points >= COLLAB.friendRapport;
+  // M11 S4: the partner says yes (outside Danger).
+  if (state.social.romance?.partner === creatorId) return { allowed: true, decline: 0, reason: '' };
   const decline = Math.min(1, (friend ? COLLAB.declineFriend : COLLAB.declineMutual) + COLLAB.heatAdds[band] + Math.max(0, haterShare - COLLAB.haterShareFrom) * COLLAB.haterShareWeight);
   return { allowed: true, decline, reason: '' };
 }
 
-/** Ask a creator to collab. Uses no slot; if they say yes, Collab in the Action tab is ready with them (SD 2.2, 2.9). */
+/** Ask a creator to collab. Uses no slot. The answer arrives in the Inbox (M11 S3); a yes makes Collab ready in the Action tab (SD 2.2, 2.9). */
 export function requestCollab(creatorId: string): void {
   updateState((state) => {
     const odds = collabOdds(state, creatorId);
     const creator = findCreator(creatorId);
     if (!odds.allowed || !creator) return { ...state, toast: odds.reason };
     const asked = { ...state.flaunt.collabAskedOn, [creatorId]: state.player.day };
-    if (Math.random() < odds.decline) {
-      const friend = (state.flaunt.rapport[creatorId] ?? 0) >= COLLAB.friendRapport;
-      const band = getHeatBand(state.player);
+    const band = getHeatBand(state.player);
+    if (band === 'Danger' || Math.random() < odds.decline) {
+      const friend = bondScore(state, creatorId) >= BOND_SET.collab;
       // Friends only decline with a good reason; the player's Heat or haters are the usual one.
-      const why = band === 'Hot' ? 'your Heat is a lot right now' : state.player.haters / Math.max(1, getFollowers(state.player)) > COLLAB.haterShareFrom ? 'your comments scare their audience' : friend ? 'they are fully booked this week' : 'they are not sure yet';
-      return { ...state, flaunt: { ...state.flaunt, collabAskedOn: asked }, toast: `${creator.handle} said no: ${why}.` };
+      const why = band === 'Danger' ? 'danger' : band === 'Hot' ? 'hot' : state.player.haters / Math.max(1, getFollowers(state.player)) > COLLAB.haterShareFrom ? 'haters' : friend ? 'booked' : 'unsure';
+      const next = sendMessage({ ...state, flaunt: { ...state.flaunt, collabAskedOn: asked } }, creatorId, 'collabNo', COLLAB_NO[why]);
+      return { ...next, toast: `${creator.handle} answered in your Inbox.` };
     }
-    return {
-      ...state,
-      flaunt: { ...state.flaunt, collabAskedOn: asked, collab: { creatorId, untilDay: state.player.day + COLLAB.validDays } },
-      toast: `${creator.handle} is in! Collab is ready in the Action tab.`,
-    };
+    const next = sendMessage({ ...state, flaunt: { ...state.flaunt, collabAskedOn: asked, collab: { creatorId, untilDay: state.player.day + COLLAB.validDays } } }, creatorId, 'collabYes', COLLAB_YES);
+    return { ...next, toast: `${creator.handle} is in! Collab is ready in the Action tab.` };
   });
 }

@@ -1,0 +1,126 @@
+/* ─────────────────────────────────────────────────────────────
+   SOCIAL, BUILD ADDITIONS (M11 S2): what the Social v1 package's
+   social.css (scoped under .sx) doesn't cover in the build:
+   the Flaunt window's inner layout, post pictures, the search field,
+   and where the relationship panel sits in the game grid.
+   Colours only through tokens. Container queries use `or`.
+   ───────────────────────────────────────────────────────────── */
+
+/* The Flaunt window (the panel frame draws its title bar): the trend bar, then the social part */
+.fl2 { container: flaunt / inline-size; }
+.fl2 .fl2__main { flex: 1; min-height: 0; display: flex; flex-direction: column; background: var(--color-surface); }
+.sx .fx__tabs { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+.sx .fx__body { flex: 1; }
+.sx .fl2__old { display: flex; flex-direction: column; gap: var(--space-3); }
+.sx .feed__divider { text-align: center; font-size: var(--font-size-small); color: var(--color-text-muted); margin: 0 0 8px; }
+.sx .feed__item { display: flex; flex-direction: column; }
+
+/* Post card additions */
+.sx .post__head { justify-content: space-between; }
+.sx .post__head .who { flex: 1; }
+.sx .post__follow { flex: none; }
+.sx .post__img { position: relative; padding: 0; overflow: hidden; }
+.sx .post__play { position: absolute; inset: 0; display: grid; place-items: center; pointer-events: none; }
+.sx .post__count { display: inline-flex; align-items: center; gap: 4px; margin-left: auto; color: inherit; }
+.sx .post__headline { padding: 12px; border-radius: 8px; background: var(--color-lcd); color: var(--color-lcd-text); font-weight: 700; }
+.sx .post--trend { gap: 2px; }
+
+/* Pictures of people's posts: the character on a soft background drawn from theme tokens */
+.sx .shot { position: absolute; inset: 0; display: flex; align-items: flex-end; justify-content: center; overflow: hidden; }
+.sx .shot img, .sx .shot canvas { height: 100%; width: auto; image-rendering: pixelated; }
+.sx .shot--bg0 { background: color-mix(in srgb, var(--color-select) 14%, var(--color-card)); }
+.sx .shot--bg1 { background: color-mix(in srgb, var(--color-green-tint) 70%, var(--color-card)); }
+.sx .shot--bg2 { background: color-mix(in srgb, var(--color-primary-halo) 60%, var(--color-card)); }
+.sx .shot--bg3 { background: var(--color-surface-2); }
+.sx .grid__cell { padding: 0; }
+.sx .grid__cell .shot img, .sx .grid__cell .shot canvas { height: 92%; }
+.sx .pic--xs { width: 20px; height: 20px; border-radius: 5px; }
+.sx .pic--avatar { overflow: hidden; display: grid; place-items: center; }
+.sx .pic--avatar > * { width: 100%; height: 100%; }
+
+/* Search: a real input inside the package's well */
+.sx .search__input { flex: 1; min-width: 0; border: 0; background: transparent; color: var(--color-text); font: inherit; outline: none; }
+.sx .search:focus-within { box-shadow: inset 0 1px 2px var(--color-shadow), 0 0 0 2px var(--color-focus); }
+.sx .stack-sec { display: flex; flex-direction: column; gap: 8px; }
+
+/* ── The relationship panel in the game grid ──────────────────────────────────
+   Wide screens: a column beside the Flaunt window; the window moves left so the two sit centred.
+   Smaller: the package's bottom sheet (or right sheet in phone landscape), only while open. */
+.rel-host { display: contents; }
+.rel-host.is-hidden { display: none; }
+@container app (min-width: 1000px) and (min-height: 480px) {
+  .e2 .app > .rel-host:not(.is-hidden) { display: block; position: relative; z-index: 5; grid-row: 2 / -2; grid-column: 1 / -1; justify-self: center; width: 400px; min-height: 0;
+                          transform: translateX(calc((440px + 12px) / 2)); }
+  .e2 .app:has(> .rel-host:not(.is-hidden):not(.is-closing)) > .panel--app { transform: translateX(calc(-1 * (400px + 12px) / 2)); }
+  .sx.rel-host .rel { height: 100%; }
+}
+@container app (min-width: 1100px) and (min-height: 480px) {
+  .e2 .app > .rel-host:not(.is-hidden) { width: 460px; }
+  .e2 .app:has(> .rel-host:not(.is-hidden):not(.is-closing)) > .panel--app { transform: translateX(calc(-1 * (460px + 12px) / 2)); }
+}
+@container app (max-width: 999px) or (max-height: 479px) {
+  .rel-host:not(.is-open) { display: none; }
+}
+/* The Van's odds bar (Map.css `.odds`) has the same class name; inside Flaunt and the relationship panel, odds are the package's inline dot and words. */
+.sx .odds { display: inline-flex; grid-template-columns: none; border: 0; }
+
+/* Gender (Dec 17): a fourth count on profiles, and beside the name in the relationship panel. */
+.sx .counts--4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.gender { display: inline-flex; flex-direction: column; align-items: center; gap: 3px; color: var(--color-text); }
+.gender > span { font-size: var(--font-size-small); color: var(--color-text-muted); line-height: 1; }
+.gender-icon { display: block; }
+.sx .count--gender .gender > span { font-size: var(--font-size-small); }
+.sx .rel__who { grid-template-columns: auto minmax(0, 1fr) auto auto; }
+
+/* ── Flaunt motion (Dec 17) ─────────────────────────────────────────────────
+   Screens slide in: forward from the right, Back from the left, tabs in tab-bar order.
+   The tab underline glides to the chosen tab. The relationship panel slides out from
+   behind the phone (wide screens) and back under it when it closes; the phone glides aside.
+   Reduced: fades only. Off, or the device asking for less motion: no motion. */
+.fl2 .fl2__main { overflow: hidden; }
+@keyframes fx-from-right { from { transform: translate3d(36px, 0, 0); opacity: 0; } to { transform: none; opacity: 1; } }
+@keyframes fx-from-left { from { transform: translate3d(-36px, 0, 0); opacity: 0; } to { transform: none; opacity: 1; } }
+@keyframes fx-fade { from { opacity: 0; } to { opacity: 1; } }
+.sx .fx-in--fwd, .sx .fx-in--right { animation: fx-from-right 260ms cubic-bezier(.2, .8, .3, 1) backwards; }
+.sx .fx-in--back, .sx .fx-in--left { animation: fx-from-left 260ms cubic-bezier(.2, .8, .3, 1) backwards; }
+.sx .subbar { animation: fx-fade 200ms ease-out backwards; }
+
+.sx .fx__tabs { position: relative; }
+.sx .fx__ind { position: absolute; left: 0; bottom: 0; z-index: 1; width: calc(100% / 5); height: 3px; border-radius: 3px 3px 0 0;
+               background: var(--color-select); transform: translateX(calc(var(--i, 0) * 100%)); pointer-events: none;
+               transition: transform 280ms cubic-bezier(.2, .8, .3, 1), opacity 160ms ease-out; }
+.sx .fx__tabs.is-stacked .fx__ind { opacity: 0; }
+.sx .fx__tab.is-active { box-shadow: none; }
+.sx .fx__tab { transition: color 160ms ease-out, background-color 160ms ease-out; }
+@keyframes fx-hop { 0% { transform: none; } 40% { transform: translateY(-3px); } 100% { transform: none; } }
+.sx .fx__tab.is-active > :first-child { animation: fx-hop 300ms cubic-bezier(.3, .7, .4, 1); }
+
+@keyframes rel-from-phone { from { transform: translate3d(-60%, 0, 0); opacity: 0; } to { transform: none; opacity: 1; } }
+@keyframes rel-to-phone { from { transform: none; opacity: 1; } to { transform: translate3d(-60%, 0, 0); opacity: 0; } }
+@keyframes rel-sheet-up { from { transform: translate3d(0, 100%, 0); } to { transform: none; } }
+@keyframes rel-sheet-down { from { transform: none; } to { transform: translate3d(0, 100%, 0); } }
+@keyframes rel-sheet-in { from { transform: translate3d(100%, 0, 0); } to { transform: none; } }
+@keyframes rel-sheet-out { from { transform: none; } to { transform: translate3d(100%, 0, 0); } }
+@container app (min-width: 1000px) and (min-height: 480px) {
+  .e2 .app > .panel--app { position: relative; z-index: 6; transition: transform 300ms cubic-bezier(.2, .8, .3, 1); }
+  .e2 .app > .rel-host:not(.is-hidden) { z-index: 4; }
+  .sx.rel-host:not(.is-hidden) .rel { animation: rel-from-phone 320ms cubic-bezier(.2, .8, .3, 1) 60ms backwards; }
+  .sx.rel-host.is-closing .rel { animation: rel-to-phone 220ms cubic-bezier(.4, 0, .8, .4) forwards; }
+}
+@container app (max-width: 999px) and (min-height: 480px) {
+  .sx.rel-host.is-open .rel { animation: rel-sheet-up 280ms cubic-bezier(.2, .8, .3, 1) backwards; }
+  .sx.rel-host.is-closing .rel { animation: rel-sheet-down 220ms cubic-bezier(.4, 0, .8, .4) forwards; }
+  .sx.rel-host.is-open .stage__scrim { animation: fx-fade 220ms ease-out backwards; }
+}
+@container app (max-height: 479px) {
+  .sx.rel-host.is-open .rel { animation: rel-sheet-in 260ms cubic-bezier(.2, .8, .3, 1) backwards; }
+  .sx.rel-host.is-closing .rel { animation: rel-sheet-out 220ms cubic-bezier(.4, 0, .8, .4) forwards; }
+}
+html[data-motion="reduced"] .sx :is(.fx-in, .subbar, .rel, .fx__tab > :first-child) { animation-name: fx-fade; animation-duration: 120ms; animation-delay: 0s; }
+html[data-motion="reduced"] .sx.rel-host.is-closing .rel { animation: none; opacity: 0; transition: opacity 120ms linear; }
+html[data-motion="reduced"] .sx .fx__ind, html[data-motion="reduced"] .e2 .app > .panel--app { transition-duration: 120ms; }
+html[data-motion="off"] .sx :is(.fx-in, .subbar, .rel, .fx__tab > :first-child, .stage__scrim),
+html[data-motion="off"] .sx .fx__ind, html[data-motion="off"] .e2 .app > .panel--app { animation: none; transition: none; }
+@media (prefers-reduced-motion: reduce) {
+  .sx :is(.fx-in, .subbar, .rel, .fx__tab > :first-child, .stage__scrim), .sx .fx__ind, .e2 .app > .panel--app { animation: none; transition: none; }
+}

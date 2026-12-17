@@ -12,12 +12,13 @@
 // Pure functions: state in, state out.
 // ─────────────────────────────────────────────────────────────
 
+import { sendMessage } from './inbox';
 import { REFERENCE_DAY_INCOME } from '../config/economyConfig';
-import { ACHIEVEMENTS, ACHIEVEMENT_TOKENS, BRIEFS, BRIEF_REWARD, GOALS, MILESTONES, REQUESTS, REQUEST_RULES, type Request, type Reward } from '../data/goals';
+import { ACHIEVEMENTS, ACHIEVEMENT_TOKENS, BRIEFS, BRIEF_REWARD, GOALS, MILESTONES, REQUESTS, REQUEST_RULES, STORY_REQUESTS, type Request, type Reward } from '../data/goals';
 import { findAction, type ActionKind, type ActionMode } from '../data/actions';
 import type { FeedPost } from '../data/feed';
 import { findCreator } from '../data/creators';
-import { traitValue } from '../data/traits';
+import { addBond, knowsYou } from './social';
 import { capGain, sizeToCount } from './events';
 import { getFollowers, getTier, outfitStyle } from './selectors';
 import type { ComposerOptions, GameState, Progress } from './types';
@@ -40,10 +41,9 @@ export function bumpStat(state: GameState, key: string, n = 1): GameState {
   return withProgress(state, { stats: { ...stats, [key]: (stats[key] ?? 0) + n } });
 }
 
-/** Rapport for a creator, sped up by the Charming trait. */
-export function addRapport(state: GameState, creatorId: string, points: number): GameState {
-  const gain = points * traitValue('rapport', state.player.trait, 1);
-  return { ...state, flaunt: { ...state.flaunt, rapport: { ...state.flaunt.rapport, [creatorId]: (state.flaunt.rapport[creatorId] ?? 0) + gain } } };
+/** Bond with a creator (M11: was rapport), sped up by the Charming trait. */
+export function addRapport(state: GameState, creatorId: string, points: number, why?: string): GameState {
+  return addBond(state, creatorId, points, why);
 }
 
 /** Pay out a reward in any currency. `fans` is an event size (1 = a small ▲), capped like every gain. */
@@ -58,9 +58,9 @@ export function giveReward(state: GameState, reward: Reward): { state: GameState
     next = { ...next, player: { ...next.player, fans: next.player.fans + fans } };
     parts.push(`+${fans} fans`);
   }
-  if (reward.rapport) {
-    next = addRapport(next, reward.rapport.creator, reward.rapport.points);
-    parts.push(`closer to ${findCreator(reward.rapport.creator)?.handle ?? reward.rapport.creator}`);
+  if (reward.bond) {
+    next = addBond(next, reward.bond.creator, reward.bond.points, reward.bond.why);
+    parts.push(`closer to ${findCreator(reward.bond.creator)?.handle ?? reward.bond.creator}`);
   }
   return { state: next, text: parts.join(', ') };
 }
@@ -89,6 +89,7 @@ export function trackAction(state: GameState, info: ActionInfo): GameState {
   if (info.kind === 'job') { inc('jobs'); inc(`j_${info.actionId}`); }
   if (info.kind === 'moderation' && info.mode === 'manual') inc('mods');
   if (info.kind === 'special') inc('specials');
+  if (info.kind === 'hangout') { inc('hangouts'); if (info.options.date) inc('dates'); }
   const stats = { ...state.progress.stats };
   for (const [k, n] of Object.entries(add)) stats[k] = (stats[k] ?? 0) + n;
   return checkRequest(withProgress(state, { stats }), info);
@@ -117,8 +118,8 @@ function checkRequest(state: GameState, info: ActionInfo): GameState {
     requestsDone: { ...state.progress.requestsDone, [r.id]: (state.progress.requestsDone[r.id] ?? 0) + 1 },
   });
   next = bumpStat(next, 'reqs');
-  const paid = giveReward(next, { money: waiting.pay, fans: REQUEST_RULES.fans, rapport: { creator: r.who, points: REQUEST_RULES.rapport } });
-  next = paid.state;
+  const paid = giveReward(next, { money: waiting.pay, fans: REQUEST_RULES.fans, bond: { creator: r.who, points: REQUEST_RULES.bond, why: 'You did their request' } });
+  next = sendMessage(paid.state, r.who, 'thanks', [r.thanks]);
   return withProgress(next, { news: [...next.progress.news, `${findCreator(r.who)?.handle ?? r.who}: “${r.thanks}” ${paid.text}`] });
 }
 
@@ -205,12 +206,14 @@ export function morningProgress(state: GameState): GameState {
 function offerRequest(state: GameState): GameState {
   const day = state.player.day;
   const followers = getFollowers(state.player);
-  const open = REQUESTS.filter((r) => followers >= r.from && day - (state.progress.requestOffered[r.id] ?? -99) >= REQUEST_RULES.repeatAfterDays && (!r.need.job || findAction(r.need.job)));
+  const open = REQUESTS.filter((r) => !STORY_REQUESTS.has(r.id) && knowsYou(state, r.who) && followers >= r.from && day - (state.progress.requestOffered[r.id] ?? -99) >= REQUEST_RULES.repeatAfterDays && (!r.need.job || findAction(r.need.job)));
   if (!open.length) return state;
   const fresh = open.filter((r) => !state.progress.requestsDone[r.id]);
   const pool = fresh.length ? fresh : open;
   const r = pool[day % pool.length];
   const times = state.progress.requestsDone[r.id] ?? 0;
   const pay = Math.round(Math.max(r.money, referenceIncome(state) * REQUEST_RULES.incomeShare) * (1 + times * REQUEST_RULES.repeatRaise));
-  return withProgress(state, { request: { id: r.id, until: day + r.days, pay }, requestOffered: { ...state.progress.requestOffered, [r.id]: day } });
+  // M11 S3: the request arrives as a message from them.
+  const asked = sendMessage(state, r.who, 'request', [r.text], r.id);
+  return withProgress(asked, { request: { id: r.id, until: day + r.days, pay }, requestOffered: { ...state.progress.requestOffered, [r.id]: day } });
 }

@@ -237,3 +237,10 @@ export const BANDWAGON = {
     Icon: { heat: 8, accuseChance: 0.2 },
   } as Partial<Record<string, { heat: number; accuseChance: number }>>,
 };
+
+/**
+ * Going out in underwear (lead, Dec 17): any action, or a post, while topless (no top, dress or outerwear)
+ * or in underwear (no bottom or dress), or both, adds a lot of Legal Heat. Bare feet don't count; swimwear
+ * and revealing clothes are clothes. Moderation (on your phone at home) doesn't count. PLACEHOLDERS (OPEN).
+ */
+export const UNDRESSED_HEAT = { topless: 40, underwear: 55, both: 75, trouble: 'Legal' as const };

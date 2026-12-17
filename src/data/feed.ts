@@ -53,7 +53,7 @@ export type FeedPost = {
   breakdown?: { label: string; value: number; acts: string }[];
   /** Milestone 3: the event the post belongs to (cause or outcome). */
   eventId?: string;
-  /** Mutual creators who liked the post back (SD 2.9). */
+  /** Creators who liked the post back (SD 2.9). */
   likedBy?: string[];
   /** Collab partner (SD 2.15). */
   partner?: string;

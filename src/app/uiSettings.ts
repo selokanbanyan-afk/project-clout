@@ -5,7 +5,7 @@
 // their own browser key, OUTSIDE the save (save format v4 is
 // unchanged), so every save opens in the player's theme.
 //
-//   - Theme: ten, all available from the start (theme acquisition is
+//   - Theme: ten (Nebula replaced Netspace, Dec 17), all available from the start (theme acquisition is
 //     deferred, S4). Nostalgic is the default (Dec 16). Netspace Classic
 //     and Sugar Gloss Classic are the calmer original looks: the same
 //     colours with the boards' drifting patterns and no scene.
@@ -21,7 +21,8 @@
 import { useSyncExternalStore } from 'react';
 
 export const THEMES = [
-  { id: 'netspace', name: 'Netspace', note: 'A glass globe over a chrome grid. Sky blue, chrome and gloss.' },
+  // Dec 17: Nebula replaces Netspace (dark theme candidates). Netspace's colours stay as Netspace Classic.
+  { id: 'nebula', name: 'Nebula', note: 'Deep space, a ringed planet and a passing comet. Violet, lime and pink.' },
   { id: 'netspace-classic', name: 'Netspace Classic', note: 'The original: sky blue patterns, no scene. Calmer.' },
   { id: 'cyber-sigil', name: 'Cyber Sigil', note: 'Black and white sigils, one electric violet.' },
   { id: 'sugar-gloss', name: 'Sugar Gloss', note: 'A dancer on a checkered floor. Bubblegum pink, peach and mint.' },
@@ -67,6 +68,8 @@ function readStored(): Stored {
     const raw = globalThis.localStorage?.getItem(UI_SETTINGS_KEY);
     if (!raw) return {};
     const parsed = JSON.parse(raw) as Stored;
+    // Netspace left the list (Dec 17): a player who chose it gets Nebula, which took its place.
+    if ((parsed.theme as string) === 'netspace') parsed.theme = 'nebula';
     return { theme: isTheme(parsed.theme) ? parsed.theme : undefined, motion: isMotion(parsed.motion) ? parsed.motion : undefined };
   } catch {
     return {};

@@ -8,12 +8,10 @@
 
 import type { DaySlot, ReputationBand, TroubleType } from '../config/gameConfig';
 import type { ActionMode, StatChange, ToneId } from '../data/actions';
-import type { WardrobeSlot } from '../data/clothing';
 import type { CharacterLook } from '../data/character';
 import type { FeedComment, FeedPost, Reach } from '../data/feed';
 import type { EquipmentLineId } from '../data/equipment';
 import type { LocationId } from '../data/locations';
-import type { AnchorId } from '../data/homes';
 import type { Rarity } from '../data/van';
 import type { StaffMember } from '../data/team';
 
@@ -93,15 +91,17 @@ export type Look = CharacterLook;
 
 export type Wardrobe = {
   owned: string[];
-  equipped: Partial<Record<WardrobeSlot, string>>;
+  /** Where an item is worn (data/clothing.ts wearKey: a category, or "Accessories:<part>") → item id. Save v11. */
+  equipped: Partial<Record<string, string>>;
   /** Saved outfits (three placeholders). */
-  outfits: (Partial<Record<WardrobeSlot, string>> | null)[];
+  outfits: (Partial<Record<string, string>> | null)[];
 };
 
 export type Owned = {
   homeId: string;
   /** What sits on each anchor of the room. */
-  placed: Partial<Record<AnchorId, string>>;
+  /** Slot id (data/homes.ts HomeSlot.id) → item id. Save v8 (M12-3): furniture uses the engine's slot ids. */
+  placed: Partial<Record<string, string>>;
   /** Bought furniture not yet placed. */
   storage: string[];
   equipment: Record<EquipmentLineId, number>;
@@ -132,11 +132,89 @@ export type OfferStatus = 'open' | 'applied' | 'accepted' | 'active' | 'declined
 /** An offer's progress. Contracts add their window and goal progress. */
 export type OfferEntry = { status: OfferStatus; dueDay?: number; startDay?: number; progress?: number; paid?: number; /** Milestone 7: last day a contract post wore the brand's piece. */ pieceDay?: number; /** TM-03: the Morning the offer was first seen closed (done, declined or missed). */ closedDay?: number };
 
+/** M11: a stance with a person (the rival's comes from the feud's flags). */
+export type Stance = 'feud' | 'ally' | 'frenemy' | 'nemesis';
+
+/** M11: the private relationship with one person (S-D1: −100 to +100). */
+export type Bond = {
+  score: number;
+  /** Shared history, newest first: day, what happened, the bond change. */
+  history: { day: number; text: string; delta: number }[];
+  lastContact?: number;
+  stance?: Stance;
+};
+
+/** M11 S2: something that happened in the network, shown at the top of the feed. */
+export type NetworkMoment = { id: string; day: number; slot: string; who: string; kind: 'followedBack' | 'followed' | 'requestYes' };
+
+/** M11 S3: what an Inbox message is about; its reply choices come from `data/inboxLines.ts` by kind. */
+export type MessageKind =
+  | 'collabYes' | 'collabNo' | 'unfollow' | 'request' | 'thanks' | 'rivalUnfollowed' | 'bffUnfollowed'
+  // S4
+  | 'hangoutNo' | 'invite' | 'missed' | 'spark' | 'officialYes' | 'officialNo' | 'breakup' | 'theyEnded' | 'rivalCouple' | 'bffCheckIn' | 'bffStory';
+
+/** M11 S3: one message in the Inbox. A thread is every message from one person. */
+export type InboxMessage = {
+  id: string;
+  day: number;
+  slot: string;
+  from: string;
+  kind: MessageKind;
+  text: string;
+  /** The reply the player picked (by id), and their answer to it. */
+  picked?: string;
+  answer?: string;
+  read?: boolean;
+  /** A creator request's id (kind 'request'). */
+  ref?: string;
+};
+
+/** M11: the network and relationships (the audience stays in PlayerStats). */
+export type Social = {
+  /** Who follows whom, as (from, to) pairs; the player is "me". Mutual is read from this, never stored. */
+  follows: [string, string][];
+  bonds: Record<string, Bond>;
+  /** S2: the day each person next thinks about following the player. */
+  considerOn?: Record<string, number>;
+  /** S2: follow-back requests: sent (answer on `answerDay`) or turned down (ask again from `retryDay`). */
+  requests?: Record<string, { sentDay: number; answerDay: number } | { noDay: number; retryDay: number }>;
+  /** S2: newest first. */
+  moments?: NetworkMoment[];
+  /** S2: people the player has met (seen in the feed, followed, followed by): who search can find. */
+  known?: string[];
+  /** S2: whose turn it is among followed creators to post next. */
+  followIndex?: number;
+  /** S3: messages, newest first. */
+  inbox?: InboxMessage[];
+  /** S4: the day the player last spent time with each person (once a day). */
+  hungOut?: Record<string, number>;
+  /** S4: hangouts booked through invites (for one day each). */
+  booked?: { who: string; day: number; spot: string }[];
+  /** S4: dating. */
+  romance?: Romance;
+  /** S4: the Best Friend's story beat (0–5) and the check-ins already sent. */
+  bff?: { beat: number; beatDay: number; said: string[] };
+};
+
+/** M11 S4: romance (kissing is the limit). One partner at a time. */
+export type Romance = {
+  /** People who sparked: the day it happened. */
+  sparks: Record<string, number>;
+  /** "As friends!": no spark with them until this day. */
+  friendsUntil: Record<string, number>;
+  /** Dates had, by person. */
+  dates: Record<string, number>;
+  partner?: string;
+  since?: number;
+  public?: boolean;
+  /** The day "Ask to be official" was last asked, by person (once a day). */
+  askedOn?: Record<string, number>;
+};
+
 export type Flaunt = {
   feed: FeedPost[];
   liked: string[];
-  rapport: Record<string, number>;
-  /** Day each creator was last liked (likes raise rapport at most +1 a day). */
+  /** Day each creator was last liked (likes raise bond at most +1 a day). */
   likedOn: Record<string, number>;
   offers: Record<string, OfferEntry>;
   /** How many feed items the player has seen (the dock shows the rest as new). */
@@ -146,7 +224,7 @@ export type Flaunt = {
   /** Milestone 3: each creator's followers and last post day, kept in state (SD 2.8, 2.9). */
   creators: Record<string, { followers: number; lastPostDay: number; captionIndex: number }>;
   /** Other creators' posts still due today (SD 2.7: 3–5 a day). */
-  creatorQuota: { day: number; left: number };
+  creatorQuota: { day: number; left: number; /** M11 S2: creator posts made today (followed accounts fill two in three). */ made?: number };
   /** A trend the player just rode; the rival may copy it on her next post (SD 2.8). */
   rivalCue: string | null;
   /** The player has passed the rival (the stat event fired). */
@@ -223,6 +301,9 @@ export type ComposerOptions = {
   rigPose?: string;
   /** M10 expansion: the face in this post (one of the 13 expressions). Cosmetic. */
   expression?: string;
+  /** M11 S4: a hangout's person, and whether it is a date. */
+  withPerson?: string;
+  date?: boolean;
 };
 
 export type ActionResult = {
@@ -243,6 +324,8 @@ export type ActionResult = {
   heat?: { points: number; trouble: TroubleType; label: string }[];
   pull?: Van['lastPull'];
   tierReached?: string;
+  /** M11 S4: a hangout or date, for the scene; `ending` is picked on a date with the partner (Kiss, Hug, Goodnight). */
+  hangout?: { with: string; spot: string; date: boolean; endings?: boolean; ending?: string };
 };
 
 export type DayTally = {
@@ -318,6 +401,8 @@ export type GameState = {
   owned: Owned;
   van: Van;
   flaunt: Flaunt;
+  /** M11: follows and bonds with named people. */
+  social: Social;
   trend: TrendState;
   day: DayState;
   flow: FlowState;

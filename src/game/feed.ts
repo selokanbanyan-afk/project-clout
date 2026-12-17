@@ -23,7 +23,10 @@ import {
   RIVAL_CURVE,
   RIVAL_POST_CHANCE,
 } from '../config/flauntConfig';
-import { DAY_SLOTS, RAPPORT_LEVELS } from '../config/gameConfig';
+import { DAY_SLOTS } from '../config/gameConfig';
+import { FOLLOWED_SHARE, LIKE_BACK_BOND } from '../config/socialConfig';
+import { bondScore, isMutual, roleOf } from './social';
+import { bestFriendIdFor, rivalIdFor } from '../data/people';
 import { CREATORS, type Creator } from '../data/creators';
 import type { FeedPost } from '../data/feed';
 import { addToFeed, makeComments, newId, queueEvent } from './helpers';
@@ -31,16 +34,22 @@ import { rollSidePost } from './performance';
 import type { Rng } from './rng';
 import { getFollowers } from './selectors';
 import type { GameState } from './types';
-import { findNiche } from '../data/niches';
 
-/** Sasha, the Fashion rival (kept for Fashion-only callers). */
-export const RIVAL = CREATORS.find((c) => c.isRival)!;
-const OTHERS = CREATORS.filter((c) => !c.isRival);
+/** Sasha (kept for callers that need a default rival). */
+export const RIVAL = CREATORS.find((c) => c.id === 'sasha')!;
+/** The creators who post in the daily rotation (M11: the six v0.6 had; others join through following in S2). */
+const OTHERS = CREATORS.filter((c) => c.inRotation);
 
-/** The rival of the player's niche (Milestone 6: every niche has its own, SD 4.4). */
+/** The player's rival: Sasha for every player (lead, Dec 17; was by body, S-D5). */
 export function rivalFor(state: GameState): Creator {
-  const id = findNiche(state.player.niche).rivalId;
-  return CREATORS.find((c) => c.id === id && c.isRival) ?? RIVAL;
+  return CREATORS.find((c) => c.id === rivalIdFor(state.look.body)) ?? RIVAL;
+}
+
+/** Whether a creator is part of this game: the other body's rival and Best Friend are not. */
+export function isActive(state: GameState, c: Creator): boolean {
+  if (c.isRival) return c.id === rivalIdFor(state.look.body);
+  if (c.isBestFriend) return c.id === bestFriendIdFor(state.look.body);
+  return true;
 }
 
 /** The multiple of the player's followers a creator drifts towards (SD 2.8, 2.9). */
@@ -61,12 +70,18 @@ export function easeCreators(state: GameState): GameState {
   const playerFollowers = Math.max(50, getFollowers(state.player));
   const creators = { ...state.flaunt.creators };
   for (const c of CREATORS) {
-    const current = creators[c.id] ?? { followers: playerFollowers * c.followerFactor, lastPostDay: 0, captionIndex: 0 };
+    const current = creators[c.id] ?? { followers: c.fixedFollowers ?? playerFollowers * c.followerFactor, lastPostDay: 0, captionIndex: 0 };
+    if (c.fixedFollowers !== undefined) { creators[c.id] = current; continue; }
     const target = playerFollowers * creatorTargetRatio(c, playerFollowers);
     const easing = c.isRival ? CREATOR_FOLLOWER_EASING.rival : CREATOR_FOLLOWER_EASING.others;
     creators[c.id] = { ...current, followers: Math.round(current.followers + (target - current.followers) * easing) };
   }
   return { ...state, flaunt: { ...state.flaunt, creators } };
+}
+
+/** A creator's captions; the rival's follow the player's niche (M11). */
+function captionsFor(state: GameState, creator: Creator): string[] {
+  return creator.nicheCaptions?.[state.player.niche] ?? creator.captions;
 }
 
 /** A post by a creator, with likes from their stored followers. */
@@ -82,16 +97,19 @@ export function creatorPost(state: GameState, creatorId: string, rng: Rng, extra
     kind: creator.postKind,
     day: state.player.day,
     slot,
-    caption: creator.captions[record.captionIndex % creator.captions.length],
+    caption: captionsFor(state, creator)[record.captionIndex % captionsFor(state, creator).length],
     likes: rolled.likes,
     likesFinal: rolled.likes,
     views: rolled.views,
     reach: rolled.reach,
     commentCount: rolled.commentCount,
-    comments: makeComments('neutral', rolled.commentCount > 0 ? 2 : 0),
+    // M11 S4: a post that brings its own comments draws no random ones (the Best Friend's posts keep other rolls untouched).
+    comments: extra.comments ?? makeComments('neutral', rolled.commentCount > 0 ? 2 : 0),
     ...extra,
   };
-  const next = addToFeed(state, [post]);
+  const met = state.social.known ?? [];
+  const next0 = addToFeed(state, [post]);
+  const next = met.includes(creator.id) ? next0 : { ...next0, social: { ...next0.social, known: [...met, creator.id] } };
   return {
     ...next,
     flaunt: {
@@ -110,12 +128,38 @@ function rivalPost(state: GameState, rng: Rng): GameState {
 }
 
 /** The next other creator in turn posts, if today's quota allows. */
+/** M11 S2: the creators the player follows (not the rival, who posts on her own schedule, nor the Best Friend, who comes in S4). */
+function followedPosters(state: GameState): Creator[] {
+  return state.social.follows
+    .filter(([a]) => a === 'me')
+    .map(([, b]) => CREATORS.find((c) => c.id === b))
+    .filter((c): c is Creator => Boolean(c) && isActive(state, c!) && roleOf(state, c!.id) === null);
+}
+
+/**
+ * The next creator post while today's quota lasts. M11 S2: followed accounts fill two posts in three;
+ * the rest are Suggested, from the usual rotation (without the ones already followed). With no follows,
+ * every post comes from the rotation, exactly as in v0.6.
+ */
 function nextOtherPost(state: GameState, rng: Rng): GameState {
   const quota = state.flaunt.creatorQuota;
   if (quota.day !== state.player.day || quota.left <= 0) return state;
-  const creator = OTHERS[state.flaunt.nextPoolIndex % OTHERS.length];
-  const next = creatorPost(state, creator.id, rng);
-  return { ...next, flaunt: { ...next.flaunt, nextPoolIndex: state.flaunt.nextPoolIndex + 1, creatorQuota: { ...quota, left: quota.left - 1 } } };
+  const followed = followedPosters(state);
+  const madeToday = quota.made ?? 0;
+  const useFollowed = followed.length > 0 && madeToday % FOLLOWED_SHARE.of < FOLLOWED_SHARE.followed;
+  const suggested = OTHERS.filter((c) => !followed.includes(c));
+  let creator: Creator;
+  let next: GameState;
+  if (useFollowed || !suggested.length) {
+    const i = state.social.followIndex ?? 0;
+    creator = (followed.length ? followed : OTHERS)[i % (followed.length || OTHERS.length)];
+    next = creatorPost(state, creator.id, rng);
+    next = { ...next, social: { ...next.social, followIndex: i + 1 } };
+    return { ...next, flaunt: { ...next.flaunt, creatorQuota: { ...quota, left: quota.left - 1, made: madeToday + 1 } } };
+  }
+  creator = suggested[state.flaunt.nextPoolIndex % suggested.length];
+  next = creatorPost(state, creator.id, rng);
+  return { ...next, flaunt: { ...next.flaunt, nextPoolIndex: state.flaunt.nextPoolIndex + 1, creatorQuota: { ...quota, left: quota.left - 1, made: madeToday + 1 } } };
 }
 
 /** Morning hook: creators' followers move, the day's quota is set, the rival may post, one creator posts. */
@@ -141,10 +185,16 @@ export function checkRivalPassed(state: GameState): GameState {
   return { ...next, flaunt: { ...next.flaunt, rivalPassed: true } };
 }
 
-/** Mutual creators sometimes like the player's new post back, adding likes (SD 2.9). */
+/**
+ * Creators who know the player sometimes like the new post back, adding likes (SD 2.9).
+ * M11 S2: mutual follows only (brief decision 2); bond adds to the chance.
+ * The Best Friend likes every post (and uses no random roll, so simulations keep their paths).
+ */
 export function likeBacks(state: GameState, postId: string, rng: Rng): GameState {
-  const mutualMin = RAPPORT_LEVELS[1].min;
-  const fans = CREATORS.filter((c) => (state.flaunt.rapport[c.id] ?? 0) >= mutualMin && rng() < LIKE_BACK.chance);
+  // M11 S2: only mutual follows like back; bond raises the chance.
+  // M11 S4: the partner likes every post too, with no roll.
+  const partner = state.social.romance?.partner;
+  const fans = CREATORS.filter((c) => isActive(state, c) && (c.id === partner || (isMutual(state, c.id) && (c.isBestFriend || rng() < LIKE_BACK.chance + LIKE_BACK_BOND * Math.max(0, bondScore(state, c.id)) / 100))));
   if (!fans.length) return state;
   const extra = fans.reduce((sum, c) => sum + Math.round(creatorFollowers(state, c.id) * LIKE_BACK.followerShare), 0);
   const feed = state.flaunt.feed.map((p) =>

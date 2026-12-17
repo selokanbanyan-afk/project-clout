@@ -12,10 +12,28 @@ import { TRENDY_RAIL } from '../config/contentConfig';
 import { seededRng } from '../game/rng';
 import { KIT_ART, KIT_CLOTHING } from './kitClothing';
 import { KIT_ART6, KIT_CLOTHING6, KIT_STYLES } from './kitCatalog';
+import { KIT_NEON, NEON_FITS, NEON_GROUPS } from './neonLook';
+import { neonClothing } from './neonClothing';
 
-/** The nine slots the GDD names, plus Legwear (socks, tights, leg warmers; M10 expansion B1, Dec 16). Gloves, rings, piercings and pins are Jewellery. */
-export const WARDROBE_SLOTS = ['Tops', 'Bottoms', 'Dresses', 'Outerwear', 'Shoes', 'Legwear', 'Bags', 'Jewellery', 'Eyewear', 'Headwear'] as const;
+/**
+ * The wardrobe's categories, as the player sees them (M12-4, decision M12-D10). Accessories hold
+ * every small piece (bags, jewellery, glasses, belts, gloves, rings, hair accessories, piercings,
+ * pins, leg warmers, wings): several are worn at once, one per hidden part (`ClothingItem.part`,
+ * the Neon rig's slot). Every other category holds one piece at a time.
+ */
+export const WARDROBE_SLOTS = ['Tops', 'Bottoms', 'Dresses', 'Outerwear', 'Legwear', 'Shoes', 'Headwear', 'Accessories'] as const;
 export type WardrobeSlot = (typeof WARDROBE_SLOTS)[number];
+/** Slots of item lists written before M12-4; each item is filed by its Neon piece when the list is built. */
+type OldSlot = 'Bags' | 'Jewellery' | 'Eyewear';
+
+/** The Neon rig's slots that are Accessories, in the order Style lists them. */
+export const ACCESSORY_PARTS = ['bag', 'neck', 'ears', 'wrist', 'rings', 'glasses', 'hairacc', 'piercing', 'pin', 'belt', 'gloves', 'warmers', 'wings'] as const;
+export const PART_NAMES: Record<string, string> = {
+  bag: 'Bag', neck: 'Necklace', ears: 'Earrings', wrist: 'Wrist', rings: 'Rings', glasses: 'Glasses', hairacc: 'Hair accessory',
+  piercing: 'Piercing', pin: 'Pin', belt: 'Belt', gloves: 'Gloves', warmers: 'Leg warmers', wings: 'Wings',
+};
+/** The category for each Neon slot that isn't an accessory. */
+const CATEGORY_OF: Record<string, WardrobeSlot> = { top: 'Tops', outer: 'Outerwear', bottom: 'Bottoms', dress: 'Dresses', socks: 'Legwear', shoes: 'Shoes', hat: 'Headwear' };
 
 export type ClothingGrade = 'Basic' | 'Trendy' | 'Designer' | 'Couture';
 
@@ -44,9 +62,16 @@ export type ClothingItem = {
   brandId?: string;
   /** M10: the character wardrobe piece drawn for this item (Character v0.6 IDs; unset = no art). */
   kit?: string;
+  /** Accessories (M12-4): the hidden part it is worn on (a Neon slot: bag, neck, ears…). */
+  part?: string;
+  /** M12-4: a piece drawn straight from the Neon rig, in a fixed colourway: [slot, piece, colour, second colour, pattern]. */
+  neon?: [string, string, string, string | null, string];
 };
 
-const BASE_CLOTHING: ClothingItem[] = [
+/** An item as written in the lists, before it is filed in its category. */
+export type ClothingSource = Omit<ClothingItem, 'slot'> & { slot: WardrobeSlot | OldSlot };
+
+const BASE_CLOTHING: ClothingSource[] = [
   // Basic
   { id: 'white-tee', name: 'White tee', slot: 'Tops', grade: 'Basic', style: 'minimalist', price: 15 },
   { id: 'striped-tee', name: 'Striped tee', slot: 'Tops', grade: 'Basic', style: 'casual', price: 20 },
@@ -102,13 +127,53 @@ const BASE_CLOTHING: ClothingItem[] = [
 
 /** Every piece in the game: the pieces above with their kit art (A3), then the kit pieces added in M10. */
 /** v0.6 (Dec 16): every item with art also counts for the styles its piece carries (KIT_STYLES), its own style first. */
-function withArt(c: ClothingItem): ClothingItem {
+function withArt(c: ClothingSource): ClothingItem {
   const kit = KIT_ART6[c.id] ?? KIT_ART[c.id] ?? c.kit;
-  if (!kit) return c;
+  const filed = file(c, kit ? KIT_NEON[kit]?.[0] : c.neon?.[0]);
+  if (!kit) return filed;
   const styles = [...new Set([c.style.toLowerCase(), ...(KIT_STYLES[kit] ?? [])])];
-  return { ...c, kit, styles };
+  return { ...filed, kit, styles };
 }
-export const CLOTHING: ClothingItem[] = [...BASE_CLOTHING, ...KIT_CLOTHING, ...KIT_CLOTHING6].map(withArt);
+
+/** M12-4: file an item by the Neon slot it is drawn in: an accessory part, or its category. */
+function file(c: ClothingSource, neonSlot: string | undefined): ClothingItem {
+  if (neonSlot && (ACCESSORY_PARTS as readonly string[]).includes(neonSlot)) return { ...c, slot: 'Accessories', part: neonSlot };
+  if (neonSlot && CATEGORY_OF[neonSlot]) return { ...c, slot: CATEGORY_OF[neonSlot] };
+  // No art: Bags, Jewellery and Eyewear become accessories by their kind.
+  const old: Record<OldSlot, string> = { Bags: 'bag', Jewellery: 'neck', Eyewear: 'glasses' };
+  if (c.slot in old) return { ...c, slot: 'Accessories', part: old[c.slot as OldSlot] };
+  return c as ClothingItem;
+}
+
+const FILED: ClothingItem[] = [...BASE_CLOTHING, ...KIT_CLOTHING, ...KIT_CLOTHING6].map(withArt);
+export const CLOTHING: ClothingItem[] = FILED.concat(neonClothing(FILED.map((c) => c.kit).filter((k): k is string => Boolean(k))));
+
+/** The Neon piece an item is drawn with: [slot, piece], from its own Neon piece or its v0.6 art. */
+export function neonPieceOf(item: Pick<ClothingItem, 'neon' | 'kit'>): [string, string] | undefined {
+  if (item.neon) return [item.neon[0], item.neon[1]];
+  const k = item.kit ? KIT_NEON[item.kit] : undefined;
+  return k ? [k[0], k[1]] : undefined;
+}
+
+/** Does this item fit this body? Most pieces fit every body; some are made for one or two (preview 8, catalog fits). */
+export function fitsBody(item: Pick<ClothingItem, 'neon' | 'kit'>, body: string): boolean {
+  const p = neonPieceOf(item);
+  const bodies = p ? NEON_FITS[p[0]]?.[p[1]] : undefined;
+  return !bodies || bodies.includes(body);
+}
+
+/** Swimwear or revealing (catalog groups): never in random outfits. */
+export function pieceGroup(item: Pick<ClothingItem, 'neon' | 'kit'>): 'swim' | 'revealing' | null {
+  const p = neonPieceOf(item);
+  if (!p) return null;
+  for (const g of ['swim', 'revealing'] as const) if (NEON_GROUPS[g]?.[p[0]]?.includes(p[1])) return g;
+  return null;
+}
+
+/** Where an item is worn: its category, or "Accessories:<part>" (one piece per part). */
+export function wearKey(item: Pick<ClothingItem, 'slot' | 'part'>): string {
+  return item.slot === 'Accessories' ? `Accessories:${item.part ?? 'neck'}` : item.slot;
+}
 
 /** The styles an item counts for, lower case. */
 export function itemStyles(item: ClothingItem): string[] {

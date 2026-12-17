@@ -1,0 +1,2461 @@
+{
+ "rowan": {
+  "name": "Rowan",
+  "role": "Park keeper",
+  "says": [
+   "The ducks run this place. I just do the paperwork.",
+   "Lovely light by the pond right now."
+  ],
+  "look": {
+   "build": "broad",
+   "skin": "#a5673f",
+   "face": {
+    "shape": "square",
+    "eyes": "round",
+    "brows": "thick",
+    "nose": "wide",
+    "iris": "#3a1f1a",
+    "lips": "natural",
+    "marks": "none",
+    "beard": "beard"
+   },
+   "hair": {
+    "id": "buzz",
+    "color": "#2d2438",
+    "color2": "#ff8fb8",
+    "fx": "none"
+   },
+   "hat": {
+    "id": "bucket",
+    "color": "#4f9a5b",
+    "color2": "#e8c39a",
+    "pattern": "solid"
+   },
+   "top": {
+    "id": "shirt",
+    "color": "#e8c39a",
+    "color2": "#ffffff",
+    "pattern": "solid"
+   },
+   "outer": {
+    "id": "vest",
+    "color": "#3f7d58",
+    "color2": "#ffffff",
+    "pattern": "solid"
+   },
+   "bottom": {
+    "id": "cargo",
+    "color": "#7a4a35",
+    "color2": "#ffffff",
+    "pattern": "solid"
+   },
+   "shoes": {
+    "id": "boots",
+    "color": "#5a3a2e",
+    "color2": "#ffffff",
+    "pattern": "solid"
+   }
+  },
+  "places": [
+   "park"
+  ]
+ },
+ "otis": {
+  "name": "Otis",
+  "role": "Busker",
+  "says": [
+   "Any requests? I know four songs.",
+   "This one goes out to the pigeons."
+  ],
+  "look": {
+   "skin": "#63372b",
+   "face": {
+    "shape": "oval",
+    "eyes": "sleepy",
+    "brows": "soft",
+    "nose": "wide",
+    "iris": "#3a1f1a",
+    "lips": "natural",
+    "marks": "none",
+    "beard": "goatee"
+   },
+   "hair": {
+    "id": "braids",
+    "color": "#2d2438",
+    "color2": "#ffc94d",
+    "fx": "none"
+   },
+   "hat": {
+    "id": "beret",
+    "color": "#c43d5a",
+    "color2": "#ffffff",
+    "pattern": "solid"
+   },
+   "top": {
+    "id": "turtleneck",
+    "color": "#2d2438",
+    "color2": "#ffffff",
+    "pattern": "solid"
+   },
+   "outer": {
+    "id": "denim",
+    "color": "#4a86d8",
+    "color2": "#ffffff",
+    "pattern": "solid"
+   },
+   "bottom": {
+    "id": "straight",
+    "color": "#6b6880",
+    "color2": "#ffffff",
+    "pattern": "solid"
+   },
+   "shoes": {
+    "id": "hightops",
+    "color": "#e8483f",
+    "color2": "#ffffff",
+    "pattern": "solid"
+   },
+   "hand": {
+    "id": "mic",
+    "color": "#2d2438",
+    "color2": "#ffffff",
+    "pattern": "solid"
+   },
+   "neck": {
+    "id": "chain",
+    "color": "#ffc94d",
+    "color2": "#ffffff",
+    "pattern": "solid"
+   }
+  },
+  "places": [
+   "city-park"
+  ]
+ },
+ "paz": {
+  "name": "Paz",
+  "role": "Playground monitor",
+  "says": [
+   "One at a time on the slide, please!",
+   "Yes, adults may use the swings. Briefly."
+  ],
+  "look": {
+   "build": "curvy",
+   "skin": "#c98558",
+   "face": {
+    "shape": "round",
+    "eyes": "doe",
+    "brows": "soft",
+    "nose": "button",
+    "iris": "#6b4226",
+    "lips": "natural",
+    "marks": "blush",
+    "beard": "none"
+   },
+   "hair": {
+    "id": "ponytail",
+    "color": "#4a2f2a",
+    "color2": "#ffc94d",
+    "fx": "none"
+   },
+   "hat": {
+    "id": "cap",
+    "color": "#ff9a3d",
+    "color2": "#f7f1ea",
+    "pattern": "solid"
+   },
+   "top": {
+    "id": "tee",
+    "color": "#ff9a3d",
+    "color2": "#f7f1ea",
+    "pattern": "star"
+   },
+   "bottom": {
+    "id": "shorts",
+    "color": "#35407f",
+    "color2": "#ffffff",
+    "pattern": "solid"
+   },
+   "socks": {
+    "id": "crew",
+    "color": "#f7f1ea",
+    "color2": "#ff9a3d",
+    "pattern": "solid"
+   },
+   "shoes": {
+    "id": "sneakers",
+    "color": "#5fc4e8",
+    "color2": "#ffffff",
+    "pattern": "solid"
+   },
+   "neck": {
+    "id": "pendant",
+    "color": "#b9bdd0",
+    "color2": "#ffffff",
+    "pattern": "solid"
+   }
+  },
+  "places": [
+   "public-park"
+  ]
+ },
+ "sylvie": {
+  "name": "Sylvie",
+  "role": "Gardener",
+  "says": [
+   "The roses open at about ten. They like an audience.",
+   "Please mind the snails."
+  ],
+  "look": {
+   "skin": "#fbe0cc",
+   "face": {
+    "shape": "heart",
+    "eyes": "droopy",
+    "brows": "thin",
+    "nose": "snub",
+    "iris": "#4f9a6b",
+    "lips": "natural",
+    "marks": "freckles",
+    "beard": "none"
+   },
+   "hair": {
+    "id": "braids",
+    "color": "#c8643a",
+    "color2": "#4f9a5b",
+    "fx": "none"
+   },
+   "hat": {
+    "id": "bucket",
+    "color": "#e8c39a",
+    "color2": "#4f9a5b",
+    "pattern": "solid"
+   },
+   "top": {
+    "id": "shirt",
+    "color": "#ff9ac2",
+    "color2": "#ffffff",
+    "pattern": "solid"
+   },
+   "bottom": {
+    "id": "joggers",
+    "color": "#4a5a86",
+    "color2": "#4a5a86",
+    "pattern": "solid"
+   },
+   "shoes": {
+    "id": "boots",
+    "color": "#e8483f",
+    "color2": "#2b2433",
+    "pattern": "solid"
+   },
+   "apron": {
+    "id": "bib",
+    "color": "#4f9a5b",
+    "color2": "#ffffff",
+    "pattern": "solid"
+   }
+  },
+  "places": [
+   "garden"
+  ]
+ },
+ "kai": {
+  "name": "Kai",
+  "role": "Lifeguard",
+  "says": [
+   "Swim between the flags, yeah?",
+   "Sunscreen first. Then selfies."
+  ],
+  "look": {
+   "build": "broad",
+   "skin": "#a5673f",
+   "face": {
+    "shape": "square",
+    "eyes": "almond",
+    "brows": "thick",
+    "nose": "straight",
+    "iris": "#4f9a6b",
+    "lips": "natural",
+    "marks": "none",
+    "beard": "none"
+   },
+   "hair": {
+    "id": "swoop",
+    "color": "#e8c39a",
+    "color2": "#ff8fb8",
+    "fx": "none"
+   },
+   "glasses": {
+    "id": "shades",
+    "color": "#2d2438"
+   },
+   "top": {
+    "id": "tank",
+    "color": "#e8483f",
+    "color2": "#f7f1ea",
+    "pattern": "solid"
+   },
+   "bottom": {
+    "id": "shorts",
+    "color": "#e8483f",
+    "color2": "#f7f1ea",
+    "pattern": "solid"
+   },
+   "shoes": {
+    "id": "barefoot",
+    "color": "#f7f1ea",
+    "color2": "#ffffff",
+    "pattern": "solid"
+   },
+   "neck": {
+    "id": "pendant",
+    "color": "#f7f1ea",
+    "color2": "#ffffff",
+    "pattern": "solid"
+   }
+  },
+  "places": [
+   "beach"
+  ]
+ },
+ "marlow": {
+  "name": "Captain Marlow",
+  "role": "Ferry captain",
+  "says": [
+   "Next ferry leaves when the gull moves.",
+   "Best view is from the water. I may be biased."
+  ],
+  "look": {
+   "build": "curvy",
+   "skin": "#c98558",
+   "face": {
+    "shape": "oval",
+    "eyes": "almond",
+    "brows": "arched",
+    "nose": "straight",
+    "iris": "#3a1f1a",
+    "lips": "full",
+    "marks": "none",
+    "beard": "none",
+    "lipColor": "#a12a4a"
+   },
+   "hair": {
+    "id": "bob",
+    "color": "#2d2438",
+    "color2": "#ff8fb8",
+    "fx": "none"
+   },
+   "hat": {
+    "id": "peaked",
+    "color": "#f7f1ea",
+    "color2": "#35407f",
+    "pattern": "solid"
+   },
+   "top": {
+    "id": "turtleneck",
+    "color": "#f7f1ea",
+    "color2": "#ffffff",
+    "pattern": "solid"
+   },
+   "outer": {
+    "id": "blazer",
+    "color": "#35407f",
+    "color2": "#ffffff",
+    "pattern": "solid"
+   },
+   "apron": {
+    "id": "buttons",
+    "color": "#ffc94d",
+    "color2": "#ffffff",
+    "pattern": "solid"
+   },
+   "bottom": {
+    "id": "straight",
+    "color": "#f7f1ea",
+    "color2": "#ffffff",
+    "pattern": "solid"
+   },
+   "shoes": {
+    "id": "loafers",
+    "color": "#2d2438",
+    "color2": "#ffffff",
+    "pattern": "solid"
+   }
+  },
+  "places": [
+   "waterfront"
+  ]
+ },
+ "fern": {
+  "name": "Fern",
+  "role": "Camp guide",
+  "says": [
+   "If you hear hooting, that is me practising.",
+   "Marshmallows are considered trail food."
+  ],
+  "look": {
+   "skin": "#8a4b35",
+   "face": {
+    "shape": "round",
+    "eyes": "round",
+    "brows": "bold",
+    "nose": "button",
+    "iris": "#6b4226",
+    "lips": "natural",
+    "marks": "bandage",
+    "beard": "none"
+   },
+   "hair": {
+    "id": "afro",
+    "color": "#4a2f2a",
+    "color2": "#ff8fb8",
+    "fx": "none"
+   },
+   "top": {
+    "id": "shirt",
+    "color": "#e8c39a",
+    "color2": "#e8483f",
+    "pattern": "plaid"
+   },
+   "outer": {
+    "id": "puffer",
+    "color": "#ff9a3d",
+    "color2": "#2d2438",
+    "pattern": "solid"
+   },
+   "bottom": {
+    "id": "cargo",
+    "color": "#4f6a4a",
+    "color2": "#ffffff",
+    "pattern": "solid"
+   },
+   "shoes": {
+    "id": "boots",
+    "color": "#7a4a35",
+    "color2": "#ffffff",
+    "pattern": "solid"
+   },
+   "bag": {
+    "id": "backpack",
+    "color": "#3f7d78",
+    "color2": "#ffffff",
+    "pattern": "solid"
+   }
+  },
+  "places": [
+   "camping"
+  ]
+ },
+ "gio": {
+  "name": "Gio",
+  "role": "News vendor",
+  "says": [
+   "Extra, extra! Local cat buys van!",
+   "Paper is paper. It never runs out of battery."
+  ],
+  "look": {
+   "build": "broad",
+   "skin": "#f6c9a0",
+   "face": {
+    "shape": "square",
+    "eyes": "droopy",
+    "brows": "bold",
+    "nose": "wide",
+    "iris": "#6b4226",
+    "lips": "natural",
+    "marks": "none",
+    "beard": "mustache"
+   },
+   "hair": {
+    "id": "swoop",
+    "color": "#b9bdd0",
+    "color2": "#ff8fb8",
+    "fx": "none"
+   },
+   "hat": {
+    "id": "cap",
+    "color": "#6b6880",
+    "color2": "#4a4560",
+    "pattern": "solid"
+   },
+   "top": {
+    "id": "shirt",
+    "color": "#f7f1ea",
+    "color2": "#ffffff",
+    "pattern": "solid"
+   },
+   "outer": {
+    "id": "vest",
+    "color": "#7a4a35",
+    "color2": "#ffffff",
+    "pattern": "solid"
+   },
+   "apron": {
+    "id": "waist",
+    "color": "#4a86d8",
+    "color2": "#ffffff",
+    "pattern": "solid"
+   },
+   "bottom": {
+    "id": "straight",
+    "color": "#4b4660",
+    "color2": "#ffffff",
+    "pattern": "solid"
+   },
+   "shoes": {
+    "id": "loafers",
+    "color": "#5a3a2e",
+    "color2": "#ffffff",
+    "pattern": "solid"
+   }
+  },
+  "places": [
+   "city-street"
+  ]
+ },
+ "sari": {
+  "name": "Sari",
+  "role": "Souvenir seller",
+  "says": [
+   "Mini Monas! Same gold flame, fits in a pocket.",
+   "The big one is not for sale. I asked."
+  ],
+  "look": {
+   "skin": "#c98558",
+   "face": {
+    "shape": "heart",
+    "eyes": "almond",
+    "brows": "thin",
+    "nose": "button",
+    "iris": "#3a1f1a",
+    "lips": "natural",
+    "marks": "none",
+    "beard": "none",
+    "lipColor": "#e23d6d"
+   },
+   "hair": {
+    "id": "chignon",
+    "color": "#2d2438",
+    "color2": "#ff8fb8",
+    "fx": "none"
+   },
+   "top": {
+    "id": "wrap_top",
+    "color": "#e8483f",
+    "color2": "#ffc94d",
+    "pattern": "floral"
+   },
+   "earrings": {
+    "id": "studs",
+    "color": "#ffc94d",
+    "color2": "#ffffff",
+    "pattern": "solid"
+   },
+   "bottom": {
+    "id": "maxi",
+    "color": "#7a4a35",
+    "color2": "#ffffff",
+    "pattern": "solid"
+   },
+   "shoes": {
+    "id": "flats",
+    "color": "#ffc94d",
+    "color2": "#ffffff",
+    "pattern": "solid"
+   }
+  },
+  "places": [
+   "landmark"
+  ]
+ },
+ "tilda": {
+  "name": "Tilda",
+  "role": "Shopkeeper",
+  "says": [
+   "Come in, come in! We are always open-ish.",
+   "Buy two books, carry two books. That is the deal."
+  ],
+  "look": {
+   "build": "curvy",
+   "skin": "#fbe0cc",
+   "face": {
+    "shape": "round",
+    "eyes": "doe",
+    "brows": "soft",
+    "nose": "button",
+    "iris": "#8a5fc9",
+    "lips": "natural",
+    "marks": "blush",
+    "beard": "none"
+   },
+   "hair": {
+    "id": "buns",
+    "color": "#e8b03c",
+    "color2": "#ff8fb8",
+    "fx": "none"
+   },
+   "glasses": {
+    "id": "round",
+    "color": "#c43d5a"
+   },
+   "top": {
+    "id": "sweater",
+    "color": "#ffc94d",
+    "color2": "#e8483f",
+    "pattern": "stripes"
+   },
+   "apron": {
+    "id": "waist",
+    "color": "#4a86d8",
+    "color2": "#ffffff",
+    "pattern": "solid"
+   },
+   "bottom": {
+    "id": "midi",
+    "color": "#6a4bb8",
+    "color2": "#ffffff",
+    "pattern": "solid"
+   },
+   "socks": {
+    "id": "tights",
+    "color": "#2d2438",
+    "color2": "#ffffff",
+    "pattern": "solid"
+   },
+   "shoes": {
+    "id": "loafers",
+    "color": "#7a4a35",
+    "color2": "#ffffff",
+    "pattern": "solid"
+   }
+  },
+  "places": [
+   "stores"
+  ]
+ },
+ "abe": {
+  "name": "Abe",
+  "role": "Toy maker",
+  "says": [
+   "Every bear in there has a name. Ask me.",
+   "The yo-yos are back. Again."
+  ],
+  "look": {
+   "skin": "#e9a981",
+   "face": {
+    "shape": "oval",
+    "eyes": "sleepy",
+    "brows": "thick",
+    "nose": "wide",
+    "iris": "#4a86d8",
+    "lips": "natural",
+    "marks": "none",
+    "beard": "beard"
+   },
+   "hair": {
+    "id": "bald",
+    "color": "#d8d2dc",
+    "color2": "#ff8fb8",
+    "fx": "none"
+   },
+   "glasses": {
+    "id": "square",
+    "color": "#2d2438"
+   },
+   "top": {
+    "id": "shirt",
+    "color": "#5fc4e8",
+    "color2": "#ffffff",
+    "pattern": "solid"
+   },
+   "neck": {
+    "id": "tie",
+    "color": "#e8483f",
+    "color2": "#ffc94d",
+    "pattern": "dots"
+   },
+   "apron": {
+    "id": "bib",
+    "color": "#c43d5a",
+    "color2": "#ffffff",
+    "pattern": "solid"
+   },
+   "bottom": {
+    "id": "straight",
+    "color": "#7a4a35",
+    "color2": "#ffffff",
+    "pattern": "solid"
+   },
+   "shoes": {
+    "id": "sneakers",
+    "color": "#4f9a5b",
+    "color2": "#ffffff",
+    "pattern": "solid"
+   }
+  },
+  "places": [
+   "stores"
+  ]
+ },
+ "luc": {
+  "name": "Luc",
+  "role": "Waiter",
+  "says": [
+   "Two espressos, one almond croissant. Coming through.",
+   "The corner table has the best gossip."
+  ],
+  "look": {
+   "skin": "#a5673f",
+   "face": {
+    "shape": "oval",
+    "eyes": "cat",
+    "brows": "arched",
+    "nose": "straight",
+    "iris": "#6b4226",
+    "lips": "natural",
+    "marks": "none",
+    "beard": "mustache"
+   },
+   "hair": {
+    "id": "curls",
+    "color": "#2d2438",
+    "color2": "#ff8fb8",
+    "fx": "none"
+   },
+   "top": {
+    "id": "shirt",
+    "color": "#f7f1ea",
+    "color2": "#ffffff",
+    "pattern": "solid"
+   },
+   "outer": {
+    "id": "vest",
+    "color": "#2d2438",
+    "color2": "#ffffff",
+    "pattern": "solid"
+   },
+   "neck": {
+    "id": "tie",
+    "color": "#2d2438",
+    "color2": "#ffffff",
+    "pattern": "solid"
+   },
+   "apron": {
+    "id": "waist",
+    "color": "#2d2438",
+    "color2": "#ffffff",
+    "pattern": "solid"
+   },
+   "bottom": {
+    "id": "straight",
+    "color": "#2d2438",
+    "color2": "#ffffff",
+    "pattern": "solid"
+   },
+   "shoes": {
+    "id": "loafers",
+    "color": "#2d2438",
+    "color2": "#ffffff",
+    "pattern": "solid"
+   }
+  },
+  "places": [
+   "cafe-terrace"
+  ]
+ },
+ "hiro": {
+  "name": "Hiro",
+  "role": "Ramen cook",
+  "says": [
+   "Extra noodles are free. Extra patience is not.",
+   "This broth is older than my phone."
+  ],
+  "look": {
+   "build": "broad",
+   "skin": "#f6c9a0",
+   "face": {
+    "shape": "square",
+    "eyes": "almond",
+    "brows": "thick",
+    "nose": "button",
+    "iris": "#3a1f1a",
+    "lips": "natural",
+    "marks": "none",
+    "beard": "stubble"
+   },
+   "hair": {
+    "id": "buzz",
+    "color": "#2d2438",
+    "color2": "#ff8fb8",
+    "fx": "none"
+   },
+   "hat": {
+    "id": "pillbox",
+    "color": "#f7f1ea",
+    "color2": "#e8483f",
+    "pattern": "solid"
+   },
+   "top": {
+    "id": "tee",
+    "color": "#2d2438",
+    "color2": "#e8483f",
+    "pattern": "solid"
+   },
+   "apron": {
+    "id": "bib",
+    "color": "#e8483f",
+    "color2": "#ffffff",
+    "pattern": "solid"
+   },
+   "bottom": {
+    "id": "straight",
+    "color": "#4b4660",
+    "color2": "#ffffff",
+    "pattern": "solid"
+   },
+   "shoes": {
+    "id": "boots",
+    "color": "#2d2438",
+    "color2": "#ffffff",
+    "pattern": "solid"
+   }
+  },
+  "places": [
+   "night-market"
+  ]
+ },
+ "lulu": {
+  "name": "Lulu",
+  "role": "Boba seller",
+  "says": [
+   "Half sugar, full drama?",
+   "Shake it like you mean it."
+  ],
+  "look": {
+   "skin": "#fbe0cc",
+   "face": {
+    "shape": "round",
+    "eyes": "doe",
+    "brows": "soft",
+    "nose": "button",
+    "iris": "#8a5fc9",
+    "lips": "natural",
+    "marks": "stars",
+    "beard": "none"
+   },
+   "hair": {
+    "id": "buns",
+    "color": "#ff9ac2",
+    "color2": "#5fc4e8",
+    "fx": "split"
+   },
+   "hat": {
+    "id": "cat_ears",
+    "color": "#ff9ac2",
+    "color2": "#f7f1ea",
+    "pattern": "solid"
+   },
+   "top": {
+    "id": "hoodie",
+    "color": "#b48ae0",
+    "color2": "#ffffff",
+    "pattern": "solid"
+   },
+   "apron": {
+    "id": "bib",
+    "color": "#5fc4e8",
+    "color2": "#ffffff",
+    "pattern": "solid"
+   },
+   "bottom": {
+    "id": "pleated",
+    "color": "#2d2438",
+    "color2": "#ffffff",
+    "pattern": "solid"
+   },
+   "shoes": {
+    "id": "platforms",
+    "color": "#f7f1ea",
+    "color2": "#ffffff",
+    "pattern": "solid"
+   }
+  },
+  "places": [
+   "night-market"
+  ]
+ },
+ "marzi": {
+  "name": "Marzi",
+  "role": "Candy seller",
+  "says": [
+   "Sour ones on the left. You have been warned."
+  ],
+  "look": {
+   "skin": "#63372b",
+   "face": {
+    "shape": "heart",
+    "eyes": "cat",
+    "brows": "arched",
+    "nose": "button",
+    "iris": "#6b4226",
+    "lips": "natural",
+    "marks": "none",
+    "beard": "none",
+    "lipColor": "#e23d6d"
+   },
+   "hair": {
+    "id": "afro",
+    "color": "#6a4bb8",
+    "color2": "#ff8fb8",
+    "fx": "none"
+   },
+   "top": {
+    "id": "tee",
+    "color": "#ffc94d",
+    "color2": "#e8483f",
+    "pattern": "dots"
+   },
+   "apron": {
+    "id": "bib",
+    "color": "#f2487a",
+    "color2": "#ffffff",
+    "pattern": "solid"
+   },
+   "bottom": {
+    "id": "wide",
+    "color": "#3fb5b0",
+    "color2": "#ffffff",
+    "pattern": "solid"
+   },
+   "shoes": {
+    "id": "platforms",
+    "color": "#ffc94d",
+    "color2": "#ffffff",
+    "pattern": "solid"
+   }
+  },
+  "places": [
+   "night-market"
+  ]
+ },
+ "mei": {
+  "name": "Auntie Mei",
+  "role": "Fruit seller",
+  "says": [
+   "Tap the melon. If it answers, buy it."
+  ],
+  "look": {
+   "build": "curvy",
+   "skin": "#f6c9a0",
+   "face": {
+    "shape": "round",
+    "eyes": "droopy",
+    "brows": "soft",
+    "nose": "button",
+    "iris": "#3a1f1a",
+    "lips": "natural",
+    "marks": "none",
+    "beard": "none"
+   },
+   "hair": {
+    "id": "curls",
+    "color": "#b9bdd0",
+    "color2": "#ff8fb8",
+    "fx": "none"
+   },
+   "top": {
+    "id": "shirt",
+    "color": "#4f9a5b",
+    "color2": "#f7f1ea",
+    "pattern": "dots"
+   },
+   "apron": {
+    "id": "waist",
+    "color": "#ff9a3d",
+    "color2": "#ffffff",
+    "pattern": "solid"
+   },
+   "bottom": {
+    "id": "straight",
+    "color": "#4b4660",
+    "color2": "#ffffff",
+    "pattern": "solid"
+   },
+   "shoes": {
+    "id": "sneakers",
+    "color": "#e8483f",
+    "color2": "#ffffff",
+    "pattern": "solid"
+   }
+  },
+  "places": [
+   "night-market"
+  ]
+ },
+ "vesper": {
+  "name": "Vesper",
+  "role": "Rooftop DJ",
+  "says": [
+   "Sunset set starts now. And now. And now.",
+   "No requests. Okay, one request."
+  ],
+  "look": {
+   "skin": "#8a4b35",
+   "face": {
+    "shape": "heart",
+    "eyes": "almond",
+    "brows": "arched",
+    "nose": "straight",
+    "iris": "#3a1f1a",
+    "lips": "natural",
+    "marks": "none",
+    "beard": "none",
+    "lipColor": "#7b2d52"
+   },
+   "hair": {
+    "id": "wolf",
+    "color": "#5fc4e8",
+    "color2": "#f2487a",
+    "fx": "tips"
+   },
+   "hat": {
+    "id": "headphones",
+    "color": "#2d2438",
+    "color2": "#f2487a",
+    "pattern": "solid"
+   },
+   "glasses": {
+    "id": "visor",
+    "color": "#f2487a"
+   },
+   "top": {
+    "id": "halter",
+    "color": "#2d2438",
+    "color2": "#ffffff",
+    "pattern": "solid"
+   },
+   "outer": {
+    "id": "bomber",
+    "color": "#6a4bb8",
+    "color2": "#ffc94d",
+    "pattern": "solid"
+   },
+   "bottom": {
+    "id": "cargo",
+    "color": "#2d2438",
+    "color2": "#ffffff",
+    "pattern": "solid"
+   },
+   "shoes": {
+    "id": "platforms",
+    "color": "#f7f1ea",
+    "color2": "#ffffff",
+    "pattern": "solid"
+   }
+  },
+  "places": [
+   "rooftop"
+  ]
+ },
+ "dot": {
+  "name": "Dot",
+  "role": "Thrift shop owner",
+  "says": [
+   "Everything here has had at least two lives.",
+   "That lamp? Famous. In this shop."
+  ],
+  "look": {
+   "skin": "#e9a981",
+   "face": {
+    "shape": "oval",
+    "eyes": "droopy",
+    "brows": "thin",
+    "nose": "snub",
+    "iris": "#4f9a6b",
+    "lips": "natural",
+    "marks": "none",
+    "beard": "none",
+    "lipColor": "#c9505f"
+   },
+   "hair": {
+    "id": "wavy",
+    "color": "#b9bdd0",
+    "color2": "#ff9ac2",
+    "fx": "streaks"
+   },
+   "glasses": {
+    "id": "heart",
+    "color": "#e8483f"
+   },
+   "top": {
+    "id": "sweater",
+    "color": "#3fb5b0",
+    "color2": "#ff9a3d",
+    "pattern": "checker"
+   },
+   "neck": {
+    "id": "pearls",
+    "color": "#f7f1ea",
+    "color2": "#ffffff",
+    "pattern": "solid"
+   },
+   "ears": {
+    "id": "hoops",
+    "color": "#ffc94d",
+    "color2": "#ffffff",
+    "pattern": "solid"
+   },
+   "bottom": {
+    "id": "maxi",
+    "color": "#c43d5a",
+    "color2": "#ffffff",
+    "pattern": "solid"
+   },
+   "shoes": {
+    "id": "boots",
+    "color": "#2d2438",
+    "color2": "#ffffff",
+    "pattern": "solid"
+   }
+  },
+  "places": [
+   "thrift-shop"
+  ]
+ },
+ "pim": {
+  "name": "Pim",
+  "role": "Donut seller",
+  "says": [
+   "Holes are included at no extra charge.",
+   "Pink is a flavour. Trust me."
+  ],
+  "look": {
+   "skin": "#c98558",
+   "face": {
+    "shape": "round",
+    "eyes": "round",
+    "brows": "soft",
+    "nose": "button",
+    "iris": "#6b4226",
+    "lips": "natural",
+    "marks": "blush",
+    "beard": "none"
+   },
+   "hair": {
+    "id": "curls",
+    "color": "#8a4a35",
+    "color2": "#ff8fb8",
+    "fx": "none"
+   },
+   "hat": {
+    "id": "pillbox",
+    "color": "#f7f1ea",
+    "color2": "#f2487a",
+    "pattern": "solid"
+   },
+   "top": {
+    "id": "tee",
+    "color": "#f7f1ea",
+    "color2": "#f2487a",
+    "pattern": "stripes"
+   },
+   "apron": {
+    "id": "bib",
+    "color": "#f2487a",
+    "color2": "#ffffff",
+    "pattern": "solid"
+   },
+   "bottom": {
+    "id": "straight",
+    "color": "#35407f",
+    "color2": "#ffffff",
+    "pattern": "solid"
+   },
+   "shoes": {
+    "id": "sneakers",
+    "color": "#f7f1ea",
+    "color2": "#ffffff",
+    "pattern": "solid"
+   }
+  },
+  "places": [
+   "shopping-mall"
+  ]
+ },
+ "boris": {
+  "name": "Boris",
+  "role": "Mall guard",
+  "says": [
+   "No running near the palm tree.",
+   "Quiet day. I like quiet days."
+  ],
+  "look": {
+   "build": "broad",
+   "skin": "#fbe0cc",
+   "face": {
+    "shape": "square",
+    "eyes": "sleepy",
+    "brows": "bold",
+    "nose": "wide",
+    "iris": "#4a86d8",
+    "lips": "natural",
+    "marks": "none",
+    "beard": "mustache"
+   },
+   "hair": {
+    "id": "buzz",
+    "color": "#8a4a35",
+    "color2": "#ff8fb8",
+    "fx": "none"
+   },
+   "hat": {
+    "id": "peaked",
+    "color": "#35407f",
+    "color2": "#2d2438",
+    "pattern": "solid"
+   },
+   "top": {
+    "id": "shirt",
+    "color": "#8fb4e0",
+    "color2": "#ffffff",
+    "pattern": "solid"
+   },
+   "neck": {
+    "id": "tie",
+    "color": "#2d2438",
+    "color2": "#ffffff",
+    "pattern": "solid"
+   },
+   "apron": {
+    "id": "badge",
+    "color": "#ffc94d",
+    "color2": "#ffffff",
+    "pattern": "solid"
+   },
+   "bottom": {
+    "id": "straight",
+    "color": "#35407f",
+    "color2": "#ffffff",
+    "pattern": "solid"
+   },
+   "shoes": {
+    "id": "boots",
+    "color": "#2d2438",
+    "color2": "#ffffff",
+    "pattern": "solid"
+   }
+  },
+  "places": [
+   "shopping-mall"
+  ]
+ },
+ "sunny": {
+  "name": "Sunny",
+  "role": "Store clerk",
+  "says": [
+   "Do you want a bag? The bag is also fine alone.",
+   "Night shift has the best customers."
+  ],
+  "look": {
+   "skin": "#f6c9a0",
+   "face": {
+    "shape": "round",
+    "eyes": "sleepy",
+    "brows": "flat",
+    "nose": "button",
+    "iris": "#6b4226",
+    "lips": "natural",
+    "marks": "none",
+    "beard": "none"
+   },
+   "hair": {
+    "id": "swoop",
+    "color": "#2d2438",
+    "color2": "#4f9a5b",
+    "fx": "tips"
+   },
+   "hat": {
+    "id": "cap",
+    "color": "#4f9a5b",
+    "color2": "#f7f1ea",
+    "pattern": "solid"
+   },
+   "top": {
+    "id": "shirt",
+    "color": "#f7f1ea",
+    "color2": "#4f9a5b",
+    "pattern": "stripes"
+   },
+   "outer": {
+    "id": "vest",
+    "color": "#4f9a5b",
+    "color2": "#ffffff",
+    "pattern": "solid"
+   },
+   "apron": {
+    "id": "badge",
+    "color": "#f7f1ea",
+    "color2": "#ffffff",
+    "pattern": "solid"
+   },
+   "bottom": {
+    "id": "straight",
+    "color": "#4b4660",
+    "color2": "#ffffff",
+    "pattern": "solid"
+   },
+   "shoes": {
+    "id": "sneakers",
+    "color": "#f7f1ea",
+    "color2": "#ffffff",
+    "pattern": "solid"
+   }
+  },
+  "places": [
+   "convenience-store"
+  ]
+ },
+ "mika": {
+  "name": "Mika",
+  "role": "Barista",
+  "says": [
+   "The usual? You do not have a usual yet. Let us fix that.",
+   "I drew a cat in the foam. Probably a cat."
+  ],
+  "look": {
+   "skin": "#e9a981",
+   "face": {
+    "shape": "heart",
+    "eyes": "cat",
+    "brows": "arched",
+    "nose": "button",
+    "iris": "#4f9a6b",
+    "lips": "natural",
+    "marks": "mole",
+    "beard": "none"
+   },
+   "hair": {
+    "id": "ponytail",
+    "color": "#3b2147",
+    "color2": "#ff9a3d",
+    "fx": "none"
+   },
+   "top": {
+    "id": "tee",
+    "color": "#2d2438",
+    "color2": "#ffffff",
+    "pattern": "solid"
+   },
+   "apron": {
+    "id": "bib",
+    "color": "#b5744b",
+    "color2": "#ffffff",
+    "pattern": "solid"
+   },
+   "ears": {
+    "id": "hoops",
+    "color": "#ffc94d",
+    "color2": "#ffffff",
+    "pattern": "solid"
+   },
+   "bottom": {
+    "id": "straight",
+    "color": "#4a86d8",
+    "color2": "#ffffff",
+    "pattern": "solid"
+   },
+   "shoes": {
+    "id": "hightops",
+    "color": "#f7f1ea",
+    "color2": "#ffffff",
+    "pattern": "solid"
+   }
+  },
+  "places": [
+   "cafe"
+  ]
+ },
+ "armand": {
+  "name": "Armand",
+  "role": "Head waiter",
+  "says": [
+   "Your table has been ready since Tuesday.",
+   "May I suggest everything?"
+  ],
+  "look": {
+   "skin": "#fbe0cc",
+   "face": {
+    "shape": "oval",
+    "eyes": "almond",
+    "brows": "thin",
+    "nose": "straight",
+    "iris": "#3a1f1a",
+    "lips": "natural",
+    "marks": "none",
+    "beard": "mustache"
+   },
+   "hair": {
+    "id": "swoop",
+    "color": "#2d2438",
+    "color2": "#b9bdd0",
+    "fx": "streaks"
+   },
+   "top": {
+    "id": "shirt",
+    "color": "#f7f1ea",
+    "color2": "#ffffff",
+    "pattern": "solid"
+   },
+   "neck": {
+    "id": "tie",
+    "color": "#8a2438",
+    "color2": "#ffffff",
+    "pattern": "solid"
+   },
+   "outer": {
+    "id": "blazer",
+    "color": "#2d2438",
+    "color2": "#ffffff",
+    "pattern": "solid"
+   },
+   "bottom": {
+    "id": "straight",
+    "color": "#2d2438",
+    "color2": "#ffffff",
+    "pattern": "solid"
+   },
+   "shoes": {
+    "id": "loafers",
+    "color": "#2d2438",
+    "color2": "#ffffff",
+    "pattern": "solid"
+   }
+  },
+  "places": [
+   "restaurant"
+  ]
+ },
+ "rosa": {
+  "name": "Chef Rosa",
+  "role": "Head chef",
+  "says": [
+   "Taste first. Photo second.",
+   "The sauce took nine hours. You have nine minutes."
+  ],
+  "look": {
+   "build": "curvy",
+   "skin": "#8a4b35",
+   "face": {
+    "shape": "round",
+    "eyes": "round",
+    "brows": "bold",
+    "nose": "wide",
+    "iris": "#3a1f1a",
+    "lips": "natural",
+    "marks": "none",
+    "beard": "none",
+    "lipColor": "#c9505f"
+   },
+   "hair": {
+    "id": "bob",
+    "color": "#2d2438",
+    "color2": "#ff8fb8",
+    "fx": "none"
+   },
+   "hat": {
+    "id": "chef",
+    "color": "#f7f1ea",
+    "color2": "#ffffff",
+    "pattern": "solid"
+   },
+   "top": {
+    "id": "shirt",
+    "color": "#f7f1ea",
+    "color2": "#ffffff",
+    "pattern": "solid"
+   },
+   "neck": {
+    "id": "scarf",
+    "color": "#e8483f",
+    "color2": "#ffffff",
+    "pattern": "solid"
+   },
+   "apron": {
+    "id": "waist",
+    "color": "#d9d4e0",
+    "color2": "#ffffff",
+    "pattern": "solid"
+   },
+   "bottom": {
+    "id": "straight",
+    "color": "#6b6880",
+    "color2": "#ffffff",
+    "pattern": "checker"
+   },
+   "shoes": {
+    "id": "loafers",
+    "color": "#2d2438",
+    "color2": "#ffffff",
+    "pattern": "solid"
+   }
+  },
+  "places": [
+   "restaurant"
+  ]
+ },
+ "edith": {
+  "name": "Edith",
+  "role": "Librarian",
+  "says": [
+   "Shh. But also, hello.",
+   "That shelf is alphabetical by mood."
+  ],
+  "look": {
+   "skin": "#63372b",
+   "face": {
+    "shape": "oval",
+    "eyes": "almond",
+    "brows": "arched",
+    "nose": "straight",
+    "iris": "#6b4226",
+    "lips": "natural",
+    "marks": "none",
+    "beard": "none"
+   },
+   "hair": {
+    "id": "buns",
+    "color": "#b9bdd0",
+    "color2": "#ff8fb8",
+    "fx": "none"
+   },
+   "glasses": {
+    "id": "round",
+    "color": "#ffc94d"
+   },
+   "top": {
+    "id": "turtleneck",
+    "color": "#e8c39a",
+    "color2": "#ffffff",
+    "pattern": "solid"
+   },
+   "outer": {
+    "id": "blazer",
+    "color": "#3f7d58",
+    "color2": "#ffffff",
+    "pattern": "solid"
+   },
+   "neck": {
+    "id": "pendant",
+    "color": "#ffc94d",
+    "color2": "#ffffff",
+    "pattern": "solid"
+   },
+   "bottom": {
+    "id": "midi",
+    "color": "#7a4a35",
+    "color2": "#e8c39a",
+    "pattern": "plaid"
+   },
+   "socks": {
+    "id": "tights",
+    "color": "#2d2438",
+    "color2": "#ffffff",
+    "pattern": "solid"
+   },
+   "shoes": {
+    "id": "loafers",
+    "color": "#7a4a35",
+    "color2": "#ffffff",
+    "pattern": "solid"
+   }
+  },
+  "places": [
+   "library"
+  ]
+ },
+ "magnus": {
+  "name": "Magnus",
+  "role": "Gallery guard",
+  "says": [
+   "Please do not lick the sculpture. Again.",
+   "I have looked at that one for six years. It blinked once."
+  ],
+  "look": {
+   "build": "broad",
+   "skin": "#472722",
+   "face": {
+    "shape": "square",
+    "eyes": "sleepy",
+    "brows": "thick",
+    "nose": "wide",
+    "iris": "#3a1f1a",
+    "lips": "natural",
+    "marks": "none",
+    "beard": "goatee"
+   },
+   "hair": {
+    "id": "bald",
+    "color": "#2d2438",
+    "color2": "#ff8fb8",
+    "fx": "none"
+   },
+   "top": {
+    "id": "shirt",
+    "color": "#f7f1ea",
+    "color2": "#ffffff",
+    "pattern": "solid"
+   },
+   "neck": {
+    "id": "tie",
+    "color": "#c43d5a",
+    "color2": "#ffffff",
+    "pattern": "solid"
+   },
+   "outer": {
+    "id": "blazer",
+    "color": "#2d2438",
+    "color2": "#ffffff",
+    "pattern": "solid"
+   },
+   "apron": {
+    "id": "badge",
+    "color": "#ffc94d",
+    "color2": "#ffffff",
+    "pattern": "solid"
+   },
+   "bottom": {
+    "id": "straight",
+    "color": "#2d2438",
+    "color2": "#ffffff",
+    "pattern": "solid"
+   },
+   "shoes": {
+    "id": "loafers",
+    "color": "#2d2438",
+    "color2": "#ffffff",
+    "pattern": "solid"
+   }
+  },
+  "places": [
+   "museum"
+  ]
+ },
+ "paola": {
+  "name": "Paola",
+  "role": "Gallery guide",
+  "says": [
+   "The artist called it untitled. Twice.",
+   "This way for the swirly room."
+  ],
+  "look": {
+   "skin": "#f6c9a0",
+   "face": {
+    "shape": "heart",
+    "eyes": "cat",
+    "brows": "bold",
+    "nose": "straight",
+    "iris": "#4a86d8",
+    "lips": "natural",
+    "marks": "none",
+    "beard": "none",
+    "lipColor": "#e23d6d"
+   },
+   "hair": {
+    "id": "bob",
+    "color": "#e8483f",
+    "color2": "#ff8fb8",
+    "fx": "none"
+   },
+   "glasses": {
+    "id": "square",
+    "color": "#2d2438"
+   },
+   "top": {
+    "id": "turtleneck",
+    "color": "#2d2438",
+    "color2": "#ffffff",
+    "pattern": "solid"
+   },
+   "outer": {
+    "id": "blazer",
+    "color": "#ffc94d",
+    "color2": "#ffffff",
+    "pattern": "solid"
+   },
+   "ears": {
+    "id": "drops",
+    "color": "#e8483f",
+    "color2": "#ffffff",
+    "pattern": "solid"
+   },
+   "bottom": {
+    "id": "wide",
+    "color": "#2d2438",
+    "color2": "#ffffff",
+    "pattern": "solid"
+   },
+   "shoes": {
+    "id": "heels",
+    "color": "#e8483f",
+    "color2": "#ffffff",
+    "pattern": "solid"
+   }
+  },
+  "places": [
+   "museum"
+  ]
+ },
+ "bruno": {
+  "name": "Bruno",
+  "role": "Personal trainer",
+  "says": [
+   "One more! I always say one more.",
+   "Rest day is also a workout. Emotionally."
+  ],
+  "look": {
+   "build": "broad",
+   "skin": "#c98558",
+   "face": {
+    "shape": "square",
+    "eyes": "round",
+    "brows": "bold",
+    "nose": "wide",
+    "iris": "#3a1f1a",
+    "lips": "natural",
+    "marks": "none",
+    "beard": "stubble"
+   },
+   "hair": {
+    "id": "swoop",
+    "color": "#4a2f2a",
+    "color2": "#ff8fb8",
+    "fx": "none"
+   },
+   "top": {
+    "id": "tank",
+    "color": "#ff6f4d",
+    "color2": "#f7f1ea",
+    "pattern": "solid"
+   },
+   "bottom": {
+    "id": "joggers",
+    "color": "#2d2438",
+    "color2": "#ff6f4d",
+    "pattern": "solid"
+   },
+   "wrist": {
+    "id": "watch",
+    "color": "#f7f1ea",
+    "color2": "#ffffff",
+    "pattern": "solid"
+   },
+   "neck": {
+    "id": "pendant",
+    "color": "#b9bdd0",
+    "color2": "#ffffff",
+    "pattern": "solid"
+   },
+   "shoes": {
+    "id": "sneakers",
+    "color": "#5fc4e8",
+    "color2": "#ffffff",
+    "pattern": "solid"
+   }
+  },
+  "places": [
+   "gym"
+  ]
+ },
+ "leona": {
+  "name": "Leona",
+  "role": "Project lead",
+  "says": [
+   "This chart goes up. That is the whole meeting.",
+   "Let us circle back to lunch."
+  ],
+  "look": {
+   "skin": "#a5673f",
+   "face": {
+    "shape": "oval",
+    "eyes": "almond",
+    "brows": "arched",
+    "nose": "straight",
+    "iris": "#3a1f1a",
+    "lips": "natural",
+    "marks": "none",
+    "beard": "none",
+    "lipColor": "#c9505f"
+   },
+   "hair": {
+    "id": "long",
+    "color": "#2d2438",
+    "color2": "#ff8fb8",
+    "fx": "none"
+   },
+   "top": {
+    "id": "tank",
+    "color": "#f7f1ea",
+    "color2": "#ffffff",
+    "pattern": "solid"
+   },
+   "outer": {
+    "id": "blazer",
+    "color": "#3fb5b0",
+    "color2": "#ffffff",
+    "pattern": "solid"
+   },
+   "bottom": {
+    "id": "straight",
+    "color": "#4b4660",
+    "color2": "#ffffff",
+    "pattern": "solid"
+   },
+   "ears": {
+    "id": "studs",
+    "color": "#ffc94d",
+    "color2": "#ffffff",
+    "pattern": "solid"
+   },
+   "shoes": {
+    "id": "heels",
+    "color": "#2d2438",
+    "color2": "#ffffff",
+    "pattern": "solid"
+   }
+  },
+  "places": [
+   "office"
+  ]
+ },
+ "victor": {
+  "name": "Victor",
+  "role": "Real-estate agent",
+  "says": [
+   "Cosy means small. Airy means no curtains.",
+   "This one has a door. Two, if you count the cat."
+  ],
+  "look": {
+   "skin": "#e9a981",
+   "face": {
+    "shape": "square",
+    "eyes": "almond",
+    "brows": "arched",
+    "nose": "straight",
+    "iris": "#4a86d8",
+    "lips": "natural",
+    "marks": "none",
+    "beard": "none"
+   },
+   "hair": {
+    "id": "swoop",
+    "color": "#8a4a35",
+    "color2": "#ff8fb8",
+    "fx": "none"
+   },
+   "top": {
+    "id": "shirt",
+    "color": "#f7f1ea",
+    "color2": "#ffffff",
+    "pattern": "solid"
+   },
+   "neck": {
+    "id": "tie",
+    "color": "#ff6f61",
+    "color2": "#ffffff",
+    "pattern": "solid"
+   },
+   "outer": {
+    "id": "blazer",
+    "color": "#4a5a86",
+    "color2": "#ffffff",
+    "pattern": "solid"
+   },
+   "bottom": {
+    "id": "straight",
+    "color": "#4a5a86",
+    "color2": "#ffffff",
+    "pattern": "solid"
+   },
+   "shoes": {
+    "id": "loafers",
+    "color": "#7a4a35",
+    "color2": "#ffffff",
+    "pattern": "solid"
+   }
+  },
+  "places": [
+   "real-estate-office"
+  ]
+ },
+ "amelie": {
+  "name": "Amelie",
+  "role": "Receptionist",
+  "says": [
+   "Welcome to the Grand. Breakfast is until it runs out.",
+   "Room 7 has the good pillows."
+  ],
+  "look": {
+   "skin": "#fbe0cc",
+   "face": {
+    "shape": "oval",
+    "eyes": "doe",
+    "brows": "thin",
+    "nose": "button",
+    "iris": "#4f9a6b",
+    "lips": "natural",
+    "marks": "none",
+    "beard": "none",
+    "lipColor": "#e23d6d"
+   },
+   "hair": {
+    "id": "buns",
+    "color": "#8a3c3c",
+    "color2": "#ff8fb8",
+    "fx": "none"
+   },
+   "top": {
+    "id": "shirt",
+    "color": "#f7f1ea",
+    "color2": "#ffffff",
+    "pattern": "solid"
+   },
+   "outer": {
+    "id": "blazer",
+    "color": "#8a2438",
+    "color2": "#ffffff",
+    "pattern": "solid"
+   },
+   "neck": {
+    "id": "scarf",
+    "color": "#ffc94d",
+    "color2": "#ffffff",
+    "pattern": "solid"
+   },
+   "apron": {
+    "id": "badge",
+    "color": "#ffc94d",
+    "color2": "#ffffff",
+    "pattern": "solid"
+   },
+   "bottom": {
+    "id": "straight",
+    "color": "#8a2438",
+    "color2": "#ffffff",
+    "pattern": "solid"
+   },
+   "shoes": {
+    "id": "heels",
+    "color": "#2d2438",
+    "color2": "#ffffff",
+    "pattern": "solid"
+   }
+  },
+  "places": [
+   "hotel-lobby"
+  ]
+ },
+ "barnaby": {
+  "name": "Barnaby",
+  "role": "Doorman",
+  "says": [
+   "Good day! Mind the rug, it bites.",
+   "Twenty years on this door. It has never thanked me."
+  ],
+  "look": {
+   "build": "broad",
+   "skin": "#8a4b35",
+   "face": {
+    "shape": "oval",
+    "eyes": "round",
+    "brows": "thick",
+    "nose": "wide",
+    "iris": "#3a1f1a",
+    "lips": "natural",
+    "marks": "none",
+    "beard": "mustache"
+   },
+   "hair": {
+    "id": "buzz",
+    "color": "#b9bdd0",
+    "color2": "#ff8fb8",
+    "fx": "none"
+   },
+   "hat": {
+    "id": "peaked",
+    "color": "#c8283c",
+    "color2": "#2d2438",
+    "pattern": "solid"
+   },
+   "top": {
+    "id": "shirt",
+    "color": "#f7f1ea",
+    "color2": "#ffffff",
+    "pattern": "solid"
+   },
+   "outer": {
+    "id": "coat",
+    "color": "#c8283c",
+    "color2": "#ffffff",
+    "pattern": "solid"
+   },
+   "apron": {
+    "id": "buttons",
+    "color": "#ffc94d",
+    "color2": "#ffffff",
+    "pattern": "solid"
+   },
+   "bottom": {
+    "id": "straight",
+    "color": "#2d2438",
+    "color2": "#ffffff",
+    "pattern": "solid"
+   },
+   "shoes": {
+    "id": "loafers",
+    "color": "#2d2438",
+    "color2": "#ffffff",
+    "pattern": "solid"
+   }
+  },
+  "places": [
+   "hotel-lobby"
+  ]
+ },
+ "penny": {
+  "name": "Penny",
+  "role": "Cinema usher",
+  "says": [
+   "Row G has the best legroom. Do not tell row F.",
+   "Spoiler: it ends when the lights come on."
+  ],
+  "look": {
+   "skin": "#c98558",
+   "face": {
+    "shape": "heart",
+    "eyes": "cat",
+    "brows": "soft",
+    "nose": "button",
+    "iris": "#6b4226",
+    "lips": "natural",
+    "marks": "freckles",
+    "beard": "none"
+   },
+   "hair": {
+    "id": "curls",
+    "color": "#c8643a",
+    "color2": "#ff8fb8",
+    "fx": "none"
+   },
+   "hat": {
+    "id": "pillbox",
+    "color": "#c8283c",
+    "color2": "#ffc94d",
+    "pattern": "solid"
+   },
+   "top": {
+    "id": "shirt",
+    "color": "#f7f1ea",
+    "color2": "#ffffff",
+    "pattern": "solid"
+   },
+   "outer": {
+    "id": "vest",
+    "color": "#c8283c",
+    "color2": "#ffffff",
+    "pattern": "solid"
+   },
+   "neck": {
+    "id": "tie",
+    "color": "#2d2438",
+    "color2": "#ffffff",
+    "pattern": "solid"
+   },
+   "bottom": {
+    "id": "straight",
+    "color": "#2d2438",
+    "color2": "#ffffff",
+    "pattern": "solid"
+   },
+   "shoes": {
+    "id": "loafers",
+    "color": "#2d2438",
+    "color2": "#ffffff",
+    "pattern": "solid"
+   }
+  },
+  "places": [
+   "cinema"
+  ]
+ },
+ "sven": {
+  "name": "Sven",
+  "role": "Furniture seller",
+  "says": [
+   "Sit on anything. That is the whole job.",
+   "It comes flat. So do most people, after building it."
+  ],
+  "look": {
+   "body": "masculine",
+   "build": "slim",
+   "skin": "#fbe0cc",
+   "face": {
+    "shape": "oval",
+    "eyes": "sleepy",
+    "brows": "thick",
+    "nose": "straight",
+    "iris": "#4a86d8",
+    "lips": "natural",
+    "marks": "none",
+    "beard": "beard"
+   },
+   "hair": {
+    "id": "man_bun",
+    "color": "#c8643a",
+    "color2": "#ff8fb8",
+    "fx": "none"
+   },
+   "top": {
+    "id": "shirt",
+    "color": "#8fb4e0",
+    "color2": "#ffffff",
+    "pattern": "solid"
+   },
+   "apron": {
+    "id": "bib",
+    "color": "#3f7d78",
+    "color2": "#ffffff",
+    "pattern": "solid"
+   },
+   "bottom": {
+    "id": "straight",
+    "color": "#4b4660",
+    "color2": "#ffffff",
+    "pattern": "solid"
+   },
+   "shoes": {
+    "id": "chelsea",
+    "color": "#7a4a35",
+    "color2": "#ffffff",
+    "pattern": "solid"
+   }
+  },
+  "places": [
+   "furniture-store"
+  ]
+ },
+ "coco": {
+  "name": "Coco",
+  "role": "Boutique owner",
+  "says": [
+   "That colour on you? Illegal. Buy it.",
+   "The fitting room mirror is honest. I am kinder."
+  ],
+  "look": {
+   "body": "feminine",
+   "build": "slim",
+   "skin": "#63372b",
+   "face": {
+    "shape": "heart",
+    "eyes": "cat",
+    "brows": "arched",
+    "nose": "straight",
+    "iris": "#3a1f1a",
+    "lips": "full",
+    "marks": "none",
+    "beard": "none",
+    "lipColor": "#a12a4a"
+   },
+   "hair": {
+    "id": "chignon",
+    "color": "#2d2438",
+    "color2": "#ff8fb8",
+    "fx": "none"
+   },
+   "ears": {
+    "id": "hoops",
+    "color": "#ffc94d",
+    "color2": "#ffffff",
+    "pattern": "solid"
+   },
+   "neck": {
+    "id": "pearls",
+    "color": "#f7f1ea",
+    "color2": "#ffffff",
+    "pattern": "solid"
+   },
+   "dress": {
+    "id": "wrap_dress",
+    "color": "#8a2438",
+    "color2": "#ffffff",
+    "pattern": "solid"
+   },
+   "shoes": {
+    "id": "heels",
+    "color": "#2d2438",
+    "color2": "#ffffff",
+    "pattern": "solid"
+   }
+  },
+  "places": [
+   "boutique"
+  ]
+ },
+ "ziggy": {
+  "name": "Ziggy",
+  "role": "Tech helper",
+  "says": [
+   "Have you tried turning it into a toaster?",
+   "This one has more megas than that one."
+  ],
+  "look": {
+   "body": "masculine",
+   "build": "slim",
+   "skin": "#c98558",
+   "face": {
+    "shape": "round",
+    "eyes": "round",
+    "brows": "soft",
+    "nose": "button",
+    "iris": "#6b4226",
+    "lips": "natural",
+    "marks": "none",
+    "beard": "none"
+   },
+   "hair": {
+    "id": "two_block",
+    "color": "#2d2438",
+    "color2": "#3fb5b0",
+    "fx": "tips"
+   },
+   "glasses": {
+    "id": "square",
+    "color": "#2d2438"
+   },
+   "top": {
+    "id": "polo",
+    "color": "#3fb5b0",
+    "color2": "#f7f1ea",
+    "pattern": "solid"
+   },
+   "apron": {
+    "id": "badge",
+    "color": "#f7f1ea",
+    "color2": "#ffffff",
+    "pattern": "solid"
+   },
+   "bottom": {
+    "id": "straight",
+    "color": "#2d2438",
+    "color2": "#ffffff",
+    "pattern": "solid"
+   },
+   "shoes": {
+    "id": "sneakers",
+    "color": "#f7f1ea",
+    "color2": "#ffffff",
+    "pattern": "solid"
+   }
+  },
+  "places": [
+   "electronics-store"
+  ]
+ },
+ "odette": {
+  "name": "Odette",
+  "role": "Baker",
+  "says": [
+   "Up since three. The bread insisted.",
+   "The croissants are laminated. So am I, emotionally."
+  ],
+  "look": {
+   "body": "feminine",
+   "build": "curvy",
+   "skin": "#e9a981",
+   "face": {
+    "shape": "round",
+    "eyes": "droopy",
+    "brows": "soft",
+    "nose": "button",
+    "iris": "#6b4226",
+    "lips": "natural",
+    "marks": "blush",
+    "beard": "none"
+   },
+   "hair": {
+    "id": "chignon",
+    "color": "#8a4a35",
+    "color2": "#ff8fb8",
+    "fx": "none"
+   },
+   "hat": {
+    "id": "bandana",
+    "color": "#f7f1ea",
+    "color2": "#e8483f",
+    "pattern": "solid"
+   },
+   "top": {
+    "id": "peasant",
+    "color": "#f3dfc4",
+    "color2": "#ffffff",
+    "pattern": "solid"
+   },
+   "apron": {
+    "id": "bib",
+    "color": "#b5744b",
+    "color2": "#ffffff",
+    "pattern": "solid"
+   },
+   "bottom": {
+    "id": "midi",
+    "color": "#4a5a86",
+    "color2": "#ffffff",
+    "pattern": "solid"
+   },
+   "shoes": {
+    "id": "mary_janes",
+    "color": "#5a3a2e",
+    "color2": "#ffffff",
+    "pattern": "solid"
+   }
+  },
+  "places": [
+   "bakery"
+  ]
+ },
+ "linnea": {
+  "name": "Linnea",
+  "role": "Florist",
+  "says": [
+   "Say it with flowers. Or say it. Flowers help.",
+   "That one is called Gerald."
+  ],
+  "look": {
+   "body": "feminine",
+   "build": "slim",
+   "skin": "#8a4b35",
+   "face": {
+    "shape": "heart",
+    "eyes": "doe",
+    "brows": "soft",
+    "nose": "button",
+    "iris": "#4f9a6b",
+    "lips": "natural",
+    "marks": "freckles",
+    "beard": "none"
+   },
+   "hair": {
+    "id": "afro_puff",
+    "color": "#4a2f2a",
+    "color2": "#ff8fb8",
+    "fx": "none"
+   },
+   "hairacc": {
+    "id": "flowers",
+    "color": "#ff9ac2",
+    "color2": "#f7f1ea",
+    "pattern": "solid"
+   },
+   "top": {
+    "id": "blouse",
+    "color": "#f7f1ea",
+    "color2": "#ffffff",
+    "pattern": "solid"
+   },
+   "apron": {
+    "id": "bib",
+    "color": "#3f7d58",
+    "color2": "#ffffff",
+    "pattern": "solid"
+   },
+   "bottom": {
+    "id": "wide",
+    "color": "#e8c39a",
+    "color2": "#ffffff",
+    "pattern": "solid"
+   },
+   "shoes": {
+    "id": "slip_ons",
+    "color": "#f2487a",
+    "color2": "#ffffff",
+    "pattern": "solid"
+   }
+  },
+  "places": [
+   "florist"
+  ]
+ },
+ "enzo": {
+  "name": "Enzo",
+  "role": "Pizza cook",
+  "says": [
+   "Pineapple? I respect your journey.",
+   "Ninety seconds in the fire. Like my first date."
+  ],
+  "look": {
+   "body": "masculine",
+   "build": "broad",
+   "skin": "#f6c9a0",
+   "face": {
+    "shape": "square",
+    "eyes": "round",
+    "brows": "bold",
+    "nose": "wide",
+    "iris": "#3a1f1a",
+    "lips": "natural",
+    "marks": "none",
+    "beard": "mustache"
+   },
+   "hair": {
+    "id": "slick",
+    "color": "#2d2438",
+    "color2": "#ff8fb8",
+    "fx": "none"
+   },
+   "hat": {
+    "id": "bandana",
+    "color": "#e8483f",
+    "color2": "#f7f1ea",
+    "pattern": "solid"
+   },
+   "top": {
+    "id": "tee",
+    "color": "#f7f1ea",
+    "color2": "#ffffff",
+    "pattern": "solid"
+   },
+   "apron": {
+    "id": "waist",
+    "color": "#e8483f",
+    "color2": "#ffffff",
+    "pattern": "solid"
+   },
+   "bottom": {
+    "id": "straight",
+    "color": "#4b4660",
+    "color2": "#ffffff",
+    "pattern": "solid"
+   },
+   "shoes": {
+    "id": "sneakers",
+    "color": "#f7f1ea",
+    "color2": "#ffffff",
+    "pattern": "solid"
+   }
+  },
+  "places": [
+   "pizza-place"
+  ]
+ },
+ "trench": {
+  "name": "Yin Yang",
+  "role": "Lootbox seller",
+  "says": [
+   "Psst. One mystery box. No refunds, no questions, some fish.",
+   "We are... I am a normal human merchant.",
+   "Contents may include yarn."
+  ],
+  "places": [
+   "mystery-van"
+  ]
+ }
+}

@@ -14,7 +14,7 @@ export const POSES = ['Stand', 'Wave', 'Hips', 'Phone', 'Sit'];
  * Character v0.6's 45 poses in its 7 families (M10 expansion, decision B6). The composer shows one button
  * per family; each click moves to the family's next pose. `trend` is the pose name a family counts as for
  * trends: standing → Stand, confident and fashion → Hips, content → Phone, celebrating and playful → Wave,
- * sitting → Sit. SAFE TO EXPERIMENT (the ids must be poses in public/assets/character/poses.json).
+ * sitting → Sit. SAFE TO EXPERIMENT (the ids must be poses the converter maps or Neon poses).
  */
 export const POSE_FAMILIES: { id: string; name: string; trend: string; poses: string[] }[] = [
   { id: 'standing', name: 'Standing', trend: 'Stand', poses: ['stand', 'weight_shift', 'hands_in_pockets', 'lean', 'hand_on_neck', 'shrug', 'stretch', 'arms_crossed', 'think'] },
@@ -23,8 +23,25 @@ export const POSE_FAMILIES: { id: string; name: string; trend: string; poses: st
   { id: 'content', name: 'Content', trend: 'Phone', poses: ['selfie', 'selfie_left', 'mirror_selfie', 'phone', 'vlog', 'show_product', 'unboxing'] },
   { id: 'celebrating', name: 'Celebrating', trend: 'Wave', poses: ['wave', 'fist_pump', 'arms_up', 'jump', 'clap', 'blow_kiss'] },
   { id: 'playful', name: 'Playful', trend: 'Wave', poses: ['heart_hands', 'point', 'peace', 'double_peace', 'salute'] },
-  { id: 'sitting', name: 'Sitting', trend: 'Sit', poses: ['sit', 'sit_relaxed', 'sit_legs_crossed', 'sit_wave', 'sit_phone'] },
+  { id: 'sitting', name: 'Sitting', trend: 'Sit', poses: ['sit', 'sit_relaxed', 'sit_legs_crossed', 'sit_wave', 'sit_phone', 'sithold', 'sitread'] },
+  // M12-3: the Neon rig's poses the game didn't use (Neon ids, drawn straight).
+  { id: 'everyday', name: 'Everyday', trend: 'Stand', poses: ['hold', 'read', 'clip', 'tray', 'behind', 'wipeA'] },
+  { id: 'active', name: 'Active', trend: 'Wave', poses: ['bopA', 'runA', 'curlA'] },
 ];
+// M12-3: 'sass' joins Confident.
+POSE_FAMILIES[1].poses.push('sass');
+
+/** Names for the Neon poses whose ids don't read well. */
+const POSE_NAMES: Record<string, string> = {
+  sass: 'Sass', hold: 'Coffee', read: 'Reading', clip: 'Clipboard', tray: 'Tray', behind: 'Hands behind',
+  wipeA: 'Wiping', bopA: 'Dancing', runA: 'Running', curlA: 'Dumbbell curl', sithold: 'Sit with coffee', sitread: 'Sit and read',
+};
+
+/** Held props for Neon poses that need one (the rig's hand props: phone, coffee, mic, boba, bottle). */
+export const POSE_PROPS: Record<string, string> = { hold: 'coffee', sithold: 'coffee' };
+
+/** Neon poses that move between two keys: [second key, seconds per swing] (the crowd's loops). */
+export const POSE_LOOPS: Record<string, [string, number]> = { wipeA: ['wipeB', 0.6], bopA: ['bopB', 0.42], runA: ['runB', 0.3], curlA: ['curlB', 0.9] };
 
 /** The family a v0.6 pose belongs to (the first family if unknown). */
 export function poseFamily(pose: string | undefined) {
@@ -33,6 +50,7 @@ export function poseFamily(pose: string | undefined) {
 
 /** A pose's name for display: "hands_in_pockets" → "Hands in pockets". */
 export function poseName(pose: string): string {
+  if (POSE_NAMES[pose]) return POSE_NAMES[pose];
   const s = pose.replace(/_/g, ' ');
   return s.charAt(0).toUpperCase() + s.slice(1);
 }

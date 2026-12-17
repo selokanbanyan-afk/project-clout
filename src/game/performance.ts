@@ -67,12 +67,14 @@ import { findHome } from '../data/homes';
 import { HOME_BONUS, VAN_SPECIAL_EFFECTS, homeBonusCap } from '../config/economyConfig';
 import { editorQuality } from './staff';
 import type { FeedPost, Reach } from '../data/feed';
-import { findLocation } from '../data/locations';
+import { findLocation, trendPlaces } from '../data/locations';
 import { findNiche, hybridTag } from '../data/niches';
 import { findTrait, traitValue } from '../data/traits';
+import { findCreator } from '../data/creators';
+import { PARTNER_EFFECT } from '../config/socialConfig';
 import { TOPIC_HEAT, findTrend } from '../data/trends';
 import type { Rng } from './rng';
-import { calendar, getFollowers, getTier, getHeatBand, outfitStyles, tierProgress } from './selectors';
+import { calendar, getFollowers, getTier, getHeatBand, outfitStyles, tierProgress, undressedHeat } from './selectors';
 import type { ComposerOptions, GameState } from './types';
 
 // ── Types ─────────────────────────────────────────────────────
@@ -298,7 +300,7 @@ export function trendCompat(state: GameState, contentId: string, options: Compos
   const main = def ? (def.kind === 'style' ? outfit : options.topic === def.main && (findContent(contentId)?.options.includes('topic') ?? false)) : false;
   // Milestone 7: a Studio set at home stands in for the places it shows (no reach, no Heat).
   const set = options.location === 'home' ? activeStudioSet(state) : undefined;
-  const location = Boolean(def && (def.locations.includes(options.location) || set?.standsFor.some((p) => def.locations.includes(p))));
+  const location = Boolean(def && (trendPlaces(options.location).some((p) => def.locations.includes(p)) || set?.standsFor.some((p) => def.locations.includes(p))));
   const pose = Boolean(def?.poses.includes(options.pose));
   const raw = (main ? TREND_WEIGHTS.main : 0) + (location ? TREND_WEIGHTS.location : 0) + (pose ? TREND_WEIGHTS.pose : 0);
   const score = content ? Math.min(1, raw) : 0;
@@ -339,6 +341,20 @@ function shareRange(mode: PostMode): [number, number] {
 }
 
 // ── Assess: the estimate (deterministic) ──────────────────────
+
+/**
+ * M11 S3 (S-D4): the agreed collab partner's effect on a Collab post. Their size lifts discovery
+ * (×(1 + 0.5 × their followers ÷ yours), at most ×2); a poor reputation adds haters and Heat but also engagement.
+ */
+export function partnerEffect(state: GameState, contentId: string) {
+  const collab = state.flaunt.collab;
+  if (contentId !== 'collab' || !collab || collab.untilDay < state.player.day) return null;
+  const partner = findCreator(collab.creatorId);
+  if (!partner) return null;
+  const theirs = state.flaunt.creators[partner.id]?.followers ?? 0;
+  const reach = Math.min(PARTNER_EFFECT.max, 1 + (PARTNER_EFFECT.weight * theirs) / Math.max(1, getFollowers(state.player)));
+  return { partner, reach, band: PARTNER_EFFECT.byBand[partner.repBand] };
+}
 
 export function assessPost(state: GameState, contentId: string, options: ComposerOptions, mode: PostMode): Assessment {
   const content = findContent(contentId) ?? CONTENT[0];
@@ -384,6 +400,8 @@ export function assessPost(state: GameState, contentId: string, options: Compose
   const fHome = homeLift !== 1 ? add({ id: 'home', label: 'Your home (furniture, niche pieces, perk)', value: homeLift, acts: 'discovery' }) : 1;
   const editorLift = editorQuality(state);
   const fEditor = editorLift !== 1 ? add({ id: 'editor', label: 'Your editor', value: editorLift, acts: 'discovery' }) : 1;
+  const partner = partnerEffect(state, content.id);
+  const fPartner = partner && partner.reach !== 1 ? add({ id: 'partner', label: `Collab with ${partner.partner.handle}`, value: partner.reach, acts: 'discovery' }) : 1;
 
   // Content, tone and sound act on the whole post.
   const fContent = content.likes !== 1 ? add({ id: 'content', label: content.name, value: content.likes, acts: 'all' }) : content.likes;
@@ -391,6 +409,7 @@ export function assessPost(state: GameState, contentId: string, options: Compose
   const fSound = music ? add({ id: 'sound', label: 'Trending sound', value: SOUND.likes, acts: 'all' }) : 1;
   const engagement = measureEngagement(state);
   const fEngagement = add({ id: 'engagement', label: 'Engagement (last 7 days)', value: engagement, acts: 'all' });
+  const fBuzz = partner?.band ? add({ id: 'partner-buzz', label: `${partner.partner.handle}'s ${partner.partner.repBand.toLowerCase()} crowd`, value: partner.band.engagement, acts: 'all' }) : 1;
 
   const followerBonus = NICHE_FOLLOWER_BONUS[niche.name]?.[content.id] ?? 1;
   if (followerBonus !== 1) add({ id: 'niche-strength', label: `${niche.name} strength`, value: followerBonus, acts: 'followers' });
@@ -400,14 +419,14 @@ export function assessPost(state: GameState, contentId: string, options: Compose
 
   const fans = player.fans;
   const followerPart = fans * followerReach(followers) * FAN_LIKE_RATE;
-  const discoveryPart = discoveryBaseLikes(followers) * fAffinity * fEquipment * fGrade * fRepeat * fTrend * fLocation * fHome * fEditor * fHybrid * fTrait * fFatigue;
-  const whole = fContent * fTone * fSound * fEngagement;
+  const discoveryPart = discoveryBaseLikes(followers) * fAffinity * fEquipment * fGrade * fRepeat * fTrend * fLocation * fHome * fEditor * fHybrid * fTrait * fFatigue * fPartner;
+  const whole = fContent * fTone * fSound * fEngagement * fBuzz;
   const likes = (followerPart + discoveryPart) * whole;
-  const newFollowers = discoveryPart * followerConversion(followers) * content.fans * followerBonus * rebuilding * fTone * fEngagement;
+  const newFollowers = discoveryPart * followerConversion(followers) * content.fans * followerBonus * rebuilding * fTone * fEngagement * fBuzz;
   const ordinary = ordinaryLikes(followers, followers ? player.haters / followers : 0.25);
 
   let haterShare = BASE_HATER_SHARE + tone.haterShift + (repeated ? OUTFIT_REPEAT.haterShift : 0);
-  haterShare = clamp(haterShare * (content.haters / Math.max(0.1, content.fans)) ** 0.25, HATER_SHARE_LIMITS);
+  haterShare = clamp(haterShare * (content.haters / Math.max(0.1, content.fans)) ** 0.25 + (partner?.band?.haterShift ?? 0), HATER_SHARE_LIMITS);
 
   const share = shareRange(mode);
   const lo = share[0] * LUCK[0];
@@ -446,6 +465,10 @@ export function assessPost(state: GameState, contentId: string, options: Compose
   // Dec 15 (TB-02): from Influencer, riding a trend hard looks like bandwagoning.
   const band = bandwagonFor(state, trend);
   if (band) heat.push({ points: Math.round(band.heat * heatMult('Outrage')), trouble: 'Outrage', label: 'Bandwagoning' });
+  if (partner?.band) heat.push({ points: Math.round(partner.band.heat * heatMult('Outrage')), trouble: 'Outrage', label: `Collab with ${partner.partner.handle}` });
+  // Lead, Dec 17: posting in your underwear or topless.
+  const bare = undressedHeat(state);
+  if (bare) heat.push(bare);
 
   const tags = [`content:${content.id}`, ...(location.tag ? [location.tag] : []), ...(music ? [SOUND.tag] : []), ...(repeated ? ['outfit:repeated'] : [])];
 

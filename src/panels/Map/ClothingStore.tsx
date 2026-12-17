@@ -12,8 +12,9 @@ import { Open } from '../../components/Bits';
 import { Button } from '../../components/Button';
 import { Icon } from '../../components/Icon';
 import { Facts, ItemCard, ItemGrid } from '../../components/ItemCard';
+import { artMissing } from '../../character/characterAssets';
 import { Modal } from '../../components/Modal';
-import { CLOTHING, GRADES, WARDROBE_SLOTS, inStock, type ClothingGrade, type ClothingItem } from '../../data/clothing';
+import { CLOTHING, PART_NAMES, fitsBody, GRADES, WARDROBE_SLOTS, inStock, type ClothingGrade, type ClothingItem } from '../../data/clothing';
 import { findBrand } from '../../data/creators';
 import { hasReachedTier, itemRidesTrend } from '../../game/selectors';
 import { buyClothing, storePrice } from '../../game/shopping';
@@ -27,7 +28,8 @@ export function ClothingStore() {
   const [detail, setDetail] = useState<ClothingItem | null>(null);
   const gradeInfo = GRADES.find((g) => g.grade === grade)!;
   const unlocked = hasReachedTier(state.player, gradeInfo.minTier);
-  const items = CLOTHING.filter((c) => inStock(c, state.player.day) && c.grade === grade && (slot === 'All' || c.slot === slot));
+  // Preview 8: only pieces made for the player's body are sold to them.
+  const items = CLOTHING.filter((c) => inStock(c, state.player.day) && c.grade === grade && (slot === 'All' || c.slot === slot) && fitsBody(c, state.look.body));
   const price = (c: ClothingItem) => storePrice(state, 'clothing', c.price);
   const daysLeft = 7 - ((state.player.day - 1) % 7);
   const trending = (c: ClothingItem) => itemRidesTrend(state, c);
@@ -45,7 +47,7 @@ export function ClothingStore() {
           );
         })}
       </div>
-      <div className="store__cats" aria-label="Slot">
+      <div className="store__cats" aria-label="Category">
         {['All', ...WARDROBE_SLOTS].map((s) => (
           <button key={s} type="button" className={`store__cat store__cat--small ${s === slot ? 'is-active' : ''}`} onClick={() => setSlot(s)}>{s}</button>
         ))}
@@ -66,7 +68,10 @@ export function ClothingStore() {
               canAfford={state.player.money >= price(c)}
               onOpen={() => setDetail(c)}
               onBuy={() => buyClothing(c.id)}
-            />
+            >
+              {/* M12: no exact Neon drawing yet; the piece is sold but not drawn (missing-assets list). */}
+              {c.kit && artMissing(c.kit) && <span className="small muted">Art coming</span>}
+            </ItemCard>
           );
         })}
       </ItemGrid>
@@ -79,7 +84,7 @@ export function ClothingStore() {
           <Facts
             rows={[
               ['Price', formatMoney(price(detail))],
-              ['Slot', detail.slot],
+              ['Category', detail.part ? `${detail.slot} · ${PART_NAMES[detail.part] ?? detail.part}` : detail.slot],
               ['Grade', detail.grade],
               ['Style', `#${detail.style}${trending(detail) ? ' ★ trending today' : ''}`],
               ...(detail.brandId ? [['Brand', `${findBrand(detail.brandId)?.name}: a little extra pay when worn in their posts`] as [string, string]] : []),

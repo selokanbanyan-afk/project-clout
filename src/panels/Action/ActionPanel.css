@@ -192,6 +192,27 @@
 /* Shooting locations */
 .option-row--top { align-items: start; }
 
+.location-picker { display: flex; flex-direction: column; gap: var(--space-1); min-width: 0; }
+
+.location-groups { display: flex; flex-wrap: wrap; gap: 4px; }
+
+.location-group {
+  font: inherit;
+  font-size: 11px;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px var(--space-2);
+  background: var(--color-surface);
+  border: var(--border-width) solid var(--color-border-soft);
+  border-radius: 999px;
+  cursor: pointer;
+}
+
+.location-group.is-on { border-color: var(--color-accent); color: var(--color-text); font-weight: 700; }
+
+.location-group__dot { width: 6px; height: 6px; border-radius: 50%; background: var(--color-accent); }
+
 .location-grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(96px, 1fr));
@@ -421,11 +442,11 @@
     border-radius: var(--radius);
     background: var(--stage, var(--color-placeholder));
   }
-  .composer__stage canvas { position: absolute; left: 50%; bottom: 8px; width: 82px; height: 150px; margin-left: -41px; image-rendering: pixelated; }
+  
 }
 @container app (max-width: 839px) and (min-height: 700px) {
-  .composer__stage { height: 330px; }
-  .composer__stage canvas { width: 164px; height: 300px; margin-left: -82px; }
+  .composer__stage { height: 356px; }
+  
 }
 
 .pose-grid--families { grid-template-columns: repeat(4, 1fr); }
@@ -438,14 +459,30 @@
 .composer .expr-pills { flex-wrap: wrap; overflow: visible; margin-inline: 0; padding-inline: 0; }
 /* A phone held sideways: a short preview so the choices stay in view */
 @container app (max-height: 479px) {
-  .composer__stage { height: 168px; }
-  .composer__stage canvas { width: 82px; height: 150px; margin-left: -41px; bottom: 6px; }
+  .composer__stage { height: 184px; }
+  
 }
 /* The preview stays in view while scrolling through the choices (phones and tablet portrait) */
 @container app (max-width: 839px) {
   .composer__stage { position: sticky; top: 0; z-index: 2; box-shadow: 0 6px 12px -8px rgba(0, 0, 0, .45); }
 }
 @container app (max-width: 599px) {
-  .composer__stage { height: 200px; }
-  .composer__stage canvas { width: 82px; height: 150px; margin-left: -41px; }
+  .composer__stage { height: 190px; }
+  
 }
+
+/* ── Hangouts (M11 S4) ── */
+.hang { display: flex; flex-direction: column; gap: var(--space-3); }
+.hang-people { display: flex; gap: var(--space-2); overflow-x: auto; padding-bottom: var(--space-1); }
+.hang-person { flex: none; display: flex; flex-direction: column; align-items: center; gap: 2px; width: 92px; padding: var(--space-2);
+  border: 1.5px solid var(--color-border-soft); border-radius: var(--radius); background: var(--color-surface); color: var(--color-text); }
+.hang-person img, .hang-person .pic { width: 40px; height: 40px; image-rendering: pixelated; border-radius: 50%; background: var(--color-surface-2); }
+.hang-person.is-on { border-color: var(--color-select); box-shadow: inset 0 0 0 1px var(--color-select); }
+.hang-person__name { font-size: var(--font-size-small); font-weight: 700; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.hang-bar { display: flex; align-items: center; justify-content: space-between; gap: var(--space-2); }
+.hang-bar .seg { display: inline-flex; border: 1.5px solid var(--color-border-soft); border-radius: var(--radius); overflow: hidden; }
+.hang-bar .seg button { padding: 6px 12px; min-height: 36px; background: var(--color-surface); color: var(--color-text); font-weight: 700; }
+.hang-bar .seg button.is-on { background: color-mix(in srgb, var(--color-select) 18%, var(--color-surface)); box-shadow: inset 0 -3px 0 var(--color-select); }
+
+/* M12-2: the composer's preview is a scene (world/ComposerScene); it fills the stage box. */
+.composer__stage .scene-view { position: absolute; inset: 0; }

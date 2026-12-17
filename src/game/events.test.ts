@@ -283,7 +283,7 @@ describe('chance events (SD 9.8, 9.9)', () => {
     expect(eligible({ ...s, player: { ...s.player, day: 200 } }, jacket)).toBe(false);
     // Same cast within three days.
     s = markShown(at(12), 'sasha-receipts');
-    const sameCast: GameEvent = { ...thrift, id: 'x', cast: '@sasha.slays (rival)' };
+    const sameCast: GameEvent = { ...thrift, id: 'x', cast: '{rival.handle} (rival)' };
     expect(eligible({ ...s, player: { ...s.player, day: 13 } }, sameCast)).toBe(false);
   });
 
@@ -362,7 +362,7 @@ describe('content events (Milestone 4 addition): each content type has its own c
     expect(findEvent(s.eventQueue[0].id)!.content).toBe('short-video');
     expect(contentCheck(s, 'livestream', always(0.1)).eventQueue).toHaveLength(1);
     expect(contentCheck(at(11), 'photo', always(0.9)).eventQueue).toHaveLength(0);
-    expect(CHANCE_EVENTS.filter((e) => e.cast.includes('sasha')).length).toBeGreaterThan(0);
+    expect(CHANCE_EVENTS.filter((e) => e.cast.includes('{rival')).length).toBeGreaterThan(0);
   });
 });
 

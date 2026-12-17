@@ -250,3 +250,7 @@
 .reveal__name {
   font-size: 20px;
 }
+
+/* M12-3: each store opens on its moving scene. */
+.store__scene { flex: none; height: 216px; --stage: transparent; }
+@media (min-height: 860px) and (min-width: 900px) { .store__scene { height: 432px; } }

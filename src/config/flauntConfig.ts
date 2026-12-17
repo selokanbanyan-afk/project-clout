@@ -24,13 +24,13 @@ export const CREATOR_FOLLOWER_EASING = { rival: 1, others: 0.5 };
 /** The rival keeps 1.5× the player's followers until Influencer, then the ratio eases to `atFollowers` (OPEN). */
 export const RIVAL_CURVE = { ratio: 1.5, from: 100_000, to: 3_000_000, endRatio: 1, floorRatio: 0.8 };
 
-// ── Rapport (SD 2.9) ──
-/** Mutual creators like each new player post with this chance, adding this share of their followers as likes (O-06, OPEN). */
+// ── Like-backs (SD 2.9; M11: bond replaces rapport, see socialConfig.ts) ──
+/** Creators who know the player like each new player post with this chance, adding this share of their followers as likes (O-06, OPEN). */
 export const LIKE_BACK = { chance: 0.3, followerShare: 0.005 };
 
 // ── Collab requests (SD 2.9; O-09, decided Dec 14 with OPEN amounts) ──
 export const COLLAB = {
-  /** Base chance a creator declines: Mutual 30%, Friend 10% (only with a good reason). */
+  /** Base chance a creator declines: Acquainted 30% (M11: was "Mutual" rapport), Friend 10% (only with a good reason). */
   declineMutual: 0.3,
   declineFriend: 0.1,
   /** Heat raises it; Danger makes a collab impossible. */
@@ -41,8 +41,6 @@ export const COLLAB = {
   impossibleHaterShare: 0.6,
   /** An accepted collab can be made until the end of the day after. */
   validDays: 1,
-  /** A completed collab makes the partner a Friend (SD 2.9). */
-  friendRapport: 15,
 };
 
 // ── Brand offers (SD 2.10; decided Dec 14) ──

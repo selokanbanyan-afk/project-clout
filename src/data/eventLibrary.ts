@@ -58,10 +58,10 @@ const OPPORTUNITY: GameEvent[] = [
   },
   {
     id: "wrong-package", category: "chance", mood: "comedy", title: "The Wrong Package", cast: "A courier who is having a day", expression: "Smug",
-    story: "A box arrives with a gifted outfit inside. The label says @sasha.slays. The outfit is your size. Suspicious, but fabulous.", niche: "Fashion",
+    story: "A box arrives with a gifted outfit inside. The label says {rival.handle}. The outfit is your size. Suspicious, but fabulous.", niche: "Fashion",
     choices: [
-      ch("Wear it first", "You post it before she does. The comments call it \"karma, couture edition\".", { change: heat(6, "Outrage"), size: { fans: 2, haters: 1 } }),
-      ch("Forward it to Sasha", "She posts a thank-you to the courier, not you. Your fans notice the snub and side with you.", { size: { fans: 1 } }),
+      ch("Wear it first", "You post it before {rival.she} does. The comments call it \"karma, couture edition\".", { change: heat(6, "Outrage"), size: { fans: 2, haters: 1 } }),
+      ch("Forward it to {rival}", "{rival.She} posts a thank-you to the courier, not you. Your fans notice the snub and side with you.", { size: { fans: 1 } }),
     ],
   },
   {

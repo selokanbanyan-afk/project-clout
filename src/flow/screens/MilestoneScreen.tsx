@@ -9,7 +9,7 @@ import { findCreator } from '../../data/creators';
 import { MILESTONES } from '../../data/goals';
 import { useGameState } from '../../app/useGameState';
 import { continueAfterCelebration } from '../../game/commands';
-import { rivalFor } from '../../game/feed';
+import { milestoneSpeaker } from '../../game/social';
 import { formatMoney, formatNumber } from '../../utils/format';
 import { FlowFrame } from '../FlowFrame';
 
@@ -17,7 +17,8 @@ export function MilestoneScreen({ index }: { index: number }) {
   const state = useGameState();
   const m = MILESTONES[index];
   if (!m) return null;
-  const who = m.who === 'rival' ? rivalFor(state) : findCreator(m.who);
+  const id = milestoneSpeaker(state, m.who);
+  const who = findCreator(id);
   const gift = [m.gift.money && formatMoney(m.gift.money), m.gift.tokens && `${m.gift.tokens} tokens`].filter(Boolean).join(' and ');
 
   return (

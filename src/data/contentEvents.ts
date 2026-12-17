@@ -287,10 +287,10 @@ const GIFTED: GameEvent[] = [
     ],
   }),
   post('gifted', {
-    id: 'gifted-for-sasha', mood: 'comedy', title: 'Sasha Got the Same Gift', cast: '@sasha.slays (rival), same box', expression: 'Smug',
-    story: 'Sasha posted the exact same gifted item an hour before you. Same box. Same angle. The comments are comparing.',
+    id: 'gifted-for-sasha', mood: 'comedy', title: '{rival} Got the Same Gift', cast: '{rival.handle} (rival), same box', expression: 'Smug',
+    story: '{rival} posted the exact same gifted item an hour before you. Same box. Same angle. The comments are comparing.',
     choices: [
-      ch('Do it better', 'Your version wins the comparison posts. Sasha is not pleased.', { change: heat(4, 'Outrage'), size: { fans: 2 } }),
+      ch('Do it better', 'Your version wins the comparison posts. {rival} is not pleased.', { change: heat(4, 'Outrage'), size: { fans: 2 } }),
       ch('Joke about it', '"Great minds". The joke lands with both audiences.', { size: { fans: 1 } }),
     ],
   }),

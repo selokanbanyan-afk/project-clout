@@ -51,3 +51,20 @@ export function setHeat(total: number): void {
     return { ...state, player: { ...state.player, trouble: { ...state.player.trouble, Outrage: Math.max(0, total - others) } } };
   });
 }
+
+/** M11 S4: skip to romance with June: Close friend, a spark and enough dates to ask to be official. */
+export function sparkWithJune(): void {
+  updateState((state) => {
+    const r = state.social.romance ?? { sparks: {}, friendsUntil: {}, dates: {} };
+    const june = state.social.bonds.june ?? { score: 0, history: [] };
+    return {
+      ...state,
+      social: {
+        ...state.social,
+        bonds: { ...state.social.bonds, june: { ...june, score: Math.max(june.score, 45) } },
+        romance: { ...r, sparks: { ...r.sparks, june: state.player.day }, dates: { ...r.dates, june: Math.max(r.dates.june ?? 0, 2) } },
+      },
+      toast: 'June sparked. Ask her to be official from her profile.',
+    };
+  });
+}

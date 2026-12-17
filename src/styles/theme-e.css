@@ -656,3 +656,14 @@ html[data-motion='off'] .popover, html[data-motion='off'] .menu-sheet { animatio
   html:not([data-motion]) .game, html:not([data-motion]) .game::before { animation: none; }
   html:not([data-motion]) .delta-chip, html:not([data-motion]) .popover, html:not([data-motion]) .menu-sheet { animation: none; }
 }
+
+/* Nebula (Dec 17, replaces Netspace in the list): deep space and nebula · far stars · near stars · ringed planet turning · a comet now and then.
+   From the dark theme candidates package (theme-scenes.css), same contract as the scenes above. */
+[data-theme='nebula'] .game::before { content: none; }
+[data-theme='nebula'] .scene__layer:nth-child(-n+5) { display: block; }
+[data-theme='nebula'] .scene__layer:nth-child(1) { background-image: url('/assets/ui/backgrounds/bg_nebula_back.png'); }
+[data-theme='nebula'] .scene__layer:nth-child(2) { background-image: url('/assets/ui/backgrounds/bg_nebula_stars-far.png'); inset: 0; width: auto; height: auto; margin-left: 0; background-repeat: repeat; --dx: 1; --dy: 0; --t: 240s; animation: e-scene-drift var(--t) linear infinite; }
+[data-theme='nebula'] .scene__layer:nth-child(3) { background-image: url('/assets/ui/backgrounds/bg_nebula_stars-near.png'); inset: 0; width: auto; height: auto; margin-left: 0; background-repeat: repeat; --dx: 1; --dy: 0; --t: 90s; animation: e-scene-drift var(--t) linear infinite; }
+[data-theme='nebula'] .scene__layer:nth-child(4) { background-image: url('/assets/ui/backgrounds/bg_nebula_planet.png'); --frames: 12; background-size: var(--sw) calc(var(--sh) * 12); animation: e-scene-frames 12.0s steps(12) infinite; }
+[data-theme='nebula'] .scene__layer:nth-child(5) { background-image: url('/assets/ui/backgrounds/bg_nebula_comet.png'); --frames: 24; background-size: var(--sw) calc(var(--sh) * 24); animation: e-scene-frames 9.0s steps(24) infinite; }
+html[data-motion='reduced'] .game .scene :is([data-theme='sleepover'] .scene__layer:nth-child(2), [data-theme='nebula'] .scene__layer:nth-child(4), [data-theme='nebula'] .scene__layer:nth-child(5), [data-theme='rainy-window'] .scene__layer:nth-child(2), [data-theme='rainy-window'] .scene__layer:nth-child(5), [data-theme='rainy-window'] .scene__layer:nth-child(6)) { animation: none; }

@@ -38,8 +38,8 @@ export const TRAIT_EFFECTS = {
   spicyReach: { edgy: 1.1 } as Partial<Record<TraitId, number>>,
   /** Job pay multiplier. */
   jobPay: { hustler: 1.1 } as Partial<Record<TraitId, number>>,
-  /** Rapport gain multiplier. */
-  rapport: { charming: 1.5 } as Partial<Record<TraitId, number>>,
+  /** Bond gain multiplier (M11: was rapport). */
+  bond: { charming: 1.5 } as Partial<Record<TraitId, number>>,
   /** Living cost multiplier. */
   livingCost: { thrifty: 0.9 } as Partial<Record<TraitId, number>>,
   /** Reward multiplier for actions that start in the Night slot. */

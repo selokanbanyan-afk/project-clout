@@ -41,9 +41,8 @@ import {
 } from '../src/game/commands';
 import { applyToOffer } from '../src/game/flaunt';
 import { fitsSlot, moveHome, placeItem } from '../src/game/home';
-import { CLOTHING, GRADES, findClothing, inStock, type WardrobeSlot } from '../src/data/clothing';
+import { CLOTHING, GRADES, findClothing, inStock, type WardrobeSlot, wearKey } from '../src/data/clothing';
 import { FURNITURE, VAN_CATEGORY, findFurniture, furnitureBonus } from '../src/data/furniture';
-import type { AnchorId } from '../src/data/homes';
 import type { LocationId } from '../src/data/locations';
 import { STUDIO_SETS, STUDIO_SET_MIN_HOME_TIER } from '../src/data/studioSets';
 import { findTrend } from '../src/data/trends';
@@ -164,9 +163,9 @@ function decorate() {
     const s = getState();
     const home = findHome(s.owned.homeId);
     const spare = s.player.money - buffer(s);
-    let best: { anchor: AnchorId; id: string; gain: number; price: number } | null = null;
+    let best: { slotId: string; id: string; gain: number; price: number } | null = null;
     for (const slot of home.slots) {
-      const placedId = s.owned.placed[slot.anchor];
+      const placedId = s.owned.placed[slot.id];
       const placed = placedId ? findFurniture(placedId) : undefined;
       const current = placed ? furnitureBonus(placed) : 0;
       for (const f of FURNITURE) {
@@ -174,12 +173,12 @@ function decorate() {
         const price = storePrice(s, 'furniture', f.price);
         const gain = furnitureBonus(f) - current;
         if (gain <= 0.001 || price > spare) continue;
-        if (!best || gain / Math.max(1, price) > best.gain / Math.max(1, best.price)) best = { anchor: slot.anchor, id: f.id, gain, price };
+        if (!best || gain / Math.max(1, price) > best.gain / Math.max(1, best.price)) best = { slotId: slot.id, id: f.id, gain, price };
       }
     }
     if (!best) return;
     buyFurniture(best.id);
-    placeItem(best.anchor, best.id);
+    placeItem(best.slotId, best.id);
   }
 }
 
@@ -201,8 +200,8 @@ function chaseTrend() {
     }
     const pieces = mine(getState());
     if (pieces.length) {
-      for (const slot of Object.keys(getState().wardrobe.equipped) as WardrobeSlot[]) equip(slot, null);
-      for (const c of pieces) equip(c.slot, c.id);
+      // Wear the trending pieces over the current outfit (Dec 17: never strip to underwear, which brings Heat).
+      for (const c of pieces) equip(wearKey(c), c.id);
     }
   }
   const st = getState();
@@ -236,9 +235,9 @@ function gamble() {
   if (thing.kind === 'furniture') {
     const home = findHome(st.owned.homeId);
     const f = findFurniture(thing.id)!;
-    const slot = home.slots.filter((sl) => fitsSlot(f, sl, home)).sort((a, b) => (st.owned.placed[a.anchor] ? 1 : 0) - (st.owned.placed[b.anchor] ? 1 : 0))[0];
-    const placed = slot && st.owned.placed[slot.anchor] ? findFurniture(st.owned.placed[slot.anchor]!) : undefined;
-    if (slot && (!placed || furnitureBonus(placed) < furnitureBonus(f))) placeItem(slot.anchor, f.id);
+    const slot = home.slots.filter((sl) => fitsSlot(f, sl, home)).sort((a, b) => (st.owned.placed[a.id] ? 1 : 0) - (st.owned.placed[b.id] ? 1 : 0))[0];
+    const placed = slot && st.owned.placed[slot.id] ? findFurniture(st.owned.placed[slot.id]!) : undefined;
+    if (slot && (!placed || furnitureBonus(placed) < furnitureBonus(f))) placeItem(slot.id, f.id);
   } else if (thing.kind === 'clothing') {
     const c = findClothing(thing.id)!;
     equip(c.slot, c.id);

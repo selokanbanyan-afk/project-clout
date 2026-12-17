@@ -24,6 +24,7 @@ import { findHome } from '../data/homes';
 import { FlowLayer } from '../flow/FlowLayer';
 import { DAY_SLOTS } from '../config/gameConfig';
 import { NIGHT_INDEX, newFeedCount, slotsLeft } from '../game/selectors';
+import { unreadThreads } from '../game/inbox';
 import { PanelFrame } from '../panels/PanelFrame';
 import { BrowserBar, Hud, MenuSheet } from '../shell/Shell';
 import { StudioScene, type StudioTarget } from '../world/StudioScene';
@@ -52,8 +53,8 @@ function requestFor(target: StudioTarget): PanelRequest {
       return { id: 'style' };
     case 'equipment':
       return { id: 'map', store: 'equipment' };
-    case 'anchor':
-      return { id: 'home', tab: 'furnish', anchor: target.anchor };
+    case 'slot':
+      return { id: 'home', tab: 'furnish', slot: target.slot };
     case 'pet':
       return { id: 'home', tab: 'pets' };
   }
@@ -106,7 +107,8 @@ export function App() {
       key: p.id,
       label: p.label,
       icon: p.icon,
-      badge: p.id === 'flaunt' ? newFeedCount(state) : undefined,
+      // M11 S3: unread Inbox threads, as the Inbox tab shows; new posts when nothing is unread.
+      badge: p.id === 'flaunt' ? unreadThreads(state) || newFeedCount(state) : undefined,
     })),
   ];
   // Panels opened from the Studio (Style, Home) belong to the Studio for highlighting.
@@ -140,7 +142,7 @@ export function App() {
           <>
             {panel.presentation !== 'sheet' && <div className="veil" onClick={() => open(null)} />}
             <PanelFrame key={request.id} title={title} presentation={panel.presentation} onClose={() => open(null)}>
-              <PanelContent key={`${request.id}-${request.store ?? ''}-${request.tab ?? ''}-${request.anchor ?? ''}`} request={request} onOpen={open} />
+              <PanelContent key={`${request.id}-${request.store ?? ''}-${request.tab ?? ''}-${request.slot ?? ''}`} request={request} onOpen={open} />
             </PanelFrame>
           </>
         )}

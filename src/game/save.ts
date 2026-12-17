@@ -13,17 +13,21 @@
 // Nothing here knows about React.
 // ─────────────────────────────────────────────────────────────
 
-import { MAYA_LOOK, lookFromLegacy, normalizeLook } from '../data/character';
+import { MAYA_LOOK, lookFromLegacy, lookFromV06, normalizeLook } from '../data/character';
 import { DEMO_CREATOR } from '../config/gameConfig';
-import { getState, subscribe, updateState, withDefaults } from './store';
+import { getState, initialSocial, subscribe, updateState, withDefaults } from './store';
 import { resetGame } from './commands';
 import { grantPull } from './shopping';
 import { BOX_TIERS } from '../data/van';
 import { NICHE_TRENDS, findTrend } from '../data/trends';
 import type { GameState } from './types';
+import { findHome } from '../data/homes';
+import { findFurniture } from '../data/furniture';
+import { findClothing, wearKey } from '../data/clothing';
+import { fitPieces } from './home';
 
 /** Bump this when the shape of the saved state changes, and add a step to `migrate`. */
-export const SAVE_VERSION = 6;
+export const SAVE_VERSION = 11;
 export const SAVE_KEY = 'clout-tycoon/save';
 export const BACKUP_KEY = 'clout-tycoon/backup';
 const CODE_PREFIX = 'CT';
@@ -97,7 +101,7 @@ function migrate(file: SaveFile): SaveFile {
     // v6 (Dec 16, M10 expansion): Character v0.6. The look drops its expression (picked per post now) and its
     // hair version; every face value is checked against v0.6. Patterned socks move from Shoes to the new Legwear slot.
     let s = next.state;
-    s = { ...s, look: normalizeLook(s.look) };
+    // (Since v10 the look is checked in the Neon format, at the v10 step below.)
     const eq = s.wardrobe?.equipped;
     if (eq?.Shoes === 'van-patterned-socks') {
       const { Shoes: _socks, ...rest } = eq;
@@ -105,6 +109,68 @@ function migrate(file: SaveFile): SaveFile {
     }
     next.state = s;
     next.v = 6;
+  }
+  if (next.v < 7) {
+    // v7 (Dec 16, M11 social system): rapport becomes bond, with the same numbers (S-D1).
+    // The Best Friend (Beth or Brian) arrives as a Close friend with a mutual follow.
+    // A male player's rival is Simon now: Sasha's rapport passes to him (the feud's flags stay as they are).
+    const s = next.state;
+    const body = (s.look?.body as string | undefined) ?? 'female';
+    const social = initialSocial(body, false);
+    const old = (s.flaunt ?? {}) as unknown as { rapport?: Record<string, number> };
+    for (const [id, score] of Object.entries(old.rapport ?? {})) {
+      const to = id === 'sasha' && body === 'male' ? 'simon' : id;
+      social.bonds[to] = { score, history: [] };
+    }
+    const { rapport: _old, ...flaunt } = old as typeof old & GameState['flaunt'];
+    next.state = { ...s, flaunt: flaunt as GameState['flaunt'], social };
+    next.v = 7;
+  }
+  if (next.v < 8) {
+    // v8 (Dec 17, M12-3, decision M12-D4): furniture moves from the room's anchors to the scene engine's slots.
+    // Niche and signature pieces keep their anchors; each piece of furniture takes the first engine slot that
+    // fits it (a bed the bed or sofa slot, a lamp the lamp slot…); what doesn't fit goes to storage.
+    const s = next.state;
+    const owned = s.owned;
+    const home = findHome(owned.homeId);
+    const old = Object.entries(owned.placed ?? {}).filter((e): e is [string, string] => Boolean(e[1]));
+    const keep = old.filter(([, id]) => findFurniture(id)?.kind !== 'furniture');
+    const move = old.filter(([, id]) => findFurniture(id)?.kind === 'furniture').map(([, id]): [string, string] => ['', id]);
+    const fitted = fitPieces([...keep, ...move], home);
+    next.state = { ...s, owned: { ...owned, placed: fitted.placed, storage: [...owned.storage, ...fitted.left] } };
+    next.v = 8;
+  }
+  if (next.v < 9) {
+    // v9 (Dec 17, lead): every player has Sasha as rival and Brian as Best Friend. A male player's Simon
+    // (bond, follows, messages, dates) becomes Sasha; a female player's Beth becomes Brian.
+    const s = next.state;
+    let social = JSON.stringify(s.social ?? {});
+    for (const [from, to] of [['simon', 'sasha'], ['beth', 'brian']]) social = social.split(`"${from}"`).join(`"${to}"`).split(`bff-stall-${from}`).join(`bff-stall-${to}`);
+    const progress = JSON.stringify(s.progress ?? {}).split('bff-stall-beth').join('bff-stall-brian');
+    next.state = { ...s, social: JSON.parse(social), progress: JSON.parse(progress) };
+    next.v = 9;
+  }
+  if (next.v < 10) {
+    // v10 (Dec 17, M12-4): the look moves to the Neon rig's format (body, build, skin, face, hair), converted
+    // with the package's own tables (lookFromV06). A look made by the v5 step is already in the new format.
+    const s = next.state;
+    const raw = s.look as unknown as Record<string, unknown> | undefined;
+    next.state = { ...s, look: raw && 'skin' in raw ? normalizeLook(raw) : lookFromV06(raw) };
+    next.v = 10;
+  }
+  if (next.v < 11) {
+    // v11 (Dec 17, M12-4, decision M12-D10): the wardrobe's categories change (Bags, Jewellery and Eyewear
+    // fold into Accessories; hair accessories, leg warmers and wings join them). Every worn piece and every
+    // saved outfit is filed again where it now goes (wearKey), so several accessories can be worn at once.
+    const s = next.state;
+    const refile = (worn: Record<string, string | undefined> | null | undefined) => {
+      if (!worn) return worn ?? null;
+      const out: Record<string, string> = {};
+      for (const id of Object.values(worn)) { const item = id ? findClothing(id) : undefined; if (item && id) out[wearKey(item)] = id; }
+      return out;
+    };
+    next.state = { ...s, wardrobe: { ...s.wardrobe, equipped: refile(s.wardrobe?.equipped) ?? {}, outfits: (s.wardrobe?.outfits ?? []).map(refile) } };
+    next.v = 11;
   }
   return next;
 }

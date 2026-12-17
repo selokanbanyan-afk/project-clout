@@ -15,9 +15,11 @@ import { DEMO_FEED } from '../data/feed';
 import { findNiche } from '../data/niches';
 import { BOX_TIERS } from '../data/van';
 import { CREATORS } from '../data/creators';
+import { bestFriendIdFor } from '../data/people';
+import { BEST_FRIEND_START } from '../config/socialConfig';
 import { findTrait, randomTrait } from '../data/traits';
 import { MILESTONES } from '../data/goals';
-import type { DayState, GameState, PlayerStats, Progress, Weekly } from './types';
+import type { DayState, GameState, PlayerStats, Progress, Social, Weekly } from './types';
 
 export function createDay(player: PlayerStats): DayState {
   const heat = player.trouble.Outrage + player.trouble.Legal + player.trouble.Obsession + player.trouble.Burnout;
@@ -67,7 +69,27 @@ export function emptyWeekly(): Weekly {
 
 /** Creators start at their usual multiple of the player's followers (SD 2.9). */
 function initialCreators(playerFollowers: number): GameState['flaunt']['creators'] {
-  return Object.fromEntries(CREATORS.map((c) => [c.id, { followers: Math.round(Math.max(50, playerFollowers) * c.followerFactor), lastPostDay: 0, captionIndex: 0 }]));
+  return Object.fromEntries(CREATORS.map((c) => [c.id, { followers: c.fixedFollowers ?? Math.round(Math.max(50, playerFollowers) * c.followerFactor), lastPostDay: 0, captionIndex: 0 }]));
+}
+
+/**
+ * M11: the network and bonds a game starts with. The Best Friend (Beth or Brian, by the
+ * player's body) is a Close friend and follows each other with the player from day 1.
+ * The demo keeps the rapport Maya had (June 5, Priya 3) as bond.
+ */
+export function initialSocial(body: string, isDemo: boolean): Social {
+  const bf = bestFriendIdFor(body);
+  const bonds: Social['bonds'] = { [bf]: { score: BEST_FRIEND_START, history: [{ day: 1, text: 'Best friends since forever', delta: BEST_FRIEND_START }] } };
+  const follows: [string, string][] = [['me', bf], [bf, 'me']];
+  if (isDemo) {
+    bonds.june = { score: 5, history: [] };
+    bonds.priya = { score: 3, history: [] };
+    // M11 S2: Maya follows June (mutual), Priya and Theo; Rio follows her and waits for a follow back.
+    follows.push(['me', 'june'], ['june', 'me'], ['me', 'priya'], ['me', 'theo'], ['rio', 'me']);
+  }
+  // M11 S3: the demo has one finished conversation, so the Inbox isn't empty.
+  const inbox: Social['inbox'] = isDemo ? [{ id: 'msg-demo-june', day: 4, slot: 'Evening', from: 'june', kind: 'thanks', text: 'thank you for liking my bread post!! it was a hard bread', picked: 'anytime', answer: '🫶', read: true }] : [];
+  return { follows, bonds, known: isDemo ? ['june', 'priya', 'theo', 'rio', 'sasha', 'lena', 'nova'] : [], moments: [], considerOn: isDemo ? { priya: 7, theo: 7 } : {}, requests: {}, inbox };
 }
 
 function followersOf(p: { fans: number; haters: number }): number {
@@ -110,8 +132,8 @@ export function createInitialState(start: StartPoint = 'demo', options: NewGameO
     wardrobe: isDemo
       ? {
           owned: ['white-tee', 'jeans', 'canvas-shoes', 'baby-tee', 'denim-mini', 'platform-sneakers', 'butterfly-clips', 'hoop-earrings'],
-          equipped: { Tops: 'baby-tee', Bottoms: 'denim-mini', Shoes: 'platform-sneakers', Headwear: 'butterfly-clips' },
-          outfits: [{ Tops: 'baby-tee', Bottoms: 'denim-mini', Shoes: 'platform-sneakers', Headwear: 'butterfly-clips' }, { Tops: 'white-tee', Bottoms: 'jeans', Shoes: 'canvas-shoes' }, null],
+          equipped: { Tops: 'baby-tee', Bottoms: 'denim-mini', Shoes: 'platform-sneakers', 'Accessories:hairacc': 'butterfly-clips' },
+          outfits: [{ Tops: 'baby-tee', Bottoms: 'denim-mini', Shoes: 'platform-sneakers', 'Accessories:hairacc': 'butterfly-clips' }, { Tops: 'white-tee', Bottoms: 'jeans', Shoes: 'canvas-shoes' }, null],
         }
       : (() => {
           // M10 (A2): a new creator owns and wears the starter pieces they chose: one T-shirt, bottom and pair of shoes.
@@ -120,7 +142,7 @@ export function createInitialState(start: StartPoint = 'demo', options: NewGameO
         })(),
     owned: {
       homeId: 'bedroom-corner',
-      placed: isDemo ? { floorR: 'single-bed', shelf: 'full-length-mirror' } : { floorR: 'single-bed' },
+      placed: isDemo ? { bed: 'single-bed', shelf: 'full-length-mirror' } : { bed: 'single-bed' },
       storage: [],
       equipment: { camera: 0, lighting: 0, audio: 0, editing: 0 },
       team: [],
@@ -132,7 +154,6 @@ export function createInitialState(start: StartPoint = 'demo', options: NewGameO
     flaunt: {
       feed: isDemo ? DEMO_FEED.map((p) => ({ ...p, comments: [...p.comments] })) : [],
       liked: [],
-      rapport: isDemo ? { june: 5, priya: 3, sasha: 0 } : {},
       likedOn: {},
       offers: {},
       seen: isDemo ? 6 : 0,
@@ -146,6 +167,7 @@ export function createInitialState(start: StartPoint = 'demo', options: NewGameO
       collab: null,
       collabAskedOn: {},
     },
+    social: initialSocial(isDemo ? MAYA_LOOK.body : normalizeLook(options.look ?? DEFAULT_LOOK).body, isDemo),
     trend: isDemo && niche.id === 'Fashion' ? { tag: 'Y2K', dayOfTrend: 2 } : { tag: niche.trendPool[0], dayOfTrend: 1 },
     day: createDay(player),
     flow: { phase: 'idle' },

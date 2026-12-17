@@ -1,0 +1,11 @@
+/* M11 S4, M12-2: the hangout scene (a SceneView of the spot). */
+.hscene { position: relative; overflow: hidden; height: 260px; border-radius: var(--radius); background: var(--stage, var(--color-surface-2)); }
+.hscene .scene-view { position: absolute; inset: 0; }
+.hscene__heart { position: absolute; left: 50%; top: 22%; z-index: 2; transform: translateX(-50%); font-size: 28px; color: var(--color-primary); animation: hscene-heart 1.2s var(--motion-ease-out, ease-out) both; pointer-events: none; }
+.hscene--kiss::after { content: ""; position: absolute; inset: 0; background: var(--stage, var(--color-surface-2)); animation: hscene-fade 2.4s ease-in 1.2s forwards; opacity: 0; pointer-events: none; }
+.hscene__endings { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; }
+@keyframes hscene-heart { from { transform: translate(-50%, 8px) scale(.6); opacity: 0; } to { transform: translateX(-50%); opacity: 1; } }
+@keyframes hscene-fade { to { opacity: .85; } }
+[data-motion="off"] .hscene__heart, [data-motion="off"] .hscene--kiss::after { animation: none; }
+[data-motion="off"] .hscene--kiss::after { opacity: .85; }
+@container app (max-width: 599px) { .hscene { height: 210px; } }

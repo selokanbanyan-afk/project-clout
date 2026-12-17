@@ -1,0 +1,890 @@
+{
+ "version": "neon-preview-9",
+ "canvas": [
+  128,
+  192
+ ],
+ "feet": [
+  64,
+  186
+ ],
+ "slots": {
+  "hair": [
+   "bald",
+   "buzz",
+   "swoop",
+   "curls",
+   "bob",
+   "wolf",
+   "long",
+   "wavy",
+   "ponytail",
+   "buns",
+   "braids",
+   "afro",
+   "pixie",
+   "crop",
+   "undercut",
+   "big_curls",
+   "curly_fade",
+   "two_block",
+   "slick",
+   "quiff",
+   "side_part",
+   "box_braids",
+   "chignon",
+   "man_bun",
+   "afro_puff",
+   "hime",
+   "emo",
+   "twin_tails",
+   "mohawk",
+   "locs",
+   "twists",
+   "cornrows"
+  ],
+  "hat": [
+   "none",
+   "cap",
+   "beanie",
+   "bucket",
+   "beret",
+   "cowboy",
+   "headphones",
+   "cat_ears",
+   "slouch",
+   "sunhat",
+   "bandana",
+   "crown",
+   "cat_headphones",
+   "peaked",
+   "pillbox",
+   "chef"
+  ],
+  "top": [
+   "none",
+   "tee",
+   "big_tee",
+   "crop_tee",
+   "tank",
+   "halter",
+   "corset",
+   "turtleneck",
+   "shirt",
+   "hoodie",
+   "sweater",
+   "long_tee",
+   "layered_tee",
+   "ringer",
+   "jersey",
+   "racer",
+   "court_tank",
+   "sports_bra",
+   "tube",
+   "cami",
+   "crop_cami",
+   "babydoll",
+   "laced_tank",
+   "puff_crop",
+   "peasant",
+   "blouse",
+   "bow_blouse",
+   "victorian",
+   "wrap_top",
+   "off_shoulder",
+   "vneck",
+   "cardigan",
+   "crop_cardigan",
+   "sweater_vest",
+   "waistcoat",
+   "polo",
+   "rugby",
+   "camp_shirt",
+   "crop_shirt",
+   "western",
+   "mandarin",
+   "zip_hoodie",
+   "crop_hoodie",
+   "bikini",
+   "rash_guard",
+   "plunge",
+   "tie_crop",
+   "mesh_crop",
+   "stringer",
+   "open_shirt"
+  ],
+  "outer": [
+   "none",
+   "bomber",
+   "denim",
+   "blazer",
+   "coat",
+   "puffer",
+   "fur",
+   "vest",
+   "crop_denim",
+   "sherpa",
+   "biker",
+   "varsity",
+   "windbreaker",
+   "track",
+   "shacket",
+   "overshirt",
+   "peacoat",
+   "trench",
+   "parka",
+   "teddy",
+   "puffer_vest",
+   "knit_cardigan",
+   "long_cardigan",
+   "shrug",
+   "bolero",
+   "kimono"
+  ],
+  "bottom": [
+   "none",
+   "skinny",
+   "straight",
+   "wide",
+   "cargo",
+   "joggers",
+   "shorts",
+   "mini",
+   "pleated",
+   "midi",
+   "maxi",
+   "ripped",
+   "leggings",
+   "flare",
+   "baggy",
+   "parachute",
+   "cutoffs",
+   "bike_shorts",
+   "gym_shorts",
+   "long_shorts",
+   "cargo_shorts",
+   "cargo_skirt",
+   "tutu",
+   "aline",
+   "pleated_midi",
+   "wrap_skirt",
+   "pencil",
+   "long_denim",
+   "slit",
+   "tiered",
+   "bikini_bottom",
+   "swim_briefs",
+   "trunks",
+   "hot_pants",
+   "micro_skirt"
+  ],
+  "under": [
+   "basic",
+   "tights",
+   "lace",
+   "bralette",
+   "sporty",
+   "briefs",
+   "boxers"
+  ],
+  "dress": [
+   "none",
+   "swimsuit",
+   "cutout_suit",
+   "spring_suit",
+   "bodysuit",
+   "cutout_dress",
+   "plunge_gown",
+   "slip",
+   "skater",
+   "gown",
+   "tee_dress",
+   "polo_dress",
+   "sweater_dress",
+   "shirt_dress",
+   "knit_dress",
+   "wrap_dress",
+   "lace_dress",
+   "bodycon",
+   "cocktail",
+   "sundress",
+   "tea_dress",
+   "boho",
+   "babydoll_dress",
+   "collar_dress",
+   "tennis_dress",
+   "halter_maxi",
+   "ballgown",
+   "overalls",
+   "pinafore",
+   "jumpsuit",
+   "boiler_suit",
+   "wide_jumpsuit"
+  ],
+  "socks": [
+   "none",
+   "ankle",
+   "crew",
+   "knee",
+   "striped",
+   "tights",
+   "fishnet"
+  ],
+  "shoes": [
+   "barefoot",
+   "sneakers",
+   "hightops",
+   "boots",
+   "platforms",
+   "heels",
+   "loafers",
+   "chunky",
+   "slip_ons",
+   "oxfords",
+   "creepers",
+   "flats",
+   "mary_janes",
+   "platform_janes",
+   "chelsea",
+   "cowboy",
+   "rain",
+   "shearling",
+   "knee_boots",
+   "thigh_boots",
+   "sandals",
+   "platform_sandals",
+   "slides",
+   "strappy_heels",
+   "platform_heels"
+  ],
+  "neck": [
+   "none",
+   "choker",
+   "chain",
+   "pearls",
+   "pendant",
+   "scarf",
+   "tie",
+   "spiked",
+   "cross",
+   "dogtags",
+   "silk"
+  ],
+  "ears": [
+   "none",
+   "studs",
+   "hoops",
+   "drops",
+   "stars",
+   "crosses"
+  ],
+  "wrist": [
+   "none",
+   "watch",
+   "bangles",
+   "cuffs",
+   "studded",
+   "kandi"
+  ],
+  "bag": [
+   "none",
+   "crossbody",
+   "backpack",
+   "purse",
+   "shoulder",
+   "tote",
+   "baguette",
+   "clutch",
+   "heart"
+  ],
+  "hand": [
+   "none",
+   "phone",
+   "coffee",
+   "mic",
+   "boba",
+   "bottle"
+  ],
+  "belt": [
+   "none",
+   "leather",
+   "studded",
+   "chain",
+   "corset",
+   "wallet_chain",
+   "belt_bag"
+  ],
+  "gloves": [
+   "none",
+   "fingerless",
+   "lace",
+   "leather"
+  ],
+  "rings": [
+   "none",
+   "rings"
+  ],
+  "hairacc": [
+   "none",
+   "bow",
+   "big_bow",
+   "pearls",
+   "bar",
+   "headband",
+   "butterflies",
+   "flowers"
+  ],
+  "piercing": [
+   "none",
+   "stud",
+   "septum",
+   "lip",
+   "brow"
+  ],
+  "pin": [
+   "none",
+   "round",
+   "heart",
+   "star"
+  ],
+  "wings": [
+   "none",
+   "angel",
+   "bat"
+  ],
+  "warmers": [
+   "none",
+   "legwarmers"
+  ],
+  "pattern": [
+   "solid",
+   "stripes",
+   "pinstripe",
+   "plaid",
+   "gingham",
+   "argyle",
+   "dots",
+   "checker",
+   "floral",
+   "leopard",
+   "tiedye",
+   "fairisle",
+   "block",
+   "sparkle",
+   "lace",
+   "mesh",
+   "heart",
+   "star",
+   "bolt",
+   "smile",
+   "skull",
+   "cherry",
+   "butterfly",
+   "daisy",
+   "moon",
+   "seven"
+  ],
+  "hairFx": [
+   "none",
+   "tips",
+   "split",
+   "streaks"
+  ],
+  "apron": [
+   "none",
+   "bib",
+   "waist",
+   "badge",
+   "buttons"
+  ],
+  "glasses": [
+   "none",
+   "round",
+   "square",
+   "shades",
+   "cateye",
+   "aviator",
+   "tiny",
+   "visor",
+   "heart"
+  ]
+ },
+ "face": {
+  "eyes": [
+   "round",
+   "almond",
+   "cat",
+   "sleepy",
+   "droopy",
+   "doe",
+   "monolid"
+  ],
+  "brows": [
+   "soft",
+   "arched",
+   "thick",
+   "flat",
+   "bold",
+   "thin",
+   "sharp"
+  ],
+  "nose": [
+   "button",
+   "straight",
+   "wide",
+   "snub"
+  ],
+  "lips": [
+   "natural",
+   "full"
+  ],
+  "shape": [
+   "oval",
+   "round",
+   "square",
+   "heart"
+  ],
+  "beard": [
+   "none",
+   "stubble",
+   "mustache",
+   "goatee",
+   "soul_patch",
+   "beard"
+  ],
+  "marks": [
+   "none",
+   "freckles",
+   "mole",
+   "blush",
+   "bandage",
+   "stars"
+  ],
+  "liner": [
+   "none",
+   "thin",
+   "wing"
+  ],
+  "glasses": [
+   "none",
+   "round",
+   "square",
+   "shades",
+   "cateye",
+   "aviator",
+   "tiny",
+   "visor",
+   "heart"
+  ]
+ },
+ "bodies": {
+  "neutral": {
+   "sh": 1,
+   "waist": 1,
+   "hip": 1,
+   "limb": 1,
+   "chest": 1,
+   "neck": 1
+  },
+  "feminine": {
+   "sh": 0.92,
+   "waist": 0.92,
+   "hip": 1.12,
+   "limb": 0.95,
+   "chest": 0.98,
+   "neck": 0.92,
+   "bust": 1.5
+  },
+  "masculine": {
+   "sh": 1.17,
+   "waist": 1.2,
+   "hip": 0.94,
+   "limb": 1.12,
+   "chest": 1.08,
+   "neck": 1.34,
+   "flat": 1
+  }
+ },
+ "fits": {
+  "top": {
+   "bikini": [
+    "feminine"
+   ],
+   "plunge": [
+    "feminine"
+   ],
+   "tie_crop": [
+    "feminine",
+    "neutral"
+   ],
+   "stringer": [
+    "masculine"
+   ],
+   "open_shirt": [
+    "masculine"
+   ]
+  },
+  "bottom": {
+   "bikini_bottom": [
+    "feminine"
+   ],
+   "swim_briefs": [
+    "masculine"
+   ],
+   "micro_skirt": [
+    "feminine",
+    "neutral"
+   ]
+  },
+  "dress": {
+   "swimsuit": [
+    "feminine",
+    "neutral"
+   ],
+   "cutout_suit": [
+    "feminine"
+   ],
+   "bodysuit": [
+    "feminine",
+    "neutral"
+   ],
+   "cutout_dress": [
+    "feminine"
+   ],
+   "plunge_gown": [
+    "feminine"
+   ]
+  },
+  "under": {
+   "lace": [
+    "feminine"
+   ],
+   "bralette": [
+    "feminine"
+   ],
+   "sporty": [
+    "feminine",
+    "neutral"
+   ],
+   "briefs": [
+    "masculine",
+    "neutral"
+   ],
+   "boxers": [
+    "masculine",
+    "neutral"
+   ]
+  }
+ },
+ "groups": {
+  "swim": {
+   "top": [
+    "bikini",
+    "rash_guard"
+   ],
+   "bottom": [
+    "bikini_bottom",
+    "swim_briefs",
+    "trunks"
+   ],
+   "dress": [
+    "swimsuit",
+    "cutout_suit",
+    "spring_suit"
+   ]
+  },
+  "revealing": {
+   "top": [
+    "plunge",
+    "tie_crop",
+    "mesh_crop",
+    "stringer",
+    "open_shirt"
+   ],
+   "bottom": [
+    "hot_pants",
+    "micro_skirt"
+   ],
+   "dress": [
+    "bodysuit",
+    "cutout_dress",
+    "plunge_gown"
+   ]
+  }
+ },
+ "builds": {
+  "slim": [
+   1,
+   1,
+   1,
+   1
+  ],
+  "curvy": [
+   0.97,
+   1.06,
+   1.15,
+   1.14
+  ],
+  "broad": [
+   1.17,
+   1.2,
+   0.97,
+   1.06
+  ]
+ },
+ "expressions": [
+  "calm",
+  "happy",
+  "smile",
+  "hyped",
+  "smug",
+  "shocked",
+  "sad",
+  "angry",
+  "wink",
+  "pout",
+  "silly",
+  "asleep",
+  "kiss",
+  "bored",
+  "neutral"
+ ],
+ "poses": [
+  "stand",
+  "model",
+  "sass",
+  "wave",
+  "peace",
+  "selfie",
+  "hold",
+  "shrug",
+  "strut",
+  "cheer",
+  "sit",
+  "sitphone",
+  "sithold",
+  "sitread",
+  "read",
+  "clip",
+  "tray",
+  "wipeA",
+  "wipeB",
+  "behind",
+  "runA",
+  "runB",
+  "curlA",
+  "curlB",
+  "bopA",
+  "bopB",
+  "relaxed",
+  "pockets",
+  "lean",
+  "neck",
+  "stretch",
+  "crossed",
+  "think",
+  "hips",
+  "power",
+  "chin_up",
+  "lapels",
+  "finger_guns",
+  "hair_flip",
+  "flex",
+  "selfie_left",
+  "mirror_selfie",
+  "phone",
+  "vlog",
+  "present",
+  "unboxing",
+  "fist_pump",
+  "jump",
+  "clap",
+  "blow_kiss",
+  "over_shoulder",
+  "collar",
+  "shades",
+  "hat_tip",
+  "heart_hands",
+  "point",
+  "double_peace",
+  "salute",
+  "sitwave",
+  "sitrelaxed",
+  "sitcrossed"
+ ],
+ "playerPoses": [
+  "stand",
+  "model",
+  "sass",
+  "wave",
+  "peace",
+  "selfie",
+  "hold",
+  "shrug",
+  "strut",
+  "cheer",
+  "sit",
+  "sitphone",
+  "relaxed",
+  "pockets",
+  "lean",
+  "neck",
+  "stretch",
+  "crossed",
+  "think",
+  "hips",
+  "power",
+  "chin_up",
+  "lapels",
+  "finger_guns",
+  "hair_flip",
+  "flex",
+  "selfie_left",
+  "mirror_selfie",
+  "phone",
+  "vlog",
+  "present",
+  "unboxing",
+  "fist_pump",
+  "jump",
+  "clap",
+  "blow_kiss",
+  "over_shoulder",
+  "collar",
+  "shades",
+  "hat_tip",
+  "heart_hands",
+  "point",
+  "double_peace",
+  "salute",
+  "sitwave",
+  "sitrelaxed",
+  "sitcrossed"
+ ],
+ "defaults": {
+  "body": "neutral",
+  "build": "slim",
+  "under": {
+   "id": "basic",
+   "color": "#6b6880",
+   "color2": "#f7f1ea",
+   "pattern": "solid"
+  },
+  "belt": {
+   "id": "none",
+   "color": "#7a4a35"
+  },
+  "gloves": {
+   "id": "none",
+   "color": "#2d2438"
+  },
+  "rings": {
+   "id": "none",
+   "color": "#e8b84a"
+  },
+  "hairacc": {
+   "id": "none",
+   "color": "#e8483f"
+  },
+  "piercing": {
+   "id": "none",
+   "color": "#e9e6f2"
+  },
+  "pin": {
+   "id": "none",
+   "color": "#ff6fa8"
+  },
+  "wings": {
+   "id": "none",
+   "color": "#f7f1ea"
+  },
+  "warmers": {
+   "id": "none",
+   "color": "#ff9ac2"
+  },
+  "apron": {
+   "id": "none",
+   "color": "#3f7d78"
+  },
+  "skin": "#e8a87c",
+  "face": {
+   "shape": "oval",
+   "eyes": "round",
+   "iris": "#6b4226",
+   "brows": "soft",
+   "nose": "button",
+   "lips": "natural",
+   "lipColor": null,
+   "beard": "none",
+   "marks": "none",
+   "liner": "none",
+   "shadow": null
+  },
+  "hair": {
+   "id": "bob",
+   "color": "#4a2f2a",
+   "color2": "#ff8fb8",
+   "fx": "none"
+  },
+  "hat": {
+   "id": "none",
+   "color": "#333"
+  },
+  "glasses": {
+   "id": "none",
+   "color": "#2b2433"
+  },
+  "ears": {
+   "id": "none",
+   "color": "#e8b84a"
+  },
+  "neck": {
+   "id": "none",
+   "color": "#e8b84a"
+  },
+  "top": {
+   "id": "tee",
+   "color": "#f4efe8",
+   "color2": "#e4572e",
+   "pattern": "solid"
+  },
+  "outer": {
+   "id": "none",
+   "color": "#333a5e",
+   "pattern": "solid"
+  },
+  "dress": {
+   "id": "none",
+   "color": "#c43d5a",
+   "color2": "#ffffff",
+   "pattern": "solid"
+  },
+  "bottom": {
+   "id": "straight",
+   "color": "#4b6ea8",
+   "color2": "#ffffff",
+   "pattern": "solid"
+  },
+  "socks": {
+   "id": "none",
+   "color": "#ffffff"
+  },
+  "shoes": {
+   "id": "sneakers",
+   "color": "#f4efe8"
+  },
+  "wrist": {
+   "id": "none",
+   "color": "#e8b84a"
+  },
+  "bag": {
+   "id": "none",
+   "color": "#a5673f"
+  },
+  "hand": {
+   "id": "none",
+   "color": "#3a3350"
+  },
+  "nails": "none"
+ }
+}
