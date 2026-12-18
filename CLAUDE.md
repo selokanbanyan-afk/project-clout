@@ -36,7 +36,7 @@ The look is **Netspace Smooth** (ADR-048): `src/styles/netspace.css`, loaded las
 
 ## Playtest build
 
-Testers play on Cloudflare Pages behind Cloudflare Access, built from the `playtest` branch (`docs/PLAYTEST_HOSTING.md`, ADR-060). Never put keys or private data in the project: everything in `public/` and `src/` ends up on the web.
+Testers play on Cloudflare (the Worker `project-clout-playtest`, static files from `wrangler.jsonc`) behind Cloudflare Access, built from the `playtest` branch (`docs/PLAYTEST_HOSTING.md`, ADR-060). Never put keys or private data in the project: everything in `public/` and `src/` ends up on the web.
 
 ## Stack
 

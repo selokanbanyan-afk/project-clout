@@ -1,58 +1,47 @@
 # Playtest build: hosting Clout Tycoon in the browser
 
 The playtest build is a copy of the game on the web, for the team and a few trusted testers.
-It is **not** a public release. It lives on **Cloudflare Pages**, behind **Cloudflare Access**:
-only email addresses on your list can open it (they type their email and get a one-time code).
+It is **not** a public release. It runs on **Cloudflare Workers** (static files only) as the Worker
+`project-clout-playtest`, at **https://project-clout-playtest.selokanbanyan.workers.dev**, and is meant to sit
+behind **Cloudflare Access**: only email addresses on your list can open it (they type their email and
+get a one-time code).
 
 ## How it fits together
 
 ```
-your Mac ──push──► GitHub: v0.8-scenes-and-captures   (daily work; testers never see it)
+your Mac ──push──► GitHub: version branch (e.g. v0.8-scenes-and-captures) and main
                           │
-                          └─ when a build is ready to test:
-                             merge or push into  ──►  GitHub: playtest
+                          └─ when a build is ready to test: push the same commit to  ──►  playtest
                                                           │
-                              Cloudflare Pages builds it automatically (npm run build → dist/)
+                       Cloudflare Workers Builds: npm run build → npx wrangler deploy (wrangler.jsonc)
                                                           │
-                                       https://<project>.pages.dev  (behind Cloudflare Access)
+                     https://project-clout-playtest.selokanbanyan.workers.dev  (behind Cloudflare Access)
 ```
 
 - The game is a static site: Vite builds it into `dist/` (HTML, JS, CSS, pictures, the scene engine).
   There is no server, no database and no secret key anywhere in the project.
+- `wrangler.jsonc` tells Cloudflare to upload `dist/` as the Worker's static files. Its `name` must match
+  the Worker in the dashboard.
 - Saves stay in each tester's own browser (`localStorage`), per browser and per address. A refresh keeps
   the game; clearing the browser's site data deletes it. Testers can copy a save code in Settings.
 - `public/_headers` keeps the build out of search engines and hardens a few browser settings.
-  `public/robots.txt` says the same to crawlers. `.nvmrc` asks the host for Node 22 (Vite 8 needs 20.19+).
+  `public/robots.txt` says the same to crawlers. `.nvmrc` asks the builder for Node 22 (Vite 8 needs 20.19+).
 
-## One-time setup (about 15 minutes)
+## Setup (done Dec 18, 2026)
 
-### 1. Cloudflare account and the Pages project
-1. Sign up (free) at https://dash.cloudflare.com/sign-up.
-2. In the dashboard: **Workers & Pages** → **Create** → choose **Pages** (not Workers) → **Connect to Git**.
-3. Connect GitHub and allow access to **only** the `project-clout` repository (it is private; that is fine).
-4. Select `project-clout`, then fill in:
-   - **Project name:** pick something not easy to guess, e.g. `clout-playtest-<random word>`; it becomes `https://<name>.pages.dev`.
-   - **Production branch:** `playtest`
-   - **Framework preset:** `None` (or React (Vite)); **Build command:** `npm run build`; **Build output directory:** `dist`
-   - **Environment variable** (optional, `.nvmrc` already asks for it): `NODE_VERSION` = `22`
-5. **Save and Deploy.** The first build takes a minute or two.
-6. In the project: **Settings** → **Builds** (or Builds & deployments) → **Branch control** → set
-   **Preview branches** to **None**. Then only `playtest` builds; work branches never become web pages.
+- Worker `project-clout-playtest`, connected to `selokanbanyan-afk/project-clout`; production branch
+  `playtest`; build command `npm run build`; deploy command `npx wrangler deploy`; preview builds off.
 
-### 2. Lock it with Cloudflare Access (free for up to 50 people)
-1. In the Pages project: **Settings** → **General** → **Enable access policy**. This first protects preview links.
-2. Then follow Cloudflare's "Enable Access on your *.pages.dev domain" steps
-   (https://developers.cloudflare.com/pages/platform/known-issues/): open the policy it created, and in
-   the application's hostname remove the `*` wildcard so it covers `<name>.pages.dev` itself; save
-   (rename the application if it complains), then go back and **Enable access policy** again so the
-   previews are covered too. You should end with two Access applications.
-3. In **Zero Trust** (the first visit asks for a team name and the Free plan): open the application(s) →
-   **Policies** → edit the Allow policy → **Include** → **Emails** → add each tester's address
-   (yours too). Save.
+## Locking it with Cloudflare Access (free for up to 50 people)
+
+1. In the Cloudflare dashboard open **Zero Trust** and enable it: choose a team name and the **Free** plan.
+2. Open the Worker → **Settings** → **Domains & Routes** → on the `workers.dev` line choose
+   **Enable Cloudflare Access** (or Zero Trust → Access → Applications → add a self-hosted application for
+   `project-clout-playtest.selokanbanyan.workers.dev`).
+3. Edit its Allow policy → **Include** → **Emails** → add each tester's address (yours too). Save.
 4. **Zero Trust → Settings → Authentication → Login methods:** make sure **One-time PIN** is on.
-5. Check it: open `https://<name>.pages.dev` in a private window. You should get Cloudflare's email
-   page, not the game. Enter a listed email, type the code from the mail (check spam), and the title
-   screen appears.
+5. Check it: open the link in a private window. You should get Cloudflare's email page, not the game.
+   Enter a listed email, type the code from the mail (check spam), and the title screen appears.
 
 Adding or removing a tester later is only step 3: change the email list.
 
@@ -60,19 +49,19 @@ Adding or removing a tester later is only step 3: change the email list.
 
 ```bash
 git checkout playtest
-git merge v0.8-scenes-and-captures     # or the current version branch
+git merge main                          # main holds the latest finished work
 git push origin playtest
-git checkout v0.8-scenes-and-captures  # back to work
+git checkout v0.8-scenes-and-captures   # back to work
 ```
 
-Cloudflare builds and publishes it in a minute or two. Testers just refresh; their saves stay
-(a newer save version migrates them as usual). To go back to an earlier build: Pages project →
-**Deployments** → pick one → **Rollback**.
+Cloudflare builds and publishes it in a minute or two (Worker → **Deployments** shows the build).
+Testers just refresh; their saves stay (a newer save version migrates them as usual). To go back to an
+earlier build: Worker → **Deployments** → pick one → **Rollback**.
 
 ## Keeping it apart from a future public release
 
-- The public game will be its own Pages project (its own name, later its own domain), built from
-  `main` or a release branch. Deleting or replacing this playtest project never touches it.
+- The public game will be its own Worker (its own name, later its own domain), built from
+  `main` or a release branch. Deleting or replacing this playtest Worker never touches it.
 - Saves are per address, so playtest saves never mix with the public game's saves.
 
 ## What testers should know (limitations)

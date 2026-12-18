@@ -1,0 +1,15 @@
+// Cloudflare Workers settings for the PLAYTEST build (docs/PLAYTEST_HOSTING.md, ADR-060).
+// Cloudflare builds the `playtest` branch with `npm run build`, then `npx wrangler deploy`
+// uploads dist/ as static files. There is no server code: the game runs in the browser.
+// The name must match the Worker in the Cloudflare dashboard.
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "project-clout-playtest",
+  "compatibility_date": "2026-12-16",
+  "assets": {
+    "directory": "./dist",
+    "not_found_handling": "single-page-application"
+  },
+  // No preview links for other branches: only the playtest branch is published.
+  "preview_urls": false
+}
