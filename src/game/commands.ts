@@ -27,13 +27,14 @@ import {
   MODERATION_WIN_OVER,
   STAR_MULTIPLIERS,
 } from '../config/gameConfig';
+import { captionFor } from '../data/captions';
 import { findLocation } from '../data/locations';
 import { STILL_TRENDING, VIEWS_PER_LIKE } from '../config/contentConfig';
 import { MODERATION, findAction, type ActionMode, type StatChange } from '../data/actions';
 import { BEST_MOVE, type CommentKind } from '../data/comments';
 import { findOffer, findBrand, findCreator } from '../data/creators';
 import { findEvent } from '../data/events';
-import type { FeedComment, FeedPost } from '../data/feed';
+import { STORY_FEED, type FeedComment, type FeedPost } from '../data/feed';
 import { EQUIPMENT_LINES } from '../data/equipment';
 import { HOMES, findHome } from '../data/homes';
 import { findNiche } from '../data/niches';
@@ -43,7 +44,8 @@ import { defaultRng, seededRng } from './rng';
 import { addToFeed, applyChange, makeComments, newId, queueEvent, sortQueue, sumChanges } from './helpers';
 import { bondAtLeast, castText, rivalPerson } from './social';
 import { bandShiftNetwork, morningNetwork } from './network';
-import { hangoutDecline, hangoutOutcome, hangoutRefused, morningSocial, nightSocial, spotState } from './hangouts';
+import { beginTutorial, tutorialSignal as applyTutorialSignal } from './tutorial';
+import { bffPost, hangoutDecline, hangoutOutcome, hangoutRefused, morningSocial, nightSocial, spotState } from './hangouts';
 import { findSpot, hangoutActionId } from '../data/hangouts';
 import { BOND_SET } from '../config/socialConfig';
 import { rivalFor, afterActionFeed, creatorPost, likeBacks, morningFeed } from './feed';
@@ -190,8 +192,9 @@ function resolveAction(state: GameState, actionId: string, mode: ActionMode, opt
     heatEntries = roll.heat;
     const location = findLocation(options.location);
     tags = [...roll.tags, `tone:${options.tone}`];
-    // M10 expansion (B12): a fixed caption by location; gifted, brand, collab and unboxing posts keep their own.
-    let caption = location.caption;
+    // v0.8 (M13-3): the caption comes from the place and the tone (data/captions.ts); gifted, brand, collab
+    // and unboxing posts keep their own.
+    let caption = captionFor(location.id, options.tone);
     let postTags: FeedPost['tags'];
 
     if (content.id === 'gifted' && options.offerId) {
@@ -270,6 +273,7 @@ function resolveAction(state: GameState, actionId: string, mode: ActionMode, opt
       breakdown: roll.factors.map((f) => ({ label: f.label, value: f.value, acts: f.acts })),
       heat: roll.heat,
       partner: partner?.id,
+      shot: { at: location.id, ...(location.id === 'home' ? { home: findHome(state.owned.homeId).tier } : {}) },
     };
   } else if (action.kind === 'job') {
     const job = action.def;
@@ -902,13 +906,30 @@ export function resetGame(start: StartPoint = 'demo', options: NewGameOptions = 
   updateState(() => {
     // Milestone 6: the first day gets its week's briefs, a request and any weekly specials, as a Morning would.
     const fresh = weeklySpecials(morningProgress(createInitialState(start, options)));
-    return start === 'new' ? nextEventOrTurn(fresh) : fresh;
+    // M13-D22: the Best Friend's first post is there on the first morning.
+    // Lead, Dec 18: after the cold open, Sasha's clip and Royale's post sit above it (the newest show first).
+    if (start !== 'new') return fresh;
+    const withBff = bffPost(fresh);
+    const told = options.tutorial ? { ...withBff, flaunt: { ...withBff.flaunt, feed: [...withBff.flaunt.feed, ...STORY_FEED.map((p) => ({ ...p, comments: [...p.comments] }))] } } : withBff;
+    return nextEventOrTurn(beginTutorial(told));
   });
 }
 
 /** Replace the game with a loaded one (a backup or a save code, Milestone 6). */
 export function loadGame(state: GameState): void {
   updateState(() => state);
+}
+
+// ── M13: Brian's tutorial ─────────────────────────────────────
+
+/** Tell the tutorial something happened in the interface: a panel opened or closed, Create pressed, a run of lines read… */
+export function tutorialSignal(signal: string): void {
+  updateState((state) => applyTutorialSignal(state, signal));
+}
+
+/** Show Brian's tips (Settings › Guide), or stop them ("Skip tips"). The story plays either way. */
+export function setTutorialTips(on: boolean): void {
+  updateState((state) => ({ ...state, tutorial: { ...state.tutorial, tips: on, after: on ? state.tutorial.after : undefined } }));
 }
 
 /** The profile picture's framing. Raise it when HEAD_VIEW changes, so stills taken with the old framing are retaken once. */

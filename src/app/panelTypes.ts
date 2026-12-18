@@ -23,6 +23,8 @@ export type PanelRequest = {
   slot?: string;
   /** M11 S4: a person to start with (Action → Hangouts from the relationship panel). */
   person?: string;
+  /** M13: a post to open on (Flaunt). */
+  post?: string;
 };
 
 /** Every panel receives these. */

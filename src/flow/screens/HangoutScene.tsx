@@ -47,8 +47,10 @@ export function HangoutScene({ scene }: { scene: Scene }) {
   const them = person ? personCharacter(person) : undefined;
   const place: PlaceSpec = useMemo(() => {
     const id = spot?.scene ?? 'park';
-    return { kind: 'location', id, light: spot?.night ? 1 : lightFor(api, { kind: 'location', id }, state.day.slotIndex), crowd: true };
-  }, [api, spot, state.day.slotIndex]);
+    // The slot the hangout happened in (v0.8): by the time the result shows, the day has moved on.
+    const slot = scene.slot ?? Math.max(0, state.day.slotIndex - 1);
+    return { kind: 'location', id, light: spot?.night ? 1 : lightFor(api, { kind: 'location', id }, slot), crowd: true };
+  }, [api, spot, scene.slot, state.day.slotIndex]);
   const actors: ActorSpec[] = useMemo(() => [
     { key: 'me', character: me, mode: { kind: 'pose', pose: pPose, expression: pFace }, dir: 1, offset: -APART[moment] },
     ...(them ? [{ key: 'them', character: them, mode: { kind: 'pose' as const, pose: tPose, expression: tFace }, dir: -1 as const, offset: APART[moment] }] : []),

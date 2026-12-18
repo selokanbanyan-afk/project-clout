@@ -60,7 +60,6 @@ export function FurnitureStore() {
             onOpen={() => setDetail(f)}
             onBuy={() => buyFurniture(f.id)}
           >
-            {f.kind === 'furniture' && !f.piece && <span className="small muted">Art coming</span>}
           </ItemCard>
         ))}
       </ItemGrid>
@@ -73,7 +72,7 @@ export function FurnitureStore() {
             rows={[
               ['Price', detail.price ? formatMoney(price(detail)) : 'Free'],
               ['Upkeep', `${formatMoney(detail.upkeep)}/day`],
-              ['Slot', detail.kind === 'furniture' ? `${KIND_LABEL[detail.kind]} · ${home.slots.find((s) => s.cat === detail.fits)?.label ?? detail.fits}` : `${KIND_LABEL[detail.kind]} · ${detail.size}`],
+              ['Slot', `${home.slots.find((s) => fitsSlot(detail, s, home))?.label ?? KIND_LABEL[detail.kind]}${detail.size === 'large' ? ' · large' : ''}`],
               ['Bonus', detail.bonus],
               ['Fits your home', fitsHome(detail, home) ? 'Yes' : `No (${home.name})`],
               ...(minHomeTier(detail) > 1 ? [['Needs', `The ${HOMES[minHomeTier(detail) - 1]?.name} or bigger`] as [string, string]] : []),

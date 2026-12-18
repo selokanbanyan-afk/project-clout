@@ -19,7 +19,7 @@
 // ─────────────────────────────────────────────────────────────
 
 import { DAY_SLOTS, REPUTATION_BANDS } from '../config/gameConfig';
-import { BFF_POST_EVERY, BOND_LEVELS, HANGOUT, ROMANCE, type BondLevel } from '../config/socialConfig';
+import { BFF_FIRST_POST, BFF_POST_EVERY, BOND_LEVELS, HANGOUT, ROMANCE, type BondLevel } from '../config/socialConfig';
 import { findCreator } from '../data/creators';
 import { HANGOUT_SPOTS, findSpot, type HangoutSpot } from '../data/hangouts';
 import {
@@ -104,7 +104,7 @@ export function hangoutRefused(state: GameState, id: string): GameState {
  * The hangout happened (called from the one action path in commands.ts): bond, the cost and Burnout cooling,
  * a date counted, a booked invite kept, and maybe a spark.
  */
-export function hangoutOutcome(state: GameState, spot: HangoutSpot, options: ComposerOptions): { state: GameState; change: { money: number; heat: number; trouble: 'Burnout' }; scene: { with: string; spot: string; date: boolean; endings?: boolean } } {
+export function hangoutOutcome(state: GameState, spot: HangoutSpot, options: ComposerOptions): { state: GameState; change: { money: number; heat: number; trouble: 'Burnout' }; scene: { with: string; spot: string; date: boolean; endings?: boolean; slot: number } } {
   const who = options.withPerson ?? bestFriendPerson(state).id;
   const day = state.player.day;
   const date = Boolean(options.date && canDate(state, who) && spot.date);
@@ -125,7 +125,7 @@ export function hangoutOutcome(state: GameState, spot: HangoutSpot, options: Com
   return {
     state: next,
     change: { money: -spot.cost, heat: spot.burnout + (date ? ROMANCE.dateBurnout : 0), trouble: 'Burnout' },
-    scene: { with: who, spot: spot.id, date, endings: date && romanceOf(next).partner === who ? true : undefined },
+    scene: { with: who, spot: spot.id, date, slot: state.day.slotIndex, endings: date && romanceOf(next).partner === who ? true : undefined },
   };
 }
 
@@ -267,7 +267,10 @@ export function morningSocial(state: GameState): GameState {
   const day = state.player.day;
   const bf = bestFriendPerson(state).id;
 
-  if (day % BFF_POST_EVERY === 0) next = creatorPost(next, bf, seededRng(day * 977 + 13), { comments: [] });
+  next = bffPost(next, bf);
+  // M13 (M13-D25): during Brian's tutorial (days 1–3) he doesn't check in and nobody invites at random;
+  // his own invite (D2-6) is the tutorial's.
+  if (next.tutorial.step !== 'done' && day <= 3) return next;
   next = bffCheckIns(next, bf);
   next = bffStory(next, bf);
 
@@ -281,6 +284,18 @@ export function morningSocial(state: GameState): GameState {
     }
   }
   return next;
+}
+
+/** Whether the Best Friend posts today: day 1, then every few days (M13-D22). */
+export function bffPostsOn(day: number): boolean {
+  return day >= BFF_FIRST_POST && (day - BFF_FIRST_POST) % BFF_POST_EVERY === 0;
+}
+
+/** The Best Friend's post for today, if today is a posting day (seeded by the day, never the main stream). */
+export function bffPost(state: GameState, bf = bestFriendPerson(state).id): GameState {
+  const day = state.player.day;
+  if (!bffPostsOn(day) || state.flaunt.feed.some((p) => p.author === bf && p.day === day)) return state;
+  return creatorPost(state, bf, seededRng(day * 977 + 13), { comments: [] });
 }
 
 function inviteMessage(state: GameState, id: string, spot: HangoutSpot, forDay: number, text?: string): GameState {

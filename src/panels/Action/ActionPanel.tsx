@@ -5,7 +5,8 @@
 // flow takes over (mini-game → result → events).
 // ─────────────────────────────────────────────────────────────
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
+import { tutorialSignal } from '../../game/commands';
 import type { PanelProps } from '../../app/panelTypes';
 import { useGameState } from '../../app/useGameState';
 import { Tabs } from '../../components/Tabs';
@@ -21,6 +22,7 @@ type Group = 'content' | 'jobs' | 'moderation' | 'special' | 'hangouts';
 export function ActionPanel({ request, onOpen }: PanelProps) {
   const state = useGameState();
   const [group, setGroup] = useState<Group>((request.tab as Group) ?? 'content');
+  useEffect(() => { if (group === 'hangouts') tutorialSignal('open:hangouts'); }, []); // eslint-disable-line react-hooks/exhaustive-deps
   const close = () => onOpen(null);
 
   return (
@@ -34,7 +36,8 @@ export function ActionPanel({ request, onOpen }: PanelProps) {
           { key: 'hangouts', label: 'Hangouts' },
         ]}
         active={group}
-        onChange={setGroup}
+        onChange={(g) => { setGroup(g); if (g === 'hangouts') tutorialSignal('open:hangouts'); }}
+        tutPrefix="action.tab"
       />
       {group === 'content' && <Composer onCommitted={close} onOpen={onOpen} />}
       {group === 'jobs' && <JobsTab onCommitted={close} />}

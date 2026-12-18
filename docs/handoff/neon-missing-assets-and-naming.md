@@ -217,3 +217,20 @@ A new kind `set`; priority 2.
 tiers each in the game; the pieces `studio.ring`, `studio.softbox`, `studio.camera`, `computer.podcast`
 cover a few. A piece per line per few tiers (for example `studio.camera_1` … `studio.camera_3`) would let
 the Studio show progress. Priority 3.
+
+## v0.8 (M13, preview 12): what the game still borrows
+
+Since preview 12 every placeable piece is drawn, but some by a stand-in piece (ADR-049). The Van finds and
+Van Specials above are drawn as the nearest engine piece until their own art arrives (in a slot category the
+game now uses: bed, lounge, seat, table, desk, shelf, or what stands on a desk or table). Their names in the
+table above should move to those categories: `seat.*` for chairs, `shelf.*` for big pieces, `decor.*` for
+what stands on a table, `bed.*` for beds. Priority 3.
+
+- **Pets** the documents name but the rig doesn't draw: mini pig, pixel dragon, robot dog, alien cat. The rig's
+  capybara and penguin are Rare where the documents say Epic (the game follows the rig for now). Priority 3.
+- **Product Reviewer** niche items and signature pieces are drawn (`unbox`, `dock`, `rchair`, `awards`; `boxes`,
+  `pshelf`, `dwall`, `gallery`) but the niche isn't built, so they aren't sold.
+- **Studio sets** are still not drawn in homes (preview 12's note). Priority 2.
+- **Furniture pictures** for the stores and the Furnish tab: the engine can draw a piece's thumbnail (`RE.thumb`)
+  only inside a loaded room; a room-free thumbnail, or a sheet of piece pictures, would let every store card show
+  its piece. Priority 2.

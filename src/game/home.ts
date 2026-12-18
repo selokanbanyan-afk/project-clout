@@ -8,7 +8,7 @@
 
 import { HOME_BONUS, HOME_RESALE_SHARE } from '../config/economyConfig';
 import { findFurniture, type FurnitureItem } from '../data/furniture';
-import { HOMES, findHome, type HomeDef, type HomeSlot } from '../data/homes';
+import { HOMES, canCustomise, findHome, slotCats, type HomeDef, type HomeLook, type HomeLookKey, type HomeSlot } from '../data/homes';
 import { STUDIO_SET_MIN_HOME_TIER } from '../data/studioSets';
 import { updateState } from './store';
 import type { GameState, Owned } from './types';
@@ -19,14 +19,25 @@ export function minHomeTier(item: FurnitureItem): number {
 }
 
 /**
- * Does a piece fit this slot of this home? Furniture fits a slot of its
- * engine kind (M12-3: a sofa slot takes beds and sofas); niche and
- * signature pieces keep their size rule.
+ * Does a piece fit this slot of this home? v0.8 (preview 12, SD 7.3): the slot
+ * takes its own category (a sofa slot also takes the two raised beds) and only
+ * the pieces the engine allows there: large pieces need a large slot, and
+ * signature steps 3 and 4 need the City apartment and the Townhouse.
  */
 export function fitsSlot(item: FurnitureItem | undefined, slot: HomeSlot | undefined, home: HomeDef): boolean {
-  if (!item || !slot || item.kind !== slot.kind) return false;
-  if (slot.kind === 'furniture' ? item.fits !== slot.cat : item.size === 'large' && slot.size === 'small') return false;
+  if (!item || !slot || item.kind !== slot.kind || !item.fits || !item.piece) return false;
+  if (!slotCats(slot).includes(item.fits) || !(slot.fits ?? []).includes(item.piece)) return false;
+  if (item.size === 'large' && slot.size === 'small') return false;
   return home.tier >= minHomeTier(item);
+}
+
+/** Why a piece can't go in a slot ('' = it can): for the Home screen's greyed rows. */
+export function whyNot(item: FurnitureItem | undefined, slot: HomeSlot, home: HomeDef): string {
+  if (!item || item.kind !== slot.kind || !item.fits || !slotCats(slot).includes(item.fits)) return 'Wrong slot';
+  if (item.size === 'large' && slot.size === 'small') return 'Needs a large slot';
+  if (home.tier < minHomeTier(item)) return `Needs a tier ${minHomeTier(item)} home`;
+  if (!(slot.fits ?? []).includes(item.piece ?? '')) return 'Too big for this slot';
+  return '';
 }
 
 /**
@@ -152,3 +163,23 @@ export function adoptPet(petId: string): void {
 export function rehomePet(petId: string): void {
   updateState((state) => ({ ...state, owned: { ...state.owned, pets: state.owned.pets.filter((id) => id !== petId) } }));
 }
+
+/**
+ * v0.8 (ADR-053): change part of the current home's look (Home › Customise). A part the home's tier
+ * hasn't unlocked (SD 7.3) is refused; `null` puts a part back as built. Free.
+ */
+export function setHomeLookState(state: GameState, change: Partial<Record<keyof HomeLook, HomeLook[keyof HomeLook] | null>>): GameState {
+  const home = findHome(state.owned.homeId);
+  const part = (k: keyof HomeLook): HomeLookKey => (k === 'lay' ? 'floor' : k) as HomeLookKey;
+  if (Object.keys(change).some((k) => !canCustomise(home, part(k as keyof HomeLook)))) return state;
+  const look: Record<string, unknown> = { ...(state.owned.homeLook?.[home.id] ?? {}) };
+  for (const [k, v] of Object.entries(change)) { if (v === null || v === undefined) delete look[k]; else look[k] = v; }
+  return { ...state, owned: { ...state.owned, homeLook: { ...(state.owned.homeLook ?? {}), [home.id]: look as HomeLook } } };
+}
+
+export function setHomeLook(change: Parameters<typeof setHomeLookState>[1]): void {
+  updateState((state) => setHomeLookState(state, change));
+}
+
+/** The current home's look. */
+export const homeLookOf = (state: GameState): HomeLook => state.owned.homeLook?.[state.owned.homeId] ?? {};

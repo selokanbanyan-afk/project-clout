@@ -13,8 +13,8 @@
 //            on phones, where the Studio is covered, the composer has
 //            its own preview at the top. On the right: location,
 //            pose (one button per family, each click the next pose),
-//            expression, outfit, tone, sound and offer (those this
-//            type uses), the caption (fixed, by location), the Manual
+//            expression, outfit, caption (three per place, one per
+//            tone, v0.8), sound and offer (those this type uses), the Manual
 //            estimate, and CREATE (plays the mini-game).
 //
 // The trend is NOT a setting (D-02). Trend compatibility comes from
@@ -23,12 +23,14 @@
 // Estimates and results both come from game/performance.ts.
 // ─────────────────────────────────────────────────────────────
 
-import { useEffect, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from 'react';
+import { useScrollTopOn } from '../../utils/scrollTop';
 import type { PanelRequest } from '../../app/panelTypes';
 import { useGameState } from '../../app/useGameState';
 import { Open, Segmented, Stat } from '../../components/Bits';
 import { Icon } from '../../components/Icon';
 import { SOUND } from '../../config/contentConfig';
+import { captionFor } from '../../data/captions';
 import { CAPTION_TONES, CONTENT, type ContentDef, type ToneId } from '../../data/actions';
 import { findClothing } from '../../data/clothing';
 import { findBrand } from '../../data/creators';
@@ -41,7 +43,7 @@ import { setStudioPreview } from '../../app/studioPreview';
 import { findNiche } from '../../data/niches';
 import { TOPIC_HEAT, topicsFor } from '../../data/trends';
 import { findBoxTier } from '../../data/van';
-import { DEFAULT_OPTIONS, startAction } from '../../game/commands';
+import { DEFAULT_OPTIONS, startAction, tutorialSignal } from '../../game/commands';
 import { assessPost, type Assessment } from '../../game/performance';
 import { acceptedOffers, activeContracts, describeRequirements, heatArrows, locationFitsTrend, poseFitsTrend, trendTopic, contentRequirements, meetsRequirements, outfitStyle, slotsLeft, nextTrendDay } from '../../game/selectors';
 import type { ComposerOptions, GameState } from '../../game/types';
@@ -68,7 +70,7 @@ function blockedReason(state: GameState, content: ContentDef, offerId?: string):
   if (!meetsRequirements(state.player, contentRequirements(state.player, content))) return describeRequirements(contentRequirements(state.player, content));
   if (content.slots > slotsLeft(state)) return 'Not enough slots';
   if (content.id === 'collab' && !(state.flaunt.collab && state.flaunt.collab.untilDay >= state.player.day)) return 'Ask a creator in Flaunt first (Acquainted or Friend)';
-  if (content.id === 'brand-deal' && !activeContracts(state).some((o) => o.id === offerId)) return 'Sign a brand contract in Flaunt → Offers first';
+  if (content.id === 'brand-deal' && !activeContracts(state).some((o) => o.id === offerId)) return 'Sign a brand contract in Flaunt → Inbox → Offers first';
   if (content.id === 'gifted') {
     const offer = acceptedOffers(state).find((o) => o.id === offerId);
     if (offer?.giftItemId && !Object.values(state.wardrobe.equipped).includes(offer.giftItemId)) return `Wear the ${findClothing(offer.giftItemId)?.name}`;
@@ -80,9 +82,12 @@ export function Composer({ onCommitted, onOpen }: ComposerProps) {
   const state = useGameState();
   const [contentId, setContentId] = useState<string | null>(null);
   const content = visibleContent(state).find((c) => c.id === contentId);
+  // Step 2 (and back to step 1) starts at the top.
+  const mark = useRef<HTMLSpanElement>(null);
+  useScrollTopOn(mark, contentId);
 
-  if (!content) return <ContentPicker onPick={setContentId} onCommitted={onCommitted} />;
-  return <Customise key={content.id} content={content} onBack={() => setContentId(null)} onCommitted={onCommitted} onOpen={onOpen} />;
+  if (!content) return <><span ref={mark} hidden /><ContentPicker onPick={setContentId} onCommitted={onCommitted} /></>;
+  return <><span ref={mark} hidden /><Customise key={content.id} content={content} onBack={() => setContentId(null)} onCommitted={onCommitted} onOpen={onOpen} /></>;
 }
 
 // ── Step 1: content type ──
@@ -107,14 +112,14 @@ function ContentPicker({ onPick, onCommitted }: { onPick: (id: string) => void; 
           const fit = niche.affinity[c.affinityKind];
           if (locked) {
             return (
-              <li key={c.id} className="arow lock" title={`Needs ${describeRequirements(requires)}`}>
+              <li key={c.id} className="arow lock" data-tut={`action.content.${c.id}`} title={`Needs ${describeRequirements(requires)}`}>
                 <span className="nm"><Icon name="lock" size={16} />{c.name}</span>
                 <span className="meta"><span className="stat">Unlocks at {describeRequirements(requires)}</span></span>
               </li>
             );
           }
           return (
-            <li key={c.id} className="arow">
+            <li key={c.id} className="arow" data-tut={`action.content.${c.id}`}>
               <button
                 type="button"
                 className="arow__open"
@@ -158,9 +163,25 @@ function ContentPicker({ onPick, onCommitted }: { onPick: (id: string) => void; 
   );
 }
 
-/** A trend tag on any choice that fits today's trend. */
+/**
+ * A trend tag on any choice that fits today's trend. It stays inside its box; a tag too long for it
+ * waits, scrolls to show its end, waits, and comes back (still when motion is Off).
+ */
 function TrendTag({ tag }: { tag: string }) {
-  return <span className="trend-tag" title="Fits today's trend">{tag}</span>;
+  const outer = useRef<HTMLSpanElement>(null);
+  const inner = useRef<HTMLSpanElement>(null);
+  const [shift, setShift] = useState(0);
+  useLayoutEffect(() => {
+    const o = outer.current, i = inner.current;
+    if (!o || !i) return;
+    const measure = () => setShift(Math.max(0, Math.ceil(i.scrollWidth - o.clientWidth + 2)));
+    measure();
+    const ro = new ResizeObserver(measure);
+    ro.observe(o);
+    return () => ro.disconnect();
+  }, [tag]);
+  const style = shift ? ({ '--shift': `-${shift}px`, '--dur': `${(4 + shift / 15).toFixed(1)}s` } as CSSProperties) : undefined;
+  return <span ref={outer} className={`trend-tag ${shift ? 'is-long' : ''}`} style={style} title={`${tag}: fits today's trend`}><span ref={inner} className="trend-tag__text">{tag}</span></span>;
 }
 
 // ── Step 2: customise ──
@@ -191,13 +212,16 @@ function Customise({ content, onBack, onCommitted, onOpen }: CustomiseProps) {
   const offer = offers.find((o) => o.id === options.offerId);
   const caption = content.id === 'gifted' && offer ? `Thank you ${findBrand(offer.brandId)?.name}! 💖`
     : content.id === 'brand-deal' && offer ? `#ad ${findBrand(offer.brandId)?.name} partner post`
-    : location.caption;
+    : captionFor(location.id, options.tone);
+  const ownCaption = (content.id === 'gifted' || content.id === 'brand-deal') && Boolean(offer);
 
   // The Studio shows this post while the composer is open.
   useEffect(() => {
     setStudioPreview({ location: options.location, pose: rigPose, expression, label: location.name });
   }, [options.location, rigPose, expression, location.name]);
   useEffect(() => () => setStudioPreview(null), []);
+  // M13: Brian's tutorial notices the composer opening (D1-3).
+  useEffect(() => { tutorialSignal('open:composer'); }, []);
 
   /** A family button: picks the family, or the family's next pose if it is already picked. */
   function pickFamily(id: string) {
@@ -207,6 +231,7 @@ function Customise({ content, onBack, onCommitted, onOpen }: CustomiseProps) {
   }
 
   function create() {
+    tutorialSignal('create');
     onCommitted();
     startAction(content.id, 'manual', options);
   }
@@ -242,7 +267,7 @@ function Customise({ content, onBack, onCommitted, onOpen }: CustomiseProps) {
 
       <div className="composer__options">
         {locations.length > 1 && (
-          <div className="option-row option-row--top">
+          <div className="option-row option-row--top" data-tut="composer.place">
             <span className="option-row__label">Location</span>
             <div className="location-picker">
             {groups.length > 1 && (
@@ -256,32 +281,27 @@ function Customise({ content, onBack, onCommitted, onOpen }: CustomiseProps) {
                 ))}
               </div>
             )}
-            <div className="location-grid" role="radiogroup" aria-label="Shooting location">
-              {shown.map((l) => (
-                <button
-                  key={l.id}
-                  type="button"
-                  role="radio"
-                  aria-checked={options.location === l.id}
-                  className={`location ${options.location === l.id ? 'is-on' : ''}`}
-                  onClick={() => set({ location: l.id })}
-                  title={[reachArrows(l.reach) ? `Reach ${reachArrows(l.reach)}` : '', l.heat ? `Heat ${heatArrows(l.heat.points)} ${l.heat.trouble}` : ''].filter(Boolean).join(' · ') || 'Safe: no bonus, no Heat'}
-                >
-                  <span>{l.name}</span>
-                  <span className="location__fx">
-                    {locationFitsTrend(state, l.id) && <TrendTag tag={tag} />}
-                    {reachArrows(l.reach) && <span>{reachArrows(l.reach)}</span>}
-                    {l.heat && <Icon name="heat" size={12} />}
-                  </span>
-                </button>
-              ))}
+            {/* v0.8: pick a group, then the place from a drop-down (lead, Dec 17: more compact). */}
+            <div className="location-pick">
+              <select className="text-input composer-select" aria-label="Shooting location" value={shown.some((l) => l.id === options.location) ? options.location : ''} onChange={(e) => e.target.value && set({ location: e.target.value as typeof options.location })}>
+                {!shown.some((l) => l.id === options.location) && <option value="">Choose a place…</option>}
+                {shown.map((l) => (
+                  <option key={l.id} value={l.id}>
+                    {[l.name, locationFitsTrend(state, l.id) ? tag : '', reachArrows(l.reach), l.heat ? `Heat ${heatArrows(l.heat.points)}` : ''].filter(Boolean).join('  ·  ')}
+                  </option>
+                ))}
+              </select>
+              <span className="location__fx" title={[reachArrows(location.reach) ? `Reach ${reachArrows(location.reach)}` : '', location.heat ? `Heat ${heatArrows(location.heat.points)} ${location.heat.trouble}` : ''].filter(Boolean).join(' · ') || 'Safe: no bonus, no Heat'}>
+                {reachArrows(location.reach) && <span>{reachArrows(location.reach)}</span>}
+                {location.heat && <Icon name="heat" size={12} />}
+              </span>
             </div>
             </div>
           </div>
         )}
 
         {content.options.includes('pose') && (
-          <div className="option-row option-row--top">
+          <div className="option-row option-row--top" data-tut="composer.pose">
             <span className="option-row__label">Pose</span>
             <div className="stack" style={{ gap: 'var(--space-2)' }}>
               <div className="pose-grid pose-grid--families" role="radiogroup" aria-label="Pose family. Click again for the next pose">
@@ -300,13 +320,11 @@ function Customise({ content, onBack, onCommitted, onOpen }: CustomiseProps) {
           </div>
         )}
 
-        <div className="option-row option-row--top">
+        <div className="option-row" data-tut="composer.face">
           <span className="option-row__label">Face</span>
-          <div className="pills expr-pills" role="radiogroup" aria-label="Expression">
-            {EXPRESSIONS.map((e) => (
-              <button key={e.id} type="button" role="radio" aria-checked={expression === e.id} className={`pill ${expression === e.id ? 'is-on' : ''}`} onClick={() => set({ expression: e.id })}>{e.name}</button>
-            ))}
-          </div>
+          <select className="text-input composer-select" aria-label="Expression" value={expression} onChange={(e) => set({ expression: e.target.value })}>
+            {EXPRESSIONS.map((e) => <option key={e.id} value={e.id}>{e.name}</option>)}
+          </select>
         </div>
 
         <div className="option-row">
@@ -346,11 +364,12 @@ function Customise({ content, onBack, onCommitted, onOpen }: CustomiseProps) {
           </div>
         )}
 
-        <div className="option-row">
+        {/* v0.8: the place gives three captions, one per tone; the chosen one shows under Caption. */}
+        <div className="option-row" data-tut="composer.tone">
           <span className="option-row__label">Tone</span>
           <Segmented<ToneId>
             label="Caption tone"
-            options={CAPTION_TONES.map((t) => ({ value: t.id, label: t.label, title: t.effect }))}
+            options={CAPTION_TONES.map((t) => ({ value: t.id, label: t.label, title: ownCaption ? t.effect : `${t.effect} · "${captionFor(location.id, t.id)}"` }))}
             value={options.tone}
             onChange={(tone) => set({ tone })}
           />
@@ -393,7 +412,7 @@ function Customise({ content, onBack, onCommitted, onOpen }: CustomiseProps) {
         <p className="small">Collab with <strong>{findCreator(state.flaunt.collab.creatorId)?.handle}</strong>: they become a Friend once it's posted.</p>
       )}
 
-      <div className="composer__caption" title="The caption comes from the location for now">
+      <div className="composer__caption" title="The caption comes from the place and the tone">
         <span className="option-row__label">Caption</span>
         <p><strong>{state.player.handle}</strong> {caption}{match.rides && <span className="post__tag"> #{state.trend.tag}</span>}</p>
       </div>
@@ -403,7 +422,7 @@ function Customise({ content, onBack, onCommitted, onOpen }: CustomiseProps) {
 
       {blocked && <p className="action-notice small">{blocked}</p>}
 
-      <button type="button" className="create-btn" disabled={Boolean(blocked)} onClick={create} title={`Mini-game: ${content.miniGame}`}>
+      <button type="button" className="create-btn" data-tut="composer.create" disabled={Boolean(blocked)} onClick={create} title={`Mini-game: ${content.miniGame}`}>
         Create
       </button>
 

@@ -2,11 +2,11 @@
 
 *Working title* · a game by **Selokan**
 
-A browser-based, 2D pixel-art life sim about **the business of attention**. You start as a nobody with a cracked phone in a bedroom corner and grow into an internet star, one decision at a time. Haters are part of your audience: drama works, and the question is never just *"how do I grow?"* but *"what kind of creator am I willing to become to grow?"*
+A browser-based, 2D pixel-art life sim about **the business of attention**. You start as a nobody with a cracked phone in your best friend's spare room above a bakery and grow into an internet star, one decision at a time. Haters are part of your audience: drama works, and the question is never just *"how do I grow?"* but *"what kind of creator am I willing to become to grow?"*
 
 > **Attention is currency.**
 
-This repository holds the **gameplay prototype**: a playable build that follows the game's design documents (GDD v0.5, Systems Design v0.5). Since v0.6 it has its real interface (direction E · Y2K Netspace, ten themes) and the rigged pixel-art character (Character v0.6, animated); locations, rooms and most item pictures are still placeholders. It is the baseline the finished game will be built on, not an early version of the finished game.
+This repository holds the **gameplay prototype** (now **v0.8**): a playable build that follows the game's design documents (GDD, Systems Design and the Visual Bible, v0.7). It has its real interface (Netspace Smooth, ten themes), the Neon Editorial characters, moving homes and 33 drawn places, 21 pets, and post pictures captured from the scenes; store item pictures are still placeholders. It is the baseline the finished game will be built on, not an early version of the finished game.
 
 ---
 
@@ -69,7 +69,7 @@ Each day has four time slots (**Morning, Afternoon, Evening, Night**), spent one
 
 ## What the prototype does today
 
-The prototype was built in milestones. Each is recorded in [`docs/ARCHITECTURE_DECISIONS.md`](docs/ARCHITECTURE_DECISIONS.md) (ADR-001 to ADR-033).
+The prototype was built in milestones. Each is recorded in [`docs/ARCHITECTURE_DECISIONS.md`](docs/ARCHITECTURE_DECISIONS.md) (ADR-001 to ADR-056).
 
 | Milestone | What it added |
 |---|---|
@@ -86,6 +86,9 @@ The prototype was built in milestones. Each is recorded in [`docs/ARCHITECTURE_D
 | M10 Character (ADR-028, ADR-029) | The rigged character in the Studio, Style and the profile picture; the step-by-step character creator |
 | Themes (ADR-030 to ADR-032) | Ten themes, eight of them animated scenes; calls to action that stand out in every theme |
 | M10 expansion (ADR-033) | Character v0.6 (all face, makeup and hair options); idle and phone-use animations; the Studio as the post preview with pose and expression; a Legwear slot and 139 new pieces; trends about twice a month |
+| M11 Social, v0.7 (ADR-034 to ADR-037) | People, bonds and follows; Discover and profiles; the Inbox; hangouts, the Best Friend's story and romance |
+| M12 Neon Editorial (ADR-038 to ADR-048) | The Neon rig for every character; moving homes and places with walking; looks and wardrobe in the Neon format; Netspace Smooth and the four-tab Flaunt |
+| M13 Homes and captures, v0.8 (ADR-049 to ADR-054) | Preview 12's homes (SD 7.3 slots, built-in furniture, 21 pets, window views); three captions per place, one per tone; post pictures captured from the scene, with place tags; the hangout scene's light fixed; the isometric town Map with seasons and holidays; Home customisation by tier; creators' captions follow their place |
 
 **Saving:** the game autosaves after every change, keeps a morning backup, and offers save codes you can copy between devices (Settings → Saves). Old saves are migrated to the current save version.
 
@@ -190,7 +193,7 @@ idle ──(Action panel)──► mini-game (manual) or straight on (automatic)
 ├── CLAUDE.md             Working notes for AI-assisted development sessions
 ├── docs/
 │   ├── GAME_DESIGN_DOCUMENT.md      The vision (v0.5)
-│   └── ARCHITECTURE_DECISIONS.md    ADR-001 to ADR-033
+│   └── ARCHITECTURE_DECISIONS.md    ADR-001 to ADR-056
 ├── scripts/              Simulations (content model, events, economy); scripts/character/ installs the
 │                         character package and generates the clothing catalogue
 ├── art-source/           Editable source art (.aseprite) will live here
@@ -207,6 +210,7 @@ idle ──(Action panel)──► mini-game (manual) or straight on (automatic)
     ├── panels/           PanelFrame + Action, Flaunt, Map (five places), Team, Style, Home, Goals, Profile,
     │                     Settings, Appearance, Cash breakdown and the character Creator
     ├── flow/             Day-flow screens and the 20 mini-games (flow/minigames/)
+    ├── story/            The title screen (M13); story cards and Brian's pop-ups to come
     ├── components/       Small reusable pieces: Button, ActionButtons, ItemCard, Modal, Icon, HeatMeter, Bits …
     ├── game/             State and rules: commands, performance, events, flaunt, progress, shopping, home, team,
     │                     staff, specials, save, selectors. Plain TypeScript, no React. Tests sit beside them (*.test.ts).
@@ -254,9 +258,11 @@ config/ + data/  →  game/store.ts  →  app/useGameState.ts  →  HUD, day tra
 
 - `src/styles/tokens.css`: colours, spacing, sizes and fonts for every theme.
 - `src/config/*.ts`: tuning values (living costs, tiers, bands, trend bonus, event rates, wages …).
-- `src/data/*.ts`: jobs, content types, events, creators, brands, clothing, furniture, homes, equipment, Van boxes and more. Also the composer's pose families (`look.ts`), the location captions (`locations.ts`) and the character options (`character.ts`).
+- `src/data/*.ts`: jobs, content types, events, creators, brands, clothing, furniture, homes, equipment, Van boxes and more. Also the composer's pose families (`look.ts`), the captions for each place and tone (`captions.ts`), where other creators shoot, their caption tone and the place hashtags (`postScenes.ts`), Home customisation (`homes.ts`, end of the file), pets (`pets.ts`) and the character options (`character.ts`).
 - `TREND_TIMING` in `src/config/contentConfig.ts`: how often trends run and for how long.
 - New clothing prices and grades: edit `scripts/character/gen_kit_catalog.py` and re-run it (it writes `src/data/kitCatalog.ts`).
+- `HOLIDAYS` near the top of `src/panels/Map/town-map/town-map.js`: which calendar days the town shows a holiday look (the only lines of that file meant to be edited).
+- `src/styles/netspace.css` (the overall look) and `src/panels/Flaunt/flaunt-app.css` (Flaunt's sizes, at the top).
 - `src/app/panels.ts`: the navigation's order, labels, icons and presentations.
 - `src/components/Icon.tsx`: every icon in one place.
 - Text inside any panel or flow screen.
@@ -279,10 +285,10 @@ After changing balance values, run `npm test` and the simulations to see the eff
 
 | Document | Holds | Where |
 |---|---|---|
-| **Game Design Document v0.5** | The vision: concept, pillars, core loop, systems in summary | [`docs/GAME_DESIGN_DOCUMENT.md`](docs/GAME_DESIGN_DOCUMENT.md) |
-| **Systems Design v0.5** | Every rule, number and system; the source of truth for gameplay | Selokan's design workspace |
-| **Visual & Interface Design Bible v0.5** | Art direction, characters and rig, environments, interface | Selokan's design workspace |
-| **Architecture decisions** | ADR-001 to ADR-033: stack, structure and each milestone | [`docs/ARCHITECTURE_DECISIONS.md`](docs/ARCHITECTURE_DECISIONS.md) |
+| **Game Design Document v0.7** | The vision: concept, pillars, core loop, systems in summary | Selokan's design workspace |
+| **Systems Design v0.7** | Every rule, number and system; the source of truth for gameplay | Selokan's design workspace |
+| **Visual & Interface Design Bible v0.7** | Art direction, characters and rig, environments, interface | Selokan's design workspace |
+| **Architecture decisions** | ADR-001 to ADR-056: stack, structure and each milestone | [`docs/ARCHITECTURE_DECISIONS.md`](docs/ARCHITECTURE_DECISIONS.md) |
 
 Where documents disagree, Systems Design wins for gameplay.
 
@@ -292,10 +298,9 @@ Where documents disagree, Systems Design wins for gameplay.
 
 On purpose, for now:
 
-- **Environment art:** rooms, shooting locations (wireframe stand-ins for now) and post pictures. Location art comes with the next character version.
-- **Item pictures in the stores:** clothing is drawn on the character, but store cards still use placeholders.
-- **More animations:** the character has an idle and phone use; jobs and other scenes don't animate yet.
-- **Pets:** designed, with slots in homes, but no price or effect.
+- **Item pictures in the stores:** clothing (cut from the character rig) and pets have pictures; furniture and equipment cards still use placeholders.
+- **More animations:** jobs and other scenes don't animate yet.
+- **Pets:** 21 of them live in homes, but where they are bought and what they do is still OPEN.
 - **Anniversary events and the late-game deck;** milestone events (total hate, eight billion fans).
 - **Product Reviewer** niche; the new niches' peak-season events and event decks.
 - **Tutorial:** after the mid-testing period.

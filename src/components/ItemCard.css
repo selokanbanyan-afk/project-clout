@@ -138,3 +138,8 @@
   display: inline-block;
   height: 24px;
 }
+
+/* v0.8 (ADR-055): clothing pictures cut from the rig, pixel-sharp at a whole-number scale. */
+.item-pic { display: flex; align-items: center; justify-content: center; width: 100%; height: 100%; min-height: 0; }
+.item-pic img { image-rendering: pixelated; max-width: none; }
+.detail-pic--item { display: flex; align-items: center; justify-content: center; height: 220px; aspect-ratio: auto; }

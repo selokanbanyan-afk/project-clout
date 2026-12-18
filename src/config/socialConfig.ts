@@ -169,7 +169,9 @@ export const ROMANCE = {
   rumourChance: 0.04,
 };
 
-/** The Best Friend posts every this many days (S4). */
+/** The Best Friend posts on this day (the player always sees a post on day 1, M13-D22)… */
+export const BFF_FIRST_POST = 1;
+/** …then every this many days (S4): 1, 4, 7, 10… */
 export const BFF_POST_EVERY = 3;
 /** The Best Friend's bond never falls below this (Friend). */
 export const BFF_BOND_FLOOR = 15;

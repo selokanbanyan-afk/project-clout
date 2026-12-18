@@ -27,7 +27,7 @@ import { findClothing, wearKey } from '../data/clothing';
 import { fitPieces } from './home';
 
 /** Bump this when the shape of the saved state changes, and add a step to `migrate`. */
-export const SAVE_VERSION = 11;
+export const SAVE_VERSION = 15;
 export const SAVE_KEY = 'clout-tycoon/save';
 export const BACKUP_KEY = 'clout-tycoon/backup';
 const CODE_PREFIX = 'CT';
@@ -52,6 +52,15 @@ export function serialize(state: GameState): string {
   const file: SaveFile = { v: SAVE_VERSION, savedAt: new Date().toISOString(), state: { ...state, toast: null } };
   return JSON.stringify(file);
 }
+
+/** v12: old engine categories and their new ones; ids that changed outright; what pieces with no slot sold back for. */
+const V12_CATEGORY: Record<string, string> = { sofa: 'lounge', chair: 'seat', big: 'shelf', desk: 'desk', setup: 'setup', table: 'table', decor: 'decor' };
+const V12_RENAME: Record<string, string> = { 'sofa.bed': 'comfy-bed', 'big.shelf': 'bookcase', 'chair.bean': 'bean-bag', 'chair.arm': 'armchair', 'table.wood': 'coffee-table', 'decor.lamp': 'desk-lamp' };
+const V12_REFUND: Record<string, number> = {
+  'floor-lamp': 90, 'wall-shelf': 50, poster: 25, lamp: 85, gear: 260, plant: 35, rug: 70, wall: 30, front: 45, big: 650,
+  'lamp.ring': 120, 'lamp.softbox': 160, 'lamp.bar': 140, 'gear.scope': 340, 'gear.guitar': 480, 'rug.persian': 240,
+  'wall.tv': 520, 'wall.clock': 45, 'wall.heart': 90, 'wall.bolt': 90, 'wall.star': 90, 'wall.live': 120, 'front.camera': 300, 'front.softbox': 160,
+};
 
 /** Older save files, step by step, up to SAVE_VERSION. Version 1 is the first. */
 function migrate(file: SaveFile): SaveFile {
@@ -171,6 +180,52 @@ function migrate(file: SaveFile): SaveFile {
     };
     next.state = { ...s, wardrobe: { ...s.wardrobe, equipped: refile(s.wardrobe?.equipped) ?? {}, outfits: (s.wardrobe?.outfits ?? []).map(refile) } };
     next.v = 11;
+  }
+  if (next.v < 12) {
+    // v12 (Dec 17, M13-2, preview 12): homes take the slots of SD 7.3. Furniture gets its new id
+    // (a sofa is lounge.*, a chair seat.*, a big piece shelf.*); pieces with no slot any more (lamps, rugs,
+    // wall art, plants, studio gear) are sold back at their price; then every piece takes the slot that
+    // fits it (its old one if it still exists) and the rest goes to storage. The "exotic" pet is the axolotl.
+    const s = next.state;
+    const owned = s.owned;
+    let refund = 0;
+    const rename = (id: string): string | null => {
+      if (findFurniture(id)) return id;
+      const [cat, piece] = id.split('.');
+      const to = V12_RENAME[id] ?? (piece && V12_CATEGORY[cat] ? `${V12_CATEGORY[cat]}.${piece}` : '');
+      if (to && findFurniture(to)) return to;
+      refund += V12_REFUND[id] ?? V12_REFUND[cat] ?? 0;
+      return null;
+    };
+    const placed = Object.entries(owned.placed ?? {}).flatMap(([slot, id]): [string, string][] => { const to = id ? rename(id) : null; return to ? [[slot, to]] : []; });
+    const stored = (owned.storage ?? []).map(rename).filter((id): id is string => Boolean(id));
+    const fitted = fitPieces(placed, findHome(owned.homeId));
+    const pets = [...new Set((owned.pets ?? []).map((id) => (id === 'exotic' ? 'axolotl' : id)))];
+    next.state = { ...s, player: { ...s.player, money: s.player.money + refund }, owned: { ...owned, placed: fitted.placed, storage: [...stored, ...fitted.left], pets } };
+    next.v = 12;
+  }
+  if (next.v < 13) {
+    // v13 (Dec 17, ADR-053): homes keep a look (Home › Customise). Every home starts as built.
+    const s = next.state;
+    next.state = { ...s, owned: { ...s.owned, homeLook: s.owned.homeLook ?? {} } };
+    next.v = 13;
+  }
+  if (next.v < 14) {
+    // v14 (Dec 18, lead): the Room above a bakery (Brian's spare room) is the first home and the Bedroom corner
+    // is a tier 2 listing, so a player in one is now in the other at the same tier. Their looks swap too, and
+    // placed pieces take the slots that fit in the new drawing (the rest go to storage).
+    const s = next.state;
+    const swap = (id: string) => (id === 'bedroom-corner' ? 'bakery-room' : id === 'bakery-room' ? 'bedroom-corner' : id);
+    const homeId = swap(s.owned.homeId);
+    const homeLook = Object.fromEntries(Object.entries(s.owned.homeLook ?? {}).map(([id, look]) => [swap(id), look]));
+    const fitted = fitPieces(Object.entries(s.owned.placed ?? {}).flatMap(([slot, id]): [string, string][] => (id ? [[slot, id]] : [])), findHome(homeId));
+    next.state = { ...s, owned: { ...s.owned, homeId, homeLook, placed: fitted.placed, storage: [...(s.owned.storage ?? []), ...fitted.left] } };
+    next.v = 14;
+  }
+  if (next.v < 15) {
+    // v15 (Dec 18, M13): Brian's tutorial and the story. Games from before never see the tutorial.
+    next.state = { ...next.state, tutorial: { step: 'done', tips: false, seen: [] }, story: { coldOpen: 'legacy', flags: [] } };
+    next.v = 15;
   }
   return next;
 }
@@ -296,7 +351,23 @@ export function startSaving(): boolean {
   const saved = loadSave();
   if (saved) updateState(() => saved);
   else resetGame('demo');
+  // M13-D23: with no save the title screen offers New Game only. The Day 6 demo waits behind it,
+  // unsaved, until a game is started (beginSaving).
+  saving = !!saved;
+  if (saving) autosave(getState());
+  subscribe(() => { if (saving) autosave(getState()); });
+  return saving;
+}
+
+let saving = false;
+
+/** True once there is a game worth keeping: a save was loaded, or a game was started or loaded since. */
+export function hasSave(): boolean {
+  return saving;
+}
+
+/** A game was started or loaded: save it from now on (the creator's Start Day 1, a save code, the demo). */
+export function beginSaving(): void {
+  saving = true;
   autosave(getState());
-  subscribe(() => autosave(getState()));
-  return !!saved;
 }

@@ -103,8 +103,9 @@ html[data-motion='reduced'] .e2 .well.hit, html[data-motion='off'] .e2 .well.hit
 .e2 .flow .wb { overflow-y: auto; }
 .e2 .flow.flow--large { width: min(760px, calc(100% - 24px)); }
 .e2 .flow .wh .tag { text-transform: uppercase; letter-spacing: .06em; }
-.e2 .scrim--modal { z-index: 10; }
-.e2 .modal-win { z-index: 11; width: min(480px, calc(100% - 24px)); }
+.e2 .scrim--modal { z-index: 23; }
+/* M13: confirmations sit above the day flow (20) and Brian's pop-ups (21). */
+.e2 .modal-win { z-index: 24; width: min(480px, calc(100% - 24px)); }
 .e2 .modal-win .wh { flex-direction: row; align-items: center; height: 34px; padding: 0 6px 0 12px; }
 .e2 .modal-win .wh h2 { font-size: 12px; line-height: 1; white-space: nowrap; }
 .e2 .choice .btn { width: 100%; white-space: normal; text-align: center; line-height: 1.2; padding-block: 6px; }
@@ -119,6 +120,17 @@ html[data-motion='reduced'] .e2 .well.hit, html[data-motion='off'] .e2 .well.hit
 .e2 .mrow .msw { width: 20px; height: 20px; border-radius: 50%; background: var(--bg); box-shadow: 0 0 0 1px var(--line); flex: none; }
 .e2 .mrow { text-align: left; }
 @container app (min-width: 600px) and (min-height: 480px) { .e2 .menu-sheet { display: none; } }
+/* Narrow sideways phones: the wells keep their icons and values; the handle shows in the Menu. */
+@container app (max-height: 479px) and (max-width: 799px) { .e2 .badge .who, .e2 .well .cap { display: none; } }
+/* Phones held sideways have no browser bar either, so the Menu sits at the right end of the status row (M13-D24, ADR-028). */
+@container app (max-height: 479px) {
+  .e2 .menu { display: inline-flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; width: 48px; flex: none; position: relative; border-radius: 12px; background: var(--plate); box-shadow: var(--moulded); color: var(--color-plate-text); font-size: 11px; font-weight: 700; }
+  .e2 .menu i { display: block; width: 16px; height: 2px; border-radius: 1px; background: currentColor; box-shadow: 0 5px 0 currentColor, 0 -5px 0 currentColor; margin: 5px 0 3px; }
+  /* Room for it: the Goals chip keeps its trophy and a dot instead of "1 message". */
+  .e2 .goals .rdy { font-size: 0; width: 10px; height: 10px; min-width: 0; padding: 0; border-radius: 50%; }
+  .e2 .badge .more { display: none; }
+  .e2 .menu .dotg { position: absolute; top: 4px; right: 6px; width: 9px; height: 9px; border-radius: 50%; background: var(--go); box-shadow: 0 0 0 2px var(--surface); }
+}
 
 /* ── 9 · The panels' own controls, on the boards' button levels ── */
 .e2 :is(.action-button, .mini-btn, .item__buy, .post__btn, .create-btn, .recruit-btn) {

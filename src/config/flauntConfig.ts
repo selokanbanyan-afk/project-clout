@@ -23,6 +23,8 @@ export const RIVAL_COPIES_TREND = 0.5;
 export const CREATOR_FOLLOWER_EASING = { rival: 1, others: 0.5 };
 /** The rival keeps 1.5× the player's followers until Influencer, then the ratio eases to `atFollowers` (OPEN). */
 export const RIVAL_CURVE = { ratio: 1.5, from: 100_000, to: 3_000_000, endRatio: 1, floorRatio: 0.8 };
+/** The rival never has fewer followers than this (lead, Dec 18): the yacht clip got Sasha 10K, so she starts at 15K and stays there until 1.5× the player passes it. */
+export const RIVAL_MIN_FOLLOWERS = 15_000;
 
 // ── Like-backs (SD 2.9; M11: bond replaces rapport, see socialConfig.ts) ──
 /** Creators who know the player like each new player post with this chance, adding this share of their followers as likes (O-06, OPEN). */

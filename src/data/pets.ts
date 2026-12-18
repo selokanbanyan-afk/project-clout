@@ -1,27 +1,57 @@
-// PETS (SD 7.5). Pets unlock on Summer 1; at most two at home; extras
-// wait at Pet daycare. Food is a weekly cost (placeholder amounts).
+// ─────────────────────────────────────────────────────────────
+// PETS (SD 7.5). Pets unlock on Summer 1; extras beyond a home's pet
+// slots wait at Pet daycare. Food is a weekly cost (placeholder amounts).
 // Where shop pets are bought is OPEN (SD 11.4). SAFE TO EXPERIMENT.
-// M12-3: the bunny comes from the scene engine (drawn with the cat
-// and dog); its numbers are PLACEHOLDERS.
+//
+// v0.8 (M13-2, preview 12): the 21 pets the rig draws (CTRig.renderPet),
+// in its four rarity tiers. The species and tiers are generated from the
+// rig (data/homeSlots.ts ENGINE_PETS); the numbers below are PLACEHOLDERS.
+// The older five keep their ids; the old "exotic" became the axolotl
+// (save v12).
+// ─────────────────────────────────────────────────────────────
+
+import { ENGINE_PETS } from './homeSlots';
+
+export type PetTier = 'common' | 'rare' | 'epic' | 'legendary';
 
 export type PetDef = {
   id: string;
   name: string;
   character: string;
+  tier: PetTier;
   weeklyFood: number;
   /** From which home tier the pet can live there. */
   fromHome: number;
 };
 
-export const PETS: PetDef[] = [
-  { id: 'hamster', name: 'Hamster', character: 'The cheap starter pet; small, steady growth', weeklyFood: 5, fromHome: 1 },
-  { id: 'bunny', name: 'Bunny', character: 'Boosts cosy content; quiet, but chews cables', weeklyFood: 8, fromHome: 2 },
-  { id: 'cat', name: 'Cat', character: 'Boosts photos; prone to random viral moments', weeklyFood: 15, fromHome: 3 },
-  { id: 'dog', name: 'Dog', character: 'Boosts videos; unlocks outdoor content', weeklyFood: 20, fromHome: 4 },
-  { id: 'parrot', name: 'Parrot', character: 'Boosts engagement; might start a catchphrase trend', weeklyFood: 10, fromHome: 5 },
-  { id: 'exotic', name: 'Exotic (fox, axolotl)', character: 'A big boost, with Legal trouble attached', weeklyFood: 40, fromHome: 7 },
-];
+/** By rarity: from which home tier, and the weekly food. PLACEHOLDERS. */
+export const PET_TIER_RULES: Record<PetTier, { fromHome: number; weeklyFood: number; label: string }> = {
+  common: { fromHome: 2, weeklyFood: 6, label: 'Common' },
+  rare: { fromHome: 3, weeklyFood: 12, label: 'Rare' },
+  epic: { fromHome: 5, weeklyFood: 25, label: 'Epic' },
+  legendary: { fromHome: 7, weeklyFood: 40, label: 'Legendary' },
+};
+
+/** One line each (SD 7.5's characters for the older five; the rest are PLACEHOLDERS). */
+const CHARACTER: Record<string, string> = {
+  hamster: 'The cheap starter pet; small, steady growth',
+  bunny: 'Boosts cosy content; quiet, but chews cables',
+  cat: 'Boosts photos; prone to random viral moments',
+  dog: 'Boosts videos; unlocks outdoor content',
+  parrot: 'Boosts engagement; might start a catchphrase trend',
+  axolotl: 'A big boost, with Legal trouble attached',
+};
+
+export const PETS: PetDef[] = ENGINE_PETS.map(([id, name, tier]) => {
+  const t = (tier in PET_TIER_RULES ? tier : 'common') as PetTier;
+  return { id, name, tier: t, character: CHARACTER[id] ?? `${PET_TIER_RULES[t].label} pet`, weeklyFood: PET_TIER_RULES[t].weeklyFood, fromHome: PET_TIER_RULES[t].fromHome };
+});
 
 export function findPet(id: string): PetDef | undefined {
   return PETS.find((p) => p.id === id);
+}
+
+/** The pets that may live in a home of this tier. */
+export function petsFor(tier: number): PetDef[] {
+  return PETS.filter((p) => p.fromHome <= tier);
 }

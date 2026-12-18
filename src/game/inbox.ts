@@ -55,7 +55,7 @@ export function repliesFor(state: GameState, m: InboxMessage): ReplyDef[] {
   // A request that has gone (done, expired) needs no answer.
   if (m.kind === 'request' && state.progress.request?.id !== m.ref) return [];
   // An invite for a day that has passed needs no answer.
-  if (m.kind === 'invite' && Number(m.ref?.split('@')[1] ?? 0) < state.player.day) return [];
+  if ((m.kind === 'invite' || m.kind === 'tutorialInvite') && Number(m.ref?.split('@')[1] ?? 0) < state.player.day) return [];
   return REPLIES[m.kind];
 }
 

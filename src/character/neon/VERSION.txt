@@ -1,2 +1,2 @@
-neon-preview-9
+neon-preview-12
 Installed by scripts/character/install_neon.py. Do not edit these copies.

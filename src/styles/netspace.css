@@ -1,0 +1,121 @@
+/* ─────────────────────────────────────────────────────────────
+   NETSPACE SMOOTH (ADR-048): the game's look, loaded last (main.tsx).
+   Rounded moulded plates, gel buttons, glass read-outs, Michroma numbers
+   and smooth icons (components/smoothIcons.ts). Bright themes are bright
+   throughout: surfaces come from the theme (--card, --surface2, --ink).
+   Colours: the plate and action tokens at the end of tokens.css.
+   Safe to edit.
+   ───────────────────────────────────────────────────────────── */
+
+:root { --glass: linear-gradient(180deg, rgba(255,255,255,.34), rgba(255,255,255,.08) 46%, transparent 50%); --num: Michroma, 'Varela Round', sans-serif; }
+
+.e2.e2 {
+  --r: 16px; --px: 'Varela Round', sans-serif; --sheen: 0;
+  --rim: color-mix(in srgb, var(--color-plate-dark) 60%, black); --inset: rgba(0, 0, 0, .4); --drop: rgba(0, 0, 0, .38);
+  --plate: linear-gradient(180deg, color-mix(in srgb, var(--color-plate) 86%, white), var(--color-plate) 42%, color-mix(in srgb, var(--color-plate) 82%, var(--color-plate-dark)));
+  --moulded: inset 0 0 0 2px var(--rim), inset 0 3.5px 0 color-mix(in srgb, var(--color-plate-light) 80%, transparent), inset 0 -5px 8px -3px var(--color-plate-dark), 0 4px 12px var(--drop);
+  --glassy: linear-gradient(180deg, var(--surface2), var(--card) 60%);
+  --gel: var(--glass), linear-gradient(180deg, var(--color-action), color-mix(in srgb, var(--color-action) 72%, var(--color-action-dark)));
+  --bar: var(--plate); --bar-ink: var(--color-plate-text); --dlg: var(--plate); --dlg-ink: var(--color-plate-text);
+  --pri: linear-gradient(var(--color-action), var(--color-action)); --pri-c: var(--color-action); --pri-ink: var(--color-action-text);
+  --color-primary: var(--color-action); --color-primary-dark: var(--color-action-dark); --color-primary-text: var(--color-action-text);
+}
+.e2.e2 .icon { image-rendering: auto !important; scale: 1.2; } /* drawn a little larger: smooth icons need not fit a pixel grid */
+
+/* Read-outs, keys and cards take the theme's own surfaces (--card, --surface2, --ink): light in the bright themes,
+   dark in the dark ones. Nothing here is a fixed dark colour. */
+:is(html[data-theme='nostalgic'], html[data-theme='aero'], html[data-theme='sugar-gloss'], html:not([data-theme])) .e2.e2 {
+  --rim: var(--color-plate-dark); --inset: rgba(20, 30, 80, .16); --drop: rgba(20, 30, 80, .22);
+  --stage: linear-gradient(180deg, color-mix(in srgb, var(--color-plate-light) 45%, white), color-mix(in srgb, var(--color-plate-light) 85%, white));
+}
+.e2.e2 { --color-lcd: var(--color-plate); --color-lcd-text: var(--color-plate-text); }
+
+/* ── Plates ── */
+.e2.e2 :is(.bar, .badge, .res, .goals, .nav) { background: var(--plate); color: var(--color-plate-text); box-shadow: var(--moulded); border-radius: 18px; }
+.e2.e2 .bar { height: 44px; padding: 0 8px 0 18px; border-radius: 22px; }
+.e2.e2 .bar .url { height: 28px; border-radius: 14px; padding: 0 14px; background: var(--glassy); box-shadow: inset 0 0 0 1.5px var(--rim), inset 0 3px 6px var(--inset); } .e2.e2 .bar .url { color: var(--ink); } .e2.e2 .bar .url b { color: var(--ink); } .e2.e2 .bar .url .mu { color: var(--mu); }
+.e2.e2 .tool { height: 30px; border-radius: 15px; padding: 0 14px 0 10px; background: var(--glass), var(--card); color: var(--ink); box-shadow: inset 0 0 0 1.5px var(--rim); }
+.e2.e2 .tool:hover { background: var(--glass), var(--surface2); } .e2.e2 .tool.on { background: var(--gel); color: var(--color-action-text); }
+.e2.e2 .tool .sw { background: linear-gradient(135deg, var(--color-plate-light) 50%, var(--color-action) 50%); box-shadow: 0 0 0 1.5px #fff; }
+.e2.e2 .badge { padding: 8px 18px 8px 10px; gap: 12px; } .e2.e2 :is(.badge, .goals):hover { filter: brightness(1.07); }
+.e2.e2 .badge .av { position: relative; overflow: visible; border-radius: 50%; background: var(--glassy); box-shadow: 0 0 0 2.5px var(--color-plate-light), 0 0 0 4px var(--rim); } .e2.e2 .badge .av .avatar { border-radius: 50%; border: 0; }
+.e2.e2 .badge .av::after { content: ""; position: absolute; right: -2px; bottom: -2px; width: 11px; height: 11px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #e2ffe8, var(--color-online) 45%, #17b63b); box-shadow: 0 0 0 2px var(--rim), 0 0 8px var(--color-online); }
+.e2.e2 .chip.tier { background: var(--color-action); color: var(--color-action-text); box-shadow: none; }
+.e2.e2 .goals { padding: 0 20px; } .e2.e2 .rdy { background: var(--color-action); color: var(--color-action-text); box-shadow: none; }
+
+/* ── Status row: four glass read-outs ── */
+.e2.e2 .res { padding: 8px; gap: 6px; }
+.e2.e2 .well { color: var(--ink); border-radius: 11px; padding: 7px 14px 8px 12px; background: var(--glassy); box-shadow: inset 0 0 0 1.5px var(--rim), inset 0 3px 7px var(--inset); }
+.e2.e2 button.well:is(:hover, [aria-expanded='true']) { background: linear-gradient(180deg, var(--surface2), var(--card)); }
+.e2.e2 .well .val { font-family: var(--num); font-weight: 400; } .e2.e2 .well.big .val { font-size: 19px; letter-spacing: 0; } .e2.e2 .well.mid .val { font-size: 14px; }
+.e2.e2 .lcd { font: 400 13px/1.1 var(--num); letter-spacing: .02em; background: none; color: var(--ink); padding: 0; }
+.e2.e2 .meter { height: 7px; border-radius: 4px; background: color-mix(in srgb, var(--ink) 15%, transparent); box-shadow: none; } .e2.e2 .meter i { border-radius: 4px; background: var(--glass), var(--color-action); }
+.e2.e2 .meter.split .f { background: var(--fan); } .e2.e2 .meter.split .h { background: var(--hater); }
+.e2.e2 .heat { height: 9px; gap: 0; border-radius: 5px; } .e2.e2 .heat i { border-radius: 0; opacity: .28; } .e2.e2 .heat i:first-child { border-radius: 5px 0 0 5px; } .e2.e2 .heat i:nth-child(4) { border-radius: 0 5px 5px 0; }
+.e2.e2 .heat i:has(~ .on), .e2.e2 .heat i.on { opacity: 1; box-shadow: inset 0 2px 0 rgba(255,255,255,.4); }
+.e2.e2 .heat u { top: -3px; bottom: -3px; width: 15px; margin-left: -6px; border-radius: 50%; background: radial-gradient(circle at 40% 30%, #fff 30%, #c9cfe8); box-shadow: 0 1px 3px rgba(0,0,0,.6); }
+
+/* ── Windows ── */
+.e2.e2 .win { border-radius: 18px; box-shadow: 0 0 0 2px var(--rim), 0 10px 28px var(--drop); }
+.e2.e2 .wh { min-height: 42px; padding: 0 8px 0 18px; background: var(--glass), var(--plate); color: var(--color-plate-text); box-shadow: inset 0 -2px 0 var(--rim); }
+.e2.e2 .flow .wh { padding: 14px 18px 13px; } .e2.e2 .flow .wh .tag { font: 700 12px/1 var(--fb); opacity: 1; }
+.e2.e2 .x::before { width: 24px; height: 24px; background: var(--glass), var(--card); box-shadow: 0 0 0 1.5px var(--color-plate-light); opacity: 1; } .e2.e2 .x::after { color: var(--ink); }
+.e2.e2 .pop { border: 0; border-radius: 16px; box-shadow: 0 0 0 2px var(--rim), 0 10px 28px var(--drop); }
+.e2.e2 .panel .section-title { background: var(--glass), var(--plate); color: var(--color-plate-text); padding: 8px 16px; border: 0; border-radius: 999px; text-transform: none; font-size: 12px; }
+
+/* ── Buttons: clear gel for the main one, quiet glass for the rest ── */
+.e2.e2 :is(.btn:not(.ter, .off, .pri), .action-button:not(.action-button--manual), .mini-btn, .item__buy, .post__btn, .recruit-btn):not(:disabled) { border-radius: 999px; background: linear-gradient(180deg, color-mix(in srgb, var(--card) 88%, white), var(--card) 55%, color-mix(in srgb, var(--card) 90%, var(--line))); box-shadow: inset 0 0 0 1.5px var(--sec-edge), 0 2px 4px var(--drop); }
+.e2.e2 :is(.btn.pri:not(.off), .action-button.action-button--manual, .create-btn):not(:disabled) { border-radius: 999px; background: var(--gel); color: var(--color-action-text); box-shadow: inset 0 0 0 1.5px var(--color-action-dark), inset 0 -6px 10px -4px var(--color-action-dark), 0 3px 10px color-mix(in srgb, var(--color-action) 40%, transparent); }
+.e2.e2 .btn.pri.lg:not(.off, :disabled) { min-height: 60px; }
+.e2.e2 :is(.btn.pri:not(.off), .action-button.action-button--manual, .create-btn):not(:disabled):hover { filter: brightness(1.06); }
+.e2.e2 :is(.btn.pri:not(.off), .action-button.action-button--manual, .create-btn):not(:disabled):active { filter: brightness(.94); box-shadow: inset 0 0 0 1.5px var(--color-action-dark), inset 0 5px 9px -3px var(--color-action-dark); transform: none; }
+.e2.e2 .slink { height: 32px; padding: 0 14px; border-radius: 16px; background: var(--glass), color-mix(in srgb, var(--card) 94%, transparent); color: var(--ink); box-shadow: inset 0 0 0 1.5px var(--rim), 0 3px 8px var(--drop); } .e2.e2 .slink:hover { background: var(--glass), var(--surface2); transform: none; }
+.e2.e2 .set__where { color: var(--ink); padding: 5px 12px; border-radius: 999px; background: color-mix(in srgb, var(--card) 88%, transparent); box-shadow: 0 2px 6px var(--drop); text-shadow: none; }
+
+/* ── Side column ── */
+.e2.e2 .day { background: var(--glassy); } .e2.e2 .day .wb { padding-top: 0; }
+@container app (min-width: 840px) and (min-height: 480px) {
+  .e2.e2 .dayh { margin: 0 -12px; padding: 0 18px; min-height: 42px; background: var(--glass), var(--plate); color: var(--color-plate-text); box-shadow: inset 0 -2px 0 var(--rim); }
+  .e2.e2 .dayh b { font: 400 12px/1 var(--fd); letter-spacing: .05em; } .e2.e2 .dayh .mu { color: inherit; font: 400 12px/1 var(--num); }
+  .e2.e2 .slots { gap: 4px; } .e2.e2 .slot { padding: 0 14px 0 6px; } .e2.e2 .slot::before { content: none !important; }
+}
+.e2.e2 .slot { border-radius: 12px; background: color-mix(in srgb, var(--ink) 7%, transparent); } .e2.e2 .slot .dot { width: 10px; height: 10px; background: var(--sec-edge); box-shadow: none; }
+.e2.e2 .slot.now { border-radius: 12px; background: var(--gel); color: var(--color-action-text); box-shadow: inset 0 0 0 1.5px var(--color-action-dark); } .e2.e2 .slot.now .dot { background: currentColor; box-shadow: none; } .e2.e2 .slot.now .tx { background: none; color: inherit; font: 700 12px/1 var(--fb); padding: 0; }
+.e2.e2 .slot.done .dot { width: 14px; height: 14px; }
+.e2.e2 .ncard { border-radius: 16px; padding: 12px 14px; background: var(--glassy); box-shadow: 0 0 0 2px var(--rim), 0 4px 12px var(--drop); } .e2.e2 button.ncard:hover { background: var(--surface2); transform: none; }
+.e2.e2 .ncard .nic { width: 36px; height: 36px; border-radius: 11px; background: var(--glass), var(--plate); box-shadow: inset 0 0 0 1.5px var(--rim); color: var(--color-plate-text); } .e2.e2 .ncard.alert .nic { background: var(--gel); animation: none; }
+
+/* ── Inside the windows ── */
+.e2.e2 .tabs { gap: 4px; padding: 4px; border: 0; border-radius: 999px; background: var(--surface2); box-shadow: inset 0 1px 4px var(--drop); } .e2.e2 .tab { border: 0; border-radius: 999px; background: none; box-shadow: none; } .e2.e2 .tab.on { height: 32px; margin: 0; background: var(--gel); color: var(--color-action-text); box-shadow: inset 0 0 0 1.5px var(--color-action-dark); }
+.e2.e2 :is(.arow, .tcard, .mrow, .choice) { border-radius: 14px; background: var(--card); box-shadow: 0 0 0 1.5px var(--line); } .e2.e2 .arow.lock { background: var(--surface2); }
+.e2.e2 .tcard.sel { background: var(--color-action); box-shadow: 0 0 0 2px var(--color-action-dark); } .e2.e2 .tcard.sel :is(.nm, .ds) { color: var(--color-action-text); } .e2.e2 .tcard .pick { font: 700 11px/1 var(--fb); border-radius: 999px; padding: 4px 8px; background: var(--color-plate); color: var(--color-plate-text); }
+.e2.e2 .tprev { border-radius: 10px; } .e2.e2 .tprev .w { left: 10px; top: 12px; right: 46%; bottom: 12px; border-radius: 8px; background: var(--surface); box-shadow: 0 0 0 1.5px var(--color-plate-dark); } .e2.e2 .tprev .w::before { height: 13px; background: var(--glass), var(--color-plate); } .e2.e2 .tprev .w::after { background: var(--glass), var(--color-action); box-shadow: none; }
+.e2.e2 .tprev .n { border-radius: 7px; background: var(--card); color: var(--ink); box-shadow: 0 0 0 1.5px var(--color-plate-dark); font: 400 8px/1 var(--num); } .e2.e2 .tprev .s { background: var(--glass), var(--color-plate); box-shadow: 0 0 0 1.5px var(--color-plate-dark); }
+.e2.e2 .seg { box-shadow: inset 0 0 0 1.5px var(--sec-edge); } .e2.e2 .seg .segb.on { background: var(--gel); color: var(--color-action-text); }
+.e2.e2 :is(.store__cat, .trend-chip, .pill, .filter) { border-radius: 999px; } .e2.e2 :is(.store__cat, .trend-chip, .pill, .filter):is(.is-active, .is-on) { background: var(--color-action); border-color: var(--color-action-dark); color: var(--color-action-text); box-shadow: none; }
+.e2.e2 .slot-tile { border-radius: 12px; } .e2.e2 :is(.slot-tile.is-selected, .hang-person.is-on, .location.is-on) { border-color: var(--color-action-dark); outline-color: var(--color-action-dark); box-shadow: inset 0 0 0 2px var(--color-action-dark); }
+.e2.e2 .town__callout { border: 0; border-radius: 999px; padding-inline: 14px; background: var(--glass), var(--plate); color: var(--color-plate-text); box-shadow: 0 0 0 2px var(--rim), 0 4px 10px var(--drop); }
+.e2.e2 .town__pin:is(:hover, :focus-visible) .town__callout { background: var(--gel); color: var(--color-action-text); }
+
+/* ── Taskbar ── */
+.e2.e2 .nav { padding: 8px; gap: 6px; border-radius: 22px; } .e2.e2 .nav .ind, .e2.e2 .navi::after { display: none; }
+.e2.e2 .navi { min-height: 54px; gap: 10px; border-radius: 15px; background: var(--glassy); box-shadow: inset 0 0 0 1.5px var(--rim), inset 0 3px 6px var(--inset); color: var(--ink); font-weight: 700; }
+.e2.e2 .navi:hover { background: linear-gradient(180deg, var(--surface2), var(--card)); }
+.e2.e2 .navi.on { background: var(--gel); color: var(--color-action-text); box-shadow: inset 0 0 0 1.5px var(--color-action-dark), inset 0 -6px 10px -4px var(--color-action-dark), 0 0 14px color-mix(in srgb, var(--color-action) 45%, transparent); }
+.e2.e2 .cnt { min-width: 22px; height: 22px; border-radius: 11px; background: #d81b3c; color: #fff; font: 700 12px/1 var(--fb); box-shadow: 0 0 0 2px #fff; } .e2.e2 .navi .cnt { top: 6px; right: calc(50% - 82px); }
+
+/* ── Smaller boxes ── */
+@container app (max-width: 839px) { .e2.e2 .day .wb { padding-top: 10px; } .e2.e2 .navi { gap: 6px; } .e2.e2 .navi .cnt { right: 10px; } }
+@container app (max-width: 599px) {
+  .e2.e2 .hud { background: var(--plate); padding: 8px; border-radius: 20px; box-shadow: var(--moulded); } .e2.e2 :is(.badge, .res) { background: none; box-shadow: none; padding: 0; } .e2.e2 .badge { padding: 0 2px 0 4px; } .e2.e2 .res { gap: 4px; } .e2.e2 .well { padding: 5px 7px; } .e2.e2 .menu { color: var(--color-plate-text); }
+  .e2.e2 .well .val, .e2.e2 .well.big .val { font-size: 12px; } .e2.e2 .well.mid .val { font-size: 10px; }
+  .e2.e2 .nav { padding: 6px; gap: 4px; } .e2.e2 .navi { min-height: 60px; gap: 1px; font-size: 12px; } .e2.e2 .navi .cnt { top: 3px; right: 5px; min-width: 18px; height: 18px; font-size: 11px; } .e2.e2 .slot.done { background: var(--go); } .e2.e2 .ncard { padding: 10px; }
+}
+@container app (max-height: 479px) { .e2.e2 .bar { height: 36px; } .e2.e2 .badge { padding: 4px 12px 4px 8px; } .e2.e2 .badge .av { width: 28px; height: 28px; } .e2.e2 .nav { padding: 5px; gap: 3px; } .e2.e2 .navi { min-height: 0; gap: 0; font-size: 11px; } .e2.e2 .navi .icon { transform: scale(.75); margin: -5px; } .e2.e2 .day .wb { padding-top: 8px; } .e2.e2 .navi .cnt { top: 2px; right: 3px; } }
+
+/* The drifting hearts stay faint, so Sugar Gloss's dancer reads clean. */
+[data-theme='sugar-gloss'] .game::before { opacity: .3; }
+
+/* ── Goals that open the place they name (GoalsPanel) ── */
+.e2.e2 .ncard .go { color: var(--mu); }
+.e2.e2 .reward.goes { position: relative; display: block; width: 100%; padding-right: 34px; text-align: left; cursor: pointer; } .e2.e2 .reward.goes .small.muted { display: block; } .e2.e2 .reward.goes::after { content: "›"; position: absolute; right: 14px; top: calc(50% - 12px); font: 700 20px/24px var(--fb); color: var(--mu); } .e2.e2 .reward.goes:is(:hover, :focus-visible) { box-shadow: 0 0 0 2px var(--color-action-dark); }

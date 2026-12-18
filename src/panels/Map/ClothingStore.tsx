@@ -13,6 +13,7 @@ import { Button } from '../../components/Button';
 import { Icon } from '../../components/Icon';
 import { Facts, ItemCard, ItemGrid } from '../../components/ItemCard';
 import { artMissing } from '../../character/characterAssets';
+import { ItemPic, bodyFor } from '../../character/ItemPic';
 import { Modal } from '../../components/Modal';
 import { CLOTHING, PART_NAMES, fitsBody, GRADES, WARDROBE_SLOTS, inStock, type ClothingGrade, type ClothingItem } from '../../data/clothing';
 import { findBrand } from '../../data/creators';
@@ -37,7 +38,7 @@ export function ClothingStore() {
   return (
     <>
       <SaleNote store="clothing" />
-      <div className="store__cats" role="tablist" aria-label="Grades">
+      <div className="store__cats" role="tablist" aria-label="Grades" data-tut="store.grades">
         {GRADES.map((g) => {
           const open = hasReachedTier(state.player, g.minTier);
           return (
@@ -66,6 +67,7 @@ export function ClothingStore() {
               state={!unlocked ? 'locked' : owned ? 'owned' : 'buy'}
               why={gradeInfo.minTier}
               canAfford={state.player.money >= price(c)}
+              picture={<ItemPic item={c} body={bodyFor(c, state.look.body)} />}
               onOpen={() => setDetail(c)}
               onBuy={() => buyClothing(c.id)}
             >
@@ -80,7 +82,7 @@ export function ClothingStore() {
 
       {detail && (
         <Modal title={detail.name} onClose={() => setDetail(null)}>
-          <div className="detail-pic" />
+          <div className="detail-pic detail-pic--item"><ItemPic item={detail} body={bodyFor(detail, state.look.body)} /></div>
           <Facts
             rows={[
               ['Price', formatMoney(price(detail))],

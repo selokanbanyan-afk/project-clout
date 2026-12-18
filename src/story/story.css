@@ -1,0 +1,132 @@
+/* ─────────────────────────────────────────────────────────────
+   STORY LAYER (M13): story cards and Brian's pop-ups (the title screen is title.css, the cold open coldopen.css).
+   Colours only through tokens; works in all ten themes.
+   ───────────────────────────────────────────────────────────── */
+
+/* ── Story cards (cold open, bridge, chapter): PLACEHOLDER backdrops until the lead's cutscenes ── */
+.story-card { position: fixed; inset: 0; z-index: 8; display: grid; grid-template-rows: minmax(0, 1fr) auto; color: var(--ink); }
+.story-card--night { background: linear-gradient(180deg, var(--color-plate-dark), color-mix(in srgb, var(--color-plate-dark) 80%, var(--color-plate)) 70%, var(--color-plate)); }
+.story-card--dark, .story-card--post { background: var(--color-plate-dark); }
+.story-card--day { background: linear-gradient(180deg, var(--surface2), var(--card)); }
+.story-card--overlay { background: color-mix(in srgb, var(--color-plate-dark) 55%, transparent); }
+.story-card--flash::after { content: ''; position: absolute; inset: 0; background: var(--card); pointer-events: none; animation: story-flash .6s ease-out forwards; }
+@keyframes story-flash { from { opacity: .9; } to { opacity: 0; } }
+html[data-motion='off'] .story-card--flash::after { animation: none; opacity: 0; }
+.story-card__stage { position: relative; display: grid; place-items: end center; min-height: 0; overflow: hidden; }
+.story-card__person { height: min(70%, 420px); width: auto; image-rendering: pixelated; }
+.story-card__post { align-self: center; display: grid; gap: var(--space-2); width: min(300px, 80%); padding: var(--space-3); border-radius: 16px; background: var(--card); color: var(--ink); box-shadow: 0 10px 30px var(--drop); }
+.story-card__handle { font-weight: 700; }
+.story-card__shot { aspect-ratio: 4 / 3; border-radius: 10px; background: linear-gradient(160deg, var(--color-plate-dark), var(--color-plate)); }
+.story-card__views { font-size: var(--font-size-small); opacity: .8; }
+.story-card__skip { position: absolute; top: var(--space-3); right: var(--space-3); z-index: 1; padding: 6px 12px; border-radius: 999px; background: var(--card); color: var(--ink); font-size: var(--font-size-small); font-weight: 700; }
+.story-card__panel { margin: 0 auto var(--space-4); width: min(720px, calc(100% - 24px)); display: grid; gap: var(--space-3); padding: var(--space-4); border-radius: 20px; background: var(--card); color: var(--ink); box-shadow: 0 10px 30px var(--drop); }
+.story-card__step { font-size: var(--font-size-small); opacity: .7; }
+.story-card__text { margin: 0; font-size: 16px; line-height: 1.45; }
+.story-card__actions { display: flex; align-items: center; gap: var(--space-2); }
+.story-card__actions .grow { flex: 1; }
+@container app (max-height: 479px) {
+  .story-card__panel { margin-bottom: var(--space-2); padding: var(--space-3); gap: var(--space-2); }
+  .story-card__text { font-size: 14px; }
+}
+
+/* ── Brian's tutorial: highlight and lock (the talk card and callout are at the end) ── */
+
+/* The highlight, drawn on the target itself (TutorialLayer's Ring), so it scrolls with it exactly.
+   Inside the box (negative offset), so a scroll box's edge never cuts it off; outlines paint over the content. */
+[data-tut-ring] { outline: 3px solid var(--color-action) !important; outline-offset: -3px !important; animation: tut-ring 1.2s ease-in-out infinite; }
+@keyframes tut-ring { 50% { outline-color: color-mix(in srgb, var(--color-action) 35%, transparent); } }
+html[data-motion='off'] [data-tut-ring] { animation: none; }
+
+/* Before the first post (plan, Locks): dimmed, and a tap says why. */
+html[data-tut-lock] :is([data-tut="nav.flaunt"], [data-tut="nav.map"], [data-tut="nav.team"], [data-tut^="action.tab."]:not([data-tut="action.tab.content"]), [data-tut^="action.content."]:not([data-tut="action.content.photo"])) { opacity: .4 !important; filter: grayscale(.6); }
+.tut-lock-tip { position: fixed; z-index: 22; left: 50%; top: 40%; transform: translateX(-50%); padding: 8px 14px; border-radius: 999px; background: var(--card); color: var(--ink); font-weight: 700; box-shadow: 0 0 0 1.5px var(--color-action), 0 6px 18px var(--drop); }
+
+/* ── Brian's tutorial (redesign, Dec 18; TutorialLayer.tsx). Theme tokens only, so every theme fits. ── */
+
+/* ── The talk card ── */
+.tl-card {
+  position: fixed; z-index: 21; box-sizing: border-box;
+  display: grid; grid-template-columns: 1fr; gap: 8px;
+  padding: 14px 16px 14px 104px; min-height: 108px;
+  border-radius: 20px; background: var(--card); color: var(--ink);
+  box-shadow: 0 0 0 2px var(--color-action), 0 14px 34px var(--drop);
+  cursor: pointer; animation: tl-up .18s ease-out;
+}
+@keyframes tl-up { from { opacity: 0; transform: translateY(14px); } }
+html[data-motion='off'] .tl-card, html[data-motion='reduced'] .tl-card { animation: tl-fade .16s ease-out; }
+@keyframes tl-fade { from { opacity: 0; } }
+
+/* His face pops out over the card's top edge. */
+.tl-card__face {
+  position: absolute; left: 12px; bottom: 12px; width: 80px; height: 80px;
+  display: grid; place-items: center; overflow: hidden;
+  border-radius: 16px 16px 14px 14px; background: var(--surface2);
+  box-shadow: inset 0 0 0 1.5px var(--line);
+}
+.tl-card__face img, .tl-card__face .pic { display: block; width: 80px !important; height: 80px !important; }
+
+.tl-card__head { position: relative; display: flex; align-items: center; gap: 10px; min-height: 24px; }
+.tl-card__name { display: inline-flex; align-items: center; height: 22px; padding: 0 10px; border-radius: 999px; background: var(--color-action); color: var(--color-action-text); font-weight: 800; font-size: 12px; letter-spacing: .02em; }
+.tl-card__steps { display: inline-flex; gap: 3px; }
+.tl-card__steps i { width: 14px; height: 4px; border-radius: 2px; background: var(--line); }
+.tl-card__steps i.done { background: color-mix(in srgb, var(--color-action) 45%, var(--line)); }
+.tl-card__steps i.on { background: var(--color-action); }
+.tl-grow { flex: 1; }
+.tl-more { flex: none; width: 28px; height: 24px; border-radius: 8px; color: var(--ink); opacity: .7; font-weight: 800; font-size: 16px; line-height: 1; }
+.tl-more:hover, .tl-more[aria-expanded='true'] { opacity: 1; background: var(--surface2); }
+.tl-menu { position: absolute; right: 0; top: 28px; z-index: 2; display: grid; min-width: 190px; padding: 4px; border-radius: 12px; background: var(--card); box-shadow: 0 0 0 1px var(--line), 0 10px 24px var(--drop); }
+.tl-menu button { text-align: left; padding: 9px 12px; border-radius: 8px; color: var(--ink); font-size: 13px; font-weight: 600; }
+.tl-menu button:hover, .tl-menu button:focus-visible { background: var(--surface2); }
+
+.tl-card__line { margin: 0; font-size: 16px; line-height: 1.42; min-height: 2.84em; overflow-wrap: anywhere; }
+.tl-typed span { animation: tl-type 0s linear both; }
+.tl-typed.is-done span { animation: none; }
+@keyframes tl-type { from { visibility: hidden; } }
+
+.tl-card__foot { display: flex; align-items: center; justify-content: flex-end; gap: 12px; }
+.tl-hint { font-size: 12px; opacity: .55; }
+.tl-card:focus { outline: none; }
+
+/* Replies: full-width choices, numbered. */
+.tl-replies { display: grid; gap: 6px; }
+.tl-reply {
+  display: flex; align-items: center; gap: 10px; min-height: 38px; padding: 6px 12px; box-sizing: border-box;
+  border-radius: 12px; background: var(--surface2); color: var(--ink); font-weight: 700; font-size: 14px; text-align: left;
+  box-shadow: inset 0 0 0 1.5px var(--line); animation: tl-up .18s ease-out both;
+}
+.tl-reply:nth-child(2) { animation-delay: .05s; }
+.tl-reply:hover, .tl-reply:focus-visible { box-shadow: inset 0 0 0 2px var(--color-action); outline: none; }
+.tl-reply__n { flex: none; display: grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; background: var(--color-action); color: var(--color-action-text); font-size: 12px; }
+
+@media (max-width: 520px) {
+  .tl-card { padding: 12px 12px 12px 76px; min-height: 92px; }
+  .tl-card__face { left: 8px; bottom: 8px; width: 60px; height: 60px; }
+  .tl-card__face img, .tl-card__face .pic { width: 60px !important; height: 60px !important; }
+  .tl-card__line { font-size: 15px; }
+}
+
+/* ── The callout ── */
+.tl-tip {
+  position: fixed; z-index: 21; box-sizing: border-box;
+  display: flex; align-items: center; gap: 8px; padding: 8px 8px 8px 8px;
+  border-radius: 16px; background: var(--card); color: var(--ink);
+  box-shadow: 0 0 0 1.5px var(--color-action), 0 8px 22px var(--drop);
+  font-size: 13.5px; line-height: 1.35; pointer-events: none; animation: tl-fade .18s ease-out;
+}
+/* The tail: a small rotated square under (or over, or beside) the bubble, pointing at the target. */
+.tl-tip::after {
+  content: ''; position: absolute; width: 12px; height: 12px; background: var(--card);
+  box-shadow: 1.5px 1.5px 0 0 var(--color-action); transform: rotate(45deg);
+}
+.tl-tip--above::after { left: calc(var(--tail) - 6px); bottom: -6px; }
+.tl-tip--below::after { left: calc(var(--tail) - 6px); top: -6px; transform: rotate(225deg); }
+.tl-tip--right::after { left: -6px; top: calc(var(--tail) - 6px); transform: rotate(135deg); }
+.tl-tip--free::after { display: none; }
+.tl-tip__face { flex: none; width: 32px; height: 32px; border-radius: 50%; background: var(--surface2); }
+.tl-tip__text { flex: 1; min-width: 0; font-weight: 600; }
+.tl-tip__pager { flex: none; display: inline-flex; align-items: center; gap: 4px; }
+.tl-tip__count { font-size: 11px; opacity: .6; font-weight: 700; }
+.tl-tip__btn { pointer-events: auto; flex: none; display: grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; background: var(--surface2); color: var(--ink); font-weight: 800; font-size: 15px; line-height: 1; }
+.tl-tip__btn:hover { background: var(--color-action); color: var(--color-action-text); }
+.tl-tip__x { opacity: .7; }
+

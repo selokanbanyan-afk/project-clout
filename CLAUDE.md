@@ -4,25 +4,29 @@ Read this first in every session. The team (Selokan) is learning to program alon
 
 ## Project
 
-Clout Tycoon: a browser-based 2D pixel-art life sim about the business of attention. The full vision is in the Claude project "Selokan Asset Workshop": `docs/GAME_DESIGN_DOCUMENT.md`, `docs/SYSTEMS_DESIGN.md` and `docs/VISUAL_INTERFACE_DESIGN_BIBLE.md` (**v0.5 is current**; v0.6 decisions are in the project's `claude/v0.6-decision-log.md`). Where they disagree, GDD and Systems Design win over the Bible's navigation. Current stage: **v0.6 gameplay prototype**: the full gameplay model with saves, the E · Y2K Netspace interface (ten themes) and the animated Character v0.6; environment art and most item pictures are placeholders. No backend.
+Clout Tycoon: a browser-based 2D pixel-art life sim about the business of attention. The full vision is in the Claude project "Selokan Asset Workshop": `docs/GAME_DESIGN_DOCUMENT.md`, `docs/SYSTEMS_DESIGN.md` and `docs/VISUAL_INTERFACE_DESIGN_BIBLE.md` (**v0.7 is current**; v0.8 decisions are in the project's `claude/v0.8-decision-log.md`). Where they disagree, GDD and Systems Design win over the Bible's navigation. Current stage: **v0.8 gameplay prototype**: the full gameplay model with saves, the Netspace Smooth interface (ten themes), the Neon Editorial characters, moving homes and places from the scene engine (preview 12), and post pictures captured from the scenes; clothing pictures cut from the rig, furniture pictures still placeholders. No backend.
 
 ## Interface philosophy
 
 A game screen, not a website or dashboard. Independent layers, combined only in `src/app/App.tsx`:
 - `src/shell/`: browser bar (address, Theme, Settings), the status row (profile chip, day, Followers, Cash, Heat, Goals) and popovers; the phone header and Menu.
-- `src/world/`: the **Studio**, the main screen: the character on a stage (idle; phone use while Action is open; the post preview while the composer is open). The character opens Style; Home and Equipment are corner shortcuts.
-- `src/character/`: draws the character with Character v0.6's own runtime (`rig6.js`, never edited); `CharacterView` animates it.
+- `src/world/`: the **Studio**, the main screen: the player's home from the scene engine (`public/scene/ct-scene.js`, never edited; `scene.ts` hosts it) with the character walking (phone use while Action is open; the post's place while the composer is open). The character opens Style; Home and Equipment are corner shortcuts. `capture.ts` and `PostPicture.tsx` make post pictures from the same engine.
+- `src/character/`: draws characters and pets with the Neon Editorial rig (`neon/ct-rig.bundle.js`, never edited; installed by `scripts/character/install_neon.py`); `CharacterView` animates it.
 - `src/daytrack/`: the side column: the day's slots, Next action, Sleep, and notification cards.
 - `src/dock/`: **Studio · Action · Flaunt · Map · Team**.
+- The Map screen is the isometric town module (`panels/Map/town-map/`, never edited; ADR-052).
 - `src/panels/`: sheets take the side column (Action, Style, Profile, Settings, Goals, Appearance, Cash); full screens (Flaunt, Map, Team, Home, Creator) take everything between the browser bar and the navigation.
+- `src/story/`: the title screen, the cold open and bridge (cutscenes from `story/cinema/`: our own pixel renderer, one pixel size, art made with pxl in `cinema/art/`; the player is a silhouette until the creator), story cards and Brian's tutorial on screen (`TutorialLayer`: pop-ups, tip strip, pointer, lock; M13). `app/front.ts` says what is in front of the game. Pointer targets are `data-tut="…"` attributes: keep them when restyling.
 - `src/flow/`: day-flow screens driven by `flow.phase` (mini-game, result, celebration, milestone, event, moderation, tally).
 
 Three different things, never confuse them: the **Studio** (main screen), **Home** (housing system: tiers, slots, pets), the **Home furniture store** (a Map destination).
 
+The look is **Netspace Smooth** (ADR-048): `src/styles/netspace.css`, loaded last, over the older sheets; icons in `src/components/smoothIcons.ts`; plate and action colours at the end of `tokens.css`. Bright themes stay bright: use `--card`, `--surface2` and `--ink`, never a fixed dark colour. Flaunt has four tabs (Feed, Discover, Inbox with Offers, Profile) and one row, card and button size (`panels/Flaunt/Rows.tsx`, `flaunt-app.css`). Anything that throws progress away asks first (`askConfirm`). `ui-lab/` holds design studies (Fine Pixel is kept for later) and `ui-lab/game.html`, a test page that never touches saves.
+
 ## Rewards and actions
 
 - Content shows ESTIMATES only (`game/performance.ts`); results are rolled. Jobs show FIXED pay.
-- The composer has two steps: type (row click = customise; Auto-post on the right) → customise, ending in one CREATE button. The Studio shows the post preview; pose families cycle on click; the expression is per post; the caption is fixed by location (ADR-033). Trends are never a setting: `trendCompat` reads the outfit's styles (or topic), place and pose, and anything that fits today's trend shows its #tag. Trends run about twice a month (`TREND_TIMING`).
+- The composer has two steps: type (row click = customise; Auto-post on the right) → customise, ending in one CREATE button. The Studio shows the post preview; pose families cycle on click; the expression is per post; the place gives three captions, one per tone, and picking one picks the tone (`data/captions.ts`, ADR-050). Trends are never a setting: `trendCompat` reads the outfit's styles (or topic), place and pose, and anything that fits today's trend shows its #tag. Trends run about twice a month (`TREND_TIMING`).
 - Locked items use `<LockOverlay why="…" />` on a `lockable` parent: greyed layer, centred lock, short requirement; never shift the layout.
 - Every action uses `components/ActionButtons`: Manual (primary) with Automatic directly below, labelled only "Reduced rewards".
 - Event choices show hint arrows (▲/▼, `?`, `↻`), never exact numbers except fixed money.
@@ -32,7 +36,7 @@ Three different things, never confuse them: the **Studio** (main screen), **Home
 
 ## Stack
 
-React 19 + TypeScript + Vite. Plain CSS with design tokens. No router, no state library, no CSS framework, no Phaser (the character uses the package runtime on a canvas). Vitest for tests. Decisions are in `docs/ARCHITECTURE_DECISIONS.md` (ADR-001 to ADR-033).
+React 19 + TypeScript + Vite. Plain CSS with design tokens. No router, no state library, no CSS framework, no Phaser (the character uses the package runtime on a canvas). Vitest for tests. Decisions are in `docs/ARCHITECTURE_DECISIONS.md` (ADR-001 to ADR-059).
 
 ## Rules
 
@@ -56,4 +60,4 @@ React 19 + TypeScript + Vite. Plain CSS with design tokens. No router, no state 
 
 ## Not built yet (on purpose)
 
-Environment art (rooms, shooting locations: wireframe stand-ins for now), store item pictures, animations beyond idle and phone use, pets' prices and effects, the Product Reviewer niche, the tutorial, backend. `game/tools.ts` (Prototype tools) is for testing only and will be removed.
+Furniture pictures in the stores, animations beyond walking, poses and phone use, where pets are bought and what they do, the Product Reviewer niche, the Settings › Guide list, the lead's cutscenes, backend. `game/tools.ts` (Prototype tools) is for testing only and will be removed.

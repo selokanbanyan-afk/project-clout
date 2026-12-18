@@ -15,6 +15,10 @@ type ButtonProps = {
   disabled?: boolean;
   selected?: boolean;
   title?: string;
+  /** Focus this button when it appears (the title screen's primary: Enter presses it). */
+  autoFocus?: boolean;
+  /** M13: a target for Brian's pointer (data-tut). */
+  tut?: string;
 };
 
 /**
@@ -31,6 +35,8 @@ export function Button({
   selected = false,
   title,
   sub,
+  autoFocus,
+  tut,
 }: ButtonProps) {
   // E hierarchy (design stylesheet, styles/e2.css): .btn is the flat secondary; .pri the one glossy
   // primary; .ter text only; .off unavailable (dashed). A second line makes it a two-line button.
@@ -40,7 +46,7 @@ export function Button({
     .join(' ');
 
   return (
-    <button type="button" className={classes} onClick={onClick} disabled={disabled} title={title}>
+    <button type="button" className={classes} onClick={onClick} disabled={disabled} title={title} autoFocus={autoFocus} data-tut={tut}>
       {sub ? <span>{children}</span> : children}
       {sub ? <small>{sub}</small> : null}
     </button>

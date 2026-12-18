@@ -14,6 +14,7 @@ import { BFF_BOND_FLOOR, BOND_HISTORY, BOND_LEVELS, BOND_RANGE, type BondLevel }
 import { bestFriendIdFor, findPerson, rivalIdFor, type Person } from '../data/people';
 import { PLAYER_PRONOUNS } from '../data/character';
 import { traitValue } from '../data/traits';
+import { YACHT_NAME } from '../data/story/tutorial';
 import type { Bond, GameState, Stance } from './types';
 
 /** The player's id in the follow list. */
@@ -137,6 +138,8 @@ export function stanceOf(state: GameState, id: string): Stance | null {
  * Event data writes these instead of "Sasha", so the same cards work for Simon.
  */
 export function castText(state: GameState, text: string): string {
+  // M13: {yacht}, the name the internet gave the player (Yacht Guy / Girl / Kid by body).
+  if (text.includes('{yacht}')) text = text.replace(/\{yacht\}/g, YACHT_NAME[state.look.body] ?? YACHT_NAME.neutral);
   // The player's pronouns come from their body (lead, Dec 17): {player.she}, {player.her}, {player.hers}, capitalised too.
   if (text.includes('{player.')) {
     const p = PLAYER_PRONOUNS[state.look.body] ?? PLAYER_PRONOUNS.neutral;

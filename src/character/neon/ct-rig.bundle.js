@@ -1323,3 +1323,735 @@
       ears: { id: 'drops', color: '#ffd34d' }, neck: { id: 'pendant', color: '#ffd34d' }, top: { id: 'corset', color: '#35206b' }, outer: { id: 'blazer', color: '#f2487a' }, bottom: { id: 'wide', color: '#e93f72' }, shoes: { id: 'heels', color: '#ffc94d' } }
   };
 })(typeof globalThis !== 'undefined' ? globalThis : window);
+
+// CT modular rig - studio pets in the Neon Editorial style, at the same pixel scale as the characters.
+// A pet is data: { species, coat, accessories: [up to 2] }. Each species exposes four anchors
+// (head, eyes, neck, back), so every accessory fits every pet.
+(function (root) {
+  const CT = root.CTRig, { lerp, clamp } = CT.util;
+  const STYLE = Object.assign({}, CT.styles.neon, { name: 'Neon Editorial pets', canvas: [88, 92], cx: 44, ground: 86, shadeK: 1.4, castX: 1, cast: 2 });
+  const MAX = 2, g = s => s.trim().split(/\s+/), INK = '#2a1538';
+  const coat = (main, second, belly, mark, iris, nose) => ({ main, second, belly, mark, iris, nose });
+
+  // Coordinates: ground line y = 86, centre x = 44.
+  const EYE = {
+    cat: g('.KKK. KHPPK KIPPK .III.'), fox: g('.KKKK KIHPI KIPPI .III.'), big: g('.KKK. KHHPK KHPPK KPPIK .KKK.'), dot: g('.KK. KHKK KKKK .KK.'), bead: g('KKK HKK KKK'), lazy: g('KKKK .HKK'), star: g('..KKK.. .KHHPK. KHHHPPK KHHPPIK KPPPIIK KPIIHIK .KIIIK. ..KKK..'), owl: g('.KKKK. KIIIIK IIPPHI IIPPPI KIIIIK .KKKK.'), drake: g('.IIIII. IIPPPII IPHHPPI IPHHPPI IPPPPPI .IPPPI.'), meowl: g('..KKK.. .KIIIK. KIPPPIK KPHHPPK KPHHPPK KIPPPIK .KKKKK.')
+  };
+  const SHUT = { calm: g('K...K .KKK.'), happy: g('.KKK. K...K') };
+
+  function ctx(F, pet, c, o) {
+    const walk = o.anim === 'walk', ph = walk ? (((o.t || 0) / WALK) % 1 + 1) % 1 : 0, t = walk ? ph * Math.PI * 2 / 2.1 : o.t || 0, A = { t, walk, ph, st: q => walk ? Math.sin((ph + q) * 2 * Math.PI) : 0, lf: q => walk ? Math.max(0, -Math.cos((ph + q) * 2 * Math.PI)) : 0, br: Math.sin(t * 2.1) > .3 ? 1 : 0, wag: Math.round(Math.sin(t * 4.2) * 1.4), ear: t % 5.3 > 5.1 ? 1 : 0, shut: o.blink || o.mood === 'happy' || o.mood === 'asleep', happy: o.mood === 'happy' };
+    if (walk) { A.br = Math.sin(ph * 4 * Math.PI) > .1 ? 1 : 0; A.wag = Math.round(Math.sin(ph * 2 * Math.PI) * 1.6); A.ear = 0; }
+    const X = { F, c, A, part(hex, build, k = 2, after, opt = {}) { const L = F.layer(hex, opt.slot || 'pet'); build(L); if (k) L.shade(k, { ky: opt.ky }); if (after) after(L); if (hex === c.main && !opt.slot && c.pattern && c.pattern !== 'solid') pattern(X, L); L.commit({ cast: opt.cast }); return L; },
+      // one walking leg seen from the side; q is its place in the stride (0..1)
+      leg(hex, x, w, top, q, op = {}) { const dx = Math.round(A.st(q) * (op.reach || 3.4)), up = Math.round(A.lf(q) * 3), y = 86 - up, f = op.foot === undefined ? 1 : op.foot;
+        X.part(hex, L => { L.poly([[x, top], [x + w, top], [x + w + dx, y], [x + dx, y]], false); L.rect(x + dx - f, y - 2.6, w + f, 2.6); }, 1, L => { if (op.toe) X.tint(L, op.toe, (p, r) => r > y - (op.toeH || 3)); if (op.far) L.each((p, r, i) => { if (L.lv[i] > 2) L.lv[i] = 2; }); }, { cast: op.far ? 0 : undefined }); },
+      tint(L, hex, test) { L.recolor(test, F.ramp(hex)); }, oval: (x, y, rx, ry = rx) => (a, b) => ((a - x) / rx) ** 2 + ((b - y) / ry) ** 2 < 1,
+      put(x, y, hex, l = 3, slot = 'pet') { F.put(x, y, F.ramp(hex), l, slot); },
+      eye(type, x, y, mirror, iris, lid) { let gr = EYE[type]; const r = F.ramp(iris || c.iris || '#ffc94d'), k = F.ramp(lid || INK), w = F.ramp('#ffffff'), n = gr[0].length; let yy = y; { const x0 = Math.round(mirror ? 88 - x - n : x), y0 = Math.round(y); (A.eyeBox = A.eyeBox || []).push({ x0, x1: x0 + n, y0, y1: y0 + gr.length, px: gr.flatMap((q, j) => [...q].flatMap((k, i) => k === '.' ? [] : [[mirror ? x0 + n - 1 - i : x0 + i, y0 + j]])) }); } if (A.shut) { yy = y + (gr.length >> 1) - (A.happy ? 1 : 0); const s = A.happy ? SHUT.happy : SHUT.calm; gr = n >= 5 ? s : n === 4 ? (A.happy ? g('.KK. K..K') : g('K..K .KK.')) : (A.happy ? g('.K. K.K') : g('KKK')); }
+        F.grid(gr, x, yy, { K: [k, 3], P: [F.ramp(INK), 3], H: [w, 3], I: [r, 3] }, 'pet', mirror ? 44 : undefined); },
+      eyes(type, dx, y, iris) { X.eye(type, 44 + dx, y, false, iris); X.eye(type, 44 + dx, y, true, iris); },
+      muzzle(y, nose = '#e8748c', wide) { const n = F.ramp(nose), k = F.ramp(INK); F.grid(wide ? g('.NNNN. ..NN.. M.MM.M .M..M.') : g('..NN.. M.MM.M .M..M.'), 41, y, { N: [n, 3], M: [k, 3] }, 'pet'); },
+      sym(fn) { fn(-1); fn(1); } };
+    return X;
+  }
+  // Skin patterns. They key off each drawn part, so every pattern works on every pet, view and pose.
+  const WALK = .8, PATTERNS = { solid: 'Solid', stripes: 'Tabby stripes', spots: 'Spots', rosettes: 'Rosettes', freckles: 'Freckles', patches: 'Calico patches', points: 'Points', socks: 'Socks', tuxedo: 'Tuxedo', saddle: 'Saddle', mask: 'Mask' };
+  function pattern(X, L) {
+    const { c, A, F } = X, [x0, y0, x1, y1] = L.b, w = x1 - x0 + 1, h = y1 - y0 + 1, cx = (x0 + x1 + 1) / 2, cnt = (() => { let q = 0; L.each(() => q++); return q; })(), big = w > 15 && h > 11 && cnt > w * h * .55, head = A.head, side = A.side, p = c.pattern, n = A.n = (A.n || 0) + 1;
+    const pc = F.ramp(c.pat || c.second), bc = F.ramp(c.belly), tc = F.ramp(c.pat2 || '#4a3560'), set = (rp, test, over) => L.each((x, y, i) => { if ((over || !L.r[i]) && test(x - x0, y - y0, x, y)) L.r[i] = rp; });
+    const cell = (u, v, s) => { const a = Math.floor(u / s), b = Math.floor(v / s), q = Math.abs(Math.sin(a * 12.9 + b * 78.2 + (head ? 3 : 1)) * 43758.5) % 1, r = (q * 7) % 1; return [u - (a + .35 + q * .3) * s, v - (b + .35 + r * .3) * s, q]; };
+    if (p === 'stripes') {
+      if (!big) { if (h > 8 || w > 10) set(pc, h > 8 ? (u, v) => !head && v % 5 < 2 && v > 1 : u => !head && u % 5 < 2); }
+      else if (head) set(pc, side ? (u, v) => (v < h * .24 && u > w * .3 && (u - Math.floor(w * .3)) % 4 < 1.5) || (u > w * .74 && Math.abs(v - h * .55) % 5 < 1.5 && u > w * .78) : (u, v, x) => (v < h * .2 && [0, 4].includes(Math.abs(Math.round(x + .5 - cx)))) || (Math.abs(x + .5 - cx) > w * .36 && v > h * .45 && v < h * .8 && v % 4 < 1.5));
+      else set(pc, side ? (u, v) => (u + Math.floor(v / 4)) % 7 < 2 && v < h * (.45 + .15 * (Math.floor(u / 7) % 2)) : (u, v, x) => v % 5 < 2 && Math.abs(x + .5 - cx) > w * .27 && v > h * .12 && v < h * .85);
+    }
+    if (p === 'spots') set(pc, (u, v) => { const [a, b, q] = cell(u, v, big ? 7 : 5); return q > .12 && Math.hypot(a, b) < (big ? 1.5 + q : 1.3); });
+    if (p === 'rosettes') { set(pc, (u, v) => { const [a, b, q] = cell(u, v, big ? 7.5 : 5), d = Math.hypot(a, b); return big ? d < 2.9 && d > 1.2 && (a + b * q > -1.8) : d < 1.2; }); }
+    if (p === 'freckles') set(pc, (u, v) => { const [a, b, q] = cell(u, v, 4.5); return q > .25 && Math.hypot(a, b) < .75; });
+    if (p === 'patches') { if (!big) { if (head) set(n % 2 ? tc : pc, () => 1); else if (h > 12 && w > 6) set(tc, (u, v) => v < h * .45); } else { set(pc, (u, v) => ((u - w * .82) / (w * .3)) ** 2 + ((v - h * (head ? .16 : .42)) / (h * .42)) ** 2 < 1); set(tc, (u, v) => ((u - w * (head ? .12 : .3)) / (w * .22)) ** 2 + ((v - h * (head ? .14 : .12)) / (h * .36)) ** 2 < 1); } }
+    if (p === 'points') { const E = A.eyes, px = side ? E.one - 3 : E.cx || 44, py = E.y + A.br + 7; if (!big) set(pc, () => 1); else if (head) set(pc, (u, v, x, y) => ((x + .5 - px) / 7.5) ** 2 + ((y + .5 - py) / 5.5) ** 2 < 1, true); else set(pc, (u, v, x, y) => y > 81); }
+    if ((p === 'socks' || p === 'tuxedo') && !head) set(bc, (u, v, x, y) => y > (big ? 81 : y1 - 5) && y1 > 78);
+    if (p === 'tuxedo') { if (big && head) set(bc, side ? (u, v) => u < w * .22 + v * .12 && v > h * .3 : (u, v, x) => Math.abs(x + .5 - cx) < 1 + v * .24); if (big && !head) set(bc, side ? (u, v) => u < w * .2 : (u, v, x) => Math.abs(x + .5 - cx) < w * .2 && v < h * .5); if (!big && !head && y1 < 80) set(bc, (u, v) => v < 4); }
+    if (p === 'saddle') { if (big) set(pc, head ? (u, v, x) => v < h * .34 + (side ? 0 : Math.abs(x + .5 - cx) * .18) : side ? (u, v) => v < h * .42 && u > w * .16 : (u, v, x) => Math.abs(x + .5 - cx) > w * .3 && v < h * .8); else if (head || y1 < 80) set(pc, () => 1); }
+    if (p === 'mask' && head && big) { const E = A.eyes, ey = E.y + A.br + 2, ex = side ? [E.one + 2] : [(E.cx || 44) - E.dx - E.s, (E.cx || 44) + E.dx + E.s]; set(pc, (u, v, x, y) => ex.some(q => ((x + .5 - q) / (side ? 8 : 6)) ** 2 + ((y + .5 - ey) / 4.2) ** 2 < 1)); }
+  }
+  const hexOf = v => '#' + v.map(x => Math.round(x).toString(16).padStart(2, '0')).join(''), mix = (a, b, k) => { a = rgb(a); b = rgb(b); return hexOf(a.map((v, i) => lerp(v, b[i], k))); };
+  const at = (s, pts) => pts.map(p => [44 + s * p[0], p[1]]);
+  function ears(X, pts, main, inner, tip) { X.sym(s => X.part(main, L => L.poly(at(s, [pts[0], [pts[1][0] - 1.8, pts[1][1] + 1], [pts[1][0] + .2, pts[1][1] + .6], pts[2]]), false), 1, L => { const [a, b, d] = pts, m = [(a[0] + b[0] * 1.2 + d[0]) / 3.2, (a[1] + b[1] + d[1]) / 3 + 1.6]; if (inner) X.tint(L, inner, (x, y) => Math.abs(x - 44 - s * m[0]) < 2.3 - Math.abs(y - m[1]) * .28 && Math.abs(y - m[1]) < 4.5); if (tip) X.tint(L, tip, (x, y) => y < b[1] + 5); })); }
+  // seated front-facing body shared by several species
+  // the same pets on their feet, walking toward the camera
+  function stand(X, o) {
+    const { top, sh, hip, belly, main, sock, bw = 5, bh = 9 } = o, { A } = X, w = o.w || 6, foot = (s, dx, t, q) => X.part(o.legs || main, L => { const u = Math.round(A.lf(q) * 4), x = 44 + s * dx; L.rect(x - w / 2, t, w, 86 - t - u); L.rect(x - w / 2 - 1, 83 - u, w + 2, 3); }, 1, L => { if (sock) X.tint(L, sock, (x, y) => y > 82 - A.lf(q) * 4); });
+    X.sym(s => foot(s, hip - 5, 70, s > 0 ? 0 : .5));
+    X.part(main, L => L.poly([[44 - sh, top], [44 - hip + 2, top + 9], [44 - hip + 2, 75], [44 - 6, 80], [44 + 6, 80], [44 + hip - 2, 75], [44 + hip - 2, top + 9], [44 + sh, top]]), 4, L => { if (belly) X.tint(L, belly, X.oval(43.5, top + bh * .8, bw, bh)); if (o.after) o.after(L); });
+    X.sym(s => foot(s, 4.6, 71, s > 0 ? .5 : 0));
+  }
+  function sit(X, o) {
+    if (X.A.walk) return stand(X, o);
+    const { top, sh, hip, belly, main, sock, bw = 5, bh = 9 } = o;
+    X.part(main, L => L.poly([[44 - sh, top], [44 - sh - 1, top + (86 - top) * .4], [44 - hip, 76], [44 - hip + 1, 85.9], [44 + hip - 1, 85.9], [44 + hip, 76], [44 + sh + 1, top + (86 - top) * .4], [44 + sh, top]]), 4, L => {
+      if (belly) X.tint(L, belly, X.oval(43.5, top + bh * .8, bw, bh)); X.sym(s => { L.line(at(s, [[hip - 5, 73], [hip - 7, 79], [hip - 5, 85]]), 2); }); L.line([[43.5, 77], [43.5, 85]], 1);
+      if (sock) X.tint(L, sock, (x, y) => y > 81.5 && Math.abs(x - 44) < 7); X.sym(s => L.line(at(s, [[4.5, 74], [5, 85]]), 2)); if (o.after) o.after(L);
+    });
+  }
+  const front = (hy, hw, eyeY, dx, s, o = {}) => Object.assign({ head: { x: 44, y: hy, w: Math.min(8, hw * .62) }, band: { x: 44, y: hy, hw, cy: eyeY + 2 }, eyes: { y: eyeY, dx, s }, neck: { p: [[44 - 8, eyeY + 12], [44, eyeY + 16], [44 + 8, eyeY + 12]], d: [44, eyeY + 17] }, back: { x: 44, y: eyeY + 15, w: 12, b: 80 } }, o);
+
+  const PETS = {
+    cat: { name: 'Cat', rarity: 'common', coats: { tabby: coat('#f0893e', '#b8502c', '#ffe9cf', 'stripe', '#8fd14f'), tuxedo: coat('#3a2c58', '#3a2c58', '#fff4ea', 'sock', '#ffd34d'), calico: coat('#fff1e2', '#e8793a', '#fff1e2', 'calico', '#5fc4e8'), siamese: coat('#f3dcc0', '#6b4048', '#fff1e2', 'points', '#5fb8ff'), smoke: coat('#8f8bb5', '#625c90', '#d9d4ee', 'stripe', '#ffc94d') },
+      anchors: front(38, 13, 45, 4, 3), draw(X) {
+        const { c, A } = X, m = '', b = A.br, stripe = false;
+        X.part(m === 'points' ? c.second : c.main, L => L.limb([[54, 82], [63, 81], [66 + A.wag, 71], [62 + A.wag * 2, 61]], [3.2, 3, 2.6, 2.3], 0, 2), 1, L => { if (stripe) X.tint(L, c.second, (x, y) => (Math.floor(y) % 6) < 2); if (m === 'sock') X.tint(L, c.belly, (x, y) => y < 65); if (m === 'calico') X.tint(L, '#4a3560', (x, y) => y < 70); });
+        sit(X, { top: 56, sh: 8, hip: 14, belly: c.belly, main: c.main, sock: m === 'points' ? c.second : m === 'sock' || stripe ? c.belly : null, after: L => { if (stripe) for (const s of [-1, 1]) for (const y of [62, 67, 72]) L.line(at(s, [[13, y], [8.5, y + 1]]), 3, X.F.ramp(c.second)); if (m === 'calico') X.tint(L, c.second, X.oval(55, 72, 7, 9)); } });
+        return () => { const ec = m === 'points' ? c.second : c.main; ears(X, [[3, 40 + b], [12, 29.5 + b + A.ear], [13.2, 46 + b]], ec, '#f58fa5');
+          X.part(c.main, L => L.poly([[31, 48 + b], [33, 41 + b], [39, 37.5 + b], [49, 37.5 + b], [55, 41 + b], [57, 48 + b], [53, 55 + b], [44, 58 + b], [35, 55 + b]]), 3, L => {
+            if (m === 'points') X.tint(L, c.second, X.oval(44, 51 + b, 8, 6)); else X.tint(L, c.belly, X.oval(44, 54 + b, 6.5, 4.2)); if (m === 'sock') X.tint(L, c.belly, (x, y) => Math.abs(x - 44) < (y - 41 - b) * .28); if (m === 'calico') { X.tint(L, c.second, X.oval(54, 41 + b, 8, 7)); X.tint(L, '#4a3560', X.oval(33, 40 + b, 6, 6)); }
+            if (stripe) { for (const x of [40, 43.5, 47]) L.line([[x, 37 + b], [x, 41 + b - (x === 43.5 ? -1 : 0)]], 3, X.F.ramp(c.second)); X.sym(s => { L.line(at(s, [[13, 50 + b], [9.5, 50 + b]]), 3, X.F.ramp(c.second)); }); } });
+          X.eyes('cat', 4, 46 + b); X.muzzle(51 + b); X.sym(s => { for (let i = 0; i < 4; i++) { X.put(44 + s * (13.5 + i), 51 + b, '#fff4ea', 2); if (i < 3) X.put(44 + s * (13.5 + i), 54 + b, '#fff4ea', 2); } }); };
+      } },
+    dog: { name: 'Shiba', rarity: 'common', coats: { red: coat('#ee8f3f', '#c8642f', '#fff0dc'), black: coat('#3f3058', '#e09a5a', '#fff0dc'), cream: coat('#fbe0bd', '#e6b98c', '#fffaf2') },
+      anchors: front(38, 14, 46, 5, 3), draw(X) {
+        const { c, A } = X, b = A.br;
+        X.part(c.main, L => { L.circle(59 + A.wag, 64, 7, 6.5); L.circle(63 + A.wag, 61, 4); }, 2, L => { X.tint(L, c.belly, X.oval(58 + A.wag, 65, 3.6, 3.2)); });
+        sit(X, { top: 56, sh: 10, hip: 15, belly: c.belly, bw: 7, bh: 11, main: c.main, sock: c.belly });
+        return () => { ears(X, [[4.5, 41 + b], [12, 29 + b + A.ear], [14, 44 + b]], c.main, c.belly);
+          X.part(c.main, L => L.poly([[30, 49 + b], [32, 41 + b], [38, 37.5 + b], [50, 37.5 + b], [56, 41 + b], [58, 49 + b], [53, 56.5 + b], [44, 59.5 + b], [35, 56.5 + b]]), 3, L => { X.tint(L, c.belly, X.oval(44, 55.5 + b, 10.5, 6)); X.sym(s => { X.tint(L, c.belly, X.oval(44 + s * 11, 52 + b, 5, 5)); X.tint(L, c.belly, X.oval(44 + s * 6.5, 43 + b, 2.2, 1.3)); }); });
+          X.eyes('dot', 5, 46 + b); X.muzzle(51 + b, INK, 1); if (!A.shut || A.happy) { X.put(43, 56 + b, '#ff7f96'); X.put(44, 56 + b, '#ff7f96'); X.put(43, 55 + b, '#ff7f96'); X.put(44, 55 + b, '#ff7f96'); } X.sym(s => { for (let i = 0; i < 3; i++) X.put(44 + s * (9 + i) - (s < 0 ? 1 : 0), 52 + b, '#ff9d8a'); }); };
+      } },
+    corgi: { name: 'Corgi', rarity: 'rare', coats: { pembroke: coat('#e8863b', '#c45f2c', '#fff3e2'), tricolor: coat('#46315a', '#d9814a', '#fff3e2'), merle: coat('#8a93b8', '#4d4b78', '#fff3e2') },
+      anchors: { head: { x: 28, y: 46, w: 7 }, band: { x: 28, y: 46, hw: 12.5, cy: 55 }, eyes: { y: 53, dx: 4, s: 3, cx: 28 }, neck: { p: [[22, 66], [30, 70], [40, 62]], d: [29, 71] }, back: { side: 1, x: 52, y: 58, w: 12, b: 72 } }, draw(X) {
+        const { c, A } = X, b = A.br;
+        X.part(c.main, L => { L.circle(68 + A.wag * .5, 61 - Math.abs(A.wag), 3.6); }, 1); X.leg(c.belly, 39, 5, 74, .5, { far: 1 }); X.leg(c.belly, 63, 5, 74, 0, { far: 1 });
+        X.part(c.main, L => L.poly([[25, 62], [34, 58], [50, 58], [64, 59], [70, 64], [70, 74], [62, 78], [40, 79], [28, 78], [23, 70]]), 4, L => { X.tint(L, c.belly, (x, y) => y > 74.5 || (x < 34 + (y - 60) * .2)); X.tint(L, c.belly, X.oval(70, 71, 4, 6)); });
+        X.leg(c.belly, 28, 6, 75, 0); X.leg(c.belly, 57, 6, 75, .5);
+        return () => { X.sym(s => X.part(c.main, L => L.poly([[28 + s * 4, 49 + b], [28 + s * 9, 37 + b + A.ear], [28 + s * 12.5, 36 + b + A.ear], [28 + s * 13.8, 52 + b]]), 1, L => X.tint(L, '#f58fa5', X.oval(28 + s * 10.4, 44 + b, 1.8, 5)))); X.part(c.main, L => L.poly([[15, 55 + b], [18, 48 + b], [24, 45.5 + b], [32, 45.5 + b], [38, 48 + b], [41, 55 + b], [36, 62 + b], [28, 66 + b], [20, 62 + b]]), 3, L => { X.tint(L, c.belly, X.oval(28, 62 + b, 8, 6)); X.tint(L, c.belly, (x, y) => Math.abs(x - 28) < 1.2 + (y - 47 - b) * .12); if (c.mark === 'tri') X.sym(s => X.tint(L, c.second, X.oval(28 + s * 9, 59 + b, 4, 4))); });
+          X.eye('dot', 32, 53 + b); X.eye('dot', 20, 53 + b); X.F.grid(g('.NNNN. ..NN.. M.MM.M .M..M.'), 25, 58 + b, { N: [X.F.ramp(INK), 3], M: [X.F.ramp(INK), 3] }, 'pet'); X.put(27, 62 + b, '#ff7f96'); X.put(28, 62 + b, '#ff7f96'); };
+      } },
+    capybara: { name: 'Capybara', rarity: 'rare', coats: { classic: coat('#b8733f', '#8a4a34', '#d99a5e'), golden: coat('#e8b04d', '#b87a35', '#ffd98c'), cocoa: coat('#7a4a4a', '#563040', '#a3685c') },
+      anchors: { head: { x: 31, y: 38, w: 7 }, band: { side: 1, x: 36, y: 38, cy: 46 }, eyes: { y: 45, one: 27, s: 3 }, neck: { p: [[43, 46], [42, 58], [34, 68]], d: [36, 68] }, back: { side: 1, x: 58, y: 47, w: 13, b: 66 } }, draw(X) {
+        const { c, A } = X, b = A.br;
+        X.leg(c.second, 43, 5, 74, .5, { far: 1 }); X.leg(c.second, 66, 5, 74, 0, { far: 1 });
+        X.part(c.main, L => L.poly([[32, 52], [42, 46], [58, 46], [70, 50], [76, 60], [75, 72], [68, 78], [46, 79], [34, 76], [30, 64]]), 5, L => { X.tint(L, c.belly, (x, y) => y > 75 && x < 62); for (const [x, y] of [[52, 53], [58, 57], [64, 54], [50, 62], [68, 63], [60, 66]]) L.line([[x, y], [x + 2, y + 1]], 2); L.line([[62, 64], [60, 71], [63, 77]], 2); });
+        X.leg(c.main, 35, 7, 74, 0, { toe: c.second, toeH: 4 }); X.leg(c.main, 59, 7, 74, .5, { toe: c.second, toeH: 4 });
+        return () => { X.part(c.second, L => L.circle(39, 39 + b + A.ear, 3, 3.2), 1, null, { cast: 0 });
+          X.part(c.main, L => L.poly([[13, 48 + b], [15, 43 + b], [22, 40 + b], [31, 37.5 + b], [39, 39 + b], [43, 47 + b], [42, 58 + b], [34, 63 + b], [20, 63 + b], [14, 60 + b]]), 4, L => { X.tint(L, c.second, (x, y) => x < 18.5 - Math.abs(y - 49 - b) * .25 && y < 55 + b); X.tint(L, c.belly, (x, y) => y > 57 + b && x < 34); L.line([[15, 56 + b], [20, 57.5 + b], [24, 56 + b]], 1); for (const [x, y] of [[22, 52], [24, 54], [21, 55]]) L.px(x, y + b, 2); });
+          X.put(15, 48 + b, INK); X.put(16, 48 + b, INK); X.put(15, 49 + b, INK); X.eye('lazy', 25, 46 + b); X.part(c.second, L => L.circle(35.5, 40 + b, 2.6, 3), 1, L => X.tint(L, '#e8907a', X.oval(35.5, 40.5 + b, 1.2, 1.6))); for (let i = 0; i < 3; i++) X.put(28 + i, 51 + b, '#ff9d8a'); };
+      } },
+    bunny: { name: 'Bunny', rarity: 'common', coats: { snow: coat('#fff3f0', '#f3c6d0', '#ffffff', '', '#e2476f'), dutch: coat('#5b4468', '#5b4468', '#fff4ea', 'dutch', '#ffc94d'), honey: coat('#e0a468', '#b87648', '#ffe9cf', '', '#7a4a35') },
+      anchors: front(49, 11, 56, 4, 3, { neck: { p: [[37, 66], [44, 70], [51, 66]], d: [44, 71] }, back: { x: 44, y: 69, w: 11, b: 83 } }), draw(X) {
+        const { c, A } = X, b = A.br; X.part(c.belly, L => L.circle(58, 78 - Math.abs(A.wag) * .5, 4.2), 1);
+        X.part(c.main, L => { L.poly([[36, 66], [31, 76], [31, 85.9], [57, 85.9], [57, 76], [52, 66]]); }, 4, L => { X.tint(L, c.belly, X.oval(43.5, 74, 6, 7)); X.sym(s => L.line(at(s, [[7, 76], [9, 80], [6, 84]]), 2)); });
+        X.sym(s => X.part(c.mark ? c.belly : c.main, L => L.circle(44 + s * 6.5, 84, 5, 2.4), 1));
+        return () => { X.sym(s => X.part(c.main, L => L.poly(at(s, [[2, 53 + b], [3, 38 + b], [5.5 + (s > 0 ? A.ear * 2 : 0), 29 + b], [9, 31 + b], [10, 42 + b], [8, 53 + b]])), 1, L => X.tint(L, '#f58fa5', X.oval(44 + s * 6.3, 42 + b, 1.7, 8))));
+          X.part(c.main, L => L.poly([[32.5, 58 + b], [35, 51 + b], [40, 48 + b], [48, 48 + b], [53, 51 + b], [55.5, 58 + b], [52, 65 + b], [44, 68 + b], [36, 65 + b]]), 3, L => { if (c.mark) X.tint(L, c.belly, (x, y) => Math.abs(x - 44) < 1.5 + (y - 48 - b) * .28); else X.tint(L, c.belly, X.oval(44, 64 + b, 5, 3.4)); });
+          X.eyes('big', 4, 55 + b, c.iris); X.muzzle(61 + b, '#f2648a'); X.sym(s => { for (let i = 0; i < 2; i++) X.put(44 + s * (8.5 + i) - (s < 0 ? 1 : 0), 62 + b, '#ff9d8a'); }); };
+      } },
+    hamster: { name: 'Hamster', rarity: 'common', coats: { golden: coat('#eda04e', '#c06a35', '#fff3e0'), pearl: coat('#cfc9e6', '#8d86b8', '#ffffff'), cream: coat('#ffe1b3', '#e0a468', '#fffaf2') },
+      anchors: front(56, 13, 62, 4, 2, { neck: { p: [[34, 71], [44, 74], [54, 71]], d: [44, 75] }, back: { x: 44, y: 73, w: 13, b: 84 } }), draw(X) {
+        const { c, A } = X, b = A.br;
+        X.sym(s => X.part(c.main, L => L.circle(44 + s * 10, 57 + b, 4), 1, L => X.tint(L, '#f58fa5', X.oval(44 + s * 10, 57 + b, 2.1))));
+        X.sym(s => X.part('#f58fa5', L => L.circle(44 + s * 7, 85 - Math.round(A.lf(s > 0 ? .5 : 0) * 3), 4, 1.8), 1));
+        return () => { X.part(c.main, L => L.poly([[30, 69 + b], [32, 61 + b], [38, 56 + b], [50, 56 + b], [56, 61 + b], [58, 69 + b], [60, 77], [56, 84.5], [32, 84.5], [28, 77]]), 4, L => { X.tint(L, c.belly, X.oval(44, 79, 11, 9)); X.sym(s => X.tint(L, c.belly, X.oval(44 + s * 9.5, 69 + b, 5, 4.2))); X.tint(L, c.belly, X.oval(44, 69 + b, 10, 5)); L.line([[43.5, 56 + b], [43.5, 60 + b]], 3, X.F.ramp(c.second)); L.line([[42.5, 56 + b], [42.5, 59 + b]], 3, X.F.ramp(c.second)); });
+          X.eyes('bead', 5, 62 + b); X.muzzle(65 + b, '#f2648a'); X.sym(s => { for (let i = 0; i < 3; i++) X.put(44 + s * (9 + i) - (s < 0 ? 1 : 0), 67 + b, '#ff9d8a'); }); };
+      }, over(X) { const b = X.A.br; X.part('#7a5566', L => L.poly([[43.5, 72.5 + b], [46.5, 77 + b], [46, 81 + b], [41, 81 + b], [40.5, 77 + b]]), 0, L => X.tint(L, '#fff0dc', (x, y) => Math.abs(x - 43.5) < .8 && y > 74 + b), { cast: 1 }); X.sym(s => X.part('#ffa3b5', L => L.circle(43.5 + s * 4.4, 79 + b, 2, 1.8), 0, null, { cast: 0 })); } },
+    parrot: { name: 'Macaw', rarity: 'rare', coats: { scarlet: coat('#ef3b4f', '#ffc32e', '#2f7fe0'), lagoon: coat('#2aa6d8', '#ffc32e', '#3d4fc0'), lime: coat('#7ccb4a', '#ffd34d', '#ef4d7a') },
+      anchors: { head: { x: 39, y: 36, w: 6.5 }, band: { side: 1, x: 43, y: 36, cy: 45 }, eyes: { y: 42, one: 36, s: 3 }, neck: { p: [[31, 54], [38, 58], [49, 54]], d: [37, 59] }, back: { side: 1, x: 54, y: 57, w: 8, b: 74 } }, draw(X) {
+        const { c, A } = X, b = A.br;
+        X.part(c.belly, L => L.poly([[48, 72], [56, 70], [66 + A.wag, 85], [60 + A.wag, 86]]), 1, L => X.tint(L, c.main, (x, y) => x - 44 < (y - 60) * .62)); for (const [x0, q] of [[40, 0], [47, .5]]) { const x = x0 + Math.round(A.st(q) * 3), u = Math.round(A.lf(q) * 3); X.part('#6b5b7a', L => { L.poly([[x0, 79], [x0 + 2, 79], [x + 2, 85 - u], [x, 85 - u]], false); L.rect(x - 2, 84 - u, 5, 2); }, 0, null, { cast: 0 }); }
+        X.part(c.main, L => L.poly([[32, 50], [31, 62], [35, 75], [42, 81], [50, 80], [56, 70], [55, 58], [49, 49]]), 4);
+        X.part(c.main, L => L.poly([[46, 55], [54, 54], [59, 62], [60, 73], [56, 80], [50, 73], [46, 64]]), 2, L => { X.tint(L, c.second, (x, y) => y > 62 && y < 69); X.tint(L, c.belly, (x, y) => y >= 69); for (const x of [50, 54]) L.line([[x, 70], [x + 2, 78]], 1); });
+        return () => { X.part(c.main, L => { L.circle(40, 45 + b, 10, 9.5); }, 3, L => { X.tint(L, '#fff3e8', X.oval(35, 46 + b, 5, 5)); for (const y of [46, 48]) L.line([[36, y + b], [39, y + b]], 3, X.F.ramp(c.main)); }); X.part('#3a2348', L => L.poly([[32, 44 + b], [26, 45 + b], [24, 51 + b], [26, 55 + b], [29, 51 + b], [33, 51 + b]]), 1, L => X.tint(L, '#fff0dc', (x, y) => y < 49 + b && x > 25.5)); X.eye('bead', 35, 42 + b); };
+      } },
+    duck: { name: 'Duck', rarity: 'common', coats: { pekin: coat('#fffaf0', '#e6ddf0', '#ffffff'), mallard: coat('#9c7a68', '#1f8f6b', '#c9b5a8', 'mallard'), duckling: coat('#ffd84d', '#f0a832', '#ffe98c') },
+      anchors: { head: { x: 32, y: 44, w: 6 }, band: { side: 1, x: 35, y: 44, cy: 51 }, eyes: { y: 49, one: 28, s: 3 }, neck: { p: [[25, 61], [32, 65], [40, 61]], d: [30, 66] }, back: { side: 1, x: 52, y: 64, w: 10, b: 76 } }, draw(X) {
+        const { c, A } = X, b = A.br; for (const [x0, q] of [[41, 0], [50, .5]]) { const x = x0 + Math.round(A.st(q) * 3), u = Math.round(A.lf(q) * 2); X.part('#ff8a2b', L => { L.rect(x, 79, 2, 5 - u); L.poly([[x - 4, 86 - u], [x - 1, 83 - u], [x + 3, 83 - u], [x + 4, 86 - u]], false); }, 0, null, { cast: 0 }); }
+        X.part(c.main, L => L.poly([[26, 64], [32, 60], [42, 64], [56, 63], [66, 60 - A.wag * .7], [69, 58 - A.wag], [68, 68], [61, 78], [48, 82], [34, 80], [26, 73]]), 4, L => { if (c.mark) { X.tint(L, '#7a3f3a', (x, y) => x < 36 && y > 63); X.tint(L, '#fff4ea', (x, y) => x > 63); } else X.tint(L, c.belly, (x, y) => y > 75.5); });
+        X.part(c.second, L => L.poly([[42, 66], [52, 65], [63, 68], [58, 75], [47, 75], [41, 71]]), 2, L => { if (c.mark) { X.tint(L, c.belly, () => 1); X.tint(L, '#4a5fd8', (x, y) => x > 54 && y > 69 && y < 73); } L.line([[47, 70], [57, 71]], 1); });
+        return () => { const hc = c.mark ? c.second : c.main; X.part(hc, L => { L.poly([[23, 52 + b], [25, 45 + b], [32, 43 + b], [39, 46 + b], [41, 53 + b], [40, 63], [33, 66], [26, 63], [26, 57 + b]]); }, 3, L => { if (c.mark) X.tint(L, '#fff4ea', (x, y) => y > 60 && y < 62.5); if (c.mark) X.tint(L, '#7a3f3a', (x, y) => y >= 62.5); }); X.part('#ff8a2b', L => L.poly([[26, 51 + b], [19, 53 + b], [14, 55 + b], [17, 58 + b], [26, 57 + b]]), 1, L => L.line([[16, 56 + b], [25, 55 + b]], 1)); X.eye('bead', 27, 49 + b); for (let i = 0; i < 2; i++) X.put(30 + i, 54 + b, '#ff9d8a'); };
+      } },
+    turtle: { name: 'Turtle', rarity: 'common', coats: { moss: coat('#8ccf5a', '#3f8f6a', '#e8e08a', '#2b6658'), sunset: coat('#ffc27a', '#e8583f', '#ffe9a8', '#a83250'), ocean: coat('#7fdcd0', '#3d63c8', '#d8f3ff', '#2c3f96') },
+      anchors: { head: { x: 21, y: 54, w: 5.5 }, band: { side: 1, x: 25, y: 54, cy: 61 }, eyes: { y: 60, one: 18, s: 3 }, neck: { p: [[25, 72], [30, 73], [33, 66]], d: [29, 74] }, back: { side: 1, x: 50, y: 47, w: 12, b: 64 } }, draw(X) {
+        const { c, A } = X; X.part(c.main, L => L.poly([[66, 76], [75, 77 + A.wag * .5], [67, 81]], false), 1, null, { cast: 0 }); X.leg(c.main, 42, 5, 76, .5, { far: 1, reach: 2.4 }); X.leg(c.main, 64, 5, 76, 0, { far: 1, reach: 2.4 });
+        X.part(c.main, L => L.limb([[36, 74], [28, 72], [24, 66]], [5, 4.6, 4.2], 0, 2), 2);
+        X.leg(c.main, 34, 7, 76, 0, { reach: 2.4 }); X.leg(c.main, 56, 7, 76, .5, { reach: 2.4 });
+        X.part(c.second, L => L.poly([[30, 76], [31, 62], [38, 51], [50, 46], [62, 51], [69, 62], [70, 76]]), 5, L => { const r = X.F.ramp(c.line); L.line([[44, 49], [42, 58], [47, 66], [57, 66], [61, 58], [57, 49]], 3, r, false); L.line([[42, 58], [33, 62]], 3, r); L.line([[61, 58], [68, 62]], 3, r); L.line([[47, 66], [44, 75]], 3, r); L.line([[57, 66], [59, 75]], 3, r); });
+        X.part(c.belly, L => L.poly([[28, 75], [50, 73.5], [72, 75], [71, 79], [50, 80], [29, 79]]), 2);
+        return () => { const b = A.br; X.part(c.main, L => L.poly([[12, 62 + b], [14, 56 + b], [21, 53 + b], [28, 56 + b], [30, 63 + b], [26, 69 + b], [17, 69 + b]]), 2, L => { L.line([[13, 65 + b], [18, 66.5 + b], [22, 65 + b]], 1); X.tint(L, c.belly, (x, y) => y > 67 + b); }); X.eye('bead', 17, 59 + b); X.put(21, 64 + b, '#ff9d8a'); X.put(22, 64 + b, '#ff9d8a'); };
+      } },
+    frog: { name: 'Frog', rarity: 'common', coats: { leaf: coat('#6fc84a', '#3f9a4b', '#f3f0a8', '', '#ffc94d'), berry: coat('#f0446a', '#b02a5a', '#ffd0c2', '', '#ffe98c'), dart: coat('#3f7cf0', '#2a2a68', '#a8dcff', 'spots', '#ffe98c') },
+      anchors: front(60, 15, 56, 6, 3, { head: { x: 44, y: 59, w: 5.5 }, band: { x: 44, y: 55, hw: 16, cy: 66 }, neck: { p: [[33, 75], [44, 78.5], [55, 75]], d: [44, 78] }, back: { x: 44, y: 70, w: 17, b: 83 } }), over() {}, draw(X) {
+        const { c, A } = X, b = A.br, sp = L => { if (c.mark) for (const [x, y, r] of [[34, 64, 2], [53, 66, 2.4], [30, 80, 2.2], [58, 79, 2.2], [46, 62, 1.4]]) X.tint(L, c.second, X.oval(x, y + (y < 70 ? b : 0), r)); };
+        X.sym(s => X.part(c.main, L => { L.circle(44 + s * 13, 79, 6.5, 6); L.rect(44 + s * 15 - 6, 83, 12, 3); }, 2, sp)); X.part(c.main, L => L.poly([[34, 68], [31, 78], [35, 85], [53, 85], [57, 78], [54, 68]]), 3, L => X.tint(L, c.belly, X.oval(44, 78, 8, 8)));
+        X.sym(s => X.part(c.main, L => { L.limb([[44 + s * 8, 75], [44 + s * 7, 84]], [2.6, 2.2], 0, 2); L.circle(44 + s * 7.5, 85, 4, 1.6); }, 1));
+        return () => { X.part(c.main, L => { L.poly([[26, 68 + b], [30, 61 + b], [38, 59 + b], [50, 59 + b], [58, 61 + b], [62, 68 + b], [56, 75 + b], [44, 77 + b], [32, 75 + b]]); L.circle(35, 59 + b, 5.2); L.circle(53, 59 + b, 5.2); }, 3, L => { X.tint(L, c.belly, (x, y) => y > 70.5 + b + Math.abs(x - 44) * -.08); sp(L); L.line([[30, 68 + b], [37, 70.5 + b], [44, 71 + b], [51, 70.5 + b], [57, 68 + b]], 1); }); X.eyes('big', 6, 56 + b, c.iris); X.put(42, 65 + b, c.second); X.put(45, 65 + b, c.second); X.sym(s => { for (let i = 0; i < 3; i++) X.put(44 + s * (11 + i) - (s < 0 ? 1 : 0), 66 + b, '#ff9d8a'); }); };
+      } },
+    axolotl: { name: 'Axolotl', rarity: 'epic', coats: { blush: coat('#ffb3c4', '#ef3f78', '#ffe3e6'), midnight: coat('#4a4690', '#b23fd0', '#8a86d0'), gold: coat('#ffd873', '#ff7a4d', '#fff3c4') },
+      anchors: front(52, 14, 58, 7, 2, { neck: { p: [[36, 70], [44, 73], [52, 70]], d: [44, 74] }, back: { x: 44, y: 72, w: 11, b: 83 } }), draw(X) {
+        const { c, A } = X, b = A.br; X.part(c.main, L => L.poly([[50, 80], [60, 80], [68, 72 + A.wag], [72, 64 + A.wag], [74, 74 + A.wag], [68, 84], [54, 86]]), 2, L => X.tint(L, c.second, (x, y) => x > 68)); X.part(c.main, L => L.poly([[37, 68], [34, 78], [36, 85.5], [52, 85.5], [54, 78], [51, 68]]), 3, L => X.tint(L, c.belly, X.oval(44, 78, 6, 7))); X.sym(s => X.part(c.main, L => L.limb([[44 + s * 7, 73], [44 + s * 11, 78 + (s > 0 ? 0 : 0)]], [2.2, 2], 0, 2), 1));
+        X.sym(s => X.part(c.main, L => L.circle(44 + s * 6, 85 - Math.round(A.lf(s > 0 ? .5 : 0) * 3), 4, 1.8), 1));
+        return () => { X.sym(s => { for (const [x, y, i] of [[21, 48, 0], [24.5, 58, 1], [21, 68, 2]]) X.part(c.second, L => { const w = (i - 1) * A.wag * .5; L.limb([[44 + s * 12, 60 + b + (i - 1) * 3], [44 + s * (x - 3), y + 1 + b], [44 + s * x, y - 1 + b + w]], [2.2, 2, 1], 0, 2); for (let k = 0; k < 3; k++) { const q = .45 + k * .22, px = lerp(12, x, q), py = lerp(60 + (i - 1) * 3, y, q) + b; L.circle(44 + s * px, py - 2.4, 1.1, 1.9); } }, 1, null, { cast: 0 }); });
+          X.part(c.main, L => L.poly([[29, 62 + b], [31, 55 + b], [37, 51.5 + b], [51, 51.5 + b], [57, 55 + b], [59, 62 + b], [54, 69.5 + b], [44, 71.5 + b], [34, 69.5 + b]]), 3, L => { X.tint(L, c.belly, X.oval(44, 67.5 + b, 9, 3.6)); L.line([[38, 64 + b], [41, 66 + b], [44, 66.5 + b], [47, 66 + b], [50, 64 + b]], 1); }); X.eyes('bead', 8, 59 + b); X.sym(s => { for (let i = 0; i < 3; i++) X.put(44 + s * (9 + i) - (s < 0 ? 1 : 0), 64 + b, '#ff6f8f'); }); };
+      } },
+    redpanda: { name: 'Red panda', rarity: 'epic', coats: { russet: coat('#d9542f', '#4a2340', '#fff0dc'), ash: coat('#8f86b0', '#34284f', '#fdf3ff'), rose: coat('#f0718a', '#6b2850', '#fff0f0') },
+      anchors: front(39, 14, 47, 4, 3), draw(X) {
+        const { c, A } = X, b = A.br; X.part(c.main, L => L.limb([[54, 82], [66, 81], [72 + A.wag, 70], [69 + A.wag * 2, 57]], [4.5, 5.4, 5.4, 3.6], 0, 2), 2, L => X.tint(L, c.belly, (x, y) => Math.floor((y + x * .35) / 4.5) % 2 === 0));
+        sit(X, { top: 56, sh: 9, hip: 14, main: c.main, belly: c.second, bw: 8, bh: 14, sock: c.second });
+        return () => { X.sym(s => X.part(c.belly, L => L.poly(at(s, [[6, 43 + b], [10, 33 + b + A.ear], [16, 35 + b], [15, 46 + b]])), 1, L => X.tint(L, c.second, X.oval(44 + s * 11.6, 40 + b, 2.6, 4)))); X.part(c.main, L => L.poly([[29, 50 + b], [32, 42 + b], [38, 38.5 + b], [50, 38.5 + b], [56, 42 + b], [59, 50 + b], [53, 57 + b], [44, 59.5 + b], [35, 57 + b]]), 3, L => { X.sym(s => { X.tint(L, c.belly, X.oval(44 + s * 11.5, 51 + b, 4, 5)); X.tint(L, c.belly, X.oval(44 + s * 5.5, 44 + b, 2.6, 1.8)); X.tint(L, c.second, (x, y) => { const a = (x - 44) * s; return y > 51 + b && y < 57 + b && Math.abs(a - 7.5 - (y - 51 - b) * .25) < 1.1; }); }); X.tint(L, c.belly, X.oval(44, 54.5 + b, 5.2, 4)); }); X.eyes('dot', 5, 47 + b); X.muzzle(51 + b, INK, 1); };
+      } },
+    hedgehog: { name: 'Hedgehog', rarity: 'rare', coats: { chestnut: coat('#f6cfa0', '#7a4a50', '#fff0dc'), snow: coat('#fff0ea', '#b5a8d8', '#ffffff'), cinder: coat('#e8a878', '#3f2c58', '#ffe3c4') },
+      anchors: { head: { x: 30, y: 59, w: 5.5 }, band: { side: 1, x: 36, y: 57, cy: 68 }, eyes: { y: 66, one: 27, s: 3 }, neck: { p: [[40, 66], [39, 74], [33, 80]], d: [36, 77] }, back: { side: 1, x: 52, y: 55, w: 11, b: 72 } }, over() {}, draw(X) {
+        const { c, A } = X, b = A.br; for (const [x, q] of [[46, .5], [64, 0], [40, 0], [58, .5]]) if (A.walk || x === 40 || x === 58) X.part(c.main, L => L.circle(x + A.st(q) * 3, 84.5 - A.lf(q) * 2, 3.4, 2), 1);
+        X.part(c.second, L => { const n = 17; for (let i = 0; i <= n; i++) { const a = Math.PI * (1.02 + i / n * 1.08), x = 50 + Math.cos(a) * 19, y = 74 + Math.sin(a) * 18, p = 3.4, t = [-Math.sin(a), Math.cos(a)]; L.poly([[x + t[0] * 2.6, y + t[1] * 2.6], [x + Math.cos(a) * p, y + Math.sin(a) * p], [x - t[0] * 2.6, y - t[1] * 2.6], [50, 72]], false); } L.poly([[32, 78], [33, 66], [42, 57], [56, 56], [67, 64], [70, 76], [66, 83], [36, 83]]); }, 5, L => { for (let y = 60; y < 82; y += 5) for (let x = 36 + (y % 2) * 3; x < 70; x += 6) { L.line([[x, y], [x + 1, y - 3]], 2); } });
+        X.part(c.main, L => L.poly([[28, 76], [36, 78], [58, 79], [66, 82], [60, 85], [34, 85], [27, 81]]), 2);
+        return () => { X.part(c.main, L => L.poly([[14, 74 + b], [20, 69 + b], [24, 62 + b], [31, 59 + b], [37, 62 + b], [39, 71 + b], [35, 79 + b], [24, 79 + b], [17, 77 + b]]), 3, L => X.tint(L, c.belly, (x, y) => y > 74.5 + b)); X.part(c.main, L => L.circle(36, 62 + b + A.ear, 3.2), 1, L => X.tint(L, '#f58fa5', X.oval(36, 62.5 + b, 1.6))); X.part(INK, L => L.circle(14.5, 73.5 + b, 1.9), 0); X.eye('dot', 24, 66 + b); L2(X, b); };
+        function L2(X, b) { for (let i = 0; i < 3; i++) X.put(27 + i, 72 + b, '#ff9d8a'); X.put(20, 76 + b, INK); X.put(21, 76 + b, INK); X.put(19, 75 + b, INK); }
+      } },
+
+    // ---------- legendary ----------
+    meowl: { name: 'Meowl', rarity: 'legendary', aura: '#ffd34d', coats: { barn: coat('#c9854a', '#7a4660', '#fff0dc', '', '#ffc21f'), snowy: coat('#f4eeff', '#9a8fd0', '#ffffff', '', '#5fd0ff'), midnight: coat('#4b3a8a', '#2b1f5c', '#b9a6f0', '', '#ff5fa0') },
+      anchors: front(30, 16, 41, 5, 3.5, { neck: { p: [[32, 57], [44, 62], [56, 57]], d: [44, 63] }, back: { x: 44, y: 58, w: 15, b: 80 } }), draw(X) {
+        const { c, A } = X, b = A.br, r2 = X.F.ramp(c.second);
+        X.part(c.main, L => L.limb([[54, 78], [66, 80], [73 + A.wag, 71], [70 + A.wag * 2, 60]], [3.4, 3.2, 2.8, 2.4], 0, 2), 1, L => X.tint(L, c.second, (x, y) => Math.floor((y + x * .3)) % 7 < 3));
+        X.sym(s => X.part('#ffb02e', L => { for (const d of [-3, 0, 3]) { const u = Math.round(A.lf(s > 0 ? .5 : 0) * 3); L.limb([[44 + s * 7 + d * .6, 81 - u], [44 + s * 7 + d, 85 - u]], [1.5, 1.3], 0, 2); } }, 0, null, { cast: 0 }));
+        X.part(c.main, L => L.poly([[30, 54], [27, 66], [30, 78], [38, 83], [50, 83], [58, 78], [61, 66], [58, 54]]), 4, L => { X.tint(L, c.belly, X.oval(44, 68, 11, 15)); for (let y = 62, n = 0; y < 81; y += 4, n++) for (let x = 36 + (n & 1) * 3; x < 53; x += 6) { L.px(x, y, 3, r2); L.px(x + 1, y + 1, 3, r2); L.px(x + 2, y, 3, r2); } });
+        X.sym(s => X.part(c.main, L => L.poly(at(s, [[13, 54], [18, 60], [19.5 + (s > 0 ? Math.abs(A.wag) * .6 : 0), 70], [15, 81], [11, 74], [10, 62]])), 2, L => { X.tint(L, c.second, (x, y) => y > 70 || (Math.floor(y) % 5 === 0 && y > 59)); L.line(at(s, [[13, 72], [14.5, 79]]), 1); }));
+        return () => { ears(X, [[4, 33 + b], [14, 17 + b + A.ear], [16, 39 + b]], c.main, '#f58fa5', c.second);
+          // a cat's face inside an owl's head: wide and low, cheek tufts, round eyes set apart, small nose high between them
+          X.part(c.main, L => { L.poly([[26, 45 + b], [28, 37 + b], [35, 31 + b], [44, 30 + b], [53, 31 + b], [60, 37 + b], [62, 45 + b], [56, 54 + b], [44, 57 + b], [32, 54 + b]]); X.sym(s => L.poly(at(s, [[14, 44 + b], [20.5, 48 + b], [15, 49 + b], [18, 53 + b], [9, 54 + b]]), false)); }, 3, L => {
+            const lit = mix(c.main, c.belly, .42); X.sym(s => X.tint(L, lit, (x, y) => { const u = (x - 44) * s; return u > 1.5 && ((u - 8.5) / 8) ** 2 + ((y - 44 - b + (u - 8) * .25) / 7) ** 2 < 1; }));
+            X.sym(s => X.tint(L, c.belly, X.oval(44 + s * 3.4, 51 + b, 4.8, 3.6))); for (const x of [39.5, 43.5, 47.5]) for (const i of [0, 1]) L.line([[x + i - .5, 30 + b], [x + i - .5, (x === 43.5 ? 37 : 35) + b]], 3, r2); X.sym(s => { for (const y of [49, 52]) L.line(at(s, [[18, y + b], [15, y + b]]), 3, r2); }); });
+          X.eyes('meowl', 5, 40 + b); X.F.grid(g('NNNN .NN.'), 42, 47 + b, { N: [X.F.ramp('#f2648a'), 3] }, 'pet'); X.F.grid(g('M..MM..M .MM..MM.'), 40, 50 + b, { M: [X.F.ramp(INK), 3] }, 'pet'); X.sym(s => { for (let i = 0; i < 4; i++) { X.put(44 + s * (9 + i) - (s < 0 ? 1 : 0), 50 + b - (i >> 1), '#fff4ea', 3); if (i < 3) X.put(44 + s * (9 + i) - (s < 0 ? 1 : 0), 52 + b, '#fff4ea', 3); } }); };      } },
+    kitsune: { name: 'Yin-Yang Kitsune', rarity: 'legendary', aura: '#c79bff', coats: { taiji: coat('#fff6f0', '#34254f', '#ff5f8f', '', '#ff5f8f'), sunmoon: coat('#ffcf5c', '#3d3f9c', '#fff6f0', '', '#5fd0ff') },
+      anchors: front(41, 13, 49, 4, 3, { neck: { p: [[36, 60], [44, 64], [52, 60]], d: [44, 65] }, back: { x: 44, y: 63, w: 12, b: 81 } }), pre(X) {
+        const { c, A } = X, tw = mix(c.main, '#b49ae6', .4), td = mix(c.second, '#9a7ae0', .5);
+        const T = [[-72, 39], [-48, 49], [-25, 57], [72, 39], [48, 49], [25, 57], [0, 61], [-61, 44], [61, 44]].sort((p, q) => Math.abs(q[0]) - Math.abs(p[0])); T.forEach(([a, r], i) => { const w = Math.sin(A.t * 2.1 + i) * 2.4, q = (a + w) * Math.PI / 180, dx = Math.sin(q), dy = -Math.cos(q), k = r, side = a > 0; X.part(side ? td : tw, L => L.limb([[44, 78], [44 + dx * k * .4, 78 + dy * k * .36], [44 + dx * k * .78, 78 + dy * k * .74], [44 + dx * k * .98, 78 + dy * k * 1.02]], [2, 4, 5.6, .8], 0, 2), 2, L => { X.tint(L, side ? c.main : c.second, (x, y) => Math.hypot(x - 44, y - 78) > k * .9 + (Math.floor(x + y) % 3) * .7); L.line([[44 + dx * k * .5, 78 + dy * k * .46], [44 + dx * k * .76, 78 + dy * k * .72]], 2); }); });
+      }, draw(X) {
+        const { c, A } = X, b = A.br, dark = x => x > 44;
+        if (A.walk) stand(X, { top: 60, sh: 8, hip: 12, main: c.main, w: 5, after: L => X.tint(L, c.second, dark) });
+        else X.part(c.main, L => L.poly([[36, 60], [34, 70], [31, 78], [32, 85.9], [56, 85.9], [57, 78], [54, 70], [52, 60]]), 4, L => { X.tint(L, c.second, (x, y) => x > 44 - Math.sin((y - 60) / 26 * Math.PI * 2) * 4); X.tint(L, c.second, X.oval(47.5, 79.5, 1.7)); X.tint(L, c.main, X.oval(41.5, 66.5, 1.7)); });
+        return () => { X.sym(s => X.part(s < 0 ? c.main : c.second, L => L.poly(at(s, [[4, 44 + b], [12, 27 + b + A.ear], [14, 48 + b]]), false), 1, L => X.tint(L, c.belly, X.oval(44 + s * 10.2, 39 + b, 1.7, 4.5)))); X.part(c.main, L => L.poly([[30.5, 49 + b], [34, 43 + b], [40, 40.5 + b], [48, 40.5 + b], [54, 43 + b], [57.5, 49 + b], [52, 56 + b], [44, 62 + b], [36, 56 + b]]), 3, L => { X.tint(L, c.second, dark); X.tint(L, c.second, X.oval(41, 44 + b, 1.3, 1.3)); X.tint(L, c.main, X.oval(47, 44 + b, 1.3, 1.3)); X.sym(s => L.line(at(s, [[13, 52 + b], [9, 53 + b]]), 3, X.F.ramp('#ff5f8f'))); }); X.eye('fox', 48, 47 + b, false, c.iris, c.main); X.eye('fox', 48, 47 + b, true, c.iris); X.F.grid(g('.NN. .NN.'), 42, 57 + b, { N: [X.F.ramp(c.belly), 3] }, 'pet'); };
+      }, fx(X) { const { c, A } = X; for (const s of [-1, 1]) { const a = A.t * 2.1 + (s > 0 ? 0 : Math.PI), x = 44 + s * 35 + Math.cos(a) * 2, y = 27 + Math.sin(a) * 3; X.part(s < 0 ? c.second : c.main, L => L.circle(x, y, 3.2), 1, L => X.tint(L, s < 0 ? c.main : c.second, X.oval(x, y, 1.1)), { cast: 0 }); } } },
+  };
+
+  // ---------- accessories (Yin and Yang Van stock) ----------
+  const acc = (name, slot, color, color2) => ({ name, slot, color, color2, source: 'yin_yang_van' });
+  const ACC = {
+    party_hat: acc('Party hat', 'head', '#f2487a', '#ffe14d'), beret: acc('Beret', 'head', '#c9285f'), crown: acc('Crown', 'head', '#ffc94d', '#f2487a'), cowboy: acc('Cowboy hat', 'head', '#a5573f', '#ffe9a8'), bow: acc('Bow', 'head', '#ff6fa5'), yuzu: acc('Yuzu', 'head', '#ffb02e', '#5fae4a'), sprout: acc('Sprout', 'head', '#6fc84a'), flower_crown: acc('Flower crown', 'head', '#ff8fb8', '#fff0dc'), headphones: acc('Headphones', 'head', '#f7f1ea', '#f2487a'), halo: acc('Yang halo', 'head', '#ffe98c'), horns: acc('Yin horns', 'head', '#34254f', '#b23fd0'),
+    round: acc('Round glasses', 'eyes', '#2fc0a8'), shades: acc('Shades', 'eyes', '#34254f'), hearts: acc('Heart glasses', 'eyes', '#f2487a'), visor: acc('Visor', 'eyes', '#3fd0e0'),
+    bell: acc('Bell collar', 'neck', '#e8384f', '#ffc94d'), bandana: acc('Bandana', 'neck', '#3d7bf0', '#ffffff'), bowtie: acc('Bow tie', 'neck', '#7a4fe0'), scarf: acc('Scarf', 'neck', '#3f9f8a', '#fff0dc'), chain: acc('Gold chain', 'neck', '#ffc94d'), lei: acc('Flower lei', 'neck', '#ff8fb8', '#ffe14d'), taiji: acc('Yin-yang pendant', 'neck', '#fff6f0', '#34254f'),
+    cape: acc('Cape', 'back', '#c9285f', '#ffc94d'), backpack: acc('Backpack', 'back', '#ff9a3d', '#fff0dc'), wings: acc('Angel wings', 'back', '#fff6ff', '#c9b5ee'), balloon: acc('Balloon', 'back', '#f2487a')
+  };
+  const OFF = { slot: 'acc' };
+  function wear(X, a, A0, phase) {
+    const { F, A } = X, d = ACC[a.id]; if (!d) return; const col = a.color || (far(d.color, X.c.main) < 70 ? mix(d.color, '#ffffff', .5) : d.color), /* stock colour is lightened when it would vanish on the pet */ c2 = a.color2 || d.color2 || '#ffffff', id = a.id, b = A.br, P = (h, f, k, aft, o) => X.part(h, f, k, aft, Object.assign({ slot: 'acc:' + d.slot }, o)), put = (x, y, h, l = 3) => F.put(Math.round(x), Math.round(y), F.ramp(h), l, 'acc:' + d.slot);
+    const flower = (x, y, h, m) => { for (const [i, j] of [[0, -1], [-1, 0], [1, 0], [0, 1]]) put(x + i, y + j, h, j > 0 || i > 0 ? 2 : 3); put(x, y, m); }, bloom = (x, y, h, m) => { for (let j = -2; j <= 2; j++) for (let i = -2; i <= 2; i++) if (Math.abs(i) + Math.abs(j) < 4 && (i || j)) put(x + i, y + j, h, j > 1 || i > 1 ? 2 : j < -1 && i < 1 ? 4 : 3); for (const [i, j] of [[0, 0], [-1, 0], [0, -1], [-1, -1]]) put(x + i + .5, y + j + .5, m); };
+    if (d.slot === 'head' && phase === 'front') {
+      const { x, w } = A0.head, y = A0.head.y + b + 1;
+      if (id === 'party_hat') { P(col, L => L.poly([[x - w * .8, y + 1], [x + .5, y - 15], [x + w * .8, y + 1]], false), 2, L => X.tint(L, c2, (p, q) => Math.floor((q + p * .5) / 3) % 2 === 0)); P(c2, L => L.circle(x + .5, y - 15, 2.4), 1, null, { cast: 0 }); }
+      if (id === 'beret') { P(col, L => L.poly([[x - w * 1.1, y + 1], [x - w * 1.5, y - 3], [x - w, y - 7], [x + w * .4, y - 7], [x + w * 1.2, y - 3], [x + w * 1.05, y + 1]]), 3); put(x - 1, y - 8, col, 2); put(x - 1, y - 9, col, 2); }
+      if (id === 'crown') P(col, L => L.poly([[x - w * .9, y + 1], [x - w * 1.05, y - 8], [x - w * .45, y - 4], [x, y - 10], [x + w * .45, y - 4], [x + w * 1.05, y - 8], [x + w * .9, y + 1]], false), 2, L => { X.tint(L, c2, X.oval(x, y - 2, 1.4)); for (const s of [-1, 1]) X.tint(L, '#5fe0ff', X.oval(x + s * w * .6, y - 2, 1.1)); });
+      if (id === 'cowboy') { P(col, L => L.poly([[x - w * .85, y], [x - w * .75, y - 8], [x - w * .3, y - 10], [x, y - 8], [x + w * .3, y - 10], [x + w * .75, y - 8], [x + w * .85, y]]), 3, L => X.tint(L, c2, (p, q) => q > y - 3)); P(col, L => L.poly([[x - w * 1.9, y - 4], [x - w * 1.4, y + 1], [x, y + 2], [x + w * 1.4, y + 1], [x + w * 1.9, y - 4], [x + w, y - 1], [x - w, y - 1]]), 2); }
+      if (id === 'bow') { const bx = x + w * .75, by = y - 1; for (const s of [-1, 1]) P(col, L => L.poly([[bx, by], [bx + s * 6.5, by - 4.5], [bx + s * 6.5, by + 4]], false), 1, null, { cast: 1 }); P(col, L => L.circle(bx, by, 1.9), 1); }
+      if (id === 'yuzu') { P(col, L => L.circle(x, y - 4, 5.4, 4.8), 2); P(c2, L => L.poly([[x, y - 9], [x + 5, y - 12], [x + 6, y - 9]]), 1, null, { cast: 0 }); put(x - .5, y - 9, '#6b4a3c'); }
+      if (id === 'sprout') { for (let i = 0; i < 6; i++) put(x - .5, y - i, '#3f8f4a', 3); for (const s of [-1, 1]) P(col, L => L.poly([[x - .5, y - 5], [x - .5 + s * 3, y - 10 + A.wag * s * .4], [x - .5 + s * 8, y - 9 + A.wag * s * .4], [x - .5 + s * 5, y - 5]]), 1, null, { cast: 0 }); }
+      if (id === 'flower_crown') { for (let q = -1; q <= 1.01; q += .1) { put(x + q * w * 1.25, y + 2 - (1 - q * q) * 3, '#5fae4a', q > .2 ? 2 : 3); put(x + q * w * 1.25, y + 3 - (1 - q * q) * 3, '#3f8f4a', 3); } for (const q of [-.5, .5]) flower(x + q * w * 1.2, y + 1 - (1 - q * q) * 3, c2, '#ffb02e'); for (const q of [-1, 0, 1]) bloom(x + q * w * 1.2, y + 1 - (1 - q * q) * 3, col, '#ffe14d'); }
+      if (id === 'headphones') { const B = A0.band, y0 = B.y + b - 2, cy = B.cy + b; if (B.side) { P(col, L => L.limb([[B.x + 1, cy], [B.x, (cy + y0) / 2], [B.x - 3, y0]], [1.5, 1.5, 1.5], 0, 2), 1); P(c2, L => L.circle(B.x + 1, cy, 4, 5), 2); } else { P(col, L => L.fill(0, y0 - 2, F.W, cy, (p, q) => { const r = Math.hypot((p - B.x) / (B.hw + 2), (q - cy) / (cy - y0)); return q < cy && r < 1.04 && r > .86; }), 1, null, { cast: 1 }); for (const s of [-1, 1]) P(c2, L => L.circle(B.x + s * (B.hw + 1), cy, 3.4, 5), 1); } }
+      if (id === 'halo') { const yy = y - 9 + Math.round(Math.sin(A.t * 2.1)); P(col, L => L.fill(x - w * 1.5, yy - 4, x + w * 1.5, yy + 4, (p, q) => { const r = ((p - x) / (w * 1.15)) ** 2 + ((q - yy) / 2.8) ** 2; return r < 1 && r > .34; }), 0, L => L.each((p, q, i) => { if (q > yy) L.lv[i] = 4; }), { cast: 0 }); }
+      if (id === 'horns') for (const s of [-1, 1]) P(col, L => L.poly([[x + s * w * .35, y + 2], [x + s * w * .8, y - 6], [x + s * w * 1.5, y - 10], [x + s * w * 1.35, y - 3], [x + s * w * 1.05, y + 2]]), 1, L => X.tint(L, c2, (p, q) => q < y - 5));
+    }
+    if (d.slot === 'eyes' && phase === 'front') {
+      // lenses are fitted to the eyes the pet has just drawn, so they always sit over them
+      const E = (A.eyeBox || []).slice().sort((p, q) => p.x0 - q.x0), one = E.length === 1, gap = one ? 99 : (E[1].x0 + E[1].x1 - E[0].x0 - E[0].x1) / 2; if (!E.length) return;
+      const lens = E.map(e => ({ x: (e.x0 + e.x1) / 2, y: (e.y0 + e.y1) / 2, rx: Math.min(Math.max(3.5, (e.x1 - e.x0) / 2 + 1), gap / 2), ry: Math.max(2.5, (e.y1 - e.y0) / 2 + .6) })), l0 = lens[0], l1 = lens[lens.length - 1], bar = Math.floor(l0.y - .5);
+      if (id === 'visor') { const x0 = Math.floor(l0.x - l0.rx - 1), x1 = Math.ceil(one ? l0.x + l0.rx + 4 : l1.x + l1.rx + 1), y0 = Math.floor(l0.y - l0.ry - .5), y1 = Math.ceil(l0.y + l0.ry + .5); P(col, L => L.rect(x0, y0, x1 - x0, y1 - y0), 0, L => { L.each((p, q, i) => { const k = p - x0 + q - y0; L.lv[i] = (k > 4 && k < 7) || (k > 8 && k < 10) ? 5 : q >= y1 - 2 ? 1 : 3; }); }, { cast: 1 }); return; }
+      for (const { x: lx, y: ly, rx, ry } of lens) {
+        if (id === 'hearts') { const h = Math.max(rx, ry) + .6; P(col, L => { L.circle(lx - h * .48, ly - h * .3, h * .66); L.circle(lx + h * .48, ly - h * .3, h * .66); L.poly([[lx - h * 1.1, ly - .2], [lx + h * 1.1, ly - .2], [lx + h * .55, ly + h * .72], [lx, ly + h * 1.25], [lx - h * .55, ly + h * .72]], false); }, 1, L => { L.px(lx - 2, ly - 2, 5); L.px(lx - 1, ly - 2, 5); L.px(lx - 2, ly - 1, 5); }, { cast: 1 }); }
+        else if (id === 'round') { const h = Math.max(rx, ry); P(col, L => L.fill(lx - h - 2, ly - h - 2, lx + h + 2, ly + h + 2, (p, q) => { const k = Math.hypot(p - lx, q - ly); return k < h + .7 && k > h - .45; }), 0, null, { cast: 0 }); }
+        else P(col, L => L.poly([[lx - rx - .3, ly - ry], [lx + rx + .3, ly - ry], [lx + rx + .1, ly + ry - .6], [lx + rx - 1.2, ly + ry + .4], [lx - rx + 1.2, ly + ry + .4], [lx - rx - .1, ly + ry - .6]], false), 1, L => { L.px(lx - 1, ly - ry + 1, 5); L.px(lx - 2, ly - ry + 2, 5); L.px(lx, ly - ry + 1, 5); }, { cast: 0 });
+      }
+      if (one) for (let i = 0; i < 7; i++) put(l0.x + l0.rx + i, bar, col, 2); else for (let p = Math.ceil(l0.x + l0.rx); p < l1.x - l1.rx; p++) put(p, bar, col, 2);
+    }
+    if (d.slot === 'neck' && phase === 'neck') {
+      const { p, d: q } = A0.neck, band = (h, r, aft) => P(h, L => L.limb(p, [r, r * 1.05, r], 0, 2), 1, aft, { cast: 2 });
+      if (id === 'bell') { band(col, 1.5); P(c2, L => L.circle(q[0], q[1] + 1.6, 2.6), 1, L => { L.px(q[0] - .5, q[1] + 2.4, 1); L.px(q[0] - .5, q[1] + 3.4, 1); }); }
+      if (id === 'chain') { band(col, 1.1, L => L.each((x, y, i) => { if ((x + y) % 3 === 0) L.lv[i] = 2; })); P(col, L => L.circle(q[0], q[1] + 2.5, 3.6), 1, null, { cast: 1 }); for (const [i, j] of [[0, -2], [-1, -2], [-2, -1], [-2, 0], [-1, 1], [0, 1]]) put(q[0] + i + .5, q[1] + 3 + j, '#7a3a2c'); }
+      if (id === 'taiji') { band('#b23f5f', 1); P('#ffc94d', L => L.circle(q[0], q[1] + 3, 5), 0); P(col, L => L.circle(q[0], q[1] + 3, 4), 0, L => { X.tint(L, c2, (x, y) => { const X0 = x - q[0], Y0 = y - q[1] - 3; return Math.hypot(X0, Y0 + 2) < 2 ? false : Math.hypot(X0, Y0 - 2) < 2 ? true : X0 > 0; }); }); put(q[0] - .5, q[1] + 1, c2); put(q[0] - .5, q[1] + 5, col); }
+      if (id === 'bandana') { band(col, 1.8); P(col, L => L.poly([[p[0][0] + 1, p[0][1]], [p[1][0], p[1][1] - 2], [p[2][0] - 1, p[2][1]], [q[0], q[1] + 8]], false), 3, L => X.tint(L, c2, (x, y) => Math.floor(x) % 4 === 0 && Math.floor(y) % 4 === 1)); }
+      if (id === 'scarf') { P(col, L => L.poly([[q[0] + 2, q[1] - 2], [q[0] + 7, q[1] - 2], [q[0] + 8, q[1] + 9], [q[0] + 3, q[1] + 9]], false), 1, L => X.tint(L, c2, (x, y) => Math.floor(y - q[1] + 40) % 4 === 3)); band(col, 2.9, L => X.tint(L, c2, x => Math.floor(x) % 6 < 2)); }
+      if (id === 'lei') { band('#5fae4a', .8); for (let i = 0; i <= 6; i++) { const t = i / 6, k = t < .5 ? 0 : 1, u = t < .5 ? t * 2 : t * 2 - 1, bow = k ? (1 - u) * u : u * (1 - u); (i & 1 ? flower : bloom)(lerp(p[k][0], p[k + 1][0], u), lerp(p[k][1], p[k + 1][1], u) + bow * 3, i & 1 ? c2 : col, i & 1 ? '#ff7a4d' : '#fff0dc'); } }
+      if (id === 'bowtie') { band(col, .9); for (const s of [-1, 1]) P(col, L => L.poly([[q[0], q[1]], [q[0] + s * 7, q[1] - 4.4], [q[0] + s * 7, q[1] + 4.4]], false), 1, null, { cast: 1 }); P(col, L => L.circle(q[0], q[1], 2.1), 1, null, { cast: 0 }); }
+    }
+    if (d.slot === 'back') {
+      const K = A0.back, side = K.side, { x, y, w, b: yb } = K;
+      if (phase === 'behind' && !side) {
+        if (id === 'cape') P(col, L => L.poly([[x - w * .6, y - 4], [x - w * 1.35, yb - 8], [x - w * 1.75 - A.wag * .5, yb + 3], [x, yb + 2], [x + w * 1.75 + A.wag * .5, yb + 3], [x + w * 1.35, yb - 8], [x + w * .6, y - 4]]), 5);
+        if (id === 'wings') for (const s of [-1, 1]) { const f = A.wag * .8; P(col, L => L.poly([[x + s * w * .5, y + 8], [x + s * w, y - 4], [x + s * (w + 10), y - 12 - f], [x + s * (w + 17), y - 8 - f], [x + s * (w + 15), y - 1 - f], [x + s * (w + 12), y + 1], [x + s * (w + 10), y + 7], [x + s * (w + 5), y + 8], [x + s * (w + 1), y + 13]]), 3, L => { L.line([[x + s * (w + 3), y + 4], [x + s * (w + 14), y - 3 - f]], 2); L.line([[x + s * (w + 2), y + 8], [x + s * (w + 9), y + 4]], 2); X.tint(L, c2, (p, q) => Math.abs(p - x) > w + 13); }); }
+        if (id === 'backpack') P(col, L => L.poly([[x - w * 1.2, y - 2], [x - w * 1.45, y + 8], [x - w * 1.3, yb - 4], [x + w * 1.3, yb - 4], [x + w * 1.45, y + 8], [x + w * 1.2, y - 2]]), 4);
+      }
+      if (phase === 'neck' && !side) {
+        if (id === 'cape') { const p = A0.neck.p; P(col, L => L.limb(p, [1.6, 1.8, 1.6], 0, 2), 1); P(c2, L => L.circle(...A0.neck.d, 1.9), 1); }
+        if (id === 'backpack') for (const s of [-1, 1]) P(col, L => L.limb([[x + s * w * .62, y - 3], [x + s * w * .7, y + 5], [x + s * w * .95, y + 12]], [1.4, 1.4, 1.3], 0, 2), 1, L => X.tint(L, c2, (p, q) => q > y + 5 && q < y + 7));
+      }
+      if (phase === 'neck' && side) {
+        if (id === 'cape') { P(col, L => L.poly([[x - w, y - 1], [x + w * .8, y - 1], [x + w * 1.25, yb + 4], [x - w * .9, yb + 1]]), 4, L => X.tint(L, c2, (p, q) => q > yb - .5)); }
+        if (id === 'backpack') { for (const k of [-5, 6]) P(col, L => L.limb([[x + k, y + 4], [x + k, yb + 3]], [1.3, 1.3], 0, 2), 1, L => X.tint(L, '#7a3a4a', () => 1)); P(col, L => L.poly([[x - 9, y + 8], [x - 9, y - 3], [x - 5, y - 7], [x + 6, y - 7], [x + 10, y - 3], [x + 10, y + 8]]), 3, L => { X.tint(L, c2, (p, q) => Math.abs(q - y) < 1); X.tint(L, '#7a3a4a', (p, q) => Math.abs(p - x - .5) < 1.1 && q > y - 1.5 && q < y + 3); L.line([[x - 6, y + 5], [x + 7, y + 5]], 1); }); }
+        if (id === 'wings') { const f = A.wag * .8; P(col, L => L.poly([[x - 6, y + 6], [x - 5, y - 4], [x + 3, y - 14 - f], [x + 14, y - 17 - f], [x + 14, y - 10 - f], [x + 11, y - 7], [x + 10, y - 2], [x + 6, y + 1], [x + 2, y + 7]]), 3, L => { L.line([[x - 2, y], [x + 11, y - 11 - f]], 2); L.line([[x, y + 3], [x + 8, y - 4]], 2); X.tint(L, c2, (p) => p > x + 11); }); }
+      }
+      if (id === 'balloon' && phase === 'behind') { const bx = (side ? Math.min(74, x + 14) : 74) + A.wag * .6, by = side ? y - 27 : y - 32, yy = Math.max(12, by) + (A.hop || 0); for (let i = 0; i <= 30; i++) { const t = i / 30; put(lerp(side ? x : x + w * .6, bx, t) + Math.sin(t * 5) * 1.2, lerp(y + 8, yy + 8, t), '#fff0dc', 2); } P(col, L => { L.circle(bx, yy, 6.6, 7.8); L.poly([[bx - 2, yy + 9.5], [bx, yy + 7], [bx + 2, yy + 9.5]], false); }, 3, L => { L.px(bx - 3, yy - 4, 5); L.px(bx - 4, yy - 3, 5); L.px(bx - 4, yy - 2, 5); }, { cast: 0 }); }
+    }
+  }
+
+  // At most two accessories, and only one per anchor. Later picks replace earlier ones.
+  CT.equipPet = function (pet, id, opts = {}) {
+    const d = ACC[id]; if (!d) return pet.accessories || []; let l = (pet.accessories || []).filter(a => ACC[a.id] && ACC[a.id].slot !== d.slot); if (l.length >= MAX) l = l.slice(l.length - MAX + 1);
+    return pet.accessories = [...l, Object.assign({ id }, opts)];
+  };
+  CT.petAccessories = list => { const used = {}, out = []; for (const a of list || []) { const d = ACC[a.id]; if (d && !used[d.slot] && out.length < MAX) { used[d.slot] = 1; out.push(a); } } return out; };
+
+  // Colours = coat preset, or shiny palette, with any per-part overrides from pet.colors on top.
+  function petColors(sp, pet, sh, t) {
+    const c = Object.assign({}, sp.coats[pet.coat] || Object.values(sp.coats)[0], sh && sh.colors);
+    if (sh && sh.cycle) { const n = sh.cycle.length, k = Math.floor((t * 2.1 / Math.PI / 2 * n) % n + n) % n; c.second = c.pat = sh.cycle[k]; }
+    if (PATTERNS[pet.pattern]) c.pattern = pet.pattern;
+    for (const k in pet.colors || {}) if (k in c && /^#[0-9a-f]{6}$/i.test(pet.colors[k])) { if (k === 'second' && c.pat === c.second) c.pat = pet.colors[k]; c[k] = pet.colors[k]; }
+    return c;
+  }
+  const rgb = h => { const n = parseInt(h.slice(1), 16); return [n >> 16, n >> 8 & 255, n & 255]; }, far = (a, b) => { a = rgb(a); b = rgb(b); return Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]); };
+  // Rarity tiers: weight is the chance in percent when rollPet() picks the species itself. fx: 1 twinkles, 2 thin glow, 3 full aura.
+  const TIERS = { common: { name: 'Common', weight: 60, color: '#77708c', fx: 0 }, rare: { name: 'Rare', weight: 27, color: '#2f80ed', fx: 1 }, epic: { name: 'Epic', weight: 10, color: '#a445e0', fx: 2 }, legendary: { name: 'Legendary', weight: 3, color: '#e08a00', fx: 3 } };
+  CT.SHINY_CHANCE = 1 / 50;
+  CT.rollTier = function (rng = Math.random) { const l = Object.keys(TIERS).filter(k => TIERS[k].weight > 0 && Object.values(PETS).some(p => p.rarity === k)); let q = rng() * l.reduce((a, k) => a + TIERS[k].weight, 0); return l.find(k => (q -= TIERS[k].weight) < 0) || l[0]; };
+  // Rolls a new pet. Leave species out to roll the tier and species too. Returns plain data to save. Pass rng for server-side or seeded rolls.
+  CT.rollPet = function (species, o = {}) {
+    const rng = o.rng || Math.random, any = l => l[Math.floor(rng() * l.length)];
+    if (!species) { const tier = CT.rollTier(rng); species = any(Object.keys(PETS).filter(k => PETS[k].rarity === tier)); }
+    const sp = PETS[species], pet = { species, coat: any(Object.keys(sp.coats)), accessories: [] };
+    if (rng() < (o.shinyChance === undefined ? CT.SHINY_CHANCE : o.shinyChance)) { pet.shiny = any(Object.keys(sp.shiny)); return pet; }
+    if (!sp.genes) return pet; // most pets roll one of their own skins
+    const G = sp.genes, c = pet.colors = {}; c.main = any(G.main);
+    for (const k of Object.keys(sp.parts)) if (k !== 'main') c[k] = any(G[k].filter(h => far(h, c.main) > (k === 'iris' ? 120 : 50)));
+    return pet;
+  };  function glint(r, t) { // a band of light that sweeps across shiny pets once per idle loop
+    const { width: W, height: H, data: D } = r, x0 = ((t * 2.1 / Math.PI / 2) % 1) * 190 - 30;
+    for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const i = y * W + x, d = x + y * .6 - x0; if (r.slots[i] !== 'pet' || !D[i * 4 + 3] || !(d > 0 && d < 5 || d > 7 && d < 9)) continue; for (let k = 0; k < 3; k++) D[i * 4 + k] += (255 - D[i * 4 + k]) * .5; }
+  }
+
+  // o: view 'front' | 'side', anim 'idle' | 'walk', t seconds, flip (side view faces right), mood, blink, aura
+  CT.renderPet = function (pet, o = {}) {
+    const sp = PETS[pet.species] || PETS.cat, V = o.view && sp.views && sp.views[o.view] || sp, side = (o.view || sp.native) === 'side', ft = o.fxT === undefined ? o.t || 0 : o.fxT;
+    const sh = sp.shiny && sp.shiny[pet.shiny], c = petColors(sp, pet, sh, ft), F = new CT.Frame(STYLE), X = ctx(F, pet, c, o), A = X.A, list = CT.petAccessories(pet.accessories);
+    A.side = side; A.eyes = V.anchors.eyes; const u = A.walk && sp.hop ? (A.ph - .2) / .65 : 0; A.hop = u > 0 && u < 1 ? Math.round(Math.sin(u * Math.PI) * 6) : 0; if (A.hop) A.br = 0;
+    const each = ph => list.forEach(a => wear(X, a, V.anchors, ph)), top = fn => { A.head = 1; A.n = 0; fn(); A.head = 0; };
+    if (V.pre) V.pre(X); if (V.fx) V.fx(X); each('behind'); const head = V.draw(X);
+    // species whose head and body are one shape wear neck items on top of it
+    if (V.over) { top(head); each('neck'); V.over(X); } else { each('neck'); top(head); }
+    // eyes sit under hats
+    list.slice().sort((a, b) => (ACC[a.id].slot === 'head') - (ACC[b.id].slot === 'head')).forEach(a => wear(X, a, V.anchors, 'front'));
+    const r = F.toRGBA(); r.eyes = A.eyeBox || []; if (A.hop) shift(r, A.hop); else if (A.walk && !side) sway(r, Math.round(A.st(0))); if (sh && o.aura !== false) glint(r, ft); const fx = sh ? 3 : (TIERS[sp.rarity] || TIERS.common).fx; if (fx && o.aura !== false) aura(r, sh ? sh.aura : sp.aura || (fx === 2 ? '#c58bff' : '#7fc4ff'), ft, !!sh, fx); if (o.flip && side) mirror(r); return r;
+  };
+  // the patterns that visibly change a given pet (a duck has no legs to put socks on)
+  const fits = {};
+  CT.petPatternsFor = species => fits[species] || (fits[species] = Object.keys(PATTERNS).filter(p => { if (p === 'solid') return true; const q = { species, colors: { main: '#e0a060', second: '#402060', belly: '#ffffff' } }; return ['front', 'side'].every(view => { const a = CT.renderPet({ ...q, pattern: 'solid' }, { view, aura: false }).data, b = CT.renderPet({ ...q, pattern: p }, { view, aura: false }).data; let n = 0; for (let i = 0; i < a.length; i += 4) if (a[i] !== b[i] || a[i + 2] !== b[i + 2]) n++; return n > 14; }); }));
+  function shift(r, n) { const { width: W, height: H, data: D, slots: S } = r, m = n * W; D.copyWithin(0, m * 4); D.fill(0, (H - n) * W * 4); for (let i = 0; i < W * H; i++) S[i] = i + m < W * H ? S[i + m] : null; }
+  function sway(r, n) { if (!n) return; const { width: W, height: H, slots: S } = r, P = new Uint32Array(r.data.buffer), p = P.slice(), s = S.slice(); for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const q = x - n, ok = q >= 0 && q < W; P[y * W + x] = ok ? p[y * W + q] : 0; S[y * W + x] = ok ? s[y * W + q] : null; } }
+  function mirror(r) { const { width: W, height: H, slots: S } = r, P = new Uint32Array(r.data.buffer); for (let y = 0; y < H; y++) { P.subarray(y * W, y * W + W).reverse(); const s = S.slice(y * W, y * W + W).reverse(); for (let x = 0; x < W; x++) S[y * W + x] = s[x]; } }
+  function aura(r, hex, t, shiny, fx) { // rare: a few twinkles; epic: a thin glow; legendary and shiny: soft halo and drifting sparkles
+    const { width: W, height: H, data: D } = r, n = parseInt(hex.slice(1), 16), col = [n >> 16, n >> 8 & 255, n & 255], on = new Uint8Array(W * H); for (let i = 0; i < W * H; i++) on[i] = D[i * 4 + 3] ? 1 : 0; const pulse = .5 + .5 * Math.sin(t * 2.1);
+    if (fx > 1) for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const i = y * W + x; if (on[i] || y > STYLE.ground - 1) continue; let d = 9; for (let b = -2; b <= 2; b++) for (let a = -2; a <= 2; a++) { const X = x + a, Y = y + b; if (X >= 0 && Y >= 0 && X < W && Y < H && on[Y * W + X]) d = Math.min(d, Math.hypot(a, b)); } if (d <= 1.01) D.set([...col, fx === 2 ? 70 + Math.round(pulse * 60) : 190], i * 4); else if (d <= 2.01 && fx > 2) D.set([...col, 55 + Math.round(pulse * 45)], i * 4); }
+    [[10, 30, 0], [78, 26, 1.1], ...(fx < 2 ? [] : [[6, 56, 2.3]]), ...(fx < 3 ? [] : [ [82, 50, 3.1], [20, 14, 4.2], [67, 12, 5.2]]), ...(shiny ? [[34, 18, .6], [84, 38, 1.8], [4, 42, 3.6], [52, 34, 2.8], [3, 72, 5]] : [])].forEach(([x, y, p]) => { const s = Math.sin(t * 2.1 + p), yy = y - Math.round(((t * 2.1 / Math.PI / 2 * 3 + p) % 3)); if (s < -.2) return; const pts = s > .5 ? [[0, 0], [1, 0], [-1, 0], [0, 1], [0, -1], [0, 2], [0, -2], [2, 0], [-2, 0]] : [[0, 0], [1, 0], [-1, 0], [0, 1], [0, -1]]; for (const [a, b] of pts) { const X = x + a, Y = yy + b, i = Y * W + X; if (X < 0 || Y < 0 || X >= W || Y >= H || on[i]) continue; D.set(a || b ? [...col, 255] : [255, 255, 255, 255], i * 4); } });
+  }
+  CT.petPatterns = PATTERNS; CT.petTiers = TIERS; CT.PET_WALK_SECONDS = WALK; CT.PET_IDLE_SECONDS = Math.PI * 2 / 2.1;
+  CT._petKit = { at, ears, sit, stand, front, mix, coat, g };
+  CT.pets = PETS; CT.petCatalog = ACC; CT.petStyle = STYLE; CT.PET_MAX_ACCESSORIES = MAX; void OFF; void clamp;
+})(typeof globalThis !== 'undefined' ? globalThis : window);
+
+// CT modular rig - the second view of every pet, plus skins and shinies.
+// pets.js holds each pet's first view. This file adds the other one, so every pet has front and side.
+(function (root) {
+  const CT = root.CTRig, P = CT.pets, { at, ears, sit, stand, front, mix, g } = CT._petKit;
+  const INK = '#2a1538', BLUSH = '#ff9d8a', NOSE = '#e8748c';
+  const side = (hx, hy, w, one, ey, nk, bx, by, bw, bb, o = {}) => Object.assign({ head: { x: hx, y: hy, w }, band: { side: 1, x: hx + 7, y: hy, cy: ey + 5 }, eyes: { y: ey, one, s: 3 }, neck: nk, back: { side: 1, x: bx, y: by, w: bw, b: bb } }, o);
+  const up = (pts, b) => pts.map(p => [p[0], p[1] + b]);
+  const blush = (X, x, y, n = 3) => { for (let i = 0; i < n; i++) X.put(x + i, y, BLUSH); };
+  const feet = (X, hex, dx, r, ry, y = 85) => X.sym(s => X.part(hex, L => L.circle(44 + s * dx, y - Math.round(X.A.lf(s > 0 ? .5 : 0) * 3), r, ry), 1));
+  // four legs and a body, seen from the side
+  function quad(X, o) {
+    const { f, h, w = 6, top = 70, legs, sock } = o, hex = legs || o.main, leg = { toe: sock };
+    X.leg(hex, f + 5, w - 1, top, .5, { ...leg, far: 1 }); X.leg(hex, h + 5, w - 1, top, 0, { ...leg, far: 1 });
+    X.leg(hex, h, w, top, .5, leg);
+    X.part(o.main, L => L.poly(o.body), 4, L => { if (o.belly) X.tint(L, o.belly, o.chest || ((x, y) => x < o.body[0][0] + 6 + (74 - y) * .15 && y > 60)); if (o.after) o.after(L); L.line([[h + 1, 66], [h - 2, 71], [h, 77]], 2); });
+    X.leg(hex, f, w, top, 0, leg);
+  }
+  const catBody = [[30, 64], [36, 59], [48, 60.5], [61, 59.5], [68, 63], [69, 71], [63, 76.5], [48, 75.5], [37, 77], [31, 72]];
+  const NK = { p: [[27, 62], [34, 66], [43, 58]], d: [32, 67] };
+  // side ear: near one in front, far one behind and a little ahead
+  function earsSide(X, pts, main, inner, gap = -8) { const b = X.A.br, e = X.A.ear; X.part(main, L => L.poly(up(pts, b).map(p => [p[0] + gap, p[1] + .5]), false), 1, L => L.each((x, y, i) => { if (L.lv[i] > 2) L.lv[i] = 2; }), { cast: 0 }); return () => X.part(main, L => L.poly(up(pts, b).map((p, i) => [p[0], p[1] + (i === 1 ? e : 0)]), false), 1, L => { const yb = Math.min(pts[0][1], pts[2][1]) + b - 3; L.each((x, y, i) => { if (y > yb && L.lv[i] < 3) L.lv[i] = 3; }); if (inner) { const mx = (pts[0][0] + pts[1][0] + pts[2][0]) / 3, my = (pts[0][1] + pts[1][1] + pts[2][1]) / 3 + 1 + b; X.tint(L, inner, (x, y) => Math.abs(x - mx) < 2 - Math.abs(y - my) * .25 && Math.abs(y - my) < 4); } }, { cast: 0 }); }
+
+  const V = {
+    cat: { anchors: side(31, 39, 6.5, 23.5, 46, NK, 54, 60, 11, 73), draw(X) {
+      const { c, A } = X, b = A.br, w = A.wag;
+      X.part(c.main, L => L.limb([[65, 66], [73, 61], [76 + w * .6, 51], [72 + w * 1.4, 42]], [3, 2.8, 2.5, 2.2], 0, 2), 1);
+      quad(X, { main: c.main, belly: c.belly, body: catBody, f: 33, h: 60 });
+      return () => { const near = earsSide(X, [[29, 43], [31, 29], [41, 41]], c.main, '#f58fa5');
+        X.part(c.main, L => L.poly(up([[17.5, 53.5], [18.5, 50], [19.5, 45], [23, 40], [29, 37.5], [37, 38], [42.5, 43], [43.5, 52], [39.5, 59], [31, 62], [22, 61], [18, 58]], b)), 3, L => X.tint(L, c.belly, X.oval(22, 57 + b, 6.5, 4.6))); near();
+        X.eye('cat', 23, 46 + b, false); X.put(17, 53 + b, NOSE); X.put(18, 53 + b, NOSE); X.put(18, 54 + b, NOSE); X.F.grid(g('M..M .MM.'), 19, 56 + b, { M: [X.F.ramp(INK), 3] }, 'pet'); for (let i = 0; i < 5; i++) { X.put(29 + i, 55 + b - (i >> 2), '#fff4ea', 2); if (i < 4) X.put(29 + i, 58 + b, '#fff4ea', 2); } }; } },
+    dog: { anchors: side(32, 40, 7, 24, 47, NK, 54, 60, 11, 73), draw(X) {
+      const { c, A } = X, b = A.br, w = A.wag;
+      X.part(c.main, L => { L.circle(68 + w * .6, 56, 7, 6.4); L.circle(63 + w * .6, 54, 4); }, 2, L => X.tint(L, c.belly, X.oval(66 + w * .6, 57, 3.6, 3)));
+      quad(X, { main: c.main, belly: c.belly, body: [[29, 64], [36, 58], [49, 59.5], [62, 58.5], [69, 63], [69, 71], [63, 77], [49, 75.5], [37, 78], [30, 73]], f: 33, h: 60, w: 7, sock: c.belly });
+      return () => { const near = earsSide(X, [[30, 44], [33, 30], [42, 43]], c.main, c.belly);
+        X.part(c.main, L => L.poly(up([[15, 54.5], [16, 52], [20, 49], [21.5, 43], [28, 38.5], [38, 39], [43.5, 45], [44.5, 54], [40, 61], [30, 63.5], [20, 62], [15.5, 59]], b)), 3, L => { X.tint(L, c.belly, (x, y) => y > 55 + b - (x > 28 ? (x - 28) * .5 : 0) && x < 39); X.tint(L, c.belly, X.oval(25.5, 44 + b, 2, 1.1)); }); near();
+        X.eye('dot', 24, 47 + b); for (const [x, y] of [[15, 52], [16, 52], [17, 52], [15, 53], [16, 53]]) X.put(x, y + b, INK); for (const [x, y] of [[17, 57], [18, 58], [19, 58], [20, 58], [21, 57]]) X.put(x, y + b, INK); if (!A.shut || A.happy) for (const [x, y] of [[18, 59], [19, 59], [18, 60], [19, 60]]) X.put(x, y + b, '#ff7f96'); blush(X, 25, 54 + b); }; } },
+    corgi: { anchors: side(31, 43, 7, 23, 50, { p: [[26, 65], [33, 69], [42, 61]], d: [31, 70] }, 55, 60, 12, 73), draw(X) {
+      const { c, A } = X, b = A.br;
+      X.part(c.main, L => L.circle(70 + A.wag * .5, 62 - Math.abs(A.wag), 3.6), 1); X.leg(c.belly, 39, 5, 74, .5, { far: 1 }); X.leg(c.belly, 63, 5, 74, 0, { far: 1 });
+      X.part(c.main, L => L.poly([[27, 66], [34, 60], [50, 59], [64, 60], [71, 65], [71, 74], [63, 78.5], [40, 79.5], [30, 78], [26, 72]]), 4, L => { X.tint(L, c.belly, (x, y) => y > 75 || x < 36 + (y - 62) * .2); X.tint(L, c.belly, X.oval(71, 72, 4, 6)); });
+      X.leg(c.belly, 29, 6, 75, 0); X.leg(c.belly, 57, 6, 75, .5);
+      return () => { const near = earsSide(X, [[28, 46], [35, 29], [42, 46]], c.main, '#f58fa5');
+        X.part(c.main, L => L.poly(up([[14, 57.5], [15, 55], [19.5, 52], [21, 46], [27, 42], [37, 42], [42.5, 48], [43.5, 56], [39, 63], [29, 66], [19, 64.5], [14.5, 62]], b)), 3, L => { X.tint(L, c.belly, (x, y) => y > 58 + b - (x < 20 ? 8 : 0) || (x < 24 && y < 52 + b && x > 19.5 && y > 47 + b)); X.tint(L, c.belly, X.oval(37, 61 + b, 6, 5)); if (c.mark === 'tri') X.tint(L, c.mark3 || '#d9814a', X.oval(32, 57 + b, 3.6, 2.6)); }); near();
+        X.eye('dot', 24, 50 + b); for (const [x, y] of [[14, 55], [15, 55], [16, 55], [14, 56], [15, 56]]) X.put(x, y + b, INK); for (const [x, y] of [[16, 60], [17, 61], [18, 61], [19, 61], [20, 60]]) X.put(x, y + b, INK); X.put(17, 62 + b, '#ff7f96'); X.put(18, 62 + b, '#ff7f96'); blush(X, 26, 57 + b); }; } },
+    bunny: { anchors: side(27, 52, 6, 26, 57, { p: [[28, 69], [34, 72], [41, 66]], d: [32, 73] }, 55, 65, 10, 77), draw(X) {
+      const { c, A } = X, b = A.br, air = A.hop > 1;
+      X.part(c.belly, L => L.circle(70, 75 - Math.abs(A.wag) * .5, 4.2), 1);
+      X.part(c.main, L => L.poly([[33, 70], [39, 63.5], [52, 62], [63, 65], [69, 73], [68, 81], [61, 85.9], [38, 85.9], [32, 79]]), 4, L => { X.tint(L, c.belly, (x, y) => x < 39 && y > 68); L.line([[55, 70], [50, 76], [52, 83]], 2); L.line([[55, 70], [61, 70]], 2); });
+      X.part(c.main, L => air ? L.limb([[56, 81], [64, 84]], [2.6, 1.8], 0, 2) : L.circle(56, 84, 7.5, 2.1), 1); X.part(c.main, L => air ? L.limb([[37, 80], [31, 82]], [2.4, 1.8], 0, 2) : L.circle(35, 84, 4.2, 2.1), 1);
+      return () => { const ear = (d, far) => X.part(c.main, L => L.poly(up([[29 + d, 54], [31 + d, 43], [36 + d, 33 + (far ? 1 : A.ear * 2)], [41 + d, 32], [42 + d, 40], [37 + d, 55]], b)), 1, L => far ? L.each((x, y, i) => { if (L.lv[i] > 2) L.lv[i] = 2; }) : X.tint(L, '#f58fa5', (x, y) => Math.abs(x - 36.2 - (46 + b - y) * .28) < 1.5 && y > 37 + b && y < 51 + b), { cast: 0 }); ear(-6, 1);
+        X.part(c.main, L => L.poly(up([[17, 62], [19, 57], [24, 52.5], [32, 51], [39, 54], [42, 61], [38, 68], [29, 70.5], [20, 68]], b)), 3, L => X.tint(L, c.belly, X.oval(22, 66 + b, 6.5, 3.4))); ear(0, 0);
+        X.eye('big', 24, 56 + b, false, c.iris); X.put(17, 61 + b, '#f2648a'); X.put(18, 61 + b, '#f2648a'); X.put(17, 62 + b, '#f2648a'); X.put(19, 65 + b, INK); X.put(20, 65 + b, INK); X.put(18, 64 + b, INK); blush(X, 27, 63 + b); }; } },
+    hamster: { anchors: side(36, 58, 6, 30, 63, { p: [[33, 82], [42, 78], [46, 66]], d: [38, 80] }, 56, 63, 9, 76), over() {}, draw(X) {
+      const { c, A } = X, b = A.br; X.part('#f58fa5', L => L.circle(69, 79, 2.6, 1.6), 1);
+      for (const [x, q] of [[43, .5], [61, 0], [36, 0], [56, .5]]) X.part('#f58fa5', L => L.circle(x + A.st(q) * 2.4, 85 - Math.round(A.lf(q) * 2), 3.6, 1.8), 1);
+      return () => { X.part(c.main, L => L.circle(36, 58 + b, 3.4), 1, L => L.each((x, y, i) => { if (L.lv[i] > 2) L.lv[i] = 2; }), { cast: 0 });
+        X.part(c.main, L => L.poly([[23, 72 + b], [26, 65 + b], [33, 59.5 + b], [44, 57 + b], [57, 59 + b], [66, 67], [69, 77], [64, 84.5], [33, 84.5], [25, 78 + b]]), 4, L => { X.tint(L, c.belly, (x, y) => y > 76 + Math.max(0, x - 40) * .12 || ((x - 32) / 8) ** 2 + ((y - 73 - b) / 5) ** 2 < 1); L.line([[44, 58 + b], [52, 59 + b], [60, 63]], 3, X.F.ramp(c.second)); L.line([[44, 59 + b], [52, 60 + b], [60, 64]], 3, X.F.ramp(c.second)); });
+        X.part(c.main, L => L.circle(42, 60 + b, 4.2), 1, L => X.tint(L, '#f58fa5', X.oval(42, 60.5 + b, 2.2))); X.eye('bead', 29, 64 + b); X.put(23, 70 + b, '#f2648a'); X.put(24, 70 + b, '#f2648a'); X.put(26, 73 + b, INK); X.put(27, 73 + b, INK); X.put(25, 72 + b, INK); blush(X, 31, 70 + b); if (!A.walk) X.part('#ffa3b5', L => L.circle(31, 79 + b, 2.2, 1.7), 0, null, { cast: 1 }); }; } },
+    frog: { anchors: side(43, 61, 5, 33, 56, { p: [[30, 79], [38, 80], [45, 72]], d: [36, 81] }, 56, 66, 9, 76, { band: { side: 1, x: 42, y: 59, cy: 68 } }), over() {}, draw(X) {
+      const { c, A } = X, b = A.br, air = A.hop > 1;
+      X.part(c.main, L => L.poly([[34, 66], [46, 62], [58, 68], [67, 77], [67, 83], [58, 85.5], [38, 85], [31, 77]]), 3, L => X.tint(L, c.belly, (x, y) => x < 46 && y > 74));
+      return () => { X.part(c.main, L => L.circle(27, 60 + b, 4), 1, null, { cast: 0 });
+        X.part(c.main, L => { L.poly(up([[21, 69], [23, 64], [29, 60], [42, 60], [49, 65], [47, 73], [38, 77], [27, 76], [22, 73]], b)); L.circle(34, 59 + b, 5.4); }, 3, L => { X.tint(L, c.belly, (x, y) => y > 71 + b && x < 45); L.line([[22, 70 + b], [30, 71.5 + b], [38, 71 + b], [43, 68 + b]], 1); }); X.eye('big', 31, 57 + b, false, c.iris); X.put(23, 65 + b, c.second); blush(X, 37, 68 + b);
+        X.part(c.main, L => L.circle(58, 77, 8, 6.4), 2); X.part(c.main, L => air ? L.limb([[58, 81], [70, 85]], [2.8, 1.6], 0, 2) : L.poly([[47, 85.9], [49, 83], [58, 82], [67, 84], [67, 85.9]], false), 1); X.part(c.main, L => { L.limb([[37, 77], air ? [31, 82] : [35, 84]], [2.6, 2], 0, 2); if (!air) L.rect(30, 84, 8, 2); }, 1); }; } },
+    axolotl: { anchors: side(27, 57, 6, 23, 60, { p: [[31, 77], [38, 78], [41, 69]], d: [35, 79] }, 54, 67, 9, 77), draw(X) {
+      const { c, A } = X, b = A.br, w = A.wag;
+      X.part(c.second, L => L.poly([[46, 66], [58, 62], [70, 60 + w], [80, 58 + w], [85, 63 + w], [80, 73 + w], [68, 80], [54, 80]]), 2); X.leg(c.main, 43, 4, 77, .5, { far: 1 }); X.leg(c.main, 61, 4, 77, 0, { far: 1 });
+      X.part(c.main, L => L.poly([[34, 66], [48, 66], [62, 68], [74, 65 + w], [80, 64 + w], [74, 72 + w], [64, 80], [48, 82], [36, 80]]), 3, L => X.tint(L, c.belly, (x, y) => y > 78 && x < 62)); X.leg(c.main, 36, 5, 77, 0); X.leg(c.main, 55, 5, 77, .5);
+      return () => { for (const [x, y, i] of [[44, 48, 0], [52, 54, 1], [53, 63, 2]]) X.part(c.second, L => { const v = y + b + (i - 1) * w * .5; L.limb([[37, 62 + b + i * 2], [x - 4, v + 3], [x, v]], [2.2, 2, 1], 0, 2); for (let k = 0; k < 3; k++) { const q = .45 + k * .22; L.circle(37 + (x - 37) * q, 62 + (v - b - 62) * q + b - 2.2, 1.1, 1.9); } }, 1, null, { cast: 0 });
+        X.part(c.main, L => L.poly(up([[14, 69], [16, 62], [23, 57], [33, 57], [40, 63], [40, 71], [34, 77], [22, 77], [15.5, 74]], b)), 3, L => { X.tint(L, c.belly, (x, y) => y > 73 + b); L.line([[16, 70 + b], [21, 72.5 + b], [27, 71 + b], [29, 69 + b]], 1); }); X.eye('bead', 22, 63 + b); X.put(15, 67 + b, c.second); blush(X, 26, 67 + b); }; } },
+    redpanda: { anchors: side(32, 40, 7, 23.5, 47, NK, 53, 60, 11, 73), draw(X) {
+      const { c, A } = X, b = A.br, w = A.wag;
+      X.part(c.main, L => L.limb([[65, 67], [74, 70], [81 + w * .5, 64], [81 + w, 52]], [4, 5.2, 5.2, 3.4], 0, 2), 2, L => X.tint(L, c.belly, (x, y) => Math.floor((x * .7 - y * .7 + 60) / 4.5) % 2 === 0));
+      quad(X, { main: c.main, belly: c.second, legs: c.second, body: catBody, f: 33, h: 60, chest: (x, y) => y > 71 || (x < 37 && y > 62) });
+      return () => { const near = earsSide(X, [[30, 45], [35, 31], [43, 42]], c.belly, c.second);
+        X.part(c.main, L => L.poly(up([[16, 55], [17, 52], [20, 49], [21, 44], [27, 39], [38, 39], [43.5, 45], [44.5, 54], [40, 61], [30, 63], [20, 61.5], [16.5, 59]], b)), 3, L => { X.tint(L, c.belly, (x, y) => x < 22.5 && y > 50 + b); X.tint(L, c.belly, X.oval(37, 54 + b, 4.6, 5)); X.tint(L, c.belly, X.oval(26, 43.5 + b, 2.6, 1.5)); X.tint(L, c.second, (x, y) => y > 52 + b && y < 59 + b && Math.abs(x - 26.5 - (y - 51 - b) * .4) < 1.1); X.tint(L, c.second, (x, y) => y > 59.5 + b && x < 36); }); near();
+        X.eye('dot', 23, 47 + b); for (const [x, y] of [[16, 52], [17, 52], [16, 53], [17, 53], [18, 52]]) X.put(x, y + b, INK); for (const [x, y] of [[18, 57], [19, 58], [20, 58], [21, 57]]) X.put(x, y + b, INK); }; } },
+    meowl: { anchors: side(38, 31, 8, 31, 41, { p: [[30, 56], [38, 61], [53, 55]], d: [35, 62] }, 57, 60, 9, 78), draw(X) {
+      const { c, A } = X, b = A.br, r2 = X.F.ramp(c.second), w = A.wag;
+      X.part(c.main, L => L.limb([[57, 78], [68, 80], [76 + w, 71], [73 + w * 2, 60]], [3.4, 3.2, 2.8, 2.4], 0, 2), 1, L => X.tint(L, c.second, (x, y) => Math.floor(y + x * .3) % 7 < 3));
+      for (const [x0, q] of [[47, .5], [39, 0]]) X.part('#ffb02e', L => { const x = x0 + Math.round(A.st(q) * 5), u = Math.round(A.lf(q) * 3); for (const d of [-4, -1, 2]) L.limb([[x0, 80 - u], [x + d, 85 - u]], [1.5, 1.3], 0, 2); }, 0, null, { cast: 0 });
+      X.part(c.main, L => L.poly([[31, 54], [27, 65], [29, 76], [37, 83], [49, 83], [60, 78], [62, 66], [57, 54]]), 4, L => { X.tint(L, c.belly, X.oval(32, 69, 9, 14)); for (let y = 62, n = 0; y < 81; y += 4, n++) for (let x = 29 + (n & 1) * 3; x < 39; x += 6) { L.px(x, y, 3, r2); L.px(x + 1, y + 1, 3, r2); L.px(x + 2, y, 3, r2); } });
+      X.part(c.main, L => L.poly([[42, 57], [51, 56], [59, 63], [64 + Math.abs(w) * .6, 80], [55, 77], [46, 70]]), 2, L => { X.tint(L, c.second, (x, y) => y > 71 || (Math.floor(y) % 5 === 0 && y > 59)); L.line([[53, 72], [58, 78]], 1); });
+      return () => { const near = earsSide(X, [[36, 34], [45, 16], [53, 35]], c.main, '#f58fa5', -12);
+        X.part(c.main, L => { L.poly(up([[20.5, 50], [22, 46.5], [23, 38], [27, 31], [36, 27.5], [50, 27.5], [58, 35], [59, 47], [53, 55], [42, 58], [29, 57], [21.5, 54.5]], b)); L.poly(up([[42, 47], [49, 53], [44, 53], [45, 58], [36, 57]], b), false); }, 3, L => {
+          const lit = mix(c.main, c.belly, .42); X.tint(L, lit, (x, y) => x < 41 && ((x - 31) / 9) ** 2 + ((y - 44 - b + (x - 31) * .25) / 7) ** 2 < 1); X.tint(L, c.belly, X.oval(25, 52.5 + b, 6, 4)); for (const x of [27, 31, 35]) for (const i of [0, 1]) L.line([[x + i, 27 + b], [x + i, (x === 31 ? 36 : 34) + b]], 3, r2); for (const y of [44, 48]) L.line([[51, y + b], [58, y + b]], 3, r2); }); near();
+        X.eye('meowl', 28, 40 + b); X.put(20, 49 + b, '#f2648a'); X.put(21, 49 + b, '#f2648a'); X.put(21, 50 + b, '#f2648a'); X.F.grid(g('M..M .MM.'), 22, 53 + b, { M: [X.F.ramp(INK), 3] }, 'pet'); for (let i = 0; i < 5; i++) { X.put(31 + i, 52 + b - (i >> 2), '#fff4ea', 3); if (i < 4) X.put(31 + i, 54 + b, '#fff4ea', 3); } }; } },
+    kitsune: { anchors: side(32, 41, 6.5, 24, 48, NK, 52, 60, 10, 73), pre(X) {
+      const { c, A } = X, T = [[-30, 47], [82, 17], [-8, 48], [62, 22], [15, 46], [37, 36]], tw = mix(c.main, '#b49ae6', .4), td = mix(c.second, '#9a7ae0', .5);
+      T.forEach(([a, r], i) => { const w = Math.sin(A.t * 2.1 + i) * 2.4, q = (a + w) * Math.PI / 180, dx = Math.sin(q), dy = -Math.cos(q), dk = a > 5; X.part(dk ? td : tw, L => L.limb([[62, 70], [62 + dx * r * .4, 70 + dy * r * .36], [62 + dx * r * .78, 70 + dy * r * .74], [62 + dx * r * .98, 70 + dy * r * 1.02]], [2, 3.8, 5.2, .8], 0, 2), 2, L => { X.tint(L, dk ? c.main : c.second, (x, y) => Math.hypot(x - 62, y - 70) > r * .86 + (Math.floor(x + y) % 3) * .7); L.line([[62 + dx * r * .5, 70 + dy * r * .46], [62 + dx * r * .76, 70 + dy * r * .72]], 2); }); });
+    }, draw(X) {
+      const { c, A } = X, b = A.br, S = (x, y) => x > 49 + Math.sin((y - 58) / 20 * Math.PI * 2) * 4;
+      X.leg(c.main, 38, 4, 70, .5, { far: 1 }); X.leg(c.second, 64, 4, 70, 0, { far: 1 }); X.leg(c.second, 60, 5, 70, .5);
+      X.part(c.main, L => L.poly([[30, 63], [36, 58.5], [48, 60], [60, 59.5], [67, 63], [68, 70], [62, 75], [48, 74], [37, 76], [31, 71]]), 4, L => { X.tint(L, c.second, S); X.tint(L, c.second, X.oval(40, 67, 1.7)); X.tint(L, c.main, X.oval(59, 67, 1.7)); }); X.leg(c.main, 33, 5, 70, 0);
+      return () => { const near = earsSide(X, [[30, 45], [35, 27], [42, 45]], c.second, c.belly);
+        X.part(c.main, L => L.poly(up([[13, 57.5], [17, 53.5], [20, 50], [22, 44], [28, 40], [37, 40.5], [42.5, 46], [43.5, 54], [39, 60], [30, 63], [20, 61.5], [14, 59.5]], b)), 3, L => { X.tint(L, c.second, (x, y) => x > 33 + Math.sin((y - 41 - b) / 20 * Math.PI * 2) * 2.5); X.tint(L, c.second, X.oval(28, 45 + b, 1.4)); L.line([[25, 56 + b], [31, 55 + b]], 3, X.F.ramp('#ff5f8f')); L.line([[26, 58 + b], [31, 57.5 + b]], 3, X.F.ramp('#ff5f8f')); L.line([[16, 59 + b], [20, 60 + b], [22, 59 + b]], 1); }); near();
+        X.eye('fox', 22, 48 + b, false, c.iris); X.put(13, 56 + b, c.belly); X.put(14, 56 + b, c.belly); X.put(13, 57 + b, c.belly); }; },
+      fx(X) { const { c, A } = X; for (const s of [-1, 1]) { const a = A.t * 2.1 + (s > 0 ? 0 : Math.PI), x = s < 0 ? 12 + Math.cos(a) * 2 : 66 + Math.cos(a) * 2, y = (s < 0 ? 30 : 13) + Math.sin(a) * 3; X.part(s < 0 ? c.second : c.main, L => L.circle(x, y, 3.2), 1, L => X.tint(L, s < 0 ? c.main : c.second, X.oval(x, y, 1.1)), { cast: 0 }); } } }
+  };
+
+  const F = {
+    corgi: { anchors: front(46, 13, 53, 4, 3, { neck: { p: [[36, 65], [44, 69], [52, 65]], d: [44, 70] }, back: { x: 44, y: 66, w: 13, b: 80 } }), draw(X) {
+      const { c, A } = X, b = A.br, foot = (dx, t, q, w) => X.sym(s => X.part(c.belly, L => { const u = Math.round(A.lf(q + (s > 0 ? .5 : 0)) * 3); L.rect(44 + s * dx - w / 2, t, w, 86 - t - u); L.rect(44 + s * dx - w / 2 - 1, 83 - u, w + 2, 3); }, 1));
+      foot(10.5, 74, .5, 5); X.part(c.main, L => L.poly([[33, 61], [29, 69], [31, 78], [38, 81], [50, 81], [57, 78], [59, 69], [55, 61]]), 4, L => X.tint(L, c.belly, X.oval(44, 71, 9, 12))); foot(5.5, 74, 0, 6);
+      return () => { X.sym(s => X.part(c.main, L => L.poly([[44 + s * 4, 49 + b], [44 + s * 9, 37 + b + A.ear], [44 + s * 12.5, 36 + b + A.ear], [44 + s * 13.8, 52 + b]]), 1, L => X.tint(L, '#f58fa5', X.oval(44 + s * 10.4, 44 + b, 1.8, 5)))); X.part(c.main, L => L.poly(up([[31, 55], [34, 48], [40, 45.5], [48, 45.5], [54, 48], [57, 55], [52, 62], [44, 66], [36, 62]], b)), 3, L => { X.tint(L, c.belly, X.oval(44, 62 + b, 8, 6)); X.tint(L, c.belly, (x, y) => Math.abs(x - 44) < 1.2 + (y - 47 - b) * .12); if (c.mark === 'tri') X.sym(s => X.tint(L, c.mark3 || '#d9814a', X.oval(44 + s * 9, 59 + b, 4, 4))); });
+        X.eyes('dot', 4, 53 + b); X.muzzle(58 + b, INK, 1); X.put(43, 62 + b, '#ff7f96'); X.put(44, 62 + b, '#ff7f96'); }; } },
+    capybara: { anchors: front(37, 11, 44, 7, 3, { neck: { p: [[32, 63], [44, 68], [56, 63]], d: [44, 69] }, back: { x: 44, y: 60, w: 16, b: 80 } }), draw(X) {
+      const { c, A } = X, b = A.br, foot = (dx, t, q, w, far) => X.sym(s => X.part(far ? c.second : c.main, L => { const u = Math.round(A.lf(q + (s > 0 ? .5 : 0)) * 3); L.rect(44 + s * dx - w / 2, t, w, 86 - t - u); L.rect(44 + s * dx - w / 2 - .5, 83 - u, w + 1, 3); }, 1, L => X.tint(L, c.second, (x, y) => y > 82 - A.lf(q + (s > 0 ? .5 : 0)) * 3)));
+      foot(15, 74, .5, 6, 1); X.part(c.main, L => L.poly([[30, 56], [25, 64], [24, 74], [30, 80], [58, 80], [64, 74], [63, 64], [58, 56]]), 5, L => { X.tint(L, c.belly, X.oval(44, 79, 12, 4)); for (const [x, y] of [[29, 66], [32, 72], [57, 64], [54, 71], [60, 70]]) L.line([[x, y], [x + 1, y + 2]], 2); }); foot(8, 73, 0, 8);
+      return () => { X.sym(s => X.part(c.second, L => L.circle(44 + s * 10, 39 + b + A.ear, 3.2), 1, L => X.tint(L, '#e8907a', X.oval(44 + s * 10, 39.5 + b, 1.5)), { cast: 0 })); X.part(c.main, L => L.poly(up([[33, 42], [37, 37], [51, 37], [55, 42], [57, 52], [56, 61], [50, 65], [38, 65], [32, 61], [31, 52]], b)), 4, L => { X.tint(L, c.second, X.oval(44, 52 + b, 8, 5)); X.tint(L, c.belly, (x, y) => y > 60 + b); L.line([[36, 59 + b], [40, 60.5 + b], [44, 59.5 + b], [48, 60.5 + b], [52, 59 + b]], 1); L.line([[43.5, 55 + b], [43.5, 59 + b]], 1); });
+        X.sym(s => { for (const [x, y] of [[4, 51], [5, 51], [4, 52]]) X.put(44 + s * x - (s < 0 ? 1 : 0), y + b, INK); }); X.eyes('lazy', 8, 45 + b); X.sym(s => { for (let i = 0; i < 3; i++) X.put(44 + s * (9 + i) - (s < 0 ? 1 : 0), 49 + b, BLUSH); }); }; } },
+    parrot: { anchors: front(36, 11, 42, 6, 2, { neck: { p: [[35, 55], [44, 58], [53, 55]], d: [44, 59] }, back: { x: 44, y: 57, w: 13, b: 78 } }), draw(X) {
+      const { c, A } = X, b = A.br, f = Math.abs(A.wag);
+      X.part(c.belly, L => L.poly([[40, 76], [48, 76], [49, 86], [44, 87], [39, 86]]), 1, L => X.tint(L, c.main, (x, y) => Math.abs(x - 44) < 1.5), { cast: 0 });
+      X.sym(s => { const u = Math.round(A.lf(s > 0 ? .5 : 0) * 3); X.part('#6b5b7a', L => { L.rect(44 + s * 6 - 1, 78, 2, 7 - u); L.rect(44 + s * 6 - 3, 84 - u, 6, 2); }, 0, null, { cast: 0 }); });
+      X.part(c.main, L => L.poly([[35, 50], [31, 60], [33, 73], [39, 81], [49, 81], [55, 73], [57, 60], [53, 50]]), 4);
+      X.sym(s => X.part(c.main, L => L.poly(at(s, [[9, 53], [14 + f * .5, 60], [15 + f, 70], [11 + f * .5, 80], [8, 72], [7.5, 62]])), 1, L => { X.tint(L, c.second, (x, y) => y > 62 && y < 69); X.tint(L, c.belly, (x, y) => y >= 69); L.line(at(s, [[11, 70], [11.5, 78]]), 1); }));
+      return () => { X.part(c.main, L => L.circle(44, 45 + b, 11, 9.8), 3, L => X.sym(s => { X.tint(L, '#fff3e8', X.oval(44 + s * 7.6, 45 + b, 3, 4.4)); for (const y of [46, 48]) L.line(at(s, [[6, y + b], [8.5, y + b]]), 3, X.F.ramp(c.main)); })); X.part('#3a2348', L => L.poly(up([[39.5, 43], [44, 40.5], [48.5, 43], [48, 49], [44, 54], [40, 49]], b)), 1, L => X.tint(L, '#fff0dc', (x, y) => y < 48.5 + b)); X.eyes('bead', 5.5, 42 + b); }; } },
+    duck: { anchors: front(43, 9, 48, 4, 2, { neck: { p: [[36, 65], [44, 69], [52, 65]], d: [44, 70] }, back: { x: 44, y: 63, w: 15, b: 79 } }), draw(X) {
+      const { c, A } = X, b = A.br; X.sym(s => { const u = Math.round(A.lf(s > 0 ? .5 : 0) * 3), x = 44 + s * 6; X.part('#ff8a2b', L => { L.rect(x - 1, 79, 2, 5 - u); L.poly([[x - 4.5, 86 - u], [x - 1, 82 - u], [x + 1, 82 - u], [x + 4.5, 86 - u]], false); }, 0, null, { cast: 0 }); });
+      X.part(c.main, L => L.poly([[36, 60], [30, 66], [28, 74], [34, 82], [54, 82], [60, 74], [58, 66], [52, 60]]), 4, L => { if (c.mark) X.tint(L, '#7a3f3a', (x, y) => y < 74 && Math.abs(x - 44) < 10); else X.tint(L, c.belly, X.oval(44, 77, 8, 6.5)); });
+      X.sym(s => X.part(c.second, L => L.poly(at(s, [[11, 64], [16 + Math.abs(A.wag) * .5, 68], [17 + Math.abs(A.wag) * .5, 75], [12, 80], [10, 72]])), 1, L => { if (c.mark) { X.tint(L, c.belly, () => 1); X.tint(L, '#4a5fd8', (x, y) => y > 72 && y < 76); } }));
+      return () => { const hc = c.mark ? c.second : c.main; X.part(hc, L => L.poly(up([[35.5, 51], [38, 45], [44, 42.5], [50, 45], [52.5, 51], [51, 57], [50, 64], [38, 64], [37, 57]], b)), 3, L => { if (c.mark) X.tint(L, '#fff4ea', (x, y) => y > 61 + b); }); X.part('#ff8a2b', L => L.poly(up([[38, 54.5], [41, 52], [47, 52], [50, 54.5], [47, 58], [41, 58]], b)), 1, L => { L.line([[39, 55.5 + b], [44, 56.5 + b], [49, 55.5 + b]], 1); }); X.eyes('bead', 3.5, 48 + b); X.sym(s => { for (let i = 0; i < 2; i++) X.put(44 + s * (6 + i) - (s < 0 ? 1 : 0), 53 + b, BLUSH); }); }; } },
+    turtle: { anchors: front(57, 9, 60, 3.5, 2, { head: { x: 44, y: 57, w: 6 }, neck: { p: [[36, 73], [44, 76], [52, 73]], d: [44, 77] }, back: { x: 44, y: 58, w: 17, b: 76 } }), draw(X) {
+      const { c, A } = X, b = A.br; X.sym(s => X.part(c.main, L => { const u = Math.round(A.lf(s > 0 ? .5 : 0) * 3); L.rect(44 + s * 14 - 4, 75, 8, 11 - u); L.rect(44 + s * 14 - 5, 83 - u, 10, 3); }, 1));
+      X.part(c.second, L => L.poly([[23, 76], [25, 63], [33, 51], [44, 46.5], [55, 51], [63, 63], [65, 76]]), 5, L => { const r = X.F.ramp(c.line); L.line([[36, 50], [38, 58], [50, 58], [52, 50]], 3, r, false); X.sym(s => { L.line(at(s, [[6, 58], [12, 66], [20, 64]]), 3, r, false); L.line(at(s, [[12, 66], [12, 76]]), 3, r, false); }); });
+      X.part(c.belly, L => L.poly([[21, 75], [44, 73.5], [67, 75], [64, 80], [44, 81.5], [24, 80]]), 2);
+      return () => { X.part(c.main, L => L.poly(up([[34, 65], [37, 58.5], [44, 56], [51, 58.5], [54, 65], [51, 72], [44, 74.5], [37, 72]], b)), 2, L => { X.tint(L, c.belly, (x, y) => y > 71.5 + b); L.line([[39, 67 + b], [41.5, 69 + b], [44, 69.5 + b], [46.5, 69 + b], [49, 67 + b]], 1); }); X.eyes('dot', 3, 61 + b); X.sym(s => { for (let i = 0; i < 2; i++) X.put(44 + s * (6.5 + i) - (s < 0 ? 1 : 0), 66 + b, BLUSH); }); }; } },
+    hedgehog: { anchors: front(58, 13, 67, 4, 3, { head: { x: 44, y: 60, w: 7 }, neck: { p: [[35, 79], [44, 81], [53, 79]], d: [44, 80] }, back: { x: 44, y: 63, w: 17, b: 82 } }), over() {}, draw(X) {
+      const { c, A } = X, b = A.br; feet(X, c.main, 7, 4, 2, 84.5);
+      X.part(c.second, L => { for (let i = 0; i <= 18; i++) { const a = Math.PI * (.9 + i / 18 * 1.2), x = 44 + Math.cos(a) * 18, y = 71 + Math.sin(a) * 16, t = [-Math.sin(a), Math.cos(a)]; L.poly([[x + t[0] * 2.6, y + t[1] * 2.6], [x + Math.cos(a) * 3.6, y + Math.sin(a) * 3.6], [x - t[0] * 2.6, y - t[1] * 2.6], [44, 71]], false); } L.circle(44, 70, 18.4, 15); }, 5, L => { for (let y = 58; y < 82; y += 5) for (let x = 27 + (y % 2) * 3; x < 62; x += 6) L.line([[x, y], [x + (x < 44 ? -1 : 1), y - 3]], 2); });
+      return () => { X.sym(s => X.part(c.main, L => L.circle(44 + s * 10.5, 65 + b + A.ear, 3.4), 1, L => X.tint(L, '#f58fa5', X.oval(44 + s * 10.5, 65.5 + b, 1.7)))); X.part(c.main, L => L.poly(up([[31, 74], [34, 67], [40, 65.5], [44, 67.5], [48, 65.5], [54, 67], [57, 74], [53, 81], [44, 84], [35, 81]], b * .6)), 3, L => X.tint(L, c.belly, X.oval(44, 79 + b, 8, 4))); X.eyes('dot', 4, 69 + b); X.part(INK, L => L.circle(44, 75 + b, 1.9, 1.5), 0, null, { cast: 0 }); X.F.grid(g('M.MM.M .M..M.'), 41, 77 + b, { M: [X.F.ramp(INK), 3] }, 'pet'); X.sym(s => { for (let i = 0; i < 2; i++) X.put(44 + s * (8 + i) - (s < 0 ? 1 : 0), 75 + b, BLUSH); }); }; } },
+  };
+  for (const id in P) { const self = P[id], nat = V[id] && !F[id] ? 'front' : 'side', other = nat === 'front' ? V[id] : F[id]; self.native = nat; self.views = { front: nat === 'front' ? self : other, side: nat === 'front' ? other : self }; }
+  P.corgi.views.side = V.corgi; P.bunny.hop = P.frog.hop = true;
+
+  // ---------- skins: colours plus a pattern. Add a line here to add a skin. ----------
+  // [main, second (pattern colour), belly, pattern, extra]
+  const sk = ([main, second, belly, pattern = 'solid', x]) => Object.assign({ main, second, belly, pattern, pat: second }, x);
+  const SKINS = {
+    cat: { tabby: ['#f0893e', '#b8502c', '#ffe9cf', 'stripes', { iris: '#8fd14f', name: 'Orange tabby' }], tuxedo: ['#3a2c58', '#6a5a8f', '#fff4ea', 'tuxedo', { iris: '#ffd34d' }], calico: ['#fff1e2', '#e8793a', '#fff1e2', 'patches', { iris: '#5fc4e8' }], siamese: ['#f3dcc0', '#6b4048', '#fff1e2', 'points', { iris: '#5fb8ff' }], smoke: ['#8f8bb5', '#625c90', '#d9d4ee', 'stripes', { iris: '#ffc94d', name: 'Grey tabby' }], brown: ['#a3744f', '#5f3d3a', '#f3d9b8', 'stripes', { iris: '#a8d957', name: 'Brown tabby' }], midnight: ['#33264f', '#5a4a80', '#46366a', 'solid', { iris: '#ffd34d', name: 'Black' }], snow: ['#fff6f0', '#e6d9ee', '#ffffff', 'solid', { iris: '#5fb8ff', name: 'White' }], bengal: ['#e8a85a', '#7a4030', '#fff0d4', 'rosettes', { iris: '#5fd08f' }], tortie: ['#5a3a48', '#d9763a', '#8a5a50', 'patches', { iris: '#ffc94d', pat2: '#e8a860', name: 'Tortoiseshell' }] },
+    dog: { red: ['#ee8f3f', '#c8642f', '#fff0dc', 'solid', { name: 'Red shiba' }], black: ['#3f3058', '#e09a5a', '#fff0dc', 'solid', { name: 'Black and tan' }], cream: ['#fbe0bd', '#e6b98c', '#fffaf2'], sesame: ['#c98a58', '#5a4048', '#fff0dc', 'saddle'], husky: ['#a9b0cf', '#5a5f8a', '#ffffff', 'saddle'], dalmatian: ['#fff8f2', '#3a2c50', '#ffffff', 'spots'], brindle: ['#a3683f', '#5a3438', '#f3d9b8', 'stripes'], cocoa: ['#7a4a40', '#4f2f38', '#d9a982', 'socks'] },
+    corgi: { pembroke: ['#e8863b', '#c45f2c', '#fff3e2'], tricolor: ['#46315a', '#d9814a', '#fff3e2', 'solid', { mark: 'tri' }], merle: ['#8a93b8', '#4d4b78', '#fff3e2', 'spots', { name: 'Blue merle' }], sable: ['#c9803f', '#6b4040', '#fff3e2', 'saddle'], fawn: ['#f0c48a', '#cf935a', '#fffaf0'], brindle: ['#8f5a40', '#4f3038', '#fff3e2', 'stripes'] },
+    capybara: { classic: ['#b8733f', '#8a4a34', '#d99a5e'], golden: ['#e8b04d', '#b87a35', '#ffd98c'], cocoa: ['#7a4a4a', '#563040', '#a3685c'], ash: ['#9a8fa8', '#665a7a', '#c9bfd6'], piebald: ['#c98a58', '#fff0dc', '#f0c894', 'patches', { pat2: '#fff0dc', nosey: 1 }], watermelon: ['#5fae4a', '#2f7a48', '#ff7f86', 'stripes'] },
+    bunny: { snow: ['#fff3f0', '#f3c6d0', '#ffffff', 'solid', { iris: '#e2476f', name: 'White' }], dutch: ['#5b4468', '#3f2c50', '#fff4ea', 'tuxedo', { iris: '#ffc94d' }], honey: ['#e0a468', '#b87648', '#ffe9cf', 'solid', { iris: '#7a4a35' }], himalayan: ['#fff3ec', '#5f4458', '#ffffff', 'points', { iris: '#e2476f' }], harlequin: ['#f0a860', '#4a3560', '#ffe9cf', 'patches', { iris: '#7a4a35' }], rex: ['#fff6f0', '#6b4a5c', '#ffffff', 'spots', { iris: '#7a4a35', name: 'Spotted rex' }], blue: ['#8f9bc4', '#626c9c', '#d9def3', 'solid', { iris: '#ffc94d' }] },
+    hamster: { golden: ['#eda04e', '#c06a35', '#fff3e0'], pearl: ['#cfc9e6', '#8d86b8', '#ffffff'], cream: ['#ffe1b3', '#e0a468', '#fffaf2'], panda: ['#fffaf4', '#3f3058', '#ffffff', 'saddle'], cinnamon: ['#c97a4a', '#8a4838', '#ffe9cf', 'mask'], sable: ['#6b5068', '#45304a', '#e6d0d8', 'socks'], dappled: ['#fff3e6', '#c9803f', '#ffffff', 'patches', { pat2: '#8a5a48' }] },
+    parrot: { scarlet: ['#ef3b4f', '#ffc32e', '#2f7fe0'], lagoon: ['#2aa6d8', '#ffc32e', '#3d4fc0'], lime: ['#7ccb4a', '#ffd34d', '#ef4d7a'], hyacinth: ['#4455d0', '#ffd34d', '#2f3a9c'], sunset: ['#ffa93d', '#ff6f5a', '#c9407f'], cockatoo: ['#fff6ee', '#ffe07a', '#e6dcf0'], galah: ['#f28fa8', '#e6dcf0', '#8f8bb5', 'freckles'] },
+    duck: { pekin: ['#fffaf0', '#e6ddf0', '#ffffff'], mallard: ['#9c7a68', '#1f8f6b', '#c9b5a8', 'solid', { mark: 'mallard' }], duckling: ['#ffd84d', '#f0a832', '#ffe98c'], rouen: ['#a8744f', '#6b4440', '#d9b08a', 'freckles', { name: 'Brown hen' }], cayuga: ['#2f4a58', '#1f6b62', '#4a6b70'], magpie: ['#fffaf2', '#3f3058', '#ffffff', 'patches', { pat2: '#3f3058' }] },
+    turtle: { moss: ['#8ccf5a', '#3f8f6a', '#e8e08a', 'solid', { line: '#2b6658' }], sunset: ['#ffc27a', '#e8583f', '#ffe9a8', 'solid', { line: '#a83250' }], ocean: ['#7fdcd0', '#3d63c8', '#d8f3ff', 'solid', { line: '#2c3f96' }], sakura: ['#ffd0d8', '#f07fa0', '#fff0f0', 'freckles', { line: '#b8487a', pat: '#f07fa0' }], desert: ['#e8c88a', '#a8734a', '#fff0c8', 'spots', { line: '#6b4040' }], box: ['#7a6048', '#4f3f3a', '#ffc94d', 'stripes', { line: '#ffb03d', pat: '#ffc94d', name: 'Box turtle' }] },
+    frog: { leaf: ['#6fc84a', '#3f9a4b', '#f3f0a8', 'solid', { iris: '#ffc94d' }], berry: ['#f0446a', '#b02a5a', '#ffd0c2', 'solid', { iris: '#ffe98c' }], dart: ['#3f7cf0', '#2a2a68', '#a8dcff', 'spots', { iris: '#ffe98c', name: 'Blue dart' }], bumblebee: ['#ffd23d', '#33264f', '#fff0a8', 'stripes', { iris: '#e2476f' }], tree: ['#4fc06a', '#ffd34d', '#fff6d8', 'freckles', { iris: '#ef3b4f', name: 'Red-eyed tree' }], toad: ['#a8805a', '#6b4a40', '#e6cfa8', 'spots', { iris: '#ffc94d' }] },
+    axolotl: { blush: ['#ffb3c4', '#ef3f78', '#ffe3e6'], midnight: ['#4a4690', '#b23fd0', '#8a86d0'], gold: ['#ffd873', '#ff7a4d', '#fff3c4'], wild: ['#7a7a58', '#b0506a', '#b8b088', 'spots', { pat: '#4f4a48' }], lagoon: ['#7fd8d8', '#3f7fd8', '#d8fff8', 'freckles'], piebald: ['#fff0f0', '#f0608a', '#ffffff', 'patches', { pat: '#5a4f78', pat2: '#5a4f78' }] },
+    redpanda: { russet: ['#d9542f', '#4a2340', '#fff0dc'], ash: ['#8f86b0', '#34284f', '#fdf3ff'], rose: ['#f0718a', '#6b2850', '#fff0f0'], honey: ['#f0a848', '#7a4030', '#fff6dc'], panda: ['#fff6f0', '#33264f', '#ffffff', 'solid', { name: 'Giant panda' }], tiger: ['#f08a3a', '#3f2848', '#fff0dc', 'stripes'] },
+    hedgehog: { chestnut: ['#f6cfa0', '#7a4a50', '#fff0dc'], snow: ['#fff0ea', '#b5a8d8', '#ffffff'], cinder: ['#e8a878', '#3f2c58', '#ffe3c4'], blueberry: ['#f3d8e0', '#4f63c0', '#fff4f6'], rose: ['#ffe0d0', '#e8708f', '#fff4ea'], masked: ['#f3dcc0', '#5f4a58', '#fff6ea', 'mask'] },
+    meowl: { barn: ['#c9854a', '#7a4660', '#fff0dc', 'solid', { iris: '#ffc21f' }], snowy: ['#f4eeff', '#9a8fd0', '#ffffff', 'solid', { iris: '#5fd0ff' }], midnight: ['#4b3a8a', '#2b1f5c', '#b9a6f0', 'solid', { iris: '#ff5fa0' }], tawny: ['#b5643f', '#5f3038', '#ffd9a8', 'spots', { iris: '#ff9a3d' }], tuxedo: ['#3f3058', '#6a5a8f', '#fff4ea', 'tuxedo', { iris: '#8fe06a' }], calico: ['#fff1e2', '#e8793a', '#fffaf2', 'patches', { iris: '#5fc4e8' }] },
+    kitsune: { taiji: ['#fff6f0', '#34254f', '#ff5f8f', 'solid', { iris: '#ff5f8f' }], sunmoon: ['#ffcf5c', '#3d3f9c', '#fff6f0', 'solid', { iris: '#5fd0ff', name: 'Sun and moon' }], firewater: ['#ff7f4a', '#2f7fc0', '#fff0c8', 'solid', { iris: '#ffe14d', name: 'Fire and water' }], sakura: ['#ffd0dc', '#8f3f6b', '#fff6f0', 'solid', { iris: '#e2476f' }], jade: ['#d8f3d0', '#1f7a6b', '#ffd75e', 'solid', { iris: '#ffc94d' }] }
+  };
+  const PARTS = { main: 'Main', second: 'Markings', belly: 'Belly' }, IRIS = ['cat', 'bunny', 'frog', 'meowl', 'kitsune'];
+  const SH = (m, s, b, i, l) => ({ main: m, second: s, belly: b, iris: i, line: l, pat: s, pat2: b, mark: '' });
+  const CYCLE = ['#5ff0c8', '#5fd0ff', '#8f9bff', '#d98aff', '#ff8fd0', '#ffb09a', '#ffe08a', '#a8f09a'];
+  function dress(id, skins, iris) { const p = P[id]; p.coats = {}; for (const k in skins) p.coats[k] = sk(skins[k]); p.parts = Object.assign({}, PARTS, iris ? { iris: 'Eyes' } : {}, p.parts);
+    p.shiny = { solar: { name: 'Solar', aura: '#ffd34d', colors: SH('#f2b233', '#d9502f', '#fff3c4', '#e8384f', '#8f2f3a') }, eclipse: { name: 'Eclipse', aura: '#ff5f7a', colors: SH('#2f2446', '#ff4f6d', '#a394c8', '#ffe14d', '#8f1f4a') }, aurora: { name: 'Aurora', aura: '#7dffd0', cycle: CYCLE, colors: SH('#3a5fa8', '#5ff0c8', '#d8fff2', '#ffe14d', '#2f4f8f') } }; }
+  P.kitsune.parts = { belly: 'Accent' }; P.parrot.parts = { second: 'Wing band', belly: 'Wing tips' }; P.axolotl.parts = { second: 'Gills' }; P.turtle.parts = { second: 'Shell' }; P.hedgehog.parts = { second: 'Quills' };
+  for (const id in SKINS) dress(id, SKINS[id], IRIS.includes(id));
+  // a whole new pet: { name, rarity, front, side, skins, [parts, iris, aura, hop, genes] }
+  function addPet(id, { front: f, side: s, skins, iris, ...info }) { P[id] = Object.assign({}, f, info, { native: 'front', views: { front: f, side: s } }); dress(id, skins, iris); }
+  Object.assign(CT._petKit, { side, up, quad, earsSide, blush, addPet });
+  void stand; void ears;
+})(typeof globalThis !== 'undefined' ? globalThis : window);
+
+// CT modular rig - the Drake, Raccoon, Penguin, Alpaca, Octopus and Phoenix.
+// Each pet holds its front view, side view and skins in one block, so this file is the template for new pets.
+(function (root) {
+  const CT = root.CTRig, { at, sit, front, side, up, quad, earsSide, blush, mix, g, addPet } = CT._petKit;
+  const INK = '#2a1538', BLUSH = '#ff9d8a';
+  const cheeks = (X, dx, y, n = 3) => X.sym(s => { for (let i = 0; i < n; i++) X.put(44 + s * (dx + i) - (s < 0 ? 1 : 0), y, BLUSH); });
+  const smile = (X, x, y, gr = 'M..M .MM.') => X.F.grid(g(gr), x, y, { M: [X.F.ramp(INK), 3] }, 'pet');
+  const lift = (X, q, n = 3) => Math.round(X.A.lf(q) * n);
+  const dim = (X, L) => L.each((x, y, i) => { if (L.lv[i] > 2) L.lv[i] = 2; });
+
+  // ---------- Drake: one smooth dark shape, wide flat head, big eyes, swept ear fins, twin tail fins ----------
+  const finTail = (X, x, y, s = 1) => { for (const k of [-1, 1]) X.part(X.c.second, L => L.poly([[x - .6, y + 2], [x + k * 5 * s, y - 2], [x + k * 7.4 * s, y - 10], [x + k * 3 * s, y - 7.5], [x, y - 3]]), 1, null, { cast: 0 }); };
+  addPet('drake', {
+    name: 'Drake', rarity: 'legendary', aura: '#7fe0ff', iris: 1, parts: { main: 'Body', second: 'Wings and fins', belly: 'Belly', iris: 'Eyes' },
+    skins: {
+      midnight: ['#37325e', '#544c8f', '#4b4580', 'solid', { iris: '#b9ee5a' }], pearl: ['#f3effa', '#cfc6ea', '#ffffff', 'solid', { iris: '#4fb4f5' }], ember: ['#8f2f45', '#d9503f', '#b5484f', 'solid', { iris: '#ffd34d' }],
+      tide: ['#23688f', '#39a8c0', '#4a95b5', 'solid', { iris: '#ffe07a' }], jade: ['#24735f', '#4fb57a', '#4c9a7c', 'solid', { iris: '#ffc94d' }], orchid: ['#8a4fa8', '#e07fc0', '#ad78c4', 'solid', { iris: '#8ff0d8' }], storm: ['#4d5570', '#7c88a8', '#b5bfd6', 'freckles', { iris: '#ff9a4d' }]
+    },
+    genes: {
+      main: ['#37325e', '#f3effa', '#8f2f45', '#23688f', '#24735f', '#8a4fa8', '#4d5570', '#c9743a', '#2f4fa8', '#5a3a3f'], second: ['#544c8f', '#d9503f', '#39a8c0', '#4fb57a', '#e07fc0', '#ffb84d', '#cfc6ea', '#2f2a50', '#ff7f6a'],
+      belly: ['#4b4580', '#ffffff', '#ffd9b0', '#bfe6f0', '#d9c6f5', '#c9e8b0'], iris: ['#b9ee5a', '#4fb4f5', '#ffd34d', '#8ff0d8', '#ff7fa0', '#ff9a4d']
+    },
+    front: {
+      anchors: front(39, 15, 47, 4, 3.4, { head: { x: 44, y: 40, w: 7 }, neck: { p: [[35, 62], [44, 66], [53, 62]], d: [44, 67] }, back: { x: 44, y: 65, w: 12, b: 82 } }),
+      pre(X) { const { c, A } = X, f = Math.abs(A.wag) * 1.5; X.sym(s => X.part(c.second, L => L.poly(at(s, [[7, 68], [12, 57], [20, 48 - f], [35, 45 - f], [32, 52 - f * .6], [34, 59 - f * .4], [27, 60], [25, 67], [17, 68], [11, 73]])), 3, L => { L.line(at(s, [[9, 65], [13, 57], [21, 49 - f], [33, 46 - f]]), 3, X.F.ramp(c.main)); L.line(at(s, [[15, 57], [27, 59]]), 2); L.line(at(s, [[14, 60], [18, 67]]), 2); })); },
+      draw(X) {
+        const { c, A } = X, b = A.br, w = A.wag;
+        X.part(c.main, L => L.limb([[53, 81], [64, 83.5], [73, 80 + w * .5]], [4.4, 3, 1.8], 0, 2), 1); finTail(X, 74, 79 + w * .5, .9);
+        sit(X, { top: 60, sh: 9, hip: 13, w: 7, main: c.main, belly: c.belly, bw: 6, bh: 14 });
+        return () => {
+          X.sym(s => { X.part(c.main, L => L.poly(up(at(s, [[7, 44], [12, 35 + A.ear], [21, 28 + A.ear], [24.5, 29 + A.ear], [23, 36 + A.ear], [15.5, 47]]), b)), 1, L => L.line(at(s, [[13, 42 + b], [21, 33 + b]]), 3, X.F.ramp(c.second))); X.part(c.main, L => L.poly(up(at(s, [[2, 42], [3.5, 35.5], [6.5, 35], [8, 42]]), b)), 1, null, { cast: 0 }); });
+          X.part(c.main, L => L.poly(up([[27.5, 53], [29.5, 45], [36, 40], [44, 39], [52, 40], [58.5, 45], [60.5, 53], [56, 60], [48, 63.5], [40, 63.5], [32, 60]], b)), 4, L => X.tint(L, c.belly, (x, y) => y > 59.5 + b));
+          X.eyes('drake', 4, 47 + b); X.sym(s => X.put(44 + s * 1.5 - (s < 0 ? 1 : 0), 55 + b, c.second)); X.F.grid(g('M......M .MMMMMM.'), 40, 57 + b, { M: [X.F.ramp(c.second), 3] }, 'pet');
+        };
+      }
+    },
+    side: {
+      anchors: side(30, 45, 7, 25, 51, { p: [[33, 69], [41, 70], [47, 61]], d: [38, 71] }, 55, 60, 11, 74), draw(X) {
+        const { c, A } = X, b = A.br, w = A.wag, f = Math.abs(w) * 1.5;
+        X.leg(c.main, 42, 6, 74, .5, { far: 1 }); X.leg(c.main, 61, 6, 74, 0, { far: 1 });
+        X.part(c.main, L => L.limb([[62, 71], [71, 76], [78, 72 + w * .5], [78, 63 + w]], [5.6, 3.8, 2.4, 1.5], 0, 2), 2); finTail(X, 78, 62 + w, .9);
+        X.leg(c.main, 56, 7, 74, .5);
+        X.part(c.main, L => L.poly([[31, 66], [39, 59.5], [51, 59], [62, 62.5], [69, 69], [66, 77], [52, 80], [38, 79], [31, 74]]), 4, L => { X.tint(L, c.belly, (x, y) => y > 77 - Math.max(0, 40 - x) * .5 && x < 58); L.line([[59, 68], [56, 73], [58, 79]], 2); });
+        X.leg(c.main, 34, 7, 74, 0);
+        X.part(c.second, L => L.poly([[47, 66], [52, 55 - f], [61, 46 - f * 1.5], [79, 41 - f * 1.5], [74, 48 - f], [77, 55 - f * .6], [68, 57], [66, 64], [57, 68]]), 3, L => { L.line([[49, 63], [53, 56 - f], [62, 47 - f * 1.5], [77, 42 - f * 1.5]], 3, X.F.ramp(c.main)); L.line([[55, 57], [71, 55 - f * .6]], 2); L.line([[54, 60], [64, 63]], 2); });
+        return () => {
+          X.part(c.main, L => L.poly(up([[31, 48], [36, 40], [45, 34], [47, 36], [44, 42], [39, 49]], b)), 1, L => dim(X, L), { cast: 0 });
+          X.part(c.main, L => L.poly(up([[15, 60], [16, 54], [20, 48], [28, 43.5], [38, 44], [45, 50], [46, 58], [40, 65], [30, 68], [19, 67], [15.5, 64]], b)), 4, L => { X.tint(L, c.belly, (x, y) => y > 63.5 + b && x < 36); L.line([[16, 62 + b], [21, 63.5 + b], [27, 61 + b]], 3, X.F.ramp(c.second)); });
+          X.part(c.main, L => L.poly(up([[25, 46], [27, 39.5], [30, 39], [32, 46]], b)), 1, null, { cast: 0 });
+          X.part(c.main, L => L.poly(up([[35, 50], [42, 43 + A.ear], [53, 38 + A.ear], [57, 39 + A.ear], [54, 45 + A.ear], [44, 53]], b)), 1, L => L.line([[41, 49 + b], [52, 42 + b]], 3, X.F.ramp(c.second)), { cast: 0 });
+          X.eye('drake', 21, 50 + b); X.put(16, 58 + b, c.second); X.put(17, 57 + b, c.second);
+        };
+      }
+    }
+  });
+
+  // ---------- Raccoon ----------
+  addPet('raccoon', {
+    name: 'Raccoon', rarity: 'rare', iris: 1, skins: { alley: ['#a39bb8', '#40345c', '#f3ebf5', 'solid', { iris: '#ffc94d' }], cinnamon: ['#d98f5a', '#6b3a3f', '#fff0dc', 'solid', { iris: '#8fe06a' }], snow: ['#fff6f2', '#a9a0c4', '#ffffff', 'solid', { iris: '#5fb8ff' }], cocoa: ['#8a6252', '#3f2838', '#e8cdb0', 'solid', { iris: '#ffd34d' }], blossom: ['#f5aabb', '#8f3f6b', '#fff3f0', 'solid', { iris: '#ffe98c' }], ninja: ['#4a4270', '#221a38', '#8f86b8', 'socks', { iris: '#ff6f7f' }] },
+    front: {
+      anchors: front(39, 14, 47, 4, 3), draw(X) {
+        const { c, A } = X, b = A.br;
+        X.part(c.main, L => L.limb([[54, 82], [66, 81], [72 + A.wag, 71], [69 + A.wag * 2, 59]], [4.5, 5.6, 5.4, 3.4], 0, 2), 2, L => X.tint(L, c.second, (x, y) => Math.floor((y + x * .35) / 4) % 2 === 0));
+        sit(X, { top: 56, sh: 9, hip: 14, main: c.main, belly: c.belly, bw: 6, bh: 11, sock: c.second });
+        return () => {
+          X.sym(s => X.part(c.main, L => L.circle(44 + s * 10, 39 + b + A.ear, 4.6, 5), 1, L => X.tint(L, c.second, X.oval(44 + s * 10, 40 + b + A.ear, 2.4, 3))));
+          X.part(c.main, L => L.poly(up([[28, 52], [32, 43], [38, 39], [50, 39], [56, 43], [60, 52], [53, 57.5], [44, 60], [35, 57.5]], b)), 3, L => {
+            X.sym(s => { X.tint(L, c.belly, (x, y) => Math.abs((x - 44) * s - 8) < 6 && Math.abs(y - 44.5 - b - ((x - 44) * s - 5) * .25) < 1.3); X.tint(L, c.second, (x, y) => { const u = (x - 44) * s; return u > 1.5 && u < 15 && Math.abs(y - 49 - b - (u - 4) * .3) < 3.6 - Math.max(0, u - 9) * .3; }); });
+            X.tint(L, c.belly, X.oval(44, 55.5 + b, 6, 4)); X.tint(L, c.second, (x, y) => Math.abs(x - 44) < 1 && y < 46 + b);
+          });
+          X.eyes('big', 4, 47 + b); X.muzzle(53 + b, INK, 1);
+        };
+      }
+    },
+    side: {
+      anchors: side(32, 40, 7, 24, 47, { p: [[27, 62], [34, 66], [43, 58]], d: [32, 67] }, 53, 60, 11, 73), draw(X) {
+        const { c, A } = X, b = A.br, w = A.wag;
+        X.part(c.main, L => L.limb([[64, 66], [73, 69], [80 + w * .5, 62], [80 + w, 50]], [4, 5.4, 5.4, 3.2], 0, 2), 2, L => X.tint(L, c.second, (x, y) => Math.floor((x * .7 - y * .7 + 60) / 4) % 2 === 0));
+        quad(X, { main: c.main, belly: c.belly, body: [[30, 64], [36, 58.5], [48, 57.5], [61, 58.5], [68, 63], [69, 71], [63, 77], [48, 76.5], [37, 78], [31, 73]], f: 33, h: 60, sock: c.second });
+        return () => {
+          X.part(c.main, L => L.circle(30, 41 + b, 4), 1, L => dim(X, L), { cast: 0 });
+          X.part(c.main, L => L.poly(up([[14.5, 56.5], [16, 53.5], [20, 50], [22, 44], [28, 39.5], [37, 39.5], [43, 44.5], [44.5, 54], [40, 60.5], [30, 62.5], [20, 61], [15, 59]], b)), 3, L => {
+            X.tint(L, c.belly, (x, y) => y > 56 + b && x < 34 || x < 22 && y > 52 + b); X.tint(L, c.belly, (x, y) => x > 22 && x < 35 && Math.abs(y - 44.5 - b - (x - 24) * .2) < 1.2); X.tint(L, c.second, (x, y) => x > 19 && x < 39 && Math.abs(y - 50 - b - (x - 24) * .25) < 3.6 - Math.max(0, x - 32) * .3);
+          });
+          X.part(c.main, L => L.circle(38.5, 40.5 + b + A.ear, 4.6, 5), 1, L => X.tint(L, c.second, X.oval(38, 41.5 + b + A.ear, 2.4, 3)), { cast: 0 });
+          X.eye('big', 23, 47 + b); for (const [x, y] of [[14, 54], [15, 54], [16, 54], [14, 55], [15, 55]]) X.put(x, y + b, INK); smile(X, 18, 58 + b);
+        };
+      }
+    }
+  });
+
+  // ---------- Penguin ----------
+  addPet('penguin', {
+    name: 'Penguin', rarity: 'rare', parts: { main: 'Coat', second: 'Beak and feet', belly: 'Belly' },
+    skins: { classic: ['#3a4378', '#ff9f2e', '#fff8f0'], emperor: ['#2f2848', '#ffb83d', '#fff0c8', 'solid', { neckband: '#ffc94d' }], chick: ['#a9aecb', '#5a5478', '#f3f0fa', 'solid', { name: 'Grey chick' }], fairy: ['#4f9fd8', '#ff9fb0', '#f0fbff', 'solid', { name: 'Fairy blue' }], cocoa: ['#7a4f48', '#ffb04d', '#fff0dc'], rose: ['#e87f9c', '#ffc94d', '#fff3f0'] },
+    front: {
+      anchors: front(37, 12, 45, 3, 2, { neck: { p: [[35, 57], [44, 61], [53, 57]], d: [44, 62] }, back: { x: 44, y: 61, w: 14, b: 80 } }), draw(X) {
+        const { c, A } = X, b = A.br, f = Math.abs(A.wag);
+        X.sym(s => { const u = lift(X, s > 0 ? .5 : 0); X.part(c.second, L => L.poly(at(s, [[2, 86 - u], [3, 82 - u], [10, 82 - u], [13, 86 - u]]), false), 1, null, { cast: 0 }); });
+        X.part(c.main, L => L.poly([[35, 51], [30, 60], [28.5, 71], [33, 81], [38, 83.5], [50, 83.5], [55, 81], [59.5, 71], [58, 60], [53, 51]]), 4, L => { X.tint(L, c.belly, X.oval(44, 70, 11, 14.5)); if (c.neckband) X.tint(L, c.neckband, (x, y) => y < 61 && Math.abs(x - 44) < 9 && y > 56); });
+        X.sym(s => X.part(c.main, L => L.poly(at(s, [[11, 55], [16 + f, 62], [19 + f * 1.6, 73 - f], [15 + f, 75 - f], [12, 68]])), 2, null, { cast: 1 }));
+        return () => {
+          X.part(c.main, L => L.poly(up([[31.5, 48], [34, 40], [44, 35.5], [54, 40], [56.5, 48], [53, 55], [44, 58.5], [35, 55]], b)), 3, L => X.sym(s => X.tint(L, c.belly, X.oval(44 + s * 4.6, 49 + b, 5.6, 6))));
+          X.eyes('dot', 4, 45 + b); X.part(c.second, L => L.poly(up([[40, 49.5], [44, 48], [48, 49.5], [44, 53.5]], b)), 1, L => L.line([[41, 50.5 + b], [47, 50.5 + b]], 1), { cast: 0 }); cheeks(X, 6.5, 51 + b, 2);
+        };
+      }
+    },
+    side: {
+      anchors: side(37, 38, 7, 31, 45, { p: [[29, 57], [37, 61], [50, 56]], d: [34, 62] }, 52, 60, 10, 79), draw(X) {
+        const { c, A } = X, b = A.br, f = Math.abs(A.wag);
+        X.part(c.main, L => L.poly([[54, 75], [66, 82], [64, 84], [52, 84]]), 1, null, { cast: 0 });
+        for (const [x0, q] of [[46, .5], [37, 0]]) { const x = x0 + Math.round(A.st(q) * 5), u = lift(X, q); X.part(c.second, L => L.poly([[x - 6, 86 - u], [x - 1, 82 - u], [x + 5, 82 - u], [x + 6, 86 - u]], false), 0, q ? L => dim(X, L) : null, { cast: 0 }); }
+        X.part(c.main, L => L.poly([[32, 52], [28, 62], [28, 73], [34, 82], [42, 84], [54, 83], [61, 75], [60, 62], [54, 51]]), 4, L => { X.tint(L, c.belly, X.oval(32, 70, 10, 15)); if (c.neckband) X.tint(L, c.neckband, (x, y) => y < 62 && x < 42 && y > 57); });
+        X.part(c.main, L => L.poly([[41, 58], [46, 57], [50, 66], [51 + f * 1.5, 77 - f], [46 + f, 77 - f], [41, 68]]), 1, L => L.line([[41, 60], [41, 68], [46 + f, 77 - f]], 1), { cast: 1 });
+        return () => {
+          X.part(c.main, L => L.poly(up([[25, 49], [27, 42], [33, 37.5], [43, 37], [51, 42], [53, 50], [49, 57], [38, 59], [28, 56]], b)), 3, L => X.tint(L, c.belly, X.oval(31.5, 50 + b, 7, 6.4)));
+          X.part(c.second, L => L.poly(up([[27, 48], [21, 50], [16.5, 53.5], [21, 54], [27, 53.5]], b)), 1, L => L.line([[19, 52.6 + b], [26, 51.6 + b]], 1), { cast: 0 }); X.eye('dot', 31, 45 + b); blush(X, 33, 52 + b);
+        };
+      }
+    }
+  });
+
+  // ---------- Alpaca ----------
+  addPet('alpaca', {
+    name: 'Alpaca', rarity: 'epic', parts: { main: 'Wool', second: 'Hooves and ears', belly: 'Face' },
+    skins: { cream: ['#fff0dc', '#b87f68', '#ffe0c4'], caramel: ['#d9975a', '#7a4440', '#f5cfa0'], cocoa: ['#7d5248', '#452c3c', '#c99a80'], silver: ['#b5b0cc', '#5f5880', '#e8e4f3'], candyfloss: ['#ffb5cf', '#a85fb0', '#fff0f3', 'solid', { name: 'Candy floss' }], piebald: ['#fff4e8', '#8a5648', '#ffe6d0', 'patches', { pat2: '#8a5648' }], mint: ['#b5ecd0', '#4f8f8f', '#f3fff3'] },
+    front: {
+      anchors: front(35, 11, 43, 3, 2, { head: { x: 44, y: 35, w: 6.5 }, neck: { p: [[36, 59], [44, 63], [52, 59]], d: [44, 64] }, back: { x: 44, y: 64, w: 15, b: 79 } }), draw(X) {
+        const { c, A } = X, b = A.br, foot = (dx, q, far) => X.sym(s => { const u = lift(X, q + (s > 0 ? .5 : 0)); X.part(c.main, L => L.rect(44 + s * dx - 3, 74, 6, 12 - u), 1, L => { X.tint(L, c.second, (x, y) => y > 82 - u); if (far) dim(X, L); }); });
+        foot(10.5, .5, 1); X.part(c.main, L => { for (const [x, y, r] of [[33, 64, 7], [55, 64, 7], [31, 71, 6.5], [57, 71, 6.5], [38, 75, 6.5], [50, 75, 6.5], [44, 66, 12]]) L.circle(x, y, r); }, 4, L => { for (const [x, y] of [[34, 68], [51, 72], [41, 74], [55, 66]]) L.line([[x, y], [x + 1, y + 1], [x + 3, y]], 2); }); foot(5.5, 0);
+        X.part(c.main, L => L.limb([[44, 64], [44, 48 + b]], [8.5, 7.5], 0, 2), 3);
+        return () => {
+          X.sym(s => X.part(c.main, L => L.poly(up(at(s, [[6, 41], [9, 32 + A.ear], [13, 29 + A.ear], [14, 34 + A.ear], [11, 43]]), b)), 1, L => X.tint(L, c.second, X.oval(44 + s * 11, 36 + b, 1.3, 4))));
+          X.part(c.main, L => { for (const [x, y, r] of [[36.5, 43, 4.5], [51.5, 43, 4.5], [37.5, 49, 4.5], [50.5, 49, 4.5], [44, 46, 9]]) L.circle(x, y + b, r); }, 3, L => X.tint(L, c.belly, X.oval(44, 48 + b, 7.6, 7)));
+          X.part(c.main, L => { for (const [x, y, r] of [[39.5, 38.5, 3.8], [48.5, 38.5, 3.8], [44, 36.5, 4.8]]) L.circle(x, y + b, r); }, 2, null, { cast: 1 });
+          X.eyes('dot', 3, 45 + b); X.muzzle(49 + b, c.second); cheeks(X, 6, 50 + b, 2);
+        };
+      }
+    },
+    side: {
+      anchors: side(31, 37, 6.5, 25, 43, { p: [[26, 57], [33, 60], [41, 55]], d: [30, 61] }, 55, 58, 11, 73), draw(X) {
+        const { c, A } = X, b = A.br; X.part(c.main, L => L.circle(72 + A.wag * .5, 61, 4.4), 2);
+        X.leg(c.main, 41, 5, 72, .5, { far: 1, toe: c.second }); X.leg(c.main, 64, 5, 72, 0, { far: 1, toe: c.second }); X.leg(c.main, 35, 5, 72, 0, { toe: c.second }); X.leg(c.main, 59, 5, 72, .5, { toe: c.second });
+        X.part(c.main, L => { for (const [x, y, r] of [[39, 65, 8], [48, 61, 8], [58, 60.5, 8], [65, 65, 7.5], [63, 71, 6.5], [53, 72, 7], [43, 72, 7], [52, 66, 11]]) L.circle(x, y, r); }, 4, L => { for (const [x, y] of [[46, 64], [56, 68], [61, 62], [50, 73]]) L.line([[x, y], [x + 1, y + 1], [x + 3, y]], 2); });
+        X.part(c.main, L => L.limb([[38, 66], [34, 55], [33, 46 + b]], [8.5, 7.4, 7], 0, 2), 3);
+        return () => {
+          X.part(c.main, L => L.poly(up([[33, 40], [33, 31], [36, 28], [39, 32], [38, 41]], b)), 1, L => dim(X, L), { cast: 0 });
+          X.part(c.main, L => { for (const [x, y, r] of [[34, 44, 6.5], [30, 45, 7]]) L.circle(x, y + b, r); L.poly(up([[15.5, 50], [16.5, 46], [22, 43], [32, 42], [34, 52], [27, 54.5], [18, 54]], b)); }, 3, L => X.tint(L, c.belly, (x, y) => x < 30.5 - Math.max(0, 43 + b - y)));
+          X.part(c.main, L => { for (const [x, y, r] of [[27, 39, 3.8], [31, 37, 4.4], [35.5, 39, 4]]) L.circle(x, y + b, r); }, 2, null, { cast: 1 });
+          X.part(c.main, L => L.poly(up([[37, 43], [38.5, 34 + A.ear], [42, 30 + A.ear], [45, 34 + A.ear], [42, 44]], b)), 1, L => X.tint(L, c.second, X.oval(41.4, 37 + b, 1.3, 4)), { cast: 0 });
+          X.eye('dot', 25, 44 + b); X.put(16, 48 + b, c.second); X.put(17, 48 + b, c.second); X.put(16, 49 + b, c.second); smile(X, 17, 51 + b); blush(X, 26, 50 + b);
+        };
+      }
+    }
+  });
+
+  // ---------- Octopus ----------
+  const arm = (X, x0, dx, i, far) => { const { A, c } = X, q = i * .37, sw = A.walk ? A.st(q) * 3 : Math.sin(A.t * 2.1 + i * 1.3) * 1.2, u = A.walk ? A.lf(q) * 2.4 : 0, s = dx < 0 ? -1 : 1; X.part(c.main, L => L.limb([[x0, 69], [x0 + dx * .6, 78], [x0 + dx + sw, 83.4 - u], [x0 + dx + s * 3.6 + sw, 82.6 - u], [x0 + dx + s * 4.6 + sw, 79.6 - u]], [4.6, 3.8, 2.9, 2.4, 1.9], 0, 2), 1, L => { if (far) dim(X, L); else for (const [x, y] of [[x0 + dx * .75, 80], [x0 + dx * .95 + sw, 83 - u]]) X.tint(L, c.belly, X.oval(x, y, 1.2)); }, { cast: far ? 0 : 1 }); };
+  addPet('octopus', {
+    name: 'Octopus', rarity: 'epic', iris: 1, skins: { grape: ['#a866e0', '#6f3fb0', '#f0c9ff', 'solid', { iris: '#ffe14d' }], coral: ['#ff7f6a', '#d9455f', '#ffe0cf', 'solid', { iris: '#ffe98c' }], bluering: ['#ffc95a', '#2f7fe0', '#fff3cf', 'rosettes', { iris: '#5fd0ff', name: 'Blue-ringed' }], mimic: ['#7a4a58', '#fff0dc', '#d9a090', 'stripes', { iris: '#ffc94d' }], lagoon: ['#3fb8c0', '#2470a0', '#d0fff3', 'solid', { iris: '#ffd34d' }], ink: ['#3a3060', '#6f5fb0', '#8f84c9', 'freckles', { iris: '#ff7fa0' }] },
+    front: {
+      anchors: front(37, 15, 53, 5, 3, { head: { x: 44, y: 37, w: 8 }, band: { x: 44, y: 37, hw: 16, cy: 55 }, neck: { p: [[32, 69], [44, 73], [56, 69]], d: [44, 74] }, back: { x: 44, y: 62, w: 15, b: 79 } }), over() {}, draw(X) {
+        const { c, A } = X, b = A.br; for (const [x, d, i] of [[36, -20, 1], [52, 20, 2]]) arm(X, x, d, i, 1); for (const [x, d, i] of [[36, -13, 3], [52, 13, 4], [40, -5, 5], [48, 5, 6]]) arm(X, x, d, i);
+        return () => {
+          X.part(c.main, L => L.poly(up([[28, 58], [27.5, 48], [33, 39], [44, 35], [55, 39], [60.5, 48], [60, 58], [57, 68], [44, 73], [31, 68]], b)), 5, L => { for (const [x, y, r] of [[38, 42, 2.6], [45, 39.5, 1.6], [52, 44, 2.2], [32, 49, 1.5]]) X.tint(L, c.second, X.oval(x, y + b, r)); X.tint(L, c.belly, X.oval(44, 70 + b, 10, 4)); });
+          X.eyes('big', 5, 53 + b); smile(X, 42, 61 + b); cheeks(X, 9, 60 + b);
+        };
+      }
+    },
+    side: {
+      anchors: side(46, 37, 7.5, 29, 53, { p: [[26, 69], [37, 73], [51, 67]], d: [35, 74] }, 59, 55, 9, 73, { band: { side: 1, x: 41, y: 38, cy: 56 } }), over() {}, draw(X) {
+        const { c, A } = X, b = A.br; for (const [x, d, i] of [[34, -15, 1], [46, 22, 2]]) arm(X, x, d, i, 1); for (const [x, d, i] of [[33, -8, 3], [38, 3, 4], [45, 14, 5]]) arm(X, x, d, i);
+        return () => {
+          X.part(c.main, L => L.poly(up([[22, 62], [22, 53], [27, 45], [36, 39], [48, 35.5], [60, 37], [67, 44], [67, 53], [60, 61], [52, 69], [38, 73], [26, 69]], b)), 5, L => { for (const [x, y, r] of [[44, 42, 2.6], [53, 41, 1.7], [58, 48, 2.4], [49, 50, 1.6]]) X.tint(L, c.second, X.oval(x, y + b, r)); X.tint(L, c.belly, X.oval(34, 70 + b, 10, 4)); });
+          X.eye('big', 27, 53 + b); smile(X, 24, 62 + b); blush(X, 32, 61 + b);
+        };
+      }
+    }
+  });
+
+  // ---------- Phoenix ----------
+  const plume = (X, pts, tip) => { const { c } = X, e = pts[pts.length - 1]; X.part(c.main, L => L.limb(pts, [2.4, 3.4, 3.8, 1], 0, 2), 2, L => { X.tint(L, c.second, (x, y) => Math.hypot(x - e[0], y - e[1]) < tip); X.tint(L, c.belly, (x, y) => Math.hypot(x - e[0], y - e[1] - 3.5) < 1.7); }, { cast: 0 }); };
+  const crest = (X, x, y, dirs) => dirs.forEach(([dx, dy], i) => X.part(i & 1 ? X.c.main : X.c.second, L => L.limb([[x, y], [x + dx * .6, y + dy * .55], [x + dx + X.A.wag * .5, y + dy]], [2.6, 2.4, .7], 0, 2), 1, null, { cast: 0 }));
+  addPet('phoenix', {
+    name: 'Phoenix', rarity: 'legendary', aura: '#ff9a3d', iris: 1, parts: { main: 'Feathers', second: 'Flame tips', belly: 'Glow', iris: 'Eyes' },
+    skins: { flame: ['#f04a3a', '#ffb52e', '#ffe9a0', 'solid', { iris: '#ffd34d' }], frost: ['#3f8ff0', '#8fe8ff', '#f0fdff', 'solid', { iris: '#ffe98c' }], violet: ['#7a3fc0', '#ff7fc0', '#ffd9f3', 'solid', { iris: '#8ff0e0' }], jade: ['#1f9a7a', '#b5ec5a', '#f3ffc9', 'solid', { iris: '#ffc94d' }], ash: ['#5a5068', '#ff7a3d', '#ffd08f', 'solid', { iris: '#ff9a4d' }], dawn: ['#ff9fa0', '#ffe07a', '#fff8e0', 'solid', { iris: '#b06fe0' }] },
+    front: {
+      anchors: front(36, 11, 43, 3, 3, { head: { x: 44, y: 37, w: 6.5 }, neck: { p: [[36, 55], [44, 59], [52, 55]], d: [44, 60] }, back: { x: 44, y: 60, w: 11, b: 78 } }),
+      pre(X) {
+        const { c, A } = X, f = A.wag * 1.2; X.sym(s => plume(X, at(s, [[2, 74], [13, 81], [24, 78], [28 + A.wag * .5, 68]]), 6));
+        X.sym(s => X.part(c.main, L => L.poly(at(s, [[7, 64], [10, 55], [17, 46 - f], [29, 33 - f * 1.4], [28.5, 41 - f], [35, 41 - f], [31, 49 - f * .6], [35.5, 52 - f * .4], [28, 57], [29, 63], [20, 64], [12, 69]]), false), 3, L => { X.tint(L, c.second, (x, y) => { const u = Math.abs(x - 44); return u + (60 - y) * .45 > 31; }); L.line(at(s, [[11, 60], [26, 42 - f]]), 2); L.line(at(s, [[12, 62], [28, 51 - f * .5]]), 2); }));
+      },
+      draw(X) {
+        const { c, A } = X, b = A.br;
+        X.sym(s => { const u = lift(X, s > 0 ? .5 : 0); X.part(c.second, L => { L.rect(44 + s * 5 - 1, 77, 2, 8 - u); L.rect(44 + s * 5 - 3, 84 - u, 6, 2); }, 0, null, { cast: 0 }); });
+        X.part(c.main, L => L.poly([[36, 51], [32, 60], [32.5, 70], [38, 79], [44, 81], [50, 79], [55.5, 70], [56, 60], [52, 51]]), 4, L => { X.tint(L, c.belly, X.oval(44, 66, 7, 9)); X.tint(L, c.second, (x, y) => ((x - 44) / 7) ** 2 + ((y - 66) / 9) ** 2 >= 1 && ((x - 44) / 8.6) ** 2 + ((y - 66) / 10.8) ** 2 < 1); });
+        return () => {
+          crest(X, 44, 38 + b, [[-9, -11], [9, -11], [0, -15]]);
+          X.part(c.main, L => L.poly(up([[32, 47], [35, 39.5], [44, 36], [53, 39.5], [56, 47], [52.5, 54.5], [44, 57.5], [35.5, 54.5]], b)), 3, L => X.sym(s => X.tint(L, c.second, X.oval(44 + s * 9.5, 51 + b, 3, 2.4))));
+          X.eyes('big', 3, 43 + b); X.part('#ffc94d', L => L.poly(up([[41, 49], [44, 47.5], [47, 49], [44, 53.5]], b)), 1, null, { cast: 0 });
+        };
+      }
+    },
+    side: {
+      anchors: side(36, 39, 6.5, 30, 44, { p: [[30, 57], [37, 61], [46, 55]], d: [35, 62] }, 52, 60, 9, 74), draw(X) {
+        const { c, A } = X, b = A.br, w = A.wag, f = Math.abs(w);
+        plume(X, [[55, 68], [64, 64], [70, 54], [69 + w * .6, 41]], 7); plume(X, [[55, 70], [68, 71], [77, 63], [79 + w * .6, 51]], 7); plume(X, [[54, 73], [66, 78], [77, 76], [82 + w * .4, 67]], 6);
+        for (const [x0, q] of [[47, .5], [41, 0]]) { const x = x0 + Math.round(A.st(q) * 3), u = lift(X, q); X.part('#ffb52e', L => { L.poly([[x0, 76], [x0 + 2, 76], [x + 2, 85 - u], [x, 85 - u]], false); L.rect(x - 3, 84 - u, 6, 2); }, 0, null, { cast: 0 }); }
+        X.part(c.main, L => L.poly([[32, 53], [30, 62], [33, 71], [41, 78], [50, 78], [58, 72], [59, 65], [53, 58], [46, 52]]), 4, L => X.tint(L, c.belly, X.oval(34, 66, 6, 9)));
+        X.part(c.main, L => L.poly([[41, 59], [50, 57], [59, 61], [70, 68 - f], [63, 69 - f], [66, 74 - f], [57, 72], [56, 76], [47, 71]], false), 2, L => { X.tint(L, c.second, (x, y) => x + (y - 60) * .5 > 63); L.line([[49, 66], [60, 67 - f]], 2); }, { cast: 1 });
+        return () => {
+          crest(X, 40, 41 + b, [[14, -4], [13, -10], [8, -14]]);
+          X.part(c.main, L => L.poly(up([[25.5, 47], [28, 41], [34, 38], [42, 38.5], [47.5, 44], [47.5, 51], [43, 56.5], [34, 57.5], [27, 54]], b)), 3, L => X.tint(L, c.second, X.oval(37, 52 + b, 3.4, 2.4)));
+          X.part('#ffc94d', L => L.poly(up([[27, 46], [21, 48], [18, 52], [22, 52.5], [27, 52]], b)), 1, L => L.line([[20, 50.6 + b], [26, 49.6 + b]], 1), { cast: 0 }); X.eye('big', 29, 44 + b);
+        };
+      }
+    }
+  });
+  void mix; void earsSide;
+})(typeof globalThis !== 'undefined' ? globalThis : window);

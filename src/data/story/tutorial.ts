@@ -1,0 +1,245 @@
+// ─────────────────────────────────────────────────────────────
+// BRIAN'S TUTORIAL (M13, plan step 4): the steps of days 1–3, in order.
+// Text and targets only; game/tutorial.ts moves from step to step.
+//
+//   lines     – Brian's run when the step starts (at most 5, ~110 characters each)
+//   tips      – the TipStrip while the player does the thing; `at` names the pointer target it sits by
+//   pointer   – data-tut targets, in the order the pointer visits them
+//   after     – a run when the step is done (D1-5's "Stars = …", D1-8, D3-1)
+//   replies   – reply buttons on the run's last line
+//   done      – the signal that finishes the step (see SIGNALS in game/tutorial.ts)
+//
+// Faces are rig expressions (data/character.ts EXPRESSIONS); unset = 'smile'.
+// Tokens: {player.handle}, {rival}, {rival.handle}, {player.she}…, {yacht}.
+//
+// SAFE TO EDIT: every line is a PLACEHOLDER (the lead writes Brian).
+// One line per stop: a step with several pointer targets gives each its own
+// tip (`at`), so Brian never repeats himself as the player moves on.
+// Ids, `done` and `pointer` are read by code: change them with the developer.
+// ─────────────────────────────────────────────────────────────
+
+export type TutorialStepId =
+  | 'd1.wake' | 'd1.action' | 'd1.firstPost' | 'd1.composer' | 'd1.minigame' | 'd1.flaunt' | 'd1.reading'
+  | 'd1.job' | 'd1.card' | 'd1.free' | 'd1.night' | 'd1.tally'
+  | 'd2.goals' | 'd2.gift' | 'd2.map' | 'd2.follow' | 'd2.free' | 'd2.invite'
+  | 'd3.hangout' | 'd3.notBooked' | 'd3.letGo' | 'd3.chapter';
+
+export type BrianLine = { text: string; face?: string };
+export type TipLine = { text: string; at?: string };
+export type DialogueReply = { id: string; label: string; answer?: string };
+
+export type TutorialStep = {
+  id: TutorialStepId;
+  day: 1 | 2 | 3;
+  /** A short name for Settings › Guide. */
+  title: string;
+  lines: BrianLine[];
+  /** Replaces line 1 when the player skipped the cold open (D1-1). */
+  skippedFirst?: BrianLine;
+  replies?: DialogueReply[];
+  tips?: TipLine[];
+  pointer?: string[];
+  after?: BrianLine[];
+  done: string;
+};
+
+export const TUTORIAL_STEPS: TutorialStep[] = [
+  // ── Day 1 ──
+  {
+    id: 'd1.wake', day: 1, title: 'Wake up', done: 'reply',
+    lines: [
+      { text: 'Good god, what the heck happened?? I was chilling and saw that crazy clip of you. Are you good bro??', face: 'shocked' },
+      { text: 'Don\'t open the comments. …you opened the comments.', face: 'pout' },
+      { text: '40 MILLION views. 40 million people know your face and not your name. Iconic. Terrible, but iconic.' },
+      { text: 'And the one who posted it? {rival.handle}. Made 10K followers off your swim.', face: 'bored' },
+      { text: 'So here\'s the plan: we make them watch something YOU made. Comeback tour starts now.', face: 'happy' },
+    ],
+    skippedFirst: { text: 'Morning, sunshine. Quick recap since you were half drowned: Royale\'s yacht, the champagne, you, over the rail. Someone filmed it.' },
+    replies: [{ id: 'go', label: 'Let\'s do it.' }, { id: 'sleep', label: 'Can I go back to sleep?', answer: 'Absolutely not. Up. UP.' }],
+  },
+  {
+    id: 'd1.action', day: 1, title: 'Your day', done: 'open:action', pointer: ['nav.action'],
+    lines: [{ text: 'Every day has four slots: Morning, Afternoon, Evening, Night. Everything you do eats one. Hit Action.' }],
+  },
+  {
+    id: 'd1.firstPost', day: 1, title: 'Your first post', done: 'open:composer', pointer: ['action.content.photo'],
+    lines: [{ text: 'Content makes posts. Posts make followers. Start with a Photo, it\'s one slot.' }],
+    tips: [{ at: 'action.content.photo', text: 'Photo. Tap it. Trust the process.' }],
+  },
+  {
+    id: 'd1.composer', day: 1, title: 'Making a post', done: 'create',
+    pointer: ['composer.place', 'composer.pose', 'composer.face', 'composer.tone', 'composer.create'],
+    lines: [],
+    tips: [
+      { at: 'composer.place', text: 'Where you shoot changes who sees it. Home\'s fine. The bakery smell is free branding.' },
+      { at: 'composer.pose', text: 'Click again for another pose from the same family. Find your angle.' },
+      { at: 'composer.face', text: 'Pick a face. Not the drowning one.' },
+      { at: 'composer.tone', text: 'Wholesome, neutral or spicy. Spicy goes further… and brings the haters.' },
+      { at: 'composer.create', text: 'Happy? Smash Create.' },
+    ],
+  },
+  {
+    id: 'd1.minigame', day: 1, title: 'The mini-game', done: 'result',
+    lines: [{ text: 'Mini-game! Tap when it lines up. You can\'t fail, you just do better or worse. Like life.' }],
+    after: [{ text: 'Stars = how well it went. Auto-post skips the game for a bit less. No judgement. Some judgement.' }],
+  },
+  {
+    id: 'd1.flaunt', day: 1, title: 'It\'s up', done: 'open:flaunt', pointer: ['nav.flaunt'],
+    lines: [{ text: 'IT\'S UP. Go look! I liked it first, obviously. Day one fan.', face: 'delighted' }],
+  },
+  {
+    id: 'd1.reading', day: 1, title: 'Reading Flaunt', done: 'close:flaunt', pointer: ['flaunt.followers', 'panel.close'],
+    lines: [{ text: 'Fans, haters and bots. You\'ll sort them out tonight.' }],
+    tips: [
+      { at: 'flaunt.followers', text: 'Followers: the big number. The one we\'re feeding.' },
+      { at: 'panel.close', text: 'Seen enough? Close Flaunt up here.' },
+    ],
+  },
+  {
+    id: 'd1.job', day: 1, title: 'Your first job', done: 'job', pointer: ['nav.action', 'action.tab.jobs', 'action.job.first'],
+    lines: [
+      { text: 'Rent\'s free, I\'m not charging you. Food though? Food costs money.' },
+      { text: 'Living costs come out every slot. Jobs pay. Posts mostly don\'t. Yet.' },
+    ],
+    tips: [
+      { at: 'nav.action', text: 'Back to Action. We\'re getting you paid.' },
+      { at: 'action.tab.jobs', text: 'Jobs tab. Not the temp agency though. You\'re… not on their list anymore.' },
+      { at: 'action.job.first', text: 'Manual plays a mini-game and pays a bit more. Automatic is quick.' },
+    ],
+  },
+  {
+    id: 'd1.card', day: 1, title: 'A story card', done: 'card',
+    lines: [],
+    tips: [{ text: 'Shift\'s done. Something always happens after one. Keep going.' }],
+    after: [{ text: 'That\'s a story card. Stuff like that pops up between actions. Two or three choices, and the arrows show which way things go.' }],
+  },
+  {
+    id: 'd1.free', day: 1, title: 'A free slot', done: 'slot',
+    lines: [{ text: 'This slot\'s all yours. Post again, nap, whatever. I\'m not your mom.' }],
+  },
+  {
+    id: 'd1.night', day: 1, title: 'Night', done: 'moderated', pointer: ['day.moderate'],
+    lines: [
+      { text: 'Night. Comments pile up while you sleep. It\'s a whole thing.' },
+      { text: 'Moderate = block the haters, reply to the fans, like the nice ones. Keeps Heat down.' },
+    ],
+    tips: [{ at: 'day.moderate', text: 'Moderate\'s here. Auto does it for less. Skip it and the haters multiply.' }],
+  },
+  {
+    id: 'd1.tally', day: 1, title: 'The tally', done: 'day',
+    lines: [],
+    tips: [
+      { at: 'tally.followers', text: 'The number that matters.' },
+      { at: 'tally.cash', text: 'Money in, minus living costs. Stay above zero. Please.' },
+      { at: 'tally.heat', text: 'How much people are talking. Too much = trouble.' },
+    ],
+    after: [{ text: 'Proud of you, fr. Sleep. Tomorrow we make you look less like a drowned waiter.', face: 'happy' }],
+  },
+
+  // ── Day 2: the things that cost no slots ──
+  {
+    id: 'd2.goals', day: 2, title: 'Goals', done: 'close:goals', pointer: ['status.goals', 'panel.close'],
+    lines: [{ text: 'Morning!! New thing: we have goals now. Very responsible of us.', face: 'happy' }],
+    tips: [
+      { at: 'status.goals', text: 'Goals, up top. There\'s always a few to chase.' },
+      { at: 'panel.close', text: 'Got it? Close it, let\'s move.' },
+    ],
+  },
+  {
+    id: 'd2.gift', day: 2, title: 'A gift', done: 'giftWorn', pointer: ['studio.character', 'style.gift.slot', 'style.gift'],
+    lines: [
+      { text: 'Also. I got you something from the thrift shop.' },
+      { text: 'It\'s not cursed. Probably.', face: 'smug' },
+    ],
+    tips: [
+      { at: 'studio.character', text: 'Tap yourself to change. Yes, you.' },
+      { at: 'style.gift.slot', text: 'This one. Open it.' },
+      { at: 'style.gift', text: 'THERE it is. Put it on.' },
+      { at: 'style.wardrobe', text: 'Everything you own lives here. Buying happens at the shops.' },
+    ],
+  },
+  {
+    id: 'd2.map', day: 2, title: 'The Map', done: 'close:store:clothing', pointer: ['nav.map', 'map.clothing'],
+    lines: [{ text: 'Shops are on the Map. Just look, you don\'t have to buy anything.' }],
+    tips: [
+      { at: 'nav.map', text: 'Map. Bottom bar.' },
+      { at: 'map.clothing', text: 'Clothing store. Window shopping is free.' },
+      { at: 'store.grades', text: 'Basic, Trendy, Designer… Designer is for later. MUCH later.' },
+    ],
+  },
+  {
+    id: 'd2.follow', day: 2, title: 'Following people', done: 'follow2', pointer: ['nav.flaunt', 'flaunt.tab.discover', 'flaunt.follow'],
+    lines: [
+      { text: 'Last thing: people. Follow a couple of creators.' },
+      { text: 'Follow someone and they might follow back. Follow each other = mutuals, and mutuals like each other\'s posts.' },
+    ],
+    tips: [
+      { at: 'nav.flaunt', text: 'Open Flaunt.' },
+      { at: 'flaunt.tab.discover', text: 'Discover tab.' },
+      { at: 'flaunt.follow', text: 'Try these two. They\'re nice. Mostly.' },
+    ],
+  },
+  {
+    id: 'd2.free', day: 2, title: 'Your day', done: 'tally',
+    lines: [{ text: 'That\'s it for today. Slots are yours. Go wild (responsibly).' }],
+  },
+  {
+    id: 'd2.invite', day: 2, title: 'An invite', done: 'inviteReply', pointer: ['nav.flaunt', 'flaunt.tab.inbox', 'inbox.reply'],
+    lines: [],
+    tips: [
+      { at: 'nav.flaunt', text: 'I sent you something 👀 Open Flaunt.' },
+      { at: 'flaunt.tab.inbox', text: 'Inbox. Right there.' },
+      { at: 'inbox.reply', text: 'Say yes. I mean, you can say no. Say yes.' },
+    ],
+  },
+
+  // ── Day 3: hangouts, then let go ──
+  {
+    id: 'd3.hangout', day: 3, title: 'Hanging out', done: 'hangout', pointer: ['nav.action', 'action.tab.hangouts', 'action.hangout.booked'],
+    lines: [{ text: 'Hangouts: a slot with someone. No followers, it\'s life, not content. Bonds go up, Burnout goes down.' }],
+    tips: [
+      { at: 'nav.action', text: 'Action again.' },
+      { at: 'action.tab.hangouts', text: 'Hangouts tab.' },
+      { at: 'action.hangout.booked', text: 'That\'s us! Park walk. Pastries are on me.' },
+    ],
+    after: [{ text: 'See? Not everything has to be a post.', face: 'happy' }],
+  },
+  {
+    id: 'd3.notBooked', day: 3, title: 'Hanging out', done: 'open:hangouts',
+    lines: [{ text: 'Hangouts: a slot with someone. No followers, it\'s life, not content. Bonds go up, Burnout goes down.' }],
+  },
+  {
+    id: 'd3.letGo', day: 3, title: 'On your own', done: 'run',
+    lines: [{ text: 'Alright. I\'ll stop hovering. You know where to find me (the kitchen).' }],
+  },
+  {
+    id: 'd3.chapter', day: 3, title: 'Chapter 1', done: 'chapter',
+    lines: [],
+  },
+];
+
+export function findTutorialStep(id: string): TutorialStep | undefined {
+  return TUTORIAL_STEPS.find((s) => s.id === id);
+}
+
+/** Brian's invite at the end of day 2 (D2-6): a park walk on day 3. */
+export const TUTORIAL_INVITE = {
+  spot: 'park',
+  text: 'park walk tomorrow? free. you need air that isn\'t seawater lol',
+  replies: [
+    { id: 'in', label: 'I\'m in', answer: 'yay. bring your appetite, i\'m bringing pastries', book: true },
+    { id: 'notTomorrow', label: 'Not tomorrow', answer: 'Fine. More pastries for me.' },
+  ],
+};
+
+/** The scripted first comments on the player's first post (D1-6); they replace the first generated ones. */
+export const FIRST_POST_COMMENTS = [
+  { author: '@just.a.stranger', kind: 'fan' as const, text: 'WAIT is this {yacht}?? 😭😭' },
+  { author: '@grow.fast.now', kind: 'bot' as const, text: '10K followers, check bio' },
+];
+
+/** The day-2 gift (D2-2, decision 6): one Basic piece for each body, "from the thrift shop". PLACEHOLDER picks. */
+export const TUTORIAL_GIFT: Record<string, string> = { feminine: 'sundress', masculine: 'cardigan-vest', neutral: 'hoodie' };
+
+/** {yacht} by body (decision 7: "Yacht Kid" is a placeholder; the lead names it). */
+export const YACHT_NAME: Record<string, string> = { masculine: 'Yacht Guy', feminine: 'Yacht Girl', neutral: 'Yacht Kid' };

@@ -111,16 +111,26 @@ const CORE_EVENTS: GameEvent[] = [
     id: 'welcome', category: 'scheduled', title: 'Welcome to Flaunt', cast: 'Flaunt mascot',
     expression: 'Delighted', story: 'Your account is live. The internet is watching. Barely.',
     choices: [
-      { label: 'Post an intro', outcome: 'A few curious strangers say hi.', change: {}, size: { fans: 1 } },
-      { label: 'Stay mysterious', outcome: 'Nobody notices. Yet.', change: {} },
+      { label: 'Post an intro', outcome: 'Three strangers reply "hiii". One is a bot.', change: {}, size: { fans: 1 } },
+      { label: 'Stay mysterious', outcome: 'Nobody notices. Very mysterious. Very quiet.', change: {} },
+    ],
+  },
+  // M13 (plan D1-8): the story card after the first job of a new game. Never drawn by chance and never in
+  // SCHEDULE; game/tutorial.ts queues it. Flags starting "story:" go to the story's own flags.
+  {
+    id: 'yacht-receipt', category: 'scheduled', title: 'Are you {yacht}?', cast: 'A customer',
+    expression: 'Shocked', story: 'A customer stares at you all shift. Then they turn their phone around. It\'s the clip.',
+    choices: [
+      { label: 'Smile and say no', outcome: 'They squint, unconvinced, and tip you anyway.', change: {}, flag: 'story:saidNo' },
+      { label: 'Sign their receipt', outcome: 'You sign it "{yacht}". They post it before you hand back the pen.', change: {}, size: { fans: 1 }, flag: 'story:ownedTheMeme' },
     ],
   },
   {
     id: 'valentines', category: 'scheduled', title: "Valentine's Day", cast: 'Couples in the feed',
-    expression: 'Happy', story: 'The feed is full of couples content. Spring 14.',
+    expression: 'Happy', story: 'Spring 14. The feed is wall-to-wall couples in matching hoodies.',
     choices: [
-      { label: 'Post self-love', outcome: 'Wholesome, and it lands.', change: {}, size: { fans: 2 } },
-      { label: 'Roast the couples', outcome: 'Funny. Some people are not laughing.', change: { heat: 10, trouble: 'Outrage' }, size: { fans: 1, haters: 2 } },
+      { label: 'Post self-love', outcome: 'It lands. Top reply: "needed this tbh".', change: {}, size: { fans: 2 } },
+      { label: 'Roast the couples', outcome: 'Funny. Several couples are, oddly, not laughing.', change: { heat: 10, trouble: 'Outrage' }, size: { fans: 1, haters: 2 } },
     ],
   },
 
@@ -128,26 +138,26 @@ const CORE_EVENTS: GameEvent[] = [
   {
     id: 'sasha-copy', category: 'chance', mood: 'trouble', trouble: 'Outrage', title: '{rival} says you copied {rival.him}', cast: '{rival.handle} (rival)',
     expression: 'Shocked', story: '{rival.handle} says your fit is a copy of {rival.hers}. {rival.His} followers are already in your comments.',
-    causePost: { authorId: 'sasha', caption: 'some people copy EVERYTHING 🙄 #Y2K' },
+    causePost: { authorId: 'sasha', caption: 'copy my fit harder bestie 🙄 #Y2K' },
     reactsTo: ['trend:'], niche: 'Fashion', repeat: 'once', weight: 3,
     choices: [
-      { label: 'Apologise publicly', outcome: 'The drama fizzles. {rival} seems… almost pleased?', change: { heat: -8 }, size: { fans: -1 }, followUp: 'sasha-collab', followUpDays: 3, feedPost: 'Sorry if my fit looked like yours, {rival.handle}! Inspiration goes around 💕' },
-      { label: 'Clap back online', outcome: 'It works. Everybody is watching now.', change: { heat: 10, trouble: 'Outrage' }, size: { fans: 2, haters: 3 }, followUp: 'sasha-receipts', followUpDays: 3, flag: 'feud:sasha', feedPost: 'Wore it first, posted it first. Receipts available on request 💅' },
+      { label: 'Apologise publicly', outcome: 'The drama fizzles. {rival} seems… weirdly pleased?', change: { heat: -8 }, size: { fans: -1 }, followUp: 'sasha-collab', followUpDays: 3, feedPost: 'hey {rival.handle} genuinely didn\'t mean to copy, sorry if it came off that way 💕' },
+      { label: 'Clap back online', outcome: 'It works. Everyone has picked a side and some popcorn.', change: { heat: 10, trouble: 'Outrage' }, size: { fans: 2, haters: 3 }, followUp: 'sasha-receipts', followUpDays: 3, flag: 'feud:sasha', feedPost: 'wore it first. posted it first. but go off i guess 💅' },
       { label: 'Duet {rival.his} post', outcome: 'You duet {rival.his} accusation wearing the exact fit, eating popcorn. The internet picks you.', change: { heat: 8, trouble: 'Outrage' }, size: { fans: 3, haters: 2 }, requires: ['Infamous'], flag: 'feud:sasha' },
     ],
   },
   {
     id: 'sasha-receipts', category: 'stat', trouble: 'Outrage', title: '{rival} posts receipts', cast: '{rival.handle} (rival)',
-    expression: 'Shocked', story: '{rival} posted a slideshow of "proof". It is mostly blurry, but it is trending.',
-    causePost: { authorId: 'sasha', caption: 'RECEIPTS 🧾 swipe ➡️' },
+    expression: 'Shocked', story: '{rival} posted a slideshow of "proof": nine blurry photos and a red circle. It\'s trending.',
+    causePost: { authorId: 'sasha', caption: 'since some of u wanted receipts 🧾 ➡️' },
     choices: [
       { label: 'Go live, explain', outcome: 'A damage-control livestream is now open in Action → Special.', change: {}, opensSpecial: 'damage-control' },
-      { label: 'Stay quiet', outcome: 'Silence reads as guilt to some.', change: { heat: 4, trouble: 'Outrage' }, size: { fans: -2 } },
+      { label: 'Stay quiet', outcome: 'Top reply: "the silence is LOUD".', change: { heat: 4, trouble: 'Outrage' }, size: { fans: -2 } },
     ],
   },
   {
     id: 'sasha-collab', category: 'stat', title: '{rival} offers a collab', cast: '{rival.handle} (rival)',
-    expression: 'Smug', story: 'After your apology, {rival} slides into your DMs: "collab? borrow my audience 👀"',
+    expression: 'Smug', story: 'After your apology, {rival} slides into your DMs: "ok no hard feelings. collab? u could use my audience lol 👀"',
     choices: [
       { label: 'Accept {rival.his} offer', outcome: '{rival} is now a Friend: collabs with {rival.him} are easy.', change: {}, size: { fans: 2 }, flag: 'ally:sasha' },
       { label: 'Politely decline', outcome: '{rival.She} leaves you on read. Classic.', change: {} },
@@ -161,7 +171,7 @@ const CORE_EVENTS: GameEvent[] = [
     reactsTo: ['risk:location'],
     choices: [
       { label: 'Change your routine', outcome: 'You lose them, for now. You also lose the snacks.', change: { heat: -4 }, size: { fans: -1 } },
-      { label: 'Post location anyway', outcome: "It's good content. It's also a little scary.", change: { heat: 10, trouble: 'Obsession' }, size: { fans: 2 }, rolled: { bad: { outcome: 'Twelve more fans show up. One of them brought a tent.', change: { heat: 14, trouble: 'Obsession' }, size: { fans: -1 } }, unique: { outcome: 'The fan turns out to be a fashion-school stylist. Free styling for a week.', size: { fans: 3 } } } },
+      { label: 'Post location anyway', outcome: 'Great content. Top reply: "bestie that\'s a stalker".', change: { heat: 10, trouble: 'Obsession' }, size: { fans: 2 }, rolled: { bad: { outcome: 'Twelve more fans show up. One of them brought a tent.', change: { heat: 14, trouble: 'Obsession' }, size: { fans: -1 } }, unique: { outcome: 'The fan turns out to be a fashion-school stylist. Free styling for a week.', size: { fans: 3 } } } },
     ],
   },
   {
@@ -177,10 +187,10 @@ const CORE_EVENTS: GameEvent[] = [
   // ── Stat-triggered (SD 9.7, 8.4) ──
   {
     id: 'friends-warning', category: 'stat', title: "A friend's warning", cast: 'An old friend',
-    expression: 'Upset', story: 'Heat just passed 50. A friend texts: "you okay? people are talking. a lot."',
+    expression: 'Upset', story: 'Heat just passed 50. A friend texts: "hey u good?? ur name is all over my feed and not in a fun way"',
     choices: [
       { label: 'Take a break', outcome: 'You log off for an evening. It helps.', change: { heat: -10 } },
-      { label: 'Ignore it', outcome: 'You keep posting. Things keep heating up.', change: {}, size: { haters: 1 } },
+      { label: 'Ignore it', outcome: 'You keep posting. The replies keep getting worse.', change: {}, size: { haters: 1 } },
     ],
   },
   {
@@ -205,24 +215,24 @@ const CORE_EVENTS: GameEvent[] = [
     expression: 'Delighted', story: 'Months of rivalry, and today your follower count is bigger than {rival.hers}. {rival.She} has posted a picture of the sunset captioned "some of us have peace".',
     choices: [
       { label: 'Celebrate quietly', outcome: 'You screenshot it. Just for you. You look at it eleven times.', change: {}, size: { fans: 1 } },
-      { label: 'Post about it', outcome: 'The internet loves a comeback; {rival} does not.', change: { heat: 4, trouble: 'Outrage' }, size: { fans: 2, haters: 1 }, feedPost: 'not to be dramatic but… we did it 🏆' },
+      { label: 'Post about it', outcome: 'The internet loves a comeback; {rival} does not.', change: { heat: 4, trouble: 'Outrage' }, size: { fans: 2, haters: 1 }, feedPost: 'no thoughts just numbers going up 🏆' },
     ],
   },
   {
     id: 'sasha-fan', category: 'stat', title: '{rival} thinks you are a fan now', cast: '{rival.handle} (rival)',
     expression: 'Smug', story: 'You liked {rival.his} post. {rival.She} noticed, screenshotted it, and pinned it.',
     choices: [
-      { label: 'Play along', outcome: '{rival.His} fans find it funny. So do yours.', change: {}, size: { fans: 1 } },
+      { label: 'Play along', outcome: 'You reply "biggest fan fr". Both fandoms lose it.', change: {}, size: { fans: 1 } },
       { label: 'Deny everything', outcome: 'The denial is funnier than the like. Mostly to other people.', change: {}, size: { haters: 1 } },
     ],
   },
   // M11 S4: dating privately carries a small chance of a rumour (game/hangouts.ts nightSocial).
   {
     id: 'dating-rumour', category: 'stat', title: 'Dating rumours', cast: 'A gossip account',
-    expression: 'Shocked', story: 'Someone posted a blurry photo of you on a date. The comments are already guessing who it is.',
+    expression: 'Shocked', story: 'Someone posted a blurry photo of you on a date. The comments: "WHO IS THAT" "zoom in on the hand??"',
     choices: [
-      { label: 'Confirm it', outcome: 'Shippers lose their minds. You are a couple in public now.', change: { heat: 6, trouble: 'Obsession' }, size: { fans: 1 }, flag: 'romance:public' },
-      { label: 'No comment', outcome: 'The guessing goes on for days.', change: { heat: 3, trouble: 'Obsession' } },
+      { label: 'Confirm it', outcome: 'The replies are pure keysmash. You\'re officially a public couple.', change: { heat: 6, trouble: 'Obsession' }, size: { fans: 1 }, flag: 'romance:public' },
+      { label: 'No comment', outcome: 'Detectives zoom in on a sleeve for three days.', change: { heat: 3, trouble: 'Obsession' } },
     ],
   },
   {
@@ -230,7 +240,7 @@ const CORE_EVENTS: GameEvent[] = [
     expression: 'Upset', story: 'You missed the due day. The brand went to {rival} instead, and {rival.she} made sure everyone saw.',
     choices: [
       { label: 'Let it go', outcome: 'Quiet, but followers drift to {rival.him}.', change: {}, fanLossShare: 0.04 },
-      { label: 'Call it out', outcome: 'Fewer leave, but the comments turn ugly.', change: { heat: 6, trouble: 'Outrage' }, size: { haters: 1 }, fanLossShare: 0.02 },
+      { label: 'Call it out', outcome: 'Fewer leave, but the quote posts get nasty.', change: { heat: 6, trouble: 'Outrage' }, size: { haters: 1 }, fanLossShare: 0.02 },
     ],
   },
   {
@@ -243,7 +253,7 @@ const CORE_EVENTS: GameEvent[] = [
     expression: 'Shocked', story: 'Nobody checked the comments last night. A scam bot posted under your name, and some fans fell for it.',
     choices: [
       { label: 'Refund the fans', outcome: 'Expensive, but they stay.', change: { money: -SKIP_RISK.refund } },
-      { label: 'Ignore it', outcome: 'Some fans leave; the haters enjoy it.', change: {}, size: { fans: -1, haters: 1 } },
+      { label: 'Ignore it', outcome: 'Some fans leave. Haters: "imagine getting scammed by a bot lmao".', change: {}, size: { fans: -1, haters: 1 } },
     ],
   },
 ];

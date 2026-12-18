@@ -19,8 +19,9 @@
 
 import { useMemo } from 'react';
 import { EQUIPMENT_LINES } from '../data/equipment';
-import type { HomeDef } from '../data/homes';
-import { FURNITURE_PIECE, locationScene, PET_NIGHT, PET_SCENE } from '../data/sceneMap';
+import { homeDrawing, type HomeDef } from '../data/homes';
+import { locationScene } from '../data/sceneMap';
+import { homeLookOf } from '../game/home';
 import { findFurniture } from '../data/furniture';
 import { activeStudioSet } from '../game/performance';
 import type { GameState } from '../game/types';
@@ -30,7 +31,7 @@ import type { StudioPreview } from '../app/studioPreview';
 import { useUiSettings } from '../app/uiSettings';
 import { kitWardrobe, rigCharacter } from '../data/character';
 import { SceneView, type ActorSpec } from './SceneView';
-import { homeFurniture, lightFor, useSceneApi, type PlaceSpec } from './scene';
+import { homeFurniture, lightFor, useSceneApi, type PlaceSpec, type SceneApi } from './scene';
 
 export type StudioTarget = { kind: 'character' } | { kind: 'equipment' } | { kind: 'slot'; slot: string } | { kind: 'pet' };
 
@@ -45,27 +46,32 @@ type StudioSceneProps = {
 };
 
 /** The scene for the player's home, or for a location (the composer's preview). */
-/** The engine piece that draws a placed item: furniture in its own slot, niche and signature pieces anywhere free. */
-export function scenePiece(id: string): { cat: string; piece: string; own: boolean } | undefined {
-  const item = findFurniture(id);
-  if (item?.kind === 'furniture') return item.piece && item.fits ? { cat: item.fits, piece: item.piece, own: true } : undefined;
-  const m = FURNITURE_PIECE[id];
-  return m ? { cat: m[0], piece: m[1], own: false } : undefined;
+/** The engine piece that draws a placed item (v0.8: every placeable piece names one). */
+export function scenePiece(id: string): string | undefined {
+  return findFurniture(id)?.piece;
 }
 
 export function usePlace(state: GameState, home: HomeDef, location?: string): PlaceSpec {
   const api = useSceneApi();
   const slot = state.day.slotIndex;
-  const placedKey = JSON.stringify([state.owned.placed, state.owned.pets]);
+  const placedKey = JSON.stringify([state.owned.placed, state.owned.pets, state.owned.homeLook?.[state.owned.homeId]]);
   return useMemo(() => {
     if (location && location !== 'home') return { kind: 'location', id: location, light: lightFor(api, { kind: 'location', id: location }, slot), crowd: true };
-    const tier = Math.min(8, Math.max(1, home.tier)) - 1;
-    const night = lightFor(api, { kind: 'home' }, slot) === 1;
-    const pets = night ? { ...PET_SCENE, ...PET_NIGHT } : PET_SCENE;
-    const furniture = api ? homeFurniture(api, tier, Object.entries(state.owned.placed).filter((e): e is [string, string] => Boolean(e[1])), state.owned.pets.slice(0, home.petSlots), scenePiece, pets) : {};
-    return { kind: 'home', home: tier, light: lightFor(api, { kind: 'home' }, slot), furniture };
+    return homePlace(api, state, home, slot);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [api, location, slot, home.tier, placedKey]);
+}
+
+/** The player's home as a scene in a day slot: its furniture, pets and window. */
+export function homePlace(api: SceneApi | null, state: GameState, home: HomeDef, slot: number): PlaceSpec {
+  const drawing = homeDrawing(home.tier); // tiers 1 and 2 swapped drawings (Dec 18)
+  return {
+    kind: 'home', home: drawing, light: lightFor(api, { kind: 'home' }, slot),
+    furniture: homeFurniture(state.owned.placed, scenePiece),
+    pets: state.owned.pets.slice(0, home.petSlots),
+    // The home's own look (Home › Customise, ADR-053): its window shows its own outlook unless one is chosen.
+    look: homeLookOf(state),
+  };
 }
 
 export function StudioScene({ state, home, onSelect, activity = { kind: 'idle' }, preview = null }: StudioSceneProps) {
@@ -95,7 +101,7 @@ export function StudioScene({ state, home, onSelect, activity = { kind: 'idle' }
           <span className="set__where">{preview ? preview.label : home.name}</span>
         </SceneView>
         <div className="set__links" hidden={Boolean(preview)}>
-          <button type="button" className="slink" onClick={() => onSelect({ kind: 'character' })}>Style</button>
+          <button type="button" className="slink" data-tut="studio.character" onClick={() => onSelect({ kind: 'character' })}>Style</button>
           {firstSlot && <button type="button" className="slink" onClick={() => onSelect({ kind: 'slot', slot: firstSlot.id })}>Home</button>}
           <button type="button" className="slink" title={gear} onClick={() => onSelect({ kind: 'equipment' })}>Equipment</button>
         </div>

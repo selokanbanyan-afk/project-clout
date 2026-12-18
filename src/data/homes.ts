@@ -11,7 +11,7 @@
 // SAFE TO EXPERIMENT.
 // ─────────────────────────────────────────────────────────────
 
-import { ENGINE_HOME_SLOTS } from './homeSlots';
+import { ENGINE_DECO, ENGINE_HOME_SLOTS, ENGINE_TOPS } from './homeSlots';
 
 export type AnchorId = 'wallL' | 'wallC' | 'wallR' | 'shelf' | 'floorL' | 'floorR' | 'cornerL' | 'cornerR';
 export type SlotKind = 'furniture' | 'niche' | 'signature';
@@ -44,16 +44,19 @@ export const STUDIO_SPOTS = {
 };
 
 export type HomeSlot = {
-  /** The key in owned.placed: the engine's slot id for furniture, the anchor for niche and signature slots. */
+  /** The key in owned.placed: the engine's slot id (bed, sofa, niche1, sig1…); a desk's or table's top is `<id>.top`. */
   id: string;
   kind: SlotKind;
   label: string;
+  /** v0.8 (preview 12): large slots take large pieces (SD 7.3). */
   size: 'small' | 'large';
-  /** Niche and signature slots: where they sit in the old room diagram. */
+  /** Anchor in the old room diagram (unused since v0.8; kept for older tests and notes). */
   anchor?: AnchorId;
-  /** Furniture slots: the kind of piece that fits (the engine's: sofa, chair, rug, wall…). */
+  /** The engine category it takes: bed, lounge, seat, table, desk, shelf, niche, signature; setup or decor on a top. */
   cat?: string;
-  /** Furniture slots on top of another (a setup on the desk): that slot's id. */
+  /** The engine pieces that fit (generated, data/homeSlots.ts). */
+  fits?: string[];
+  /** A top (what stands on a desk or table): the slot it stands on. */
   on?: string;
 };
 
@@ -65,8 +68,8 @@ export type HomeDef = {
   price: number;
   dailyCost: number;
   slots: HomeSlot[];
+  /** Pet slots (preview 12: from the engine). Which pets may live there: data/pets.ts petsFor. */
   petSlots: number;
-  petOptions: string[];
   customisation: string[];
   /** Real-estate listings (Milestone 5): where it is, what it's like, and an optional perk. */
   blurb?: string;
@@ -83,54 +86,75 @@ export type HomeDef = {
 export type HomePerk = { kind: 'photo' | 'video' | 'quiet'; value: number; label: string };
 
 // Niche and signature slots by anchor; furniture slots come from the engine's home (pets have their own slots).
-const n = (anchor: AnchorId, size: 'small' | 'large' = 'small'): HomeSlot => ({ id: anchor, anchor, kind: 'niche', size, label: findAnchor(anchor).label });
-const s = (anchor: AnchorId): HomeSlot => ({ id: anchor, anchor, kind: 'signature', size: 'large', label: findAnchor(anchor).label });
-const furnished = (home: string, ...more: HomeSlot[]): HomeSlot[] => [
-  ...(ENGINE_HOME_SLOTS[home] ?? []).filter(([, cat]) => cat !== 'pet').map(([id, cat, label, on]): HomeSlot => ({ id, kind: 'furniture', size: 'large', label, cat, ...(on ? { on } : {}) })),
-  ...more,
-];
+/** The categories a slot takes besides its own: a sofa slot also takes the two raised beds (the engine's rule). */
+const ALSO: Record<string, string[]> = { lounge: ['bed'] };
+/** What stands on a desk or a table, as a game category (store ids keep the older names: setup.*, decor.*). */
+export const TOP_CAT: Record<string, string> = { desk: 'setup', table: 'decor' };
+
+/** v0.8 (M13-2): a home's slots straight from the engine (preview 12, SD 7.3); a desk or table also has a top. */
+const furnished = (home: string): HomeSlot[] =>
+  (ENGINE_HOME_SLOTS[home] ?? []).filter(([, , kind]) => kind !== 'pet').flatMap(([id, cat, kind, label, large, fits, top]): HomeSlot[] => [
+    { id, kind: kind as SlotKind, label, size: large ? 'large' : 'small', cat, fits },
+    ...(top ? [{ id: `${id}.top`, kind: 'furniture' as const, label: top === 'desk' ? 'On the desk' : 'On the table', size: 'small' as const, cat: TOP_CAT[top], fits: (ENGINE_TOPS[top] ?? []).map(([v]) => v), on: id }] : []),
+  ]);
+/** The categories a slot takes. */
+export const slotCats = (slot: HomeSlot): string[] => (slot.cat ? [slot.cat, ...(ALSO[slot.cat] ?? [])] : []);
+const petCount = (home: string) => (ENGINE_HOME_SLOTS[home] ?? []).filter(([, , kind]) => kind === 'pet').length;
+
+/**
+ * The drawing each tier uses: an engine home (data/homeSlots.ts), by tier, 1 to 8.
+ * Lead, Dec 18: tiers 1 and 2 swap drawings. The first home is now Brian's spare room above the bakery,
+ * drawn with the engine's Rented room (the shabbier room); tier 2 is drawn with the attic. The slots come
+ * with the drawing for now (the lead will redraw these rooms and tune their slots later).
+ */
+export const HOME_DRAWING = ['rented-room', 'bedroom-corner', 'small-apartment', 'city-apartment', 'loft', 'townhouse', 'mansion', 'penthouse'];
+/** The engine's index of a tier's drawing (what the scene engine loads). */
+export const homeDrawing = (tier: number): number => Math.max(0, Object.keys(ENGINE_HOME_SLOTS).indexOf(HOME_DRAWING[Math.min(8, Math.max(1, tier)) - 1]));
+
+/** SD 7.3's first home: a bed and one niche item, no signature or pet slot (E-12), whatever the drawing has room for. */
+const FIRST_HOME_SLOTS = ['bed', 'niche1'];
 
 export const HOMES: HomeDef[] = [
   {
-    id: 'bedroom-corner', tier: 1, name: 'Bedroom corner', pricedFor: 'Start', price: 0, dailyCost: 5,
-    slots: furnished('bedroom-corner', n('shelf')),
+    id: 'bakery-room', tier: 1, name: 'Room above a bakery', pricedFor: 'Start', price: 0, dailyCost: 5,
+    slots: furnished(HOME_DRAWING[0]).filter((s) => FIRST_HOME_SLOTS.includes(s.id)),
     // No pet slot in the first home; every home after it has one (decided Dec 14).
-    petSlots: 0, petOptions: [], customisation: [], blurb: 'A corner of your childhood bedroom. Free, cramped, familiar.',
+    petSlots: 0, customisation: [], blurb: "Brian's spare room above the bakery. Free while he lets you stay; the floor is always warm.",
   },
   {
     id: 'rented-room', blurb: "A room in a shared flat. Your housemate's cat thinks it owns it.", tier: 2, name: 'Rented room', pricedFor: 'Nobody', price: 680, dailyCost: 8,
-    slots: furnished('rented-room', n('shelf'), s('wallC')),
-    petSlots: 1, petOptions: ['hamster', 'bunny'], customisation: ['Wall colour'],
+    slots: furnished(HOME_DRAWING[1]),
+    petSlots: petCount(HOME_DRAWING[1]), customisation: ['Wall colour'],
   },
   {
     id: 'small-apartment', blurb: "A place of your own, if you don't mind the stairs.", tier: 3, name: 'Small apartment', pricedFor: 'Micro', price: 1_200, dailyCost: 14,
-    slots: furnished('small-apartment', n('shelf'), s('wallC')),
-    petSlots: 1, petOptions: ['hamster', 'bunny', 'cat'], customisation: ['Wall colour', 'Floor'],
+    slots: furnished('small-apartment'),
+    petSlots: petCount('small-apartment'), customisation: ['Wall colour', 'Floor'],
   },
   {
     id: 'city-apartment', blurb: 'Central, bright, and the neighbours have heard of you.', tier: 4, name: 'City apartment', pricedFor: 'Rising', price: 3_700, dailyCost: 40,
-    slots: furnished('city-apartment', n('shelf'), n('cornerR'), s('wallC')),
-    petSlots: 1, petOptions: ['hamster', 'bunny', 'cat', 'dog'], customisation: ['Wall colour', 'Floor', 'Window view'],
+    slots: furnished('city-apartment'),
+    petSlots: petCount('city-apartment'), customisation: ['Wall colour', 'Floor', 'Window view'],
   },
   {
     id: 'loft', blurb: 'Brick walls and big windows: the creator dream.', tier: 5, name: 'Loft', pricedFor: 'Late Rising', price: 5_200, dailyCost: 60,
-    slots: furnished('loft', n('shelf'), n('cornerR'), s('wallC')),
-    petSlots: 2, petOptions: ['hamster', 'bunny', 'cat', 'dog', 'parrot'], customisation: ['Wall colour', 'Floor', 'Window view', 'Background'],
+    slots: furnished('loft'),
+    petSlots: petCount('loft'), customisation: ['Wall colour', 'Floor', 'Window view', 'Background'],
   },
   {
     id: 'townhouse', blurb: 'Three floors, a staircase for content, a door you can close.', tier: 6, name: 'Townhouse', pricedFor: 'Influencer', price: 21_000, dailyCost: 240,
-    slots: furnished('townhouse', n('shelf'), n('cornerR'), s('wallC'), s('cornerL')),
-    petSlots: 2, petOptions: ['hamster', 'bunny', 'cat', 'dog', 'parrot'], customisation: ['Wall colour', 'Floor', 'Window view', 'Background', 'Lighting mood'],
+    slots: furnished('townhouse'),
+    petSlots: petCount('townhouse'), customisation: ['Wall colour', 'Floor', 'Window view', 'Background', 'Lighting mood'],
   },
   {
     id: 'mansion', blurb: 'Gates, a pool, and a staff entrance.', tier: 7, name: 'Mansion', pricedFor: 'Celebrity', price: 100_000, dailyCost: 1_200,
-    slots: furnished('mansion', n('shelf', 'large'), n('cornerR'), s('wallC'), s('cornerL')),
-    petSlots: 2, petOptions: ['hamster', 'bunny', 'cat', 'dog', 'parrot', 'exotic'], customisation: ['Wall colour', 'Floor', 'Window view', 'Background', 'Lighting mood', 'Room layout'],
+    slots: furnished('mansion'),
+    petSlots: petCount('mansion'), customisation: ['Wall colour', 'Floor', 'Window view', 'Background', 'Lighting mood', 'Room layout'],
   },
   {
     id: 'penthouse', blurb: 'The top floor. The whole city is your backdrop.', tier: 8, name: 'Penthouse', pricedFor: 'Icon', price: 630_000, dailyCost: 7_200,
-    slots: furnished('penthouse', n('shelf', 'large'), n('cornerR', 'large'), s('wallC'), s('cornerL')),
-    petSlots: 2, petOptions: ['hamster', 'bunny', 'cat', 'dog', 'parrot', 'exotic'], customisation: ['Full customisation'],
+    slots: furnished('penthouse'),
+    petSlots: petCount('penthouse'), customisation: ['Full customisation'],
   },
 ];
 
@@ -141,7 +165,8 @@ export const HOMES: HomeDef[] = [
  */
 type Variant = { id: string; tier: number; name: string; blurb: string; price: number; dailyCost: number; taxRate?: number; perk?: HomePerk };
 const VARIANTS: Variant[] = [
-  { id: 'bakery-room', tier: 2, name: 'Room above a bakery', blurb: 'Cheaper, smells amazing, and the floor is always warm. Higher tax: the landlord is creative.', price: 520, dailyCost: 7, taxRate: 0.006 },
+  // Lead, Dec 18: the Bedroom corner (the first home until v0.8) and the Room above a bakery swapped places.
+  { id: 'bedroom-corner', tier: 2, name: 'Bedroom corner', blurb: 'Back in your childhood attic bedroom: cramped and familiar, but cheaper than renting.', price: 520, dailyCost: 7 },
   { id: 'attic-room', tier: 2, name: 'Attic room with a skylight', blurb: 'Slanted ceiling, perfect light.', price: 820, dailyCost: 9, perk: { kind: 'photo', value: 0.04, label: 'Skylight: photos +4%' } },
   { id: 'trainline-studio', tier: 3, name: 'Studio flat by the train line', blurb: 'Every eleven minutes, the room shakes. Cheap for a reason.', price: 950, dailyCost: 12, taxRate: 0.006 },
   { id: 'garden-flat', tier: 3, name: 'Garden-level apartment', blurb: 'A tiny garden and no one above you stomping.', price: 1_500, dailyCost: 16, perk: { kind: 'quiet', value: 1, label: 'Quiet: Heat −1 each night' } },
@@ -173,3 +198,41 @@ export function findHome(id: string): HomeDef {
 export function findAnchor(id: AnchorId): AnchorDef {
   return ANCHORS.find((a) => a.id === id) ?? ANCHORS[0];
 }
+
+// ── Home customisation (v0.8, ADR-053; SD 7.3's table) ──
+// Each home keeps its own look. A new home starts "as built". What unlocks with each tier follows
+// SD 7.3: wall colour from tier 2, floor 3, window view 4, background 5, lighting mood 6, room layout 7,
+// and the built-in furniture's colour at 8 (the "Full" column). The engine draws them all (preview 12);
+// its own unlock table (ENGINE_DECO.unlock) is the same and is checked by a test. Free to change.
+
+export type HomeLookKey = 'wall' | 'floor' | 'view' | 'finish' | 'mood' | 'layout' | 'accent';
+/** A home's look. Missing = as built. Colours are the engine's material ids; `lay` is the floor type. */
+export type HomeLook = { wall?: number; floor?: number; lay?: string; view?: string; finish?: string; mood?: string; layout?: 1; accent?: number };
+
+export const HOME_CUSTOMISE: { key: HomeLookKey; label: string; fromTier: number }[] = [
+  { key: 'wall', label: 'Wall colour', fromTier: 2 },
+  { key: 'floor', label: 'Floor', fromTier: 3 },
+  { key: 'view', label: 'Window view', fromTier: 4 },
+  { key: 'finish', label: 'Background', fromTier: 5 },
+  { key: 'mood', label: 'Lighting mood', fromTier: 6 },
+  { key: 'layout', label: 'Room layout', fromTier: 7 },
+  { key: 'accent', label: 'Built-in colour', fromTier: 8 },
+];
+
+/** Names of the engine's 18 materials, in its order (ENGINE_DECO.materials). */
+export const HOME_MATERIAL_NAMES = ['Coral', 'Pink', 'Wine', 'Mustard', 'Leaf green', 'Deep green', 'Teal', 'Aqua', 'Blue', 'Purple', 'Cream', 'Stone', 'Concrete', 'Ink', 'Leather', 'Walnut', 'Light oak', 'Brass'];
+export const HOME_MATERIALS = ENGINE_DECO.materials.map((id, i) => ({ id, name: HOME_MATERIAL_NAMES[i] ?? `Colour ${i + 1}` }));
+export const HOME_FLOOR_TYPES = ENGINE_DECO.lays;
+export const HOME_FINISHES = ENGINE_DECO.finishes;
+export const HOME_VIEWS: { id: string; name: string }[] = ENGINE_DECO.views.map((id) => ({ id, name: id[0].toUpperCase() + id.slice(1) }));
+/** Lighting moods: a name and the light's colour (red, green, blue multipliers; the package's values). */
+export const HOME_MOODS: { id: string; name: string; tint: [number, number, number] }[] = [
+  { id: 'warm', name: 'Warm', tint: [1.08, 0.96, 0.82] },
+  { id: 'cool', name: 'Cool', tint: [0.86, 0.97, 1.12] },
+  { id: 'sunset', name: 'Sunset', tint: [1.12, 0.86, 0.88] },
+  { id: 'neon', name: 'Neon', tint: [0.98, 0.8, 1.18] },
+  { id: 'dim', name: 'Low light', tint: [0.76, 0.74, 0.86] },
+];
+
+/** Can this home change this part of its look? */
+export const canCustomise = (home: HomeDef, key: HomeLookKey): boolean => home.tier >= (HOME_CUSTOMISE.find((c) => c.key === key)?.fromTier ?? 9);

@@ -26,7 +26,7 @@ export function PanelFrame({ title, presentation, onClose, children }: PanelFram
     <section className={`panel win panel--${presentation} panel-frame--${presentation}`} aria-label={title}>
       <header className="wh">
         <h2>{title}</h2>
-        <button type="button" className="x" onClick={onClose} aria-label="Close" />
+        <button type="button" className="x" data-tut="panel.close" onClick={onClose} aria-label="Close" />
       </header>
       <div className="wb panel-frame__body">{children}</div>
     </section>

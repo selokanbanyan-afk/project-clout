@@ -32,43 +32,45 @@ const minEquipment = (s: GameState) => Math.min(...Object.values(s.owned.equipme
 const homeTier = (s: GameState) => findHome(s.owned.homeId).tier;
 const threesIn = (min: number) => (s: GameState) => Object.values(s.progress.mastery).filter((m) => m.threes >= min).length;
 
-export type Goal = { id: string; text: string; value: (s: GameState) => number; target: number; reward: Reward; hint: string };
+/** The screen a goal sends you to when you click it in Goals. */
+export type GoalPlace = { id: 'action' | 'flaunt' | 'map' | 'team'; tab?: string; store?: 'clothing' | 'equipment' | 'realestate' | 'van' };
+export type Goal = { id: string; text: string; value: (s: GameState) => number; target: number; reward: Reward; hint: string; goesTo?: GoalPlace };
 
 /** In order: the board always shows the first three not yet done. */
 export const GOALS: Goal[] = [
-  { id: 'g-post', text: 'Publish your first post', value: st('posts'), target: 1, reward: { money: 20 }, hint: 'Action → Content' },
-  { id: 'g-shift', text: 'Finish a job shift', value: st('jobs'), target: 1, reward: { money: 20 }, hint: 'Action → Jobs' },
-  { id: 'g-clothes', text: 'Buy something to wear', value: st('clothes'), target: 1, reward: { money: 25 }, hint: 'Map → Clothing store' },
+  { id: 'g-post', text: 'Publish your first post', value: st('posts'), target: 1, reward: { money: 20 }, hint: 'Action → Content', goesTo: { id: 'action', tab: 'content' } },
+  { id: 'g-shift', text: 'Finish a job shift', value: st('jobs'), target: 1, reward: { money: 20 }, hint: 'Action → Jobs', goesTo: { id: 'action', tab: 'jobs' } },
+  { id: 'g-clothes', text: 'Buy something to wear', value: st('clothes'), target: 1, reward: { money: 25 }, hint: 'Map → Clothing store', goesTo: { id: 'map', store: 'clothing' } },
   { id: 'g-trend', text: 'Ride a trend', value: st('trend'), target: 1, reward: { money: 30 }, hint: 'Wear the trending style, or shoot where it fits' },
   { id: 'g-three', text: 'Get 3 stars in any mini-game', value: st('threes'), target: 1, reward: { tokens: 5 }, hint: 'Manual pays better than Automatic' },
-  { id: 'g-gear', text: 'Upgrade any equipment', value: st('gear'), target: 1, reward: { tokens: 5 }, hint: 'Map → Equipment' },
+  { id: 'g-gear', text: 'Upgrade any equipment', value: st('gear'), target: 1, reward: { tokens: 5 }, hint: 'Map → Equipment', goesTo: { id: 'map', store: 'equipment' } },
   { id: 'g-mutual', text: 'Get acquainted with a creator', value: bondAtLeast(5), target: 1, reward: { money: 40 }, hint: 'Like their posts on different days' },
-  { id: 'g-manual-mod', text: 'Moderate a night yourself', value: st('mods'), target: 1, reward: { tokens: 5 }, hint: 'Night → Moderate → Manual' },
+  { id: 'g-manual-mod', text: 'Moderate a night yourself', value: st('mods'), target: 1, reward: { tokens: 5 }, hint: 'Night → Moderate → Manual', goesTo: { id: 'action', tab: 'moderation' } },
   { id: 'g-1k', text: 'Reach 1,000 followers', value: followers, target: 1_000, reward: { money: 80 }, hint: 'Good posts, on trend' },
   { id: 'g-jobkinds', text: 'Try 4 different jobs', value: count('j_'), target: 4, reward: { money: 90 }, hint: 'Reputation opens some jobs' },
   { id: 'g-requests', text: 'Finish 3 creator requests', value: st('reqs'), target: 3, reward: { tokens: 15 }, hint: 'Requests arrive in Goals' },
-  { id: 'g-move', text: 'Move out of the corner', value: homeTier, target: 2, reward: { tokens: 10 }, hint: 'Map → Real-Estate Office' },
+  { id: 'g-move', text: 'Move out of the corner', value: homeTier, target: 2, reward: { tokens: 10 }, hint: 'Map → Real-Estate Office', goesTo: { id: 'map', store: 'realestate' } },
   { id: 'g-videos', text: 'Publish 10 short videos', value: st('c_short-video'), target: 10, reward: { money: 250 }, hint: 'Videos earn ad revenue from 5K' },
   { id: 'g-places', text: 'Post from 4 different places', value: count('l_'), target: 4, reward: { tokens: 10 }, hint: 'Places open as you grow' },
   { id: 'g-10k', text: 'Reach 10,000 followers', value: followers, target: 10_000, reward: { money: 400 }, hint: 'Rising is close' },
-  { id: 'g-hire', text: 'Hire someone', value: (s) => s.owned.team.length, target: 1, reward: { money: 200 }, hint: 'Team' },
-  { id: 'g-collab', text: 'Post a collab', value: st('c_collab'), target: 1, reward: { tokens: 20, bond: { creator: 'rio', points: 2 } }, hint: 'Ask a creator you know in Flaunt' },
+  { id: 'g-hire', text: 'Hire someone', value: (s) => s.owned.team.length, target: 1, reward: { money: 200 }, hint: 'Team', goesTo: { id: 'team' } },
+  { id: 'g-collab', text: 'Post a collab', value: st('c_collab'), target: 1, reward: { tokens: 20, bond: { creator: 'rio', points: 2 } }, hint: 'Ask a creator you know in Flaunt', goesTo: { id: 'flaunt', tab: 'discover' } },
   { id: 'g-gear4', text: 'Get all equipment to tier 4', value: minEquipment, target: 4, reward: { money: 900 }, hint: 'Every line counts' },
   { id: 'g-duel', text: 'Win a Flaunt Duel', value: st('duels'), target: 1, reward: { tokens: 30 }, hint: 'Weekly, from 25K' },
   { id: 'g-viral', text: 'Have a post go Viral', value: st('virals'), target: 1, reward: { money: 800 }, hint: 'Trend, three stars and luck' },
   { id: 'g-briefs', text: 'Complete 12 weekly briefs', value: st('briefs'), target: 12, reward: { tokens: 40 }, hint: 'See Goals' },
   { id: 'g-100k', text: 'Reach 100,000 followers', value: followers, target: 100_000, reward: { money: 5_000 }, hint: 'Influencer tier' },
-  { id: 'g-wardrobe', text: 'Own 25 clothing pieces', value: (s) => s.wardrobe.owned.length, target: 25, reward: { money: 900 }, hint: 'Clothing store' },
+  { id: 'g-wardrobe', text: 'Own 25 clothing pieces', value: (s) => s.wardrobe.owned.length, target: 25, reward: { money: 900 }, hint: 'Clothing store', goesTo: { id: 'map', store: 'clothing' } },
   { id: 'g-trends20', text: 'Ride 20 trends', value: st('trend'), target: 20, reward: { tokens: 30 }, hint: 'Style and place both count' },
   { id: 'g-friends', text: 'Make 3 Friends', value: bondAtLeast(15), target: 3, reward: { money: 1_500 }, hint: 'A collab makes them a Friend' },
   { id: 'g-popups', text: 'Run 3 pop-up stalls', value: st('popups'), target: 3, reward: { money: 2_500 }, hint: 'Weekly, from 35K' },
   { id: 'g-gold', text: 'Reach Gold in any mini-game', value: (s) => Math.max(0, ...Object.values(s.progress.mastery).map((m) => m.threes)), target: 25, reward: { money: 3_000 }, hint: '25 three-star runs' },
   { id: 'g-requests10', text: 'Finish 10 creator requests', value: st('reqs'), target: 10, reward: { tokens: 50 }, hint: 'They come back with better pay' },
   { id: 'g-contract', text: 'Fulfil a brand contract', value: (s) => Object.entries(s.flaunt.offers).filter(([id, e]) => e.status === 'done' && findOffer(id)?.contract).length, target: 1, reward: { money: 4_000 }, hint: 'Flaunt → Offers' },
-  { id: 'g-collection', text: 'Collect 12 box items', value: (s) => s.van.collection.length, target: 12, reward: { tokens: 80 }, hint: 'The Yin and Yang Van' },
+  { id: 'g-collection', text: 'Collect 12 box items', value: (s) => s.van.collection.length, target: 12, reward: { tokens: 80 }, hint: 'The Yin and Yang Van', goesTo: { id: 'map', store: 'van' } },
   { id: 'g-gold3', text: 'Gold in 3 mini-games', value: threesIn(25), target: 3, reward: { tokens: 100 }, hint: '25 three-star runs each' },
   { id: 'g-duels10', text: 'Win 10 Flaunt Duels', value: st('duels'), target: 10, reward: { money: 15_000 }, hint: 'One each week' },
-  { id: 'g-home6', text: 'Live in a townhouse or better', value: homeTier, target: 6, reward: { tokens: 100 }, hint: 'Real-Estate Office' },
+  { id: 'g-home6', text: 'Live in a townhouse or better', value: homeTier, target: 6, reward: { tokens: 100 }, hint: 'Real-Estate Office', goesTo: { id: 'map', store: 'realestate' } },
   { id: 'g-1m', text: 'Reach 1,000,000 followers', value: followers, target: 1_000_000, reward: { money: 40_000 }, hint: 'Celebrity' },
   { id: 'g-gear7', text: 'All equipment at tier 7', value: minEquipment, target: 7, reward: { tokens: 200 }, hint: 'The long haul' },
   { id: 'g-10m', text: 'Reach 10,000,000 followers', value: followers, target: 10_000_000, reward: { money: 300_000 }, hint: 'Icon' },

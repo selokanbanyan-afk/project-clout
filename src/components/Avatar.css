@@ -20,3 +20,7 @@
 
 /* The character still: 36×36 art pixels scaled up crisply */
 .avatar--character { image-rendering: pixelated; object-fit: contain; background: var(--stage, var(--color-placeholder)); }
+
+/* size="fill": the frame decides the size; the picture (or the live drawing) fits it, centred. */
+.avatar--fill { display: grid; place-items: center; border: 0; border-radius: inherit; }
+.avatar--fill canvas, .avatar--fill img { width: 100% !important; height: 100% !important; object-fit: contain; }

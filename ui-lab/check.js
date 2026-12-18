@@ -1,4 +1,4 @@
-// UI LAB CHECK: paste `await (await import('/ui-lab/check.js')).run()` in the browser console on a lab page.
+// UI LAB CHECK: open /ui-lab/game.html and paste `await (await import('/ui-lab/check.js')).run()` in the browser console.
 // For every theme and main screen it lists text that is hard to read (contrast under 4:1),
 // anything wider than the screen, and lists whose items differ in size. Nothing is changed or saved.
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));

@@ -27,17 +27,17 @@ export const STANCE_LINE: Record<Stance, string> = {
 
 /** "Right now": one line in their voice, picked by what's going on. The first match wins. */
 export const RIGHT_NOW = {
-  bestFriend: ['proud of u. eat something today', 'call me after your shoot??', 'saw your post. screamed. 10/10'],
-  feud: ['some people should get their own ideas', 'not mad. just noticing things', 'wore it first. again'],
-  ally: ['ok fine, that fit was good', 'we should shoot together sometime', 'your comments are wild today lol'],
-  danger: ['your comments look scary right now', 'maybe lie low for a bit?', 'not touching this drama, sorry'],
-  hot: ['things look a bit spicy for you', 'you ok? the comments are a lot'],
-  Enemy: ["can't stand you, honestly", 'blocked you twice in my head'],
-  Disliked: ['meh', "still not over that, tbh"],
-  Stranger: ['who?', 'have we met?', 'cute feed, i guess'],
-  Acquainted: ['love your last post', 'your edits are getting good', 'saw you in my feed again!'],
-  Friend: ['we should shoot together sometime', 'saving that fit idea for us', 'your last post made my day'],
-  'Close friend': ['you and me, next week, coffee?', 'anything you need, just ask', 'proud of you, seriously'],
+  bestFriend: ['proud of u. also eat something today', 'call me after ur shoot??', 'saw your post. screamed. 10/10 no notes'],
+  feud: ['some people should get their own ideas. just saying', 'not mad. just noticing things 👀', 'wore it first. again. as usual'],
+  ally: ['ok fine that fit was good. don\'t make it weird', 'we should shoot together sometime fr', 'your comments are WILD today lmao'],
+  danger: ['ur comments look scary rn…', 'maybe log off for a bit?', 'not touching this drama sorry bestie'],
+  hot: ['things are getting spicy for you huh', 'u ok? the comments are a lot rn'],
+  Enemy: ['can\'t stand you honestly', 'blocked you twice in my head'],
+  Disliked: ['meh', 'still not over that tbh'],
+  Stranger: ['who?', 'have we met?', 'cute feed i guess'],
+  Acquainted: ['your last post?? yes', 'ur edits are getting good', 'you keep showing up on my fyp lol'],
+  Friend: ['we should shoot together sometime', 'saving that fit idea for us. don\'t steal it', 'your last post made my whole day'],
+  'Close friend': ['you and me, next week, coffee. no excuses', 'anything you need. literally anything', 'proud of you. like actually'],
 };
 
 /** The words for collab odds (never percentages): by the chance they say no. */

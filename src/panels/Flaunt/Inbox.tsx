@@ -1,6 +1,6 @@
 // ─────────────────────────────────────────────────────────────
-// INBOX (M11 S3): Flaunt's fifth tab. One thread per person; a
-// conversation shows their messages, the reply the player picked
+// CONVERSATION (M11 S3), opened from Flaunt's Inbox. One thread per
+// person (the list is in FlauntApp); it shows their messages, the reply the player picked
 // and their answer. The player answers by picking one of two or
 // three replies (there is no text field: package boards 25–27).
 // Replying uses no time.
@@ -9,50 +9,9 @@
 import { useEffect, useRef, type ReactNode } from 'react';
 import { useGameState } from '../../app/useGameState';
 import { PersonPic } from '../../character/PersonPic';
-import { findCreator } from '../../data/creators';
 import { NO_REPLY_NEEDED, REPLIES } from '../../data/inboxLines';
 import { readThread, replyToMessage, repliesFor, threads } from '../../game/inbox';
 import type { InboxMessage } from '../../game/types';
-
-/** The thread list. */
-export function Inbox({ onOpenThread }: { onOpenThread: (from: string) => void }) {
-  const state = useGameState();
-  const list = threads(state);
-  if (!list.length) {
-    return (
-      <div className="empty">
-        <h3>No messages yet</h3>
-        <p>Creators write to you here: answers to collabs, requests, and how they feel about you.</p>
-      </div>
-    );
-  }
-  return (
-    <>
-      <ul className="card threads" style={{ margin: 12 }}>
-        {list.map((t) => {
-          const c = findCreator(t.from);
-          const last = t.last.answer ?? t.last.text;
-          return (
-            <li key={t.from}>
-              <button type="button" className={`thread ${t.unread ? 'is-unread' : ''}`} onClick={() => onOpenThread(t.from)}>
-                <PersonPic id={t.from} />
-                <span className="thread__main">
-                  <span className="handle">{c?.handle ?? t.from}</span>
-                  <span className="thread__last">{last}</span>
-                </span>
-                <span className="thread__end">
-                  <span>Day {t.last.day}</span>
-                  {t.unread && <span className="unread-dot" aria-label="Unread" />}
-                </span>
-              </button>
-            </li>
-          );
-        })}
-      </ul>
-      <p className="search-note" style={{ padding: '0 16px' }}>Creators write to you here. You answer by picking a reply.</p>
-    </>
-  );
-}
 
 /** One conversation (the body). Opening it marks it read. */
 export function Conversation({ from }: { from: string }) {
@@ -110,7 +69,7 @@ export function Replies({ from }: { from: string }) {
     <div className="replies" role="group" aria-label="Reply">
       <p className="replies__label">Pick a reply</p>
       {choices.map((r) => (
-        <button key={r.id} type="button" className="reply" onClick={() => replyToMessage(newest.id, r.id)}>{r.label}</button>
+        <button key={r.id} type="button" className="reply" data-tut="inbox.reply" onClick={() => replyToMessage(newest.id, r.id)}>{r.label}</button>
       ))}
     </div>
   );

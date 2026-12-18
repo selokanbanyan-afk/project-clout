@@ -10,7 +10,8 @@
 // data/niches.ts and data/traits.ts. Nothing here changes game rules.
 // ─────────────────────────────────────────────────────────────
 
-import { useMemo, useState, type ReactNode } from 'react';
+import { useMemo, useRef, useState, type ReactNode } from 'react';
+import { useScrollTopOn } from '../../utils/scrollTop';
 import type { PanelProps } from '../../app/panelTypes';
 import { Button } from '../../components/Button';
 import { CharacterView } from '../../character/CharacterView';
@@ -23,6 +24,10 @@ import { findClothing } from '../../data/clothing';
 import { NICHES } from '../../data/niches';
 import { TRAITS } from '../../data/traits';
 import { resetGame } from '../../game/commands';
+import { beginSaving } from '../../game/save';
+import { confirmLeaveCreator } from '../../app/newGame';
+import { coldOpenResult, showBridge } from '../../app/front';
+import { randomHandle } from '../../data/handleWords';
 import { checkHandle } from '../../game/selectors';
 import './CharacterCreator.css';
 
@@ -34,6 +39,9 @@ const TABS: { key: Tab; label: string }[] = [
 
 export function CharacterCreator({ onOpen }: PanelProps) {
   const [tab, setTab] = useState<Tab>('body');
+  // Each step starts at the top, so the first choices (hair style, say) are never missed.
+  const body = useRef<HTMLDivElement>(null);
+  useScrollTopOn(body, tab);
   // Step by step: a step opens once the player reaches it with Next; reached steps stay open to go back to.
   const [reached, setReached] = useState(0);
   const [look, setLook] = useState<CharacterLook>(DEFAULT_LOOK);
@@ -41,6 +49,7 @@ export function CharacterCreator({ onOpen }: PanelProps) {
   const [handle, setHandle] = useState('');
   const [niche, setNiche] = useState(NICHES[0].id);
   const [trait, setTrait] = useState('random');
+  const [tips, setTips] = useState(true);
   const [expr, setExpr] = useState('calm');
 
   const wardrobe = useMemo(() => kitWardrobe(outfit), [outfit]);
@@ -53,9 +62,13 @@ export function CharacterCreator({ onOpen }: PanelProps) {
   const face = (change: Partial<CharacterLook['face']>) => setLook((l) => ({ ...l, face: { ...l.face, ...change } }));
   const randomise = () => { setLook(randomLook()); setOutfit(randomStarter()); };
   const start = () => {
-    resetGame('new', { niche, trait: trait === 'random' ? undefined : trait, handle: handleCheck.handle, look, outfit });
+    resetGame('new', { niche, trait: trait === 'random' ? undefined : trait, handle: handleCheck.handle, look, outfit, tutorial: { tips, coldOpen: coldOpenResult() } });
+    beginSaving();
     onOpen(null);
+    showBridge();
   };
+  // M13 C4: leaving the creator goes back to the title (it asks first).
+  const backToTitle = () => confirmLeaveCreator(() => onOpen(null));
 
   return (
     <div className="creator">
@@ -88,7 +101,7 @@ export function CharacterCreator({ onOpen }: PanelProps) {
             );
           })}
         </ol>
-        <div className="creator__body">
+        <div ref={body} className="creator__body">
           {tab === 'body' && (
             <>
               <p className="creator__lead mu">Body, build and skin can't change once you start.</p>
@@ -133,7 +146,10 @@ export function CharacterCreator({ onOpen }: PanelProps) {
                 <label className="creator__handle">
                   <span aria-hidden="true">@</span>
                   <input className="text-input" value={handle} onChange={(e) => setHandle(e.target.value)} placeholder="your.name" maxLength={21} aria-label="Handle" />
+                  {/* M13 C1: a die fills a valid handle, so the first post can come without typing. */}
+                  <button type="button" className="creator__die" onClick={() => setHandle(randomHandle())} aria-label="Roll a random handle" title="Roll a random handle">🎲</button>
                 </label>
+                {!handle && <span className="small creator__die-hint">Stuck? Roll one.</span>}
                 <span className={handleCheck.error && handle ? 'inline-error' : 'small muted'}>{handle ? (handleCheck.error ?? `You'll be ${handleCheck.handle}`) : '3 to 20 letters, numbers, "." or "_".'}</span>
               </Row>
               <Row label="Niche">
@@ -177,12 +193,14 @@ export function CharacterCreator({ onOpen }: PanelProps) {
                 <Fact label="Outfit" to={() => setTab('outfit')}>{Object.values(outfit).map((id) => findClothing(id!)?.name).join(', ')}</Fact>
               </dl>
               <p className="small muted">Body and skin tone stay as they are. Hair, face and makeup can change later in Style.</p>
+              {/* M13 C3: off = no pop-ups, pointers or lock; the story still plays. */}
+              <label className="creator__tips"><input type="checkbox" checked={tips} onChange={(e) => setTips(e.target.checked)} /> Show Brian's tips</label>
             </div>
           )}
         </div>
 
         <footer className="creator__foot">
-          <Button variant="tertiary" onClick={() => onOpen(null)}>Cancel</Button>
+          <Button variant="tertiary" onClick={backToTitle}>Back to title</Button>
           <span className="creator__steps">{index + 1} of {TABS.length}</span>
           {index > 0 && <Button variant="secondary" onClick={() => setTab(TABS[index - 1].key)}>Back</Button>}
           {tab !== 'review'

@@ -12,6 +12,7 @@ import { useGameState } from '../../app/useGameState';
 import { Avatar } from '../../components/Avatar';
 import { Chip } from '../../components/Bits';
 import { Button } from '../../components/Button';
+import { askConfirm } from '../../components/ConfirmDialog';
 import { Icon } from '../../components/Icon';
 import { resetGame } from '../../game/commands';
 import { findTrait } from '../../data/traits';
@@ -19,6 +20,15 @@ import { hybridTag } from '../../data/niches';
 import { getArchetype, getDailyFixedCosts, getHouseholdTax, getTier, getWeeklyCosts, livingCostPerSlot, tierProgress } from '../../game/selectors';
 import { formatCompact, formatMoney } from '../../utils/format';
 import { ProfileEditor } from './ProfileEditor';
+
+/** Both replace the game being played, so they ask first. */
+function askReset(kind: 'demo' | 'new', done: () => void) {
+  const demo = kind === 'demo';
+  askConfirm({
+    title: demo ? 'Restart the demo?' : 'Start a new creator?', body: 'This replaces the game you are playing.',
+    confirm: demo ? 'Restart' : 'Start over', keep: 'Keep playing', onConfirm: () => { resetGame(kind); done(); },
+  });
+}
 
 export function ProfilePanel({ onOpen }: PanelProps) {
   const state = useGameState();
@@ -64,8 +74,8 @@ export function ProfilePanel({ onOpen }: PanelProps) {
             <Icon name="settings" size={16} /> Settings
           </span>
         </Button>
-        <Button variant="secondary" onClick={() => { resetGame('demo'); onOpen(null); }} title="Maya, Day 6">Restart demo</Button>
-        <Button variant="secondary" onClick={() => { resetGame('new'); onOpen(null); }} title="Day 1">New creator</Button>
+        <Button variant="secondary" onClick={() => askReset('demo', () => onOpen(null))} title="Maya, Day 6">Restart demo</Button>
+        <Button variant="secondary" onClick={() => askReset('new', () => onOpen(null))} title="Day 1">New creator</Button>
       </div>
     </>
   );

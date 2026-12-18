@@ -10,7 +10,9 @@ import { useState } from 'react';
 import { Button } from '../../components/Button';
 import type { PanelProps } from '../../app/panelTypes';
 import { loadGame, resetGame } from '../../game/commands';
-import { canSave, describeSave, exportCode, importCode, loadBackup } from '../../game/save';
+import { beginSaving, canSave, describeSave, exportCode, importCode, loadBackup } from '../../game/save';
+import { confirmNewGame } from '../../app/newGame';
+import { hideTitle, showColdOpen } from '../../app/front';
 import { useGameState } from '../../app/useGameState';
 import { askConfirm } from '../../components/ConfirmDialog';
 
@@ -37,7 +39,7 @@ export function SavesSection({ close, onOpen }: { close: () => void; onOpen: Pan
       body: <>It replaces the current game ({state.player.handle}, day {state.player.day}) with {loaded.player.handle}, day {loaded.player.day}. This morning’s backup is kept.</>,
       confirm: 'Load the code',
       keep: 'Cancel',
-      onConfirm: () => { loadGame(loaded); close(); },
+      onConfirm: () => { loadGame(loaded); beginSaving(); hideTitle(); close(); },
     });
   };
 
@@ -47,17 +49,12 @@ export function SavesSection({ close, onOpen }: { close: () => void; onOpen: Pan
     body: <>It replaces the autosave of {state.player.handle} (day {state.player.day}). This morning’s backup is kept until tomorrow.</>,
     confirm: 'Start new game',
     keep: 'Keep playing',
-    onConfirm: () => { resetGame(start); close(); },
+    onConfirm: () => { resetGame(start); beginSaving(); hideTitle(); close(); },
   });
 
   // M10: New game opens the character creator; the game is replaced only when the creator starts Day 1.
-  const newGame = () => askConfirm({
-    title: 'Start a new game?',
-    body: <>You’ll create a new character. When you start Day 1 it replaces the autosave of {state.player.handle} (day {state.player.day}). Cancelling keeps this game.</>,
-    confirm: 'Create a character',
-    keep: 'Keep playing',
-    onConfirm: () => onOpen({ id: 'creator' }),
-  });
+  // M13: the same confirmation as the title screen's New Game.
+  const newGame = () => confirmNewGame(() => { onOpen(null); showColdOpen(); });
 
   return (
     <>
@@ -72,7 +69,7 @@ export function SavesSection({ close, onOpen }: { close: () => void; onOpen: Pan
           variant="secondary"
           disabled={!backup || state.flow.phase !== 'idle'}
           title={backup ? `${backup.handle}, day ${backup.day}` : 'A backup is kept from the second day on'}
-          onClick={() => { const b = loadBackup(); if (b) { loadGame(b); close(); } }}
+          onClick={() => { const b = loadBackup(); if (b) { loadGame(b); beginSaving(); hideTitle(); close(); } }}
         >
           Load this morning’s backup{backup ? ` (day ${backup.day})` : ''}
         </Button>

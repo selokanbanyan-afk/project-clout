@@ -125,3 +125,6 @@
   border: var(--border-width) solid var(--color-border-soft);
   border-radius: var(--radius);
 }
+
+/* v0.8: the swatch shows the item's picture (character/ItemPic). */
+.style__swatch { display: flex; align-items: center; justify-content: center; overflow: hidden; border-radius: var(--radius); }

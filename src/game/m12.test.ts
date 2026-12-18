@@ -43,6 +43,7 @@ describe('M12 · pieces with no exact Neon match', () => {
 
 describe('M12-2 · the scene engine and the game', () => {
   // The engine is a classic script: run it in this test's global scope (it reads globalThis.CTRig).
+  const CT_PETS = () => (globalThis as unknown as { CTRig: { pets: Record<string, unknown> } }).CTRig.pets;
   const load = async () => {
     const g = globalThis as unknown as { CTRig?: unknown; CTScene?: unknown };
     if (!g.CTScene) {
@@ -56,7 +57,7 @@ describe('M12-2 · the scene engine and the game', () => {
 
   it('every place, hangout spot and furniture piece the game names exists in the engine', async () => {
     const api = await load();
-    const { locationScene, STORE_SCENE, FURNITURE_PIECE, HOME_SCENE, PET_SCENE } = await import('../data/sceneMap');
+    const { locationScene, STORE_SCENE, HOME_SCENE } = await import('../data/sceneMap');
     const { LOCATIONS } = await import('../data/locations');
     const { HANGOUT_SPOTS } = await import('../data/hangouts');
     const places = new Set(api.LOCATIONS.map((l: { id: string }) => l.id));
@@ -68,64 +69,71 @@ describe('M12-2 · the scene engine and the game', () => {
     expect(api.PIECES.HOMES.map((h: unknown[]) => h[0])).toEqual(HOME_SCENE);
     const { SCENE_W, SCENE_H } = await import('../world/scene');
     expect([api.RE.W, api.RE.H]).toEqual([SCENE_W, SCENE_H]); // preview 7: 440 × 216
-    const slots = api.PIECES.HOMES.flatMap((h: unknown[]) => h[3]);
-    for (const [id, [cat, v]] of Object.entries(FURNITURE_PIECE)) expect(slots.some((s: { cat: string }) => s.cat === cat && api.PIECES.item(s, v)), id).toBe(true);
-    for (const v of Object.values(PET_SCENE)) expect(slots.some((s: { cat: string }) => s.cat === 'pet' && api.PIECES.item(s, v)), v).toBe(true);
+    // v0.8: every pet the game offers is one the rig draws.
+    const { PETS } = await import('../data/pets');
+    for (const p of PETS) expect(CT_PETS()[p.id], p.id).toBeDefined();
   });
 
-  it('furniture draws in its own slot, niche pieces in a free one; pieces with no art are left out; the light follows the slot', async () => {
+  it('v0.8: placed pieces draw in their own slot, a top on its desk or table; the light follows the slot', async () => {
     const api = await load();
     const { homeFurniture, lightFor } = await import('../world/scene');
     const { scenePiece } = await import('../world/StudioScene');
-    const { PET_SCENE } = await import('../data/sceneMap');
-    const room = homeFurniture(api, 0, [['bed', 'single-bed'], ['shelf', 'mannequin'], ['chair', 'bean-bag'], ['wall1', 'wall-shelf'], ['setup', 'setup.laptop'], ['cornerR', 'gaming-chair']], ['cat', 'hamster'], scenePiece, PET_SCENE);
-    expect(room.bed).toEqual({ v: 'bed' });
-    expect(room.chair).toEqual({ v: 'bean' });
-    expect(room.wall1).toBeUndefined(); // the wall shelf has no art yet
-    expect(room.setup).toBeUndefined(); // no desk to sit on
-    expect(room.pet).toEqual({ v: 'cat' });
-    expect(Object.keys(room)).toHaveLength(3); // the gaming chair finds no free chair slot
+    const room = homeFurniture({ bed: 'single-bed', niche1: 'mannequin', desk: 'desk.simple', 'desk.top': 'setup.laptop', 'table.top': 'decor.books' }, scenePiece);
+    expect(room.bed).toEqual({ v: 'mattress' });
+    expect(room.niche1).toEqual({ v: 'mannequin' });
+    expect(room.desk).toEqual({ v: 'simple', t: 'laptop' });
+    expect(room.table).toBeUndefined(); // a top with no table under it is not drawn
     expect([0, 1, 2, 3].map((s) => lightFor(api, { kind: 'home' }, s))).toEqual([0, 0, 1, 1]);
     expect(lightFor(api, { kind: 'location', id: 'rooftop' }, 2)).toBe(0); // its first light is evening
     expect(lightFor(api, { kind: 'location', id: 'park' }, 3)).toBe(1);
   });
 
-  it('M12-3: the generated slot table matches the engine; every piece is sold or drawn, and every item names a real piece', async () => {
+  it('v0.8: the generated slot table matches the engine (SD 7.3 counts); every piece is sold, and every item names a real piece', async () => {
     const api = await load();
-    const { ENGINE_HOME_SLOTS, ENGINE_PIECES } = await import('../data/homeSlots');
+    const { ENGINE_HOME_SLOTS, ENGINE_PIECES, ENGINE_TOPS } = await import('../data/homeSlots');
     const { FURNITURE } = await import('../data/furniture');
-    const { FURNITURE_PIECE } = await import('../data/sceneMap');
+    const { HOMES } = await import('../data/homes');
     for (const [id, , , slots] of api.PIECES.HOMES) expect(ENGINE_HOME_SLOTS[id].map((s) => s[0]), id).toEqual(slots.map((s: { id: string }) => s.id));
-    for (const item of FURNITURE.filter((f) => f.kind === 'furniture')) {
-      expect(ENGINE_PIECES[item.fits!], item.id).toBeDefined();
-      if (item.piece) expect(ENGINE_PIECES[item.fits!].some(([v]) => v === item.piece), item.id).toBe(true);
+    // SD 7.3: furniture, niche, signature and pet slots per tier.
+    const counts = HOMES.map((h) => ['furniture', 'niche', 'signature'].map((k) => h.slots.filter((s) => s.kind === k && !s.on).length).concat(h.petSlots));
+    // Dec 18: tier 2 is drawn with the attic for now (bed and one niche item), until its slots are retuned.
+    expect(counts).toEqual([[1, 1, 0, 0], [1, 1, 0, 0], [3, 1, 1, 1], [3, 2, 1, 1], [4, 2, 1, 2], [4, 2, 2, 2], [4, 2, 2, 2], [4, 2, 2, 2]]);
+    const all: Record<string, string[]> = { ...Object.fromEntries(Object.entries(ENGINE_PIECES).map(([c, l]) => [c, l.map(([v]) => v)])), setup: ENGINE_TOPS.desk.map(([v]) => v), decor: ENGINE_TOPS.table.map(([v]) => v) };
+    for (const item of FURNITURE) expect(all[item.fits!]?.includes(item.piece!), item.id).toBe(true);
+    const sold = new Set(FURNITURE.map((f) => `${f.fits}.${f.piece}`));
+    for (const [cat, list] of Object.entries(all)) {
+      if (cat === 'lounge') continue; // its two beds are the bed slot's
+      for (const v of list) if (!['unbox', 'dock', 'rchair', 'awards', 'boxes', 'pshelf', 'dwall', 'gallery'].includes(v)) expect(sold.has(`${cat}.${v}`), `${cat}.${v}`).toBe(true);
     }
-    const drawn = new Set([...FURNITURE.filter((f) => f.piece).map((f) => `${f.fits}.${f.piece}`), ...Object.values(FURNITURE_PIECE).map(([c, v]) => `${c}.${v}`)]);
-    for (const [cat, list] of Object.entries(ENGINE_PIECES)) if (cat !== 'pet') for (const [v] of list) expect(drawn.has(`${cat}.${v}`), `${cat}.${v}`).toBe(true);
     const ids = FURNITURE.map((f) => f.id);
     expect(new Set(ids).size).toBe(ids.length);
   });
 
-  it('M12-3: placing respects slot kinds and pieces on top; save v8 moves furniture to engine slots', async () => {
+  it('v0.8: placing follows the engine (kinds, large slots, steps, tops); save v12 renames, refunds and refits', async () => {
     const { createInitialState } = await import('./store');
     const { placeItemState, removeItemState } = await import('./home');
     const { deserialize } = await import('./save');
     let s = createInitialState('demo');
     expect(s.owned.placed.bed).toBe('single-bed');
-    s = { ...s, owned: { ...s.owned, storage: ['setup.laptop', 'desk.simple', 'bean-bag'] } };
-    expect(placeItemState(s, 'chair', 'desk.simple').owned.placed.chair).toBeUndefined();
-    expect(placeItemState(s, 'setup', 'setup.laptop').toast).toMatch(/first/);
-    s = placeItemState(placeItemState(s, 'desk', 'desk.simple'), 'setup', 'setup.laptop');
-    expect(s.owned.placed.setup).toBe('setup.laptop');
-    s = removeItemState(s, 'desk');
-    expect(s.owned.placed.setup).toBeUndefined();
-    expect(s.owned.storage).toEqual(expect.arrayContaining(['setup.laptop', 'desk.simple']));
+    s = { ...s, owned: { ...s.owned, homeId: 'bakery-room', storage: ['decor.books', 'side-table', 'shoe-wall', 'walk-in-wardrobe'] } };
+    expect(placeItemState(s, 'bed', 'side-table').owned.placed.bed).toBe('single-bed');
+    expect(placeItemState(s, 'niche1', 'shoe-wall').owned.placed.niche1).toBe('full-length-mirror'); // large piece, small slot: the demo's mirror stays
+    expect(placeItemState({ ...s, owned: { ...s.owned, homeId: 'small-apartment' } }, 'sig1', 'walk-in-wardrobe').owned.placed.sig1).toBeUndefined(); // step 3 needs the City apartment
+    s = { ...s, owned: { ...s.owned, homeId: 'small-apartment' } };
+    expect(placeItemState(s, 'table.top', 'decor.books').toast).toMatch(/first/);
+    s = placeItemState(placeItemState(s, 'table', 'side-table'), 'table.top', 'decor.books');
+    expect(s.owned.placed['table.top']).toBe('decor.books');
+    s = removeItemState(s, 'table');
+    expect(s.owned.placed['table.top']).toBeUndefined();
+    expect(s.owned.storage).toEqual(expect.arrayContaining(['decor.books', 'side-table']));
 
     const old = createInitialState('demo');
-    const v7 = JSON.stringify({ v: 7, savedAt: '', state: { ...old, owned: { ...old.owned, homeId: 'rented-room', placed: { floorR: 'single-bed', wallL: 'poster', floorL: 'armchair', shelf: 'mannequin', wallC: 'clothes-rail' }, storage: [] } } });
-    const moved = deserialize(v7)!.owned;
-    expect(moved.placed).toEqual({ wall1: 'poster', chair: 'armchair', shelf: 'mannequin', wallC: 'clothes-rail' });
-    expect(moved.storage).toEqual(['single-bed']); // the rented room has no bed or sofa slot
+    const money = old.player.money;
+    const v11 = JSON.stringify({ v: 11, savedAt: '', state: { ...old, owned: { ...old.owned, homeId: 'small-apartment', placed: { sofa: 'sofa.tufted', rug: 'rug.persian', chair: 'chair.egg', decor: 'decor.lava', table: 'table.marble', shelf: 'mannequin', wallC: 'clothes-rail' }, storage: ['poster'], pets: ['exotic'] } } });
+    const moved = deserialize(v11)!;
+    expect(moved.owned.placed).toEqual({ sofa: 'lounge.tufted', chair: 'seat.egg', 'table.top': 'decor.lava', table: 'table.marble', niche1: 'mannequin', sig1: 'clothes-rail' });
+    expect(moved.player.money).toBe(money + 240 + 25); // the Persian rug and the poster, sold back
+    expect(moved.owned.pets).toEqual(['axolotl']);
   });
 
   it('M12-3: every Neon pose and face is offered; poses with a prop hold it; looping poses have a second key', async () => {

@@ -15,12 +15,16 @@
 // Amounts: config/flauntConfig.ts.
 // ─────────────────────────────────────────────────────────────
 
+import { captionFor } from '../data/captions';
+import { creatorSpot, creatorTone } from '../data/postScenes';
+import { findPerson } from '../data/people';
 import {
   CREATOR_FOLLOWER_EASING,
   CREATOR_POSTS_PER_DAY,
   LIKE_BACK,
   RIVAL_COPIES_TREND,
   RIVAL_CURVE,
+  RIVAL_MIN_FOLLOWERS,
   RIVAL_POST_CHANCE,
 } from '../config/flauntConfig';
 import { DAY_SLOTS } from '../config/gameConfig';
@@ -72,17 +76,13 @@ export function easeCreators(state: GameState): GameState {
   for (const c of CREATORS) {
     const current = creators[c.id] ?? { followers: c.fixedFollowers ?? playerFollowers * c.followerFactor, lastPostDay: 0, captionIndex: 0 };
     if (c.fixedFollowers !== undefined) { creators[c.id] = current; continue; }
-    const target = playerFollowers * creatorTargetRatio(c, playerFollowers);
+    const target = Math.max(c.isRival ? RIVAL_MIN_FOLLOWERS : 0, playerFollowers * creatorTargetRatio(c, playerFollowers));
     const easing = c.isRival ? CREATOR_FOLLOWER_EASING.rival : CREATOR_FOLLOWER_EASING.others;
     creators[c.id] = { ...current, followers: Math.round(current.followers + (target - current.followers) * easing) };
   }
   return { ...state, flaunt: { ...state.flaunt, creators } };
 }
 
-/** A creator's captions; the rival's follow the player's niche (M11). */
-function captionsFor(state: GameState, creator: Creator): string[] {
-  return creator.nicheCaptions?.[state.player.niche] ?? creator.captions;
-}
 
 /** A post by a creator, with likes from their stored followers. */
 export function creatorPost(state: GameState, creatorId: string, rng: Rng, extra: Partial<FeedPost> = {}): GameState {
@@ -91,13 +91,19 @@ export function creatorPost(state: GameState, creatorId: string, rng: Rng, extra
   const record = state.flaunt.creators[creator.id] ?? { followers: 50, lastPostDay: 0, captionIndex: 0 };
   const rolled = rollSidePost(record.followers, rng, { video: creator.postKind === 'video' });
   const slot = DAY_SLOTS[Math.min(state.day.slotIndex, DAY_SLOTS.length - 1)];
+  // v0.8: the post is shot at a place from the creator's niche, and its caption follows that place in the
+  // creator's own tone (data/postScenes.ts). Posts that bring their own words (the rival's copy, events) keep them.
+  const id = newId('f');
+  const at = creatorSpot(creator.isRival ? state.player.niche : creator.niche, id); // the rival works the player's niche
+  const placeCaption = captionFor(at, creatorTone(findPerson(creator.id)?.account.repScore ?? 0.2));
   const post: FeedPost = {
-    id: newId('f'),
+    id,
+    shot: { at },
     author: creator.id,
     kind: creator.postKind,
     day: state.player.day,
     slot,
-    caption: captionsFor(state, creator)[record.captionIndex % captionsFor(state, creator).length],
+    caption: placeCaption,
     likes: rolled.likes,
     likesFinal: rolled.likes,
     views: rolled.views,

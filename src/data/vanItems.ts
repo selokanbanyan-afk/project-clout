@@ -46,17 +46,17 @@ export const VAN_CLOTHING: ClothingSource[] = THINGS.filter((x): x is Extract<Va
   id: vanItemId(x.name), name: x.name, slot: x.slot, grade: 'Basic', rarity: x.rarity, style: x.style, price: 0, notForSale: true,
 }));
 
-/** M12-3: the engine slot kind each Van piece fits; the arcade cabinet is the engine's arcade machine. Others have no art yet. */
-const VAN_FITS: Record<string, [string, string?]> = {
-  'van-fuzzy-dice-lamp': ['lamp'], 'van-road-trip-pillow': ['decor'], 'van-neon-bean-bag': ['chair'], 'van-spare-tyre-stool': ['chair'],
-  'van-surfboard-shelf': ['wall'], 'van-floating-cloud-bed': ['sofa'], 'van-hidden-drawer-vanity': ['desk'], 'van-pixl-arcade-cabinet': ['big', 'arcade'],
-  'van-crystal-chandelier': ['lamp'], 'van-velvet-pouf': ['chair'], 'van-golden-selfie-statue': ['big'], 'van-mystery-crate-side-table': ['table'],
-  'van-neon-throne': ['chair'], 'van-meteorite-coffee-table': ['table'],
+/** v0.8 (M13-2): the engine piece that draws each Van find, until each has its own art (missing-assets list). */
+const VAN_FITS: Record<string, [string, string]> = {
+  'van-fuzzy-dice-lamp': ['decor', 'lamp'], 'van-road-trip-pillow': ['seat', 'bean'], 'van-neon-bean-bag': ['seat', 'bean'], 'van-spare-tyre-stool': ['seat', 'stool'],
+  'van-surfboard-shelf': ['shelf', 'shelf'], 'van-floating-cloud-bed': ['bed', 'bed'], 'van-hidden-drawer-vanity': ['desk', 'drawers'], 'van-pixl-arcade-cabinet': ['shelf', 'arcade'],
+  'van-crystal-chandelier': ['decor', 'lamp'], 'van-velvet-pouf': ['seat', 'stool'], 'van-golden-selfie-statue': ['shelf', 'stack'], 'van-mystery-crate-side-table': ['table', 'crate'],
+  'van-neon-throne': ['seat', 'gaming'], 'van-meteorite-coffee-table': ['table', 'round'],
 };
 
 export const VAN_FURNITURE: FurnitureItem[] = THINGS.filter((x): x is Extract<VanThing, { kind: 'furniture' }> => x.kind === 'furniture').map((x) => ({
   id: vanItemId(x.name), name: x.name, category: 'Van finds', kind: 'furniture', size: x.size, price: 0, upkeep: 0, bonus: '', rarity: x.rarity,
-  fits: VAN_FITS[vanItemId(x.name)]?.[0] ?? 'decor', ...(VAN_FITS[vanItemId(x.name)]?.[1] ? { piece: VAN_FITS[vanItemId(x.name)][1] } : {}),
+  fits: VAN_FITS[vanItemId(x.name)]?.[0] ?? 'decor', piece: VAN_FITS[vanItemId(x.name)]?.[1] ?? 'books',
 }));
 
 /** Where a pull goes: the wardrobe, Home's storage, or the collection only (pets, for now). */

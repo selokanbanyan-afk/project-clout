@@ -1,112 +1,84 @@
-// OFFERS (SD 2.10): brand offers to apply to, and accepted ones
-// waiting to be posted. Brand contracts (Milestone 5) pay a fee every
-// night while they run, if the posting goal is met by the last day. Cards show the brand, the offer type, the
-// fit and Apply. The reward, brief and due window open on click.
-// Applying uses no slot; the answer comes next Morning.
+// OFFERS: brand deals, listed in Inbox → Offers. One window (OfferSheet) shows the
+// terms and Apply; a brand's post in the feed opens the same window, so applying
+// never leaves the feed. The rules are the game's (game/flaunt.ts, selectors.ts).
 
-import { useState } from 'react';
-import { useGameState } from '../../app/useGameState';
-import { Chip, LockOverlay } from '../../components/Bits';
+import { createPortal } from 'react-dom';
 import { Button } from '../../components/Button';
-import { Icon } from '../../components/Icon';
 import { Facts } from '../../components/ItemCard';
 import { Modal } from '../../components/Modal';
+import { useGameState } from '../../app/useGameState';
 import { OFFERS, findBrand, type OfferDef } from '../../data/creators';
 import { applyToOffer } from '../../game/flaunt';
 import { activeContracts, contractFee, contractSlots, hasReachedTier, offerFit, offerPay } from '../../game/selectors';
+import type { GameState } from '../../game/types';
 import { formatMoney } from '../../utils/format';
+import { Act, Badge, Row } from './Rows';
 
-const STATUS_LABEL = { open: '', applied: 'Applied', accepted: 'Accepted', active: 'Running', declined: 'Declined', done: 'Done', missed: 'Missed' } as const;
-const FIT_DOTS = { low: 1, good: 2, great: 3 } as const;
+const STATUS: Record<string, string> = { applied: 'Applied', accepted: 'Accepted', active: 'Running', declined: 'Declined', done: 'Done', missed: 'Missed' };
+const FIT: Record<string, string> = { low: 'Low fit', good: 'Good fit', great: 'Great fit' };
 
-export function Offers() {
+export const offerStatus = (state: GameState, id: string) => state.flaunt.offers[id]?.status ?? 'open';
+
+/** Why an open offer can't be applied to today, or null. */
+function blocked(state: GameState, o: OfferDef): string | null {
+  if (!hasReachedTier(state.player, o.minTier)) return `Needs ${o.minTier}`;
+  const paused = state.flaunt.brandPausedUntil[o.brandId] ?? 0;
+  if (paused > state.player.day) return `Paused to Day ${paused}`;
+  const pending = OFFERS.filter((x) => x.contract && offerStatus(state, x.id) === 'applied').length;
+  if (o.contract && activeContracts(state).length + pending >= contractSlots(state)) return 'Contracts full';
+  return null;
+}
+
+const pays = (state: GameState, o: OfferDef) => (o.contract ? `${formatMoney(contractFee(state, o))} a night` : o.pay ? formatMoney(offerPay(state, o)) : 'Free item');
+
+export function offerLabel(state: GameState, id: string): string {
+  const s = offerStatus(state, id);
+  return s === 'open' ? 'See offer' : STATUS[s];
+}
+
+export function OfferList({ onSee, onMake }: { onSee: (id: string) => void; onMake: () => void }) {
   const state = useGameState();
-  const [detail, setDetail] = useState<OfferDef | null>(null);
-  const accepted = OFFERS.filter((o) => state.flaunt.offers[o.id]?.status === 'accepted');
-  const running = activeContracts(state);
-  const pendingContracts = OFFERS.filter((o) => o.contract && state.flaunt.offers[o.id]?.status === 'applied').length;
-  const contractsFull = running.length + pendingContracts >= contractSlots(state);
-
+  const order = (o: OfferDef) => { const s = offerStatus(state, o.id); return s === 'accepted' || s === 'active' ? 0 : s === 'open' ? (blocked(state, o) ? 3 : 1) : s === 'applied' ? 2 : 4; };
   return (
-    <div className="flaunt__detail">
-      {accepted.length > 0 && (
-        <div className="reward">
-          <span className="section-title">To post</span>
-          {accepted.map((o) => (
-            <span key={o.id} className="small row" style={{ justifyContent: 'space-between' }}>
-              <strong>{findBrand(o.brandId)?.name}</strong>
-              <span><Icon name="calendar" size={12} /> Day {state.flaunt.offers[o.id]?.dueDay}</span>
-            </span>
-          ))}
-        </div>
-      )}
-
-      {running.length > 0 && (
-        <div className="reward">
-          <span className="section-title">Contracts running · {running.length}/{contractSlots(state)}</span>
-          {running.map((o) => {
-            const e = state.flaunt.offers[o.id];
-            return (
-              <span key={o.id} className="small row" style={{ justifyContent: 'space-between' }}>
-                <strong>{findBrand(o.brandId)?.name}</strong>
-                <span>{e?.progress ?? 0}/{o.contract!.posts} posts · {formatMoney(contractFee(state, o))}/night · ends day {e?.dueDay}</span>
-              </span>
-            );
-          })}
-        </div>
-      )}
-
-      {OFFERS.map((o) => {
-        const brand = findBrand(o.brandId);
-        const status = state.flaunt.offers[o.id]?.status ?? 'open';
-        const fit = offerFit(state, o);
-        const tierOk = hasReachedTier(state.player, o.minTier);
+    <div className="fz-list">
+      {[...OFFERS].sort((a, b) => order(a) - order(b)).map((o) => {
+        const entry = state.flaunt.offers[o.id];
+        const s = offerStatus(state, o.id);
+        const why = s === 'open' ? blocked(state, o) : null;
+        const due = s === 'accepted' || s === 'active';
+        const sub = s === 'active' ? `${entry?.progress ?? 0}/${o.contract!.posts} posts · ends Day ${entry?.dueDay}`
+          : s === 'accepted' ? `${o.type} · due Day ${entry?.dueDay}`
+          : `${o.type} · ${pays(state, o)}`;
         return (
-          <article key={o.id} className="offer lockable">
-            <button type="button" className="offer__head" onClick={() => setDetail(o)}>
-              <span className="post__avatar" aria-hidden="true">{brand?.name.slice(0, 1)}</span>
-              <span className="stack" style={{ gap: 0, flex: 1 }}>
-                <strong>{brand?.name}</strong>
-                <span className="small muted">{o.type}</span>
-              </span>
-              <span className="offer__fit" title={`Fit: ${fit}`}>
-                {'●'.repeat(FIT_DOTS[fit])}<span className="affinity__empty">{'●'.repeat(3 - FIT_DOTS[fit])}</span>
-              </span>
-            </button>
-            {status === 'open' && (state.flaunt.brandPausedUntil[o.brandId] ?? 0) > state.player.day ? (
-              <Chip tone="plain">Paused until Day {state.flaunt.brandPausedUntil[o.brandId]}</Chip>
-            ) : status === 'open' ? (
-              <button type="button" className="post__btn post__btn--primary" onClick={() => applyToOffer(o.id)} disabled={!tierOk || (!!o.contract && contractsFull)} title={o.contract && contractsFull ? 'All contract slots are taken (a Manager adds one)' : undefined}>
-                Apply
-              </button>
-            ) : (
-              <Chip tone={status === 'accepted' ? 'dark' : 'plain'}>{STATUS_LABEL[status]}</Chip>
-            )}
-            {!tierOk && <LockOverlay compact why={o.minTier} />}
-          </article>
+          <Row key={o.id} pic={<Badge letter={findBrand(o.brandId)?.name.slice(0, 1)} />} title={findBrand(o.brandId)?.name} sub={sub} tip={FIT[offerFit(state, o)]}
+            tone={due ? 'new' : why || (s !== 'open' && s !== 'applied') ? 'quiet' : undefined} onOpen={() => onSee(o.id)}
+            end={due ? <Act kind="main" onClick={onMake}>Make post</Act> : s === 'open' && !why ? <Act onClick={() => onSee(o.id)}>See offer</Act> : <span className="fz-state">{why ?? STATUS[s]}</span>} />
         );
       })}
-
-      {detail && (
-        <Modal title={findBrand(detail.brandId)?.name ?? ''} onClose={() => setDetail(null)}>
-          <Facts
-            rows={[
-              ['Offer', detail.type],
-              ['Reward', detail.reward],
-              ...(detail.contract ? ([['Pays', `${formatMoney(contractFee(state, detail))} a night at your size`], ['Goal', `${detail.contract.posts} Brand deal posts in ${detail.contract.days} days`]] as [string, string][]) : []),
-              ...(detail.pay ? ([['Pays', formatMoney(offerPay(state, detail))]] as [string, string][]) : []),
-              ['Brief', detail.requirement],
-              ['Fit', offerFit(state, detail)],
-              ['From tier', detail.minTier],
-              ['Due', detail.contract ? `Runs ${detail.contract.days} days from acceptance` : `${detail.dueInDays} days after acceptance`],
-              ['Wants', findBrand(detail.brandId)?.wants ?? ''],
-            ]}
-          />
-          {(state.flaunt.offers[detail.id]?.status ?? 'open') === 'open' && (
-            <Button variant="primary" disabled={!hasReachedTier(state.player, detail.minTier)} onClick={() => { applyToOffer(detail.id); setDetail(null); }}>Apply</Button>
-          )}
-        </Modal>
-      )}
     </div>
+  );
+}
+
+export function OfferSheet({ id, onClose, onMake }: { id: string; onClose: () => void; onMake: () => void }) {
+  const state = useGameState();
+  const o = OFFERS.find((x) => x.id === id);
+  if (!o) return null;
+  const s = offerStatus(state, id);
+  const why = s === 'open' ? blocked(state, o) : null;
+  const due = state.flaunt.offers[id]?.dueDay;
+  // Drawn over the whole game, like every confirmation, so it isn't squeezed into the phone.
+  return createPortal(
+    <Modal title={findBrand(o.brandId)?.name ?? 'Offer'} onClose={onClose}>
+      <Facts rows={[
+        ['Offer', o.type], ['You get', o.reward], ...(o.contract || o.pay ? [['Pays', pays(state, o)] as [string, string]] : []),
+        ...(o.contract ? [['Goal', `${o.contract.posts} Brand deal posts in ${o.contract.days} days`] as [string, string]] : []),
+        ['To do', o.requirement], ['Fit', FIT[offerFit(state, o)]],
+        ['Due', due ? `Day ${due}` : o.contract ? `Runs ${o.contract.days} days once accepted` : `${o.dueInDays} days after they accept`],
+      ]} />
+      {s === 'open' ? <Button disabled={!!why} sub={why ?? 'They answer next Morning'} onClick={() => { applyToOffer(id); onClose(); }}>Apply</Button>
+        : s === 'accepted' || s === 'active' ? <Button onClick={() => { onClose(); onMake(); }}>Make post</Button>
+        : <Button variant="secondary" disabled>{STATUS[s]}</Button>}
+    </Modal>,
+    document.querySelector('.game')!,
   );
 }

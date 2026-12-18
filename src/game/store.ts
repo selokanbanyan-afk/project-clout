@@ -9,6 +9,7 @@
 // This file knows nothing about React or the page.
 // ─────────────────────────────────────────────────────────────
 
+import { RIVAL_MIN_FOLLOWERS } from '../config/flauntConfig';
 import { DEFAULT_LOOK, DEFAULT_STARTER, MAYA_LOOK, normalizeLook, type CharacterLook, type StarterOutfit } from '../data/character';
 import { DEMO_CREATOR, NEW_CREATOR } from '../config/gameConfig';
 import { DEMO_FEED } from '../data/feed';
@@ -19,6 +20,7 @@ import { bestFriendIdFor } from '../data/people';
 import { BEST_FRIEND_START } from '../config/socialConfig';
 import { findTrait, randomTrait } from '../data/traits';
 import { MILESTONES } from '../data/goals';
+import { watchTutorial } from './tutorial';
 import type { DayState, GameState, PlayerStats, Progress, Social, Weekly } from './types';
 
 export function createDay(player: PlayerStats): DayState {
@@ -42,7 +44,13 @@ export function createDay(player: PlayerStats): DayState {
 export type StartPoint = 'demo' | 'new';
 
 /** Choices for a new game (Milestone 6). Missing values: Fashion, a random trait. */
-export type NewGameOptions = { niche?: string; trait?: string; handle?: string; /** M10: the created character and the starter outfit. */ look?: CharacterLook; outfit?: StarterOutfit };
+export type NewGameOptions = {
+  niche?: string; trait?: string; handle?: string;
+  /** M10: the created character and the starter outfit. */
+  look?: CharacterLook; outfit?: StarterOutfit;
+  /** M13: a new game from the creator plays Brian's tutorial (tips on or off) and remembers the cold open. Tests and the simulations leave it out. */
+  tutorial?: { tips: boolean; coldOpen: 'seen' | 'skipped' };
+};
 
 /** Fresh progression state (Milestone 6). */
 export function emptyProgress(followers: number, day: number): Progress {
@@ -69,7 +77,7 @@ export function emptyWeekly(): Weekly {
 
 /** Creators start at their usual multiple of the player's followers (SD 2.9). */
 function initialCreators(playerFollowers: number): GameState['flaunt']['creators'] {
-  return Object.fromEntries(CREATORS.map((c) => [c.id, { followers: c.fixedFollowers ?? Math.round(Math.max(50, playerFollowers) * c.followerFactor), lastPostDay: 0, captionIndex: 0 }]));
+  return Object.fromEntries(CREATORS.map((c) => [c.id, { followers: c.fixedFollowers ?? Math.max(c.isRival ? RIVAL_MIN_FOLLOWERS : 0, Math.round(Math.max(50, playerFollowers) * c.followerFactor)), lastPostDay: 0, captionIndex: 0 }]));
 }
 
 /**
@@ -141,14 +149,15 @@ export function createInitialState(start: StartPoint = 'demo', options: NewGameO
           return { owned: Object.values(equipped).filter((id): id is string => Boolean(id)), equipped, outfits: [null, null, null] };
         })(),
     owned: {
-      homeId: 'bedroom-corner',
-      placed: isDemo ? { bed: 'single-bed', shelf: 'full-length-mirror' } : { bed: 'single-bed' },
+      homeId: 'bakery-room', // Brian's spare room (Dec 18)
+      placed: isDemo ? { bed: 'single-bed', niche1: 'full-length-mirror' } : { bed: 'single-bed' },
       storage: [],
       equipment: { camera: 0, lighting: 0, audio: 0, editing: 0 },
       team: [],
       pets: [],
       sets: [],
       setUp: null,
+      homeLook: {},
     },
     van: { boxes: {}, tokens: 0, collection: [], counters, toFilm: null, lastPull: null },
     flaunt: {
@@ -171,7 +180,8 @@ export function createInitialState(start: StartPoint = 'demo', options: NewGameO
     trend: isDemo && niche.id === 'Fashion' ? { tag: 'Y2K', dayOfTrend: 2 } : { tag: niche.trendPool[0], dayOfTrend: 1 },
     day: createDay(player),
     flow: { phase: 'idle' },
-    eventQueue: start === 'new' ? [{ id: 'welcome', category: 'scheduled' }] : [],
+    // M13 (decision 8): the tutorial's bridge card and Brian replace the Welcome event for new games from the creator.
+    eventQueue: start === 'new' && !options.tutorial ? [{ id: 'welcome', category: 'scheduled' }] : [],
     specials: [],
     flags: [],
     booked: [],
@@ -182,6 +192,8 @@ export function createInitialState(start: StartPoint = 'demo', options: NewGameO
     pendingMilestone: null,
     pendingCelebration: null,
     toast: null,
+    tutorial: start === 'new' && options.tutorial ? { step: 'd1.wake', tips: options.tutorial.tips, seen: ['d1.wake'] } : { step: 'done', tips: false, seen: [] },
+    story: { coldOpen: start === 'new' && options.tutorial ? options.tutorial.coldOpen : 'legacy', flags: [] },
   };
 }
 
@@ -217,7 +229,9 @@ export function getState(): GameState {
  * that's how the interface notices something changed.
  */
 export function updateState(change: (current: GameState) => GameState): void {
-  state = change(state);
+  const prev = state;
+  // M13: Brian's tutorial notices what happened (game/tutorial.ts); it does nothing once the tutorial is done.
+  state = watchTutorial(prev, change(prev));
   listeners.forEach((listener) => listener());
 }
 

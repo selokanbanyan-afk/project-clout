@@ -24,7 +24,7 @@ export function ModerationPrompt() {
         <Stat icon="fan" value="+" label="Can turn haters into fans" tone="good" />
       </div>
       {comments.length === 0 && <p className="small muted">No posts today, so no comments to moderate by hand. Automatic still cools Heat.</p>}
-      <ActionButtons miniGame={comments.length ? MODERATION.miniGame : null} onManual={moderateManually} onAuto={moderateAutomatically} />
+      <div data-tut="day.moderate"><ActionButtons miniGame={comments.length ? MODERATION.miniGame : null} onManual={moderateManually} onAuto={moderateAutomatically} /></div>
       <div className="row" style={{ gap: 'var(--space-2)', alignItems: 'center', flexWrap: 'wrap' }}>
         <Button variant="secondary" onClick={skipTonightsModeration} title="Frees the Night slot for one more action. Risk: an event at the end of the day that can cost money or fans.">Skip tonight</Button>
 

@@ -5,7 +5,8 @@
 // doing anything else; there's no close button on purpose.
 // ─────────────────────────────────────────────────────────────
 
-import type { ReactNode } from 'react';
+import { useRef, type ReactNode } from 'react';
+import { useScrollTopOn } from '../utils/scrollTop';
 import './FlowFrame.css';
 
 type FlowFrameProps = {
@@ -19,11 +20,14 @@ type FlowFrameProps = {
 };
 
 export function FlowFrame({ kicker, title, size = 'card', badge, children }: FlowFrameProps) {
+  // A new screen (a new title) starts at the top, even when the same card shape is reused.
+  const card = useRef<HTMLElement>(null);
+  useScrollTopOn(card, `${kicker}|${title}`);
   // E flow card (styles/e2.css): a scrim, then a window with the pink-to-aqua dialog bar.
   return (
     <>
       <div className="scrim" />
-      <section className={`flow win flow--${size}`} role="dialog" aria-label={title}>
+      <section ref={card} className={`flow win flow--${size}`} role="dialog" aria-label={title}>
         <header className={`wh dlg ${badge ? 'wh--badge' : ''}`}>
           <span className="tag">{kicker}</span>
           <h2>{title}</h2>

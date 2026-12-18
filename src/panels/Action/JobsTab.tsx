@@ -24,13 +24,14 @@ export function JobsTab({ onCommitted }: { onCommitted: () => void }) {
 
   return (
     <div className="job-grid">
-      {jobs.map((job) => {
+      {jobs.map((job, i) => {
         const locked = !meetsRequirements(state.player, job.requires);
         return (
           <button
             key={job.id}
             type="button"
             className="job-card lockable"
+            data-tut={i === 0 ? 'action.job.first' : undefined}
             onClick={() => setSelectedId(job.id)}
             title={locked ? `Needs ${describeRequirements(job.requires)}` : job.description}
           >

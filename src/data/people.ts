@@ -20,7 +20,7 @@
 // ─────────────────────────────────────────────────────────────
 
 import { PEOPLE_LOOKS, type PersonLook } from './peopleLooks';
-import { lookFromV06, rigCharacter, type BodyId } from './character';
+import { lookFromV06, rigCharacter, type BodyId, type CharacterLook } from './character';
 
 export type PersonKind = 'creator' | 'rival' | 'bestFriend';
 export type PostKind = 'photo' | 'video' | 'stream';
@@ -72,26 +72,26 @@ const P = (id: string, name: string, kind: PersonKind, account: Account, lookId 
 
 export const PEOPLE: Person[] = [
   // ── The rival (one, by the player's body; S-D5) ──
-  P('sasha', 'Sasha', 'rival', { handle: '@sasha.slays', niche: 'Fashion', repScore: 0.42, followerFactor: 1.5, bio: 'The copy accuser. Always wears it first. Allegedly.', postKind: 'photo', captions: ['trend? i AM the trend', 'wore it first. as usual', 'new fit, same queen', 'if you saw this somewhere else, it was here first'], nicheCaptions: RIVAL_NICHE_CAPTIONS }, 'sasha', 'female'),
+  P('sasha', 'Sasha', 'rival', { handle: '@sasha.slays', niche: 'Fashion', repScore: 0.42, followerFactor: 1.5, bio: 'The copy accuser. Always wears it first. Allegedly.', postKind: 'photo', captions: ['trend? i AM the trend 💅', 'wore it first. as usual. receipts in my highlights', 'new fit, same queen. stay mad', 'if you saw this somewhere else… it was here first 🙂'], nicheCaptions: RIVAL_NICHE_CAPTIONS }, 'sasha', 'female'),
   P('simon', 'Simon', 'rival', { handle: '@simon.says.so', niche: 'Fashion', repScore: 0.42, followerFactor: 1.5, bio: 'Did it first. Did it better. Will tell you about it.', postKind: 'photo', captions: ['trend? i AM the trend', 'wore it first. as usual', 'new fit, same king', 'if you saw this somewhere else, it was here first'], nicheCaptions: RIVAL_NICHE_CAPTIONS }, 'simon', 'male'),
 
   // ── The Best Friend (one, by the player's body; S-D5). Small, posts snacks and pets. ──
   P('beth', 'Beth', 'bestFriend', { handle: '@beth.bakes.stuff', niche: 'Snacks & pets', repScore: 0.05, followerFactor: 0, fixedFollowers: 312, bio: 'Snacks, my cat, and your biggest fan.', postKind: 'photo', captions: ['made 40 cookies, ate 39', 'cat refused the new bed', 'proud of my friend (you know who)', 'rainy day soup'] }, 'beth', 'female'),
-  P('brian', 'Brian', 'bestFriend', { handle: '@brian.eats.stuff', niche: 'Snacks & pets', repScore: 0.05, followerFactor: 0, fixedFollowers: 312, bio: 'Snacks, my dog, and your biggest fan.', postKind: 'photo', captions: ['made 40 cookies, ate 39', 'dog refused the new bed', 'proud of my friend (you know who)', 'rainy day soup'] }, 'brian', 'male'),
+  P('brian', 'Brian', 'bestFriend', { handle: '@brian.eats.stuff', niche: 'Snacks & pets', repScore: 0.05, followerFactor: 0, fixedFollowers: 312, bio: 'Snacks, my dog, and your biggest fan.', postKind: 'photo', captions: ['made 40 cookies, ate 39. no regrets', 'dog refused the new bed. he chose the floor', 'proud of my friend (you know who) 🥹', 'rainy day soup szn'] }, 'brian', 'male'),
 
   // ── The creators v0.6 already had (unchanged; the first six post in rotation) ──
-  P('lena', 'Lena', 'creator', { handle: '@lena.lifts', niche: 'Sport', repScore: 0.08, followerFactor: 1.1, bio: 'Morning workouts and very loud protein shakes.', postKind: 'video', inRotation: true, captions: ['10-minute desk stretch', 'leg day, emotionally', 'protein shake taste test (pain)', 'morning run, 6am, why'] }),
-  P('rio', 'Rio', 'creator', { handle: '@rio.creates', niche: 'Comedy', repScore: 0.22, followerFactor: 0.8, bio: 'Murals, bits and the occasional mural bit.', postKind: 'video', inRotation: true, captions: ['painted a mural of my landlord (affectionate)', 'rating pigeons out of 10', 'this bit took 9 hours', 'my cat reviews my art'] }),
+  P('lena', 'Lena', 'creator', { handle: '@lena.lifts', niche: 'Sport', repScore: 0.08, followerFactor: 1.1, bio: 'Morning workouts and very loud protein shakes.', postKind: 'video', inRotation: true, captions: ['10-minute desk stretch, ur spine will thank me', 'leg day. emotionally and physically', 'protein shake taste test (i am in pain)', '6am run. why do i do this to myself'] }),
+  P('rio', 'Rio', 'creator', { handle: '@rio.creates', niche: 'Comedy', repScore: 0.22, followerFactor: 0.8, bio: 'Murals, bits and the occasional mural bit.', postKind: 'video', inRotation: true, captions: ['painted a mural of my landlord (affectionate) (mostly)', 'rating pigeons out of 10. this one is a 2', 'this bit took 9 hours pls laugh', 'my cat reviews my art and she is NOT kind'] }),
   P('priya', 'Priya', 'creator', { handle: '@priya.paints', niche: 'Fashion', repScore: 0.08, followerFactor: 0.6, bio: 'Hand-painted denim. Slow fashion, fast replies.', postKind: 'photo', inRotation: true, captions: ['drying rack full of painted tees', 'hand-painted denim, round two', 'slow fashion, fast coffee', 'paint on everything i own'] }),
   P('june', 'June', 'creator', { handle: '@june.blooms', niche: 'Fashion', repScore: 0.2, followerFactor: 1.0, bio: 'Cottagecore every day of the year.', postKind: 'photo', inRotation: true, captions: ['picnic fit, no picnic', 'linen season never ends', 'found the perfect meadow', 'flowers in my bag again'] }),
-  P('nova', 'Nova', 'creator', { handle: '@nova.void', niche: 'Gaming', repScore: 0.4, followerFactor: 2.4, bio: 'Big name. Bigger opinions.', postKind: 'stream', inRotation: true, captions: ['stream recap: 9 hours, 0 wins', 'hot take incoming', 'new setup tour', 'the chat chose violence'] }),
+  P('nova', 'Nova', 'creator', { handle: '@nova.void', niche: 'Gaming', repScore: 0.4, followerFactor: 2.4, bio: 'Big name. Bigger opinions.', postKind: 'stream', inRotation: true, captions: ['stream recap: 9 hours, 0 wins, 1 breakdown', 'hot take incoming. u won\'t like it', 'new setup tour (rgb on everything)', 'chat chose violence again'] }),
   P('theo', 'Theo', 'creator', { handle: '@theo.drip', niche: 'Fashion', repScore: 0.2, followerFactor: 0.9, bio: 'Streetwear, sneakers, more sneakers.', postKind: 'video', inRotation: true, captions: ['rating my sneakers out of 10 (all 10s)', 'fit check: streetwear edition', 'thrift haul, no regrets', 'laces: a deep dive'] }),
 
   // ── The old niche rivals, now ordinary creators (S-D5); handles kept ──
-  P('joke-thief', 'Jax', 'creator', { handle: '@stolen.bits', niche: 'Comedy', repScore: 0.45, followerFactor: 1.3, bio: 'Posts your bit an hour later, louder.', postKind: 'video', captions: ['original joke (mine) (do not check)', 'did this bit first, probably', 'new sketch, familiar punchline', 'comedy is sharing. mostly yours'] }, 'jax'),
-  P('rage-streamer', 'Zed', 'creator', { handle: '@rage.quit.rex', niche: 'Gaming', repScore: 0.6, followerFactor: 1.4, bio: 'Loses loudly, every night.', postKind: 'stream', captions: ['the controller is broken (again)', '11 hour stream, 11 broken things', 'chat is wrong and i can prove it', 'not mad. typing in caps for fun'] }, 'zed'),
+  P('joke-thief', 'Jax', 'creator', { handle: '@stolen.bits', niche: 'Comedy', repScore: 0.45, followerFactor: 1.3, bio: 'Posts your bit an hour later, louder.', postKind: 'video', captions: ['original joke (mine) (do not check)', 'did this bit first. probably. don\'t look it up', 'new sketch, familiar punchline 🤫', 'comedy is sharing. mostly yours'] }, 'jax'),
+  P('rage-streamer', 'Zed', 'creator', { handle: '@rage.quit.rex', niche: 'Gaming', repScore: 0.6, followerFactor: 1.4, bio: 'Loses loudly, every night.', postKind: 'stream', captions: ['the controller is broken (again) (not my fault)', '11 hour stream, 11 broken things', 'chat is wrong and i can PROVE it', 'NOT MAD. TYPING IN CAPS FOR FUN'] }, 'zed'),
   P('harsh-critic', 'Hugo', 'creator', { handle: '@zero.stars.ever', niche: 'Travel', repScore: 0.42, followerFactor: 1.2, bio: 'Hates everything. Two stars is a compliment.', postKind: 'video', captions: ['one star. the napkin was damp', 'overrated: this whole city', 'ate it so you never have to', 'tourist trap review, part 40'] }, 'hugo'),
-  P('supplement-guru', 'Dez', 'creator', { handle: '@shake.guru', niche: 'Sport', repScore: 0.48, followerFactor: 1.6, bio: 'Every problem is a shake.', postKind: 'video', captions: ['link in bio fixes everything', 'abs are a mindset (and a shake)', 'my secret? the code GURU10', 'cardio is a scam, buy this'] }, 'dez'),
+  P('supplement-guru', 'Dez', 'creator', { handle: '@shake.guru', niche: 'Sport', repScore: 0.48, followerFactor: 1.6, bio: 'Every problem is a shake.', postKind: 'video', captions: ['link in bio fixes literally everything', 'abs are a mindset (and a shake) 💪', 'my secret? code GURU10 🙏', 'cardio is a SCAM. buy this instead'] }, 'dez'),
 
   // ── New in v0.7 (Character v0.6's cast). PLACEHOLDER accounts. ──
   P('hana', 'Hana', 'creator', { handle: '@hana.min', niche: 'Fashion', repScore: 0.1, followerFactor: 0.7, bio: 'Three colours, one wardrobe, zero clutter.', postKind: 'photo', captions: ['capsule wardrobe, week 12', 'beige is a personality', 'folded everything twice', 'quiet fit, loud coffee'] }),
@@ -99,11 +99,11 @@ export const PEOPLE: Person[] = [
   P('felix', 'Felix', 'creator', { handle: '@felix.found.it', niche: 'Fashion', repScore: 0.18, followerFactor: 0.5, bio: 'Everything I wear is older than me.', postKind: 'video', captions: ['1974 jacket, 2 dollars', 'thrift run, again', 'my record player outfit', 'vintage tag tour'] }),
   P('kofi', 'Kofi', 'creator', { handle: '@kofi.suits', niche: 'Fashion', repScore: 0.1, followerFactor: 2.0, bio: 'Suits, shoes, standards.', postKind: 'photo', captions: ['double-breasted Monday', 'shoe shine ASMR', 'how a lapel should sit', 'tie knots ranked'] }),
   P('min', 'Min', 'creator', { handle: '@min.layers', niche: 'Fashion', repScore: 0.2, followerFactor: 1.4, bio: 'Layers on layers on layers.', postKind: 'video', captions: ['five layers, one outfit', 'seoul street fits', 'oversized everything', 'fit check in the rain'] }),
-  P('kiki', 'Kiki', 'creator', { handle: '@kiki.glitter', niche: 'Fashion', repScore: 0.38, followerFactor: 1.1, bio: 'Glitter is a neutral.', postKind: 'video', captions: ['y2k haul, no regrets', 'butterfly clips forever', 'glitter got everywhere again', 'flip phone fit check'] }),
+  P('kiki', 'Kiki', 'creator', { handle: '@kiki.glitter', niche: 'Fashion', repScore: 0.38, followerFactor: 1.1, bio: 'Glitter is a neutral.', postKind: 'video', captions: ['y2k haul no regrets ✨', 'butterfly clips forever and ever', 'glitter got everywhere again. it\'s in my soul now', 'flip phone fit check 📱'] }),
   P('lux', 'Lux', 'creator', { handle: '@lux.lace', niche: 'Fashion', repScore: 0.6, followerFactor: 1.8, bio: 'Bows and studs. Fight me.', postKind: 'photo', captions: ['lace and leather', 'bows on boots', 'pretty and mean', 'coquette, but punk'] }),
   P('dae', 'Dae', 'creator', { handle: '@dae.edge', niche: 'Gaming', repScore: 0.36, followerFactor: 1.2, bio: 'Ranked grind, sharp fits.', postKind: 'stream', captions: ['ranked until sunrise', 'new keyboard who dis', 'clutched it, obviously', 'setup glow-up'] }),
   P('raven', 'Raven', 'creator', { handle: '@raven.rolls', niche: 'Gaming', repScore: 0.2, followerFactor: 0.7, bio: 'Cosy horror games and black candles.', postKind: 'stream', captions: ['spooky game, cosy chat', 'jumped so hard', 'candle count: 14', 'night stream energy'] }),
-  P('ash', 'Ash', 'creator', { handle: '@ash.afk', niche: 'Gaming', repScore: 0.26, followerFactor: 0.3, bio: 'Small streamer, big feelings.', postKind: 'stream', captions: ['12 viewers and they are all legends', 'emo playlist + boss fight', 'lost again, wrote a song', 'afk (crying)'] }),
+  P('ash', 'Ash', 'creator', { handle: '@ash.afk', niche: 'Gaming', repScore: 0.26, followerFactor: 0.3, bio: 'Small streamer, big feelings.', postKind: 'stream', captions: ['12 viewers and they are all legends fr', 'emo playlist + boss fight = peak', 'lost again. wrote a song about it', 'afk (crying)'] }),
   P('sam', 'Sam', 'creator', { handle: '@sam.says.hi', niche: 'Comedy', repScore: 0.15, followerFactor: 0.4, bio: 'Gentle bits about everyday nonsense.', postKind: 'video', captions: ['my plant has opinions', 'grocery store villain arc', 'trying to fold a fitted sheet', 'neighbour updates, part 9'] }),
   P('bea', 'Bea', 'creator', { handle: '@bea.giggles', niche: 'Comedy', repScore: 0.1, followerFactor: 0.6, bio: 'Preppy outside, chaos inside.', postKind: 'video', captions: ['tennis club gossip (fake)', 'my planner judged me', 'headband tier list', 'trying a cartwheel at 27'] }),
   P('ivy', 'Ivy', 'creator', { handle: '@ivy.after.dark', niche: 'Comedy', repScore: 0.4, followerFactor: 0.9, bio: 'Haunted cottage, dark jokes.', postKind: 'video', captions: ['my ghost roommate update', 'baking for the void', 'cottage but make it cursed', 'roasting my own garden'] }),
@@ -153,3 +153,25 @@ export function personBody(id: string): BodyId | undefined {
 export function pronounsFor(p: Person): { she: string; her: string; hers: string } {
   return p.look.body === 'male' ? { she: 'he', her: 'him', hers: 'his' } : { she: 'she', her: 'her', hers: 'her' };
 }
+
+// ── The story cast (M13): people in the story who have no Flaunt account yet ──
+
+/** Someone the story draws (a Neon look and what they wear) but who is not in the network. */
+export type StoryPerson = { id: string; name: string; handle: string; look: CharacterLook; wear: string[] };
+
+/**
+ * Royale (M13 cold open): an Icon, about 30 million followers. A look, a name and a handle (for the
+ * story's post on day 1, data/feed.ts STORY_FEED); the account, more posts and pronouns come with Chapter 2. Glamorous, a little too much (decision 4).
+ * PLACEHOLDER: the lead approves the look from a picture.
+ */
+export const ROYALE: StoryPerson = {
+  id: 'royale', name: 'Royale', handle: '@royale',
+  look: {
+    body: 'neutral', build: 'slim', skin: 'tone7',
+    face: { shape: 'heart', eyes: 'cat', iris: 'amber', brows: 'sharp', nose: 'button', lips: 'full', lipColor: 'red', beard: 'none', marks: ['stars'], liner: 'wing', shadow: 'rose' },
+    hair: { id: 'big_curls', color: 'platinum', color2: 'pink', fx: 'tips' },
+  },
+  wear: ['k-dress-sequin-mini', 'k-jacket-fur-white', 'k-heels-pump-burgundy', 'van-statement-sunglasses', 'k-necklace-pearls', 'k-watch-gold-bracelet'],
+};
+
+export const STORY_CAST: StoryPerson[] = [ROYALE];

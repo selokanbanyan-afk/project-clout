@@ -20,7 +20,7 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import type { RigCharacter } from '../character/characterAssets';
 import { Actor, type ActorMode } from './actor';
-import { SCENE_H, SCENE_W, bounce, claim, enterPlace, isTop, loadScene, placeKey, release, tintForLight, type Live, type PlaceSpec, type SceneApi } from './scene';
+import { SCENE_H, SCENE_W, bounce, claim, enterPlace, isTop, loadScene, placeKey, release, sceneGeneration, stepPets, tintForLight, type Live, type PlaceSpec, type SceneApi } from './scene';
 import './SceneView.css';
 
 export type ActorSpec = { key: string; character: RigCharacter; mode: ActorMode; dir?: 1 | -1; offset?: number };
@@ -93,6 +93,7 @@ export function SceneView({ place, actors, motion, label, onActorClick, walkOnCl
     boxW: 0,
     pan: 0,
     dropPending: false,
+    gen: 0,
   });
   const s = live.current;
   s.specs = actors;
@@ -147,14 +148,15 @@ export function SceneView({ place, actors, motion, label, onActorClick, walkOnCl
     const enter = async () => {
       const token = ++s.token;
       const p = s.place;
+      if (!s.owner || !isTop(s.owner)) return;
       // Furniture that changed since the last time drops in.
       const dropped = new Set<string>();
       if (p.kind === 'home') {
         for (const [slot, f] of Object.entries(p.furniture)) if (s.furniture[slot] !== undefined && s.furniture[slot] !== f.v) dropped.add(slot);
         s.furniture = Object.fromEntries(Object.entries(p.furniture).map(([k, f]) => [k, f.v]));
       }
-      const scene = await enterPlace(api, p, s.scene, dropped);
-      if (token !== s.token || !s.owner || !isTop(s.owner)) return;
+      const scene = await enterPlace(api, p, s.scene, dropped, () => token === s.token && Boolean(s.owner && isTop(s.owner)));
+      if (!scene || token !== s.token || !s.owner || !isTop(s.owner)) return;
       s.scene = scene;
       // Placed while the Studio was covered (the Home screen): drop in when it shows again.
       if (dropped.size) s.dropPending = true;
@@ -168,8 +170,10 @@ export function SceneView({ place, actors, motion, label, onActorClick, walkOnCl
       s.dirty = true;
     };
     s.place = place;
+    // v0.8 (M13-1): only the view on top may switch the engine's place. A covered Studio whose slot changed
+    // (Afternoon → Evening while a hangout shows) used to switch the engine to its night room under the hangout.
     if (!s.owner) s.owner = claim(() => { void enter(); });
-    void enter();
+    if (isTop(s.owner)) void enter();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [api, key, shown]);
 
@@ -186,8 +190,10 @@ export function SceneView({ place, actors, motion, label, onActorClick, walkOnCl
       a.character = spec.character;
       if (JSON.stringify(a.mode) !== JSON.stringify(spec.mode)) {
         a.mode = spec.mode;
-        // Holding a pose: stand at the spot, facing the right way.
-        if (spec.mode.kind !== 'wander') { a.place(x); if (spec.dir) a.dir = spec.dir; }
+        // Holding a pose: stand at the spot, facing the right way. Taking out the phone (Action opened from
+        // the Studio) happens where the character stands: they stop, face front and raise the phone, so the
+        // character and the view don't jump back to the middle (lead, Dec 18).
+        if (spec.mode.kind === 'pose') { a.place(x); if (spec.dir) a.dir = spec.dir; }
       }
     }
     for (const k of [...s.actors.keys()]) if (!seen.has(k)) s.actors.delete(k);
@@ -212,6 +218,8 @@ export function SceneView({ place, actors, motion, label, onActorClick, walkOnCl
         paused = Boolean(el?.closest('[data-motion-paused]'));
       }
       if (!visible) return;
+      // A post capture borrowed the engine (v0.8): draw again, people and pets included.
+      if (s.gen !== sceneGeneration()) { s.gen = sceneGeneration(); s.dirty = true; }
       if (s.dropPending) {
         // Freshly placed furniture drops in now, one piece after another.
         s.dropPending = false;
@@ -228,6 +236,15 @@ export function SceneView({ place, actors, motion, label, onActorClick, walkOnCl
         RE.folk(CROWD.step(dt, now / 1000));
         draw = true;
       } else if (s.dirty && scene.crowdId) RE.folk(CROWD.step(0, now / 1000));
+      // v0.8: the home's pets potter about (preview 12's pet rig).
+      if (scene.pets?.length) {
+        if (moving && now - s.lastCrowd >= 48) {
+          const dt = Math.min(0.1, (now - (s.lastCrowd || now)) / 1000);
+          s.lastCrowd = now;
+          RE.folk(stepPets(a, scene.pets, dt, now / 1000));
+          draw = true;
+        } else if (s.dirty) RE.folk(stepPets(a, scene.pets, 0, now / 1000, !moving));
+      }
       if (bounce(scene.live, now)) draw = true;
       if (draw) {
         RE.draw(s.tick, b0, b2, 0);

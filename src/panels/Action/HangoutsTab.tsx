@@ -38,7 +38,7 @@ export function HangoutsTab({ onCommitted, initialPerson }: { onCommitted: () =>
           const c = findCreator(id);
           const tag = roleOf(state, id) === 'bestFriend' ? 'Best friend' : isPartner(state, id) ? 'Partner' : bondLevel(bondScore(state, id));
           return (
-            <button key={id} type="button" role="option" aria-selected={who === id} className={`hang-person ${who === id ? 'is-on' : ''}`} onClick={() => { setWho(id); setAsDate(false); }}>
+            <button key={id} type="button" role="option" aria-selected={who === id} className={`hang-person ${who === id ? 'is-on' : ''}`} data-tut={bookedWith(state, id) ? 'action.hangout.booked' : undefined} onClick={() => { setWho(id); setAsDate(false); }}>
               <PersonPic id={id} />
               <span className="hang-person__name">{c?.handle ?? id}</span>
               <span className="small muted">{bookedWith(state, id) ? 'Booked today' : tag}</span>

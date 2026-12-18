@@ -3,11 +3,15 @@
 // (an item's details, a staff member, why something is locked).
 // Main screens stay short; the long text lives here.
 //   {open && <Modal title="Ring light" onClose={close}>…</Modal>}
-// Clicking the dim background or ✕ closes it.
+// Clicking the dim background, ✕ or Escape closes it. Escape closes only
+// the window in front, never the screen behind it.
 // ─────────────────────────────────────────────────────────────
 
-import type { ReactNode } from 'react';
+import { useEffect, useRef, type ReactNode } from 'react';
 import './Modal.css';
+
+/** The open windows, the one in front last. */
+const open: object[] = [];
 
 type ModalProps = {
   title: string;
@@ -16,6 +20,20 @@ type ModalProps = {
 };
 
 export function Modal({ title, onClose, children }: ModalProps) {
+  const close = useRef(onClose);
+  close.current = onClose;
+  useEffect(() => {
+    const me = {};
+    open.push(me);
+    const esc = (e: KeyboardEvent) => {
+      if (e.key !== 'Escape' || open[open.length - 1] !== me) return;
+      e.stopImmediatePropagation();
+      close.current();
+    };
+    window.addEventListener('keydown', esc, true);
+    return () => { window.removeEventListener('keydown', esc, true); open.splice(open.indexOf(me), 1); };
+  }, []);
+
   // E window (styles/e2.css): same frame as panels, centred over a scrim.
   return (
     <>

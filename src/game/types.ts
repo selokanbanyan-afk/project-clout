@@ -1,3 +1,5 @@
+import type { HomeLook } from '../data/homes';
+import type { TutorialStepId } from '../data/story/tutorial';
 // ─────────────────────────────────────────────────────────────
 // GAME TYPES: the "shape" of the game's data.
 //
@@ -112,6 +114,8 @@ export type Owned = {
   sets: string[];
   /** The set standing behind the filming spot, if any (needs the City apartment or bigger). */
   setUp: string | null;
+  /** v0.8 (save v13): each home's look, by home id (data/homes.ts HomeLook). Missing = as built. */
+  homeLook: Record<string, HomeLook>;
 };
 
 export type Van = {
@@ -151,7 +155,9 @@ export type NetworkMoment = { id: string; day: number; slot: string; who: string
 export type MessageKind =
   | 'collabYes' | 'collabNo' | 'unfollow' | 'request' | 'thanks' | 'rivalUnfollowed' | 'bffUnfollowed'
   // S4
-  | 'hangoutNo' | 'invite' | 'missed' | 'spark' | 'officialYes' | 'officialNo' | 'breakup' | 'theyEnded' | 'rivalCouple' | 'bffCheckIn' | 'bffStory';
+  | 'hangoutNo' | 'invite' | 'missed' | 'spark' | 'officialYes' | 'officialNo' | 'breakup' | 'theyEnded' | 'rivalCouple' | 'bffCheckIn' | 'bffStory'
+  // M13: Brian's tutorial runs (copied so they can be reread) and his day-2 invite.
+  | 'tutorial' | 'tutorialInvite';
 
 /** M11 S3: one message in the Inbox. A thread is every message from one person. */
 export type InboxMessage = {
@@ -325,7 +331,7 @@ export type ActionResult = {
   pull?: Van['lastPull'];
   tierReached?: string;
   /** M11 S4: a hangout or date, for the scene; `ending` is picked on a date with the partner (Kiss, Hug, Goodnight). */
-  hangout?: { with: string; spot: string; date: boolean; endings?: boolean; ending?: string };
+  hangout?: { with: string; spot: string; date: boolean; endings?: boolean; ending?: string; /** v0.8: the day slot it happened in (the result shows after the slot moves on). */ slot?: number };
 };
 
 export type DayTally = {
@@ -394,6 +400,28 @@ export type QueuedEvent = { id: string; category: 'scheduled' | 'stat' | 'chance
 export type TrendState = { tag: string; dayOfTrend: number; last?: string };
 
 /** Everything the game needs to remember. One object, one place. */
+/** M13: Brian's tutorial (days 1–3). `step` is the step in progress; 'done' once Chapter 1's card closes (or for old saves). */
+export type TutorialState = {
+  step: TutorialStepId | 'done';
+  /** Show Brian's tips: pop-ups, pointers and the first-post lock (C3; Settings › Guide). */
+  tips: boolean;
+  /** Steps reached, in order (Settings › Guide lists them). */
+  seen: TutorialStepId[];
+  /** A step whose closing lines are still to be shown (D1-5, D1-8, D1-11, D3-1). */
+  after?: TutorialStepId;
+  /** How many people the player followed when D2-4 started. */
+  follows?: number;
+};
+
+/** M13: the story so far (the start of the storyline's ST1; later chapters add to it). */
+export type StoryState = {
+  coldOpen: 'seen' | 'skipped' | 'legacy';
+  /** The player's first post (read by Chapter 5). */
+  firstPost?: string;
+  /** 'ownedTheMeme', 'saidNo', … */
+  flags: string[];
+};
+
 export type GameState = {
   player: PlayerStats;
   look: Look;
@@ -424,4 +452,7 @@ export type GameState = {
   pendingCelebration: string | null;
   /** A short message for the player (toast), e.g. after buying something. */
   toast: string | null;
+  /** M13: Brian's tutorial and the story (save v15). */
+  tutorial: TutorialState;
+  story: StoryState;
 };

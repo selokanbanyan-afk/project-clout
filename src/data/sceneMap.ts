@@ -41,25 +41,8 @@ export const STORE_SCENE = {
 } as const;
 
 /** The engine's 8 homes, by home tier (1–8). */
+/** The engine's homes, in its order (which tier draws which one: data/homes.ts HOME_DRAWING). */
 export const HOME_SCENE = ['bedroom-corner', 'rented-room', 'small-apartment', 'city-apartment', 'loft', 'townhouse', 'mansion', 'penthouse'];
-
-/**
- * Niche items and signature pieces the engine draws: [slot kind, piece id]. Exact matches only.
- * They sit in their own niche or signature slot and are drawn in the first free engine slot of
- * that kind. Furniture names its own piece (data/furniture.ts \`fits\`, \`piece\`).
- */
-export const FURNITURE_PIECE: Record<string, [string, string]> = {
-  'gaming-chair': ['chair', 'gaming'],
-  'clothes-rail': ['big', 'rack'],
-  'second-monitor': ['setup', 'dual'],
-  'mic-stand': ['gear', 'mic'],
-};
-
-/** The game's pets drawn by the engine (others are on the missing-assets list). */
-export const PET_SCENE: Record<string, string> = { cat: 'cat', dog: 'dog', bunny: 'bunny' };
-
-/** At night a cat is drawn asleep. */
-export const PET_NIGHT: Record<string, string> = { cat: 'nap' };
 
 /** Where the character comes in and walks in the scene (engine units, 440 × 216 since preview 7; feet on y 198–211). */
 export const WALK_AREA = { minX: 36, maxX: 404, minY: 198, maxY: 211, standY: 204 };

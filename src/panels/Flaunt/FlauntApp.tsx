@@ -1,178 +1,151 @@
 // ─────────────────────────────────────────────────────────────
-// FLAUNT (SD chapter 2; M11 S2): the in-game social media app.
-// Five tabs: Feed · Discover · Offers · Profile · Inbox (S3). Screens opened from a tab (a creator's profile, a follow
-// list, a post, Insights) stack inside the phone, with Back.
-// A creator's profile also opens the private relationship panel:
-// beside the phone on wide screens, a sheet on small ones.
-// Browsing, following, liking and applying use no time (SD 2.2;
-// brief decision 7). Flaunt is fictional.
+// FLAUNT (reworked in ADR-048): the same app with a shorter path to everything.
+//
+//   Four tabs: Feed · Discover · Inbox (Messages | Offers) · Profile (Posts | Insights).
+//   One bar at the top: the tabs, or Back and where you are. Never both.
+//   Nothing is more than two screens from a tab, and Back returns to the same
+//   scroll position. Escape goes back one screen before it closes Flaunt.
+//
+// It only changes what is drawn: every action is the game's own command.
 // ─────────────────────────────────────────────────────────────
 
-import { useEffect, useState, type CSSProperties } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import type { PanelProps } from '../../app/panelTypes';
 import { useGameState } from '../../app/useGameState';
 import { Icon, type IconName } from '../../components/Icon';
+import { PersonPic } from '../../character/PersonPic';
 import { findCreator } from '../../data/creators';
+import { findTrend } from '../../data/trends';
 import { markFeedSeen } from '../../game/flaunt';
-import { ME } from '../../game/social';
-import { unreadThreads } from '../../game/inbox';
-import { Discover } from './Discover';
-import { Feed } from './Feed';
-import { Conversation, Inbox, Replies } from './Inbox';
-import { FollowList, type FollowFilter } from './FollowList';
-import { Offers } from './Offers';
-import { PostDetail } from './PostDetail';
-import { ProfileScreen } from './ProfileScreen';
-import { RelPanel } from './RelPanel';
-import { Stats } from './Stats';
+import { threads, unreadThreads } from '../../game/inbox';
+import { acceptedOffers } from '../../game/selectors';
+import { follows, ME } from '../../game/social';
+import { Conversation, Replies } from './Inbox';
 import './Flaunt.css';
 import './social.css';
 import './social-build.css';
+import './flaunt-app.css';
+import { OfferList, OfferSheet } from './Offers';
+import { Discover, FollowList, Profile, type FollowFilter } from './People';
+import { PostCard, PostScreen } from './Posts';
+import { Act, Badge, Empty, Follow, PersonRow, Row, Switch } from './Rows';
 
-type Tab = 'feed' | 'discover' | 'offers' | 'profile' | 'inbox';
-type Screen =
-  | { type: 'post'; id: string }
-  | { type: 'profile'; id: string }
-  | { type: 'list'; whose: string; filter: FollowFilter }
-  | { type: 'insights' }
-  | { type: 'thread'; from: string };
+type Tab = 'feed' | 'discover' | 'inbox' | 'profile';
+type Screen = { type: 'post'; id: string } | { type: 'person'; id: string; view: string } | { type: 'list'; whose: string; filter: FollowFilter } | { type: 'thread'; from: string };
 
 const TABS: { key: Tab; label: string; icon: IconName }[] = [
-  { key: 'feed', label: 'Feed', icon: 'comment' },
-  { key: 'discover', label: 'Discover', icon: 'discover' },
-  { key: 'offers', label: 'Offers', icon: 'box' },
-  { key: 'profile', label: 'Profile', icon: 'profile' },
-  { key: 'inbox', label: 'Inbox', icon: 'inbox' },
+  { key: 'feed', label: 'Feed', icon: 'comment' }, { key: 'discover', label: 'Discover', icon: 'discover' },
+  { key: 'inbox', label: 'Inbox', icon: 'inbox' }, { key: 'profile', label: 'Profile', icon: 'profile' },
 ];
-
-/** How long the relationship panel takes to slide away: the motion setting decides (Off, or the device asking for less motion: none). */
-function exitMs(): number {
-  const m = document.documentElement.dataset.motion;
-  if (m === 'off' || window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return 0;
-  return m === 'reduced' ? 120 : 220;
-}
-
-/** Older requests (a notification card, an event) may still ask for the v0.6 tab names. */
-function tabFor(requested?: string): Tab {
-  if (requested === 'mine' || requested === 'stats') return 'profile';
-  return (['feed', 'discover', 'offers', 'profile', 'inbox'] as Tab[]).includes(requested as Tab) ? (requested as Tab) : 'feed';
-}
+/** Cards and buttons elsewhere still ask for the old places by name. */
+const PLACES: Record<string, Tab> = { feed: 'feed', discover: 'discover', inbox: 'inbox', offers: 'inbox', profile: 'profile', mine: 'profile', stats: 'profile' };
 
 export function FlauntApp({ request, onOpen }: PanelProps) {
   const state = useGameState();
-  const [tab, setTab] = useState<Tab>(tabFor(request.tab));
-  const [stack, setStack] = useState<Screen[]>(request.tab === 'stats' ? [{ type: 'insights' }] : []);
-  // The relationship sheet on small screens opens from the profile's Relationship button.
-  const [relOpen, setRelOpen] = useState(false);
-  // On wide screens the panel opens with every profile; closing it hides it until the next profile.
-  const [relHidden, setRelHidden] = useState(false);
-  // Where the player stopped reading, for the "New" divider (SD 2.6).
+  const [tab, setTab] = useState<Tab>(PLACES[request.tab ?? 'feed'] ?? 'feed');
+  const [inbox, setInbox] = useState<'messages' | 'offers'>(request.tab === 'offers' ? 'offers' : 'messages');
+  const [mine, setMine] = useState(request.tab === 'stats' ? 'insights' : 'posts');
+  // M13 (D1-6): Flaunt can open straight on a post.
+  const [stack, setStack] = useState<Screen[]>(request.post ? [{ type: 'post', id: request.post }] : []);
+  const [offer, setOffer] = useState<string | null>(null);
   const [seenAtOpen] = useState(state.flaunt.seen);
-
-  useEffect(() => { markFeedSeen(); }, [state.flaunt.feed.length]);
-
-  // Screen motion (Dec 17): which way the next screen slides in. Forward and back for the stack, left or right between tabs.
-  const [dir, setDir] = useState<'fwd' | 'back' | 'left' | 'right'>('fwd');
-  // The relationship panel plays its way out before it goes (or before Back leaves the profile).
-  const [relClosing, setRelClosing] = useState(false);
+  const body = useRef<HTMLDivElement>(null);
+  const places = useRef<Record<string, number>>({});
+  useEffect(() => { if (tab === 'feed') markFeedSeen(); }, [tab, state.flaunt.feed.length]);
 
   const top = stack[stack.length - 1];
-  const push = (s: Screen) => { setDir('fwd'); setStack((x) => [...x, s]); setRelOpen(false); setRelHidden(false); };
-  const pop = () => { setDir('back'); setStack((x) => x.slice(0, -1)); setRelOpen(false); };
-  const closeRel = (then?: () => void) => {
-    const wait = relShowing() ? exitMs() : 0;
-    if (!wait) { setRelOpen(false); setRelHidden(true); then?.(); return; }
-    setRelClosing(true);
-    window.setTimeout(() => { setRelClosing(false); setRelOpen(false); setRelHidden(true); then?.(); }, wait);
-  };
-  // Leaving a profile while its panel shows: the panel slides back under the phone first.
-  const back = () => (top?.type === 'profile' && !relHidden && relShowing() ? closeRel(pop) : pop());
-  const goTab = (t: Tab) => {
-    const from = top ? -1 : TABS.findIndex((x) => x.key === tab);
-    const to = TABS.findIndex((x) => x.key === t);
-    setDir(top ? 'back' : to >= from ? 'right' : 'left');
-    setTab(t); setStack([]); setRelOpen(false);
-  };
-  const openCreator = (id: string) => (id === ME ? goTab('profile') : push({ type: 'profile', id }));
-  const openPost = (id: string) => push({ type: 'post', id });
-  const openList = (whose: string, filter: FollowFilter) => push({ type: 'list', whose, filter });
-  // A thread opens from the Inbox tab, or from Reply in the relationship panel (then Back returns to the profile).
-  const openThread = (from: string) => { if (!top) setTab('inbox'); push({ type: 'thread', from }); };
-  // The panel is on screen when its host isn't display: none (wide screens, or the open sheet).
-  function relShowing(): boolean {
-    const el = document.querySelector('.rel-host');
-    return !!el && getComputedStyle(el).display !== 'none' && !el.classList.contains('is-hidden');
-  }
-  const screenKey = top ? `${stack.length}:${top.type}:${'id' in top ? top.id : 'from' in top ? top.from : 'whose' in top ? top.whose : ''}` : `tab:${tab}`;
-  const unread = unreadThreads(state);
-  const profileId = top?.type === 'profile' ? top.id : null;
+  const key = top ? `${stack.length}:${top.type}:${'id' in top ? top.id : 'from' in top ? top.from : top.whose}` : `tab:${tab}`;
+  // Every screen keeps its place: Back to the feed lands on the post you left.
+  useLayoutEffect(() => { if (body.current && top?.type !== 'thread') body.current.scrollTop = places.current[key] ?? 0; }, [key]);
+  const keep = () => { if (body.current) places.current[key] = body.current.scrollTop; };
+  const push = (s: Screen) => { keep(); places.current[`${stack.length + 1}:${s.type}:${'id' in s ? s.id : 'from' in s ? s.from : s.whose}`] = 0; setStack((x) => [...x, s]); };
+  const back = () => setStack((x) => x.slice(0, -1));
+  const goTab = (t: Tab) => { keep(); places.current[`tab:${t}`] = t === tab && !top ? 0 : places.current[`tab:${t}`] ?? 0; if (t === tab && !top && body.current) body.current.scrollTop = 0; setTab(t); setStack([]); };
+  const swap = (s: Screen) => setStack((x) => [...x.slice(0, -1), s]);
 
-  const title = !top ? null
-    : top.type === 'profile' ? findCreator(top.id)?.handle
-    : top.type === 'list' ? 'Creators you know'
-    : top.type === 'insights' ? 'Insights'
-    : top.type === 'thread' ? findCreator(top.from)?.handle
-    : 'Post';
+  useEffect(() => {
+    if (!stack.length) return;
+    const esc = (e: KeyboardEvent) => { if (e.key === 'Escape') { e.stopPropagation(); back(); } };
+    // On document: a window in front (Modal) listens on window, so it gets the key first.
+    document.addEventListener('keydown', esc, true);
+    return () => document.removeEventListener('keydown', esc, true);
+  }, [stack.length]);
+
+  const openCreator = (id: string) => (id === ME ? goTab('profile') : push({ type: 'person', id, view: 'posts' }));
+  const make = () => onOpen({ id: 'action', tab: 'content' });
+  const post = { onOpenPost: (id: string) => push({ type: 'post', id }), onOpenCreator: openCreator, onSeeOffer: setOffer };
+  const profile = { ...post, onOpenList: (whose: string, filter: FollowFilter) => push({ type: 'list', whose, filter }), onOpenThread: (from: string) => push({ type: 'thread', from }), onHangout: (id: string) => onOpen({ id: 'action', tab: 'hangouts', person: id }), onMake: make, onEdit: () => onOpen({ id: 'profile' }) };
+  const unread = unreadThreads(state);
+  const due = acceptedOffers(state).length;
+  const who = top?.type === 'person' ? top.id : top?.type === 'thread' ? top.from : null;
 
   return (
-    <div className="flaunt fl2">
-      <header className="flaunt__bar">
-        {state.trend.tag
-          ? <span className="small"><strong>#{state.trend.tag}</strong> trending{state.trend.dayOfTrend > 1 ? ` · day ${state.trend.dayOfTrend}` : ''}</span>
-          : <span className="small">No trend right now</span>}
-        <span className="small muted">Day {state.player.day}</span>
-      </header>
-
-      <div className="sx fl2__main">
-        <nav className={`fx__tabs ${top ? 'is-stacked' : ''}`} aria-label="Flaunt sections" style={{ '--i': TABS.findIndex((x) => x.key === tab) } as CSSProperties}>
-          <span className="fx__ind" aria-hidden="true" />
-          {TABS.map((t) => (
-            <button
-              key={t.key}
-              type="button"
-              className={`fx__tab ${tab === t.key && !top ? 'is-active' : ''}`}
-              onClick={() => goTab(t.key)}
-              aria-current={tab === t.key ? 'page' : undefined}
-            >
-              <Icon name={t.icon} size={16} />
-              <span>{t.label}</span>
-              {t.key === 'inbox' && unread > 0 && <span className="fx__count num" aria-label={`${unread} unread`}>{unread > 9 ? '9+' : unread}</span>}
-            </button>
-          ))}
-        </nav>
-
-        {top && (
-          <div className="subbar" key={`bar:${screenKey}`}>
-            <button type="button" className="btn btn--ghost" onClick={back}><Icon name="back" size={16} />Back</button>
-            <span className="subbar__title">{title}</span>
-          </div>
-        )}
-
-        <div key={`body:${screenKey}`} className={`fx__body fx-in fx-in--${dir} ${top?.type === 'profile' || top?.type === 'list' || top?.type === 'thread' || (!top && (tab === 'profile' || tab === 'inbox')) ? 'fx__body--flush' : ''}`}>
-          {top?.type === 'post' && <div className="fl2__old"><PostDetail postId={top.id} onBack={back} /></div>}
-          {top?.type === 'profile' && <ProfileScreen id={top.id} onOpenPost={openPost} onOpenList={openList} onOpenRelationship={() => { setRelOpen(true); setRelHidden(false); }} onOpenInsights={() => push({ type: 'insights' })} />}
-          {top?.type === 'list' && (
-            <FollowList
-              whose={top.whose}
-              filter={top.filter}
-              onFilter={(f) => setStack((x) => [...x.slice(0, -1), { ...top, filter: f }])}
-              onOpenCreator={openCreator}
-              onDiscover={() => goTab('discover')}
-            />
-          )}
-          {top?.type === 'insights' && <div className="fl2__old"><Stats /></div>}
-          {top?.type === 'thread' && <Conversation from={top.from} />}
-
-          {!top && tab === 'feed' && <Feed seenAtOpen={seenAtOpen} onOpenPost={openPost} onOpenCreator={openCreator} onOpenOffers={() => goTab('offers')} />}
-          {!top && tab === 'discover' && <Discover onOpenCreator={openCreator} />}
-          {!top && tab === 'offers' && <div className="fl2__old"><Offers /></div>}
-          {!top && tab === 'inbox' && <Inbox onOpenThread={openThread} />}
-          {!top && tab === 'profile' && <ProfileScreen id={ME} onOpenPost={openPost} onOpenList={openList} onOpenRelationship={() => {}} onOpenInsights={() => push({ type: 'insights' })} />}
+    <div className="flaunt sx fz">
+      {top ? (
+        <div className="fz-top fz-top--back">
+          <button type="button" className="fz-back" onClick={back}><Icon name="back" size={16} />Back</button>
+          {top.type === 'thread' ? <button type="button" className="fz-where" onClick={() => push({ type: 'person', id: top.from, view: 'posts' })} title="Open profile"><PersonPic id={top.from} /><b>{findCreator(top.from)?.handle}</b></button>
+            : <b className="fz-where">{who ? findCreator(who)?.handle : top.type === 'list' ? (top.whose === ME ? 'Your people' : findCreator(top.whose)?.handle) : 'Post'}</b>}
         </div>
-        {top?.type === 'thread' && <Replies from={top.from} />}
+      ) : (
+        <nav className="fz-top" aria-label="Flaunt sections">
+          {TABS.map((t) => <button key={t.key} type="button" className={tab === t.key ? 'is-on' : ''} data-tut={`flaunt.tab.${t.key}`} aria-current={tab === t.key ? 'page' : undefined} onClick={() => goTab(t.key)}><Icon name={t.icon} size={16} /><span>{t.label}</span>{t.key === 'inbox' && unread + due > 0 && <i aria-label={`${unread + due} waiting`}>{unread + due}</i>}</button>)}
+        </nav>
+      )}
+      <div ref={body} key={key} className="fz-body" onScroll={(e) => { places.current[key] = e.currentTarget.scrollTop; }}>
+        {top?.type === 'post' ? <PostScreen id={top.id} {...post} />
+          : top?.type === 'person' ? <Profile id={top.id} view={top.view} onView={(view) => swap({ ...top, view })} {...profile} />
+          : top?.type === 'list' ? <FollowList whose={top.whose} filter={top.filter} onFilter={(filter) => swap({ ...top, filter })} onOpenCreator={openCreator} onDiscover={() => goTab('discover')} />
+          : top?.type === 'thread' ? <Conversation from={top.from} />
+          : tab === 'feed' ? <Feed seenAtOpen={seenAtOpen} onMake={make} {...post} />
+          : tab === 'discover' ? <Discover onOpenCreator={openCreator} />
+          : tab === 'profile' ? <Profile id={ME} view={mine} onView={setMine} {...profile} />
+          : (
+            <>
+              <Switch label="Show" value={inbox} onChange={setInbox} options={[{ key: 'messages', label: 'Messages', count: unread }, { key: 'offers', label: 'Offers', count: due }]} />
+              {inbox === 'offers' ? <OfferList onSee={setOffer} onMake={make} /> : <Messages onOpenThread={profile.onOpenThread} />}
+            </>
+          )}
       </div>
-
-      {profileId && <RelPanel id={profileId} open={relOpen} hidden={relHidden} closing={relClosing} onClose={() => closeRel()} onOpenThread={openThread} onHangout={(id) => onOpen({ id: 'action', tab: 'hangouts', person: id })} />}
+      {top?.type === 'thread' && <Replies from={top.from} />}
+      {offer && <OfferSheet id={offer} onClose={() => setOffer(null)} onMake={make} />}
     </div>
+  );
+}
+
+function Messages({ onOpenThread }: { onOpenThread: (from: string) => void }) {
+  const list = threads(useGameState());
+  if (!list.length) return <Empty title="No messages yet" line="Creators write to you here. You answer by picking a reply." />;
+  return (
+    <div className="fz-list">
+      {list.map((t) => <Row key={t.from} pic={<PersonPic id={t.from} />} title={findCreator(t.from)?.handle ?? t.from} sub={t.last.answer ?? t.last.text} tone={t.unread ? 'new' : undefined} onOpen={() => onOpenThread(t.from)} end={<span className="fz-state">{t.unread && <i aria-label="Unread" />}Day {t.last.day}</span>} />)}
+    </div>
+  );
+}
+
+type FeedProps = { seenAtOpen: number; onMake: () => void; onOpenPost: (id: string) => void; onOpenCreator: (id: string) => void; onSeeOffer: (id: string) => void };
+
+function Feed({ seenAtOpen, onMake, ...post }: FeedProps) {
+  const state = useGameState();
+  const [all, setAll] = useState(false);
+  const { trend, player } = state;
+  const def = trend.tag ? findTrend(player.niche, trend.tag) : undefined;
+  const moments = (state.social.moments ?? []).filter((m) => m.day >= player.day - 1 && findCreator(m.who));
+  const items = state.flaunt.feed.map((p, i) => ({ p, isNew: i >= seenAtOpen })).filter(({ p }) => p.day >= player.day - 7 && p.kind !== 'trend').reverse();
+  const firstOld = items.findIndex((i) => !i.isNew);
+  const latest = moments[0];
+  const verb = latest && (latest.kind === 'followed' ? 'followed you' : 'followed you back');
+  return (
+    <>
+      {(trend.tag || latest) && (
+        <div className="fz-list">
+          {trend.tag && <Row pic={<Badge icon="trend" />} title={`#${trend.tag} is trending`} sub={def?.kind === 'style' ? `Wear a ${trend.tag} outfit to reach further` : def ? `Post about ${def.main}` : 'Match it to reach further'} end={<Act kind="main" onClick={onMake}>Make post</Act>} />}
+          {latest && <Row pic={<PersonPic id={latest.who} />} title={findCreator(latest.who)?.handle} sub={moments.length > 1 ? `${verb} · and ${moments.length - 1} more` : verb} onOpen={() => (moments.length > 1 ? setAll(!all) : post.onOpenCreator(latest.who))}
+            end={moments.length > 1 ? <Act onClick={() => setAll(!all)}>{all ? 'Hide' : 'Show all'}</Act> : !follows(state, ME, latest.who) && <Follow state={state} id={latest.who} />} />}
+          {all && moments.map((m) => <PersonRow key={m.id} state={state} id={m.who} why={`${m.kind === 'followed' ? 'Followed you' : 'Followed you back'} · Day ${m.day}`} onOpen={post.onOpenCreator} />)}
+        </div>
+      )}
+      {items.map(({ p }, i) => <div key={p.id} className="fz-item">{i === firstOld && i > 0 && <p className="fz-note">You're up to date. Older posts below</p>}<PostCard post={p} {...post} /></div>)}
+    </>
   );
 }

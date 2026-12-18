@@ -89,8 +89,8 @@ export function RealEstateOffice() {
               ['Move cost now', `${formatMoney(moveCost(state, detail.id))} (after selling yours for ${formatMoney(resaleValue(state))})`],
               ['Daily cost', `${formatMoney(detail.dailyCost)}/day`],
               ['Household tax', `${(taxRate(detail) * 100).toFixed(1)}% of home + furniture, each night`],
-              ['Slots', `${detail.slots.filter((s) => s.kind === 'furniture').length} furniture · ${detail.slots.filter((s) => s.kind === 'niche').length} niche · ${detail.slots.filter((s) => s.kind === 'signature').length} signature · ${detail.slots.filter((s) => s.size === 'large').length} large`],
-              ['Pets', detail.petSlots ? `${detail.petSlots} (pets come later)` : 'None'],
+              ['Slots', `${detail.slots.filter((s) => s.kind === 'furniture' && !s.on).length} furniture · ${detail.slots.filter((s) => s.kind === 'niche').length} niche · ${detail.slots.filter((s) => s.kind === 'signature').length} signature · ${detail.slots.filter((s) => s.size === 'large').length} large`],
+              ['Pets', detail.petSlots ? String(detail.petSlots) : 'None'],
               ['Perk', detail.perk?.label ?? 'None'],
               ['Customise', detail.customisation.join(', ') || 'Nothing'],
             ]}

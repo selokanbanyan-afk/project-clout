@@ -37,7 +37,7 @@
 .creator__thumb .mu { font-size: 11px; }
 
 .creator__handle { display: flex; align-items: center; gap: 6px; font-weight: 700; }
-.creator__handle input { flex: 1; max-width: 320px; }
+.creator__handle input { flex: 1; min-width: 0; max-width: 320px; }
 .creator__cards { grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); }
 
 .creator__review { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 16px; align-items: start; }
@@ -82,3 +82,9 @@
 
 /* One line at the top of a step (preview 9: said once, not on every row). */
 .creator__lead { margin: 0 0 var(--space-2); font-size: var(--font-size-small); }
+/* M13 C1, C3: the handle die and Show Brian's tips */
+.creator__die { flex: none; display: inline-grid; place-items: center; width: 40px; height: 40px; padding: 0; border-radius: 12px; background: var(--card); box-shadow: inset 0 0 0 1.5px var(--line); font-size: 20px; line-height: 1; overflow: hidden; }
+.creator__die:hover { filter: brightness(1.06); }
+.creator__die-hint { color: var(--ink); font-weight: 700; }
+.creator__tips { display: flex; align-items: center; gap: var(--space-2); margin-top: var(--space-3); font-weight: 700; }
+.creator__tips input { width: 18px; height: 18px; accent-color: var(--color-action); }

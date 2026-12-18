@@ -156,9 +156,9 @@ html:not([data-theme]) .scene__layer:nth-child(5) { background-image: url('/asse
 /* Sugar Gloss: halftone and checker floor · turning rings and vines · flowers and butterflies · the dancer · notes rising */
 [data-theme='sugar-gloss'] .scene__layer:nth-child(-n+5) { display: block; }
 [data-theme='sugar-gloss'] .scene__layer:nth-child(1) { background-image: url('/assets/ui/backgrounds/bg_sugar-gloss_back.png'); }
-[data-theme='sugar-gloss'] .scene__layer:nth-child(2) { background-image: url('/assets/ui/backgrounds/bg_sugar-gloss_deco.png'); --frames: 8; background-size: var(--sw) calc(var(--sh) * 8); animation: e-scene-frames 4s steps(8) infinite; }
+[data-theme='sugar-gloss'] .scene__layer:nth-child(2) { background-image: url('/assets/ui/backgrounds/bg_sugar-gloss_deco.png'); --frames: 8; background-size: var(--sw) calc(var(--sh) * 8); animation: e-scene-frames 2.4s steps(8) infinite; }
 [data-theme='sugar-gloss'] .scene__layer:nth-child(3) { background-image: url('/assets/ui/backgrounds/bg_sugar-gloss_flowers.png'); inset: 0; width: auto; height: auto; margin-left: 0; background-repeat: repeat; --dx: -1; --dy: 1; --t: 50s; animation: e-scene-drift var(--t) linear infinite; }
-[data-theme='sugar-gloss'] .scene__layer:nth-child(4) { background-image: url('/assets/ui/backgrounds/bg_sugar-gloss_dancer.png'); --frames: 4; background-size: var(--sw) calc(var(--sh) * 4); animation: e-scene-frames 900ms steps(4) infinite; }
+[data-theme='sugar-gloss'] .scene__layer:nth-child(4) { background-image: url('/assets/ui/backgrounds/bg_sugar-gloss_dancer.png'); --frames: 8; background-size: var(--sw) calc(var(--sh) * 8); animation: e-scene-frames 1.6s steps(8) infinite; }
 [data-theme='sugar-gloss'] .scene__layer:nth-child(5) { background-image: url('/assets/ui/backgrounds/bg_sugar-gloss_notes.png'); inset: 0; width: auto; height: auto; margin-left: 0; background-repeat: repeat; --dx: 0; --dy: -1; --t: 30s; animation: e-scene-drift var(--t) linear infinite; }
 
 /* Night Terminal: web grid · code rain · energy orb with a blinking prompt and signal nodes · scanlines */
@@ -175,8 +175,8 @@ html:not([data-theme]) .scene__layer:nth-child(5) { background-image: url('/asse
 [data-theme='crimson'] .scene__layer:nth-child(3) { background-image: url('/assets/ui/backgrounds/bg_crimson_crows.png'); }
 [data-theme='crimson'] .scene__layer:nth-child(4) { background-image: url('/assets/ui/backgrounds/bg_crimson_city.png'); }
 [data-theme='crimson'] .scene__layer:nth-child(5) { background-image: url('/assets/ui/backgrounds/bg_crimson_train.png'); }
-[data-theme='crimson'] .scene__layer:nth-child(6) { background-image: url('/assets/ui/backgrounds/bg_crimson_roof.png'); }
-[data-theme='crimson'] .scene__layer:nth-child(7) { background-image: url('/assets/ui/backgrounds/bg_crimson_figure.png'); --frames: 4; background-size: var(--sw) calc(var(--sh) * 4); animation: e-scene-frames 800ms steps(4) infinite; }
+[data-theme='crimson'] .scene__layer:nth-child(6) { background-image: url('/assets/ui/backgrounds/bg_crimson_roof.png'); transform: scaleX(-1); } /* mirrored: the figure stands on the right */
+[data-theme='crimson'] .scene__layer:nth-child(7) { background-image: url('/assets/ui/backgrounds/bg_crimson_figure.png'); --frames: 8; background-size: var(--sw) calc(var(--sh) * 8); animation: e-scene-frames 1.3s steps(8) infinite; }
 [data-theme='crimson'] .scene__layer:nth-child(8) { background-image: url('/assets/ui/backgrounds/bg_crimson_embers.png'); inset: 0; width: auto; height: auto; margin-left: 0; background-repeat: repeat; --dx: -1; --dy: -1; --t: 40s; animation: e-scene-drift var(--t) linear infinite; }
 [data-theme='crimson'] .scene__layer:nth-child(3) {                  /* crows cross the sky every 30 s */
   left: calc(-60px * var(--scene-scale)); margin-left: 0; bottom: calc(370px * var(--scene-scale));

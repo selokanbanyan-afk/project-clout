@@ -38,6 +38,15 @@ import type { PanelRequest } from './panelTypes';
 import { PANELS, findPanel } from './panels';
 import { useGameState } from './useGameState';
 import { usePortraitBackfill } from '../character/portrait';
+import { useTownPreload } from '../panels/Map/townPreload';
+import { useFront } from './front';
+import { confirmLeaveCreator } from './newGame';
+import { TitleScreen } from '../story/TitleScreen';
+import { Bridge, ColdOpen } from '../story/ColdOpen';
+import { TutorialLayer } from '../story/TutorialLayer';
+import { BRIDGE } from '../data/story/coldOpen';
+import { hideTitle } from './front';
+import { tutorialSignal } from '../game/commands';
 
 const STUDIO_KEY = 'studio';
 
@@ -79,6 +88,7 @@ const SCENE_LAYERS = [1, 2, 3, 4, 5, 6, 7, 8, 9];
 export function App() {
   const state = useGameState();
   usePortraitBackfill(state);
+  useTownPreload(state.player.day);
   const [request, setRequest] = useState<PanelRequest | null>(null);
   const [menu, setMenu] = useState(false);
   const preview = useStudioPreview();
@@ -90,16 +100,28 @@ export function App() {
   const from = useRef({ now: kind, was: 'none' });
   if (from.current.now !== kind) from.current = { now: kind, was: from.current.now };
   const touch = useTouchSizing();
+  const front = useFront();
 
   useEffect(() => {
     function onKeyDown(event: KeyboardEvent) {
-      if (event.key === 'Escape') setRequest(null);
+      // The creator leaves only through Back to title (it asks first; M13 C4).
+      if (event.key === 'Escape') setRequest((r) => (r?.id === 'creator' ? r : null));
     }
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
   }, []);
 
   const open = (r: PanelRequest | null) => { setMenu(false); setRequest(r); };
+
+  // M13: Brian's tutorial hears which panel opens and closes (open:flaunt, close:goals…).
+  const shownPanel = useRef<string | null>(null);
+  useEffect(() => {
+    const id = request?.id ?? null;
+    if (shownPanel.current === id) return;
+    if (shownPanel.current) tutorialSignal(`close:${shownPanel.current}`);
+    if (id) tutorialSignal(`open:${id}`);
+    shownPanel.current = id;
+  }, [request?.id]);
 
   const dockItems: DockItem[] = [
     { key: STUDIO_KEY, label: 'Studio', icon: 'studio' },
@@ -125,7 +147,7 @@ export function App() {
   const title = panel?.id === 'action' && slot && canAct ? `Choose ${A_OR_AN(slot)} ${slot.toLowerCase()} action` : panel?.label ?? '';
 
   return (
-    <div className={`game e2 ${touch ? 'touch' : ''}`} data-presentation={presentation} data-from={from.current.was} data-panel={request?.id ?? 'none'} data-motion-paused={paused ? '' : undefined}>
+    <div className={`game e2 ${touch ? 'touch' : ''}`} data-presentation={presentation} data-from={from.current.was} data-panel={request?.id ?? 'none'} data-front={front ?? undefined} data-motion-paused={paused ? '' : undefined}>
       {/* UI package v4: the scene themes' layered picture (theme-e.css shows it only for Nostalgic, Aero and Metro). */}
       <div className="scene" aria-hidden="true">{SCENE_LAYERS.map((i) => <i key={i} className="scene__layer" />)}</div>
       <div className="bg" aria-hidden="true"><i className="bg-c" /><i className="bg-a" /><i className="bg-b" /><i className="bg-d" /><i className="bg-g" /><i className="bg-e" /></div>
@@ -135,13 +157,16 @@ export function App() {
         <Hud request={request} onOpen={open} menuOpen={menu} onMenu={() => { setRequest(null); setMenu(!menu); }} />
         <DayPanel onNextAction={() => open({ id: 'action' })} onOpen={open} />
         <StudioScene state={state} home={home} onSelect={(target) => open(requestFor(target))} activity={request?.id === 'action' ? PHONE : IDLE} preview={request?.id === 'action' ? preview : null} />
-        <Dock items={dockItems} activeKey={activeKey} onSelect={(key) => open(key === STUDIO_KEY ? null : { id: key as PanelRequest['id'] })} />
+        <Dock items={dockItems} activeKey={activeKey} onSelect={(key) => open(key === STUDIO_KEY ? null
+          // M13 (D1-6): during "It's up! Go look." Flaunt opens on the first post.
+          : key === 'flaunt' && state.tutorial.step === 'd1.flaunt' && state.story.firstPost ? { id: 'flaunt', post: state.story.firstPost }
+          : { id: key as PanelRequest['id'] })} />
         {/* Open panels are part of the grid (v0.6, ADR-026): a sheet takes the Today card's place beside the Studio;
             a full screen takes everything between the address bar and the navigation. */}
         {panel && request && PanelContent && (
           <>
             {panel.presentation !== 'sheet' && <div className="veil" onClick={() => open(null)} />}
-            <PanelFrame key={request.id} title={title} presentation={panel.presentation} onClose={() => open(null)}>
+            <PanelFrame key={request.id} title={title} presentation={panel.presentation} onClose={() => (request.id === 'creator' ? confirmLeaveCreator(() => open(null)) : open(null))}>
               <PanelContent key={`${request.id}-${request.store ?? ''}-${request.tab ?? ''}-${request.slot ?? ''}`} request={request} onOpen={open} />
             </PanelFrame>
           </>
@@ -149,6 +174,12 @@ export function App() {
       </div>
 
       {menu && <MenuSheet onOpen={open} close={() => setMenu(false)} />}
+
+      {/* M13: the title screen, in front of everything but Settings and confirmations. */}
+      {front === 'title' && <TitleScreen onOpen={open} />}
+      {front === 'coldOpen' && <ColdOpen onOpen={open} />}
+      {front === 'bridge' && <Bridge card={BRIDGE} onNext={hideTitle} />}
+      {front === null && request?.id !== 'creator' && <TutorialLayer />}
 
       <FlowLayer onOpen={open} />
       <ConfirmHost />

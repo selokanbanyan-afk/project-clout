@@ -46,6 +46,8 @@ export const FEET = { x: 64, y: 186 };
 export const FULL_VIEW: [number, number, number, number] = [8, 20, 112, 170];
 /** A 40×40 square around the head for profile pictures, centred on the face (eyes to lips: x 56–71, y 47–59 on every body). */
 export const HEAD_VIEW: [number, number, number, number] = [44, 33, 40, 40];
+/** The same square centred on the whole head, hair included (lead, Dec 18): Brian's face in the tutorial, which sat high with the hair cut off. */
+export const TALK_VIEW: [number, number, number, number] = [44, 27, 40, 40];
 
 /** The Neon pose for a game pose id: the 45 v0.6 ids map through the converter; Neon ids pass straight through. */
 export function neonPose(pose: string): string | undefined {

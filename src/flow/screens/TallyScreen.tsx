@@ -33,20 +33,20 @@ export function TallyScreen({ tally }: { tally: DayTally }) {
 
   return (
     <FlowFrame kicker={`End of Day ${tally.day}`} title="Daily tally">
-      <div className="change-row">
+      <div className="change-row" data-tut="tally.followers">
         <Stat icon="heart" value={formatCompact(tally.likesToday)} label="Likes today" size="big" />
         <Stat icon="fan" value={formatChange(tally.fansChange)} label="Fans" tone="good" size="big" />
         <Stat icon="hater" value={formatChange(tally.hatersChange)} label="Haters" tone="bad" size="big" />
         <Stat icon="followers" value={formatNumber(tally.followersEnd)} label="Followers" size="big" />
       </div>
       {rows.map((group, i) => (
-        <ul key={i} className="change-list">
+        <ul key={i} className="change-list" data-tut={i === 0 ? 'tally.cash' : undefined}>
           {group.map(([label, value]) => (
             <li key={label}><span className="muted">{label}</span><strong>{value}</strong></li>
           ))}
         </ul>
       ))}
-      <div className="tally-heat">
+      <div className="tally-heat" data-tut="tally.heat">
         <span className="muted small">Heat</span>
         <strong>{heatFrom === heatTo ? heatTo : `${heatFrom} → ${heatTo}`}</strong>
         <HeatMeter heat={tally.heatEnd} width={120} />

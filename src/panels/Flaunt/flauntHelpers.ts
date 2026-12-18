@@ -2,11 +2,12 @@
 
 import { roleOf } from '../../game/social';
 import { findBrand, findCreator } from '../../data/creators';
+import { STORY_CAST } from '../../data/people';
 import type { FeedPost } from '../../data/feed';
 import { getTier, tierFor } from '../../game/selectors';
 import type { GameState } from '../../game/types';
 
-export type AuthorInfo = { name: string; tier?: string; isBrand?: boolean; isRival?: boolean; isPlayer?: boolean; creatorId?: string };
+export type AuthorInfo = { name: string; tier?: string; isBrand?: boolean; isRival?: boolean; isPlayer?: boolean; creatorId?: string; castId?: string };
 
 export function authorOf(state: GameState, post: FeedPost): AuthorInfo {
   if (post.author === 'player') return { name: state.player.handle, tier: getTier(state.player), isPlayer: true };
@@ -15,6 +16,9 @@ export function authorOf(state: GameState, post: FeedPost): AuthorInfo {
   if (creator) {
     return { name: creator.handle, tier: tierFor(creatorFollowers(state, creator.id)), isRival: roleOf(state, creator.id) === 'rival', creatorId: creator.id };
   }
+  // The story's cast (Royale): a byline and a face, but no account to open or follow yet.
+  const cast = STORY_CAST.find((p) => p.id === post.author);
+  if (cast) return { name: cast.handle, tier: 'Icon', castId: cast.id };
   const brand = findBrand(post.author);
   return { name: brand?.name ?? post.author, isBrand: true };
 }

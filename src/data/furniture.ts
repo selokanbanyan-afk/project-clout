@@ -10,7 +10,10 @@ import { FURNITURE_GRADE, HOME_BONUS } from '../config/economyConfig';
 import type { Rarity } from './van';
 import { VAN_FURNITURE } from './vanItems';
 import type { SlotKind } from './homes';
-import { ENGINE_PIECES } from './homeSlots';
+import { ENGINE_PIECES, ENGINE_TOPS } from './homeSlots';
+
+/** v0.8: a piece's size is the engine's (large pieces need a large slot, SD 7.3). */
+const engineSize = (cat: string, piece: string): 'small' | 'large' => (ENGINE_PIECES[cat]?.find(([v]) => v === piece)?.[2] ? 'large' : 'small');
 
 export type FurnitureCategory = 'Beds' | 'Seating' | 'Desks' | 'Tables' | 'Lamps' | 'Shelving' | 'Statement' | 'Tech' | 'Rugs' | 'Wall art' | 'Plants' | 'Decor' | 'Niche items' | 'Signature pieces' | 'Van finds';
 
@@ -22,9 +25,9 @@ export type FurnitureItem = {
   kind: SlotKind;
   /** Bed slots take only beds. */
   type?: 'bed';
-  /** Furniture (M12-3): the engine slot kind it fits (sofa, chair, rug, wall…; data/homeSlots.ts). */
+  /** v0.8: the engine category it fits (bed, lounge, seat, table, desk, shelf, setup, decor, niche, signature). */
   fits?: string;
-  /** The engine piece that draws it, when there is an exact match. None = placed but not drawn (art missing). */
+  /** The engine piece that draws it (data/homeSlots.ts); every placeable piece has one since v0.8. */
   piece?: string;
   size: 'small' | 'large';
   price: number;
@@ -45,102 +48,97 @@ export type FurnitureItem = {
  * niches (names from SD 4.8), at Fashion's prices and upkeep.
  */
 function NEW_NICHE_FURNITURE(): FurnitureItem[] {
-  const NAMES: Record<string, { items: [string, string][]; steps: [string, string][] }> = {
-    Comedy: { items: [['neon-lol-sign', 'Neon "LOL" sign'], ['costume-rack', 'Costume rack'], ['rubber-chicken-shelf', 'Rubber-chicken shelf'], ['laugh-track-speaker', 'Laugh-track speaker']], steps: [['stool-and-mic', 'Stool and mic'], ['mic-stand', 'Mic stand'], ['prop-chest', 'Prop chest'], ['mini-comedy-stage', 'Mini comedy stage']] },
-    Gaming: { items: [['led-strips', 'LED strips'], ['figurine-shelf', 'Figurine shelf'], ['gaming-chair', 'Gaming chair'], ['second-monitor', 'Second monitor']], steps: [['old-console', 'Old console'], ['gaming-desk', 'Gaming desk'], ['gaming-rig', 'Gaming rig'], ['battle-station', 'Battle station']] },
-    'Travel': { items: [['spice-rack', 'Spice rack'], ['souvenir-shelf', 'Souvenir shelf'], ['globe', 'Globe'], ['suitcase-stack', 'Suitcase stack']], steps: [['hot-plate', 'Hot plate'], ['kitchen-counter', 'Kitchen counter'], ['kitchen-island', 'Kitchen island'], ['chefs-kitchen', "Chef's kitchen"]] },
-    Sport: { items: [['yoga-blocks', 'Yoga blocks'], ['mirror-wall', 'Mirror wall'], ['smoothie-bar', 'Smoothie bar'], ['punch-bag', 'Punch bag']], steps: [['yoga-mat', 'Yoga mat'], ['dumbbell-rack', 'Dumbbell rack'], ['gym-rack', 'Gym rack'], ['full-home-gym', 'Full home gym']] },
+  const NAMES: Record<string, { items: [string, string, string][]; steps: [string, string, string][] }> = {
+    Comedy: { items: [['neon-lol-sign', 'Neon "LOL" sign', 'lol'], ['costume-rack', 'Costume rack', 'costume'], ['rubber-chicken-shelf', 'Rubber-chicken shelf', 'chickens'], ['laugh-track-speaker', 'Laugh-track speaker', 'laugh']], steps: [['stool-and-mic', 'Stool and mic', 'stool'], ['mic-stand', 'Mic stand', 'micstand'], ['prop-chest', 'Prop chest', 'props'], ['mini-comedy-stage', 'Mini comedy stage', 'stage']] },
+    Gaming: { items: [['led-strips', 'LED strips', 'led'], ['figurine-shelf', 'Figurine shelf', 'figures'], ['gaming-chair', 'Gaming chair', 'gchair'], ['second-monitor', 'Second monitor', 'monitor']], steps: [['old-console', 'Old console', 'console'], ['gaming-desk', 'Gaming desk', 'gdesk'], ['gaming-rig', 'Gaming rig', 'rig'], ['battle-station', 'Battle station', 'battle']] },
+    'Travel': { items: [['spice-rack', 'Spice rack', 'spice'], ['souvenir-shelf', 'Souvenir shelf', 'souvenir'], ['globe', 'Globe', 'globe'], ['suitcase-stack', 'Suitcase stack', 'cases']], steps: [['hot-plate', 'Hot plate', 'hotplate'], ['kitchen-counter', 'Kitchen counter', 'counter'], ['kitchen-island', 'Kitchen island', 'island'], ['chefs-kitchen', "Chef's kitchen", 'chef']] },
+    // v0.8: the engine draws a treadmill where SD 4.8 had yoga blocks (the id stays).
+    Sport: { items: [['yoga-blocks', 'Treadmill', 'treadmill'], ['mirror-wall', 'Mirror wall', 'mirrors'], ['smoothie-bar', 'Smoothie bar', 'smoothie'], ['punch-bag', 'Punch bag', 'bag']], steps: [['yoga-mat', 'Yoga mat', 'yoga'], ['dumbbell-rack', 'Dumbbell rack', 'dumb'], ['gym-rack', 'Gym rack', 'gymrack'], ['full-home-gym', 'Full home gym', 'homegym']] },
   };
-  const ITEM = [{ size: 'small', price: 100, upkeep: 0 }, { size: 'small', price: 150, upkeep: 0 }, { size: 'large', price: 900, upkeep: 2 }, { size: 'large', price: 2_400, upkeep: 4 }] as const;
+  const ITEM = [{ price: 100, upkeep: 0 }, { price: 150, upkeep: 0 }, { price: 900, upkeep: 2 }, { price: 2_400, upkeep: 4 }] as const;
   const STEP = [{ price: 340, upkeep: 1 }, { price: 600, upkeep: 2 }, { price: 1_800, upkeep: 5 }, { price: 10_500, upkeep: 25 }];
   return Object.entries(NAMES).flatMap(([niche, n]) => [
-    ...n.items.map(([id, name], i): FurnitureItem => ({ id, name, category: 'Niche items', kind: 'niche', niche, size: ITEM[i].size, price: ITEM[i].price, upkeep: ITEM[i].upkeep, bonus: '' })),
-    ...n.steps.map(([id, name], i): FurnitureItem => ({ id, name, category: 'Signature pieces', kind: 'signature', niche, size: 'large', price: STEP[i].price, upkeep: STEP[i].upkeep, bonus: '', step: i + 1 })),
+    ...n.items.map(([id, name, piece], i): FurnitureItem => ({ id, name, category: 'Niche items', kind: 'niche', fits: 'niche', piece, niche, size: engineSize('niche', piece), price: ITEM[i].price, upkeep: ITEM[i].upkeep, bonus: '' })),
+    ...n.steps.map(([id, name, piece], i): FurnitureItem => ({ id, name, category: 'Signature pieces', kind: 'signature', fits: 'signature', piece, niche, size: engineSize('signature', piece), price: STEP[i].price, upkeep: STEP[i].upkeep, bonus: '', step: i + 1 })),
   ]);
 }
 
 /**
- * M12-3 (decision M12-D4): the scene engine's pieces as store furniture,
- * id \`<kind>.<piece>\` (naming rule in docs/handoff/neon-missing-assets-and-naming.md).
- * Pieces an older item already draws are skipped. PLACEHOLDERS (OPEN): prices and upkeep.
+ * v0.8 (M13-2, preview 12): the store sells every piece the engine draws for the
+ * SD 7.3 slots: beds, sofas, seats, tables, desks, shelf pieces, and what stands on a
+ * desk (setup.*) or a table (decor.*). Id \`<category>.<piece>\`; older items keep their ids.
+ * PLACEHOLDERS (OPEN): prices and upkeep. Lamps, rugs, wall art and plants have no slots
+ * in preview 12 (they are built in), so they left the store (save v12 refunds them).
  */
-const ENGINE_KIND: Record<string, { category: FurnitureCategory; price: number; size: 'small' | 'large' }> = {
-  sofa: { category: 'Seating', price: 320, size: 'large' },
-  chair: { category: 'Seating', price: 110, size: 'small' },
-  desk: { category: 'Desks', price: 160, size: 'large' },
-  setup: { category: 'Tech', price: 420, size: 'small' },
-  table: { category: 'Tables', price: 110, size: 'small' },
-  decor: { category: 'Decor', price: 45, size: 'small' },
-  lamp: { category: 'Lamps', price: 85, size: 'small' },
-  gear: { category: 'Tech', price: 260, size: 'small' },
-  plant: { category: 'Plants', price: 35, size: 'small' },
-  rug: { category: 'Rugs', price: 70, size: 'small' },
-  wall: { category: 'Wall art', price: 30, size: 'small' },
-  big: { category: 'Statement', price: 650, size: 'large' },
-  front: { category: 'Plants', price: 45, size: 'small' },
-};
-/** Pieces priced apart from their kind. PLACEHOLDERS. */
+const ENGINE_CATEGORY: Record<string, FurnitureCategory> = { bed: 'Beds', lounge: 'Seating', seat: 'Seating', table: 'Tables', desk: 'Desks', shelf: 'Statement', setup: 'Tech', decor: 'Decor' };
 const ENGINE_PRICE: Record<string, number> = {
-  'sofa.tufted': 720, 'sofa.chaise': 540, 'sofa.futon': 180, 'chair.egg': 460, 'chair.office': 190, 'chair.stool': 40,
-  'desk.glass': 380, 'desk.standing': 420, 'setup.laptop': 260, 'setup.dual': 640, 'setup.ultra': 900, 'setup.retro': 300, 'setup.decks': 820, 'setup.podcast': 520,
-  'table.marble': 420, 'table.crate': 20, 'table.cube': 260, 'decor.record': 140, 'decor.lava': 60,
-  'lamp.ring': 120, 'lamp.softbox': 160, 'lamp.bar': 140, 'gear.scope': 340, 'gear.guitar': 480,
-  'rug.persian': 240, 'wall.tv': 520, 'wall.clock': 45, 'wall.heart': 90, 'wall.bolt': 90, 'wall.star': 90, 'wall.live': 120,
-  'big.fridge': 900, 'big.bar': 1_200, 'big.tank': 1_500, 'big.fire': 2_000, 'big.stack': 950, 'big.piano': 4_000,
-  'front.camera': 300, 'front.softbox': 160,
+  'bed.mattress': 0, 'bed.pallet': 60, 'bed.metal': 140, 'bed.bed': 180,
+  'lounge.modern': 380, 'lounge.tufted': 720, 'lounge.loveseat': 260, 'lounge.chaise': 540, 'lounge.futon': 180,
+  'seat.wood': 60, 'seat.stool': 40, 'seat.office': 190, 'seat.gaming': 240, 'seat.arm': 220, 'seat.bean': 80, 'seat.egg': 460, 'seat.longue': 520, 'seat.pair': 600,
+  'table.wood': 120, 'table.marble': 420, 'table.round': 60, 'table.crate': 20, 'table.glass': 300, 'table.cube': 260, 'table.pool': 1_600, 'table.slab': 2_200,
+  'desk.simple': 120, 'desk.drawers': 180, 'desk.glass': 380, 'desk.trestle': 150, 'desk.standing': 420,
+  'shelf.shelf': 260, 'shelf.fridge': 900, 'shelf.bar': 1_200, 'shelf.tank': 1_500, 'shelf.fire': 2_000, 'shelf.arcade': 950, 'shelf.stack': 950, 'shelf.piano': 4_000,
+  'setup.laptop': 260, 'setup.single': 300, 'setup.dual': 640, 'setup.ultra': 900, 'setup.retro': 300, 'setup.decks': 820, 'setup.podcast': 520,
+  'decor.books': 30, 'decor.flowers': 35, 'decor.lamp': 40, 'decor.record': 140, 'decor.lava': 60, 'decor.pizza': 25,
+};
+/** Older store items, now drawn by an engine piece: [category, piece]. */
+const OLDER: Record<string, [string, string]> = {
+  'single-bed': ['bed', 'mattress'], 'comfy-bed': ['bed', 'bed'], 'loft-bed': ['bed', 'metal'], 'desk-lamp': ['decor', 'lamp'],
+  'side-table': ['table', 'round'], 'coffee-table': ['table', 'wood'], 'bookcase': ['shelf', 'shelf'], 'bean-bag': ['seat', 'bean'],
+  'armchair': ['seat', 'arm'], 'potted-plant': ['decor', 'flowers'],
 };
 function ENGINE_FURNITURE(): FurnitureItem[] {
-  const taken = new Set(CATALOGUE_DRAWN.map(([fits, piece]) => `${fits}.${piece}`));
-  return Object.entries(ENGINE_PIECES).flatMap(([kind, list]) => {
-    const k = ENGINE_KIND[kind];
-    if (!k) return [];
-    return list.filter(([piece]) => !taken.has(`${kind}.${piece}`)).map(([piece, name]): FurnitureItem => {
-      const id = `${kind}.${piece}`;
-      const price = ENGINE_PRICE[id] ?? k.price;
-      return { id, name, category: kind === 'sofa' && piece === 'bed' ? 'Beds' : k.category, kind: 'furniture', fits: kind, piece, size: k.size, price, upkeep: price >= 1_000 ? 2 : price >= 400 ? 1 : 0, bonus: '' };
-    });
+  const taken = new Set(Object.values(OLDER).map(([c, v]) => `${c}.${v}`));
+  const list: [string, string, string, number][] = [
+    ...Object.entries(ENGINE_PIECES).filter(([cat]) => ENGINE_CATEGORY[cat]).flatMap(([cat, ps]) => ps.map(([v, name, large]): [string, string, string, number] => [cat, v, name, large])),
+    ...Object.entries(ENGINE_TOPS).flatMap(([on, ps]) => ps.map(([v, name]): [string, string, string, number] => [on === 'desk' ? 'setup' : 'decor', v, name, 0])),
+  ];
+  return list.filter(([cat, v]) => !taken.has(`${cat}.${v}`) && !(cat === 'lounge' && (v === 'metal' || v === 'bed'))).map(([cat, piece, name, large]): FurnitureItem => {
+    const id = `${cat}.${piece}`;
+    const price = ENGINE_PRICE[id] ?? 100;
+    return { id, name, category: ENGINE_CATEGORY[cat], kind: 'furniture', fits: cat, piece, size: large ? 'large' : 'small', price, upkeep: price >= 1_000 ? 2 : price >= 400 ? 1 : 0, bonus: '' };
   });
 }
-/** Pieces the older catalogue already draws (kept in step with the items below by the M12 test). */
-const CATALOGUE_DRAWN: [string, string][] = [['sofa', 'bed'], ['decor', 'lamp'], ['lamp', 'shade'], ['table', 'wood'], ['big', 'shelf'], ['chair', 'bean'], ['chair', 'arm'], ['wall', 'burger'], ['plant', 'monstera'], ['big', 'arcade'], ['chair', 'gaming'], ['setup', 'dual'], ['gear', 'mic'], ['big', 'rack']];
+const older = (id: string, name: string, category: FurnitureCategory, price: number, upkeep: number, bonus: string): FurnitureItem => {
+  const [fits, piece] = OLDER[id];
+  const large = ENGINE_PIECES[fits]?.find(([v]) => v === piece)?.[2];
+  return { id, name, category, kind: 'furniture', fits, piece, ...(fits === 'bed' ? { type: 'bed' as const } : {}), size: large ? 'large' : 'small', price, upkeep, bonus };
+};
 
 const CATALOGUE: FurnitureItem[] = [
-  { id: 'single-bed', name: 'Single bed', category: 'Beds', kind: 'furniture', fits: 'sofa', piece: 'bed', type: 'bed', size: 'small', price: 0, upkeep: 0, bonus: 'None' },
-  { id: 'comfy-bed', name: 'Comfy bed', category: 'Beds', kind: 'furniture', fits: 'sofa', type: 'bed', size: 'small', price: 180, upkeep: 0, bonus: 'Placeholder: small mood bonus' },
-  { id: 'loft-bed', name: 'Loft bed', category: 'Beds', kind: 'furniture', fits: 'sofa', type: 'bed', size: 'large', price: 650, upkeep: 1, bonus: 'Placeholder: frees floor space' },
-  { id: 'desk-lamp', name: 'Desk lamp', category: 'Lamps', kind: 'furniture', fits: 'decor', piece: 'lamp', size: 'small', price: 40, upkeep: 0, bonus: 'Placeholder: light +' },
-  { id: 'floor-lamp', name: 'Floor lamp', category: 'Lamps', kind: 'furniture', fits: 'lamp', piece: 'shade', size: 'large', price: 90, upkeep: 0, bonus: 'Placeholder: light ++' },
-  { id: 'side-table', name: 'Side table', category: 'Tables', kind: 'furniture', fits: 'table', size: 'small', price: 60, upkeep: 0, bonus: 'Placeholder' },
-  { id: 'coffee-table', name: 'Coffee table', category: 'Tables', kind: 'furniture', fits: 'table', piece: 'wood', size: 'large', price: 120, upkeep: 0, bonus: 'Placeholder' },
-  { id: 'wall-shelf', name: 'Wall shelf', category: 'Shelving', kind: 'furniture', fits: 'wall', size: 'small', price: 50, upkeep: 0, bonus: 'Placeholder' },
-  { id: 'bookcase', name: 'Bookcase', category: 'Shelving', kind: 'furniture', fits: 'big', piece: 'shelf', size: 'large', price: 260, upkeep: 0, bonus: 'Placeholder' },
-  { id: 'bean-bag', name: 'Bean bag', category: 'Seating', kind: 'furniture', fits: 'chair', piece: 'bean', size: 'small', price: 80, upkeep: 0, bonus: 'Placeholder' },
-  { id: 'armchair', name: 'Armchair', category: 'Seating', kind: 'furniture', fits: 'chair', piece: 'arm', size: 'large', price: 220, upkeep: 1, bonus: 'Placeholder' },
-  { id: 'poster', name: 'Poster', category: 'Decor', kind: 'furniture', fits: 'wall', piece: 'burger', size: 'small', price: 25, upkeep: 0, bonus: 'Decorative' },
-  { id: 'potted-plant', name: 'Potted plant', category: 'Decor', kind: 'furniture', fits: 'plant', piece: 'monstera', size: 'small', price: 35, upkeep: 0, bonus: 'Decorative' },
+  older('single-bed', 'Mattress', 'Beds', 0, 0, 'None'),
+  older('comfy-bed', 'Wooden bed', 'Beds', 180, 0, ''),
+  older('loft-bed', 'Metal frame bed', 'Beds', 140, 0, ''),
+  older('desk-lamp', 'Small lamp', 'Decor', 40, 0, ''),
+  older('side-table', 'Round table', 'Tables', 60, 0, ''),
+  older('coffee-table', 'Wooden table', 'Tables', 120, 0, ''),
+  older('bookcase', 'Bookshelf', 'Statement', 260, 0, ''),
+  older('bean-bag', 'Beanbag', 'Seating', 80, 0, ''),
+  older('armchair', 'Armchair', 'Seating', 220, 1, ''),
+  older('potted-plant', 'Flower vase', 'Decor', 35, 0, ''),
 
-  // M12-3: every piece the scene engine draws that the store didn't sell yet.
+  // Every other piece the engine draws for the SD 7.3 slots.
   ...ENGINE_FURNITURE(),
 
   // Fashion niche items (SD 4.8). Priced for the home tier whose niche slot they fill ($100 to $60,000).
-  { id: 'mannequin', name: 'Mannequin', category: 'Niche items', kind: 'niche', niche: 'Fashion', size: 'small', price: 100, upkeep: 0, bonus: 'Fashion bonus (placeholder)' },
-  { id: 'full-length-mirror', name: 'Full-length mirror', category: 'Niche items', kind: 'niche', niche: 'Fashion', size: 'small', price: 150, upkeep: 0, bonus: 'Fashion bonus (placeholder)' },
-  { id: 'shoe-wall', name: 'Shoe wall', category: 'Niche items', kind: 'niche', niche: 'Fashion', size: 'large', price: 900, upkeep: 2, bonus: 'Fashion bonus (placeholder)' },
-  { id: 'sewing-machine', name: 'Sewing machine', category: 'Niche items', kind: 'niche', niche: 'Fashion', size: 'large', price: 2_400, upkeep: 4, bonus: 'Fashion bonus (placeholder)' },
+  { id: 'mannequin', name: 'Mannequin', category: 'Niche items', kind: 'niche', fits: 'niche', piece: 'mannequin', niche: 'Fashion', size: 'small', price: 100, upkeep: 0, bonus: 'Fashion bonus (placeholder)' },
+  { id: 'full-length-mirror', name: 'Full-length mirror', category: 'Niche items', kind: 'niche', fits: 'niche', piece: 'mirror', niche: 'Fashion', size: 'small', price: 150, upkeep: 0, bonus: 'Fashion bonus (placeholder)' },
+  { id: 'shoe-wall', name: 'Shoe wall', category: 'Niche items', kind: 'niche', fits: 'niche', piece: 'shoewall', niche: 'Fashion', size: 'large', price: 900, upkeep: 2, bonus: 'Fashion bonus (placeholder)' },
+  { id: 'sewing-machine', name: 'Sewing machine', category: 'Niche items', kind: 'niche', fits: 'niche', piece: 'sewing', niche: 'Fashion', size: 'small', price: 2_400, upkeep: 4, bonus: 'Fashion bonus (placeholder)' },
 
   // Fashion signature piece, four steps (SD 4.8, prices SD 6.6). Needs a signature slot (from the Rented room).
-  { id: 'clothes-rail', name: 'Clothes rail', category: 'Signature pieces', kind: 'signature', niche: 'Fashion', size: 'large', price: 340, upkeep: 1, bonus: 'Biggest niche bonus (step 1)', step: 1 },
-  { id: 'vanity-mirror', name: 'Vanity mirror', category: 'Signature pieces', kind: 'signature', niche: 'Fashion', size: 'large', price: 600, upkeep: 2, bonus: 'Biggest niche bonus (step 2)', step: 2 },
-  { id: 'walk-in-wardrobe', name: 'Walk-in wardrobe', category: 'Signature pieces', kind: 'signature', niche: 'Fashion', size: 'large', price: 1_800, upkeep: 5, bonus: 'Biggest niche bonus (step 3)', step: 3 },
-  { id: 'atelier-wall', name: 'Atelier wall', category: 'Signature pieces', kind: 'signature', niche: 'Fashion', size: 'large', price: 10_500, upkeep: 25, bonus: 'Biggest niche bonus (step 4)', step: 4 },
+  { id: 'clothes-rail', name: 'Clothes rail', category: 'Signature pieces', kind: 'signature', fits: 'signature', piece: 'rail', niche: 'Fashion', size: 'small', price: 340, upkeep: 1, bonus: 'Biggest niche bonus (step 1)', step: 1 },
+  { id: 'vanity-mirror', name: 'Vanity mirror', category: 'Signature pieces', kind: 'signature', fits: 'signature', piece: 'vanity', niche: 'Fashion', size: 'small', price: 600, upkeep: 2, bonus: 'Biggest niche bonus (step 2)', step: 2 },
+  { id: 'walk-in-wardrobe', name: 'Walk-in wardrobe', category: 'Signature pieces', kind: 'signature', fits: 'signature', piece: 'wardrobe', niche: 'Fashion', size: 'small', price: 1_800, upkeep: 5, bonus: 'Biggest niche bonus (step 3)', step: 3 },
+  { id: 'atelier-wall', name: 'Atelier wall', category: 'Signature pieces', kind: 'signature', fits: 'signature', piece: 'atelier', niche: 'Fashion', size: 'large', price: 10_500, upkeep: 25, bonus: 'Biggest niche bonus (step 4)', step: 4 },
   ...NEW_NICHE_FURNITURE(),
   // Yin and Yang Van finds (v0.5): not sold in the store.
   ...VAN_FURNITURE,
   // Van Specials (Milestone 7): bought at the Van, not sold here. Their bonus follows their own rule.
-  { id: 'haunted-ring-light', name: 'Haunted ring light', category: 'Van finds', kind: 'furniture', fits: 'lamp', size: 'small', price: 90, upkeep: 0, bonus: '+1%; +10% in Halloween week', special: 'haunted' },
-  { id: 'follower-fertiliser', name: 'Follower fertiliser', category: 'Van finds', kind: 'furniture', fits: 'plant', size: 'small', price: 30, upkeep: 0, bonus: 'Results may vary (0–4%)', special: 'fertiliser' },
-  { id: 'cursed-wheel', name: 'Cursed hamster wheel', category: 'Van finds', kind: 'furniture', fits: 'decor', size: 'small', price: 40, upkeep: 0, bonus: '+1%; noise complaints', special: 'wheel' },
-  { id: 'half-mirror', name: 'Half-and-half mirror', category: 'Van finds', kind: 'furniture', fits: 'wall', size: 'small', price: 75, upkeep: 0, bonus: '+3% on odd days', special: 'mirror' },
+  { id: 'haunted-ring-light', name: 'Haunted ring light', category: 'Van finds', kind: 'furniture', fits: 'decor', piece: 'lamp', size: 'small', price: 90, upkeep: 0, bonus: '+1%; +10% in Halloween week', special: 'haunted' },
+  { id: 'follower-fertiliser', name: 'Follower fertiliser', category: 'Van finds', kind: 'furniture', fits: 'decor', piece: 'flowers', size: 'small', price: 30, upkeep: 0, bonus: 'Results may vary (0–4%)', special: 'fertiliser' },
+  { id: 'cursed-wheel', name: 'Cursed hamster wheel', category: 'Van finds', kind: 'furniture', fits: 'decor', piece: 'record', size: 'small', price: 40, upkeep: 0, bonus: '+1%; noise complaints', special: 'wheel' },
+  { id: 'half-mirror', name: 'Half-and-half mirror', category: 'Van finds', kind: 'niche', fits: 'niche', piece: 'mirror', size: 'small', price: 75, upkeep: 0, bonus: '+3% on odd days', special: 'mirror' },
 ];
 
 /** What each piece adds to post quality while placed (Milestone 5: config/economyConfig.ts HOME_BONUS). */
@@ -174,7 +172,8 @@ export const FURNITURE: FurnitureItem[] = CATALOGUE.map((item) => {
   return { ...item, bonus: item.niche ? `${item.niche} only: ${pct}` : pct };
 });
 
-export const FURNITURE_CATEGORIES: FurnitureCategory[] = ['Beds', 'Seating', 'Desks', 'Tables', 'Lamps', 'Shelving', 'Statement', 'Tech', 'Rugs', 'Wall art', 'Plants', 'Decor', 'Niche items', 'Signature pieces'];
+/** v0.8: lamps, rugs, wall art, plants and shelving come built in with each home (preview 12), so the store has no such aisle. */
+export const FURNITURE_CATEGORIES: FurnitureCategory[] = ['Beds', 'Seating', 'Desks', 'Tables', 'Statement', 'Tech', 'Decor', 'Niche items', 'Signature pieces'];
 /** Not a store category: Van finds only come from boxes. */
 export const VAN_CATEGORY = 'Van finds';
 

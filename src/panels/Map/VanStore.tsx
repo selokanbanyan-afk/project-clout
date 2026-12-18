@@ -11,7 +11,8 @@
 // The unboxing reveal is a placeholder card, not an animation.
 // ─────────────────────────────────────────────────────────────
 
-import { useState } from 'react';
+import { useRef, useState } from 'react';
+import { useScrollTopOn } from '../../utils/scrollTop';
 import { useGameState } from '../../app/useGameState';
 import { Open, Stat } from '../../components/Bits';
 import { Button } from '../../components/Button';
@@ -28,6 +29,9 @@ type Special = (typeof VAN_SPECIALS)[number];
 export function VanStore() {
   const state = useGameState();
   const [tab, setTab] = useState<Tab>('boxes');
+  // A new category starts at the top.
+  const cats = useRef<HTMLDivElement>(null);
+  useScrollTopOn(cats, tab);
   const [boxDetail, setBoxDetail] = useState<BoxTier | null>(null);
   const [specialDetail, setSpecialDetail] = useState<Special | null>(null);
   const { van } = state;
@@ -52,7 +56,7 @@ export function VanStore() {
         ))}
       </div>
 
-      <div className="store__cats" role="tablist">
+      <div ref={cats} className="store__cats" role="tablist">
         {([['boxes', 'Boxes'], ['specials', 'Van Specials'], ['back', 'Back of the Van'], ['log', `Collection (${van.collection.length})`]] as [Tab, string][]).map(([k, l]) => (
           <button key={k} type="button" role="tab" aria-selected={tab === k} className={`store__cat ${tab === k ? 'is-active' : ''}`} onClick={() => setTab(k)}>{l}</button>
         ))}

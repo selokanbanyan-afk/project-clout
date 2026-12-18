@@ -5,6 +5,7 @@ import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { App } from './app/App';
 import { startUiSettings } from './app/uiSettings';
+import { installSmoothIcons } from './components/smoothIcons';
 import { startSaving } from './game/save';
 import './styles/tokens.css';
 import './styles/base.css';
@@ -18,11 +19,14 @@ import './styles/e2.css';
 import './styles/e2-build.css';
 import './styles/e2-motion.css';
 import './styles/e2-scenes.css';
+// Netspace Smooth (ADR-048): the current look, over everything above.
+import './styles/netspace.css';
 
 // Load the last game and autosave from here on (Milestone 6).
 startSaving();
 // Theme and background motion (stored outside the save).
 startUiSettings();
+installSmoothIcons();
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>

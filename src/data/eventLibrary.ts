@@ -26,17 +26,17 @@ const heat = (points: number, trouble: TroubleType) => ({ heat: points, trouble 
 const OPPORTUNITY: GameEvent[] = [
   {
     id: "thrift-goldmine", category: "chance", mood: "opportunity", title: "Thrift Store Goldmine", cast: "A very confused cashier", expression: "Delighted",
-    story: "A designer jacket, mislabelled, $4. The cashier says \"it was in the costume bin\". The jacket says \"I am worth rent\".", reactsTo: ["risk:location", "trend:"],
+    story: "A designer jacket, mislabelled, $4. The cashier shrugs: \"it was in the costume bin\". You can hear your rent getting paid.", reactsTo: ["risk:location", "trend:"],
     choices: [
-      ch("Post the find", "The internet loves a bargain and hates that it wasn't them.", { size: { fans: 2 } }),
-      ch("Resell it quietly", "You make rent. A thrift account recognises the label in your story and calls you a gatekeeper.", { change: { money: 60 }, size: { haters: 1 } }),
+      ch("Post the find", "\"FOUR DOLLARS?? i hate it here 😭\" Everyone wants the address.", { size: { fans: 2 } }),
+      ch("Resell it quietly", "You make rent. A thrift account spots the label in your story: \"gatekeeper behaviour fr\".", { change: { money: 60 }, size: { haters: 1 } }),
     ],
   },
   {
-    id: "pigeon-supermodel", category: "chance", mood: "comedy", title: "The Pigeon Who Walked Like Naomi", cast: "One extremely confident pigeon", expression: "Shocked",
+    id: "pigeon-supermodel", category: "chance", mood: "comedy", title: "The Pigeon Who Owned the Runway", cast: "One extremely confident pigeon", expression: "Shocked",
     story: "Mid-shoot, a pigeon struts through your frame like it's closing a show in Milan. It looks better than you.", reactsTo: ["risk:location", "content:photo"],
     choices: [
-      ch("Make the pigeon famous", "Comments: \"the pigeon understood the assignment\".", { size: { fans: 2 }, rolled: { bad: { outcome: "The pigeon gets its own fan account. It outgrows you by Thursday. Some of your fans follow it instead.", size: { fans: -1 } }, unique: { outcome: "The pigeon becomes your unofficial mascot. People come back for it.", size: { fans: 3 }, flag: "mascot:pigeon" } } }),
+      ch("Make the pigeon famous", "Top comment: \"pigeon ate and left no crumbs\". Second: \"who's the human\".", { size: { fans: 2 }, rolled: { bad: { outcome: "The pigeon gets its own fan account. It passes you by Thursday. \"sorry i'm only here for the bird\".", size: { fans: -1 } }, unique: { outcome: "The pigeon becomes your mascot. \"is bird coming back??\" under every post.", size: { fans: 3 }, flag: "mascot:pigeon" } } }),
       ch("Crop it out", "A clean shot. Nobody will ever know. You will know.", { size: { fans: 1 } }),
     ],
   },
@@ -44,7 +44,7 @@ const OPPORTUNITY: GameEvent[] = [
     id: "accidental-flashmob", category: "chance", mood: "comedy", title: "Accidental Flash Mob", cast: "Forty strangers with a speaker", expression: "Shocked",
     story: "You started a little dance for a video. Someone hit play on a speaker. Now forty people are doing it and a bus has stopped.", reactsTo: ["risk:location", "content:short-video"],
     choices: [
-      ch("Lead the mob", "You go viral-ish. The bus driver does not.", { change: heat(4, "Legal"), size: { fans: 2 }, rolled: { bad: { outcome: "Someone knocks over a fruit stall. The video is now about the fruit.", change: heat(8, "Legal"), size: { fans: -1, haters: 1 } } } }),
+      ch("Lead the mob", "\"not the bus just STOPPING 💀\" You go viral-ish. The driver does not.", { change: heat(4, "Legal"), size: { fans: 2 }, rolled: { bad: { outcome: "Someone knocks over a fruit stall. Top comment: \"justice for the mangoes\".", change: heat(8, "Legal"), size: { fans: -1, haters: 1 } } } }),
       ch("Slip away", "You leave forty people dancing without a leader. They are fine. They didn't need you.", {}),
     ],
   },
@@ -52,23 +52,23 @@ const OPPORTUNITY: GameEvent[] = [
     id: "tiny-duet", category: "chance", mood: "opportunity", title: "A 12-Follower Account Duets You", cast: "A very small, very earnest creator", expression: "Happy",
     story: "A tiny account duets your post with a sincere tribute. It is badly lit. It has heart. The internet is watching what you do next.", reactsTo: ["content:short-video", "content:photo"],
     choices: [
-      ch("Duet them back", "Wholesome. Their 12 followers become 3,000. Some of them stay for you.", { size: { fans: 2 } }),
+      ch("Duet them back", "\"protect this kid at all costs\". Their 12 followers become 3,000. Some stay for you.", { size: { fans: 2 } }),
       ch("Scroll past", "Someone posts \"they saw it and ignored it 💀\". It gets more likes than your last three posts.", { size: { fans: -1, haters: 1 } }),
     ],
   },
   {
     id: "wrong-package", category: "chance", mood: "comedy", title: "The Wrong Package", cast: "A courier who is having a day", expression: "Smug",
-    story: "A box arrives with a gifted outfit inside. The label says {rival.handle}. The outfit is your size. Suspicious, but fabulous.", niche: "Fashion",
+    story: "A box arrives with a gifted outfit inside. The label says {rival.handle}. The outfit is your size. Finders keepers, technically.", niche: "Fashion",
     choices: [
-      ch("Wear it first", "You post it before {rival.she} does. The comments call it \"karma, couture edition\".", { change: heat(6, "Outrage"), size: { fans: 2, haters: 1 } }),
-      ch("Forward it to {rival}", "{rival.She} posts a thank-you to the courier, not you. Your fans notice the snub and side with you.", { size: { fans: 1 } }),
+      ch("Wear it first", "You post it before {rival.she} does. \"the AUDACITY. i'm obsessed\".", { change: heat(6, "Outrage"), size: { fans: 2, haters: 1 } }),
+      ch("Forward it to {rival}", "{rival.She} thanks the courier, not you. Your fans clock it: \"the pettiness is crazy\".", { size: { fans: 1 } }),
     ],
   },
   {
     id: "called-it", category: "chance", mood: "opportunity", title: "You Called It", cast: "Your old post, smug", expression: "Smug",
-    story: "A trend you rode last week has exploded. Someone digs up your post: \"they were early\".", reactsTo: ["trend:"],
+    story: "A trend you rode last week has exploded. Someone digs up your post: \"no bc they were EARLY\".", reactsTo: ["trend:"],
     choices: [
-      ch("Take a victory lap", "You quote-post yourself with \"told you\". Half the internet agrees; the other half is exhausted.", { size: { fans: 2, haters: 1 } }),
+      ch("Take a victory lap", "You quote-post yourself: \"told you\". Half the replies: \"ok prophet\". The rest: \"humble yourself\".", { size: { fans: 2, haters: 1 } }),
       ch("Stay humble", "\"Lucky timing!\" you say, lying beautifully.", { size: { fans: 1 } }),
     ],
   },
@@ -77,14 +77,14 @@ const OPPORTUNITY: GameEvent[] = [
     story: "Your most serious outfit is going viral because everyone thinks it's satire. One comment: \"the commitment to the bit 😭\".", niche: "Fashion", reactsTo: ["content:photo"],
     choices: [
       ch("Lean into the bit", "You announce a \"cursed fits\" series. You are now a comedian. You did not choose this.", { size: { fans: 2, haters: 1 } }),
-      ch("Explain it was serious", "This is somehow worse. \"Oh no, babe.\"", { size: { fans: -1, haters: 2 } }),
+      ch("Explain it was serious", "This is somehow worse. \"oh no. oh babe. no.\"", { size: { fans: -1, haters: 2 } }),
     ],
   },
   {
-    id: "mirror-crack", category: "chance", mood: "comedy", title: "Seven Years' Bad Content", cast: "A mirror, formerly", expression: "Shocked",
+    id: "mirror-crack", category: "chance", mood: "comedy", title: "The Mirror Cracked", cast: "A mirror, formerly", expression: "Shocked",
     story: "Your mirror cracks mid-selfie with a sound like a sitcom laugh track. The photo, somehow, is the best you've ever taken.", reactsTo: ["content:photo"],
     choices: [
-      ch("Post the cracked selfie", "\"Broken mirror, unbroken serve.\" Superstitious followers unfollow. Everyone else screams.", { size: { fans: 2 }, rolled: { bad: { outcome: "Your next three posts flop. Coincidence? The comments say no.", size: { fans: -1 } } } }),
+      ch("Post the cracked selfie", "\"bad luck never looked this good\". Superstitious followers unfollow. The rest scream.", { size: { fans: 2 }, rolled: { bad: { outcome: "Your next three posts flop. \"told u. seven years.\"", size: { fans: -1 } } } }),
       ch("Buy a new mirror", "You spend money to avoid a curse. Very adult.", { change: { money: -30 } }),
     ],
   },
@@ -92,7 +92,7 @@ const OPPORTUNITY: GameEvent[] = [
     id: "fashion-student", category: "chance", mood: "opportunity", title: "A Fashion Student Needs a Model", cast: "A sleep-deprived design student", expression: "Happy",
     story: "A student's final collection needs a model by tomorrow. The fabric is mostly zip ties. Their eyes are mostly tears.", niche: "Fashion",
     choices: [
-      ch("Model for them", "You look strange and important. Fashion people love strange and important.", { change: { money: -20 }, size: { fans: 2 }, rolled: { bad: { outcome: "A zip tie gives way on the runway. The clip is everywhere, and it's not flattering.", size: { haters: 2 } }, unique: { outcome: "The student wins a national prize and tags you in every interview.", size: { fans: 3 }, flag: "friend:designer" } } }),
+      ch("Model for them", "You look strange and important. \"i don't get it but i'm obsessed\".", { change: { money: -20 }, size: { fans: 2 }, rolled: { bad: { outcome: "A zip tie snaps mid-runway. The clip is everywhere: \"the outfit quit before i did 💀\".", size: { haters: 2 } }, unique: { outcome: "The student wins a national prize and tags you in every interview.", size: { fans: 3 }, flag: "friend:designer" } } }),
       ch("Politely decline", "They find someone else. That someone else gets a magazine feature. Cool. Cool cool cool.", {}),
     ],
   },
@@ -108,7 +108,7 @@ const OPPORTUNITY: GameEvent[] = [
     id: "rain-shoot", category: "chance", mood: "opportunity", title: "Rain on the Shoot", cast: "A cloud with a grudge", expression: "Upset",
     story: "It starts pouring the second you set up. Every other creator ran inside. The light, though. The light is cinematic.", reactsTo: ["risk:location", "content:photo"],
     choices: [
-      ch("Shoot in the rain", "Moody, dramatic, very \"main character in the third act\".", { size: { fans: 2 }, rolled: { bad: { outcome: "The outfit is ruined, your phone is damp, and the photos look like a crime scene.", change: { money: -40 }, size: { fans: -1 } } } }),
+      ch("Shoot in the rain", "\"the rain is literally acting with you\". Moody, dramatic, a bit soggy.", { size: { fans: 2 }, rolled: { bad: { outcome: "The outfit is ruined, your phone is damp, and the photos look like a crime scene.", change: { money: -40 }, size: { fans: -1 } } } }),
       ch("Call it off", "You stay dry. Your feed stays the same.", {}),
     ],
   },
@@ -116,7 +116,7 @@ const OPPORTUNITY: GameEvent[] = [
     id: "creator-dinner", category: "chance", mood: "opportunity", title: "Invited to a Creator Dinner", cast: "Twelve creators and one ring light", expression: "Delighted", minTier: "Micro",
     story: "A creator dinner. Everyone filming everyone. The menu is \"seasonal foam\". The networking is real.",
     choices: [
-      ch("Go and network", "You leave with two collab promises and a foam-related stomach ache.", { change: { money: -40 }, size: { fans: 2 }, rolled: { bad: { outcome: "You spill foam on a big creator. The clip is captioned \"who invited her\".", change: { money: -40 }, size: { fans: -1, haters: 2 } } } }),
+      ch("Go and network", "You leave with two collab promises and a foam-related stomach ache.", { change: { money: -40 }, size: { fans: 2 }, rolled: { bad: { outcome: "You spill foam on a big creator. The clip is captioned \"who invited them 💀\".", change: { money: -40 }, size: { fans: -1, haters: 2 } } } }),
       ch("Stay home", "You watch everyone's stories from bed. The foam looked bad anyway.", {}),
     ],
   },
@@ -124,8 +124,8 @@ const OPPORTUNITY: GameEvent[] = [
     id: "laugh-sound", category: "chance", mood: "comedy", title: "Your Laugh Became a Sound", cast: "Fourteen thousand strangers", expression: "Shocked",
     story: "Your extremely ugly laugh from an old video is now a trending sound. People are lip-syncing to it at weddings.", reactsTo: ["content:short-video"],
     choices: [
-      ch("Claim it proudly", "\"Original sound: me\". People come to see whose laugh it is.", { size: { fans: 3, haters: 1 } }),
-      ch("Claim the royalties", "Flaunt pays you $40 and the internet calls it \"monetising a sneeze\".", { change: { money: 40 }, size: { haters: 2 } }),
+      ch("Claim it proudly", "\"Original sound: me\". \"WAIT that's the laugh??\" People flock in.", { size: { fans: 3, haters: 1 } }),
+      ch("Claim the royalties", "Flaunt pays you $40. Replies: \"bro is charging rent on a laugh\".", { change: { money: 40 }, size: { haters: 2 } }),
     ],
   },
   {
@@ -140,7 +140,7 @@ const OPPORTUNITY: GameEvent[] = [
     id: "meme-template", category: "chance", mood: "comedy", title: "You Became a Meme Template", cast: "The entire internet, photoshopping", expression: "Shocked",
     story: "A screenshot of your shocked face is now a meme template. It's being used for tax season, breakups and a cereal brand.",
     choices: [
-      ch("Embrace the meme", "You repost the best ones. Strangers know your face. Some of them even like it.", { size: { fans: 3, haters: 2 } }),
+      ch("Embrace the meme", "You repost the best ones. \"the tax season one sent me 😭\". Strangers know your face now.", { size: { fans: 3, haters: 2 } }),
       ch("Ask people to stop", "Requests to stop a meme are a meme. You are now two templates.", { size: { fans: -1, haters: 1 } }),
     ],
   },
@@ -148,7 +148,7 @@ const OPPORTUNITY: GameEvent[] = [
     id: "day-one-post", category: "chance", mood: "comedy", title: "Your First Post Resurfaces", cast: "Past you, in a fedora", expression: "Upset",
     story: "Someone found your very first post. There is a fedora. There is a caption that says \"just vibing\". There are three likes, one of them from your mum.",
     choices: [
-      ch("Own the cringe", "\"Look how far we've come.\" Glow-up content does numbers.", { size: { fans: 2 } }),
+      ch("Own the cringe", "\"Look how far we've come.\" Top reply: \"the fedora arc was necessary\".", { size: { fans: 2 } }),
       ch("Delete it", "Deleting it is somehow more suspicious than the fedora.", { size: { haters: 1 } }),
     ],
   },
@@ -165,14 +165,14 @@ const OPPORTUNITY: GameEvent[] = [
     story: "A street-style account stops you: \"How much is your outfit?\" 400,000 people are about to watch you answer.",
     choices: [
       ch("Answer with confidence", "You deliver. The comments are fighting about your shoes, which is the dream.", { size: { fans: 2 }, rolled: { bad: { outcome: "You say \"about two grand\". It was a thrift fit. Someone finds the receipt photo.", size: { fans: -1, haters: 2 } }, unique: { outcome: "The account makes you a recurring guest. Every week. Forever.", size: { fans: 3 }, flag: "regular:street-interview" } } }),
-      ch("Run away", "You sprint. The video of you sprinting does better than any answer would have.", { size: { haters: 1 } }),
+      ch("Run away", "You sprint. \"why did they RUN 😭\" does better than any answer would have.", { size: { haters: 1 } }),
     ],
   },
   {
     id: "mistaken-celebrity", category: "chance", mood: "comedy", title: "Mistaken for Someone Famous", cast: "A tourist with a selfie stick", expression: "Smug",
     story: "A tourist is convinced you're a famous actor. They want a selfie. Their whole family is coming over.",
     choices: [
-      ch("Play along", "You sign a napkin with a name that isn't yours. It goes surprisingly well.", { size: { fans: 1 }, rolled: { bad: { outcome: "The actual actor sees the post. Their fans arrive.", size: { haters: 2 } } } }),
+      ch("Play along", "You sign a napkin with a name that isn't yours. It goes surprisingly well.", { size: { fans: 1 }, rolled: { bad: { outcome: "The actual actor sees the post. Their fans arrive: \"the delusion is crazy\".", size: { haters: 2 } } } }),
       ch("Correct them", "They take a photo anyway, \"just in case you're famous later\".", { size: { fans: 1 } }),
     ],
   },
@@ -197,7 +197,7 @@ const OPPORTUNITY: GameEvent[] = [
     story: "Your friend posted your karaoke performance. You are in a key that doesn't exist. You are very committed.",
     choices: [
       ch("Reshare it", "Self-deprecation sells. A vocal coach offers lessons \"as charity\".", { size: { fans: 2, haters: 1 } }),
-      ch("Make them delete it", "They delete it. Someone already saved it. The re-upload is titled \"what she didn't want you to see\".", { size: { haters: 2 } }),
+      ch("Make them delete it", "They delete it. Someone already saved it. The re-upload is titled \"what they didn't want you to see\".", { size: { haters: 2 } }),
     ],
   },
   {
@@ -218,7 +218,7 @@ const OPPORTUNITY: GameEvent[] = [
   },
   {
     id: "brand-dm-typo", category: "chance", mood: "comedy", title: "The Brand DM With a Typo", cast: "A brand intern, panicking", expression: "Smug",
-    story: "A brand DMs: \"We'd love to pay you $5000\". Ten seconds later: \"*$50\". Then: \"please don't screenshot\".",
+    story: "A brand DMs: \"hey bestie!! we'd LOVE to pay u $5000 ✨\". Ten seconds later: \"*$50\". Then: \"pls don't screenshot\".",
     choices: [
       ch("Screenshot it", "You screenshot it. Obviously. The internet adopts the intern as a mascot.", { size: { fans: 2, haters: 1 } }),
       ch("Accept the $50", "A small gig. The intern sends you a thank-you voice note that sounds like crying.", { change: { money: 50 } }),
@@ -229,7 +229,7 @@ const OPPORTUNITY: GameEvent[] = [
     story: "For no reason anyone can explain, the algorithm decides today is your day. Your old posts are getting likes. Your mum calls to ask if you're famous.",
     choices: [
       ch("Post twice today", "You ride the wave. It's a good wave.", { size: { fans: 2 } }),
-      ch("Post something risky", "With the algorithm behind you, you try your weirdest idea.", { size: { fans: 2 }, rolled: { bad: { outcome: "The algorithm frowns. It was too weird.", size: { fans: -1, haters: 1 } }, unique: { outcome: "The weird idea becomes a format. Everyone copies it, and credits you.", size: { fans: 3 } } } }),
+      ch("Post something risky", "With the algorithm behind you, you try your weirdest idea.", { size: { fans: 2 }, rolled: { bad: { outcome: "\"what am i watching\" x400. Too weird, even for the algorithm.", size: { fans: -1, haters: 1 } }, unique: { outcome: "The weird idea becomes a format. Everyone copies it, and credits you.", size: { fans: 3 } } } }),
     ],
   },
 ];
@@ -259,7 +259,7 @@ const TROUBLE: GameEvent[] = [
     story: "A five-year-old post of yours resurfaces: \"socks and sandals are a hate crime\". Socks-and-sandals people are organised.",
     choices: [
       ch("Apologise to sock-wearers", "It's accepted. It's also screenshotted forever.", { change: { heat: -5 }, size: { fans: -1 } }),
-      ch("Defend it", "The war begins.", { change: heat(8, "Outrage"), size: { haters: 2 }, rolled: { bad: { outcome: "A celebrity in socks and sandals quote-posts you. You lose.", change: heat(12, "Outrage"), size: { fans: -2, haters: 2 } }, unique: { outcome: "You accidentally start a \"no socks, no sandals\" trend. It's yours now.", size: { fans: 3, haters: 2 } } } }),
+      ch("Defend it", "The war begins.", { change: heat(8, "Outrage"), size: { haters: 2 }, rolled: { bad: { outcome: "A celebrity in socks and sandals quote-posts you: \"ratio\". You lose.", change: heat(12, "Outrage"), size: { fans: -2, haters: 2 } }, unique: { outcome: "You accidentally start a \"no socks, no sandals\" trend. It's yours now.", size: { fans: 3, haters: 2 } } } }),
     ],
   },
   {
@@ -267,7 +267,7 @@ const TROUBLE: GameEvent[] = [
     story: "A clip of you sighing at a barista is going around. The full clip shows you sighing at your own phone. Nobody has seen the full clip.",
     choices: [
       ch("Post the full clip", "It takes a day to catch up with the edit. A day is a long time online.", { change: { heat: -6 }, size: { fans: -1 } }),
-      ch("Say nothing", "The barista posts \"she was lovely actually\". Nobody sees that either.", { change: heat(8, "Outrage"), size: { fans: -2 } }),
+      ch("Say nothing", "The barista posts \"they were lovely actually??\". Nobody sees that either.", { change: heat(8, "Outrage"), size: { fans: -2 } }),
     ],
   },
   {
@@ -282,9 +282,9 @@ const TROUBLE: GameEvent[] = [
     id: "big-account-shade", category: "chance", mood: "trouble", trouble: "Outrage", title: "Shade from a Big Account", cast: "@nova.void (big name)", expression: "Upset",
     story: "@nova.void posts your fit with one word: \"mid\". It has more likes than your entire account.",
     choices: [
-      ch("Reply with grace", "\"mid is my favourite size\" — it lands. People respect it.", { change: { heat: -3 }, size: { fans: 1 } }),
+      ch("Reply with grace", "\"mid is my favourite size\". It lands: \"ok that was actually funny\".", { change: { heat: -3 }, size: { fans: 1 } }),
       ch("Clap back", "It gets ugly. It also gets views.", { change: heat(10, "Outrage"), size: { fans: 2, haters: 2 }, rolled: { bad: { outcome: "Nova's fans find your worst posts and rank them.", change: heat(12, "Outrage"), size: { fans: -2, haters: 3 } } } }),
-      ch("Stay silent", "Silence reads as \"she agrees it's mid\".", { size: { fans: -1 } }),
+      ch("Stay silent", "Silence reads as \"even they know it's mid 💀\".", { size: { fans: -1 } }),
     ],
   },
   {
@@ -315,7 +315,7 @@ const TROUBLE: GameEvent[] = [
   },
   {
     id: "knockoff-dm", category: "chance", mood: "trouble", trouble: "Legal", title: "Is That a Knockoff?", cast: "A luxury brand's legal team", expression: "Shocked", niche: "Fashion",
-    story: "A luxury brand's lawyers DM you about a bag in your post. It says \"Guci\". You did not notice it said \"Guci\".",
+    story: "A luxury brand's lawyers DM you about a bag in your post. The logo is missing a letter. You did not notice the missing letter.",
     choices: [
       ch("Take the post down", "Clean, quiet, slightly humiliating.", { size: { fans: -1 } }),
       ch("Call it parody", "Bold. The lawyers love a challenge.", { change: heat(10, "Legal"), size: { fans: 1, haters: 1 } }),
@@ -373,7 +373,7 @@ const TROUBLE: GameEvent[] = [
   },
   {
     id: "cafe-sleuths", category: "chance", mood: "trouble", trouble: "Obsession", title: "Sleuths Found Your Café", cast: "A group chat with a map", expression: "Shocked", reactsTo: ["risk:location"],
-    story: "Fans worked out your favourite café from a reflection in a spoon. There's a queue. They're all ordering \"what she gets\".",
+    story: "Fans worked out your favourite café from a reflection in a spoon. There's a queue. They're all ordering \"whatever they get\".",
     choices: [
       ch("Change cafés", "Your new café makes worse coffee. A few fans feel abandoned.", { size: { fans: -1 } }),
       ch("Keep going", "Your coffee is never alone again.", { change: heat(8, "Obsession"), size: { fans: 1 }, rolled: { bad: { outcome: "Someone follows you home \"to say hi\". You move your filming spot, and lose a week.", change: heat(14, "Obsession"), size: { fans: -1 } } } }),
@@ -409,7 +409,7 @@ const TROUBLE: GameEvent[] = [
     id: "asleep-on-camera", category: "chance", mood: "trouble", trouble: "Burnout", title: "Asleep on Camera", cast: "A ring light, still on", expression: "Upset", reactsTo: ["content:livestream", "content:short-video"],
     story: "You fell asleep mid-video. The camera kept rolling. Forty minutes of you snoring, captioned automatically.",
     choices: [
-      ch("Laugh it off", "\"I'm human, it happens\". Relatable content.", { size: { fans: 1 } }),
+      ch("Laugh it off", "\"the snoring at 12:04 is so real\". Relatable content.", { size: { fans: 1 } }),
       ch("Say it was planned", "\"ASMR experiment\". Nobody buys it.", { change: heat(4, "Burnout"), size: { haters: 1 } }),
     ],
   },
@@ -470,9 +470,9 @@ const STORIES: GameEvent[] = [
   // Grandma Joins Flaunt
   {
     id: "grandma-1", category: "chance", mood: "comedy", title: "Grandma Made an Account", cast: "Your grandma (story 1 of 3)", expression: "Shocked", repeat: "once", minTier: "Micro",
-    story: "Your grandma joined Flaunt. Her first comment, on your best post, is \"who is this boy\". You are not a boy. It has 3,000 likes.",
+    story: "Your grandma joined Flaunt. Her first comment, on your best post: \"WHO IS THIS. CALL YOUR GRANDMOTHER\". It has 3,000 likes.",
     choices: [
-      ch("Welcome her publicly", "\"Everyone, meet Grandma.\" The internet would die for her.", { size: { fans: 1 }, followUp: "grandma-2", followUpDays: 2, flag: "story:grandma" }),
+      ch("Welcome her publicly", "\"Everyone, meet Grandma.\" Replies: \"she's the main character now sorry\".", { size: { fans: 1 }, followUp: "grandma-2", followUpDays: 2, flag: "story:grandma" }),
       ch("Pretend she's a stranger", "She posts your baby photos to \"prove it\".", { size: { haters: 1 } }),
     ],
   },
@@ -480,7 +480,7 @@ const STORIES: GameEvent[] = [
     id: "grandma-2", category: "stat", title: "Grandma Is Going Viral", cast: "Grandma, knitting at 2x speed (story 2 of 3)", expression: "Shocked",
     story: "Grandma's knitting video got more likes in an hour than you've had all month. She doesn't know what a like is.",
     choices: [
-      ch("Collab with Grandma", "Grandma and grandchild. Ratings gold.", { size: { fans: 2 }, followUp: "grandma-3", followUpDays: 2 }),
+      ch("Collab with Grandma", "\"the duo we didn't know we needed 😭\". The numbers agree.", { size: { fans: 2 }, followUp: "grandma-3", followUpDays: 2 }),
       ch("Compete with Grandma", "You post a knitting video too. You do not know how to knit.", { size: { fans: 1, haters: 1 }, rolled: { bad: { outcome: "Your knitting video is compared to Grandma's in a side-by-side. You lose. Badly. Publicly.", size: { fans: -2, haters: 1 } } } }),
     ],
   },
@@ -510,7 +510,7 @@ const STAT: GameEvent[] = [
     story: "Your haters now outnumber your fans. You check twice. You check a third time. It doesn't change.",
     choices: [
       ch("Lean into it", "If they're watching anyway, give them a show.", { change: heat(6, "Outrage"), size: { haters: 2 }, flag: "arc:villain" }),
-      ch("Start a redemption arc", "A sincere post about doing better. Some people believe you.", { change: { heat: -5 }, size: { fans: 1 }, flag: "arc:redemption", rolled: { bad: { outcome: "The internet calls it \"the notes-app apology\". Even your fans are cringing.", size: { fans: -1, haters: 2 } } } }),
+      ch("Start a redemption arc", "A sincere post about doing better. Some people believe you.", { change: { heat: -5 }, size: { fans: 1 }, flag: "arc:redemption", rolled: { bad: { outcome: "\"notes-app apology speedrun\" trends. Even your fans are cringing.", size: { fans: -1, haters: 2 } } } }),
     ],
   },
   {
@@ -557,7 +557,7 @@ const STAT: GameEvent[] = [
     id: "wholesome-call", category: "stat", title: "The Wholesome Call", cast: "A local animal shelter", expression: "Happy",
     story: "A shelter asks if you'll host a charity stream. The puppies are already wearing tiny bow ties.",
     choices: [
-      ch("Host the stream", "Puppies, donations, tears. Everyone wins, especially the puppies.", { change: { money: -30, heat: -5 }, size: { fans: 3 } }),
+      ch("Host the stream", "Puppies, donations, tears. \"the one in the tiny bow tie 😭🙏\".", { change: { money: -30, heat: -5 }, size: { fans: 3 } }),
       ch("Say you're too busy", "They find someone else. That someone else is now beloved.", {}),
     ],
   },
@@ -614,7 +614,7 @@ const SCHEDULED_EVENTS: GameEvent[] = [
     id: "halloween", category: "scheduled", title: "Halloween", cast: "The whole feed, in costume", expression: "Smug",
     story: "Halloween. The feed is wall-to-wall costumes. Some are clever. Some are a sheet with holes. You have a decision to make.",
     choices: [
-      ch("Charity costume parade", "A children's hospital parade in costume. Wholesome overload.", { change: { heat: -3 }, size: { fans: 2 }, requires: ["Beloved", "Relatable"] }),
+      ch("Charity costume parade", "A children's hospital parade in costume. \"crying at a halloween post??\"", { change: { heat: -3 }, size: { fans: 2 }, requires: ["Beloved", "Relatable"] }),
       ch("A clever costume", "You go as \"the algorithm\". It's a cloud with a ring light. People get it.", { size: { fans: 1 } }),
       ch("Wear the offensive costume", "It will definitely offend someone. It does. Several someones.", { change: heat(10, "Outrage"), size: { fans: 2, haters: 3 }, requires: ["Controversial", "Infamous"] }),
     ],

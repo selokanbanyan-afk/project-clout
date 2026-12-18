@@ -21,6 +21,7 @@
 
 import { useGameState } from '../app/useGameState';
 import { Button } from '../components/Button';
+import { askConfirm } from '../components/ConfirmDialog';
 import { Icon, type IconName } from '../components/Icon';
 import { DAY_SLOTS } from '../config/gameConfig';
 import type { PanelRequest } from '../app/panelTypes';
@@ -87,6 +88,15 @@ function offersOpen(state: GameState) {
   return OFFERS.filter((o) => (state.flaunt.offers[o.id]?.status ?? 'open') === 'open' && hasReachedTier(state.player, o.minTier) && (state.flaunt.brandPausedUntil[o.brandId] ?? 0) <= state.player.day);
 }
 
+/** Ending the day with slots left can't be undone, so it asks first. */
+function sleepEarly(left: number) {
+  askConfirm({
+    title: 'End the day now?',
+    body: `You still have ${left} free slot${left > 1 ? 's' : ''}. Tonight's living costs stay the same.`,
+    confirm: 'Sleep', keep: 'Keep playing', onConfirm: goToSleep,
+  });
+}
+
 export function DayPanel({ onNextAction, onOpen }: { onNextAction: () => void; onOpen: (request: PanelRequest) => void }) {
   const state = useGameState();
   const { day, eventQueue, specials, player, trend } = state;
@@ -131,14 +141,14 @@ export function DayPanel({ onNextAction, onOpen }: { onNextAction: () => void; o
               <Button onClick={goToSleep} sub={`End Day ${player.day} · see the tally`}>Sleep</Button>
             ) : nightModeration ? (
               <>
-                <Button onClick={commentsToModerate(state).length ? moderateManually : moderateAutomatically} sub="Night slot · cools Heat">Moderate comments</Button>
+                <Button tut="day.moderate" onClick={commentsToModerate(state).length ? moderateManually : moderateAutomatically} sub="Night slot · cools Heat">Moderate comments</Button>
                 <span className="sec2"><Button variant="secondary" onClick={moderateAutomatically} sub="Reduced rewards">Auto-moderate</Button></span>
                 <span className="row2"><Button variant="tertiary" onClick={skipTonightsModeration} title="Frees the Night slot for one more action. Risk: an event at the end of the day that can cost money or fans.">Skip tonight</Button></span>
               </>
             ) : (
               <>
                 <Button onClick={onNextAction} sub={`${current} slot`}>Next action</Button>
-                <span className="row2"><Button variant="tertiary" onClick={goToSleep} title="Ends the day now. Sleeping early still pays the full day's living costs.">Sleep early</Button></span>
+                <span className="row2"><Button variant="tertiary" onClick={() => sleepEarly(left)} title="Ends the day now. Sleeping early still pays the full day's living costs.">Sleep early</Button></span>
               </>
             )}
           </div>
@@ -185,7 +195,7 @@ export function DayPanel({ onNextAction, onOpen }: { onNextAction: () => void; o
         )}
         {offers.length > 0 && (
           <Note index={n++} icon="mail" cap="Brand offers" title={`${offers.length} open to you`} onClick={() => onOpen({ id: 'flaunt', tab: 'offers' })}>
-            <span className="mu">Flaunt → Offers</span>
+            <span className="mu">Flaunt → Inbox</span>
           </Note>
         )}
       </div>

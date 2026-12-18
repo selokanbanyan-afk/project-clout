@@ -17,7 +17,7 @@ import { rankOf } from '../../game/minigames';
 import { openGoals } from '../../game/progress';
 import { formatMoney, formatNumber } from '../../utils/format';
 
-export function GoalsPanel(_: PanelProps) {
+export function GoalsPanel({ onOpen }: PanelProps) {
   const state = useGameState();
   const p = state.progress;
   const request = p.request && REQUESTS.find((r) => r.id === p.request!.id);
@@ -53,12 +53,15 @@ export function GoalsPanel(_: PanelProps) {
         {openGoals(state).map((g) => {
           const v = Math.min(g.target, g.value(state));
           const reward = [g.reward.money && formatMoney(g.reward.money), g.reward.tokens && `${g.reward.tokens} tokens`].filter(Boolean).join(' + ');
-          return (
-            <div key={g.id} className="reward">
+          const card = (
+            <>
               <span className="row" style={{ justifyContent: 'space-between' }}><strong>{g.text}</strong><span className="small">{reward}</span></span>
               <span className="small muted">{formatNumber(v)} / {formatNumber(g.target)} · {g.hint}</span>
-            </div>
+            </>
           );
+          const to = g.goesTo;
+          // A goal that names a place opens it.
+          return to ? <button key={g.id} type="button" className="reward goes" onClick={() => onOpen(to)}>{card}</button> : <div key={g.id} className="reward">{card}</div>;
         })}
         <span className="small muted">{Object.keys(p.goalsDone).length} of {GOALS.length} done. No timers, no streaks.</span>
       </section>

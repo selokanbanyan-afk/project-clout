@@ -268,7 +268,7 @@ export function Hud({ request, onOpen, menuOpen, onMenu }: { request: PanelReque
     <>
       <section className="hud" ref={hud}>
         <button type="button" className="badge" onClick={() => onOpen({ id: 'profile' })} aria-label={`Open profile: ${player.handle}`}>
-          <span className="av"><Avatar avatar={player.avatar} size={44} /></span>
+          <span className="av"><Avatar avatar={player.avatar} size="fill" /></span>
           <span className="who"><b>{player.handle}</b><span><span className="chip tier">{getTier(player)}</span>{player.niche}</span></span>
           <span className="more">Profile</span>
         </button>
@@ -278,7 +278,7 @@ export function Hud({ request, onOpen, menuOpen, onMenu }: { request: PanelReque
           <CashWell {...wells} />
           <HeatWell {...wells} />
         </div>
-        <button type="button" className="goals" onClick={() => onOpen(request?.id === 'goals' ? null : { id: 'goals' })} aria-pressed={request?.id === 'goals'} aria-label={`Goals${waiting ? `, ${waiting} message waiting` : ''}`}>
+        <button type="button" className="goals" data-tut="status.goals" onClick={() => onOpen(request?.id === 'goals' ? null : { id: 'goals' })} aria-pressed={request?.id === 'goals'} aria-label={`Goals${waiting ? `, ${waiting} message waiting` : ''}`}>
           <Icon name="trophy" size={16} />
           <span className="gl">Goals</span>
           {waiting > 0 && <span className="rdy">{waiting} message</span>}
@@ -317,11 +317,11 @@ export function MenuSheet({ onOpen, close }: { onOpen: Open; close: () => void }
       </header>
       <div className="wb" style={{ gap: 6 }}>
         <button type="button" className="mrow" onClick={() => go({ id: 'profile' })}>
-          <span className="mav"><Avatar avatar={player.avatar} size={36} /></span>
+          <span className="mav"><Avatar avatar={player.avatar} size="fill" /></span>
           <span className="grow"><b>{player.handle}</b><small>Profile · {getTier(player)} · {player.niche}</small></span>
           <span className="chev">›</span>
         </button>
-        <button type="button" className="mrow" onClick={() => go({ id: 'goals' })}>
+        <button type="button" className="mrow" data-tut="status.goals" onClick={() => go({ id: 'goals' })}>
           <Icon name="trophy" size={16} />
           <span className="grow"><b>Goals</b><small>{waiting ? 'A creator sent you a request' : 'Goals, briefs and achievements'}</small></span>
           {waiting > 0 && <span className="rdy">{waiting} message</span>}

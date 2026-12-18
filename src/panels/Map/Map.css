@@ -2,102 +2,16 @@
 .town {
   display: flex;
   flex-direction: column;
-  gap: var(--space-3);
   height: 100%;
-  padding: var(--space-4);
-  overflow-y: auto;
+  min-height: 0;
 }
 
+/* v0.8: the town module fills this box (it draws its own frame, labels and buttons). */
 .town__map {
   position: relative;
-  width: 100%;
-  aspect-ratio: 16 / 10;
-  max-height: calc(100% - 60px);
-  margin: 0 auto;
-  background: var(--color-surface);
-  border: var(--border-width) solid var(--color-border);
-  border-radius: var(--radius);
+  flex: 1;
+  min-height: 0;
   overflow: hidden;
-  container-type: inline-size;
-}
-
-.town__street {
-  position: absolute;
-  background: var(--color-placeholder);
-  border: 2px dashed var(--color-border-soft);
-}
-
-.town__street--h { left: 0; right: 0; top: 46%; height: 8%; border-left: none; border-right: none; }
-.town__street--v { top: 0; bottom: 0; left: 46%; width: 8%; border-top: none; border-bottom: none; }
-
-.town__block {
-  position: absolute;
-  display: flex;
-  align-items: flex-end;
-  justify-content: flex-end;
-  padding: 4px;
-  border: var(--border-width) solid var(--color-border-soft);
-  background: var(--color-background);
-}
-
-.town__block--park {
-  background: repeating-linear-gradient(45deg, transparent 0 6px, var(--color-placeholder) 6px 7px);
-}
-
-.town__pin {
-  font: inherit;
-  position: absolute;
-  transform: translate(-50%, -100%);
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 4px;
-  background: none;
-  border: none;
-  padding: 0;
-  cursor: pointer;
-  color: var(--color-text);
-}
-
-.town__callout {
-  display: flex;
-  flex-direction: column;
-  max-width: 200px;
-  padding: var(--space-2) var(--space-3);
-  background: var(--color-surface);
-  border: 2px solid var(--color-text);
-  border-radius: var(--radius);
-  text-align: center;
-  order: -1;
-}
-
-.town__pin:hover .town__callout,
-.town__pin:focus-visible .town__callout {
-  background: var(--color-accent);
-  color: var(--color-accent-text);
-}
-
-.town__pin:hover .town__callout .muted {
-  color: inherit;
-}
-
-.town__pin-mark {
-  width: 16px;
-  height: 16px;
-  background: var(--color-text);
-  border-radius: 50% 50% 50% 0;
-  transform: rotate(-45deg);
-}
-
-/* Phones: a taller map so the pins have room */
-@container app (max-width: 599px) {
-  .town { padding: var(--space-2); }
-  .town__map { aspect-ratio: 3 / 4; max-height: none; }
-}
-
-@container (max-width: 520px) {
-  .town__callout .small { display: none; }
-  .town__callout { max-width: 120px; padding: 4px 6px; font-size: 12px; }
 }
 
 /* ── Stores ───────────────────────────────────────────────── */

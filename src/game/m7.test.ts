@@ -46,15 +46,15 @@ describe('M7 stage 1: home tier sets the furniture ceiling', () => {
   it('signature steps 3 and 4 need the City apartment and the Townhouse; moving down stores them', () => {
     // Step 4 can't be placed in the City apartment…
     updateState(() => at(50_000, (x) => ({ ...x, owned: { ...x.owned, homeId: 'city-apartment', placed: {}, storage: ['atelier-wall', 'walk-in-wardrobe'] } })));
-    placeItem('wallC', 'atelier-wall');
-    expect(getState().owned.placed.wallC).toBeUndefined();
+    placeItem('sig1', 'atelier-wall');
+    expect(getState().owned.placed.sig1).toBeUndefined();
     // …but step 3 can.
-    placeItem('wallC', 'walk-in-wardrobe');
-    expect(getState().owned.placed.wallC).toBe('walk-in-wardrobe');
+    placeItem('sig1', 'walk-in-wardrobe');
+    expect(getState().owned.placed.sig1).toBe('walk-in-wardrobe');
     // Moving down to a small apartment sends step 3 to storage; it is kept, not sold.
     const rich = { ...getState(), player: { ...getState().player, money: 100_000 } };
     const moved = moveHomeState(rich, 'small-apartment');
-    expect(moved.owned.placed.wallC).toBeUndefined();
+    expect(moved.owned.placed.sig1).toBeUndefined();
     expect(moved.owned.storage).toContain('walk-in-wardrobe');
   });
 });

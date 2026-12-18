@@ -9,13 +9,22 @@
 // ─────────────────────────────────────────────────────────────
 
 import { useEffect, useState } from 'react';
-import { findPerson, personCharacter } from '../data/people';
+import { STORY_CAST, findPerson, personCharacter } from '../data/people';
 import { findClothing, wearKey } from '../data/clothing';
-import { kitWardrobe, type CharacterLook } from '../data/character';
+import { kitWardrobe, rigCharacter, type CharacterLook } from '../data/character';
 import { CharacterView } from './CharacterView';
-import { FULL_VIEW, HEAD_VIEW, paint, ready, renderCharacter } from './characterAssets';
+import { FULL_VIEW, HEAD_VIEW, TALK_VIEW, paint, ready, renderCharacter } from './characterAssets';
 
 const cache = new Map<string, string>();
+
+/** The story's cast (Royale): their kit pieces worn as a wardrobe. */
+function storyCharacter(id: string) {
+  const story = STORY_CAST.find((p) => p.id === id);
+  if (!story) return null;
+  const worn: Record<string, string> = {};
+  for (const itemId of story.wear) { const item = findClothing(itemId); if (item) worn[wearKey(item)] = itemId; }
+  return { ...rigCharacter(story.look, kitWardrobe(worn)), dressed: true };
+}
 const waiting = new Map<string, Promise<string>>();
 
 /** A still of a person as a data URL (cached by person, pose, face and view). */
@@ -27,9 +36,10 @@ function still(id: string, pose: string, expression: string, view: [number, numb
   if (pending) return pending;
   const job = ready().then(() => {
     const person = findPerson(id);
-    if (!person) return '';
+    const character = person ? personCharacter(person) : storyCharacter(id);
+    if (!character) return '';
     const canvas = document.createElement('canvas');
-    paint(canvas, renderCharacter(personCharacter(person), pose, expression, view));
+    paint(canvas, renderCharacter(character, pose, expression, view));
     let out = canvas;
     if (bg) {
       // A soft backdrop behind the character, for post pictures.
@@ -65,8 +75,18 @@ function useStill(id: string, pose: string, expression: string, view: [number, n
 /** A person's profile picture: their face, at 40 px (1×) or 80 px (2×). */
 export function PersonPic({ id, large = false, className = '' }: { id: string; large?: boolean; className?: string }) {
   const url = useStill(id, 'stand', 'happy', HEAD_VIEW);
-  const name = findPerson(id)?.account.handle ?? '';
+  const name = findPerson(id)?.account.handle ?? STORY_CAST.find((p) => p.id === id)?.handle ?? '';
   return url ? <img className={`pic ${large ? 'pic--lg' : ''} ${className}`} src={url} alt={name} width={large ? 80 : 40} height={large ? 80 : 40} /> : <span className={`pic ${large ? 'pic--lg' : ''} ${className}`} aria-label={name} />;
+}
+
+/**
+ * M13: a person's face still with a chosen expression (Brian in the tutorial's pop-ups),
+ * the same 36 px still as the profile picture, shown at a whole-number scale (decision 10).
+ */
+export function PersonFace({ id, expression = 'smile', scale = 2, className = '' }: { id: string; expression?: string; scale?: number; className?: string }) {
+  const url = useStill(id, 'stand', expression, TALK_VIEW);
+  const size = TALK_VIEW[2] * scale;
+  return url ? <img className={`pic pic--face ${className}`} src={url} alt="" width={size} height={size} style={{ imageRendering: 'pixelated' }} /> : <span className={`pic pic--face ${className}`} style={{ width: size, height: size }} />;
 }
 
 /** Poses that suit each kind of post. */

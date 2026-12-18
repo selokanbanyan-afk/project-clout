@@ -486,3 +486,20 @@
 
 /* M12-2: the composer's preview is a scene (world/ComposerScene); it fills the stage box. */
 .composer__stage .scene-view { position: absolute; inset: 0; }
+
+/* v0.8 (lead, Dec 17): a compact composer. Places and faces are drop-downs; tags never leave their box. */
+.composer__options { gap: var(--space-1); }
+.composer .option-row { grid-template-columns: 52px minmax(0, 1fr) auto; }
+.location-pick { display: flex; align-items: center; gap: var(--space-2); min-width: 0; }
+.location-pick .location__fx { display: flex; align-items: center; gap: 4px; min-width: 0; flex: 0 1 auto; }
+.composer-select { flex: 1 1 auto; min-width: 0; max-width: 260px; min-height: 34px; padding: 4px 10px; border-radius: var(--radius-pill); background: var(--card); color: var(--ink); font: inherit; font-size: var(--font-size-small); }
+.location-group { min-height: 28px; }
+.composer .pose-grid--families .location { min-width: 0; overflow: hidden; }
+
+/* Trend tags stay inside their box; a long one waits, scrolls to its end, waits, and comes back. */
+.trend-tag { display: inline-block; max-width: 100%; min-width: 0; overflow: hidden; white-space: nowrap; vertical-align: middle; padding-inline: 6px; box-sizing: border-box; }
+.trend-tag__text { display: inline-block; }
+.trend-tag.is-long .trend-tag__text { animation: trend-tag-scroll var(--dur, 5s) ease-in-out infinite; }
+@keyframes trend-tag-scroll { 0%, 22% { transform: translateX(0); } 55%, 78% { transform: translateX(var(--shift, 0)); } 100% { transform: translateX(0); } }
+html[data-motion="off"] .trend-tag.is-long .trend-tag__text { animation: none; }
+@media (prefers-reduced-motion: reduce) { .trend-tag.is-long .trend-tag__text { animation: none; } }

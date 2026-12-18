@@ -92,3 +92,26 @@
 .slot-tile.is-niche { border-style: dotted; border-width: 2px; }
 .slot-tile.is-signature { border-width: 2px; border-color: var(--color-border); }
 .slot-tile.is-selected { outline: 2px solid var(--color-accent); outline-offset: -1px; }
+.pet-pic { image-rendering: pixelated; height: 100%; max-height: 96px; width: auto; object-fit: contain; }
+.item__pic:has(.pet-pic), .detail-pic:has(.pet-pic) { display: grid; place-items: center; }
+
+/* v0.8 (ADR-053): Customise, one row per part of the home's look. */
+.customise { display: flex; flex-direction: column; gap: var(--space-3); }
+.look-rows { display: flex; flex-direction: column; gap: var(--space-2); }
+.look-row { position: relative; display: grid; grid-template-columns: 120px 1fr; gap: var(--space-2); align-items: start; padding: var(--space-2); border-radius: var(--radius); background: var(--card); }
+.look-row__label { font-size: var(--font-size-small); font-weight: 700; color: var(--ink); padding-top: 6px; }
+.look-row__picks { display: flex; flex-wrap: wrap; gap: var(--space-1); align-items: center; }
+.look-row__break { flex-basis: 100%; height: 0; }
+.look-pick { min-height: 32px; padding: 4px 10px; border-radius: var(--radius-pill); border: 1.5px solid transparent; background: var(--surface2); color: var(--ink); font: inherit; font-size: var(--font-size-small); cursor: pointer; }
+.look-pick--swatch { width: 32px; padding: 3px; }
+.look-pick__swatch { display: block; width: 100%; height: 24px; border-radius: 50%; box-shadow: inset 0 0 0 1px var(--color-border-soft); }
+.look-pick.is-on { border-color: var(--color-accent); box-shadow: inset 0 0 0 1px var(--color-accent); }
+.look-row.is-locked .look-row__picks { opacity: .35; pointer-events: none; }
+@container app (max-width: 599px) { .look-row { grid-template-columns: 1fr; } }
+/* The home stays in view while choosing: beside the rows on wide screens, above them (sticky) on narrow ones. */
+.customise > .furnish__scene { position: sticky; top: 0; z-index: 1; }
+@container app (min-width: 900px) {
+  .customise { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); align-items: start; }
+  .customise > .furnish__scene { height: 300px; }
+}
+@container app (max-width: 599px) { .customise > .furnish__scene { height: 170px; } }

@@ -12,7 +12,7 @@
 // a pet spot opens Pets.
 // ─────────────────────────────────────────────────────────────
 
-import { useState } from 'react';
+import { useState, type ReactNode } from 'react';
 import type { PanelProps } from '../../app/panelTypes';
 import { useGameState } from '../../app/useGameState';
 import { Chip, LockOverlay, Open, Stat } from '../../components/Bits';
@@ -23,10 +23,12 @@ import { Modal } from '../../components/Modal';
 import { Tabs } from '../../components/Tabs';
 import { findFurniture } from '../../data/furniture';
 import { TAX_RATE_BY_HOME_TIER } from '../../config/economyConfig';
-import { HOMES, findHome, type HomeDef } from '../../data/homes';
+import { HOMES, HOME_CUSTOMISE, HOME_FINISHES, HOME_FLOOR_TYPES, HOME_MATERIALS, HOME_MOODS, HOME_VIEWS, canCustomise, findHome, type HomeDef, type HomeLookKey } from '../../data/homes';
+import { useSceneApi } from '../../world/scene';
 import { HomeScene } from '../../world/HomeScene';
-import { PETS, findPet, type PetDef } from '../../data/pets';
-import { adoptPet, fitsSlot, minHomeTier, placeItem, removeItem, rehomePet } from '../../game/home';
+import { PetPic } from '../../character/PetPic';
+import { PETS, PET_TIER_RULES, findPet, type PetDef } from '../../data/pets';
+import { adoptPet, fitsSlot, homeLookOf, placeItem, removeItem, rehomePet, setHomeLook, whyNot } from '../../game/home';
 import { petsUnlocked } from '../../game/selectors';
 import { formatMoney } from '../../utils/format';
 import './HomePanel.css';
@@ -89,7 +91,7 @@ function Furnish({ home, initialSlot, onShop }: { home: HomeDef; initialSlot?: s
               aria-checked={selected === s.id}
               className={`slot-tile lockable is-${s.kind} ${selected === s.id ? 'is-selected' : ''} ${item ? 'is-filled' : ''}`}
               onClick={() => setSelected(s.id)}
-              title={piece && piece.kind === 'furniture' && !piece.piece ? `${piece.name}: art coming` : s.label}
+              title={s.label}
             >
               <span className="slot-tile__label">{s.label}</span>
               <strong className="slot-tile__item">{piece?.name ?? '+'}</strong>
@@ -103,7 +105,7 @@ function Furnish({ home, initialSlot, onShop }: { home: HomeDef; initialSlot?: s
         <div className="reward">
           <span className="section-title">{slot.label}</span>
           <span className="small">
-            <Chip>{KIND_LABEL[slot.kind]}</Chip> {slot.kind !== 'furniture' && <Chip>{slot.size}</Chip>}
+            <Chip>{KIND_LABEL[slot.kind]}</Chip> {slot.size === 'large' && <Chip>Large</Chip>}
           </span>
           {placedId && (
             <span className="row" style={{ gap: 'var(--space-2)' }}>
@@ -117,7 +119,7 @@ function Furnish({ home, initialSlot, onShop }: { home: HomeDef; initialSlot?: s
               const item = findFurniture(id);
               const fits = fitsSlot(item, slot, home);
               return (
-                <button key={id} type="button" className="pill" disabled={!fits} onClick={() => placeItem(slot.id, id)} title={fits ? 'Place here' : item && home.tier < minHomeTier(item) ? `Needs the ${HOMES[minHomeTier(item) - 1]?.name} or bigger` : 'Doesn’t fit this slot'}>
+                <button key={id} type="button" className="pill" disabled={!fits} onClick={() => placeItem(slot.id, id)} title={fits ? 'Place here' : whyNot(item, slot, home)}>
                   {item?.name}
                 </button>
               );
@@ -198,7 +200,7 @@ function Pets({ home }: { home: HomeDef }) {
       </div>
       <ItemGrid>
         {PETS.map((p) => {
-          const allowed = home.petOptions.includes(p.id);
+          const allowed = p.fromHome <= home.tier;
           const owned = state.owned.pets.includes(p.id);
           return (
             <ItemCard
@@ -208,6 +210,7 @@ function Pets({ home }: { home: HomeDef }) {
               state={!unlocked || !allowed ? 'locked' : owned ? 'owned' : 'buy'}
               why={!unlocked ? 'Summer 1' : `Tier ${p.fromHome} home`}
               buyLabel="Adopt"
+              picture={<PetPic species={p.id} />}
               onOpen={() => setDetail(p)}
               onBuy={() => adoptPet(p.id)}
             >
@@ -220,11 +223,12 @@ function Pets({ home }: { home: HomeDef }) {
 
       {detail && (
         <Modal title={detail.name} onClose={() => setDetail(null)}>
-          <Facts rows={[['Character', detail.character], ['Food', `${formatMoney(detail.weeklyFood)}/week`], ['Home', `Tier ${detail.fromHome}+`]]} />
+          <div className="detail-pic"><PetPic species={detail.id} /></div>
+          <Facts rows={[['Character', detail.character], ['Food', `${formatMoney(detail.weeklyFood)}/week`], ['Rarity', PET_TIER_RULES[detail.tier].label], ['Home', `Tier ${detail.fromHome}+`]]} />
           {state.owned.pets.includes(detail.id) ? (
             <Button variant="secondary" onClick={() => { rehomePet(detail.id); setDetail(null); }}>Rehome</Button>
           ) : (
-            <Button variant="primary" disabled={!unlocked || !home.petOptions.includes(detail.id)} onClick={() => { adoptPet(detail.id); setDetail(null); }}>Adopt</Button>
+            <Button variant="primary" disabled={!unlocked || detail.fromHome > home.tier} onClick={() => { adoptPet(detail.id); setDetail(null); }}>Adopt</Button>
           )}
         </Modal>
       )}
@@ -232,32 +236,72 @@ function Pets({ home }: { home: HomeDef }) {
   );
 }
 
-// ── Customise ──
+// ── Customise (v0.8, ADR-053) ──
 
+/**
+ * The home's look, part by part, as SD 7.3 unlocks it with each tier. The home's scene on top changes as
+ * soon as a choice is made. Locked parts stay in place, greyed, with the tier that brings them.
+ */
 function Customise({ home }: { home: HomeDef }) {
-  const next = HOMES[home.tier];
-  return (
+  const state = useGameState();
+  const api = useSceneApi();
+  const look = homeLookOf(state);
+  const colour = (id: number) => (api ? api.RE.css(id, 4) : undefined);
+  const up = (s: string) => s[0].toUpperCase() + s.slice(1);
+  const Choice = ({ on, label, swatch, onPick }: { on: boolean; label: string; swatch?: string; onPick: () => void }) => (
+    <button type="button" className={`look-pick ${on ? 'is-on' : ''} ${swatch ? 'look-pick--swatch' : ''}`} aria-pressed={on} title={label} onClick={onPick}>
+      {swatch ? <span className="look-pick__swatch" style={{ background: swatch }} /> : label}
+    </button>
+  );
+  const asBuilt = (on: boolean, onPick: () => void) => <Choice on={on} label="As built" onPick={onPick} />;
+  const colours = (key: 'wall' | 'floor' | 'accent') => (
     <>
-      {home.customisation.length === 0 ? (
-        <p className="small row" style={{ gap: 'var(--space-1)' }}><Icon name="lock" size={14} /> Nothing to customise yet</p>
-      ) : (
-        <div className="stack">
-          {home.customisation.map((c) => (
-            <div key={c} className="row" style={{ justifyContent: 'space-between' }}>
-              <span>{c}</span>
-              <div className="row" style={{ gap: 4 }}>
-                {[1, 2, 3, 4].map((i) => <span key={i} className="swatch" aria-hidden="true" />)}
-              </div>
-            </div>
-          ))}
-        </div>
-      )}
-      {next && next.customisation.filter((c) => !home.customisation.includes(c)).map((c) => (
-        <div key={c} className="row is-unavailable" style={{ justifyContent: 'space-between' }} title={`Comes with the ${next.name}`}>
-          <span><Icon name="lock" size={12} /> {c}</span>
-        </div>
-      ))}
-      <Open>Customisation options and what they change.</Open>
+      {asBuilt(look[key] === undefined, () => setHomeLook({ [key]: null }))}
+      {HOME_MATERIALS.map((m) => <Choice key={m.id} on={look[key] === m.id} label={m.name} swatch={colour(m.id)} onPick={() => setHomeLook({ [key]: m.id })} />)}
     </>
+  );
+  const named = (key: 'view' | 'finish' | 'mood', list: { id: string; name: string }[], none = 'As built') => (
+    <>
+      <Choice on={look[key] === undefined} label={none} onPick={() => setHomeLook({ [key]: null })} />
+      {list.map((o) => <Choice key={o.id} on={look[key] === o.id} label={o.name} onPick={() => setHomeLook({ [key]: o.id })} />)}
+    </>
+  );
+  const rows: Record<HomeLookKey, ReactNode> = {
+    wall: colours('wall'),
+    floor: (
+      <>
+        {colours('floor')}
+        <span className="look-row__break" />
+        {asBuilt(look.lay === undefined, () => setHomeLook({ lay: null }))}
+        {HOME_FLOOR_TYPES.map((t) => <Choice key={t} on={look.lay === t} label={up(t)} onPick={() => setHomeLook({ lay: t })} />)}
+      </>
+    ),
+    view: named('view', HOME_VIEWS, 'Its own view'),
+    finish: named('finish', HOME_FINISHES.map((f) => ({ id: f, name: up(f) }))),
+    mood: named('mood', HOME_MOODS, 'Normal'),
+    layout: (
+      <>
+        <Choice on={!look.layout} label="Original" onPick={() => setHomeLook({ layout: null })} />
+        <Choice on={look.layout === 1} label="Mirrored" onPick={() => setHomeLook({ layout: 1 })} />
+      </>
+    ),
+    accent: colours('accent'),
+  };
+  return (
+    <div className="customise">
+      <HomeScene home={home} className="furnish__scene" />
+      <div className="look-rows">
+        {HOME_CUSTOMISE.map((c) => {
+          const open = canCustomise(home, c.key);
+          return (
+            <div key={c.key} className={`look-row lockable ${open ? '' : 'is-locked is-unavailable'}`}>
+              <span className="look-row__label">{c.label}</span>
+              <div className="look-row__picks">{rows[c.key]}</div>
+              {!open && <LockOverlay compact why={`${HOMES[c.fromTier - 1]?.name ?? `Tier ${c.fromTier}`} or bigger`} />}
+            </div>
+          );
+        })}
+      </div>
+    </div>
   );
 }

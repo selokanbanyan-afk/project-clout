@@ -7,6 +7,8 @@
 // ─────────────────────────────────────────────────────────────
 
 import type { PanelRequest } from '../../app/panelTypes';
+import { useGameState } from '../../app/useGameState';
+import { PlayerShot } from '../../character/PersonPic';
 import { Button } from '../../components/Button';
 import { Chip, Stat } from '../../components/Bits';
 import { ChangeList } from '../../components/ChangeList';
@@ -17,11 +19,15 @@ import type { ActionResult } from '../../game/types';
 import { formatCompact } from '../../utils/format';
 import { FlowFrame } from '../FlowFrame';
 import { HangoutScene, hangoutTitle } from './HangoutScene';
+import { PostPicture, hasPicture, placeTags, postPlace } from '../../world/PostPicture';
 
 const REACH_BANNER = { ordinary: '', popular: 'Popular!', viral: 'VIRAL!', mega: 'MEGA-VIRAL!' } as const;
 
 export function ResultCard({ result, onOpen }: { result: ActionResult; onOpen: (r: PanelRequest | null) => void }) {
+  const state = useGameState();
   const { post } = result;
+  // The post as Flaunt has it: it remembers the pose, the face and the outfit.
+  const shown = state.flaunt.feed.find((p) => p.id === post?.id);
   const extra: [string, number][] = result.livingCost ? [['Living cost', -result.livingCost]] : [];
 
   return (
@@ -35,7 +41,11 @@ export function ResultCard({ result, onOpen }: { result: ActionResult; onOpen: (
       {post && (
         <div className="result-post">
           {REACH_BANNER[post.reach] && <div className="result-post__banner">{REACH_BANNER[post.reach]}</div>}
-          <div className="result-post__image" />
+          {/* v0.8 (M13-4): the post as it was shot: the place, its light, the pose, the face and the outfit. */}
+          <div className="result-post__image">
+            {shown && hasPicture(shown) ? <PostPicture post={shown} /> : <PlayerShot look={state.look} outfitIds={shown?.outfitIds} fallback={state.wardrobe.equipped} pose={shown?.rigPose} expression={shown?.expression} postId={post.id} />}
+            {shown && <span className="fz-tags">{placeTags(postPlace(shown)).map((t) => <i key={t}>{t}</i>)}</span>}
+          </div>
           <div className="row" style={{ gap: 'var(--space-3)' }} title="Likes keep climbing until the end of the day">
             <Stat icon="heart" value={`${formatCompact(post.likesShown)} ▲`} label="Likes (climbing)" />
             {post.views && <Stat icon="views" value={formatCompact(post.views)} label="Views" />}
