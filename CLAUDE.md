@@ -34,9 +34,13 @@ The look is **Netspace Smooth** (ADR-048): `src/styles/netspace.css`, loaded las
 - Mark undecided things with `<Open>` from `components/Bits.tsx`. Fictional names only.
 - **Less text, more visual communication (ADR-011).** Show values with `<Stat icon=… />` (fans, haters, likes, viral, heat, slot, money). Unavailable = greyed + `<Locked why=… />`. Shop items use `components/ItemCard`. Descriptions, reasons and secondary numbers go in tooltips or a `<Modal>` detail view, never as paragraphs on the main screen. Fan/hater/bot labels only where they drive a decision (moderation).
 
+## Playtest build
+
+Testers play on Cloudflare Pages behind Cloudflare Access, built from the `playtest` branch (`docs/PLAYTEST_HOSTING.md`, ADR-060). Never put keys or private data in the project: everything in `public/` and `src/` ends up on the web.
+
 ## Stack
 
-React 19 + TypeScript + Vite. Plain CSS with design tokens. No router, no state library, no CSS framework, no Phaser (the character uses the package runtime on a canvas). Vitest for tests. Decisions are in `docs/ARCHITECTURE_DECISIONS.md` (ADR-001 to ADR-059).
+React 19 + TypeScript + Vite. Plain CSS with design tokens. No router, no state library, no CSS framework, no Phaser (the character uses the package runtime on a canvas). Vitest for tests. Decisions are in `docs/ARCHITECTURE_DECISIONS.md` (ADR-001 to ADR-060).
 
 ## Rules
 

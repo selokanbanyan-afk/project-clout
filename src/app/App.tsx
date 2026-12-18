@@ -181,7 +181,8 @@ export function App() {
       {front === 'bridge' && <Bridge card={BRIDGE} onNext={hideTitle} />}
       {front === null && request?.id !== 'creator' && <TutorialLayer />}
 
-      <FlowLayer onOpen={open} />
+      {/* The day flow waits behind the title and story screens (a reload mid-result opened it over the title). */}
+      {front === null && <FlowLayer onOpen={open} />}
       <ConfirmHost />
       <Toast />
     </div>

@@ -129,6 +129,8 @@ Open the address it prints (usually <http://localhost:5173>). The browser update
 | `npm run typecheck` | Checks the whole project for TypeScript mistakes |
 | `npm run build` | Typecheck, then builds the publishable version in `dist/` |
 | `npm run preview` | Serves the built version from `dist/` |
+
+The web playtest build (for testers) is described in `docs/PLAYTEST_HOSTING.md`.
 | `npm test` | Runs the game-rule tests (Vitest) |
 | `npm run simulate` | Checks the content model against the likes table and pacing targets (`-- --fit` re-fits the calibration) |
 | `npm run simulate:events` | Simulates a year of events for strong, typical and reckless players |
