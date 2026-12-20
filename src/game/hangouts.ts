@@ -28,6 +28,7 @@ import {
 } from '../data/inboxLines';
 import { findPerson } from '../data/people';
 import { REQUESTS } from '../data/goals';
+import { capGain } from './events';
 import { creatorPost, isActive } from './feed';
 import { addToFeed, applyChange, newId, queueEvent } from './helpers';
 import { sendMessage } from './inbox';
@@ -194,8 +195,8 @@ export function goPublic(): void {
     if (!r.partner || r.public) return state;
     const partner = r.partner;
     const followers = getFollowers(state.player);
-    const fans = Math.round(followers * ROMANCE.publicFans);
-    const haters = Math.round(fans * ROMANCE.publicHaters);
+    // Through the gain cap like every other follower gain, so it can't skip a tier.
+    const { fans, haters } = capGain(state.player, Math.round(followers * ROMANCE.publicFans), Math.round(followers * ROMANCE.publicFans * ROMANCE.publicHaters));
     const player = applyChange(applyChange(state.player, { fans, haters }), { heat: ROMANCE.publicHeat, trouble: 'Obsession' });
     const slot = DAY_SLOTS[Math.min(state.day.slotIndex, DAY_SLOTS.length - 1)];
     let next = addToFeed({ ...state, player }, [{

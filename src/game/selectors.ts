@@ -23,7 +23,7 @@ import {
   type TierName,
   type TroubleType,
 } from '../config/gameConfig';
-import type { JobDef, Requirements, StatChange } from '../data/actions';
+import { findAction, type JobDef, type Requirements, type StatChange } from '../data/actions';
 import { trendPlaces, type LocationId } from '../data/locations';
 import { brandPiece, findClothing, itemStyles } from '../data/clothing';
 import { OFFERS, findOffer, type OfferDef } from '../data/creators';
@@ -171,6 +171,28 @@ export function describeRequirements(requires?: Requirements): string {
   if (requires.tier) parts.push(`${requires.tier}+`);
   if (requires.reputation) parts.push(requires.reputation.join(' or '));
   return parts.join(' · ');
+}
+
+/**
+ * Why the game itself refuses to start an action (null = allowed). The interface greys these out too,
+ * but the rule lives here so no screen or shortcut can skip it: tier and reputation requirements,
+ * a niche's own content and jobs, and specials that haven't been opened.
+ */
+export function actionBlockedReason(state: GameState, actionId: string): string | null {
+  const action = findAction(actionId);
+  if (!action) return 'Unknown action';
+  const ownNiche = (niche?: string) => !niche || niche === state.player.niche || niche === state.player.niche2;
+  if (action.kind === 'content') {
+    if (!ownNiche(action.def.niche)) return `${action.def.niche} only`;
+    const requires = contentRequirements(state.player, action.def);
+    if (!meetsRequirements(state.player, requires)) return describeRequirements(requires);
+  } else if (action.kind === 'job') {
+    if (!ownNiche(action.def.niche)) return `${action.def.niche} only`;
+    if (!meetsRequirements(state.player, action.def.requires)) return describeRequirements(action.def.requires);
+  } else if (action.kind === 'special') {
+    if (!state.specials.includes(actionId)) return 'Not open';
+  }
+  return null;
 }
 
 export const NIGHT_INDEX = DAY_SLOTS.length - 1;

@@ -56,6 +56,7 @@ import {
   calendar,
   choiceAvailable,
   slotsLeft,
+  actionBlockedReason,
   getArchetype,
   activeContracts,
   adRevenue,
@@ -105,6 +106,9 @@ export function startAction(actionId: string, mode: ActionMode, options?: Compos
   const action = findAction(actionId);
   const state = getState();
   if (!action || state.flow.phase !== 'idle' || action.def.slots > slotsLeft(state)) return;
+  // Tier, reputation, niche and opened specials are checked here too, not only on screen.
+  const blocked = actionBlockedReason(state, actionId);
+  if (blocked) { updateState((s) => ({ ...s, toast: blocked })); return; }
   if (mode === 'manual') {
     updateState((state) => ({ ...state, flow: { phase: 'minigame', actionId, options } }));
   } else {
@@ -314,7 +318,9 @@ function resolveAction(state: GameState, actionId: string, mode: ActionMode, opt
   }
 
   // The gain cap (Milestone 6): one action never adds more than a third of the gap to the next tier.
-  if ((change.fans ?? 0) > 0 || (change.haters ?? 0) > 0) {
+  // Moderation only turns haters into fans (the total stays the same), so it is not capped:
+  // capping the fans alone would lose followers.
+  if (action.kind !== 'moderation' && ((change.fans ?? 0) > 0 || (change.haters ?? 0) > 0)) {
     const capped = capGain(state.player, change.fans ?? 0, change.haters ?? 0);
     change = { ...change, fans: change.fans !== undefined ? capped.fans : undefined, haters: change.haters !== undefined ? capped.haters : undefined };
     if (post?.earned) post = { ...post, earned: { ...post.earned, fans: change.fans ?? 0, haters: change.haters ?? 0 } };
@@ -327,7 +333,7 @@ function resolveAction(state: GameState, actionId: string, mode: ActionMode, opt
   const bare = action.kind !== 'content' && action.kind !== 'moderation' ? undressedHeat(state) : null;
   if (bare) heatEntries = [...heatEntries, bare];
   for (const h of heatEntries) player = applyChange(player, { heat: h.points, trouble: h.trouble });
-  const isTonightsModeration = action.kind === 'moderation' && state.day.slotIndex >= NIGHT_INDEX && state.day.moderation === 'scheduled';
+  const isTonightsModeration = action.kind === 'moderation' && state.day.slotIndex >= NIGHT_INDEX && (state.day.moderation === 'scheduled' || state.day.moderation === 'skipped');
 
   next = {
     ...next,

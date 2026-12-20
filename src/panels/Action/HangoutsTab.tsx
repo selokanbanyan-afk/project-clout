@@ -10,13 +10,14 @@ import { useState } from 'react';
 import { useGameState } from '../../app/useGameState';
 import { PersonPic } from '../../character/PersonPic';
 import { Chip, LockOverlay, Stat } from '../../components/Bits';
+import { askConfirm } from '../../components/ConfirmDialog';
 import { findCreator } from '../../data/creators';
 import { HANGOUT_SPOTS } from '../../data/hangouts';
 import { ROMANCE } from '../../config/socialConfig';
 import { ODDS_LINES, ODDS_WORDS } from '../../data/socialLines';
 import { askHangout } from '../../game/commands';
 import { bookedWith, canDate, hangoutDecline, hangoutPeople, isPartner, spotState } from '../../game/hangouts';
-import { getHeatBand } from '../../game/selectors';
+import { getHeatBand, slotsLeft } from '../../game/selectors';
 import { bondLevel, bondScore, roleOf } from '../../game/social';
 import { formatMoney } from '../../utils/format';
 
@@ -60,14 +61,27 @@ export function HangoutsTab({ onCommitted, initialPerson }: { onCommitted: () =>
       <div className="job-grid">
         {HANGOUT_SPOTS.filter((s) => (date ? s.date : !s.dateOnly)).map((spot) => {
           const can = spotState(state, who, spot, date);
+          // A long hangout can run into the Night that tonight's moderation needs: allowed, but warned.
+          const usesNight = can.ok && spot.slots > slotsLeft(state);
+          const go = () => { onCommitted(); askHangout(who, spot.id, date); };
           return (
             <button
               key={spot.id}
               type="button"
               className="job-card lockable"
               disabled={!can.ok}
-              onClick={() => { if (!can.ok) return; onCommitted(); askHangout(who, spot.id, date); }}
-              title={can.ok ? `${date ? 'Date' : 'Hang out'}: ${spot.name}` : can.why}
+              onClick={() => {
+                if (!can.ok) return;
+                if (!usesNight) { go(); return; }
+                askConfirm({
+                  title: `${spot.name} runs into the Night`,
+                  body: <>It takes your Night slot, so there is <strong>no comment moderation tonight</strong>.</>,
+                  confirm: date ? 'Go on the date' : 'Hang out anyway',
+                  keep: 'Not now',
+                  onConfirm: go,
+                });
+              }}
+              title={can.ok ? `${date ? 'Date' : 'Hang out'}: ${spot.name}${usesNight ? ' · uses your Night: no moderation tonight' : ''}` : can.why}
             >
               <strong>{spot.name}</strong>
               <span className="job-card__pay">{spot.cost ? formatMoney(spot.cost) : 'Free'}</span>
@@ -76,6 +90,7 @@ export function HangoutsTab({ onCommitted, initialPerson }: { onCommitted: () =>
                 <Stat icon="bond" value={`+${Math.round(spot.bond * (date ? ROMANCE.dateBond : 1))}`} label="Bond" tone="good" />
                 <Stat icon="heat" value={`▼${-spot.burnout}`} label="Burnout Heat cooled" tone="good" />
               </span>
+              {usesNight && <Chip tone="warn">Uses Night · no moderation</Chip>}
               {!can.ok && <LockOverlay why={can.why} />}
             </button>
           );

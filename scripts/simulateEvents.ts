@@ -132,7 +132,7 @@ function career(policy: Policy, seed: number): Run {
       // The economy isn't balanced yet (equipment upkeep at these tiers outruns early income), so the
       // simulation keeps the player out of debt: only content, events and reputation move followers.
       const player = { ...s.player, money: Math.max(s.player.money, 300) };
-      return { ...s, player, owned: { ...s.owned, equipment: { camera: eq, lighting: eq, audio: eq, editing: eq } }, wardrobe: { ...s.wardrobe, owned, equipped: { Tops: piece } }, flaunt: { ...s.flaunt, feed: s.flaunt.feed.slice(-40) } };
+      return { ...s, player, owned: { ...s.owned, equipment: { camera: eq, lighting: eq, audio: eq, editing: eq } }, wardrobe: { ...s.wardrobe, owned, equipped: { ...s.wardrobe.equipped, Tops: piece } }, flaunt: { ...s.flaunt, feed: s.flaunt.feed.slice(-40) } };
     });
     const tone = policy === 'reckless' ? 'spicy' : 'neutral';
     // Two posts a day, as in the M1 simulation (SD 3.5's pacing assumes it), and a store shift
