@@ -16,7 +16,8 @@ import { STUDIO_SETS, STUDIO_SET_MIN_HOME_TIER } from '../../data/studioSets';
 import { putUpStudioSet } from '../../game/home';
 import { buyEquipment, buyStudioSet, storePrice } from '../../game/shopping';
 import { SaleNote } from './SaleNote';
-import { Fact, Gel, Glass, ShopHeader, ShopPic, money } from './shopKit';
+import { SHOP_STAGES } from '../../data/shopStages';
+import { Fact, Gel, Glass, ShopHeader, ShopPic, ShopStage, money } from './shopKit';
 
 const gearPic = (line: string, tier: number): string | undefined => (SHOP_PICTURES.equipment as Record<string, string[]>)[line]?.[tier];
 const setPic = (id: string): string | undefined => (SHOP_PICTURES.studioSets as Record<string, string>)[id];
@@ -60,11 +61,10 @@ export function ElectronicStore({ onBack }: { onBack: () => void }) {
     const next = pick.tier === have + 1;
     left = (
       <>
-        <div className="cs-stage">
-          <img className="cs-backdrop" alt="" src={BACKDROP} />
+        <ShopStage src={BACKDROP} spec={SHOP_STAGES.electronics}>
           <div className="cs-showcase"><ShopPic path={gearPic(line.id, pick.tier)} w={200} h={170} cap={5} /></div>
           <div className="cs-over" style={{ left: 12, top: 12 }}><Glass icon="equipment">{line.name}</Glass></div>
-        </div>
+        </ShopStage>
         <div className="cs-body">
           <div className="cs-row"><h2>{t.name}</h2><span className="cs-sp" /><span className="cs-num" style={{ fontSize: 18 }}>{money(price(t.price))}</span></div>
           <div className="cs-row">

@@ -10,8 +10,10 @@
 // whole-number scale where they fit, so the pixels stay sharp.
 // ─────────────────────────────────────────────────────────────
 
-import type { ReactNode } from 'react';
+import { useLayoutEffect, useRef, useState, type ReactNode } from 'react';
+import { CharacterView } from '../../character/CharacterView';
 import { Icon } from '../../components/Icon';
+import { SHOP_SCENE, type ShopStageSpec } from '../../data/shopStages';
 import type { IconName } from '../../components/Icon';
 import { formatMoney } from '../../utils/format';
 import './shops.css';
@@ -30,6 +32,54 @@ export function ShopPic({ path, w, h, cap = 4, size, className = '' }: { path?: 
   let s = Math.min(w / size[0], h / size[1]);
   s = s >= 1 ? Math.min(cap, Math.floor(s)) : s;
   return <img className={className} alt="" src={shopUrl(path)} width={Math.round(size[0] * s)} height={Math.round(size[1] * s)} draggable={false} />;
+}
+
+/** The character's canvas (FULL_VIEW, 112 × 170): the feet sit on row 165. */
+const CANVAS = { w: 112, h: 170, feet: 165 };
+
+/**
+ * A shop's picture with things standing in it (v0.8 shop fixes). The stage has one fixed shape
+ * (SHOP_STAGE_RATIO, in the CSS), the picture covers it, and the character is placed in the
+ * picture's own pixels (data/shopStages.ts), so the feet stay on the floor at every size.
+ */
+export function ShopStage({ src, spec, actor, className = '', children }: {
+  src: string;
+  spec: ShopStageSpec;
+  actor?: { look: Parameters<typeof CharacterView>[0]['look']; wardrobe: Parameters<typeof CharacterView>[0]['wardrobe']; label: string };
+  className?: string;
+  children?: ReactNode;
+}) {
+  const box = useRef<HTMLDivElement>(null);
+  const [size, setSize] = useState<[number, number] | null>(null);
+  useLayoutEffect(() => {
+    const el = box.current;
+    if (!el) return;
+    const measure = () => setSize([el.clientWidth, el.clientHeight]);
+    measure();
+    const watch = new ResizeObserver(measure);
+    watch.observe(el);
+    return () => watch.disconnect();
+  }, []);
+
+  let picture = null, figure = null;
+  if (size && size[0] > 0 && size[1] > 0) {
+    const [w, h] = size;
+    // Cover: the larger of the two scales; the picture's bottom (the floor) always shows.
+    const k = Math.max(w / SHOP_SCENE.width, h / SHOP_SCENE.height);
+    const left = (w - SHOP_SCENE.width * k) * spec.focus;
+    const top = h - SHOP_SCENE.height * k;
+    picture = <img className="cs-backdrop-fit" alt="" src={src} draggable={false} style={{ left, top, width: SHOP_SCENE.width * k, height: SHOP_SCENE.height * k }} />;
+    const a = spec.actor;
+    if (a && actor) {
+      const scale = (a.height * k) / CANVAS.h;
+      figure = (
+        <div className="cs-actor" style={{ left: left + a.x * k - (CANVAS.w * scale) / 2, top: top + a.feet * k - CANVAS.feet * scale }}>
+          <CharacterView look={actor.look} wardrobe={actor.wardrobe} activity={{ kind: 'idle' }} scale={scale} label={actor.label} />
+        </div>
+      );
+    }
+  }
+  return <div ref={box} className={`cs-stage cs-fixed ${className}`}>{picture}{figure}{children}</div>;
 }
 
 /** The page's header: back to the Map, the shop's name, and what the page adds (trend, home, tokens). */

@@ -9,7 +9,6 @@
 
 import { useMemo, useState } from 'react';
 import { useGameState } from '../../app/useGameState';
-import { CharacterView } from '../../character/CharacterView';
 import { ItemPic, bodyFor } from '../../character/ItemPic';
 import { Icon } from '../../components/Icon';
 import { kitWardrobe } from '../../data/character';
@@ -19,7 +18,8 @@ import { hasReachedTier, itemRidesTrend } from '../../game/selectors';
 import { buyClothing, storePrice } from '../../game/shopping';
 import { equip } from '../../game/style';
 import { SaleNote } from './SaleNote';
-import { Gel, Glass, Pill, ShopHeader, ShopPic, money } from './shopKit';
+import { SHOP_STAGES } from '../../data/shopStages';
+import { Gel, Glass, Pill, ShopHeader, ShopPic, ShopStage, money } from './shopKit';
 
 type Filter = 'All' | 'Basic' | 'New in' | 'Trendy' | 'Designer' | 'Couture' | 'Owned';
 const FILTERS: Filter[] = ['All', 'Basic', 'New in', 'Trendy', 'Designer', 'Couture', 'Owned'];
@@ -96,13 +96,9 @@ export function ClothingStore({ onBack }: { onBack: () => void }) {
       </ShopHeader>
       <div className="cs-main">
         <div className="cs-win cs-left">
-          <div className="cs-stage">
-            <img className="cs-backdrop" style={{ ['--focus' as string]: '32%' }} alt="" src={`${import.meta.env.BASE_URL}shops/scenes/boutique.png`} />
-            <div className="cs-figure">
-              <CharacterView look={state.look} wardrobe={kitWardrobe(worn)} activity={{ kind: 'idle' }} scale={1} label={tryOn ? 'You, trying this on' : 'Your outfit'} />
-            </div>
+          <ShopStage src={`${import.meta.env.BASE_URL}shops/scenes/boutique.png`} spec={SHOP_STAGES.boutique} actor={{ look: state.look, wardrobe: kitWardrobe(worn), label: tryOn ? 'You, trying this on' : 'Your outfit' }}>
             <div className="cs-over" style={{ left: 12, top: 12 }}><Glass icon="star">{tryOn ? 'Trying on' : 'Your outfit'}</Glass></div>
-          </div>
+          </ShopStage>
           <div className="cs-body">
             <div className="cs-fit">
               {wornItems.length ? wornItems.map((c) => (
