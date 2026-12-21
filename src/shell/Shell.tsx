@@ -89,7 +89,8 @@ function WellIcon({ name, big }: { name: IconName; big?: boolean }) {
 function Delta({ chip, money }: { chip: Chip | null; money?: boolean }) {
   if (!chip || chip.delta === 0) return null;
   const gain = chip.delta > 0;
-  const text = money ? formatMoneyChange(chip.delta) : `${gain ? '+' : '−'}${formatCompact(Math.abs(chip.delta))}`;
+  // Big money changes are shortened like the value itself (+$2.4M), so two chips never run into each other on a phone.
+  const text = money && Math.abs(chip.delta) < 100_000 ? formatMoneyChange(chip.delta) : `${gain ? '+' : '−'}${money ? '$' : ''}${formatCompact(Math.abs(chip.delta))}`;
   return <span key={chip.key} className={`delta ${gain ? '' : 'loss'} ${chip.big ? 'bigd' : ''} ${chip.held ? 'held' : ''}`} aria-hidden="true">{gain ? '▲' : '▼'} {text}</span>;
 }
 

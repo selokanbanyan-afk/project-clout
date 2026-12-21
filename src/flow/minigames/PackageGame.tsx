@@ -18,6 +18,16 @@
 // drawing of where the player is, in the light of the slot being
 // played (PACKAGE_BACKDROP in data/minigames.ts), by wrapping that
 // one function at run time; the package's files stay unedited.
+//
+// Dec 21 (mobile fixes):
+// - Fit: the stage (the game's picture) is capped so the whole game fits
+//   the flow card's height, on phones too (fitStage, HOST_CSS).
+// - Pattern: a game whose backdrop is 'pattern' gets a calm patterned
+//   picture in the theme's colours instead of the busy place (draft).
+// - Quiet at home: content games played at home have no passers-by or
+//   animals crossing (QUIET_AT_HOME): a copy of the game's script is
+//   loaded with a small, checked edit that reads options.ctQuiet. If a
+//   newer package changes those lines, the game loads unchanged.
 // ─────────────────────────────────────────────────────────────
 
 import { useEffect, useRef, useState } from 'react';
@@ -25,7 +35,7 @@ import { useGameState } from '../../app/useGameState';
 import { CT, toNeon, type RigCharacter } from '../../character/characterAssets';
 import { kitWardrobe, rigCharacter } from '../../data/character';
 import type { LocationId } from '../../data/locations';
-import { PACKAGE_ART, PACKAGE_BACKDROP, PACKAGE_GAMES, PACKAGE_PLACE, type GameId } from '../../data/minigames';
+import { PACKAGE_ART, PACKAGE_BACKDROP, PACKAGE_GAMES, PACKAGE_PLACE, QUIET_AT_HOME, type BackdropPattern, type GameId } from '../../data/minigames';
 import { findPerson, personCharacter } from '../../data/people';
 import type { GameState, OwnedPet } from '../../game/types';
 import { capture } from '../../world/capture';
@@ -68,15 +78,68 @@ const image = (url: string) => new Promise<HTMLImageElement>((ok, fail) => {
 async function drawBackdrop(game: GameId, state: GameState, ctx: GameContext): Promise<{ pic: string; url: string } | null> {
   const b = PACKAGE_BACKDROP[game];
   if (!b) return null;
+  if (b.backdrop === 'pattern') return patternBackdrop(b.pic, b.pattern ?? 'dots');
   const at = b.at === 'post' ? ctx.location : b.at;
   if (!at) return null;
   const api = await loadScene();
   const slot = b.slot ?? ctx.slot ?? state.day.slotIndex;
-  const place: PlaceSpec = b.at === 'post' || b.at === 'home'
+  const placed: PlaceSpec = b.at === 'post' || b.at === 'home'
     ? playerPlace(state, at as LocationId, slot, api)
     : { kind: 'location', id: at, light: lightFor(api, { kind: 'location', id: at }, slot), crowd: false };
+  // A mini-game at home: no pets in the picture (they distract from play; Going Live draws the player's own).
+  const place: PlaceSpec = placed.kind === 'home' ? { ...placed, pets: [] } : placed;
   const pic = await capture(`minigame|${JSON.stringify(place)}`, () => ({ place, actors: [] }));
   return pic ? { pic: b.pic, url: pic.url } : null;
+}
+
+/** A theme colour (a token on <html>), for drawing on a canvas. */
+function token(name: string, fallback: string): string {
+  return getComputedStyle(document.documentElement).getPropertyValue(name).trim() || fallback;
+}
+
+/**
+ * A calm patterned picture in the theme's colours, the size of the package's own picture (draft, Dec 21):
+ * a plain wall with small marks and a plain floor, so people stand on something and the game's pieces
+ * (shelf, counter, speech bubbles) are the busiest thing on screen.
+ */
+async function patternBackdrop(pic: string, pattern: BackdropPattern): Promise<{ pic: string; url: string } | null> {
+  const own = await image(win.MG_ART?.[pic] ?? `${BASE}art/${pic}.png`).catch(() => null);
+  const w = own?.naturalWidth || 440;
+  const h = own?.naturalHeight || 216;
+  const c = document.createElement('canvas');
+  c.width = w;
+  c.height = h;
+  const g = c.getContext('2d');
+  if (!g) return null;
+  // Always a light tint of the theme's colour (the package's own cards are light in every theme), so dark
+  // hair and outlines stay readable in dark themes too.
+  const paper = token('--color-backdrop-paper', '#ffffff');
+  const mark = token('--color-plate-light', '#a3b6ff');
+  const edge = token('--color-plate', '#4056c6');
+  const floorY = Math.round(h * 0.68);
+  g.fillStyle = paper;
+  g.fillRect(0, 0, w, h);
+  g.fillStyle = mark;
+  g.globalAlpha = 0.22;
+  g.fillRect(0, 0, w, h);
+  g.globalAlpha = 0.5;
+  const step = 12;
+  for (let y = 0; y < floorY; y += step) {
+    for (let x = 0; x < w; x += step) {
+      const row = Math.floor(y / step);
+      if (pattern === 'dots') { if ((row + Math.floor(x / step)) % 2 === 0) g.fillRect(x + 5, y + 5, 2, 2); }
+      else if (pattern === 'stripes') { if (Math.floor(x / step) % 2 === 0) g.fillRect(x, y, step / 2, step); }
+      else if ((row + Math.floor(x / step)) % 2 === 0) g.fillRect(x, y, step, step);
+    }
+  }
+  // The floor: a soft band with a darker edge, so people don't float.
+  g.globalAlpha = 0.55;
+  g.fillRect(0, floorY, w, h - floorY);
+  g.globalAlpha = 0.6;
+  g.fillStyle = edge;
+  g.fillRect(0, floorY, w, 2);
+  g.globalAlpha = 1;
+  return { pic, url: c.toDataURL() };
 }
 
 /** The rig's own character (what the package draws) from a look and what is worn. */
@@ -121,7 +184,100 @@ function isolate(outer: HTMLElement): HTMLElement {
   // The games take Space and Enter only when the page or their own element has focus. Inside a shadow
   // root a clicked button reports the outer element instead, so a pointer click hands focus back.
   root.addEventListener('pointerup', () => (root.activeElement as HTMLElement | null)?.blur?.());
+  const fit = document.createElement('style');
+  fit.textContent = HOST_CSS;
+  root.append(fit);
   return host;
+}
+
+/**
+ * Our additions to the package's styles, inside the same shadow root (layout only, no colours):
+ * - its sheet means to make every box border-box, but a missing semicolon before that rule drops it,
+ *   so stages were 12px wider than the card on phones and cut off at the right;
+ * - the stage is capped so the game fits the flow card's height (fitStage sets --mg-room and --mg-ar).
+ */
+const HOST_CSS = `
+.mg-host { text-align: left; }
+.mg-host *, .mg-host *::before, .mg-host *::after { box-sizing: border-box; min-width: 0; }
+.mg-host .game .stage { max-width: min(100%, calc((var(--mg-room, 100vh) - 12px) * var(--mg-ar, 2) + 12px)); }
+`;
+
+/** How tall the stage may be so that the flow card fits on screen, kept up to date as the card or screen changes. */
+function fitStage(outer: HTMLElement, host: HTMLElement): () => void {
+  const flow = outer.closest<HTMLElement>('.flow');
+  const body = outer.closest<HTMLElement>('.wb, .flow__body');
+  const parent = flow?.parentElement;
+  if (!flow || !body || !parent) return () => undefined;
+  let frame = 0;
+  const measure = () => {
+    frame = 0;
+    const stage = host.querySelector<HTMLElement>('.stage');
+    const canvas = stage?.querySelector('canvas');
+    if (!stage || !canvas || !canvas.height) return;
+    stage.style.setProperty('--mg-ar', String(canvas.width / canvas.height));
+    // Room for the card: the space it is drawn in, less a small edge (the card's max-height is 100% - 24px).
+    const avail = parent.clientHeight - 24;
+    // Everything in the card but the stage, including what is scrolled out of sight.
+    const rest = flow.offsetHeight - body.clientHeight + body.scrollHeight - stage.offsetHeight;
+    const room = Math.max(140, Math.floor(avail - rest - 4));
+    const old = parseFloat(host.style.getPropertyValue('--mg-room')) || 0;
+    if (Math.abs(old - room) > 1) host.style.setProperty('--mg-room', `${room}px`);
+  };
+  const soon = () => { if (!frame) frame = requestAnimationFrame(measure); };
+  const watch = new ResizeObserver(soon);
+  watch.observe(parent);
+  watch.observe(host);
+  soon();
+  return () => { watch.disconnect(); cancelAnimationFrame(frame); };
+}
+
+/**
+ * Small edits that make a package game quiet at home (no one and no animal crossing the shot), each as
+ * [the package's exact code, the same code with a check on options.ctQuiet]. All must be found, or the game
+ * runs as the package wrote it.
+ */
+const QUIET_EDITS: Partial<Record<GameId, [string, string][]>> = {
+  perfectShot: [['function visitor(n, wanted) {', 'function visitor(n, wanted) { if (o.ctQuiet) return;']],
+  editBay: [
+    ['const bads = shuffle(Object.keys(BAD))', "const bads = shuffle(Object.keys(BAD).filter(k => !o.ctQuiet || (k !== 'passer' && k !== 'pet')))"],
+    ['treat = n > 0 ?', 'treat = o.ctQuiet ? -1 : n > 0 ?'],
+  ],
+};
+const quietGames = new Map<GameId, Promise<PackageGameApi | null>>();
+
+/** The quiet copy of a package game (its script with QUIET_EDITS), or null when the edits no longer fit. */
+function quietGame(game: GameId): Promise<PackageGameApi | null> {
+  let hit = quietGames.get(game);
+  if (!hit) {
+    hit = (async () => {
+      const entry = PACKAGE_GAMES[game];
+      const edits = QUIET_EDITS[game];
+      const mg = win.MiniGames;
+      if (!entry || !edits || !mg) return null;
+      let code = await (await fetch(`${BASE}src/${entry.file}.js`)).text();
+      for (const [from, to] of edits) {
+        if (code.split(from).length !== 2) return null;
+        code = code.replace(from, to);
+      }
+      // The copy registers itself under the same name: keep it aside and put the package's own back.
+      const own = mg[entry.global];
+      const url = URL.createObjectURL(new Blob([code], { type: 'text/javascript' }));
+      try {
+        await new Promise<void>((ok, fail) => {
+          const tag = document.createElement('script');
+          tag.src = url;
+          tag.onload = () => ok();
+          tag.onerror = () => fail(new Error('quiet copy failed'));
+          document.head.append(tag);
+        });
+      } finally { URL.revokeObjectURL(url); }
+      const quiet = mg[entry.global];
+      mg[entry.global] = own;
+      return quiet && quiet !== own ? quiet : null;
+    })().catch(() => null);
+    quietGames.set(game, hit);
+  }
+  return hit;
 }
 
 /** Everything a package game needs, in the package's order; resolves to its API. */
@@ -163,7 +319,10 @@ export function packageGame(game: GameId) {
     useEffect(() => {
       let mounted: MountedGame | null = null;
       let alive = true;
-      Promise.all([loadPackageGame(game), drawBackdrop(game, state, ctx).catch(() => null)]).then(([api, backdrop]) => {
+      let unfit = () => {};
+      const quiet = ctx.location === 'home' && QUIET_AT_HOME.includes(game);
+      const load = loadPackageGame(game).then(async (api) => (quiet ? (await quietGame(game)) ?? api : api));
+      Promise.all([load, drawBackdrop(game, state, ctx).catch(() => null)]).then(([api, backdrop]) => {
         if (!alive || !host.current) return;
         const target = isolate(host.current);
         const partner = ctx.partnerId ? findPerson(ctx.partnerId) : undefined;
@@ -177,6 +336,7 @@ export function packageGame(game: GameId) {
           // Content games take their picture by name: ours when the engine drew it, else the package's nearest
           // (job games ask for their own picture names and ignore this).
           place: backdrop?.pic ?? (ctx.location ? PACKAGE_PLACE[ctx.location] : undefined),
+          ctQuiet: quiet,
           onDone: (result: PackageResult) => {
             if (finished.current) return;
             finished.current = true;
@@ -184,8 +344,9 @@ export function packageGame(game: GameId) {
             doneRef.current(Math.max(0, Math.min(1, Number(result.score) || 0)));
           },
         });
+        unfit = fitStage(host.current, target);
       }).catch((e: Error) => { if (alive) setError(e.message); });
-      return () => { alive = false; mounted?.stop(); backdrops.clear(); };
+      return () => { alive = false; mounted?.stop(); unfit(); backdrops.clear(); };
       // Mounted once per round: the package keeps its own state.
       // eslint-disable-next-line react-hooks/exhaustive-deps
     }, []);

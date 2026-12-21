@@ -119,3 +119,15 @@
 /* ── Goals that open the place they name (GoalsPanel) ── */
 .e2.e2 .ncard .go { color: var(--mu); }
 .e2.e2 .reward.goes { position: relative; display: block; width: 100%; padding-right: 34px; text-align: left; cursor: pointer; } .e2.e2 .reward.goes .small.muted { display: block; } .e2.e2 .reward.goes::after { content: "›"; position: absolute; right: 14px; top: calc(50% - 12px); font: 700 20px/24px var(--fb); color: var(--mu); } .e2.e2 .reward.goes:is(:hover, :focus-visible) { box-shadow: 0 0 0 2px var(--color-action-dark); }
+
+/* Playtest (Dec 21): on phones each status box is its icon on top and its value below, across the box's full
+   width, so the value never spills and the box keeps its padding. The words "Followers", "Cash" and "Heat"
+   stay in each box's label for screen readers; the icons say it on screen. */
+@container app (max-width: 599px) {
+  .e2.e2 .well { grid-template: "ic" auto "val" auto / minmax(0, 1fr); row-gap: 2px; padding: 5px 8px; justify-items: start; }
+  .e2.e2 .well .cap, .e2.e2 .well .sub { display: none; }
+  .e2.e2 .well .val { min-width: 0; max-width: 100%; justify-content: flex-start; font-size: 13px; }
+  .e2.e2 .well.mid .val { font-size: 11px; }
+}
+@container app (max-width: 379px) { .e2.e2 .well .val, .e2.e2 .well.big .val { font-size: 11px; letter-spacing: -0.02em; } .e2.e2 .well.mid .val { font-size: 10px; } .e2.e2 .well { padding: 5px 6px; } }
+@container app (max-width: 339px) { .e2.e2 .well .val, .e2.e2 .well.big .val { font-size: 10px; } .e2.e2 .well.mid .val { font-size: 9px; } }

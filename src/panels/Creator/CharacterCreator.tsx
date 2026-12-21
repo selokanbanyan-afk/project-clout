@@ -83,7 +83,7 @@ export function CharacterCreator({ onOpen }: PanelProps) {
               <button key={e.id} type="button" role="radio" aria-checked={expr === e.id} className={`segb ${expr === e.id ? 'on' : ''}`} onClick={() => setExpr(e.id)}>{e.name}</button>
             ))}
           </div>
-          <Button variant="secondary" onClick={randomise} title="A random body, face, hair and outfit. Your name, niche and trait stay.">Randomise look</Button>
+          <Button variant="secondary" onClick={randomise} title="A random body, face, hair and outfit. Your name, niche and trait stay.">Randomise<span className="creator__look-word"> look</span></Button>
         </div>
       </section>
 
@@ -130,7 +130,7 @@ export function CharacterCreator({ onOpen }: PanelProps) {
                   const on = outfit[c.slot] === id;
                   return (
                     <button key={id} type="button" className={`creator__thumb ${on ? 'on' : ''}`} aria-pressed={on} onClick={() => setOutfit((o) => ({ ...o, [c.slot]: id }))}>
-                      <CharacterView look={look} wardrobe={kitWardrobe({ ...outfit, [c.slot]: id })} activity={{ kind: 'still' }} scale={1} label={item.name} />
+                      <CharacterView look={look} wardrobe={kitWardrobe({ ...outfit, [c.slot]: id })} activity={{ kind: 'still' }} className="creator__mini" label={item.name} />
                       <span>{item.name}</span>
                       <span className="mu">#{item.style}</span>
                     </button>
@@ -218,7 +218,7 @@ function BodyThumbs<T extends string>({ options, value, look, onPick }: { option
     <div className="creator__thumbs creator__thumbs--body" role="radiogroup">
       {options.map((o) => (
         <button key={o.id} type="button" role="radio" aria-checked={o.id === value} className={`creator__thumb ${o.id === value ? 'on' : ''}`} title={o.name} onClick={() => onPick(o.id)}>
-          <CharacterView look={look(o.id)} wardrobe={[]} activity={{ kind: 'still' }} scale={1} label={o.name} />
+          <CharacterView look={look(o.id)} wardrobe={[]} activity={{ kind: 'still' }} className="creator__mini" label={o.name} />
           <span>{o.name}</span>
         </button>
       ))}

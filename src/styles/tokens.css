@@ -1025,3 +1025,7 @@ html[data-theme='cyber-sigil'], .th-sigil {
   --video-bar: rgba(255, 255, 255, .85);
   --video-bar-track: rgba(16, 8, 40, .35);
 }
+
+/* ── Mini-game pattern backdrop (Dec 21, draft): the light paper under the theme-tinted pattern
+   (flow/minigames/PackageGame.tsx). Light in every theme, like the mini-games' own cards. ── */
+:root { --color-backdrop-paper: #FFFFFF; }

@@ -5,6 +5,7 @@
 // ─────────────────────────────────────────────────────────────
 
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { QUIET_AT_HOME } from '../../data/minigames';
 import { Bar, clamp01, pick, rand, randInt, shuffle, useClock, useFrame, useKeys, useLoop, type GameProps } from './kit';
 
 // ── PERFECT SHOT: one tap when the moving subject is inside the frame ──
@@ -18,6 +19,8 @@ export function Shot({ level, twist, ctx, done }: GameProps) {
   const scores = useRef<number[]>([]);
   const [msg, setMsg] = useState('');
   const frame = useFrame();
+  // From a quarter difficulty, a photobomber crosses the shot now and then (never at home: QUIET_AT_HOME).
+  const bombs = level > 0.25 && !(ctx.location === 'home' && QUIET_AT_HOME.includes('shot'));
 
   useLoop((dt) => {
     const z = s.current;
@@ -30,8 +33,7 @@ export function Shot({ level, twist, ctx, done }: GameProps) {
     }
     z.t += dt;
     z.x = at(z.t);
-    // From a quarter difficulty, a photobomber crosses the shot now and then.
-    if (level > 0.25) { z.bomb += dt * (60 + level * 60); if (z.bomb > 300) z.bomb = rand(-420, -200); }
+    if (bombs) { z.bomb += dt * (60 + level * 60); if (z.bomb > 300) z.bomb = rand(-420, -200); }
     frame();
   });
 
@@ -40,7 +42,7 @@ export function Shot({ level, twist, ctx, done }: GameProps) {
     if (z.hold > 0) return;
     const off = Math.abs(z.x);
     const width = 46 - level * 12;
-    const bombed = level > 0.25 && Math.abs(z.bomb) < 34;
+    const bombed = bombs && Math.abs(z.bomb) < 34;
     const q = Math.max(0, (off < 5 ? 1 : Math.max(0, 1 - off / width)) - (bombed ? 0.3 : 0));
     scores.current.push(q);
     z.hold = 0.9;
@@ -54,7 +56,7 @@ export function Shot({ level, twist, ctx, done }: GameProps) {
       <button type="button" className="mg-view mg-shot" onPointerDown={fire} aria-label="Take the shot">
         <span className="mg-shot__frame" />
         <span className="mg-shot__subject" style={{ left: pos(s.current.x) }} />
-        {level > 0.25 && Math.abs(s.current.bomb) < 160 && <span className="mg-shot__bomb" style={{ left: pos(s.current.bomb) }} />}
+        {bombs && Math.abs(s.current.bomb) < 160 && <span className="mg-shot__bomb" style={{ left: pos(s.current.bomb) }} />}
         {msg && <span className="mg-flash">{msg}</span>}
       </button>
       <p className="small muted">{ctx.flavour ?? 'Strike the pose'}: tap or press Space when the subject is inside the frame.{rounds > 1 ? ` Shot ${Math.min(rounds, scores.current.length + 1)} of ${rounds}.` : ''}</p>

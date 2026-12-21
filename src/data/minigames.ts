@@ -123,9 +123,13 @@ export const PACKAGE_ART = [
  * - `pic`: the picture name the game asks for (content games are given it as their `place`).
  * - `at`: 'post' = the post's place (home or location), 'home' = the player's home, else the engine's place id.
  * - `slot`: a fixed day slot (night moderation happens at night); otherwise the slot being played.
+ * - `backdrop: 'pattern'` (draft, Dec 21): a calm patterned background in the theme's colours instead of the
+ *   busy picture, so the game's own pieces stand out. `pattern` picks the marks (dots by default).
+ *   Turn it on or off for a game by changing this one value.
  * Quality Control draws its own factory hall, so it has none. SAFE TO EDIT.
  */
-export const PACKAGE_BACKDROP: Partial<Record<GameId, { pic: string; at: string; slot?: number }>> = {
+export type BackdropPattern = 'dots' | 'stripes' | 'checker';
+export const PACKAGE_BACKDROP: Partial<Record<GameId, { pic: string; at: string; slot?: number; backdrop?: 'scene' | 'pattern'; pattern?: BackdropPattern }>> = {
   perfectShot: { pic: 'ct-post-place', at: 'post' },
   editBay: { pic: 'ct-post-place', at: 'post' },
   goingLive: { pic: 'ct-post-place', at: 'post' },
@@ -133,7 +137,7 @@ export const PACKAGE_BACKDROP: Partial<Record<GameId, { pic: string; at: string;
   pitchPerfect: { pic: 'ct-post-place', at: 'post' },
   commentCheck: { pic: 'ct-home', at: 'home', slot: 3 },
   tableService: { pic: 'cafe-day', at: 'cafe' },
-  shelfMemory: { pic: 'convenience-store-day', at: 'convenience-store' },
+  shelfMemory: { pic: 'convenience-store-day', at: 'convenience-store', backdrop: 'pattern', pattern: 'dots' },
   returnsRail: { pic: 'boutique-day', at: 'boutique' },
   styleShowdown: { pic: 'boutique-day', at: 'boutique' },
   flyerRun: { pic: 'night-market-evening', at: 'night-market' },
@@ -151,3 +155,11 @@ export const PACKAGE_PLACE: Record<string, string> = {
   'night-market': 'night-market-evening', rooftop: 'rooftop-evening',
   boutique: 'boutique-day', thrift: 'boutique-day', florist: 'boutique-day',
 };
+
+/**
+ * Content games played at the player's home (Dec 21, gameplay fix): nobody walks through the flat and no animal
+ * crosses the shot (Perfect Shot's passers-by and pets, Edit Bay's passers-by and pet bloopers), and the
+ * home picture behind them has no pets. Going Live keeps the player's own pet: showing it is one of chat's asks.
+ * SAFE TO EDIT: remove a game to bring its passers-by back.
+ */
+export const QUIET_AT_HOME: GameId[] = ['perfectShot', 'editBay', 'shot'];
