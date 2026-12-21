@@ -72,7 +72,7 @@ describe('v0.8 · the mini-game package', () => {
   it('maps the twelve package actions to package games, each installed in public/minigames', async () => {
     const { ACTION_GAME, PACKAGE_GAMES, GAMES, GAME_TWISTS, PACKAGE_ART, PACKAGE_PLACE } = await import('../data/minigames');
     // Vite's glob import reads the package files (no Node types needed in the app's TypeScript).
-    const sources = import.meta.glob<string>('/public/minigames/src/*.js', { query: '?raw', import: 'default', eager: true });
+    const sources = import.meta.glob<string>(['/public/minigames/src/*.js', '/public/minigames-ct/src/*.js'], { query: '?raw', import: 'default', eager: true });
     const art = Object.keys(import.meta.glob('/public/minigames/art/*.png'));
     const expected: Record<string, string> = {
       photo: 'perfectShot', 'short-video': 'editBay', livestream: 'goingLive', collab: 'inSync', 'brand-deal': 'pitchPerfect',
@@ -83,7 +83,7 @@ describe('v0.8 · the mini-game package', () => {
     for (const [id, entry] of Object.entries(PACKAGE_GAMES)) {
       expect(GAMES[id as keyof typeof GAMES]?.name, id).toBeTruthy();
       expect(GAME_TWISTS[id as keyof typeof GAME_TWISTS], id).toBeUndefined();
-      const src = sources[`/public/minigames/src/${entry!.file}.js`] ?? '';
+      const src = sources[`/public/${entry!.own ? 'minigames-ct' : 'minigames'}/src/${entry!.file}.js`] ?? '';
       expect(src, id).toContain(`MG.${entry!.global} =`);
     }
     for (const name of [...PACKAGE_ART, ...Object.values(PACKAGE_PLACE)]) expect(art, name).toContain(`/public/minigames/art/${name}.png`);
@@ -91,13 +91,35 @@ describe('v0.8 · the mini-game package', () => {
 
   it('draws each game\'s background where the player is: job games ask for the picture the engine replaces', async () => {
     const { PACKAGE_BACKDROP, PACKAGE_GAMES } = await import('../data/minigames');
-    const sources = import.meta.glob<string>('/public/minigames/src/*.js', { query: '?raw', import: 'default', eager: true });
+    const sources = import.meta.glob<string>(['/public/minigames/src/*.js', '/public/minigames-ct/src/*.js'], { query: '?raw', import: 'default', eager: true });
     for (const [id, b] of Object.entries(PACKAGE_BACKDROP)) {
-      const src = sources[`/public/minigames/src/${PACKAGE_GAMES[id as keyof typeof PACKAGE_GAMES]!.file}.js`] ?? '';
+      const entry = PACKAGE_GAMES[id as keyof typeof PACKAGE_GAMES]!;
+      const src = sources[`/public/${entry.own ? 'minigames-ct' : 'minigames'}/src/${entry.file}.js`] ?? '';
       // Content games take a place by name (o.place); job games ask for their own fixed picture.
       if (b!.at === 'post' || b!.at === 'home') expect(src, id).toContain('o.place');
       else expect(src, id).toContain(`C.pic('${b!.pic}')`);
     }
     expect(PACKAGE_BACKDROP.commentCheck?.slot, 'moderation happens at night').toBe(3);
+  });
+});
+
+describe('v0.8 · our own games in the package style', () => {
+  it('Outfit transition and Unboxing play Quick Change and Mystery Box', async () => {
+    const { ACTION_GAME, PACKAGE_GAMES } = await import('../data/minigames');
+    expect(ACTION_GAME['outfit-transition']).toBe('quickChange');
+    expect(ACTION_GAME.unboxing).toBe('mysteryBox');
+    expect(PACKAGE_GAMES.quickChange?.own && PACKAGE_GAMES.mysteryBox?.own).toBe(true);
+  });
+
+  it('the find the Mystery Box shows is the one filming the box gives', async () => {
+    const { filmedFind, filmRng, openFindState } = await import('./shopping');
+    for (const box of ['glovebox', 'trunk', 'velvet-case', 'under-the-tarp']) {
+      const base = createInitialState('demo');
+      const s = { ...base, van: { ...base.van, toFilm: box } };
+      const shown = filmedFind(s)!;
+      const opened = openFindState({ ...s, van: { ...s.van, toFilm: null } }, box, filmRng(s, box)).van.lastPull!;
+      expect([opened.id, opened.rarity, opened.pet?.coat, opened.pet?.shiny]).toEqual([shown.item.id, shown.rarity, shown.pet?.coat, shown.pet?.shiny]);
+      expect(filmedFind(s)!.item.id, 'read only: the same every time').toBe(shown.item.id);
+    }
   });
 });

@@ -1,0 +1,12 @@
+/* Our own mini-games in the package's style (public/minigames-ct/). Loaded after the package's minigames.css inside
+   the same shadow root; every rule is under .mg-host and uses ct- names, which the package never uses. SAFE TO EDIT. */
+.mg-host{
+.ct-beats{display:flex;gap:5px;margin-top:6px}
+.ct-beats i{width:16px;height:10px;border-radius:3px;background:#d3dfee;font-style:normal}
+.ct-beats i:nth-child(4){margin-right:7px}
+.ct-beats i.on{background:#2f7fe0}
+.ct-beats i.blind{background:#e9eef6;outline:1px dashed #a9bfdc}
+.ct-beats i.peak{background:#ffe14d;box-shadow:0 0 0 2px #2b1a00 inset}
+.ct-beats i.peak.on{background:#cf1762}
+@media(prefers-reduced-motion:reduce){.ct-beats i{transition:none}}
+}

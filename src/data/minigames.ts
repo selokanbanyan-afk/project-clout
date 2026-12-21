@@ -16,7 +16,9 @@ export type GameId =
   | 'style' | 'clash' | 'hide' | 'recut' | 'duel'
   // v0.8: the mini-game package (public/minigames/, see PACKAGE_GAMES below).
   | 'perfectShot' | 'editBay' | 'goingLive' | 'inSync' | 'pitchPerfect' | 'commentCheck'
-  | 'tableService' | 'shelfMemory' | 'qualityControl' | 'returnsRail' | 'flyerRun' | 'styleShowdown';
+  | 'tableService' | 'shelfMemory' | 'qualityControl' | 'returnsRail' | 'flyerRun' | 'styleShowdown'
+  // v0.8: our own games in the package's style (public/minigames-ct/).
+  | 'quickChange' | 'mysteryBox';
 
 export const GAMES: Record<GameId, { name: string; how: string }> = {
   shot: { name: 'Perfect Shot', how: 'One tap. Catch the moving subject inside the frame.' },
@@ -52,12 +54,15 @@ export const GAMES: Record<GameId, { name: string; how: string }> = {
   returnsRail: { name: 'Returns Rail', how: 'Tap one garment, then another, to swap them. Match the order on the card.' },
   flyerRun: { name: 'Flyer Run', how: 'Step to each board to put up a flyer, then reach the door. Do not bump into the people walking past.' },
   styleShowdown: { name: 'Style Showdown', how: 'Each look has a theme of two styles. Pick the top, bottom, shoes and layer that fit it best, then walk the runway.' },
+  // v0.8: our own games in the package's style; the names and instructions are their own (the intro shows their tips too).
+  quickChange: { name: 'Quick Change', how: 'Count along with the beat. Cut on the move (the clap, the top of the jump, the half-turn, the hand on the lens) and one outfit becomes the next.' },
+  mysteryBox: { name: 'Mystery Box', how: 'Shake it when it rattles, then hold to peel the tape and lift the lid. Let go in the gold zone: suspense is the content.' },
 };
 
 /** Which game each action plays. Gifted posts are photos; Find the pet searches the streets (OPEN: no game was designed for it). */
 /** v0.8: the twelve actions of the mini-game package play its games; every other action keeps its own until the package's variants arrive. */
 export const ACTION_GAME: Record<string, GameId> = {
-  photo: 'perfectShot', 'short-video': 'editBay', 'outfit-transition': 'edit', 'game-clip': 'shot', 'prank-video': 'hide', 'taste-test': 'unbox', 'workout-challenge': 'duet', livestream: 'goingLive', collab: 'inSync', 'brand-deal': 'pitchPerfect', gifted: 'shot', unboxing: 'unbox',
+  photo: 'perfectShot', 'short-video': 'editBay', 'outfit-transition': 'quickChange', 'game-clip': 'shot', 'prank-video': 'hide', 'taste-test': 'unbox', 'workout-challenge': 'duet', livestream: 'goingLive', collab: 'inSync', 'brand-deal': 'pitchPerfect', gifted: 'shot', unboxing: 'mysteryBox',
   'convenience-store': 'shelfMemory', 'waiting-tables': 'tableService', factory: 'qualityControl', 'boutique-shift': 'returnsRail', 'paid-photoshoot': 'shot',
   'lookbook-shoot': 'style', 'charity-drive': 'pack', 'festival-crew': 'lights', 'flyer-promo': 'flyerRun', 'casino-promo': 'cards',
   'open-mic': 'duet', 'internet-cafe': 'belt', 'gym-front-desk': 'lights', 'street-food-stall': 'cafe',
@@ -95,8 +100,11 @@ export const RANKS: { name: string; threes: number }[] = [
 // Plain-JavaScript games that attach to window.MiniGames; flow/minigames/PackageGame.tsx loads and mounts them.
 // They have no daily twists (GAME_TWISTS leaves them out). Never edit the package's files: replace them.
 
-/** Our id → the package's global (MiniGames.<global>) and file (public/minigames/src/<file>.js). */
-export const PACKAGE_GAMES: Partial<Record<GameId, { global: string; file: string }>> = {
+/**
+ * Our id → the package's global (MiniGames.<global>) and file (public/minigames/src/<file>.js).
+ * `own`: one of our games in the package's style, in public/minigames-ct/src/ (safe to edit, unlike the package).
+ */
+export const PACKAGE_GAMES: Partial<Record<GameId, { global: string; file: string; own?: boolean }>> = {
   perfectShot: { global: 'perfectShot', file: 'perfect-shot' },
   editBay: { global: 'editBay', file: 'edit-bay' },
   goingLive: { global: 'goingLive', file: 'going-live' },
@@ -109,6 +117,8 @@ export const PACKAGE_GAMES: Partial<Record<GameId, { global: string; file: strin
   returnsRail: { global: 'returnsRail', file: 'returns-rail' },
   flyerRun: { global: 'flyerRun', file: 'flyer-run' },
   styleShowdown: { global: 'styleShowdown', file: 'style-showdown' },
+  quickChange: { global: 'quickChange', file: 'quick-change', own: true },
+  mysteryBox: { global: 'mysteryBox', file: 'mystery-box', own: true },
 };
 
 /** The package's ten background pictures (public/minigames/art/<name>.png). */
@@ -137,6 +147,8 @@ export const PACKAGE_BACKDROP: Partial<Record<GameId, { pic: string; at: string;
   returnsRail: { pic: 'boutique-day', at: 'boutique' },
   styleShowdown: { pic: 'boutique-day', at: 'boutique' },
   flyerRun: { pic: 'night-market-evening', at: 'night-market' },
+  quickChange: { pic: 'ct-post-place', at: 'post' },
+  mysteryBox: { pic: 'ct-post-place', at: 'post' },
 };
 
 /**

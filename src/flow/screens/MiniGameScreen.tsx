@@ -22,9 +22,27 @@ import { updateState } from '../../game/store';
 import type { GameState } from '../../game/types';
 import { GAME_COMPONENTS } from '../minigames';
 import { usePackageTips } from '../minigames/PackageGame';
-import type { GameContext } from '../minigames/kit';
+import type { FilmedFind, GameContext } from '../minigames/kit';
+import { filmedFind } from '../../game/shopping';
+import { VAN_POOL } from '../../data/vanPool.js';
 import { FlowFrame } from '../FlowFrame';
 import '../minigames/minigames.css';
+
+const shopUrl = (path: string) => `${import.meta.env.BASE_URL}shops/${path}`;
+
+/** The find in the box being filmed, as the Mystery Box shows it (the same roll the action then makes). */
+function findFor(state: GameState): FilmedFind | undefined {
+  const find = filmedFind(state);
+  const box = VAN_POOL.boxes.find((b) => b.id === state.van.toFilm);
+  if (!find || !box) return undefined;
+  const { item } = find;
+  return {
+    name: item.name, rarity: find.rarity, group: item.group, duplicate: find.duplicate, newSkin: find.newSkin, tokens: find.tokens,
+    picture: item.group === 'pet' ? undefined : shopUrl(item.picture),
+    pet: find.pet ? { species: find.pet.species, coat: find.pet.coat, ...(find.pet.shiny ? { shiny: find.pet.shiny } : {}) } : undefined,
+    box: { name: box.name, index: box.index, picture: shopUrl(box.picture) },
+  };
+}
 
 /** What the game needs to know about this action. */
 function contextFor(state: GameState, actionId: string): GameContext {
@@ -43,6 +61,7 @@ function contextFor(state: GameState, actionId: string): GameContext {
     location: options?.location,
     slot: state.day.slotIndex,
     partnerId: actionId === 'collab' ? state.flaunt.collab?.creatorId : undefined,
+    find: actionId === 'unboxing' ? findFor(state) : undefined,
   };
 }
 

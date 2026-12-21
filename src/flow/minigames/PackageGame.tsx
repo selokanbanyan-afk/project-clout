@@ -30,6 +30,7 @@ import { findPerson, personCharacter } from '../../data/people';
 import type { GameState, OwnedPet } from '../../game/types';
 import { capture } from '../../world/capture';
 import { playerPlace } from '../../world/PostPicture';
+import { playerOutfits } from '../../world/VideoPlayer';
 import { lightFor, loadScene, type PlaceSpec } from '../../world/scene';
 import type { GameContext, GameProps } from './kit';
 
@@ -83,12 +84,14 @@ async function drawBackdrop(game: GameId, state: GameState, ctx: GameContext): P
 const rigLook = (c: RigCharacter) => toNeon(c).character;
 
 const BASE = `${import.meta.env.BASE_URL}minigames/`;
+/** Our own games in the package's style (safe to edit): public/minigames-ct/. */
+const OWN = `${import.meta.env.BASE_URL}minigames-ct/`;
 const loaded = new Map<string, Promise<void>>();
 const win = globalThis as unknown as { CTRig?: unknown; MiniGames?: MiniGamesGlobal; MG_ART?: Record<string, string> };
 
 /** Loads a classic script once (later calls share the same promise). */
-function script(file: string): Promise<void> {
-  const src = `${BASE}src/${file}.js`;
+function script(file: string, dir = BASE): Promise<void> {
+  const src = `${dir}src/${file}.js`;
   let hit = loaded.get(src);
   if (!hit) {
     hit = new Promise<void>((ok, fail) => {
@@ -115,9 +118,13 @@ function isolate(outer: HTMLElement): HTMLElement {
   const link = document.createElement('link');
   link.rel = 'stylesheet';
   link.href = `${BASE}minigames.css`;
+  // Our own games' few extra rules, all under .mg-host .ct-… (nothing the package uses).
+  const own = document.createElement('link');
+  own.rel = 'stylesheet';
+  own.href = `${OWN}minigames-ct.css`;
   const host = document.createElement('div');
   host.className = 'mg-host';
-  root.append(link, host);
+  root.append(link, own, host);
   // The games take Space and Enter only when the page or their own element has focus. Inside a shadow
   // root a clicked button reports the outer element instead, so a pointer click hands focus back.
   root.addEventListener('pointerup', () => (root.activeElement as HTMLElement | null)?.blur?.());
@@ -135,7 +142,7 @@ export async function loadPackageGame(game: GameId): Promise<PackageGameApi> {
   await script('core');
   hookPictures();
   await script('props');
-  await script(entry.file);
+  await script(entry.file, entry.own ? OWN : BASE);
   // Silkscreen is drawn inside some canvases: wait for it (the game already self-hosts it).
   await document.fonts?.load('700 10px Silkscreen').catch(() => undefined);
   const api = win.MiniGames?.[entry.global];
@@ -174,6 +181,9 @@ export function packageGame(game: GameId) {
           character: rigLook(rigCharacter(state.look, kitWardrobe(state.wardrobe.equipped)) as RigCharacter),
           pet: petFor(state.owned.pets[0]),
           partner: partner ? rigLook(personCharacter(partner) as RigCharacter) : undefined,
+          // Quick Change: the outfits to change between, the worn one first. Mystery Box: the find in the box.
+          outfits: game === 'quickChange' ? playerOutfits(state, 4).map(rigLook) : undefined,
+          find: ctx.find,
           // Content games take their picture by name: ours when the engine drew it, else the package's nearest
           // (job games ask for their own picture names and ignore this).
           place: backdrop?.pic ?? (ctx.location ? PACKAGE_PLACE[ctx.location] : undefined),

@@ -16,4 +16,6 @@ export const GAME_COMPONENTS: Record<GameId, ComponentType<GameProps>> = {
   inSync: packageGame('inSync'), pitchPerfect: packageGame('pitchPerfect'), commentCheck: packageGame('commentCheck'),
   tableService: packageGame('tableService'), shelfMemory: packageGame('shelfMemory'), qualityControl: packageGame('qualityControl'),
   returnsRail: packageGame('returnsRail'), flyerRun: packageGame('flyerRun'), styleShowdown: packageGame('styleShowdown'),
+  // v0.8: our own games in the package's style (public/minigames-ct/).
+  quickChange: packageGame('quickChange'), mysteryBox: packageGame('mysteryBox'),
 };
