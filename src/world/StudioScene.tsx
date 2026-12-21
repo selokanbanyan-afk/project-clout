@@ -17,7 +17,7 @@
 //   and App decides (Bible 4.7).
 // ─────────────────────────────────────────────────────────────
 
-import { useMemo } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { EQUIPMENT_LINES } from '../data/equipment';
 import { homeDrawing, type HomeDef } from '../data/homes';
 import { equipmentInRoom, locationScene } from '../data/sceneMap';
@@ -101,6 +101,8 @@ export function StudioScene({ state, home, onSelect, activity = { kind: 'idle' }
       : { kind: 'wander' },
   }], [character, preview, activity]);
 
+  const flash = useShutterFlash(state);
+
   return (
     <main className="stage win" aria-label={preview ? `Post preview · ${preview.label}` : `Studio · ${home.name}`}>
       <div className={`wb set set--scene ${preview ? 'set--preview' : ''}`}>
@@ -116,7 +118,29 @@ export function StudioScene({ state, home, onSelect, activity = { kind: 'idle' }
           {firstSlot && <button type="button" className="slink" onClick={() => onSelect({ kind: 'slot', slot: firstSlot.id })}>Home</button>}
           <button type="button" className="slink" title={gear} onClick={() => onSelect({ kind: 'equipment' })}>Equipment</button>
         </div>
+        {flash > 0 && <i key={flash} className="flash-shot" aria-hidden="true" />}
       </div>
     </main>
   );
+}
+
+/**
+ * v0.9: CREATE in the composer (a post made by hand) → a quick camera flash over the Studio as the
+ * mini-game card comes up. Returns a number that changes for each flash (0 = none yet). The flash is
+ * CSS only (motion-flow.css): Reduced and Off never show it, and nothing waits for it.
+ */
+function useShutterFlash(state: GameState): number {
+  const [n, setN] = useState(0);
+  const was = useRef(state.flow.phase);
+  const flow = state.flow;
+  useEffect(() => {
+    if (flow.phase === 'minigame' && was.current === 'idle' && flow.options && !flow.started) setN((k) => k + 1);
+    was.current = flow.phase;
+  }, [flow]);
+  useEffect(() => {
+    if (!n) return;
+    const t = window.setTimeout(() => setN(0), 400);
+    return () => window.clearTimeout(t);
+  }, [n]);
+  return n;
 }

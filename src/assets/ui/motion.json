@@ -178,5 +178,17 @@
    "open_ms": 0,
    "close_ms": 0
   }
+ },
+ "transitions_v09": {
+  "_comment": "v0.9: same values as the tokens of the same name (--motion-scene …), for JS timers.",
+  "scene_ms": 350,
+  "scene_out_ms": 250,
+  "flow_ms": 280,
+  "flow_close_ms": 180,
+  "screen_ms": 280,
+  "tab_ms": 150,
+  "light_change_ms": 500,
+  "sheet_close_ms": 160,
+  "popover_close_ms": 120
  }
 }

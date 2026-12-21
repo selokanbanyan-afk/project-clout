@@ -168,3 +168,8 @@
 /* M12-3: each store opens on its moving scene. */
 .store__scene { flex: none; height: 216px; --stage: transparent; }
 @media (min-height: 860px) and (min-width: 900px) { .store__scene { height: 432px; } }
+
+/* v0.9: the town stays under an open store; the store page covers it (motion-nav.css fades it in and out). */
+.map-stack { position: relative; display: flex; flex-direction: column; height: 100%; min-height: 0; }
+.map-stack > .town { flex: 1; }
+.map-stack > .map-shop { position: absolute; inset: 0; z-index: 1; background: var(--surface); }

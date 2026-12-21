@@ -49,6 +49,8 @@ import { DEFAULT_OPTIONS, startAction, tutorialSignal } from '../../game/command
 import { assessPost, type Assessment } from '../../game/performance';
 import { acceptedOffers, activeContracts, describeRequirements, heatArrows, locationFitsTrend, poseFitsTrend, trendTopic, contentRequirements, meetsRequirements, outfitStyle, slotsLeft, nextTrendDay } from '../../game/selectors';
 import type { ComposerOptions, GameState } from '../../game/types';
+import { BackButton, useBackKey } from '../../components/BackButton';
+import { clearComposerDraft, composerDraft, saveComposerDraft } from './composerDraft';
 import { formatPercent, formatRange } from '../../utils/format';
 
 type ComposerProps = {
@@ -82,14 +84,15 @@ function blockedReason(state: GameState, content: ContentDef, offerId?: string):
 
 export function Composer({ onCommitted, onOpen }: ComposerProps) {
   const state = useGameState();
-  const [contentId, setContentId] = useState<string | null>(null);
+  // v0.9: a draft left for Style (Change outfit) reopens on step 2 (composerDraft.ts).
+  const [contentId, setContentId] = useState<string | null>(() => composerDraft(state.player.day, state.day.slotIndex)?.contentId ?? null);
   const content = visibleContent(state).find((c) => c.id === contentId);
   // Step 2 (and back to step 1) starts at the top.
   const mark = useRef<HTMLSpanElement>(null);
   useScrollTopOn(mark, contentId);
 
   if (!content) return <><span ref={mark} hidden /><ContentPicker onPick={setContentId} onCommitted={onCommitted} /></>;
-  return <><span ref={mark} hidden /><Customise key={content.id} content={content} onBack={() => setContentId(null)} onCommitted={onCommitted} onOpen={onOpen} /></>;
+  return <><span ref={mark} hidden /><Customise key={content.id} content={content} onBack={() => { clearComposerDraft(); setContentId(null); }} onCommitted={onCommitted} onOpen={onOpen} /></>;
 }
 
 // ── Step 1: content type ──
@@ -194,7 +197,9 @@ function Customise({ content, onBack, onCommitted, onOpen }: CustomiseProps) {
   const state = useGameState();
   // Gifted posts use accepted one-off offers; Brand deal posts use running contracts (Milestone 5).
   const offers = content.id === 'brand-deal' ? activeContracts(state) : acceptedOffers(state);
-  const [options, setOptions] = useState<ComposerOptions>({ ...DEFAULT_OPTIONS, offerId: offers[0]?.id, topic: content.options.includes('topic') ? topicsFor(content.niche ?? state.player.niche)[0] : undefined });
+  const kept = composerDraft(state.player.day, state.day.slotIndex);
+  const resume = kept?.contentId === content.id ? kept : null;
+  const [options, setOptions] = useState<ComposerOptions>(() => resume?.options ?? { ...DEFAULT_OPTIONS, offerId: offers[0]?.id, topic: content.options.includes('topic') ? topicsFor(content.niche ?? state.player.niche)[0] : undefined });
   const set = (change: Partial<ComposerOptions>) => setOptions((o) => ({ ...o, ...change }));
 
   const locations = LOCATIONS.filter((l) => !l.needs || content.options.includes(l.needs));
@@ -206,7 +211,13 @@ function Customise({ content, onBack, onCommitted, onOpen }: CustomiseProps) {
 
   const location = findLocation(options.location);
   const groups = LOCATION_GROUPS.filter((g) => locations.some((l) => l.group === g.id));
-  const [group, setGroup] = useState<LocationGroup>(location.group);
+  const [group, setGroup] = useState<LocationGroup>(resume?.group ?? location.group);
+  // v0.9: the draft follows every choice, so leaving for Style (or closing) and coming back keeps it.
+  useEffect(() => {
+    saveComposerDraft({ contentId: content.id, options, group, day: state.player.day, slot: state.day.slotIndex });
+  }, [content.id, options, group, state.player.day, state.day.slotIndex]);
+  // Escape goes back to the list, like "‹ Content".
+  useBackKey(true, onBack);
   const shown = locations.filter((l) => l.group === group);
   const rigPose = options.rigPose ?? 'stand';
   const expression = options.expression ?? 'calm';
@@ -244,6 +255,7 @@ function Customise({ content, onBack, onCommitted, onOpen }: CustomiseProps) {
   }
 
   function create() {
+    clearComposerDraft();
     tutorialSignal('create');
     onCommitted();
     startAction(content.id, 'manual', options);
@@ -252,7 +264,7 @@ function Customise({ content, onBack, onCommitted, onOpen }: CustomiseProps) {
   return (
     <div className="composer">
       <div className="composer__head">
-        <button type="button" className="text-button" onClick={onBack}>← Content</button>
+        <BackButton to="Content" onBack={onBack} />
         <strong>{content.name}</strong>
         <Stat icon="slot" value={content.slots} label="Slots" tone="muted" />
       </div>
@@ -345,7 +357,8 @@ function Customise({ content, onBack, onCommitted, onOpen }: CustomiseProps) {
           <span className="row" style={{ gap: 'var(--space-2)' }}>
             {match.outfit ? <TrendTag tag={tag} /> : <strong className="small">#{style ?? 'none'}</strong>}
           </span>
-          <button type="button" className="text-button small" onClick={() => onOpen({ id: 'style' })}>Change</button>
+          {/* v0.9: Style remembers the composer (Back returns to this step; the draft is kept). */}
+          <button type="button" className="text-button small" onClick={() => onOpen({ id: 'style', from: { id: 'action', tab: 'content' } })}>Change</button>
         </div>
 
         {/* v0.5: a niche's own content action picks a topic; today's trending topic is tagged. */}

@@ -9,7 +9,8 @@ import { useEffect, useState } from 'react';
 import { tutorialSignal } from '../../game/commands';
 import type { PanelProps } from '../../app/panelTypes';
 import { useGameState } from '../../app/useGameState';
-import { Tabs } from '../../components/Tabs';
+import { TabBody, Tabs } from '../../components/Tabs';
+import { clearComposerDraft } from './composerDraft';
 import { Composer } from './Composer';
 import { HangoutsTab } from './HangoutsTab';
 import { JobsTab } from './JobsTab';
@@ -18,12 +19,16 @@ import { SpecialTab } from './SpecialTab';
 import './ActionPanel.css';
 
 type Group = 'content' | 'jobs' | 'moderation' | 'special' | 'hangouts';
+const ORDER: Group[] = ['content', 'jobs', 'moderation', 'special', 'hangouts'];
 
 export function ActionPanel({ request, onOpen }: PanelProps) {
   const state = useGameState();
   const [group, setGroup] = useState<Group>((request.tab as Group) ?? 'content');
   useEffect(() => { if (group === 'hangouts') tutorialSignal('open:hangouts'); }, []); // eslint-disable-line react-hooks/exhaustive-deps
   const close = () => onOpen(null);
+  // v0.9: tapping Action on the dock again goes back to the tab's first screen (the composer's list, the jobs).
+  const [reset, setReset] = useState(request.reset ?? 0);
+  if ((request.reset ?? 0) !== reset) { clearComposerDraft(); setReset(request.reset ?? 0); }
 
   return (
     <>
@@ -39,11 +44,13 @@ export function ActionPanel({ request, onOpen }: PanelProps) {
         onChange={(g) => { setGroup(g); if (g === 'hangouts') tutorialSignal('open:hangouts'); }}
         tutPrefix="action.tab"
       />
-      {group === 'content' && <Composer onCommitted={close} onOpen={onOpen} />}
-      {group === 'jobs' && <JobsTab onCommitted={close} />}
-      {group === 'moderation' && <ModerationTab onCommitted={close} />}
-      {group === 'special' && <SpecialTab onCommitted={close} />}
-      {group === 'hangouts' && <HangoutsTab onCommitted={close} initialPerson={request.person} />}
+      <TabBody key={reset} tab={group} order={ORDER}>
+        {group === 'content' && <Composer onCommitted={close} onOpen={onOpen} />}
+        {group === 'jobs' && <JobsTab onCommitted={close} />}
+        {group === 'moderation' && <ModerationTab onCommitted={close} />}
+        {group === 'special' && <SpecialTab onCommitted={close} />}
+        {group === 'hangouts' && <HangoutsTab onCommitted={close} initialPerson={request.person} />}
+      </TabBody>
     </>
   );
 }

@@ -32,7 +32,7 @@ import { commentsToModerate, goToSleep, moderateAutomatically, moderateManually,
 import { openGoals } from '../game/progress';
 import { NIGHT_INDEX, hasReachedTier, slotsLeft, tierProgress, nextTrendDay } from '../game/selectors';
 import type { GameState } from '../game/types';
-import type { CSSProperties, ReactNode } from 'react';
+import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { formatNumber } from '../utils/format';
 
 type Status = 'done' | 'now' | '';
@@ -62,10 +62,10 @@ function trendLine(state: GameState): string {
   return def.kind === 'style' ? `${def.niche} posts with a ${state.trend.tag} outfit fit best` : `${def.niche} posts about ${def.main} fit best`;
 }
 
-type NoteProps = { index: number; tone?: 'alert'; icon: IconName; cap: string; title: ReactNode; children?: ReactNode; onClick?: () => void };
+type NoteProps = { index: number; tone?: 'alert'; icon: IconName; cap: string; title: ReactNode; children?: ReactNode; onClick?: () => void; /** v0.9: shown after the column's first showing: arrives at once, without the stagger. */ late?: boolean };
 
 /** One notification card. A card with somewhere to go is a button; the rest are plain. */
-function Note({ index, tone, icon, cap, title, children, onClick }: NoteProps) {
+function Note({ index, tone, icon, cap, title, children, onClick, late }: NoteProps) {
   const body = (
     <>
       <span className="nic"><Icon name={icon} size={16} /></span>
@@ -75,8 +75,8 @@ function Note({ index, tone, icon, cap, title, children, onClick }: NoteProps) {
   );
   const style = { ['--i' as string]: index } as CSSProperties;
   return onClick
-    ? <button type="button" className={`ncard ${tone ?? ''}`} style={style} onClick={onClick}>{body}</button>
-    : <div className={`ncard ${tone ?? ''}`} style={style}>{body}</div>;
+    ? <button type="button" className={`ncard ${tone ?? ''} ${late ? 'late' : ''}`} style={style} onClick={onClick}>{body}</button>
+    : <div className={`ncard ${tone ?? ''} ${late ? 'late' : ''}`} style={style}>{body}</div>;
 }
 
 /** Brand deals the player has to deliver (accepted one-offs with a due day, running contracts). */
@@ -97,6 +97,31 @@ function sleepEarly(left: number) {
   });
 }
 
+/**
+ * v0.9: the slots used since the last card closed ring once, and the primary button pulses once,
+ * when the player is back in the Studio (not under the result card). A new day starts quiet.
+ */
+function useJustDone(state: GameState, nightModeration: boolean): { done: Set<number>; pulse: boolean } {
+  const idle = state.flow.phase === 'idle';
+  const doneNow = DAY_SLOTS.map((_, i) => slotView(state, i, nightModeration).status === 'done');
+  const seen = useRef<{ day: number; done: boolean[] }>({ day: state.player.day, done: doneNow });
+  const [fresh, setFresh] = useState<Set<number>>(new Set());
+  const key = doneNow.map(Number).join('');
+  useEffect(() => {
+    if (!idle) return;
+    const before = seen.current;
+    seen.current = { day: state.player.day, done: doneNow };
+    if (before.day !== state.player.day) return;
+    const added = new Set(doneNow.flatMap((d, i) => (d && !before.done[i] ? [i] : [])));
+    if (!added.size) return;
+    setFresh(added);
+    const timer = window.setTimeout(() => setFresh(new Set()), 900);
+    return () => window.clearTimeout(timer);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [idle, key, state.player.day]);
+  return { done: fresh, pulse: fresh.size > 0 };
+}
+
 export function DayPanel({ onNextAction, onOpen }: { onNextAction: () => void; onOpen: (request: PanelRequest) => void }) {
   const state = useGameState();
   const { day, eventQueue, specials, player, trend } = state;
@@ -111,6 +136,11 @@ export function DayPanel({ onNextAction, onOpen }: { onNextAction: () => void; o
   const deals = dealsToDeliver(state);
   const offers = offersOpen(state);
   let n = 0;
+  const just = useJustDone(state, nightModeration);
+  // v0.9: a card that turns up later (a trend starting, a deal accepted) comes in at once, not after the first showing's stagger.
+  const shownOnce = useRef(false);
+  useEffect(() => { shownOnce.current = true; }, []);
+  const late = shownOnce.current;
 
   return (
     <aside className="side" aria-label="Today and notifications">
@@ -126,7 +156,7 @@ export function DayPanel({ onNextAction, onOpen }: { onNextAction: () => void; o
             {DAY_SLOTS.map((slot, index) => {
               const { tx, status } = slotView(state, index, nightModeration);
               return (
-                <li key={slot} className={`slot ${status}`} aria-current={status === 'now' ? 'step' : undefined} title={`${slot}${tx ? `: ${tx}` : ''}`}>
+                <li key={slot} className={`slot ${status} ${just.done.has(index) ? 'just-done' : ''}`} aria-current={status === 'now' ? 'step' : undefined} title={`${slot}${tx ? `: ${tx}` : ''}`}>
                   <span className="dot" />
                   <Icon name={SLOT_ICON[index]} size={16} />
                   <span className="nm">{slot}</span>
@@ -136,7 +166,7 @@ export function DayPanel({ onNextAction, onOpen }: { onNextAction: () => void; o
             })}
           </ol>
 
-          <div className="acts">
+          <div className={`acts ${just.pulse ? 'is-pulse' : ''}`}>
             {dayDone ? (
               <Button onClick={goToSleep} sub={`End Day ${player.day} · see the tally`}>Sleep</Button>
             ) : nightModeration ? (
@@ -157,44 +187,44 @@ export function DayPanel({ onNextAction, onOpen }: { onNextAction: () => void; o
 
       <div className="notes" aria-label="Notifications">
         {eventQueue.length > 0 && (
-          <Note index={n++} tone="alert" icon="warning" cap="Waiting" title={`${eventQueue.length} event${eventQueue.length > 1 ? 's' : ''} waiting`}>
+          <Note late={late} index={n++} tone="alert" icon="warning" cap="Waiting" title={`${eventQueue.length} event${eventQueue.length > 1 ? 's' : ''} waiting`}>
             <span className="mu">Coming up</span>
           </Note>
         )}
         {openSpecials.length > 0 && (
-          <Note index={n++} tone="alert" icon="star" cap="Special action open" title={openSpecials[0].name} onClick={() => onOpen({ id: 'action', tab: 'special' })}>
+          <Note late={late} index={n++} tone="alert" icon="star" cap="Special action open" title={openSpecials[0].name} onClick={() => onOpen({ id: 'action', tab: 'special' })}>
             <span className="mu">{openSpecials.length > 1 ? `and ${openSpecials.length - 1} more · ` : ''}Action → Special</span>
           </Note>
         )}
         {deals.length > 0 && (
-          <Note index={n++} tone="alert" icon="mail" cap="Brand deal to deliver" title={findBrand(deals[0].brandId)?.name ?? 'Brand deal'} onClick={() => onOpen({ id: 'flaunt', tab: 'offers' })}>
+          <Note late={late} index={n++} tone="alert" icon="mail" cap="Brand deal to deliver" title={findBrand(deals[0].brandId)?.name ?? 'Brand deal'} onClick={() => onOpen({ id: 'flaunt', tab: 'offers' })}>
             <span className="mu">{(() => { const e = state.flaunt.offers[deals[0].id]; return e?.dueDay ? `Due by Day ${e.dueDay}` : deals[0].type; })()}{deals.length > 1 ? ` · and ${deals.length - 1} more` : ''}</span>
           </Note>
         )}
         {trend.tag ? (
-          <Note index={n++} icon="trend" cap="Trending today" title={`#${trend.tag}${trend.dayOfTrend > 1 ? ` · day ${trend.dayOfTrend}` : ''}`} onClick={() => onOpen({ id: 'action', tab: 'content' })}>
+          <Note late={late} index={n++} icon="trend" cap="Trending today" title={`#${trend.tag}${trend.dayOfTrend > 1 ? ` · day ${trend.dayOfTrend}` : ''}`} onClick={() => onOpen({ id: 'action', tab: 'content' })}>
             <span className="mu">{trendLine(state)}</span>
           </Note>
         ) : (
-          <Note index={n++} icon="trend" cap="Trending" title="No trend right now">
+          <Note late={late} index={n++} icon="trend" cap="Trending" title="No trend right now">
             <span className="mu">The next one starts on Day {nextTrendDay(state)}</span>
           </Note>
         )}
         {goal ? (
-          <Note index={n++} icon="trophy" cap="Next goal" title={goal.text} onClick={() => onOpen({ id: 'goals' })}>
+          <Note late={late} index={n++} icon="trophy" cap="Next goal" title={goal.text} onClick={() => onOpen({ id: 'goals' })}>
             <span className="meter"><i style={{ width: `${Math.min(100, Math.round((goal.value(state) / goal.target) * 100))}%` }} /></span>
             <span className="mu">{goal.hint}</span>
           </Note>
         ) : tier.next ? (
-          <Note index={n++} icon="trophy" cap="Next goal" title={`Reach ${tier.next}`} onClick={() => onOpen({ id: 'goals' })}>
+          <Note late={late} index={n++} icon="trophy" cap="Next goal" title={`Reach ${tier.next}`} onClick={() => onOpen({ id: 'goals' })}>
             <span className="meter"><i style={{ width: `${Math.round(tier.fraction * 100)}%` }} /></span>
             <span className="mu">{formatNumber(tier.needed)} followers to go</span>
           </Note>
         ) : (
-          <Note index={n++} icon="trophy" cap="Next goal" title="Top tier reached" />
+          <Note late={late} index={n++} icon="trophy" cap="Next goal" title="Top tier reached" />
         )}
         {offers.length > 0 && (
-          <Note index={n++} icon="mail" cap="Brand offers" title={`${offers.length} open to you`} onClick={() => onOpen({ id: 'flaunt', tab: 'offers' })}>
+          <Note late={late} index={n++} icon="mail" cap="Brand offers" title={`${offers.length} open to you`} onClick={() => onOpen({ id: 'flaunt', tab: 'offers' })}>
             <span className="mu">Flaunt → Inbox</span>
           </Note>
         )}

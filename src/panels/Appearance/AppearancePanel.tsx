@@ -16,7 +16,7 @@ import { useGameState } from '../../app/useGameState';
 import { getFollowers } from '../../game/selectors';
 import { formatCompact } from '../../utils/format';
 
-export function AppearancePanel({ onOpen }: PanelProps) {
+export function AppearancePanel({ onOpen, onClose }: PanelProps) {
   const { theme, preview, motion } = useUiSettings();
   const { player } = useGameState();
   const followers = formatCompact(getFollowers(player));
@@ -53,9 +53,9 @@ export function AppearancePanel({ onOpen }: PanelProps) {
 
       <div className="applybar">
         <span className="txt">{previewName ? <>Previewing <span className="pvname">{previewName}</span>. Nothing changes until you apply.</> : 'Pick a theme to preview it on the whole screen.'}</span>
-        <button type="button" className="btn sm" onClick={() => { cancelPreview(); onOpen(null); }}>Cancel</button>
+        <button type="button" className="btn sm" onClick={() => { cancelPreview(); (onClose ?? (() => onOpen(null)))(); }}>Cancel</button>
         {/* Apply becomes the primary only once another theme is previewed. */}
-        <button type="button" className={`btn sm ${preview ? 'pri' : 'off'}`} disabled={!preview} onClick={() => { applyTheme(); onOpen(null); }}>Apply</button>
+        <button type="button" className={`btn sm ${preview ? 'pri' : 'off'}`} disabled={!preview} onClick={() => { applyTheme(); (onClose ?? (() => onOpen(null)))(); }}>Apply</button>
       </div>
     </>
   );

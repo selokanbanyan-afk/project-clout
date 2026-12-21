@@ -9,7 +9,7 @@
 // open with the creator's tier; hiring costs a fee.
 // ─────────────────────────────────────────────────────────────
 
-import { useState, type ReactNode } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import type { PanelProps } from '../../app/panelTypes';
 import { useGameState } from '../../app/useGameState';
 import { Chip, Portrait, Stat } from '../../components/Bits';
@@ -24,6 +24,7 @@ import { hiringFee, staffEffectText, staffEffectValue, staffWage } from '../../g
 import { candidatesFor, hire, letGo, openStaffTier } from '../../game/team';
 import { askConfirm } from '../../components/ConfirmDialog';
 import { formatMoney } from '../../utils/format';
+import { BackButton, useBackKey } from '../../components/BackButton';
 import './TeamPanel.css';
 
 type Person = StaffMember;
@@ -55,10 +56,13 @@ const SECTIONS: { role: TeamRole; title: string }[] = [
   { role: 'Moderator', title: 'Moderators' },
 ];
 
-export function TeamPanel(_props: PanelProps) {
+export function TeamPanel({ request }: PanelProps) {
   const state = useGameState();
   /** null = the team; a role or 'all' = recruiting. */
   const [recruiting, setRecruiting] = useState<TeamRole | 'all' | null>(null);
+  // v0.9: Escape goes back to the team, like "‹ Team"; tapping Team on the dock again does too.
+  useBackKey(recruiting !== null, () => setRecruiting(null));
+  useEffect(() => { if (request.reset) setRecruiting(null); }, [request.reset]);
   const [detail, setDetail] = useState<Person | null>(null);
   const team = state.owned.team;
   const wages = team.reduce((sum, c) => sum + staffWage(c), 0);
@@ -67,7 +71,7 @@ export function TeamPanel(_props: PanelProps) {
     <div className="team">
       <div className="team__top">
         {recruiting ? (
-          <button type="button" className="text-button" onClick={() => setRecruiting(null)}>← Team</button>
+          <BackButton to="Team" onBack={() => setRecruiting(null)} />
         ) : (
           <strong>Your team</strong>
         )}

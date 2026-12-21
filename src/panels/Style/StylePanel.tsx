@@ -11,7 +11,7 @@ import { useState } from 'react';
 import type { PanelProps } from '../../app/panelTypes';
 import { useGameState } from '../../app/useGameState';
 import { Chip } from '../../components/Bits';
-import { Tabs } from '../../components/Tabs';
+import { TabBody, Tabs } from '../../components/Tabs';
 import { PART_NAMES, WARDROBE_SLOTS, findClothing, fitsBody, wearKey, type WardrobeSlot } from '../../data/clothing';
 import { kitWardrobe } from '../../data/character';
 import { CharacterView } from '../../character/CharacterView';
@@ -25,6 +25,7 @@ import { TUTORIAL_GIFT } from '../../data/story/tutorial';
 import './StylePanel.css';
 
 type Tab = 'outfit' | 'looks' | 'saved';
+const STYLE_TABS: Tab[] = ['outfit', 'looks', 'saved'];
 
 export function StylePanel({ onOpen }: PanelProps) {
   const state = useGameState();
@@ -65,6 +66,7 @@ export function StylePanel({ onOpen }: PanelProps) {
         onChange={(k) => setTab(k as Tab)}
       />
 
+      <TabBody tab={tab} order={STYLE_TABS}>
       {tab === 'outfit' && (
         <>
           <div className="style__slots" role="tablist" aria-label="Wardrobe slots" data-tut="style.wardrobe">
@@ -114,6 +116,7 @@ export function StylePanel({ onOpen }: PanelProps) {
           ))}
         </div>
       )}
+      </TabBody>
     </div>
   );
 }

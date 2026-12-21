@@ -1,0 +1,87 @@
+/* v0.9 transitions: the day flow: flow cards, status-row numbers, side column, toasts. Times only from var(--motion-*) tokens; every rule here must also behave with html[data-motion="reduced"] (fades, no movement) and data-motion="off" (instant). */
+
+/* ═══ v0.9 · the day flow ═══════════════════════════════════════════════════
+   FlowLayer (src/flow/FlowLayer.tsx) keeps ONE scrim up for a run of cards and wraps each card in
+   .flow-card (display: contents, so the card is still placed by e2.css). A card that leaves is copied
+   into .flow-ghosts and fades out there. The card is centred with `transform` (e2.css), so the
+   entrance moves it with the separate `translate` and `scale` properties, which add to it. */
+.flow-card, .flow-ghosts { display: contents; }
+@keyframes flow-card-in { from { opacity: 0; translate: 0 14px; scale: .97; } to { opacity: 1; translate: 0 0; scale: 1; } }
+@keyframes flow-card-out { from { opacity: 1; } to { opacity: 0; translate: 0 6px; scale: .985; } }
+@keyframes flow-fade-in { from { opacity: 0; } to { opacity: 1; } }
+@keyframes flow-fade-out { from { opacity: 1; } to { opacity: 0; } }
+@keyframes flow-rise { from { opacity: 0; translate: 0 8px; } to { opacity: 1; translate: 0 0; } }
+.e2 .scrim.flow-scrim { animation: flow-fade-in var(--motion-flow) ease backwards; }
+.e2 .scrim.flow-scrim.is-leaving { animation: flow-fade-out var(--motion-flow-close) var(--motion-ease-in) forwards; pointer-events: none; }
+.e2 .flow-card > .flow { animation: flow-card-in var(--motion-flow) var(--motion-ease-out) backwards; }
+.e2 .flow-ghosts > [data-leaving] { animation: flow-card-out var(--motion-flow-close) var(--motion-ease-in) forwards; pointer-events: none; }
+/* The copy is a still picture of the card: nothing inside it plays again (stars, rises, a video). */
+.e2 .flow-ghosts > [data-leaving] * { animation: none !important; transition: none !important; }
+/* While the card's height changes (FlowLayer useSmoothHeight), its body never shows a scrollbar. */
+.e2 .flow.is-sizing > .wb { overflow: hidden; }
+
+/* An event's outcome rises in after the choice, while the card grows to fit it. */
+.e2 .flow .reward { animation: flow-rise calc(var(--motion-flow) - 40ms) var(--motion-ease-out) backwards; }
+/* A mini-game's tips arrive from its package a moment after the card: they fade in. */
+.e2 .flow .mg-tips { animation: flow-fade-in var(--motion-flow) ease backwards; }
+/* A package mini-game after Start: a quiet placeholder keeps the card's size until the game is drawn, then the game fades in. */
+.e2 .flow .mg-package:not([data-ready]) { min-height: 300px; border-radius: var(--radius); background: linear-gradient(100deg, var(--surface2) 40%, color-mix(in srgb, var(--surface2) 60%, var(--card)) 50%, var(--surface2) 60%) 0 0 / 300% 100%; animation: flow-wait 1.2s linear infinite; }
+.e2 .flow .mg-package[data-ready] { animation: flow-fade-in var(--motion-flow) ease backwards; }
+@keyframes flow-wait { from { background-position: 100% 0; } to { background-position: -50% 0; } }
+/* The event scene: the place fades up once the engine has drawn it (EventScene waits --motion-flow before its people walk in). */
+.e2 .flow .escene .scene-view__frame:not([data-drawn]) { opacity: 0; }
+.e2 .flow .escene .scene-view__frame[data-drawn] { animation: flow-fade-in var(--motion-flow) ease backwards; }
+
+/* CREATE and other things that close the side sheet AND start a card at once: the side column's own
+   slide-in would play under the scrim, two motions at once. The card's entrance is enough. */
+.e2.e2.e2[data-from]:has(> .flow-scrim) .side { animation: none; }
+
+/* ── Sleep → the next morning: a short dark pass, the moon turning into the sun (flow/NightWipe.tsx) ── */
+.e2 .night-wipe { position: absolute; inset: 0; z-index: 40; display: grid; place-items: center; pointer-events: none; background: color-mix(in srgb, var(--lcd) 88%, black); animation: night-wipe calc(var(--motion-flow) * 2 + 160ms) var(--motion-ease-out) forwards; }
+.e2 .night-wipe__glyph { grid-area: 1 / 1; display: grid; place-items: center; width: 96px; height: 96px; }
+.e2 .night-wipe__moon { animation: night-moon calc(var(--motion-flow) * 2 + 160ms) ease forwards; }
+.e2 .night-wipe__sun { opacity: 0; animation: night-sun calc(var(--motion-flow) * 2 + 160ms) ease forwards; }
+@keyframes night-wipe { 0% { opacity: 0; } 25%, 62% { opacity: 1; } 100% { opacity: 0; } }
+@keyframes night-moon { 0%, 30% { opacity: 1; translate: 0 0; rotate: 0deg; } 55%, 100% { opacity: 0; translate: 0 14px; rotate: -30deg; } }
+@keyframes night-sun { 0%, 38% { opacity: 0; translate: 0 14px; } 62% { opacity: 1; translate: 0 0; } 100% { opacity: 0; translate: 0 -4px; } }
+
+/* ── CREATE: a quick camera flash over the Studio before the mini-game card ── */
+.e2 .stage .flash-shot { position: absolute; inset: 0; z-index: 5; pointer-events: none; background: white; opacity: 0; animation: flash-shot 220ms ease-out forwards; }
+@keyframes flash-shot { 0% { opacity: 0; } 25% { opacity: .85; } 100% { opacity: 0; } }
+
+/* ── Status row: numbers and change chips ── */
+/* A change chip never makes its well taller (it hung 3 px below the number's line and pushed the whole row). */
+.e2 .well .val > .delta { margin-block: -6px; }
+/* The new day's number rises into place after the night (Shell DayWell). */
+.e2 .well .lcd.is-new { animation: flow-rise var(--motion-flow) var(--motion-ease-out) calc(var(--motion-flow) * 2) backwards; }
+
+/* ── The Today card ── */
+/* The current slot's highlight moves softly instead of snapping. */
+.e2 .slot { transition: background-color var(--motion-flow) ease, box-shadow var(--motion-flow) ease; }
+.e2 .slot .dot { transition: background-color var(--motion-flow) ease, box-shadow var(--motion-flow) ease; }
+/* A slot that was just used: its dot rings once; Next action pulses once for the next slot. */
+.e2 .slot.just-done .dot { animation: slot-ring 600ms var(--motion-ease-out); }
+@keyframes slot-ring { 0% { outline: 2px solid color-mix(in srgb, var(--go, var(--gain)) 80%, transparent); outline-offset: 0; scale: 1.25; } 100% { outline: 2px solid transparent; outline-offset: 8px; scale: 1; } }
+.e2 .day .acts.is-pulse > :first-child { animation: next-pulse 700ms var(--motion-ease-out) 200ms; }
+@keyframes next-pulse { 0% { outline: 3px solid color-mix(in srgb, var(--pri-c, var(--focus)) 60%, transparent); outline-offset: 0; } 100% { outline: 3px solid transparent; outline-offset: 9px; } }
+
+/* ── Reduced: fades only, nothing moves ── */
+html[data-motion="reduced"] .e2 .flow-card > .flow { animation-name: flow-fade-in; }
+html[data-motion="reduced"] .e2 .flow-ghosts > [data-leaving] { animation-name: flow-fade-out; }
+html[data-motion="reduced"] .e2 :is(.flow .reward, .well .lcd.is-new) { animation-name: flow-fade-in; }
+html[data-motion="reduced"] .e2 :is(.night-wipe__moon, .night-wipe__sun) { translate: none; rotate: none; }
+html[data-motion="reduced"] .e2 .night-wipe__moon { animation-name: flow-fade-out; }
+html[data-motion="reduced"] .e2 :is(.slot.just-done .dot, .day .acts.is-pulse > :first-child) { animation: none; }
+/* ── Off: instant; nothing here may hold anything up ── */
+html[data-motion="off"] .e2 :is(.flow-card > *, .flow-ghosts *, .flow-scrim, .flow .reward, .flow .mg-tips, .flow .mg-package, .flow .escene .scene-view__frame, .night-wipe, .night-wipe *, .flash-shot, .well .lcd, .slot, .slot .dot, .day .acts *) { animation: none !important; transition: none !important; }
+html[data-motion="off"] .e2 .flash-shot { display: none; }
+@media (prefers-reduced-motion: reduce) {
+  .e2 :is(.flow-card > .flow, .flow .reward, .well .lcd.is-new) { animation-name: flow-fade-in; }
+  .e2 :is(.slot.just-done .dot, .day .acts.is-pulse > :first-child, .flash-shot) { animation: none; }
+}
+/* The mini-game card waits for the flash: the scrim and the card start a beat later. */
+.e2 .scrim.flow-scrim[data-flow="minigame"], .e2 .flow-card[data-flow="minigame"] > .flow { animation-delay: 90ms; }
+html[data-motion="reduced"] .e2 .flash-shot { display: none; }
+.e2:has(> .flow-card:empty) > .flow-scrim { display: none; } /* a screen with nothing to show never leaves an empty dim layer */
+html[data-motion="off"] .e2 .flow .escene .scene-view__frame { opacity: 1; }
+.e2 .ncard.late { animation-delay: 0ms; } /* DayPanel: a card arriving later (a trend starting, a deal accepted) comes in at once */

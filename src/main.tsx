@@ -21,6 +21,10 @@ import './styles/e2-motion.css';
 import './styles/e2-scenes.css';
 // Netspace Smooth (ADR-048): the current look, over everything above.
 import './styles/netspace.css';
+// v0.9 transitions: one file per area, loaded last.
+import './styles/motion-front.css';
+import './styles/motion-flow.css';
+import './styles/motion-nav.css';
 
 // Load the last game and autosave from here on (Milestone 6).
 startSaving();

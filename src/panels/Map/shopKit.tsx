@@ -89,15 +89,13 @@ export function ShopStage({ src, spec, actor, className = '', children }: {
   return <div ref={box} className={`cs-stage cs-fixed ${className}`}>{picture}{figure}{children}</div>;
 }
 
-/** The page's header: back to the Map, the shop's name, and what the page adds (trend, home, tokens). */
-export function ShopHeader({ title, onBack, children }: { title: string; onBack: () => void; children?: ReactNode }) {
+/** The page's header: what the page adds (trend, home, tokens) and the cash.
+ *  v0.9: Back ("‹ Map") and the shop's name are in the window's own title bar (PanelFrame), so the
+ *  page has one header; the name stays here for screen readers. `onBack` is kept for the shops' calls. */
+export function ShopHeader({ title, children }: { title: string; onBack?: () => void; children?: ReactNode }) {
   return (
     <div className="cs-hd">
-      <button type="button" className="cs-back" onClick={onBack}>
-        <svg width="15" height="15" viewBox="0 0 16 16" aria-hidden="true"><path d="M10 2 4 8l6 6" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" /></svg>
-        Map
-      </button>
-      <h1>{title}</h1>
+      <h1 className="cs-sr">{title}</h1>
       <span className="cs-sp" />
       {children}
       <CashChip />

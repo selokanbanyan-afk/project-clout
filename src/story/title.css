@@ -6,8 +6,9 @@
    ───────────────────────────────────────────────────────────── */
 
 .e2[data-front="title"] .app > :not(.panel) { visibility: hidden; }
-/* Settings opens over the title, as a window in the middle. */
-.e2[data-front="title"] .app > .panel { position: fixed; z-index: 9; left: 50%; top: 50%; right: auto; bottom: auto; transform: translate(-50%, -50%); width: min(560px, calc(100% - 24px)); height: auto; max-height: calc(100% - 24px); }
+/* Settings opens over the title, as a window in the middle. Centred with the translate property, not transform:
+   the window's unroll animation (e2-motion.css) animates transform and would undo the centring (v0.9). */
+.e2[data-front="title"] .app > .panel { position: fixed; z-index: 9; left: 50%; top: 50%; right: auto; bottom: auto; translate: -50% -50%; transform: none; width: min(560px, calc(100% - 24px)); height: auto; max-height: calc(100% - 24px); }
 .tt { position: fixed; inset: 0; z-index: 8; display: grid; grid-template: 'bar' auto 'main' 1fr 'foot' auto / 100%; padding: 10px; gap: 10px; box-sizing: border-box; }
 .tt-bar { grid-area: bar; position: relative; z-index: 2; }
 .tt-main { grid-area: main; position: relative; z-index: 1; }
@@ -82,9 +83,8 @@
 .tt-theme__sw { width: 22px; height: 22px; border-radius: 50%; flex: none; background: linear-gradient(135deg, var(--color-plate-light) 50%, var(--color-action) 50%); box-shadow: 0 0 0 1.5px var(--color-plate-dark); }
 
 
-/* ── Leaving for the game: the menu lifts away, the bar stays ── */
-.tt[data-screen='leaving'] :is(.tt-col, .tt-foot) { animation: tt-leave .3s ease-in both; }
-.tt[data-screen='leaving'] .tt-glow { animation: tt-fade .3s reverse both; }
+/* ── Leaving (the fade-through's cover, app/front.ts): the menu lifts away as the screen fades ── */
+html[data-curtain='cover'] .tt :is(.tt-col, .tt-foot) { animation: tt-leave var(--motion-scene-out) var(--motion-ease-in) both; }
 
 /* ── Motion ── */
 @keyframes tt-fade { from { opacity: 0; } }
@@ -101,7 +101,7 @@
 html:is([data-motion='reduced'], [data-motion='off']) .tt :is(.tt-mark__top span, .tt-mark__sub, .tt-card, .tt-dlg, .tt-pop) { animation-name: tt-fade; }
 html:is([data-motion='reduced'], [data-motion='off']) .tt-mark__top span { animation: tt-fade .4s both; }
 html:is([data-motion='reduced'], [data-motion='off']) .tt-mark__spark { animation: none; }
-html:is([data-motion='reduced'], [data-motion='off']) .tt[data-screen='leaving'] :is(.tt-col, .tt-foot) { animation: tt-fade .25s reverse both; }
+html[data-motion='reduced'][data-curtain='cover'] .tt :is(.tt-col, .tt-foot) { animation: none; }
 
 /* ── Sizes ── */
 /* Phone portrait: the menu fills the width and sits low, under the thumb. */

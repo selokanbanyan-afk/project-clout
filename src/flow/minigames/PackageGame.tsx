@@ -206,7 +206,9 @@ const HOST_CSS = `
 function fitStage(outer: HTMLElement, host: HTMLElement): () => void {
   const flow = outer.closest<HTMLElement>('.flow');
   const body = outer.closest<HTMLElement>('.wb, .flow__body');
-  const parent = flow?.parentElement;
+  // The box the card is drawn in (v0.9: FlowLayer wraps cards in boxless `display: contents` elements; skip them).
+  let parent = flow?.parentElement ?? null;
+  while (parent && getComputedStyle(parent).display === 'contents') parent = parent.parentElement;
   if (!flow || !body || !parent) return () => undefined;
   let frame = 0;
   const measure = () => {
@@ -345,6 +347,8 @@ export function packageGame(game: GameId) {
           },
         });
         unfit = fitStage(host.current, target);
+        // v0.9: the game is drawn: its placeholder gives way and the game fades in (motion-flow.css).
+        host.current.dataset.ready = '1';
       }).catch((e: Error) => { if (alive) setError(e.message); });
       return () => { alive = false; mounted?.stop(); unfit(); backdrops.clear(); };
       // Mounted once per round: the package keeps its own state.

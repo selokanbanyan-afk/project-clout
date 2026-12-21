@@ -73,23 +73,14 @@
 .sx .rel__who { grid-template-columns: auto minmax(0, 1fr) auto auto; }
 
 /* ── Flaunt motion (Dec 17) ─────────────────────────────────────────────────
-   Screens slide in: forward from the right, Back from the left, tabs in tab-bar order.
-   The tab underline glides to the chosen tab. The relationship panel slides out from
+   (v0.9: screens and tabs move in motion-nav.css: .fz-body[data-dir].) The relationship panel slides out from
    behind the phone (wide screens) and back under it when it closes; the phone glides aside.
    Reduced: fades only. Off, or the device asking for less motion: no motion. */
 .fl2 .fl2__main { overflow: hidden; }
-@keyframes fx-from-right { from { transform: translate3d(36px, 0, 0); opacity: 0; } to { transform: none; opacity: 1; } }
-@keyframes fx-from-left { from { transform: translate3d(-36px, 0, 0); opacity: 0; } to { transform: none; opacity: 1; } }
 @keyframes fx-fade { from { opacity: 0; } to { opacity: 1; } }
-.sx .fx-in--fwd, .sx .fx-in--right { animation: fx-from-right 260ms cubic-bezier(.2, .8, .3, 1) backwards; }
-.sx .fx-in--back, .sx .fx-in--left { animation: fx-from-left 260ms cubic-bezier(.2, .8, .3, 1) backwards; }
 .sx .subbar { animation: fx-fade 200ms ease-out backwards; }
 
 .sx .fx__tabs { position: relative; }
-.sx .fx__ind { position: absolute; left: 0; bottom: 0; z-index: 1; width: calc(100% / 5); height: 3px; border-radius: 3px 3px 0 0;
-               background: var(--color-select); transform: translateX(calc(var(--i, 0) * 100%)); pointer-events: none;
-               transition: transform 280ms cubic-bezier(.2, .8, .3, 1), opacity 160ms ease-out; }
-.sx .fx__tabs.is-stacked .fx__ind { opacity: 0; }
 .sx .fx__tab.is-active { box-shadow: none; }
 .sx .fx__tab { transition: color 160ms ease-out, background-color 160ms ease-out; }
 @keyframes fx-hop { 0% { transform: none; } 40% { transform: translateY(-3px); } 100% { transform: none; } }
@@ -116,11 +107,11 @@
   .sx.rel-host.is-open .rel { animation: rel-sheet-in 260ms cubic-bezier(.2, .8, .3, 1) backwards; }
   .sx.rel-host.is-closing .rel { animation: rel-sheet-out 220ms cubic-bezier(.4, 0, .8, .4) forwards; }
 }
-html[data-motion="reduced"] .sx :is(.fx-in, .subbar, .rel, .fx__tab > :first-child) { animation-name: fx-fade; animation-duration: 120ms; animation-delay: 0s; }
+html[data-motion="reduced"] .sx :is(.subbar, .rel, .fx__tab > :first-child) { animation-name: fx-fade; animation-duration: 120ms; animation-delay: 0s; }
 html[data-motion="reduced"] .sx.rel-host.is-closing .rel { animation: none; opacity: 0; transition: opacity 120ms linear; }
-html[data-motion="reduced"] .sx .fx__ind, html[data-motion="reduced"] .e2 .app > .panel--app { transition-duration: 120ms; }
-html[data-motion="off"] .sx :is(.fx-in, .subbar, .rel, .fx__tab > :first-child, .stage__scrim),
-html[data-motion="off"] .sx .fx__ind, html[data-motion="off"] .e2 .app > .panel--app { animation: none; transition: none; }
+html[data-motion="reduced"] .e2 .app > .panel--app { transition-duration: 120ms; }
+html[data-motion="off"] .sx :is(.subbar, .rel, .fx__tab > :first-child, .stage__scrim),
+html[data-motion="off"] .e2 .app > .panel--app { animation: none; transition: none; }
 @media (prefers-reduced-motion: reduce) {
-  .sx :is(.fx-in, .subbar, .rel, .fx__tab > :first-child, .stage__scrim), .sx .fx__ind, .e2 .app > .panel--app { animation: none; transition: none; }
+  .sx :is(.subbar, .rel, .fx__tab > :first-child, .stage__scrim), .e2 .app > .panel--app { animation: none; transition: none; }
 }

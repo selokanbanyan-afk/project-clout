@@ -19,6 +19,7 @@
 
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import type { RigCharacter } from '../character/characterAssets';
+import MOTION from '../assets/ui/motion.json';
 import { Actor, type ActorMode } from './actor';
 import { CAMERA_X, SCENE_H, SCENE_W, bounce, claim, enterPlace, isTop, loadScene, placeKey, release, sceneGeneration, stepPets, tintForLight, type Live, type PlaceSpec, type SceneApi } from './scene';
 import './SceneView.css';
@@ -113,6 +114,10 @@ export function SceneView({ place, actors, motion, label, onActorClick, walkOnCl
     dropPending: false,
     gen: 0,
     camDrawn: -1,
+    /** v0.9: the light this view last showed (a change fades over --motion-light-change). */
+    light: -1,
+    /** v0.9: the view has followed its character at least once in this place (later big moves glide). */
+    panReady: false,
   });
   const s = live.current;
   s.specs = actors;
@@ -188,13 +193,20 @@ export function SceneView({ place, actors, motion, label, onActorClick, walkOnCl
         setSw(s.sw);
       }
       for (const a of s.actors.values()) { a.maxX = walkMax(s.sw); if (a.tx > a.maxX) a.goTo(a.maxX); }
-      s.cam = null;
+      // v0.9: the same place in another light (night → morning, a slot later): the old picture fades
+      // into the new one instead of cutting. Coming back to the same place in the same light keeps
+      // the picture as it is (the camera in the corner included).
+      const sameWhere = (p.kind === 'home' ? `home:${p.home}` : `loc:${p.id}`) === s.placed;
+      if (sameWhere && s.light >= 0 && s.light !== p.light) fadeFrom(frameEl.current, [back.current, front.current, corner.current]);
+      s.light = p.light;
+      if (!sameWhere || scene.camera === undefined) s.cam = null;
       // Placed while the Studio was covered (the Home screen): drop in when it shows again.
       if (dropped.size) s.dropPending = true;
       // A new place: characters come in at its entry point.
       const where = p.kind === 'home' ? `home:${p.home}` : `loc:${p.id}`;
       if (where !== s.placed) {
         s.placed = where;
+        s.panReady = false;
         const x = scene.entry;
         for (const [k, a] of s.actors) {
           const spec = s.specs.find((q) => q.key === k), to = x + (spec?.offset ?? 0);
@@ -295,6 +307,8 @@ export function SceneView({ place, actors, motion, label, onActorClick, walkOnCl
         if (scene.camera) { const q = RE.overlay(scene.camera, s.tick, 0); s.cam = q ? q.im : null; s.camY = q ? q.y : 0; } else s.cam = null;
         blit(back.current, s.o0);
         blit(front.current, s.o2);
+        // v0.9: the picture is there (a view can fade in on it instead of showing an empty stage, then popping).
+        if (frameEl.current && !frameEl.current.dataset.drawn) frameEl.current.dataset.drawn = '1';
         s.dirty = false;
         s.camDrawn = -1;
       }
@@ -325,9 +339,14 @@ export function SceneView({ place, actors, motion, label, onActorClick, walkOnCl
       const el = frameEl.current, first = list.length ? s.actors.get(s.specs[0]?.key ?? '') : undefined;
       if (el && el.dataset.follow === '1' && first) {
         const k = Number(el.dataset.scale) || 1, want = s.boxW / 2 - (first.x + (s.zoomDx ?? 0)) * k;
-        const pan = Math.round(Math.min(0, Math.max(s.boxW - s.sw * k, want)));
+        let pan = Math.round(Math.min(0, Math.max(s.boxW - s.sw * k, want)));
+        // v0.9: a big move (back from a card, a resize, a character put somewhere else) glides there
+        // over a few frames instead of jumping; walking is followed as it was. The first view of a place snaps.
+        if (s.panReady && s.motion && Math.abs(pan - s.pan) > 24) pan = Math.round(s.pan + (pan - s.pan) * 0.3);
+        s.panReady = true;
         if (pan !== s.pan) { s.pan = pan; el.style.transform = `translateX(${pan}px)`; }
-      } else if (el && s.pan) { s.pan = 0; el.style.transform = ''; }
+      } else if (el && s.pan) { s.pan = 0; s.panReady = false; el.style.transform = ''; }
+      else s.panReady = false;
       // The camera stays in the screen's corner while the view pans (preview 17).
       const cc = corner.current;
       if (cc && s.camDrawn !== s.pan) {
@@ -413,4 +432,29 @@ export function SceneView({ place, actors, motion, label, onActorClick, walkOnCl
       {children}
     </div>
   );
+}
+
+/**
+ * v0.9: the light changed. A still copy of each layer, as it was, is laid just over that layer and fades
+ * out over --motion-light-change while the new light is drawn underneath. The characters' layer is not
+ * copied (someone walking would leave a ghost). Background motion Off: a cut.
+ */
+function fadeFrom(frame: HTMLElement | null, layers: (HTMLCanvasElement | null)[]): void {
+  if (!frame || document.documentElement.getAttribute('data-motion') === 'off') return;
+  frame.querySelectorAll('.scene-view__fade').forEach((old) => old.remove());
+  const ms = MOTION.transitions_v09.light_change_ms;
+  for (const layer of layers) {
+    if (!layer || !layer.width) continue;
+    const copy = document.createElement('canvas');
+    copy.width = layer.width;
+    copy.height = layer.height;
+    copy.className = `${layer.className} scene-view__fade`;
+    copy.setAttribute('aria-hidden', 'true');
+    const g = copy.getContext('2d');
+    if (!g) continue;
+    g.drawImage(layer, 0, 0);
+    layer.after(copy);
+    copy.animate([{ opacity: 1 }, { opacity: 0 }], { duration: ms, easing: 'ease-in-out', fill: 'forwards' });
+    window.setTimeout(() => copy.remove(), ms + 50);
+  }
 }

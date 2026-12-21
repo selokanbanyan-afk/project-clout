@@ -192,8 +192,8 @@ export function ColdOpen({ onOpen, replay = false, onDone }: { onOpen: (r: Panel
     // Settings › Guide replays the story and changes nothing.
     if (replay) { onDone?.(); return; }
     setColdOpenResult(result);
-    hideTitle();
-    onOpen({ id: 'creator' });
+    // v0.9: a dip to night, and the creator is there when it lifts (app/front.ts).
+    hideTitle(() => onOpen({ id: 'creator' }));
   };
   const go = (to: number) => {
     // The viral clip is the moment just seen: the frame as it is when card 4 ends.
@@ -287,7 +287,7 @@ export function Bridge({ card, onNext }: { card: StoryCardDef; onNext: () => voi
         <Buzz />
         <div className="st-panel st-panel--center">
           <p className="st-text">{marked(castText(getState(), card.text))}</p>
-          <button type="button" className="btn pri lg st-next" onClick={onNext} autoFocus>{card.button ?? 'Next'}</button>
+          <button type="button" className="btn pri lg st-next" onClick={() => onNext()} autoFocus>{card.button ?? 'Next'}</button>
         </div>
       </div>
     </div>

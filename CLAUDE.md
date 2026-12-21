@@ -4,7 +4,7 @@ Read this first in every session. The team (Selokan) is learning to program alon
 
 ## Project
 
-Clout Tycoon: a browser-based 2D pixel-art life sim about the business of attention. The full vision is in the Claude project "Selokan Asset Workshop": `docs/GAME_DESIGN_DOCUMENT.md`, `docs/SYSTEMS_DESIGN.md` and `docs/VISUAL_INTERFACE_DESIGN_BIBLE.md` (**v0.7 is current**; v0.8 decisions are in the project's `claude/v0.8-decision-log.md`). Where they disagree, GDD and Systems Design win over the Bible's navigation. Current stage: **v0.8 gameplay prototype**: the full gameplay model with saves, the Netspace Smooth interface (ten themes), the Neon Editorial characters, moving homes and places from the scene engine (preview 17: four times of day, homes up to 660 wide that pan, the camera in the screen's corner; ADR-065), and post pictures captured from the scenes; clothing pictures cut from the rig; the lead's shop pages and the Van's new rules (ADR-064). No backend.
+Clout Tycoon: a browser-based 2D pixel-art life sim about the business of attention. The full vision is in the Claude project "Selokan Asset Workshop": `docs/GAME_DESIGN_DOCUMENT.md`, `docs/SYSTEMS_DESIGN.md` and `docs/VISUAL_INTERFACE_DESIGN_BIBLE.md` (**v0.7 is current**; v0.8 decisions are in the project's `claude/v0.8-decision-log.md`). Where they disagree, GDD and Systems Design win over the Bible's navigation. Current stage: **v0.9 gameplay prototype** (v0.9: transitions and flow, ADR-067): the full gameplay model with saves, the Netspace Smooth interface (ten themes), the Neon Editorial characters, moving homes and places from the scene engine (preview 17: four times of day, homes up to 660 wide that pan, the camera in the screen's corner; ADR-065), and post pictures captured from the scenes; clothing pictures cut from the rig; the lead's shop pages and the Van's new rules (ADR-064). No backend.
 
 ## Interface philosophy
 
@@ -22,7 +22,7 @@ A game screen, not a website or dashboard. Independent layers, combined only in 
 
 Three different things, never confuse them: the **Studio** (main screen), **Home** (housing system: tiers, slots, pets), the **Home furniture store** (a Map destination).
 
-The look is **Netspace Smooth** (ADR-048): `src/styles/netspace.css`, loaded last, over the older sheets; icons in `src/components/smoothIcons.ts`; plate and action colours at the end of `tokens.css`. Bright themes stay bright: use `--card`, `--surface2` and `--ink`, never a fixed dark colour. Flaunt has four tabs (Feed, Discover, Inbox with Offers, Profile) and one row, card and button size (`panels/Flaunt/Rows.tsx`, `flaunt-app.css`). Video posts play (white play button; `world/VideoPlayer.tsx`): a clip from `data/videoClips.ts` chosen from the post's context, never rolled; a video's caption follows its clip (ADR-062). Anything that throws progress away asks first (`askConfirm`). `ui-lab/` holds design studies (Fine Pixel is kept for later) and `ui-lab/game.html`, a test page that never touches saves.
+The look is **Netspace Smooth** (ADR-048): `src/styles/netspace.css`, loaded last, over the older sheets; icons in `src/components/smoothIcons.ts`; plate and action colours at the end of `tokens.css`. Bright themes stay bright: use `--card`, `--surface2` and `--ink`, never a fixed dark colour. Flaunt has four tabs (Feed, Discover, Inbox with Offers, Profile) and one row, card and button size (`panels/Flaunt/Rows.tsx`, `flaunt-app.css`). Video posts play (white play button; `world/VideoPlayer.tsx`): a clip from `data/videoClips.ts` chosen from the post's context, never rolled; a video's caption follows its clip (ADR-062). Anything that throws progress away asks first (`askConfirm`). Transitions (ADR-067): screens fade, never cut; Back, X and Escape go to where a panel was opened from (`from`), with the shared `BackButton`; new motion goes in `styles/motion-front.css`, `motion-flow.css` or `motion-nav.css`, timed by `--motion-*` tokens, fading only in Reduced and instant in Off. `ui-lab/` holds design studies (Fine Pixel is kept for later) and `ui-lab/game.html`, a test page that never touches saves.
 
 ## Rewards and actions
 
@@ -41,7 +41,7 @@ Testers play on Cloudflare (the Worker `project-clout-playtest`, static files fr
 
 ## Stack
 
-React 19 + TypeScript + Vite. Plain CSS with design tokens. No router, no state library, no CSS framework, no Phaser (the character uses the package runtime on a canvas). Vitest for tests. Decisions are in `docs/ARCHITECTURE_DECISIONS.md` (ADR-001 to ADR-066).
+React 19 + TypeScript + Vite. Plain CSS with design tokens. No router, no state library, no CSS framework, no Phaser (the character uses the package runtime on a canvas). Vitest for tests. Decisions are in `docs/ARCHITECTURE_DECISIONS.md` (ADR-001 to ADR-067).
 
 ## Rules
 

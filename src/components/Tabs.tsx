@@ -1,6 +1,6 @@
 import './Tabs.css';
 
-import { useRef } from 'react';
+import { useRef, type ReactNode } from 'react';
 import { useScrollTopOn } from '../utils/scrollTop';
 
 type TabsProps<T extends string> = {
@@ -20,7 +20,7 @@ export function Tabs<T extends string>({ tabs, active, onChange, tutPrefix }: Ta
   const bar = useRef<HTMLDivElement>(null);
   useScrollTopOn(bar, active);
   return (
-    <div ref={bar} className="tabs" role="tablist">
+    <div ref={bar} className="tabs" role="tablist" style={{ ['--tab-i' as string]: Math.max(0, tabs.findIndex((t) => t.key === active)), ['--tab-n' as string]: tabs.length }}>
       {tabs.map((tab) => (
         <button
           key={tab.key}
@@ -34,6 +34,24 @@ export function Tabs<T extends string>({ tabs, active, onChange, tutPrefix }: Ta
           {tab.label}
         </button>
       ))}
+    </div>
+  );
+}
+
+/**
+ * v0.9: what a tab shows. A new tab's content fades in (--motion-tab), moving a few pixels from the
+ * side of the tab it came from (Full motion only; Reduced fades; Off cuts). Content that stays on the
+ * same tab never replays it.
+ *   <TabBody tab={tab} order={['a', 'b']}>{tab === 'a' && …}</TabBody>
+ */
+export function TabBody({ tab, order, children, className = '' }: { tab: string; order: readonly string[]; children: ReactNode; className?: string }) {
+  const last = useRef({ tab, dir: 'none' as 'none' | 'fwd' | 'back' });
+  if (last.current.tab !== tab) {
+    last.current = { tab, dir: order.indexOf(tab) >= order.indexOf(last.current.tab) ? 'fwd' : 'back' };
+  }
+  return (
+    <div key={tab} className={`tab-body ${className}`} role="tabpanel" data-dir={last.current.dir}>
+      {children}
     </div>
   );
 }

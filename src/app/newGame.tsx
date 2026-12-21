@@ -38,6 +38,6 @@ export function confirmLeaveCreator(close: () => void): void {
     body: 'Nothing is saved yet.',
     confirm: 'Back to title',
     keep: 'Stay',
-    onConfirm: () => { close(); showTitle(); },
+    onConfirm: () => showTitle(close), // v0.9: the creator closes at the fade's switch, out of sight
   });
 }

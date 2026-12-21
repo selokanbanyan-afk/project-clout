@@ -13,11 +13,14 @@ import { JOBS, type JobDef } from '../../data/actions';
 import { startAction } from '../../game/commands';
 import { describeRequirements, jobPay, meetsRequirements, slotsLeft } from '../../game/selectors';
 import { formatMoney } from '../../utils/format';
+import { BackButton, useBackKey } from '../../components/BackButton';
 
 export function JobsTab({ onCommitted }: { onCommitted: () => void }) {
   const state = useGameState();
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const selected = JOBS.find((j) => j.id === selectedId);
+  // v0.9: Escape goes back to the jobs, like "‹ Jobs".
+  useBackKey(Boolean(selected), () => setSelectedId(null));
   const jobs = JOBS.filter((j) => !j.niche || j.niche === state.player.niche || j.niche === state.player.niche2);
 
   if (selected) return <JobDetail job={selected} onBack={() => setSelectedId(null)} onCommitted={onCommitted} />;
@@ -61,7 +64,7 @@ function JobDetail({ job, onBack, onCommitted }: { job: JobDef; onBack: () => vo
 
   return (
     <>
-      <button type="button" className="text-button" onClick={onBack}>← Jobs</button>
+      <BackButton to="Jobs" onBack={onBack} />
       <div className="job-detail">
         <h3>{job.name}</h3>
         <span className="job-card__pay">{formatMoney(jobPay(state, job))}</span>

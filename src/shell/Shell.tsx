@@ -31,6 +31,7 @@ import type { GameState } from '../game/types';
 import { formatCompact, formatMoney, formatMoneyChange, formatNumber, formatPercent } from '../utils/format';
 import { dueTonight, livingCostsToday } from './cashLedger';
 import { useChangeFeedback, type Chip } from './useChangeFeedback';
+import { NAV_MS, usePresence } from '../components/navMotion';
 
 type Open = (request: PanelRequest | null) => void;
 export type WellId = 'followers' | 'cash' | 'heat';
@@ -166,11 +167,13 @@ function HeatWell(props: WellProps) {
 function DayWell() {
   const { player } = useGameState();
   const date = calendar(player.day);
+  // v0.9: a new day's number rises into place (after the night wipe); the first one shown just sits there.
+  const first = useRef(player.day);
   return (
     <div className="well min" title={`${date.label} · week day ${date.dayOfWeek} of 7`}>
       <WellIcon name="calendar" />
       <span className="cap"><span className="lg">{date.season} · Year {date.year}</span><span className="sh">{date.season}</span></span>
-      <span className="val num"><span className="lcd">DAY {player.day}</span></span>
+      <span className="val num"><span key={player.day} className={`lcd ${player.day !== first.current ? 'is-new' : ''}`}>DAY {player.day}</span></span>
       <span className="sub">
         <span className="meter"><i style={{ width: `${Math.round(date.seasonFraction * 100)}%` }} /></span>
         {date.dayOfSeason} of {DAYS_PER_SEASON}
@@ -226,8 +229,9 @@ function PopoverBody({ id, go }: { id: WellId; go: (r: PanelRequest) => void }) 
   );
 }
 
-/** Opens under its well; closes on Escape, a click outside, or a second click on the well. */
-function Popover({ id, hud, onOpen, close }: { id: WellId; hud: HTMLElement | null; onOpen: Open; close: () => void }) {
+/** Opens under its well; closes on Escape, a click outside, or a second click on the well.
+ *  v0.9: it fades in from its well and fades out (--motion-popover-close) when it closes. */
+function Popover({ id, hud, onOpen, close, leaving }: { id: WellId; hud: HTMLElement | null; onOpen: Open; close: () => void; leaving?: boolean }) {
   const ref = useRef<HTMLDivElement>(null);
   const [place, setPlace] = useState<CSSProperties>({});
   useLayoutEffect(() => {
@@ -241,6 +245,7 @@ function Popover({ id, hud, onOpen, close }: { id: WellId; hud: HTMLElement | nu
     setPlace({ ['--pop-left' as string]: `${left}px`, ['--pop-top' as string]: `${w.bottom - a.top + 10}px`, ['--pop-arrow' as string]: `${Math.max(14, Math.min(width - 28, w.left - a.left - left + 30))}px` });
   }, [id, hud]);
   useEffect(() => {
+    if (leaving) return;
     const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') { e.stopPropagation(); close(); } };
     const onDown = (e: PointerEvent) => {
       const t = e.target as HTMLElement;
@@ -250,9 +255,9 @@ function Popover({ id, hud, onOpen, close }: { id: WellId; hud: HTMLElement | nu
     window.addEventListener('keydown', onKey, true);
     window.addEventListener('pointerdown', onDown);
     return () => { window.removeEventListener('keydown', onKey, true); window.removeEventListener('pointerdown', onDown); };
-  }, [close, id]);
+  }, [close, id, leaving]);
   return (
-    <div ref={ref} className="pop" role="dialog" aria-label={`${id} detail`} style={place}>
+    <div ref={ref} className="pop" role="dialog" aria-label={`${id} detail`} style={place} data-leaving={leaving || undefined} inert={leaving || undefined}>
       <PopoverBody id={id} go={(r) => { close(); onOpen(r); }} />
     </div>
   );
@@ -260,13 +265,15 @@ function Popover({ id, hud, onOpen, close }: { id: WellId; hud: HTMLElement | nu
 
 // ── The HUD row ──────────────────────────────────────────────
 
-export function Hud({ request, onOpen, menuOpen, onMenu }: { request: PanelRequest | null; onOpen: Open; menuOpen: boolean; onMenu: () => void }) {
+/** `onOpenDetail`: a popover's link opens its panel remembering the panel behind it (Back returns there; v0.9). */
+export function Hud({ request, onOpen, onOpenDetail = onOpen, menuOpen, onMenu }: { request: PanelRequest | null; onOpen: Open; onOpenDetail?: Open; menuOpen: boolean; onMenu: () => void }) {
   const state = useGameState();
   const { player } = state;
   const [open, setOpen] = useState<WellId | null>(null);
   const hud = useRef<HTMLElement>(null);
   const waiting = goalsWaiting(state);
   const wells: WellProps = { open, onToggle: (id) => setOpen(open === id ? null : id) };
+  const pop = usePresence(open, NAV_MS.popoverClose);
 
   return (
     <>
@@ -291,30 +298,35 @@ export function Hud({ request, onOpen, menuOpen, onMenu }: { request: PanelReque
           <i />Menu{waiting > 0 && <span className="dotg" aria-label="A goal message is waiting" />}
         </button>
       </section>
-      {open && <Popover id={open} hud={hud.current} onOpen={onOpen} close={() => setOpen(null)} />}
+      {pop.value && <Popover key={pop.value} id={pop.value} hud={hud.current} onOpen={onOpenDetail} close={() => setOpen(null)} leaving={pop.leaving} />}
     </>
   );
 }
 
 // ── Phones: the Menu ─────────────────────────────────────────
 
-export function MenuSheet({ onOpen, close }: { onOpen: Open; close: () => void }) {
+/** v0.9: a scrim behind it closes it on a click; it fades out when it closes (`leaving`); a panel open behind it stays. */
+export function MenuSheet({ onOpen, close, leaving }: { onOpen: Open; close: () => void; leaving?: boolean }) {
   const state = useGameState();
   const ui = useUiSettings();
   const { player } = state;
   const waiting = goalsWaiting(state);
   const date = calendar(player.day);
   useEffect(() => {
+    if (leaving) return;
     const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') { e.stopPropagation(); close(); } };
     window.addEventListener('keydown', onKey, true);
     return () => window.removeEventListener('keydown', onKey, true);
-  }, [close]);
-  const go = (r: PanelRequest) => { close(); onOpen(r); };
+  }, [close, leaving]);
+  // A page opened from the Menu shows "‹ Menu": Back, X and Escape bring the Menu back.
+  const go = (r: PanelRequest) => { close(); onOpen({ ...r, from: 'menu' }); };
   const theme = THEMES.find((t) => t.id === ui.theme)?.name;
   const motion = MOTION_OPTIONS.find((m) => m.id === ui.motion)?.name;
 
   return (
-    <section className="panel win half menu-sheet" aria-label="Menu">
+    <>
+    <div className="menu-scrim" data-leaving={leaving || undefined} onClick={leaving ? undefined : close} aria-hidden="true" />
+    <section className="panel win half menu-sheet" aria-label="Menu" data-leaving={leaving || undefined} inert={leaving || undefined}>
       <header className="wh">
         <h2>Menu</h2>
         <button type="button" className="x" onClick={close} aria-label="Close" />
@@ -347,5 +359,6 @@ export function MenuSheet({ onOpen, close }: { onOpen: Open; close: () => void }
         </button>
       </div>
     </section>
+    </>
   );
 }

@@ -13,6 +13,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import type { PanelProps } from '../../app/panelTypes';
 import { useGameState } from '../../app/useGameState';
 import { Icon, type IconName } from '../../components/Icon';
+import { BackButton } from '../../components/BackButton';
 import { PersonPic } from '../../character/PersonPic';
 import { findCreator } from '../../data/creators';
 import { findTrend } from '../../data/trends';
@@ -58,10 +59,18 @@ export function FlauntApp({ request, onOpen }: PanelProps) {
   // Every screen keeps its place: Back to the feed lands on the post you left.
   useLayoutEffect(() => { if (body.current && top?.type !== 'thread') body.current.scrollTop = places.current[key] ?? 0; }, [key]);
   const keep = () => { if (body.current) places.current[key] = body.current.scrollTop; };
-  const push = (s: Screen) => { keep(); places.current[`${stack.length + 1}:${s.type}:${'id' in s ? s.id : 'from' in s ? s.from : s.whose}`] = 0; setStack((x) => [...x, s]); };
-  const back = () => setStack((x) => x.slice(0, -1));
-  const goTab = (t: Tab) => { keep(); places.current[`tab:${t}`] = t === tab && !top ? 0 : places.current[`tab:${t}`] ?? 0; if (t === tab && !top && body.current) body.current.scrollTop = 0; setTab(t); setStack([]); };
+  // v0.9: the new screen fades in from the side it comes from (forward from the right, Back from the left).
+  const dir = useRef<'fwd' | 'back'>('fwd');
+  const push = (s: Screen) => { dir.current = 'fwd'; keep(); places.current[`${stack.length + 1}:${s.type}:${'id' in s ? s.id : 'from' in s ? s.from : s.whose}`] = 0; setStack((x) => [...x, s]); };
+  const back = () => { dir.current = 'back'; setStack((x) => x.slice(0, -1)); };
+  const goTab = (t: Tab) => { dir.current = TABS.findIndex((x) => x.key === t) >= TABS.findIndex((x) => x.key === tab) && !top ? 'fwd' : 'back'; keep(); places.current[`tab:${t}`] = t === tab && !top ? 0 : places.current[`tab:${t}`] ?? 0; if (t === tab && !top && body.current) body.current.scrollTop = 0; setTab(t); setStack([]); };
   const swap = (s: Screen) => setStack((x) => [...x.slice(0, -1), s]);
+
+  // v0.9: tapping Flaunt on the dock again goes back to the tab's first screen, or to its top.
+  useEffect(() => {
+    if (!request.reset) return;
+    if (stack.length) { dir.current = 'back'; setStack([]); } else if (body.current) body.current.scrollTop = 0;
+  }, [request.reset]); // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => {
     if (!stack.length) return;
@@ -77,13 +86,17 @@ export function FlauntApp({ request, onOpen }: PanelProps) {
   const profile = { ...post, onOpenList: (whose: string, filter: FollowFilter) => push({ type: 'list', whose, filter }), onOpenThread: (from: string) => push({ type: 'thread', from }), onHangout: (id: string) => onOpen({ id: 'action', tab: 'hangouts', person: id }), onMake: make, onEdit: () => onOpen({ id: 'profile' }) };
   const unread = unreadThreads(state);
   const due = acceptedOffers(state).length;
+  // Back names where it goes: the screen before, or the tab.
+  const under = stack[stack.length - 2];
+  const backTo = !under ? TABS.find((t) => t.key === tab)?.label ?? 'Back'
+    : under.type === 'post' ? 'Post' : under.type === 'list' ? 'People' : findCreator(under.type === 'thread' ? under.from : under.id)?.handle ?? 'Back';
   const who = top?.type === 'person' ? top.id : top?.type === 'thread' ? top.from : null;
 
   return (
     <div className="flaunt sx fz">
       {top ? (
         <div className="fz-top fz-top--back">
-          <button type="button" className="fz-back" onClick={back}><Icon name="back" size={16} />Back</button>
+          <BackButton className="fz-back" to={backTo} onBack={back} />
           {top.type === 'thread' ? <button type="button" className="fz-where" onClick={() => push({ type: 'person', id: top.from, view: 'posts' })} title="Open profile"><PersonPic id={top.from} /><b>{findCreator(top.from)?.handle}</b></button>
             : <b className="fz-where">{who ? findCreator(who)?.handle : top.type === 'list' ? (top.whose === ME ? 'Your people' : findCreator(top.whose)?.handle) : 'Post'}</b>}
         </div>
@@ -92,7 +105,7 @@ export function FlauntApp({ request, onOpen }: PanelProps) {
           {TABS.map((t) => <button key={t.key} type="button" className={tab === t.key ? 'is-on' : ''} data-tut={`flaunt.tab.${t.key}`} aria-current={tab === t.key ? 'page' : undefined} onClick={() => goTab(t.key)}><Icon name={t.icon} size={16} /><span>{t.label}</span>{t.key === 'inbox' && unread + due > 0 && <i aria-label={`${unread + due} waiting`}>{unread + due}</i>}</button>)}
         </nav>
       )}
-      <div ref={body} key={key} className="fz-body" onScroll={(e) => { places.current[key] = e.currentTarget.scrollTop; }}>
+      <div ref={body} key={key} className="fz-body" data-dir={dir.current} onScroll={(e) => { places.current[key] = e.currentTarget.scrollTop; }}>
         {top?.type === 'post' ? <PostScreen id={top.id} {...post} />
           : top?.type === 'person' ? <Profile id={top.id} view={top.view} onView={(view) => swap({ ...top, view })} {...profile} />
           : top?.type === 'list' ? <FollowList whose={top.whose} filter={top.filter} onFilter={(filter) => swap({ ...top, filter })} onOpenCreator={openCreator} onDiscover={() => goTab('discover')} />

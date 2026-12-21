@@ -16,9 +16,16 @@
 // slot's light, and the Background motion setting. Travel stays
 // instant: a store opens on the click (onPlace), while the character
 // sets off walking there.
+//
+// v0.9 (transitions): the town stays mounted under an open store (still,
+// motion off while covered), so leaving a store never reloads the town
+// or moves the character; the store fades in over it and out again.
+// Back to the town is the window's own Back ("‹ Map"; App.tsx), and
+// Escape goes the same way. The open store is the request's `store`.
 // ─────────────────────────────────────────────────────────────
 
 import { useEffect, useRef, useState } from 'react';
+import { NAV_MS, usePresence } from '../../components/navMotion';
 import { tutorialSignal } from '../../game/commands';
 import type { PanelProps, StoreId } from '../../app/panelTypes';
 import { useGameState } from '../../app/useGameState';
@@ -60,9 +67,10 @@ const townOf = (id: StoreId): TownPlaceId | undefined => DESTINATIONS.find((d) =
 export function MapPanel({ request, onOpen }: PanelProps) {
   const state = useGameState();
   const motion = useUiSettings().motion !== 'off';
-  const [store, setShown] = useState<StoreId | null>(request.store ?? null);
-  // The address bar reads the request, so opening or leaving a store updates it too (same panel: no remount).
-  const setStore = (next: StoreId | null) => { setShown(next); onOpen(next ? { id: 'map', store: next } : { id: 'map' }); };
+  // The store comes from the request (the address bar, Back and Escape read it too; same panel: no remount).
+  const store = request.store ?? null;
+  const setStore = (next: StoreId | null) => onOpen(next ? { id: 'map', store: next } : { id: 'map' });
+  const shop = usePresence(store, NAV_MS.sheetClose);
   // Where the character stands on the town: the last store visited (at first the town's own start,
   // the furniture store; the Studio is not on the map since town map v1.1).
   const [at, setAt] = useState<TownPlaceId | undefined>(request.store ? townOf(request.store) : undefined);
@@ -81,39 +89,39 @@ export function MapPanel({ request, onOpen }: PanelProps) {
   const townDay = { season: today.season.toLowerCase() as TownSeason, day: firstDay ? 2 : today.dayOfSeason };
   const time = (DAY_SLOTS[Math.min(state.day.slotIndex, DAY_SLOTS.length - 1)] ?? 'Morning').toLowerCase() as TownTime;
 
-  if (store) {
-    const back = () => setStore(null);
-    // v0.8 (shops package, ADR-064): each shop page brings its own header and two windows.
-    return (
-      <div className="ct-shops cs-page">
-        {store === 'clothing' && <ClothingStore onBack={back} />}
-        {store === 'furniture' && <FurnitureStore onBack={back} />}
-        {store === 'equipment' && <ElectronicStore onBack={back} />}
-        {store === 'realestate' && <RealEstateOffice onBack={back} />}
-        {store === 'van' && <VanStore onBack={back} />}
-      </div>
-    );
-  }
-
+  const back = () => setStore(null);
+  const open = shop.value;
   return (
-    <div className="town">
-      <div className="town__map" role="group" aria-label="Town map">
-        <TownMap
-          calendar={townDay}
-          time={time}
-          motion={motion ? undefined : false}
-          place={at}
-          places={PLACE_OPTIONS}
-          footer={false}
-          whole
-          onPlace={(id) => {
-            const next = storeOf(id);
-            setAt(id);
-            if (next) setStore(next);
-            else onOpen(null);
-          }}
-        />
+    <div className="map-stack">
+      <div className="town" inert={store ? true : undefined} aria-hidden={store ? true : undefined}>
+        <div className="town__map" role="group" aria-label="Town map">
+          <TownMap
+            calendar={townDay}
+            time={time}
+            motion={motion && !store ? undefined : false}
+            place={at}
+            places={PLACE_OPTIONS}
+            footer={false}
+            whole
+            onPlace={(id) => {
+              const next = storeOf(id);
+              setAt(id);
+              if (next) setStore(next);
+              else onOpen(null);
+            }}
+          />
+        </div>
       </div>
+      {/* v0.8 (shops package, ADR-064): each shop page brings its own header and two windows. */}
+      {open && (
+        <div key={open} className="ct-shops cs-page map-shop" data-leaving={shop.leaving || undefined} inert={shop.leaving || undefined}>
+          {open === 'clothing' && <ClothingStore onBack={back} />}
+          {open === 'furniture' && <FurnitureStore onBack={back} />}
+          {open === 'equipment' && <ElectronicStore onBack={back} />}
+          {open === 'realestate' && <RealEstateOffice onBack={back} />}
+          {open === 'van' && <VanStore onBack={back} />}
+        </div>
+      )}
     </div>
   );
 }

@@ -4,6 +4,8 @@
 // backup, copies and pastes save codes, and starts a new game
 // (M10: New game opens the character creator). M9: two Settings rows (Save and load,
 // New game); loading a code and a new game are confirmed (V3).
+// v0.9: Title screen goes back to the main menu (no question: the game is
+// already saved after every change); every switch fades through (app/front.ts).
 // ─────────────────────────────────────────────────────────────
 
 import { useState } from 'react';
@@ -12,7 +14,7 @@ import type { PanelProps } from '../../app/panelTypes';
 import { loadGame, resetGame } from '../../game/commands';
 import { beginSaving, canSave, describeSave, exportCode, importCode, loadBackup } from '../../game/save';
 import { confirmNewGame } from '../../app/newGame';
-import { hideTitle, showColdOpen } from '../../app/front';
+import { hideTitle, showColdOpen, showTitle, useFront } from '../../app/front';
 import { useGameState } from '../../app/useGameState';
 import { askConfirm } from '../../components/ConfirmDialog';
 
@@ -28,6 +30,7 @@ export function SavesSection({ close, onOpen }: { close: () => void; onOpen: Pan
   const [message, setMessage] = useState<string | null>(null);
   const backup = describeSave('backup');
   const current = describeSave('save');
+  const inGame = useFront() === null;
 
   const load = () => {
     const { state: loaded, error } = importCode(pasted);
@@ -39,7 +42,7 @@ export function SavesSection({ close, onOpen }: { close: () => void; onOpen: Pan
       body: <>It replaces the current game ({state.player.handle}, day {state.player.day}) with {loaded.player.handle}, day {loaded.player.day}. This morning’s backup is kept.</>,
       confirm: 'Load the code',
       keep: 'Cancel',
-      onConfirm: () => { loadGame(loaded); beginSaving(); hideTitle(); close(); },
+      onConfirm: () => hideTitle(() => { loadGame(loaded); beginSaving(); close(); }),
     });
   };
 
@@ -49,15 +52,25 @@ export function SavesSection({ close, onOpen }: { close: () => void; onOpen: Pan
     body: <>It replaces the autosave of {state.player.handle} (day {state.player.day}). This morning’s backup is kept until tomorrow.</>,
     confirm: 'Start new game',
     keep: 'Keep playing',
-    onConfirm: () => { resetGame(start); beginSaving(); hideTitle(); close(); },
+    onConfirm: () => hideTitle(() => { resetGame(start); beginSaving(); close(); }),
   });
 
   // M10: New game opens the character creator; the game is replaced only when the creator starts Day 1.
   // M13: the same confirmation as the title screen's New Game.
-  const newGame = () => confirmNewGame(() => { onOpen(null); showColdOpen(); });
+  const newGame = () => confirmNewGame(() => showColdOpen(() => onOpen(null)));
 
   return (
     <>
+    {/* v0.9: back to the main menu. Nothing to confirm: the game saved itself after the last change. */}
+    {inGame && (
+      <section className="settings-row" aria-label="Title screen">
+        <h3 className="settings-row__title">Title screen</h3>
+        <div className="row" style={{ gap: 'var(--space-2)', flexWrap: 'wrap', alignItems: 'center' }}>
+          <Button variant="secondary" onClick={() => showTitle(close)}>Title screen</Button>
+          {canSave() && <span className="small muted">Your game is saved.</span>}
+        </div>
+      </section>
+    )}
     <section className="settings-row" aria-label="Save and load">
       <h3 className="settings-row__title">Save and load</h3>
       <p className="settings-row__note">
@@ -69,7 +82,7 @@ export function SavesSection({ close, onOpen }: { close: () => void; onOpen: Pan
           variant="secondary"
           disabled={!backup || state.flow.phase !== 'idle'}
           title={backup ? `${backup.handle}, day ${backup.day}` : 'A backup is kept from the second day on'}
-          onClick={() => { const b = loadBackup(); if (b) { loadGame(b); beginSaving(); hideTitle(); close(); } }}
+          onClick={() => { const b = loadBackup(); if (b) hideTitle(() => { loadGame(b); beginSaving(); close(); }); }}
         >
           Load this morning’s backup{backup ? ` (day ${backup.day})` : ''}
         </Button>

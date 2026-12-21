@@ -10,6 +10,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useGameState } from '../../app/useGameState';
 import { useUiSettings } from '../../app/uiSettings';
+import MOTION from '../../assets/ui/motion.json';
 import type { RigCharacter } from '../../character/characterAssets';
 import { kitWardrobe, rigCharacter } from '../../data/character';
 import type { GameEvent } from '../../data/events';
@@ -69,13 +70,23 @@ export function EventScene({ event, chosen, variant, label }: Props) {
   // eslint-disable-next-line react-hooks/exhaustive-deps
   [api, where, slot, homeId, kind]);
 
+  // v0.9: the card rises in first (--motion-flow) and the place fades up once the engine has drawn it
+  // (motion-flow.css); the opening's beats count from the end of the card's entrance, so they aren't
+  // over before the card can be seen. Off: no wait.
+  const [ready, setReady] = useState(!motion);
+  useEffect(() => {
+    if (ready) return;
+    const timer = window.setTimeout(() => setReady(true), MOTION.transitions_v09.flow_ms);
+    return () => window.clearTimeout(timer);
+  }, [ready]);
+
   const beats: Beat[] = useMemo(() => chosen === null ? openingBeats(event, kind) : choiceBeats(event, chosen, variant, kind), [event, chosen, variant, kind]);
   const [clock, setClock] = useState<{ of: Beat[]; t: number }>({ of: beats, t: 0 });
   useEffect(() => {
-    if (!motion) return;
+    if (!motion || !ready) return;
     const timers = beats.filter((b) => b.at > 0).map((b) => window.setTimeout(() => setClock({ of: beats, t: b.at }), b.at * 1000));
     return () => timers.forEach((id) => window.clearTimeout(id));
-  }, [beats, motion]);
+  }, [beats, motion, ready]);
   const t = !motion ? Infinity : clock.of === beats ? clock.t : 0;
   const now = stageAt(beats, t);
   const gone = beats.some((b) => b.leave && b.at <= t);

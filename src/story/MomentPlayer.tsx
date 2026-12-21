@@ -7,10 +7,13 @@
 // the gift. "Skip" goes straight to the title. Background motion Off:
 // one still per part, moved on by clicks. Screen readers hear one
 // sentence about it. The look is the cold open's (coldopen.css) plus moments.css.
+// v0.9: it fades in over the game (the picture fades up once it is drawn)
+// and fades out again before the game goes on (motion-front.css).
 // ─────────────────────────────────────────────────────────────
 
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { useUiSettings } from '../app/uiSettings';
+import MOTION from '../assets/ui/motion.json';
 import { allSets } from './cinema/cards';
 import { Stage } from './cinema/engine';
 import type { ReadyMoment } from './moments';
@@ -18,6 +21,8 @@ import './coldopen.css';
 import './moments.css';
 
 const CLICK_GAP_MS = 250;
+/** The fade out before the game goes on (the same as --motion-scene-out). */
+const LEAVE_MS = MOTION.transitions_v09.scene_out_ms;
 
 export function MomentPlayer({ moment, kicker, title, children, button = 'Keep going', onDone }: {
   moment: ReadyMoment;
@@ -31,6 +36,8 @@ export function MomentPlayer({ moment, kicker, title, children, button = 'Keep g
   const still = useUiSettings().motion === 'off';
   const part = useRef(0);
   const [card, setCard] = useState(false);
+  const [loaded, setLoaded] = useState(false);
+  const [leaving, setLeaving] = useState(false);
   const root = useRef<HTMLDivElement>(null), canvas = useRef<HTMLCanvasElement>(null), stage = useRef<Stage | null>(null);
   const lastClick = useRef(0);
 
@@ -45,6 +52,7 @@ export function MomentPlayer({ moment, kicker, title, children, button = 'Keep g
     st.load(...allSets([tl])).then(() => {
       if (!alive) return;
       st.play(tl, still ? tl.still : null);
+      setLoaded(true);
       // The picture leads: the parts and the title follow its clock.
       if (!still) timer = window.setInterval(() => {
         const t = st.time;
@@ -66,6 +74,15 @@ export function MomentPlayer({ moment, kicker, title, children, button = 'Keep g
     else { if (!still) jump(tl.end!); setCard(true); }
   };
   const skip = () => { if (!still) jump(tl.end!); setCard(true); };
+  // Keep going: fade out, then the game goes on (at once with motion off: no animation to wait for).
+  const leaveTimer = useRef(0);
+  useEffect(() => () => window.clearTimeout(leaveTimer.current), []);
+  const finish = () => {
+    if (leaving) return;
+    if (still) { onDone(); return; }
+    setLeaving(true);
+    leaveTimer.current = window.setTimeout(onDone, LEAVE_MS);
+  };
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -77,9 +94,9 @@ export function MomentPlayer({ moment, kicker, title, children, button = 'Keep g
   });
 
   return (
-    <div className={`st st--moment ${still ? 'is-still' : ''} ${card ? 'is-card' : 'is-tap'}`} ref={root} role="dialog" aria-modal="true" aria-label={title}
+    <div className={`st st--moment ${still ? 'is-still' : ''} ${card ? 'is-card' : 'is-tap'} ${leaving ? 'is-leaving' : ''}`} ref={root} role="dialog" aria-modal="true" aria-label={title}
       onClick={(e) => { if (!(e.target as HTMLElement).closest('button')) advance(); }}>
-      <div className="st-back">
+      <div className={`st-back ${loaded ? '' : 'is-off'}`}>
         <canvas ref={canvas} className="st-cine" role="img" aria-label={about} />
         <div className="st-vignette" />
       </div>
@@ -90,7 +107,7 @@ export function MomentPlayer({ moment, kicker, title, children, button = 'Keep g
           <span className="mo-kicker">{kicker}</span>
           <h2 className="mo-title" aria-label={title}>{title.split(' ').map((w, i) => <span key={i} aria-hidden="true" style={{ animationDelay: `${i * 130}ms` }}>{w}</span>)}</h2>
           {children && <div className="mo-body">{children}</div>}
-          <button type="button" className="btn pri lg mo-go" onClick={onDone} autoFocus>{button}</button>
+          <button type="button" className="btn pri lg mo-go" onClick={finish} autoFocus>{button}</button>
         </div>
       )}
     </div>

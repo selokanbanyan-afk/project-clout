@@ -199,6 +199,14 @@
   --motion-sheet-close: 160ms;          /* NEW */
   --motion-popover-close: 120ms;        /* NEW: popovers and the phone menu */
   --motion-press: 80ms;                 /* NEW */
+  /* v0.9 transitions (the transitions audit, Dec 21): */
+  --motion-scene: 350ms;                /* fade-through between front screens (title, cold open, creator, game, cutscenes) */
+  --motion-scene-out: 250ms;            /* the leaving half of a fade-through */
+  --motion-flow: 280ms;                 /* a day-flow card in, and one card cross-fading into the next */
+  --motion-flow-close: 180ms;           /* a day-flow card leaving */
+  --motion-screen: 280ms;               /* a full screen (Flaunt, Map, Team, Home) opening */
+  --motion-tab: 150ms;                  /* tab content cross-fade inside a panel */
+  --motion-light-change: 500ms;         /* the Studio's light changing (night to morning) */
   --motion-ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);   /* NEW */
   --motion-ease-in: cubic-bezier(0.4, 0, 1, 1);        /* NEW */
   --motion-drift-a: 120s;               /* NEW: one 256 px loop of the tile layer = 2.1 px/s (max 3) */

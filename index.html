@@ -3,7 +3,17 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Clout Tycoon (wireframe)</title>
+    <title>Clout Tycoon</title>
+    <!-- v0.9: the title's fonts load with the page, so the wordmark never swaps in late. -->
+    <link rel="preload" href="/assets/ui/fonts/michroma_400.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/assets/ui/fonts/varela-round_400.woff2" as="font" type="font/woff2" crossorigin />
+    <!-- v0.9: a dark cover from the very first frame (no white page while the game loads). It fades
+         away once the title is drawn (html[data-booted], src/styles/motion-front.css). A fixed colour
+         here because the design tokens are not loaded yet. -->
+    <style>
+      html, body { background: #0b0d16; }
+      body::after { content: ''; position: fixed; inset: 0; z-index: 100; background: #0b0d16; pointer-events: none; }
+    </style>
   </head>
   <body>
     <div id="root"></div>

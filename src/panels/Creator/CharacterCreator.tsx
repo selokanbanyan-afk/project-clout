@@ -64,8 +64,8 @@ export function CharacterCreator({ onOpen }: PanelProps) {
   const start = () => {
     resetGame('new', { niche, trait: trait === 'random' ? undefined : trait, handle: handleCheck.handle, look, outfit, tutorial: { tips, coldOpen: coldOpenResult() } });
     beginSaving();
-    onOpen(null);
-    showBridge();
+    // v0.9: the creator closes at the fade's switch, so the Studio never shows through (app/front.ts).
+    showBridge(() => onOpen(null));
   };
   // M13 C4: leaving the creator goes back to the title (it asks first).
   const backToTitle = () => confirmLeaveCreator(() => onOpen(null));

@@ -20,7 +20,7 @@ import { Icon } from '../../components/Icon';
 import { Button } from '../../components/Button';
 import { Facts, ItemCard, ItemGrid } from '../../components/ItemCard';
 import { Modal } from '../../components/Modal';
-import { Tabs } from '../../components/Tabs';
+import { TabBody, Tabs } from '../../components/Tabs';
 import { findFurniture } from '../../data/furniture';
 import { TAX_RATE_BY_HOME_TIER } from '../../config/economyConfig';
 import { HOMES, HOME_CUSTOMISE, HOME_FINISHES, HOME_FLOOR_TYPES, HOME_MATERIALS, HOME_MOODS, HOME_VIEWS, canCustomise, findHome, type HomeDef, type HomeLookKey } from '../../data/homes';
@@ -33,6 +33,7 @@ import { formatMoney } from '../../utils/format';
 import './HomePanel.css';
 
 type HomeTab = 'furnish' | 'estate' | 'pets' | 'customise';
+const HOME_TABS: HomeTab[] = ['furnish', 'estate', 'pets', 'customise'];
 const KIND_LABEL = { furniture: 'Furniture', niche: 'Niche', signature: 'Signature' } as const;
 
 export function HomePanel({ request, onOpen }: PanelProps) {
@@ -52,10 +53,12 @@ export function HomePanel({ request, onOpen }: PanelProps) {
         active={tab}
         onChange={(k) => setTab(k as HomeTab)}
       />
-      {tab === 'furnish' && <Furnish home={home} initialSlot={request.slot} onShop={() => onOpen({ id: 'map', store: 'furniture' })} />}
-      {tab === 'estate' && <RealEstate current={home} onVisit={() => onOpen({ id: 'map', store: 'realestate' })} />}
-      {tab === 'pets' && <Pets home={home} />}
-      {tab === 'customise' && <Customise home={home} />}
+      <TabBody tab={tab} order={HOME_TABS}>
+        {tab === 'furnish' && <Furnish home={home} initialSlot={request.slot} onShop={() => onOpen({ id: 'map', store: 'furniture' })} />}
+        {tab === 'estate' && <RealEstate current={home} onVisit={() => onOpen({ id: 'map', store: 'realestate' })} />}
+        {tab === 'pets' && <Pets home={home} />}
+        {tab === 'customise' && <Customise home={home} />}
+      </TabBody>
     </div>
   );
 }
