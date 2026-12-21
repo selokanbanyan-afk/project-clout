@@ -1,0 +1,46 @@
+/* VIDEOS (v0.8): the white play button, and what is drawn over a playing video (world/VideoPlayer.tsx). */
+
+.shot--scene canvas { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; image-rendering: pixelated; transform: none; }
+/* A video's canvas is already framed by its camera at the frame's shape: shown whole (bars only if far wider). */
+.shot--video canvas { object-fit: contain; background: var(--stage); }
+.fz-media .shot--video canvas { height: 100%; transform: none; }
+
+/* The play button sits over the picture, beside (not inside) the card's open-post button. `.fz-vid .vid__play`
+   outranks Flaunt's `.fz button` (which clears every button's background). */
+.fz-vid { position: relative; }
+.fz-vid .vid__play {
+  position: absolute; left: 50%; top: 50%; translate: -50% -50%;
+  display: grid; place-items: center; width: 56px; height: 56px; padding: 0;
+  border: 0; border-radius: 50%; background: var(--video-play); color: var(--video-play-ink);
+  box-shadow: 0 4px 14px var(--video-play-shadow); cursor: pointer; transition: transform .12s ease, opacity .2s ease;
+}
+.fz-vid .vid__play:hover { transform: scale(1.06); }
+.fz-vid .vid__play:focus-visible { outline: 3px solid var(--video-play-ink); outline-offset: 3px; }
+/* Playing: a small pause button in the corner, out of the way. */
+.fz-vid .vid__play.is-on { left: auto; top: auto; right: 10px; bottom: 14px; translate: none; width: 36px; height: 36px; opacity: .92; }
+.vid__tri { width: 0; height: 0; margin-left: 5px; border-style: solid; border-width: 11px 0 11px 18px; border-color: transparent transparent transparent currentColor; }
+.vid__pause { width: 12px; height: 14px; border-left: 4px solid currentColor; border-right: 4px solid currentColor; }
+
+/* Profile grids: a small white badge on video posts. */
+.vid__badge { position: absolute; right: 6px; bottom: 6px; display: grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; background: var(--video-play); box-shadow: 0 2px 6px var(--video-play-shadow); pointer-events: none; }
+.vid__badge::after { content: ''; margin-left: 2px; border-style: solid; border-width: 5px 0 5px 8px; border-color: transparent transparent transparent var(--video-play-ink); }
+
+/* Over a playing video. */
+.shot--video { overflow: hidden; }
+.vid__flash { position: absolute; inset: 0; background: var(--video-flash); animation: vid-flash .45s ease-out forwards; pointer-events: none; }
+.vid__vod { position: absolute; right: 8px; top: 8px; padding: 1px 8px; border-radius: 6px; background: var(--video-vod); color: var(--video-text); font-size: 12px; font-weight: 800; letter-spacing: .06em; pointer-events: none; }
+.vid__hearts { position: absolute; inset: 0; pointer-events: none; }
+.vid__hearts i { position: absolute; bottom: 8%; color: var(--video-live); font-size: 18px; font-style: normal; opacity: 0; animation: vid-heart 2.75s ease-out infinite; }
+.vid__bar { position: absolute; left: 0; right: 0; bottom: 0; height: 3px; background: var(--video-bar-track); pointer-events: none; }
+.vid__bar > span { display: block; height: 100%; width: 0; background: var(--video-bar); }
+
+@keyframes vid-flash { from { opacity: .95; } to { opacity: 0; } }
+@keyframes vid-heart { 0% { opacity: 0; translate: 0 0; } 15% { opacity: 1; } 100% { opacity: 0; translate: -14px -120px; } }
+@media (prefers-reduced-motion: reduce) { .vid__hearts, .vid__flash { display: none; } }
+
+/* The Studio's preview while composing a video, and the composer's own stage on phones. */
+.e2 .set .set__video { position: absolute; inset: 0; z-index: 1; }
+.e2 .set--scene .set__where { z-index: 2; }
+.composer__video { position: relative; display: block; width: 100%; height: 100%; min-height: inherit; }
+/* The result card: the same frame as its picture. */
+.result-post__image:has(.shot--video) { height: auto; aspect-ratio: 16 / 9; max-height: 260px; }

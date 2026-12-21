@@ -19,6 +19,7 @@
 import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import type { PanelRequest } from '../app/panelTypes';
 import { findPanel } from '../app/panels';
+import { STORE_SHORT } from '../panels/Map/MapPanel';
 import { MOTION_OPTIONS, THEMES, useUiSettings } from '../app/uiSettings';
 import { useGameState } from '../app/useGameState';
 import { Avatar } from '../components/Avatar';
@@ -34,13 +35,6 @@ import { useChangeFeedback, type Chip } from './useChangeFeedback';
 type Open = (request: PanelRequest | null) => void;
 export type WellId = 'followers' | 'cash' | 'heat';
 
-const STORE_NAMES: Record<string, string> = {
-  furniture: 'Furniture store',
-  equipment: 'Electronic store',
-  van: 'Yin and Yang Van',
-  clothing: 'Clothing stores',
-  realestate: 'Real-Estate Office',
-};
 
 /** Goals waiting for the player: today, a creator's request (the build's only waiting item). */
 export function goalsWaiting(state: GameState): number {
@@ -53,16 +47,19 @@ export function BrowserBar({ request, onOpen }: { request: PanelRequest | null; 
   const state = useGameState();
   const panel = findPanel(request?.id);
   const place = panel ? panel.label : 'Studio';
-  const detail = !panel ? findHome(state.owned.homeId).name : request?.store ? STORE_NAMES[request.store] : null;
+  const detail = !panel ? findHome(state.owned.homeId).name : request?.store ? STORE_SHORT[request.store] : null;
+  // The creator makes a new account: no handle yet (the old game's would show), so the address is the sign-up page.
+  const signUp = request?.id === 'creator';
   const handle = state.player.handle.replace(/^@/, '');
+  const path = signUp ? 'sign up' : [handle, `${place}${detail ? ` · ${detail}` : ''}`].filter(Boolean).join(' / ');
   const toggle = (id: 'appearance' | 'settings') => onOpen(request?.id === id ? null : { id });
 
   return (
     <header className="bar">
       <span className="logo">Clout Tycoon</span>
-      <span className="url" aria-label={`Address: ${place}${detail ? `, ${detail}` : ''}`}>
+      <span className="url" aria-label={`Address: ${signUp ? 'sign up' : `${place}${detail ? `, ${detail}` : ''}`}`}>
         <b>flaunt.net</b>
-        <span className="mu">/ {handle} / {place}{detail ? ` · ${detail}` : ''}</span>
+        <span className="mu">/ {path}</span>
       </span>
       <button type="button" className={`tool th ${request?.id === 'appearance' ? 'on' : ''}`} aria-pressed={request?.id === 'appearance'} onClick={() => toggle('appearance')}>
         <span className="knob"><span className="sw" /></span>

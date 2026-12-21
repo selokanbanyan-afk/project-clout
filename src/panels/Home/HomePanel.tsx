@@ -6,7 +6,7 @@
 //                engine's furniture slots, plus niche and signature
 //                slots); place from storage or take back (Bible 7.3)
 //   Real estate  the eight tiers; pick one to compare with yours
-//   Pets         unlock on Summer 1; up to two at home, rest at daycare
+//   Pets         found in the Yin and Yang Van; as many at home as the home has pet places, the rest at daycare
 //   Customise    what this tier lets you change
 // Opened from the Studio: Home opens Furnish with a slot selected;
 // a pet spot opens Pets.
@@ -15,7 +15,7 @@
 import { useState, type ReactNode } from 'react';
 import type { PanelProps } from '../../app/panelTypes';
 import { useGameState } from '../../app/useGameState';
-import { Chip, LockOverlay, Open, Stat } from '../../components/Bits';
+import { Chip, LockOverlay, Stat } from '../../components/Bits';
 import { Icon } from '../../components/Icon';
 import { Button } from '../../components/Button';
 import { Facts, ItemCard, ItemGrid } from '../../components/ItemCard';
@@ -28,8 +28,7 @@ import { useSceneApi } from '../../world/scene';
 import { HomeScene } from '../../world/HomeScene';
 import { PetPic } from '../../character/PetPic';
 import { PETS, PET_TIER_RULES, findPet, type PetDef } from '../../data/pets';
-import { adoptPet, fitsSlot, homeLookOf, placeItem, removeItem, rehomePet, setHomeLook, whyNot } from '../../game/home';
-import { petsUnlocked } from '../../game/selectors';
+import { fitsSlot, homeLookOf, placeItem, removeItem, rehomePet, setHomeLook, whyNot } from '../../game/home';
 import { formatMoney } from '../../utils/format';
 import './HomePanel.css';
 
@@ -181,7 +180,6 @@ function RealEstate({ current, onVisit }: { current: HomeDef; onVisit: () => voi
 
 function Pets({ home }: { home: HomeDef }) {
   const state = useGameState();
-  const unlocked = petsUnlocked(state);
   const [detail, setDetail] = useState<PetDef | null>(null);
   const atHome = state.owned.pets.slice(0, home.petSlots);
   const daycare = state.owned.pets.slice(home.petSlots);
@@ -189,46 +187,38 @@ function Pets({ home }: { home: HomeDef }) {
   return (
     <>
       <div className="row" style={{ gap: 'var(--space-3)', flexWrap: 'wrap' }}>
-        {unlocked ? (
-          <>
-            <Stat icon="home" value={`${atHome.length}/${home.petSlots}`} label="Pets at home" />
-            {daycare.length > 0 && <span className="small muted">Daycare: {daycare.map((id) => findPet(id)?.name).join(', ')}</span>}
-          </>
-        ) : (
-          <span className="row small" style={{ gap: 'var(--space-1)' }}><Icon name="lock" size={14} /> Summer 1 (Day 29)</span>
-        )}
+        {/* v0.8 (shops package): pets come from the Van's boxes at any time, so the Summer 1 lock is gone. */}
+        <Stat icon="home" value={`${atHome.length}/${home.petSlots}`} label="Pets at home" />
+        {daycare.length > 0 && <span className="small muted">Daycare: {daycare.map((p) => findPet(p.species)?.name).join(', ')}</span>}
       </div>
       <ItemGrid>
         {PETS.map((p) => {
-          const allowed = p.fromHome <= home.tier;
-          const owned = state.owned.pets.includes(p.id);
+          const mine = state.owned.pets.find((q) => q.species === p.id);
+          // v0.8 (shops package): pets come from the Yin and Yang Van; this list shows yours and what's out there.
           return (
             <ItemCard
               key={p.id}
               name={p.name}
               priceLabel={`${formatMoney(p.weeklyFood)}/wk`}
-              state={!unlocked || !allowed ? 'locked' : owned ? 'owned' : 'buy'}
-              why={!unlocked ? 'Summer 1' : `Tier ${p.fromHome} home`}
-              buyLabel="Adopt"
-              picture={<PetPic species={p.id} />}
+              state={mine ? 'owned' : 'locked'}
+              why="Yin and Yang Van"
+              picture={<PetPic species={p.id} coat={mine?.coat} shiny={mine?.shiny} accessories={mine?.accessories} />}
               onOpen={() => setDetail(p)}
-              onBuy={() => adoptPet(p.id)}
             >
               <span className="small muted" title={p.character}>{p.character.split(';')[0]}</span>
             </ItemCard>
           );
         })}
       </ItemGrid>
-      <Open>Where pets are bought (SD 11.4). "Adopt" is a placeholder that skips the shop.</Open>
 
       {detail && (
         <Modal title={detail.name} onClose={() => setDetail(null)}>
           <div className="detail-pic"><PetPic species={detail.id} /></div>
           <Facts rows={[['Character', detail.character], ['Food', `${formatMoney(detail.weeklyFood)}/week`], ['Rarity', PET_TIER_RULES[detail.tier].label], ['Home', `Tier ${detail.fromHome}+`]]} />
-          {state.owned.pets.includes(detail.id) ? (
+          {state.owned.pets.some((q) => q.species === detail.id) ? (
             <Button variant="secondary" onClick={() => { rehomePet(detail.id); setDetail(null); }}>Rehome</Button>
           ) : (
-            <Button variant="primary" disabled={!unlocked || detail.fromHome > home.tier} onClick={() => { adoptPet(detail.id); setDetail(null); }}>Adopt</Button>
+            <p className="small muted">Found in the Yin and Yang Van's boxes (Map).</p>
           )}
         </Modal>
       )}

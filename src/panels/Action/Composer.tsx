@@ -23,14 +23,16 @@
 // Estimates and results both come from game/performance.ts.
 // ─────────────────────────────────────────────────────────────
 
-import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
+import { DAY_SLOTS } from '../../config/gameConfig';
+import type { FeedPost } from '../../data/feed';
 import { useScrollTopOn } from '../../utils/scrollTop';
 import type { PanelRequest } from '../../app/panelTypes';
 import { useGameState } from '../../app/useGameState';
 import { Open, Segmented, Stat } from '../../components/Bits';
 import { Icon } from '../../components/Icon';
 import { SOUND } from '../../config/contentConfig';
-import { captionFor } from '../../data/captions';
+import { contentCaption, playerClipSeed } from '../../data/videoClips';
 import { CAPTION_TONES, CONTENT, type ContentDef, type ToneId } from '../../data/actions';
 import { findClothing } from '../../data/clothing';
 import { findBrand } from '../../data/creators';
@@ -210,15 +212,26 @@ function Customise({ content, onBack, onCommitted, onOpen }: CustomiseProps) {
   const expression = options.expression ?? 'calm';
   const family = poseFamily(rigPose);
   const offer = offers.find((o) => o.id === options.offerId);
+  // A video's three captions follow what it shows (its clip, data/videoClips.ts); a picture's follow the place.
+  const placeCaption = (tone: ToneId) => contentCaption({ actionId: content.id, video: Boolean(content.views) || content.id === 'livestream', niche: state.player.niche, at: location.id, seed: playerClipSeed(state.player.day, state.day.slotIndex) }, tone);
   const caption = content.id === 'gifted' && offer ? `Thank you ${findBrand(offer.brandId)?.name}! 💖`
     : content.id === 'brand-deal' && offer ? `#ad ${findBrand(offer.brandId)?.name} partner post`
-    : captionFor(location.id, options.tone);
+    : placeCaption(options.tone);
   const ownCaption = (content.id === 'gifted' || content.id === 'brand-deal') && Boolean(offer);
+
+  // v0.8: a video post being composed plays in the preview: a draft of the post (its place, action, day and
+  // slot decide its clip, data/videoClips.ts).
+  const isVideo = Boolean(content.views) || content.id === 'livestream';
+  const draft = useMemo<FeedPost | undefined>(() => (isVideo ? {
+    id: 'draft', author: 'player', kind: content.id === 'livestream' ? 'stream' : 'video', day: state.player.day,
+    slot: DAY_SLOTS[Math.min(state.day.slotIndex, DAY_SLOTS.length - 1)], caption, likes: 0, reach: 'ordinary', comments: [],
+    actionId: content.id, shot: { at: options.location }, partner: content.id === 'collab' ? state.flaunt.collab?.creatorId : undefined,
+  } : undefined), [isVideo, content.id, state.player.day, state.day.slotIndex, caption, options.location, state.flaunt.collab?.creatorId]);
 
   // The Studio shows this post while the composer is open.
   useEffect(() => {
-    setStudioPreview({ location: options.location, pose: rigPose, expression, label: location.name });
-  }, [options.location, rigPose, expression, location.name]);
+    setStudioPreview({ location: options.location, pose: rigPose, expression, label: location.name, video: draft });
+  }, [options.location, rigPose, expression, location.name, draft]);
   useEffect(() => () => setStudioPreview(null), []);
   // M13: Brian's tutorial notices the composer opening (D1-3).
   useEffect(() => { tutorialSignal('open:composer'); }, []);
@@ -262,7 +275,7 @@ function Customise({ content, onBack, onCommitted, onOpen }: CustomiseProps) {
 
       {/* Phones: the Studio is covered by this sheet, so the preview sits here (decision B10). */}
       <div className="composer__stage" aria-label="Post preview">
-        <ComposerScene location={options.location} label={`${location.name}: your character, ${poseName(rigPose)}, ${expression}`} pose={rigPose} expression={expression} />
+        <ComposerScene location={options.location} label={`${location.name}: your character, ${poseName(rigPose)}, ${expression}`} pose={rigPose} expression={expression} video={draft} />
       </div>
 
       <div className="composer__options">
@@ -369,7 +382,7 @@ function Customise({ content, onBack, onCommitted, onOpen }: CustomiseProps) {
           <span className="option-row__label">Tone</span>
           <Segmented<ToneId>
             label="Caption tone"
-            options={CAPTION_TONES.map((t) => ({ value: t.id, label: t.label, title: ownCaption ? t.effect : `${t.effect} · "${captionFor(location.id, t.id)}"` }))}
+            options={CAPTION_TONES.map((t) => ({ value: t.id, label: t.label, title: ownCaption ? t.effect : `${t.effect} · "${placeCaption(t.id)}"` }))}
             value={options.tone}
             onChange={(tone) => set({ tone })}
           />

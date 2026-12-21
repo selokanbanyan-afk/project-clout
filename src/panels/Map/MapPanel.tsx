@@ -30,8 +30,6 @@ import { ElectronicStore } from './ElectronicStore';
 import { FurnitureStore } from './FurnitureStore';
 import { RealEstateOffice } from './RealEstateOffice';
 import { VanStore } from './VanStore';
-import { PlaceScene } from '../../world/PlaceScene';
-import { STORE_SCENE } from '../../data/sceneMap';
 import { TownMap } from './town-map/TownMap';
 import type { TownMapOptions, TownPlaceId, TownSeason, TownTime } from './town-map/town-map';
 import './Map.css';
@@ -48,22 +46,26 @@ const DESTINATIONS: Destination[] = [
 ];
 
 export const STORE_NAMES: Record<StoreId, string> = Object.fromEntries(DESTINATIONS.map((d) => [d.id, d.name])) as Record<StoreId, string>;
+/** The town labels' short names, also used by the address bar (shell/Shell.tsx). */
+export const STORE_SHORT: Record<StoreId, string> = Object.fromEntries(DESTINATIONS.map((d) => [d.id, d.short])) as Record<StoreId, string>;
 
 /** The game's names on the town's labels and buttons (a constant, so the map never re-reads it). */
 const PLACE_OPTIONS: TownMapOptions['places'] = {
-  studio: { hidden: true },
   ...Object.fromEntries(DESTINATIONS.map((d) => [d.town, { name: d.short, say: d.sells }])),
 };
 
 const storeOf = (id: TownPlaceId): StoreId | null => DESTINATIONS.find((d) => d.town === id)?.id ?? null;
-const townOf = (id: StoreId): TownPlaceId => DESTINATIONS.find((d) => d.id === id)?.town ?? 'studio';
+const townOf = (id: StoreId): TownPlaceId | undefined => DESTINATIONS.find((d) => d.id === id)?.town;
 
 export function MapPanel({ request, onOpen }: PanelProps) {
   const state = useGameState();
   const motion = useUiSettings().motion !== 'off';
-  const [store, setStore] = useState<StoreId | null>(request.store ?? null);
-  // Where the character stands on the town: the last store visited (the Studio at first).
-  const [at, setAt] = useState<TownPlaceId>(request.store ? townOf(request.store) : 'studio');
+  const [store, setShown] = useState<StoreId | null>(request.store ?? null);
+  // The address bar reads the request, so opening or leaving a store updates it too (same panel: no remount).
+  const setStore = (next: StoreId | null) => { setShown(next); onOpen(next ? { id: 'map', store: next } : { id: 'map' }); };
+  // Where the character stands on the town: the last store visited (at first the town's own start,
+  // the furniture store; the Studio is not on the map since town map v1.1).
+  const [at, setAt] = useState<TownPlaceId | undefined>(request.store ? townOf(request.store) : undefined);
   // M13: Brian's tutorial notices a store opening and closing (D2-3).
   const shown = useRef<StoreId | null>(null);
   useEffect(() => {
@@ -80,20 +82,15 @@ export function MapPanel({ request, onOpen }: PanelProps) {
   const time = (DAY_SLOTS[Math.min(state.day.slotIndex, DAY_SLOTS.length - 1)] ?? 'Morning').toLowerCase() as TownTime;
 
   if (store) {
+    const back = () => setStore(null);
+    // v0.8 (shops package, ADR-064): each shop page brings its own header and two windows.
     return (
-      <div className="store">
-        <div className="store__nav">
-          <button type="button" className="text-button" onClick={() => setStore(null)}>← Map</button>
-          <strong>{STORE_NAMES[store]}</strong>
-        </div>
-        <div className="store__body">
-          <PlaceScene key={store} place={STORE_SCENE[store]} label={`${STORE_NAMES[store]}: your character inside`} className="store__scene" />
-          {store === 'furniture' && <FurnitureStore />}
-          {store === 'equipment' && <ElectronicStore />}
-          {store === 'van' && <VanStore />}
-          {store === 'clothing' && <ClothingStore />}
-          {store === 'realestate' && <RealEstateOffice />}
-        </div>
+      <div className="ct-shops cs-page">
+        {store === 'clothing' && <ClothingStore onBack={back} />}
+        {store === 'furniture' && <FurnitureStore onBack={back} />}
+        {store === 'equipment' && <ElectronicStore onBack={back} />}
+        {store === 'realestate' && <RealEstateOffice onBack={back} />}
+        {store === 'van' && <VanStore onBack={back} />}
       </div>
     );
   }

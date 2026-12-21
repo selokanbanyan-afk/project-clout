@@ -26,6 +26,11 @@
   width: min(760px, 100%);
 }
 
+/* The mini-game package lays itself out for a wider page than our large card. */
+.flow--wide {
+  width: min(960px, 100%);
+}
+
 .flow__header {
   display: flex;
   flex-direction: column;

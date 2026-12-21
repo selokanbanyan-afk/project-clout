@@ -11,16 +11,20 @@ import { useUiSettings } from '../app/uiSettings';
 import type { RigCharacter } from '../character/characterAssets';
 import { kitWardrobe, rigCharacter } from '../data/character';
 import { findHome } from '../data/homes';
+import type { FeedPost } from '../data/feed';
 import type { LocationId } from '../data/locations';
 import { locationScene } from '../data/sceneMap';
 import { SceneView, type ActorSpec } from './SceneView';
 import { usePlace } from './StudioScene';
+import { VideoPlayer } from './VideoPlayer';
 
-export function ComposerScene({ location, label, pose, expression }: { location: LocationId; label: string; pose: string; expression: string }) {
+export function ComposerScene({ location, label, pose, expression, video }: { location: LocationId; label: string; pose: string; expression: string; video?: FeedPost }) {
   const state = useGameState();
   const place = usePlace(state, findHome(state.owned.homeId), locationScene(location));
   const motion = useUiSettings().motion !== 'off';
   const character = useMemo(() => rigCharacter(state.look, kitWardrobe(state.wardrobe.equipped)) as RigCharacter, [state.look, state.wardrobe.equipped]);
   const actors: ActorSpec[] = useMemo(() => [{ key: 'me', character, mode: { kind: 'pose', pose, expression } }], [character, pose, expression]);
+  // v0.8: a video plays its clip instead (world/VideoPlayer.tsx).
+  if (video) return <span className="composer__video"><VideoPlayer post={video} running={motion} /></span>;
   return <SceneView place={place} actors={actors} motion={motion} label={label} fit="height" />;
 }

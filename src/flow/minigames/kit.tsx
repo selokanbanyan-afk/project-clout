@@ -25,6 +25,10 @@ export type GameContext = {
   guard?: boolean;
   /** Niche flavour line for Perfect Shot. */
   flavour?: string;
+  /** v0.8 package games: the post's place (drawn by the scene engine), the day slot played, and the collab partner's id. */
+  location?: string;
+  slot?: number;
+  partnerId?: string;
 };
 
 export type GameProps = { level: number; twist: TwistId | null; ctx: GameContext; done: (score: number) => void };

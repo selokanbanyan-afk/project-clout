@@ -50,7 +50,9 @@ export function TownMap(props: TownMapProps) {
     if (!host.current) return;
     const p = latest.current;
     const handle = mount(host.current, {
-      calendar: p.calendar, time: p.time, place: p.place ?? 'studio', motion: p.motion, places: p.places, footer: p.footer,
+      calendar: p.calendar, time: p.time, motion: p.motion,
+      // Left out when unset: the module reads an explicit undefined as a place name (v1.1 starts at the furniture store).
+      ...(p.place ? { place: p.place } : {}), places: p.places, footer: p.footer,
       onPlace: id => latest.current.onPlace?.(id),
       onArrive: id => latest.current.onArrive?.(id),
       onLocked: id => latest.current.onLocked?.(id),

@@ -1,4 +1,5 @@
 // M12-1 (v0.7): the Neon Editorial rig draws every look, piece, pose and face the game uses.
+import { firstSkin } from '../data/vanItems';
 import { describe, expect, it } from 'vitest';
 import { CT, FULL_VIEW, HEAD_VIEW, renderCharacter, toNeon, unknownPieces, type RigCharacter } from '../character/characterAssets';
 import { CLOTHING } from '../data/clothing';
@@ -31,13 +32,17 @@ describe('M12-1 · the Neon rig', () => {
 });
 
 describe('M12 · pieces with no exact Neon match', () => {
-  it('are left undrawn (lead, Dec 17), and are exactly the converter\'s 16 close pieces', async () => {
+  it('are the converter\'s 16 close pieces, and since the shops package (v0.8) each draws as a stand-in with painted details', async () => {
     const { artMissing } = await import('../character/characterAssets');
-    const missing = [...new Set(CLOTHING.filter((c) => c.kit).map((c) => c.kit!))].filter(artMissing);
-    expect(missing.length).toBe(16);
+    const { hasStandIn } = await import('../data/clothingArt');
+    const close = [...new Set(CLOTHING.filter((c) => c.kit).map((c) => c.kit!))].filter((k) => artMissing(k) || hasStandIn(k));
+    expect(close.length).toBe(16);
+    expect(close.every(hasStandIn)).toBe(true);
+    expect(close.filter(artMissing)).toEqual([]);
     const look = rigCharacter(DEFAULT_LOOK, ['jacket_racer_red']) as RigCharacter;
-    const plain = rigCharacter(DEFAULT_LOOK, []) as RigCharacter;
-    expect(toNeon(look).character).toEqual(toNeon(plain).character);
+    const drawn = toNeon(look).character as unknown as { outer: { id: string }; art: Record<string, string> };
+    expect(drawn.outer.id).toBe('biker');
+    expect(drawn.art).toEqual({ outer: 'jacket_racer_red' });
   });
 });
 
@@ -83,9 +88,9 @@ describe('M12-2 · the scene engine and the game', () => {
     expect(room.niche1).toEqual({ v: 'mannequin' });
     expect(room.desk).toEqual({ v: 'simple', t: 'laptop' });
     expect(room.table).toBeUndefined(); // a top with no table under it is not drawn
-    expect([0, 1, 2, 3].map((s) => lightFor(api, { kind: 'home' }, s))).toEqual([0, 0, 1, 1]);
-    expect(lightFor(api, { kind: 'location', id: 'rooftop' }, 2)).toBe(0); // its first light is evening
-    expect(lightFor(api, { kind: 'location', id: 'park' }, 3)).toBe(1);
+    // Preview 17 (Dec 20): every home and place has four times of day, one per slot.
+    expect([0, 1, 2, 3].map((s) => lightFor(api, { kind: 'home' }, s))).toEqual([0, 1, 2, 3]);
+    expect([0, 1, 2, 3].map((s) => lightFor(api, { kind: 'location', id: 'park' }, s))).toEqual([0, 1, 2, 3]);
   });
 
   it('v0.8: the generated slot table matches the engine (SD 7.3 counts); every piece is sold, and every item names a real piece', async () => {
@@ -96,13 +101,14 @@ describe('M12-2 · the scene engine and the game', () => {
     for (const [id, , , slots] of api.PIECES.HOMES) expect(ENGINE_HOME_SLOTS[id].map((s) => s[0]), id).toEqual(slots.map((s: { id: string }) => s.id));
     // SD 7.3: furniture, niche, signature and pet slots per tier.
     const counts = HOMES.map((h) => ['furniture', 'niche', 'signature'].map((k) => h.slots.filter((s) => s.kind === k && !s.on).length).concat(h.petSlots));
-    // Dec 18: tier 2 is drawn with the attic for now (bed and one niche item), until its slots are retuned.
-    expect(counts).toEqual([[1, 1, 0, 0], [1, 1, 0, 0], [3, 1, 1, 1], [3, 2, 1, 1], [4, 2, 1, 2], [4, 2, 2, 2], [4, 2, 2, 2], [4, 2, 2, 2]]);
+    // Dec 20 (preview 17): tier 2 is the lead's redrawn Bedroom corner: bed and desk, a niche, a signature and a pet.
+    expect(counts).toEqual([[1, 1, 0, 0], [2, 1, 1, 1], [3, 1, 1, 1], [3, 2, 1, 1], [4, 2, 1, 2], [4, 2, 2, 2], [4, 2, 2, 2], [4, 2, 2, 2]]);
     const all: Record<string, string[]> = { ...Object.fromEntries(Object.entries(ENGINE_PIECES).map(([c, l]) => [c, l.map(([v]) => v)])), setup: ENGINE_TOPS.desk.map(([v]) => v), decor: ENGINE_TOPS.table.map(([v]) => v) };
     for (const item of FURNITURE) expect(all[item.fits!]?.includes(item.piece!), item.id).toBe(true);
     const sold = new Set(FURNITURE.map((f) => `${f.fits}.${f.piece}`));
     for (const [cat, list] of Object.entries(all)) {
       if (cat === 'lounge') continue; // its two beds are the bed slot's
+      if (cat.startsWith('equip')) continue; // preview 17: equipment is drawn from what the Equipment store sold, not sold as furniture
       for (const v of list) if (!['unbox', 'dock', 'rchair', 'awards', 'boxes', 'pshelf', 'dwall', 'gallery'].includes(v)) expect(sold.has(`${cat}.${v}`), `${cat}.${v}`).toBe(true);
     }
     const ids = FURNITURE.map((f) => f.id);
@@ -133,7 +139,8 @@ describe('M12-2 · the scene engine and the game', () => {
     const moved = deserialize(v11)!;
     expect(moved.owned.placed).toEqual({ sofa: 'lounge.tufted', chair: 'seat.egg', 'table.top': 'decor.lava', table: 'table.marble', niche1: 'mannequin', sig1: 'clothes-rail' });
     expect(moved.player.money).toBe(money + 240 + 25); // the Persian rug and the poster, sold back
-    expect(moved.owned.pets).toEqual(['axolotl']);
+    // v16 (shops package): pets wear their first skin.
+    expect(moved.owned.pets).toEqual([{ species: 'axolotl', coat: firstSkin('axolotl'), accessories: [] }]);
   });
 
   it('M12-3: every Neon pose and face is offered; poses with a prop hold it; looping poses have a second key', async () => {

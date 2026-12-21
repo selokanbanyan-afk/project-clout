@@ -16,7 +16,10 @@
 
 import { POSE_PROPS } from '../data/look';
 import { lookColours, type CharacterLook, type WornPiece } from '../data/character';
+import { artedPiece, hasStandIn } from '../data/clothingArt';
 import * as ctRig from './neon/ct-rig.bundle.js';
+// v0.8 (shops package): four Van pets and the Van's clothes, added to the rig. Must load after it. Never edited.
+import './neon/ct-shop-art.js';
 import * as fromV06 from './neon/from-v06.js';
 import type { CTRigApi, NeonCharacter, NeonImage, NeonSkeleton } from './neon/ct-rig.bundle';
 import type { CTFromV06Api, ConvertNote } from './neon/from-v06';
@@ -62,11 +65,20 @@ const converted = new Map<string, { character: NeonCharacter; pose: string; expr
  * (lead, Dec 17): they are on the missing-assets list. The item stays owned and sold; it just isn't drawn.
  */
 export function artMissing(pieceId: string): boolean {
+  if (hasStandIn(pieceId)) return false; // v0.8: drawn as a stand-in with painted details (data/clothingArt.ts)
+  return !converterDraws(pieceId);
+}
+/** The v0.6 converter has an exact drawing for this kit piece. */
+function converterDraws(pieceId: string): boolean {
   const m = FV.MAP.pieces[pieceId] as { grade?: string } | undefined;
-  return !m || m.grade !== 'match';
+  return !!m && m.grade === 'match';
 }
 const kitIds = (w: WornPiece[]) => w.filter((x): x is string => typeof x === 'string');
-const neonPieces = (w: WornPiece[]) => w.filter((x): x is Exclude<WornPiece, string> => typeof x !== 'string');
+/** Rig pieces worn directly, and kit pieces drawn by a stand-in with painted details (data/clothingArt.ts). */
+const neonPieces = (w: WornPiece[]) => [
+  ...w.filter((x): x is Exclude<WornPiece, string> => typeof x !== 'string'),
+  ...kitIds(w).filter(hasStandIn).map((k) => artedPiece('', k)!),
+];
 
 /** A look as a Neon character in a pose and face (kept: the same look, pose and face convert once). */
 export function toNeon(c: RigCharacter, pose = 'stand', expression = 'calm') {
@@ -74,9 +86,9 @@ export function toNeon(c: RigCharacter, pose = 'stand', expression = 'calm') {
   let hit = converted.get(key);
   if (!hit) {
     const direct = neonPose(pose);
-    const drawn = { body: 'female', tone: 1, face: {}, hair: {}, wardrobe: kitIds(c.wardrobe).filter((w) => !artMissing(w)) };
+    const drawn = { body: 'female', tone: 1, face: {}, hair: {}, wardrobe: kitIds(c.wardrobe).filter(converterDraws) };
     const r0 = FV.convert(drawn, direct ? { expression } : { pose, expression });
-    const r = { ...r0, character: withPieces((c.dressed ? (x: NeonCharacter) => x : (x: NeonCharacter) => bare(x, kitIds(c.wardrobe).filter((w) => !artMissing(w))))(withLook(r0.character, c.look)), neonPieces(c.wardrobe)), notes: r0.notes.filter((n) => n.what === 'piece' || n.what === 'pose') };
+    const r = { ...r0, character: withPieces((c.dressed ? (x: NeonCharacter) => x : (x: NeonCharacter) => bare(x, kitIds(c.wardrobe).filter(converterDraws)))(withLook(r0.character, c.look)), neonPieces(c.wardrobe)), notes: r0.notes.filter((n) => n.what === 'piece' || n.what === 'pose') };
     // Neon faces the converter doesn't know (smile) pass straight through; Neon poses get their held prop.
     const face = !(expression in FV.MAP.expressions) && expression in CT.expressions ? expression : r.expression ?? 'calm';
     const prop = direct ? POSE_PROPS[direct] : undefined;
@@ -118,10 +130,12 @@ function bare(base: NeonCharacter, kits: string[]): NeonCharacter {
 function withPieces(base: NeonCharacter, pieces: Exclude<WornPiece, string>[]): NeonCharacter {
   if (!pieces.length) return base;
   const c = { ...(base as unknown as Record<string, unknown>) };
-  for (const { neon: [slot, id, color, color2, pattern] } of pieces) {
+  for (const { neon: [slot, id, color, color2, pattern], art } of pieces) {
     if (slot === 'glasses') c.glasses = { id, color };
     else c[slot] = { id, color, color2: color2 ?? color, pattern };
     if (slot === 'dress') { c.top = { id: 'none' }; c.bottom = { id: 'none' }; }
+    // Details painted over the piece (ct-shop-art.js reads character.art).
+    if (art) c.art = { ...(c.art as object), [slot]: art };
   }
   return c as unknown as NeonCharacter;
 }

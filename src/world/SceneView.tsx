@@ -20,7 +20,7 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import type { RigCharacter } from '../character/characterAssets';
 import { Actor, type ActorMode } from './actor';
-import { SCENE_H, SCENE_W, bounce, claim, enterPlace, isTop, loadScene, placeKey, release, sceneGeneration, stepPets, tintForLight, type Live, type PlaceSpec, type SceneApi } from './scene';
+import { CAMERA_X, SCENE_H, SCENE_W, bounce, claim, enterPlace, isTop, loadScene, placeKey, release, sceneGeneration, stepPets, tintForLight, type Live, type PlaceSpec, type SceneApi } from './scene';
 import './SceneView.css';
 
 export type ActorSpec = { key: string; character: RigCharacter; mode: ActorMode; dir?: 1 | -1; offset?: number };
@@ -49,11 +49,8 @@ type Props = {
 const SHADOW: [number, number][] = [[17, -2], [23, -1], [25, 0], [23, 1], [17, 2]];
 const ACTOR_MS = 40;
 
-/** Where a character comes in: the home's or location's own entry point. */
-function entryX(api: SceneApi, place: PlaceSpec): number {
-  if (place.kind === 'home') return api.PIECES.HOMES[place.home][2];
-  return api.LOCATIONS.find((l) => l.id === place.id)?.x ?? SCENE_W / 2;
-}
+/** Where one may walk to on the right: 36 from the picture's edge (440's WALK_AREA in a wider room). */
+const walkMax = (width: number) => width - 36;
 
 export function SceneView({ place, actors, motion, label, onActorClick, walkOnClick, className = '', fit = 'whole', children }: Props) {
   const box = useRef<HTMLDivElement>(null);
@@ -63,6 +60,8 @@ export function SceneView({ place, actors, motion, label, onActorClick, walkOnCl
   const frameEl = useRef<HTMLDivElement>(null);
   const [api, setApi] = useState<SceneApi | null>(null);
   const [scale, setScale] = useState(1);
+  const [sw, setSw] = useState(SCENE_W);
+  const corner = useRef<HTMLCanvasElement>(null);
   const [say, setSay] = useState<{ name: string; line: string; x: number; y: number; at: number } | null>(null);
   useEffect(() => {
     if (!say) return;
@@ -90,10 +89,15 @@ export function SceneView({ place, actors, motion, label, onActorClick, walkOnCl
     token: 0,
     o0: new ImageData(SCENE_W, SCENE_H),
     o2: new ImageData(SCENE_W, SCENE_H),
+    /** Preview 17: the picture's width (homes up to 660; the view pans) and the camera in the screen's corner. */
+    sw: SCENE_W,
+    cam: null as ImageData | null,
+    camY: 0,
     boxW: 0,
     pan: 0,
     dropPending: false,
     gen: 0,
+    camDrawn: -1,
   });
   const s = live.current;
   s.specs = actors;
@@ -117,19 +121,19 @@ export function SceneView({ place, actors, motion, label, onActorClick, walkOnCl
       const { width, height } = e.contentRect;
       if (fit === 'cover' || fit === 'height') {
         const k = fit === 'height' ? height / SCENE_H : Math.max(width / SCENE_W, height / SCENE_H);
-        setScale(k); setFollow(SCENE_W * k > width + 1);
+        setScale(k); setFollow(sw * k > width + 1);
       } else {
         const fitK = Math.min(width / SCENE_W, height / SCENE_H);
         const tall = Math.floor(height / SCENE_H);
         if (fitK < 1.5 && tall >= 1 && SCENE_W * tall > width) { setScale(tall); setFollow(true); }
-        else { setScale(fitK >= 1 ? Math.floor(fitK) : Math.max(0.25, fitK)); setFollow(false); }
+        else { const k = fitK >= 1 ? Math.floor(fitK) : Math.max(0.25, fitK); setScale(k); setFollow(sw * k > width + 1); }
       }
       s.boxW = width;
     });
     ro.observe(el);
     return () => ro.disconnect();
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [fit]);
+  }, [fit, sw]);
 
   // Only a view that is on screen takes the engine (a hidden composer preview must not take it from the Studio).
   const [shown, setShown] = useState(false);
@@ -158,13 +162,21 @@ export function SceneView({ place, actors, motion, label, onActorClick, walkOnCl
       const scene = await enterPlace(api, p, s.scene, dropped, () => token === s.token && Boolean(s.owner && isTop(s.owner)));
       if (!scene || token !== s.token || !s.owner || !isTop(s.owner)) return;
       s.scene = scene;
+      // Preview 17: a wider room; the layers grow with it, and the view pans after the character.
+      if (scene.width !== s.sw) {
+        s.sw = scene.width;
+        s.o0 = new ImageData(s.sw, SCENE_H); s.o2 = new ImageData(s.sw, SCENE_H);
+        setSw(s.sw);
+      }
+      for (const a of s.actors.values()) { a.maxX = walkMax(s.sw); if (a.tx > a.maxX) a.goTo(a.maxX); }
+      s.cam = null;
       // Placed while the Studio was covered (the Home screen): drop in when it shows again.
       if (dropped.size) s.dropPending = true;
       // A new place: characters come in at its entry point.
       const where = p.kind === 'home' ? `home:${p.home}` : `loc:${p.id}`;
       if (where !== s.placed) {
         s.placed = where;
-        const x = entryX(api, p);
+        const x = scene.entry;
         for (const [k, a] of s.actors) { const spec = s.specs.find((q) => q.key === k); a.place(x + (spec?.offset ?? 0)); }
       }
       s.dirty = true;
@@ -185,8 +197,8 @@ export function SceneView({ place, actors, motion, label, onActorClick, walkOnCl
     for (const spec of actors) {
       seen.add(spec.key);
       let a = s.actors.get(spec.key);
-      const x = (api ? entryX(api, s.place) : SCENE_W / 2) + (spec.offset ?? 0);
-      if (!a) { a = new Actor(spec.character, spec.mode, x, undefined, spec.dir ?? 1); s.actors.set(spec.key, a); }
+      const x = (s.scene?.entry ?? SCENE_W / 2) + (spec.offset ?? 0);
+      if (!a) { a = new Actor(spec.character, spec.mode, x, undefined, spec.dir ?? 1); a.maxX = walkMax(s.sw); s.actors.set(spec.key, a); }
       a.character = spec.character;
       if (JSON.stringify(a.mode) !== JSON.stringify(spec.mode)) {
         a.mode = spec.mode;
@@ -203,7 +215,7 @@ export function SceneView({ place, actors, motion, label, onActorClick, walkOnCl
   // The loop.
   useEffect(() => {
     let raf = 0;
-    const b0 = new Uint32Array(s.o0.data.buffer), b2 = new Uint32Array(s.o2.data.buffer);
+    let b0 = new Uint32Array(s.o0.data.buffer), b2 = new Uint32Array(s.o2.data.buffer);
     let checkedAt = 0, visible = true, paused = false;
     const frame = (now: number) => {
       raf = requestAnimationFrame(frame);
@@ -247,10 +259,16 @@ export function SceneView({ place, actors, motion, label, onActorClick, walkOnCl
       }
       if (bounce(scene.live, now)) draw = true;
       if (draw) {
+        // The layers were made again for a room of another width.
+        if (b0.buffer !== s.o0.data.buffer) { b0 = new Uint32Array(s.o0.data.buffer); b2 = new Uint32Array(s.o2.data.buffer); }
+        if (b0.length !== RE.width * SCENE_H) return; // the engine is between rooms
         RE.draw(s.tick, b0, b2, 0);
+        // Preview 17: the camera, drawn right after the room (the engine shades it with the room's light).
+        if (scene.camera) { const q = RE.overlay(scene.camera, s.tick, 0); s.cam = q ? q.im : null; s.camY = q ? q.y : 0; } else s.cam = null;
         blit(back.current, s.o0);
         blit(front.current, s.o2);
         s.dirty = false;
+        s.camDrawn = -1;
       }
       // Characters, about 25 times a second.
       if (now - s.lastActors < ACTOR_MS) return;
@@ -258,7 +276,8 @@ export function SceneView({ place, actors, motion, label, onActorClick, walkOnCl
       s.lastActors = now;
       const c = midSmall.getContext('2d');
       if (!c || !mid.current) return;
-      c.clearRect(0, 0, SCENE_W, SCENE_H);
+      if (midSmall.width !== s.sw) midSmall.width = s.sw;
+      c.clearRect(0, 0, s.sw, SCENE_H);
       const list = [...s.actors.values()].sort((p, q) => p.y - q.y);
       for (const actor of list) {
         actor.step(dt);
@@ -278,9 +297,26 @@ export function SceneView({ place, actors, motion, label, onActorClick, walkOnCl
       const el = frameEl.current, first = list.length ? s.actors.get(s.specs[0]?.key ?? '') : undefined;
       if (el && el.dataset.follow === '1' && first) {
         const k = Number(el.dataset.scale) || 1, want = s.boxW / 2 - first.x * k;
-        const pan = Math.round(Math.min(0, Math.max(s.boxW - SCENE_W * k, want)));
+        const pan = Math.round(Math.min(0, Math.max(s.boxW - s.sw * k, want)));
         if (pan !== s.pan) { s.pan = pan; el.style.transform = `translateX(${pan}px)`; }
       } else if (el && s.pan) { s.pan = 0; el.style.transform = ''; }
+      // The camera stays in the screen's corner while the view pans (preview 17).
+      const cc = corner.current;
+      if (cc && s.camDrawn !== s.pan) {
+        s.camDrawn = s.pan;
+        const k = Number(el?.dataset.scale) || 1, g = cc.getContext('2d')!;
+        if (layer.width !== s.sw) layer.width = s.sw;
+        const lg = layer.getContext('2d')!;
+        lg.clearRect(0, 0, s.sw, SCENE_H);
+        if (s.cam) {
+          buffer.width = s.cam.width; buffer.height = s.cam.height;
+          buffer.getContext('2d')!.putImageData(s.cam, 0, 0);
+          lg.drawImage(buffer, Math.round(-s.pan / k) + CAMERA_X, s.camY);
+        }
+        g.imageSmoothingEnabled = false;
+        g.clearRect(0, 0, cc.width, cc.height);
+        g.drawImage(layer, 0, 0, cc.width, cc.height);
+      }
     };
     const buffer = document.createElement('canvas');
     // Each layer is drawn at 440 × 216, then copied to its on-screen canvas enlarged by a whole number (crisp).
@@ -289,7 +325,7 @@ export function SceneView({ place, actors, motion, label, onActorClick, walkOnCl
     const blit = (to: HTMLCanvasElement | null, img: ImageData | null) => {
       if (!to) return;
       let from: HTMLCanvasElement = midSmall;
-      if (img) { layer.getContext('2d')!.putImageData(img, 0, 0); from = layer; }
+      if (img) { if (layer.width !== img.width) layer.width = img.width; layer.getContext('2d')!.putImageData(img, 0, 0); from = layer; }
       const g = to.getContext('2d')!;
       g.imageSmoothingEnabled = false;
       g.clearRect(0, 0, to.width, to.height);
@@ -305,7 +341,7 @@ export function SceneView({ place, actors, motion, label, onActorClick, walkOnCl
 
   const toScene = (e: React.PointerEvent) => {
     const r = (e.currentTarget as HTMLElement).getBoundingClientRect();
-    return [((e.clientX - r.left) / r.width) * SCENE_W, ((e.clientY - r.top) / r.height) * SCENE_H];
+    return [((e.clientX - r.left) / r.width) * s.sw, ((e.clientY - r.top) / r.height) * SCENE_H];
   };
   const onClick = (e: React.PointerEvent) => {
     const [x, y] = toScene(e);
@@ -314,11 +350,11 @@ export function SceneView({ place, actors, motion, label, onActorClick, walkOnCl
     const a = s.api;
     if (a && s.owner && isTop(s.owner) && s.scene?.crowdId) {
       const px = Math.floor(x), py = Math.floor(y);
-      const n = px >= 0 && py >= 0 && px < SCENE_W && py < SCENE_H ? a.RE.who[py * SCENE_W + px] : 0;
+      const n = px >= 0 && py >= 0 && px < a.RE.width && py < SCENE_H ? a.RE.who[py * a.RE.width + px] : 0;
       const who = n && n !== 255 ? a.CROWD.list[n - 1] : undefined;
       if (who?.says) {
         const line = a.CROWD.hello(who);
-        setSay({ name: who.role ? `${who.name}, ${who.role.toLowerCase()}` : who.name ?? '', line, x: (x / SCENE_W) * 100, y: Math.max(6, (y - 60) / SCENE_H * 100), at: Date.now() });
+        setSay({ name: who.role ? `${who.name}, ${who.role.toLowerCase()}` : who.name ?? '', line, x: (x / s.sw) * 100, y: Math.max(6, (y - 60) / SCENE_H * 100), at: Date.now() });
         s.dirty = true;
         return;
       }
@@ -327,17 +363,18 @@ export function SceneView({ place, actors, motion, label, onActorClick, walkOnCl
     if (walkOnClick && first && first.mode.kind === 'wander') first.goTo(x, y);
   };
 
-  const w = Math.round(SCENE_W * scale), h = Math.round(SCENE_H * scale);
+  const w = Math.round(sw * scale), h = Math.round(SCENE_H * scale);
   // The canvases' own size: the scene × the whole number at or above the scale (at most ×4).
   const res = Math.min(4, Math.max(1, Math.ceil(scale - 0.001)));
   const whole = Math.abs(scale - Math.round(scale)) < 0.001;
-  useEffect(() => { s.dirty = true; }, [res, s]);
+  useEffect(() => { s.dirty = true; }, [res, sw, s]);
   return (
     <div ref={box} className={`scene-view ${className}`} role="img" aria-label={label}>
       <div ref={frameEl} className={`scene-view__frame ${follow ? 'is-following' : ''} ${fit !== 'whole' ? `is-${fit}` : ''}`} data-follow={follow ? '1' : '0'} data-scale={scale} style={{ width: w, height: h }} onPointerUp={onClick}>
-        <canvas ref={back} width={SCENE_W * res} height={SCENE_H * res} className={whole ? '' : 'is-smooth'} />
-        <canvas ref={mid} width={SCENE_W * res} height={SCENE_H * res} className={whole ? '' : 'is-smooth'} />
-        <canvas ref={front} width={SCENE_W * res} height={SCENE_H * res} className={whole ? '' : 'is-smooth'} />
+        <canvas ref={back} width={sw * res} height={SCENE_H * res} className={whole ? '' : 'is-smooth'} />
+        <canvas ref={mid} width={sw * res} height={SCENE_H * res} className={whole ? '' : 'is-smooth'} />
+        <canvas ref={front} width={sw * res} height={SCENE_H * res} className={whole ? '' : 'is-smooth'} />
+        <canvas ref={corner} width={sw * res} height={SCENE_H * res} className={`scene-view__corner ${whole ? '' : 'is-smooth'}`} aria-hidden="true" />
         {say && (
           <div className="scene-say" style={{ left: `${Math.min(84, Math.max(16, say.x))}%`, top: `${say.y}%` }} role="status">
             <b>{say.name}</b>

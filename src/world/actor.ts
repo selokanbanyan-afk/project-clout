@@ -23,7 +23,9 @@ const ease = (k: number) => k * k * (3 - 2 * k);
 export type ActorMode =
   | { kind: 'wander' }
   | { kind: 'phone' }
-  | { kind: 'pose'; pose: string; expression: string };
+  | { kind: 'pose'; pose: string; expression: string }
+  /** Videos: walk to the target set with goTo, then hold the pose (no wandering). */
+  | { kind: 'go'; pose: string; expression: string };
 
 export type ActorImage = { data: Uint8ClampedArray; width: number; height: number };
 
@@ -36,12 +38,15 @@ export class Actor {
   /** The last frame drawn (for clicks: is this pixel the character?). */
   frame: ActorImage | null = null;
 
+  /** Preview 17: the right edge one may walk to in a room wider than the screen (picture pixels); unset = 440's. */
+  maxX?: number;
+
   constructor(public character: RigCharacter, public mode: ActorMode, x: number, y = WALK_AREA.standY, dir: 1 | -1 = 1) {
     this.x = this.tx = x; this.y = this.ty = y; this.dir = dir;
   }
 
   goTo(x: number, y = this.y): void {
-    this.tx = Math.min(WALK_AREA.maxX, Math.max(WALK_AREA.minX, x));
+    this.tx = Math.min(this.maxX ?? WALK_AREA.maxX, Math.max(WALK_AREA.minX, x));
     this.ty = Math.min(WALK_AREA.maxY, Math.max(WALK_AREA.minY, y));
     this.next = this.t + 5;
   }
@@ -61,7 +66,7 @@ export class Actor {
       else this.auto = IDLE_POSES[Math.floor(random() * IDLE_POSES.length)];
       this.next = this.t + 2.6 + random() * 2.4;
     }
-    if (this.mode.kind !== 'wander') { this.tx = this.x; this.ty = this.y; }
+    if (this.mode.kind !== 'wander' && this.mode.kind !== 'go') { this.tx = this.x; this.ty = this.y; }
     const dx = this.tx - this.x, dy = this.ty - this.y, left = Math.hypot(dx, dy), want = Math.abs(dx) > 1 ? (Math.sign(dx) as 1 | -1) : this.dir;
     // Face front before turning the other way.
     if (left > 1 && want !== this.dir && this.turn > 0) { this.turn = Math.max(0, this.turn - dt / TURN); this.gait = 0; return; }
@@ -77,8 +82,8 @@ export class Actor {
   /** One frame: the 128 × 192 render (feet at 64, 186). */
   render(still = false): ActorImage {
     const m = this.mode;
-    const pose = this.walking ? 'stand' : m.kind === 'phone' ? 'phone' : m.kind === 'pose' ? m.pose : this.auto;
-    const expression = m.kind === 'pose' ? m.expression : 'calm';
+    const pose = this.walking ? 'stand' : m.kind === 'phone' ? 'phone' : m.kind === 'pose' || m.kind === 'go' ? m.pose : this.auto;
+    const expression = m.kind === 'pose' || m.kind === 'go' ? m.expression : 'calm';
     const n = toNeon(this.character, pose, expression);
     const t = still ? 0 : this.t;
     let g = CT.solve(CT.styles.neon, n.character, n.pose, t);

@@ -5,6 +5,7 @@
 
 import { useState, type ReactNode } from 'react';
 import { useGameState } from '../../app/useGameState';
+import { isVideoKind } from '../../data/videoClips';
 import { Avatar } from '../../components/Avatar';
 import { askConfirm } from '../../components/ConfirmDialog';
 import { Gender } from '../../components/GenderIcon';
@@ -102,6 +103,7 @@ function Mine({ view, onView, onOpenPost, onOpenList, onEdit, onMake }: ProfileP
           {[...pinned, ...posts.filter((x) => !pinned.includes(x))].map((x) => (
             <button key={x.id} type="button" onClick={() => onOpenPost(x.id)} aria-label="Open post">
               {hasPicture(x) ? <PostPicture post={x} /> : <PlayerShot look={state.look} outfitIds={x.outfitIds} fallback={state.wardrobe.equipped} pose={x.rigPose} expression={x.expression} postId={x.id} />}
+              {isVideoKind(x.kind) && <i className="vid__badge" aria-label="Video" />}
               {pinned.includes(x) && <i className="fz-pin" title="Pinned"><Icon name="pinned" size={16} /></i>}<span><Icon name="heart" size={16} />{formatCompact(x.likes)}</span>
             </button>
           ))}
@@ -142,7 +144,7 @@ function Theirs({ id, view, onView, onOpenPost, onOpenList, onOpenThread, onHang
       )}
       <Switch label="Show" value={view === 'bond' ? 'bond' : 'posts'} onChange={onView} options={[{ key: 'posts', label: 'Posts' }, { key: 'bond', label: 'Relationship' }]} />
       {view === 'bond' ? <Bond id={id} /> : posts.length ? (
-        <div className="fz-grid">{posts.map((x) => <button key={x.id} type="button" onClick={() => onOpenPost(x.id)} aria-label="Open post">{hasPicture(x) ? <PostPicture post={x} /> : <PersonShot id={id} postId={x.id} kind={x.kind} />}<span><Icon name="heart" size={16} />{formatCompact(x.likes)}</span></button>)}</div>
+        <div className="fz-grid">{posts.map((x) => <button key={x.id} type="button" onClick={() => onOpenPost(x.id)} aria-label="Open post">{hasPicture(x) ? <PostPicture post={x} /> : <PersonShot id={id} postId={x.id} kind={x.kind} />}{isVideoKind(x.kind) && <i className="vid__badge" aria-label="Video" />}<span><Icon name="heart" size={16} />{formatCompact(x.likes)}</span></button>)}</div>
       ) : <Empty title="No posts this week" line="The feed keeps the last 7 days." />}
     </>
   );

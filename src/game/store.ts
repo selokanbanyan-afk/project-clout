@@ -155,6 +155,8 @@ export function createInitialState(start: StartPoint = 'demo', options: NewGameO
       equipment: { camera: 0, lighting: 0, audio: 0, editing: 0 },
       team: [],
       pets: [],
+      petSkins: {},
+      petAccessories: [],
       sets: [],
       setUp: null,
       homeLook: {},

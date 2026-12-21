@@ -52,7 +52,7 @@ Each day has four time slots (**Morning, Afternoon, Evening, Night**), spent one
 
 ### Systems at a glance
 
-- **Actions:** content creation (photos, short videos, livestreams, collabs, brand deals, unboxings and each niche's own post), jobs, night moderation and special actions. Every action can resolve **automatically** for reduced rewards, or **manually** through one of **twenty mini-games** scored from zero to three stars.
+- **Actions:** content creation (photos, short videos, livestreams, collabs, brand deals, unboxings and each niche's own post), jobs, night moderation and special actions. Every action can resolve **automatically** for reduced rewards, or **manually** through one of **thirty-two mini-games** scored from zero to three stars (twelve from the mini-game package in `public/minigames/`, ADR-061).
 - **The composer:** caption tone (wholesome, neutral, spicy), pose, shooting location, Sound and partner, with an estimate before you commit. Today's trend is never chosen; the game scores the match from main tag (60%), place (20%) and pose (20%).
 - **Flaunt:** the game's own, fictional social media app. Posts, likes that climb through the day, going viral, a rival for every niche, other creators and rapport, brand offers and contracts.
 - **Audience and reputation:** followers are fans plus haters. Five reputation bands (Beloved, Relatable, Controversial, Infamous, Notorious) by hater share, moving slowly.
@@ -211,7 +211,7 @@ idle ──(Action panel)──► mini-game (manual) or straight on (automatic)
     ├── dock/             The navigation
     ├── panels/           PanelFrame + Action, Flaunt, Map (five places), Team, Style, Home, Goals, Profile,
     │                     Settings, Appearance, Cash breakdown and the character Creator
-    ├── flow/             Day-flow screens and the 20 mini-games (flow/minigames/)
+    ├── flow/             Day-flow screens and the mini-games (flow/minigames/; the package's twelve load from public/minigames/)
     ├── story/            The title screen (M13); story cards and Brian's pop-ups to come
     ├── components/       Small reusable pieces: Button, ActionButtons, ItemCard, Modal, Icon, HeatMeter, Bits …
     ├── game/             State and rules: commands, performance, events, flaunt, progress, shopping, home, team,

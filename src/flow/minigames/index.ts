@@ -5,9 +5,15 @@ import { Brief, Duet, Edit, Live, Moderate, Shot, Unbox } from './content';
 import { Belt, Cafe, Cards, Change, Lights, Pack, Rail, Route } from './jobs';
 import type { GameProps } from './kit';
 import { Clash, Duel, Hide, Recut, StyleMatch } from './special';
+import { packageGame } from './PackageGame';
 
 export const GAME_COMPONENTS: Record<GameId, ComponentType<GameProps>> = {
   shot: Shot, edit: Edit, live: Live, duet: Duet, brief: Brief, unbox: Unbox, mod: Moderate,
   change: Change, cafe: Cafe, belt: Belt, pack: Pack, route: Route, rail: Rail, lights: Lights, cards: Cards,
   style: StyleMatch, clash: Clash, hide: Hide, recut: Recut, duel: Duel,
+  // v0.8: the mini-game package (public/minigames/), loaded when the game starts.
+  perfectShot: packageGame('perfectShot'), editBay: packageGame('editBay'), goingLive: packageGame('goingLive'),
+  inSync: packageGame('inSync'), pitchPerfect: packageGame('pitchPerfect'), commentCheck: packageGame('commentCheck'),
+  tableService: packageGame('tableService'), shelfMemory: packageGame('shelfMemory'), qualityControl: packageGame('qualityControl'),
+  returnsRail: packageGame('returnsRail'), flyerRun: packageGame('flyerRun'), styleShowdown: packageGame('styleShowdown'),
 };

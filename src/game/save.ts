@@ -18,6 +18,8 @@ import { DEMO_CREATOR } from '../config/gameConfig';
 import { getState, initialSocial, subscribe, updateState, withDefaults } from './store';
 import { resetGame } from './commands';
 import { grantPull } from './shopping';
+import { VAN_POOL } from '../data/vanPool.js';
+import { firstSkin, poolItem, vanItemId } from '../data/vanItems';
 import { BOX_TIERS } from '../data/van';
 import { NICHE_TRENDS, findTrend } from '../data/trends';
 import type { GameState } from './types';
@@ -27,7 +29,7 @@ import { findClothing, wearKey } from '../data/clothing';
 import { fitPieces } from './home';
 
 /** Bump this when the shape of the saved state changes, and add a step to `migrate`. */
-export const SAVE_VERSION = 15;
+export const SAVE_VERSION = 16;
 export const SAVE_KEY = 'clout-tycoon/save';
 export const BACKUP_KEY = 'clout-tycoon/backup';
 const CODE_PREFIX = 'CT';
@@ -200,7 +202,8 @@ function migrate(file: SaveFile): SaveFile {
     const placed = Object.entries(owned.placed ?? {}).flatMap(([slot, id]): [string, string][] => { const to = id ? rename(id) : null; return to ? [[slot, to]] : []; });
     const stored = (owned.storage ?? []).map(rename).filter((id): id is string => Boolean(id));
     const fitted = fitPieces(placed, findHome(owned.homeId));
-    const pets = [...new Set((owned.pets ?? []).map((id) => (id === 'exotic' ? 'axolotl' : id)))];
+    // (Pets were species names until v16.)
+    const pets = [...new Set(((owned.pets ?? []) as unknown as string[]).map((id) => (id === 'exotic' ? 'axolotl' : id)))] as unknown as typeof owned.pets;
     next.state = { ...s, player: { ...s.player, money: s.player.money + refund }, owned: { ...owned, placed: fitted.placed, storage: [...stored, ...fitted.left], pets } };
     next.v = 12;
   }
@@ -226,6 +229,24 @@ function migrate(file: SaveFile): SaveFile {
     // v15 (Dec 18, M13): Brian's tutorial and the story. Games from before never see the tutorial.
     next.state = { ...next.state, tutorial: { step: 'done', tips: false, seen: [] }, story: { coldOpen: 'legacy', flags: [] } };
     next.v = 15;
+  }
+  if (next.v < 16) {
+    // v16 (Dec 19, shops package): pets wear a skin and accessories; each species keeps the skins found; pet
+    // accessories are their own list; the Van's collection names its finds by pool id. Old pets wear their
+    // species' first skin. Pets found in old boxes (they stayed in the collection) come home now.
+    const s = next.state as any;
+    const owned = s.owned ?? {};
+    const names = new Map(VAN_POOL.items.map((i) => [i.name.toLowerCase(), i]));
+    const collection = (s.van?.collection ?? []).map((c: { name: string; rarity: string; tier: string }) => ({ ...c, id: names.get(c.name.toLowerCase())?.id ?? vanItemId(c.name) }));
+    const species = new Set<string>((owned.pets ?? []).filter((p: unknown) => typeof p === 'string'));
+    for (const c of collection) { const it = poolItem(c.id); if (it?.group === 'pet' && it.species) species.add(it.species); }
+    const pets = [...species].map((sp) => ({ species: sp, coat: firstSkin(sp), accessories: [] }));
+    next.state = {
+      ...s,
+      owned: { ...owned, pets, petSkins: Object.fromEntries(pets.map((p) => [p.species, [p.coat]])), petAccessories: [] },
+      van: { ...s.van, collection, lastPull: null },
+    };
+    next.v = 16;
   }
   return next;
 }

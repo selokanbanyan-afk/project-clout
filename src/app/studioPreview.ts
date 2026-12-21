@@ -8,9 +8,11 @@
 // ─────────────────────────────────────────────────────────────
 
 import { useSyncExternalStore } from 'react';
+import type { FeedPost } from '../data/feed';
 import type { LocationId } from '../data/locations';
 
-export type StudioPreview = { location: LocationId; pose: string; expression: string; label: string };
+/** `video`: a video post being composed, as a draft post: the Studio plays it (world/VideoPlayer.tsx). */
+export type StudioPreview = { location: LocationId; pose: string; expression: string; label: string; video?: FeedPost };
 
 let current: StudioPreview | null = null;
 const listeners = new Set<() => void>();

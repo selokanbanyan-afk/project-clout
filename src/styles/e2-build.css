@@ -102,6 +102,7 @@ html[data-motion='reduced'] .e2 .well.hit, html[data-motion='off'] .e2 .well.hit
 /* ── 7 · Flow cards and dialogs ───────────────────────────── */
 .e2 .flow .wb { overflow-y: auto; }
 .e2 .flow.flow--large { width: min(760px, calc(100% - 24px)); }
+.e2 .flow.flow--wide { width: min(960px, calc(100% - 24px)); }
 .e2 .flow .wh .tag { text-transform: uppercase; letter-spacing: .06em; }
 .e2 .scrim--modal { z-index: 23; }
 /* M13: confirmations sit above the day flow (20) and Brian's pop-ups (21). */
@@ -354,3 +355,5 @@ html:not([data-motion="off"]) .e2 .rstar.on { animation: rstar-pop .45s cubic-be
 .e2 .set--scene .scene-view { position: absolute; inset: 0; }
 .e2 .set--scene .set__where { z-index: 1; text-shadow: 0 1px 0 rgba(0, 0, 0, .45); }
 .e2 .set--scene .set__links { z-index: 1; }
+/* Preview 17 (Dec 20): the camera hangs in the bottom-left corner of the scene, so the shortcuts go to the right. */
+.e2 .set--scene .set__links { left: auto; right: 10px; align-items: flex-end; }

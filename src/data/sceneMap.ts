@@ -42,7 +42,30 @@ export const STORE_SCENE = {
 
 /** The engine's 8 homes, by home tier (1–8). */
 /** The engine's homes, in its order (which tier draws which one: data/homes.ts HOME_DRAWING). */
-export const HOME_SCENE = ['bedroom-corner', 'rented-room', 'small-apartment', 'city-apartment', 'loft', 'townhouse', 'mansion', 'penthouse'];
+export const HOME_SCENE = ['rented-room', 'bedroom-corner', 'small-apartment', 'city-apartment', 'loft', 'townhouse', 'mansion', 'penthouse'];
 
 /** Where the character comes in and walks in the scene (engine units, 440 × 216 since preview 7; feet on y 198–211). */
 export const WALK_AREA = { minX: 36, maxX: 404, minY: 198, maxY: 211, standY: 204 };
+
+/**
+ * Preview 17 (Dec 20): the player's equipment as the engine draws it in the home. Each line's level (0–7) is a piece
+ * of the engine's own list, in the same order as the Equipment store's tiers (the names match). The camera
+ * always shows (in the screen's corner); the other lines start with nothing to draw (window light, phone mic,
+ * a free app) and appear from tier 2.
+ */
+export const EQUIPMENT_PIECES: Record<'camera' | 'lighting' | 'audio' | 'editing', readonly string[]> = {
+  camera: ['phone1', 'phone2', 'phone3', 'vlog', 'mirrorless', 'promirror', 'cinema', 'cinerig'],
+  lighting: ['', 'desklamp', 'ringlight', 'twinled', 'softkit', 'rgbset', 'rigging', 'filmset'],
+  audio: ['', 'earbud', 'clipon', 'usbmic', 'shotgun', 'wireless', 'booth', 'soundstage'],
+  editing: ['', 'paidapp', 'oldlaptop', 'prolaptop', 'workstation', 'dualsuite', 'editsuite', 'renderfarm'],
+};
+
+/** The engine's equipment slots filled from the player's levels: slot id → piece (lines at tier 1 are left out). */
+export function equipmentInRoom(levels: Partial<Record<keyof typeof EQUIPMENT_PIECES, number>>): Record<string, { v: string }> {
+  const out: Record<string, { v: string }> = {};
+  for (const [line, list] of Object.entries(EQUIPMENT_PIECES)) {
+    const v = list[Math.min(list.length - 1, Math.max(0, levels[line as keyof typeof EQUIPMENT_PIECES] ?? 0))];
+    if (v) out[line] = { v };
+  }
+  return out;
+}

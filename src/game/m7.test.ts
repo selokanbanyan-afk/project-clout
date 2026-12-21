@@ -155,7 +155,7 @@ describe('M7 stage 4: Mega Sale, Van Specials, saves', () => {
 
   it('every Van Special becomes a real item', () => {
     for (const sp of VAN_SPECIALS) {
-      const s = buyVanSpecialState(at(1_000), sp.id);
+      const s = buyVanSpecialState(at(1_000, (s) => ({ ...s, day: { ...s.day, slotIndex: 3 } })), sp.id) // the van sells at night (Dec 20);
       expect(s.player.money).toBe(1_000 - sp.price);
       if (sp.gives === 'clothing') expect(s.wardrobe.owned).toContain(sp.id);
       else expect(s.owned.storage).toContain(sp.id);

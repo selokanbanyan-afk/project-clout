@@ -20,6 +20,7 @@ import { formatCompact } from '../../utils/format';
 import { FlowFrame } from '../FlowFrame';
 import { HangoutScene, hangoutTitle } from './HangoutScene';
 import { PostPicture, hasPicture, placeTags, postPlace } from '../../world/PostPicture';
+import { VideoPlayer, playable } from '../../world/VideoPlayer';
 
 const REACH_BANNER = { ordinary: '', popular: 'Popular!', viral: 'VIRAL!', mega: 'MEGA-VIRAL!' } as const;
 
@@ -43,7 +44,7 @@ export function ResultCard({ result, onOpen }: { result: ActionResult; onOpen: (
           {REACH_BANNER[post.reach] && <div className="result-post__banner">{REACH_BANNER[post.reach]}</div>}
           {/* v0.8 (M13-4): the post as it was shot: the place, its light, the pose, the face and the outfit. */}
           <div className="result-post__image">
-            {shown && hasPicture(shown) ? <PostPicture post={shown} /> : <PlayerShot look={state.look} outfitIds={shown?.outfitIds} fallback={state.wardrobe.equipped} pose={shown?.rigPose} expression={shown?.expression} postId={post.id} />}
+            {shown && playable(shown) ? <VideoPlayer post={shown} /> : shown && hasPicture(shown) ? <PostPicture post={shown} /> : <PlayerShot look={state.look} outfitIds={shown?.outfitIds} fallback={state.wardrobe.equipped} pose={shown?.rigPose} expression={shown?.expression} postId={post.id} />}
             {shown && <span className="fz-tags">{placeTags(postPlace(shown)).map((t) => <i key={t}>{t}</i>)}</span>}
           </div>
           <div className="row" style={{ gap: 'var(--space-3)' }} title="Likes keep climbing until the end of the day">

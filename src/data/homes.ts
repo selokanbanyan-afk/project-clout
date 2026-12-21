@@ -93,7 +93,7 @@ export const TOP_CAT: Record<string, string> = { desk: 'setup', table: 'decor' }
 
 /** v0.8 (M13-2): a home's slots straight from the engine (preview 12, SD 7.3); a desk or table also has a top. */
 const furnished = (home: string): HomeSlot[] =>
-  (ENGINE_HOME_SLOTS[home] ?? []).filter(([, , kind]) => kind !== 'pet').flatMap(([id, cat, kind, label, large, fits, top]): HomeSlot[] => [
+  (ENGINE_HOME_SLOTS[home] ?? []).filter(([, , kind]) => kind !== 'pet' && kind !== 'equipment').flatMap(([id, cat, kind, label, large, fits, top]): HomeSlot[] => [
     { id, kind: kind as SlotKind, label, size: large ? 'large' : 'small', cat, fits },
     ...(top ? [{ id: `${id}.top`, kind: 'furniture' as const, label: top === 'desk' ? 'On the desk' : 'On the table', size: 'small' as const, cat: TOP_CAT[top], fits: (ENGINE_TOPS[top] ?? []).map(([v]) => v), on: id }] : []),
   ]);

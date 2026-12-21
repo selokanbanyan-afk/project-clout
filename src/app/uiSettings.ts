@@ -9,9 +9,11 @@
 //     deferred, S4). Nostalgic is the default (Dec 16). Netspace Classic
 //     and Sugar Gloss Classic are the calmer original looks: the same
 //     colours with the boards' drifting patterns and no scene.
-//   - Motion: full · reduced · off. Until the player picks one, the
-//     default follows the device: reduced-motion → reduced, a phone
-//     (game box under 600 px wide) → reduced, else full.
+//   - Motion: full · reduced · off. Until the player picks one, every
+//     player starts on Full, whatever the device (lead, Dec 18; it used
+//     to follow the device: reduced-motion or a phone → Reduced).
+//     Reduced still plays the story's cutscenes in full; only Off
+//     stills them (story/ColdOpen.tsx).
 //
 // Both are applied as attributes on <html> (data-theme, data-motion);
 // tokens.css and theme-e.css do the rest. A theme can be PREVIEWED
@@ -41,7 +43,7 @@ export const DEFAULT_THEME: ThemeId = 'nostalgic';
 
 export const MOTION_OPTIONS = [
   { id: 'full', name: 'Full', note: 'The whole background moves, and screens slide and unroll' },
-  { id: 'reduced', name: 'Reduced', note: 'Only the clouds and the light move, slowly; numbers swap without counting' },
+  { id: 'reduced', name: 'Reduced', note: 'Only the clouds and the light move, slowly; numbers swap without counting; cutscenes still play in full' },
   { id: 'off', name: 'Off', note: 'A still background and no screen transitions' },
 ] as const;
 export type MotionSetting = (typeof MOTION_OPTIONS)[number]['id'];
@@ -54,9 +56,9 @@ export type UiSettings = {
   theme: ThemeId;
   /** A theme being previewed in Appearance, or null. */
   preview: ThemeId | null;
-  /** The motion setting the player chose, or null when following the device. */
+  /** The motion setting the player chose, or null before they pick one. */
   motionChoice: MotionSetting | null;
-  /** The motion in effect (the choice, or the device default). */
+  /** The motion in effect (the choice, or DEFAULT_MOTION). */
   motion: MotionSetting;
 };
 
@@ -80,21 +82,15 @@ function writeStored(s: Stored): void {
   try { globalThis.localStorage?.setItem(UI_SETTINGS_KEY, JSON.stringify(s)); } catch { /* private mode: the choice lasts this visit */ }
 }
 
-/** The device default for background motion (motion.json → setting.default). */
-export function deviceMotionDefault(): MotionSetting {
-  const w = globalThis.window;
-  if (!w) return 'full';
-  if (w.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return 'reduced';
-  if (w.innerWidth < 600) return 'reduced';
-  return 'full';
-}
+/** The motion every player starts with until they pick one (lead, Dec 18: Full for everyone). */
+export const DEFAULT_MOTION: MotionSetting = 'full';
 
 const stored = readStored();
 let current: UiSettings = {
   theme: stored.theme ?? DEFAULT_THEME,
   preview: null,
   motionChoice: stored.motion ?? null,
-  motion: stored.motion ?? deviceMotionDefault(),
+  motion: stored.motion ?? DEFAULT_MOTION,
 };
 const listeners = new Set<() => void>();
 
@@ -160,6 +156,6 @@ export function startUiSettings(): void {
 
 /** Tests only: back to defaults. */
 export function resetUiSettingsForTests(): void {
-  current = { theme: DEFAULT_THEME, preview: null, motionChoice: null, motion: 'full' };
+  current = { theme: DEFAULT_THEME, preview: null, motionChoice: null, motion: DEFAULT_MOTION };
   listeners.clear();
 }

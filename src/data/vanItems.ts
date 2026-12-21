@@ -11,6 +11,7 @@
 import type { ClothingSource } from './clothing';
 import type { FurnitureItem } from './furniture';
 import { BOX_TIERS, type Rarity } from './van';
+import { VAN_POOL, type VanPoolItem } from './vanPool.js';
 
 type VanThing =
   | { kind: 'clothing'; tier: string; rarity: Rarity; name: string; slot: ClothingSource['slot']; style: string }
@@ -40,10 +41,25 @@ const THINGS: VanThing[] = BOX_TIERS.flatMap((t): VanThing[] => {
   ];
 });
 
+// ── v0.8 (shops package, ADR-064): the Van's pool (data/vanPool.js): 75 finds in four groups ──
+
+/** A find in the Van's pool, by id (van-…, pet-…, pet-acc-…). */
+export const poolItem = (id: string): VanPoolItem | undefined => VAN_POOL.items.find((i) => i.id === id);
+/** A find's rarity in the pool (some changed with the shops package). */
+function poolRarity(id: string): Rarity | undefined {
+  return poolItem(id)?.rarity;
+}
+/** A pet species' find in the pool. */
+export const poolPet = (species: string): VanPoolItem | undefined => VAN_POOL.items.find((i) => i.group === 'pet' && i.species === species);
+/** The skin a pet species comes in first (old saves' pets wear it). */
+export const firstSkin = (species: string): string => poolPet(species)?.skins?.[0]?.id ?? 'default';
+/** A pet accessory's find, by the rig's accessory id. */
+export const poolAccessory = (accessory: string): VanPoolItem | undefined => VAN_POOL.items.find((i) => i.group === 'acc' && i.accessory === accessory);
+
 export const vanItemId = (name: string) => `van-${name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')}`;
 
 export const VAN_CLOTHING: ClothingSource[] = THINGS.filter((x): x is Extract<VanThing, { kind: 'clothing' }> => x.kind === 'clothing').map((x) => ({
-  id: vanItemId(x.name), name: x.name, slot: x.slot, grade: 'Basic', rarity: x.rarity, style: x.style, price: 0, notForSale: true,
+  id: vanItemId(x.name), name: x.name, slot: x.slot, grade: 'Basic', rarity: poolRarity(vanItemId(x.name)) ?? x.rarity, style: x.style, price: 0, notForSale: true,
 }));
 
 /** v0.8 (M13-2): the engine piece that draws each Van find, until each has its own art (missing-assets list). */
@@ -55,7 +71,7 @@ const VAN_FITS: Record<string, [string, string]> = {
 };
 
 export const VAN_FURNITURE: FurnitureItem[] = THINGS.filter((x): x is Extract<VanThing, { kind: 'furniture' }> => x.kind === 'furniture').map((x) => ({
-  id: vanItemId(x.name), name: x.name, category: 'Van finds', kind: 'furniture', size: x.size, price: 0, upkeep: 0, bonus: '', rarity: x.rarity,
+  id: vanItemId(x.name), name: x.name, category: 'Van finds', kind: 'furniture', size: x.size, price: 0, upkeep: 0, bonus: '', rarity: poolRarity(vanItemId(x.name)) ?? x.rarity,
   fits: VAN_FITS[vanItemId(x.name)]?.[0] ?? 'decor', piece: VAN_FITS[vanItemId(x.name)]?.[1] ?? 'books',
 }));
 

@@ -1,106 +1,189 @@
-// CLOTHING STORES (SD 6.5): four grades (Basic, Trendy, Designer
-// from Influencer, Couture from Celebrity). Locked grades show a
-// lock. Cards: picture, name, price; a ★ marks today's trending
-// style. Buying puts the piece in the wardrobe; wearing it is
-// separate (click your character → Style).
-// Milestone 7: Trendy follows a weekly "New in" rail; brand pieces are
-// always in stock; Mega Sale Day takes 30% off.
+// CLOTHING STORES (SD 6.5; v0.8 shops package, ADR-064): the boutique
+// with you in it on the left, the rails on the right. Click a piece to
+// try it on (click again to take it off); the left side adds up what
+// the outfit costs and buys every piece you don't own in one go, then
+// you wear it. Four grades: Basic, Trendy (a weekly "New in" rail),
+// Designer from Influencer, Couture from Celebrity; locked grades show
+// a lock. ★ marks a piece that rides today's trend. Mega Sale Day takes
+// 30% off. Pictures: public/shops/clothes (data/shopPictures.js).
 
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { useGameState } from '../../app/useGameState';
-import { Open } from '../../components/Bits';
-import { Button } from '../../components/Button';
-import { Icon } from '../../components/Icon';
-import { Facts, ItemCard, ItemGrid } from '../../components/ItemCard';
-import { artMissing } from '../../character/characterAssets';
+import { CharacterView } from '../../character/CharacterView';
 import { ItemPic, bodyFor } from '../../character/ItemPic';
-import { Modal } from '../../components/Modal';
-import { CLOTHING, PART_NAMES, fitsBody, GRADES, WARDROBE_SLOTS, inStock, type ClothingGrade, type ClothingItem } from '../../data/clothing';
-import { findBrand } from '../../data/creators';
+import { Icon } from '../../components/Icon';
+import { kitWardrobe } from '../../data/character';
+import { ACCESSORY_PARTS, CLOTHING, GRADES, PART_NAMES, WARDROBE_SLOTS, fitsBody, inStock, wearKey, type ClothingItem } from '../../data/clothing';
+import { SHOP_PICTURES } from '../../data/shopPictures.js';
 import { hasReachedTier, itemRidesTrend } from '../../game/selectors';
 import { buyClothing, storePrice } from '../../game/shopping';
+import { equip } from '../../game/style';
 import { SaleNote } from './SaleNote';
-import { formatMoney } from '../../utils/format';
+import { Gel, Glass, Pill, ShopHeader, ShopPic, money } from './shopKit';
 
-export function ClothingStore() {
+type Filter = 'All' | 'Basic' | 'New in' | 'Trendy' | 'Designer' | 'Couture' | 'Owned';
+const FILTERS: Filter[] = ['All', 'Basic', 'New in', 'Trendy', 'Designer', 'Couture', 'Owned'];
+const GRADE_ORDER: Record<string, number> = { Basic: 0, Trendy: 1, Designer: 2, Couture: 3 };
+/** The picture on each category tab. */
+const TAB_PIC: Record<string, string> = { Tops: 'striped-tee', Bottoms: 'denim-mini', Dresses: 'sundress', Outerwear: 'leather-jacket', Legwear: 'k-stockings-striped', Shoes: 'combat-boots', Headwear: 'beanie', Accessories: 'baguette-bag' };
+const clothesPic = (id: string): string | undefined => (SHOP_PICTURES.clothes as Record<string, string>)[id];
+
+export function ClothingStore({ onBack }: { onBack: () => void }) {
   const state = useGameState();
-  const [grade, setGrade] = useState<ClothingGrade>('Basic');
-  const [slot, setSlot] = useState<string>('All');
-  const [detail, setDetail] = useState<ClothingItem | null>(null);
-  const gradeInfo = GRADES.find((g) => g.grade === grade)!;
-  const unlocked = hasReachedTier(state.player, gradeInfo.minTier);
-  // Preview 8: only pieces made for the player's body are sold to them.
-  const items = CLOTHING.filter((c) => inStock(c, state.player.day) && c.grade === grade && (slot === 'All' || c.slot === slot) && fitsBody(c, state.look.body));
+  const day = state.player.day;
+  const owned = state.wardrobe.owned;
+  const [cat, setCat] = useState<string>('Tops');
+  const [filter, setFilter] = useState<Filter>('All');
+  const [part, setPart] = useState<string>('All');
+  const [trendOnly, setTrendOnly] = useState(false);
+  const [everything, setEverything] = useState(false);
+  const [find, setFind] = useState('');
+  /** What is being tried on (a full outfit by wear place), or null: what you wear. */
+  const [tryOn, setTryOn] = useState<Partial<Record<string, string>> | null>(null);
+
+  // Everything the shops sell that is made for your body (Van finds are the Van's).
+  const forSale = useMemo(() => CLOTHING.filter((c) => !c.notForSale && !c.rarity && fitsBody(c, state.look.body)), [state.look.body]);
+  const locked = (c: ClothingItem) => !hasReachedTier(state.player, GRADES.find((g) => g.grade === c.grade)!.minTier);
+  const stocked = (c: ClothingItem) => inStock(c, day);
+  const isNew = (c: ClothingItem) => c.grade === 'Trendy' && !c.brandId && stocked(c);
+  const hot = (c: ClothingItem) => itemRidesTrend(state, c);
   const price = (c: ClothingItem) => storePrice(state, 'clothing', c.price);
-  const daysLeft = 7 - ((state.player.day - 1) % 7);
-  const trending = (c: ClothingItem) => itemRidesTrend(state, c);
+  const own = (c: ClothingItem) => owned.includes(c.id);
+
+  const worn = tryOn ?? state.wardrobe.equipped;
+  const wornItems = Object.values(worn).map((id) => CLOTHING.find((c) => c.id === id)).filter((c): c is ClothingItem => !!c);
+  const toBuy = wornItems.filter((c) => !own(c));
+  const total = toBuy.reduce((a, c) => a + price(c), 0);
+  const shut = toBuy.find(locked);
+  const away = toBuy.find((c) => !stocked(c));
+
+  /** Try a piece on, or take it off if it's already on. */
+  const tryPiece = (c: ClothingItem) => {
+    const key = wearKey(c);
+    const next = { ...worn };
+    if (next[key] === c.id) delete next[key];
+    else next[key] = c.id;
+    setTryOn(JSON.stringify(next) === JSON.stringify(state.wardrobe.equipped) ? null : next);
+  };
+
+  /** Wear the outfit on the left (buying what you don't own first). */
+  const wear = () => {
+    if (!tryOn) return;
+    for (const c of toBuy) buyClothing(c.id);
+    for (const key of new Set([...Object.keys(state.wardrobe.equipped), ...Object.keys(tryOn)])) {
+      if (state.wardrobe.equipped[key] !== tryOn[key]) equip(key, tryOn[key] ?? null);
+    }
+    setTryOn(null);
+  };
+
+  const f = find.trim().toLowerCase();
+  const base = everything ? forSale : forSale.filter(stocked);
+  const source = filter === 'Owned' ? CLOTHING.filter(own) : f ? forSale : base;
+  const list = source
+    .filter((c) => f || filter === 'New in' || c.slot === cat)
+    .filter((c) => f || cat !== 'Accessories' || part === 'All' || filter === 'New in' || c.part === part)
+    .filter((c) => filter === 'All' || filter === 'Owned' || (filter === 'New in' ? isNew(c) : c.grade === filter))
+    .filter((c) => !trendOnly || hot(c))
+    .filter((c) => !f || c.name.toLowerCase().includes(f) || [c.style, ...(c.styles ?? [])].some((s) => s.toLowerCase().includes(f)))
+    .sort((a, b) => GRADE_ORDER[a.grade] - GRADE_ORDER[b.grade] || a.price - b.price);
+  const newCount = forSale.filter(isNew).length;
 
   return (
     <>
-      <SaleNote store="clothing" />
-      <div className="store__cats" role="tablist" aria-label="Grades" data-tut="store.grades">
-        {GRADES.map((g) => {
-          const open = hasReachedTier(state.player, g.minTier);
-          return (
-            <button key={g.grade} type="button" role="tab" aria-selected={g.grade === grade} className={`store__cat ${g.grade === grade ? 'is-active' : ''} ${open ? '' : 'is-locked'}`} onClick={() => setGrade(g.grade)} title={open ? g.priceRange : `Opens at ${g.minTier}`}>
-              {!open && <Icon name="lock" size={11} />} {g.grade}
-            </button>
-          );
-        })}
-      </div>
-      <div className="store__cats" aria-label="Category">
-        {['All', ...WARDROBE_SLOTS].map((s) => (
-          <button key={s} type="button" className={`store__cat store__cat--small ${s === slot ? 'is-active' : ''}`} onClick={() => setSlot(s)}>{s}</button>
-        ))}
-      </div>
+      <ShopHeader title="Clothing Stores" onBack={onBack}>
+        <SaleNote store="clothing" />
+        <Glass icon="star">Trending <span className="cs-tag cs-hot">#{state.trend.tag}</span></Glass>
+      </ShopHeader>
+      <div className="cs-main">
+        <div className="cs-win cs-left">
+          <div className="cs-stage">
+            <img className="cs-backdrop" style={{ ['--focus' as string]: '32%' }} alt="" src={`${import.meta.env.BASE_URL}shops/scenes/boutique.png`} />
+            <div className="cs-figure">
+              <CharacterView look={state.look} wardrobe={kitWardrobe(worn)} activity={{ kind: 'idle' }} scale={1} label={tryOn ? 'You, trying this on' : 'Your outfit'} />
+            </div>
+            <div className="cs-over" style={{ left: 12, top: 12 }}><Glass icon="star">{tryOn ? 'Trying on' : 'Your outfit'}</Glass></div>
+          </div>
+          <div className="cs-body">
+            <div className="cs-fit">
+              {wornItems.length ? wornItems.map((c) => (
+                <button key={c.id} type="button" className={`cs-it cs-g-${c.grade} ${own(c) ? 'cs-own' : ''}`} onClick={() => tryPiece(c)} title={`Take off ${c.name}`}>
+                  <div className="cs-pic" style={{ ['--pic' as string]: '52px' }}><Picture c={c} body={state.look.body} /></div>
+                  <div className="cs-nm cs-one">{c.name}</div>
+                  <div className="cs-ft"><span className="cs-pr">{own(c) ? <><Icon name="check" size={12} />Owned</> : money(price(c))}</span></div>
+                </button>
+              )) : <p className="cs-mu">Pick something to try on.</p>}
+            </div>
+            {shut ? <div className="cs-row cs-sm"><Icon name="lock" size={16} />{shut.grade} clothes unlock at {GRADES.find((g) => g.grade === shut.grade)!.minTier}</div>
+              : away ? <div className="cs-row cs-sm">{away.name} isn't in stock this week</div> : null}
+            <div className="cs-row cs-actions">
+              <Pill big onClick={() => setTryOn(null)} disabled={!tryOn}>Reset</Pill>
+              {toBuy.length
+                ? <Gel onClick={wear} disabled={!!shut || !!away || total > state.player.money} price={total}>Buy {toBuy.length} {toBuy.length > 1 ? 'pieces' : 'piece'}</Gel>
+                : <Gel onClick={wear} disabled={!tryOn}>{tryOn ? 'Wear this' : 'Wearing this'}</Gel>}
+            </div>
+          </div>
+        </div>
 
-      {grade === 'Trendy' && <span className="small muted">New in this week · the rail changes in {daysLeft} {daysLeft === 1 ? 'day' : 'days'}.</span>}
-      <ItemGrid>
-        {items.map((c) => {
-          const owned = state.wardrobe.owned.includes(c.id);
-          return (
-            <ItemCard
-              key={c.id}
-              name={c.name}
-              price={price(c)}
-              badge={trending(c) ? <span className="trend-tag">#{state.trend.tag}</span> : c.brandId ? findBrand(c.brandId)?.name : `#${c.style}`}
-              state={!unlocked ? 'locked' : owned ? 'owned' : 'buy'}
-              why={gradeInfo.minTier}
-              canAfford={state.player.money >= price(c)}
-              picture={<ItemPic item={c} body={bodyFor(c, state.look.body)} />}
-              onOpen={() => setDetail(c)}
-              onBuy={() => buyClothing(c.id)}
-            >
-              {/* M12: no exact Neon drawing yet; the piece is sold but not drawn (missing-assets list). */}
-              {c.kit && artMissing(c.kit) && <span className="small muted">Art coming</span>}
-            </ItemCard>
-          );
-        })}
-      </ItemGrid>
-      {items.length === 0 && <p className="small muted">Nothing here yet.</p>}
-      <Open>Whether Clothing Stores is one shop or several; the names of six more wardrobe slots.</Open>
-
-      {detail && (
-        <Modal title={detail.name} onClose={() => setDetail(null)}>
-          <div className="detail-pic detail-pic--item"><ItemPic item={detail} body={bodyFor(detail, state.look.body)} /></div>
-          <Facts
-            rows={[
-              ['Price', formatMoney(price(detail))],
-              ['Category', detail.part ? `${detail.slot} · ${PART_NAMES[detail.part] ?? detail.part}` : detail.slot],
-              ['Grade', detail.grade],
-              ['Style', `#${detail.style}${trending(detail) ? ' ★ trending today' : ''}`],
-              ...(detail.brandId ? [['Brand', `${findBrand(detail.brandId)?.name}: a little extra pay when worn in their posts`] as [string, string]] : []),
-            ]}
-          />
-          {state.wardrobe.owned.includes(detail.id) ? (
-            <p className="small">In your wardrobe. Wear it: click your character.</p>
-          ) : (
-            <Button variant="primary" disabled={!unlocked || state.player.money < price(detail)} onClick={() => buyClothing(detail.id)}>
-              {unlocked ? 'Buy → wardrobe' : `Opens at ${gradeInfo.minTier}`}
-            </Button>
-          )}
-        </Modal>
-      )}
+        <div className="cs-win cs-right">
+          <div className="cs-body">
+            <div className="cs-tabs" role="tablist" aria-label="Categories">
+              {WARDROBE_SLOTS.map((s) => (
+                <button key={s} type="button" role="tab" aria-selected={cat === s && filter !== 'New in' && !f} className={`cs-it cs-tab ${cat === s && filter !== 'New in' && !f ? 'cs-sel' : ''}`} onClick={() => { setCat(s); setPart('All'); setFind(''); if (filter === 'New in') setFilter('All'); }}>
+                  <span className="cs-tp"><ShopPic path={clothesPic(TAB_PIC[s])} w={60} h={40} /></span>
+                  <span>{s} <span className="cs-cnt">{base.filter((c) => c.slot === s).length}</span></span>
+                </button>
+              ))}
+            </div>
+            <div className="cs-row cs-filters" data-tut="store.grades">
+              {FILTERS.map((g) => {
+                const lock = GRADES.find((x) => x.grade === g);
+                const shutG = lock && !hasReachedTier(state.player, lock.minTier);
+                return <Pill key={g} on={filter === g} onClick={() => setFilter(g)} count={g === 'New in' ? newCount : g === 'Owned' ? owned.length : undefined} label={shutG ? `${g}: opens at ${lock.minTier}` : undefined}>{shutG && <Icon name="lock" size={12} />}{g}</Pill>;
+              })}
+              <span className="cs-sp" />
+              <Pill on={trendOnly} onClick={() => setTrendOnly(!trendOnly)}><Icon name="star" size={16} />On trend</Pill>
+              <label className="cs-pill cs-search"><Icon name="search" size={15} /><input type="search" aria-label="Search clothes" placeholder="Search" value={find} onChange={(e) => setFind(e.target.value)} /></label>
+            </div>
+            <div className="cs-row cs-filters">
+              {cat === 'Accessories' && !f && filter !== 'New in'
+                ? <div className="cs-row cs-wrap" style={{ gap: 5 }}>{['All', ...ACCESSORY_PARTS].map((p) => <Pill key={p} on={part === p} onClick={() => setPart(p)}>{PART_NAMES[p] ?? 'All'}</Pill>)}</div>
+                : <><h3>{f ? 'Results' : filter === 'New in' ? 'New in this week' : cat}</h3><span className="cs-mu cs-sm">{list.length} pieces</span></>}
+              <span className="cs-sp" />
+              <Pill on={everything} onClick={() => setEverything(!everything)} count={everything ? forSale.length : undefined}>{everything ? 'Showing every piece' : 'In stock this week'}</Pill>
+            </div>
+            <div className="cs-scr">
+              <div className="cs-grid cs-auto">
+                {list.map((c) => {
+                  const on = Object.values(worn).includes(c.id);
+                  return (
+                    <button key={c.id} type="button" className={`cs-it cs-g-${c.grade} ${on ? 'cs-sel' : ''} ${own(c) ? 'cs-own' : ''}`} aria-pressed={on} onClick={() => tryPiece(c)}>
+                      <div className="cs-pic">
+                        <Picture c={c} body={state.look.body} />
+                        {hot(c) && <div className="cs-corner"><Icon name="star" size={18} /></div>}
+                        {locked(c) && !own(c) && <span className="cs-lkb"><Icon name="lock" size={15} /></span>}
+                      </div>
+                      <div className="cs-nm">{c.name}</div>
+                      <div className={`cs-stl ${hot(c) ? 'cs-hot' : ''}`}>#{hot(c) ? state.trend.tag : c.style.toLowerCase()}</div>
+                      <div className="cs-ft">
+                        <span className="cs-pr">{own(c) ? <><Icon name="check" size={13} />Owned</> : money(price(c))}</span>
+                        <span className="cs-sp" />
+                        {!stocked(c) && !own(c) && <span className="cs-mu" style={{ fontSize: 11 }}>Not this week</span>}
+                      </div>
+                    </button>
+                  );
+                })}
+              </div>
+              {list.length === 0 && <p className="cs-mu">Nothing matches. Try another filter.</p>}
+            </div>
+          </div>
+        </div>
+      </div>
     </>
   );
+}
+
+/** The package's picture of a piece, or the rig's drawing where there is none. */
+function Picture({ c, body }: { c: ClothingItem; body: Parameters<typeof bodyFor>[1] }) {
+  const path = clothesPic(c.id);
+  return path ? <ShopPic path={path} w={100} h={90} /> : <ItemPic item={c} body={bodyFor(c, body)} />;
 }

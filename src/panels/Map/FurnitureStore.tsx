@@ -1,89 +1,172 @@
-// HOME FURNITURE STORE (SD 6.6, 7.4): furniture by category.
-// Cards show picture, name, price. Pieces that don't fit any slot
-// in your current home are greyed. Details (slot kind, size, daily
-// upkeep, bonus) open on click. Purchases go to Home's storage.
+// HOME STORE (SD 6.6, 7.4; v0.8 shops package, ADR-064): your own room
+// on the left, drawn by the scene engine with the chosen piece in the
+// slot it would take ("Empty room" or "With my things"); what it adds
+// to the home bonus, what it replaces, and what else fits there. The
+// shelves on the right, by category; niche items and signature pieces
+// grouped by niche. Buy and store, or buy and place it at once.
+// Pictures: public/shops/furniture (data/shopPictures.js).
 
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { useGameState } from '../../app/useGameState';
-import { Open, Stat } from '../../components/Bits';
-import { Button } from '../../components/Button';
-import { Facts, ItemCard, ItemGrid } from '../../components/ItemCard';
-import { Modal } from '../../components/Modal';
-import { FURNITURE, FURNITURE_CATEGORIES, type FurnitureCategory, type FurnitureItem } from '../../data/furniture';
-import { HOMES, findHome, type HomeDef } from '../../data/homes';
-import { fitsSlot, minHomeTier } from '../../game/home';
+import { useUiSettings } from '../../app/uiSettings';
+import type { RigCharacter } from '../../character/characterAssets';
+import { Icon } from '../../components/Icon';
+import { kitWardrobe, rigCharacter } from '../../data/character';
+import { FURNITURE, FURNITURE_CATEGORIES, furnitureBonus, type FurnitureCategory, type FurnitureItem } from '../../data/furniture';
+import { findHome, type HomeSlot } from '../../data/homes';
+import { SHOP_PICTURES } from '../../data/shopPictures.js';
+import { homeBonusCap } from '../../config/economyConfig';
+import { fitsSlot } from '../../game/home';
+import { placeItem } from '../../game/home';
+import { furnitureBonusOf } from '../../game/performance';
 import { buyFurniture, storePrice } from '../../game/shopping';
+import { homeFurniture, useSceneApi } from '../../world/scene';
+import { SceneView, type ActorSpec } from '../../world/SceneView';
+import { homePlace, scenePiece } from '../../world/StudioScene';
 import { SaleNote } from './SaleNote';
-import { formatMoney } from '../../utils/format';
+import { Fact, Gel, Glass, Pill, Seg, ShopHeader, ShopPic, money } from './shopKit';
 
-const KIND_LABEL = { furniture: 'Furniture', niche: 'Niche', signature: 'Signature' } as const;
+/** A piece's picture: by its id, or by the engine piece it draws (older ids such as bean-bag draw seat.bean). */
+const PICS = SHOP_PICTURES.furniture as Record<string, string>;
+const furniturePic = (id: string): string | undefined => { const f = FURNITURE.find((x) => x.id === id); return PICS[id] ?? (f ? PICS[`${f.fits}.${f.piece}`] : undefined); };
+/** The picture on each category tab. */
+const TAB_PIC: Record<string, string> = { Beds: 'bed.bed', Seating: 'lounge.modern', Desks: 'desk.drawers', Tables: 'table.marble', Statement: 'shelf.arcade', Tech: 'setup.single', Decor: 'decor.record', 'Niche items': 'niche.mannequin', 'Signature pieces': 'signature.vanity' };
+const pct = (b: number) => Math.round(b * 100);
 
-function fitsHome(f: FurnitureItem, home: HomeDef): boolean {
-  return home.slots.some((s) => fitsSlot(f, s, home));
-}
-
-export function FurnitureStore() {
+export function FurnitureStore({ onBack }: { onBack: () => void }) {
   const state = useGameState();
-  const [category, setCategory] = useState<FurnitureCategory>('Beds');
-  const [detail, setDetail] = useState<FurnitureItem | null>(null);
+  const api = useSceneApi();
+  const motion = useUiSettings().motion !== 'off';
   const home = findHome(state.owned.homeId);
-  const items = FURNITURE.filter((f) => f.category === category);
-  const ownedCount = (id: string) => state.owned.storage.filter((x) => x === id).length + Object.values(state.owned.placed).filter((x) => x === id).length;
+  const [category, setCategory] = useState<FurnitureCategory>('Seating');
+  const shelf = FURNITURE.filter((f) => f.category === category);
+  const [picked, setPicked] = useState<string>(shelf[0]?.id ?? '');
+  const [room, setRoom] = useState<'empty' | 'mine'>('mine');
+  const item = FURNITURE.find((f) => f.id === picked) ?? shelf[0];
 
   const price = (f: FurnitureItem) => storePrice(state, 'furniture', f.price);
+  const owns = (id: string) => state.owned.storage.includes(id) || Object.values(state.owned.placed).includes(id);
+  const inStorage = state.owned.storage.includes(item.id);
+  const here = Object.values(state.owned.placed).includes(item.id);
+  const mine = state.player.niche === item.niche || state.player.niche2 === item.niche;
+
+  /** The slot this piece would take: a free one that fits, else the first that fits (what's there goes to storage). */
+  const fitting = home.slots.filter((s) => fitsSlot(item, s, home));
+  const slot: HomeSlot | undefined = fitting.find((s) => !state.owned.placed[s.id]) ?? fitting[0];
+  const replaced = slot && state.owned.placed[slot.id] !== item.id ? FURNITURE.find((f) => f.id === state.owned.placed[slot.id]) : undefined;
+
+  const now = furnitureBonusOf(state, state.owned.placed);
+  const next = slot ? furnitureBonusOf(state, { ...state.owned.placed, [slot.id]: item.id }) : now;
+  const cap = homeBonusCap(home.tier);
+  const others = slot ? FURNITURE.filter((f) => f.id !== item.id && f.category !== 'Van finds' && fitsSlot(f, slot, home)).slice(0, 6) : [];
+
+  // The room: your home in today's light, the piece in its slot.
+  const base = room === 'mine' ? state.owned.placed : {};
+  const placed = slot ? { ...base, ...(slot.on && !base[slot.on] ? { [slot.on]: state.owned.placed[slot.on] } : {}), [slot.id]: item.id } : base;
+  const place = useMemo(() => ({ ...homePlace(api, state, home, state.day.slotIndex), furniture: homeFurniture(placed, scenePiece) }),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [api, home.tier, state.day.slotIndex, JSON.stringify(placed), state.owned.homeLook]);
+  const character = useMemo(() => rigCharacter(state.look, kitWardrobe(state.wardrobe.equipped)) as RigCharacter, [state.look, state.wardrobe.equipped]);
+  const actors: ActorSpec[] = useMemo(() => [{ key: 'me', character, mode: { kind: 'pose', pose: 'stand', expression: 'calm' } }], [character]);
+
+  const buyAndPlace = () => {
+    buyFurniture(item.id);
+    if (slot) placeItem(slot.id, item.id);
+  };
+
+  const note = item.niche && !mine ? `Counts only for ${item.niche} creators. Your niche is ${state.player.niche}.`
+    : here ? 'This is in your home now.'
+      : replaced ? `Replaces your ${replaced.name}, which goes to storage.`
+        : slot ? 'This spot is free.'
+          : 'It stays in storage until you move somewhere with room for it.';
+
+  const card = (f: FurnitureItem) => (
+    <button key={f.id} type="button" className={`cs-it ${f.id === item.id ? 'cs-sel' : ''} ${owns(f.id) ? 'cs-own' : ''}`} aria-pressed={f.id === item.id} onClick={() => setPicked(f.id)}>
+      <div className="cs-pic" style={{ ['--pic' as string]: '100px' }}>
+        <ShopPic path={furniturePic(f.id)} w={120} h={90} />
+        {f.step && <div className="cs-corner"><span className="cs-tag">Step {f.step}</span></div>}
+      </div>
+      <div className="cs-nm">{f.name}</div>
+      <div className="cs-stl">{furnitureBonus(f) ? <b className="cs-gain">+{pct(furnitureBonus(f))}%</b> : 'No bonus'}{f.upkeep ? ` · $${f.upkeep}/day` : ''}</div>
+      <div className="cs-ft"><span className="cs-pr">{owns(f.id) ? <><Icon name="check" size={13} />Owned</> : money(price(f))}</span></div>
+    </button>
+  );
+  const grouped = category === 'Niche items' || category === 'Signature pieces';
+  const niches = [...new Set(shelf.map((f) => f.niche).filter((n): n is string => !!n))];
 
   return (
     <>
-      <SaleNote store="furniture" />
-      <div className="row" style={{ justifyContent: 'space-between', flexWrap: 'wrap', gap: 'var(--space-2)' }}>
-        <div className="store__cats" role="tablist">
-          {FURNITURE_CATEGORIES.map((c) => (
-            <button key={c} type="button" role="tab" aria-selected={c === category} className={`store__cat ${c === category ? 'is-active' : ''}`} onClick={() => setCategory(c)}>
-              {c}
-            </button>
-          ))}
+      <ShopHeader title="Home Store" onBack={onBack}>
+        <SaleNote store="furniture" />
+        <Glass icon="home">{home.name}</Glass>
+      </ShopHeader>
+      <div className="cs-main">
+        <div className="cs-win cs-left">
+          <div className="cs-stage">
+            <SceneView place={place} actors={actors} motion={motion} label={`${item.name} in your ${home.name}`} fit="cover" className="cs-room" />
+            <div className="cs-over" style={{ left: 12, top: 12 }}>
+              <Seg label="Room" value={room} onChange={setRoom} options={[['empty', 'Empty room'], ['mine', 'With my things']]} />
+            </div>
+          </div>
+          <div className="cs-body" style={{ gap: 7 }}>
+            <div className="cs-row"><h2>{item.name}</h2><span className="cs-sp" /><span className="cs-num" style={{ fontSize: 18 }}>{money(price(item))}</span></div>
+            <div className="cs-row">
+              <Fact label="Goes in">{slot ? slot.label : 'No slot in this home'}</Fact>
+              <Fact label="Post quality"><b className="cs-gain">+{pct(furnitureBonus(item))}%</b></Fact>
+              <Fact label="Upkeep"><b>${item.upkeep}/day</b></Fact>
+            </div>
+            <div>
+              <div className="cs-row cs-sm" style={{ marginBottom: 5 }}>
+                <span>Home bonus</span><span className="cs-sp" />
+                <span className="cs-num">{pct(now)}%{next !== now && <> <span className={next > now ? 'cs-gain' : 'cs-loss'}>{next > now ? '+' : '−'}{Math.abs(pct(next - now))}%</span></>} <span className="cs-mu">/ {pct(cap)}%</span></span>
+              </div>
+              <div className="cs-mtr"><i style={{ width: `${(Math.min(now, next) / cap) * 100}%` }} /><u style={{ width: `${(Math.max(0, next - now) / cap) * 100}%` }} /></div>
+            </div>
+            <div className="cs-sm cs-mu">{note}</div>
+            {others.length > 0 && (
+              <div className="cs-row" style={{ gap: 6 }}>
+                <span style={{ width: 64, fontSize: 13, lineHeight: 1.15 }}>Also fits here</span>
+                {others.map((f) => (
+                  <button key={f.id} type="button" className="cs-it" style={{ flex: 1 }} title={f.name} aria-label={f.name} onClick={() => { setCategory(f.category); setPicked(f.id); }}>
+                    <div className="cs-pic" style={{ ['--pic' as string]: '40px', padding: 3 }}><ShopPic path={furniturePic(f.id)} w={80} h={36} /></div>
+                  </button>
+                ))}
+              </div>
+            )}
+            <div className="cs-row cs-actions">
+              {inStorage || here
+                ? <Gel onClick={() => slot && placeItem(slot.id, item.id)} disabled={here || !slot || !inStorage}>{here ? 'In your home' : 'Place it'}</Gel>
+                : <>
+                  {slot && <Pill big onClick={() => buyFurniture(item.id)} disabled={price(item) > state.player.money}>Buy and store</Pill>}
+                  <Gel onClick={slot ? buyAndPlace : () => buyFurniture(item.id)} disabled={price(item) > state.player.money} price={price(item)}>{slot ? 'Buy and place' : 'Buy and store'}</Gel>
+                </>}
+            </div>
+          </div>
         </div>
-        <Stat icon="box" value={state.owned.storage.length} label="In storage" tone="muted" />
+
+        <div className="cs-win cs-right">
+          <div className="cs-body">
+            <div className="cs-tabs" role="tablist" aria-label="Categories">
+              {FURNITURE_CATEGORIES.map((c) => (
+                <button key={c} type="button" role="tab" aria-selected={category === c} className={`cs-it cs-tab ${category === c ? 'cs-sel' : ''}`} onClick={() => { setCategory(c); setPicked(FURNITURE.find((f) => f.category === c)?.id ?? picked); }}>
+                  <span className="cs-tp"><ShopPic path={furniturePic(TAB_PIC[c])} w={70} h={40} /></span>
+                  <span style={{ fontSize: 12.5 }}>{c.replace(' items', '').replace(' pieces', '')} <span className="cs-cnt">{FURNITURE.filter((f) => f.category === c).length}</span></span>
+                </button>
+              ))}
+            </div>
+            <div className="cs-scr">
+              {grouped
+                ? niches.map((n) => (
+                  <div key={n}>
+                    <div className="cs-sec"><h3>{n}</h3>{(n === state.player.niche || n === state.player.niche2) && <span className="cs-tag cs-hot">Your niche</span>}</div>
+                    <div className="cs-grid cs-auto">{shelf.filter((f) => f.niche === n).map(card)}</div>
+                  </div>
+                ))
+                : <div className="cs-grid cs-auto">{[...shelf].sort((a, b) => a.price - b.price).map(card)}</div>}
+            </div>
+          </div>
+        </div>
       </div>
-
-      <ItemGrid>
-        {items.map((f) => (
-          <ItemCard
-            key={f.id}
-            name={f.name}
-            price={price(f)}
-            badge={f.step ? `Step ${f.step}/4` : undefined}
-            state="buy"
-            count={ownedCount(f.id)}
-            muted={!fitsHome(f, home)}
-            canAfford={state.player.money >= price(f)}
-            onOpen={() => setDetail(f)}
-            onBuy={() => buyFurniture(f.id)}
-          >
-          </ItemCard>
-        ))}
-      </ItemGrid>
-      <Open>Where niche items and signature pieces are sold (SD 11.4); sold here for now.</Open>
-
-      {detail && (
-        <Modal title={detail.name} onClose={() => setDetail(null)}>
-          <div className="detail-pic" />
-          <Facts
-            rows={[
-              ['Price', detail.price ? formatMoney(price(detail)) : 'Free'],
-              ['Upkeep', `${formatMoney(detail.upkeep)}/day`],
-              ['Slot', `${home.slots.find((s) => fitsSlot(detail, s, home))?.label ?? KIND_LABEL[detail.kind]}${detail.size === 'large' ? ' · large' : ''}`],
-              ['Bonus', detail.bonus],
-              ['Fits your home', fitsHome(detail, home) ? 'Yes' : `No (${home.name})`],
-              ...(minHomeTier(detail) > 1 ? [['Needs', `The ${HOMES[minHomeTier(detail) - 1]?.name} or bigger`] as [string, string]] : []),
-              ['Owned', String(ownedCount(detail.id))],
-            ]}
-          />
-          <Button variant="primary" disabled={state.player.money < price(detail)} onClick={() => buyFurniture(detail.id)}>
-            Buy → storage
-          </Button>
-        </Modal>
-      )}
     </>
   );
 }

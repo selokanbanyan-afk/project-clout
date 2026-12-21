@@ -13,7 +13,7 @@ type FlowFrameProps = {
   /** Small tag above the title, e.g. "Result" or "Chance event". */
   kicker: string;
   title: string;
-  size?: 'card' | 'large';
+  size?: 'card' | 'large' | 'wide';
   /** Shown large at the right of the title bar, e.g. a mini-game's stars. */
   badge?: ReactNode;
   children: ReactNode;

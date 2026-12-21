@@ -16,8 +16,9 @@
 //   the card (the text appears in full, the picture jumps to the end of
 //   its action and keeps moving from there); the next click goes on.
 //   A short pause after each click, so a double tap never skips a card.
-// - Background motion Reduced or Off: each card holds one still frame,
-//   and the text and overlays only fade.
+// - Background motion Off: each card holds one still frame, and the text
+//   and overlays only fade. Reduced plays the cutscenes in full, like Full
+//   (lead, Dec 18).
 // ─────────────────────────────────────────────────────────────
 
 import { Children, cloneElement, isValidElement, useEffect, useMemo, useRef, useState, type ReactElement, type ReactNode } from 'react';
@@ -151,7 +152,7 @@ export function ColdOpen({ onOpen, replay = false, onDone }: { onOpen: (r: Panel
   const [step, setStep] = useState(0); // 0–6 the cards, 7 "who are you?"
   const [shot, setShot] = useState<string | null>(null);
   const [done, setDone] = useState(false);
-  const still = useUiSettings().motion !== 'full';
+  const still = useUiSettings().motion === 'off';
   const def = step < STORY_LEN ? COLD_OPEN[step] : null;
   const rootRef = useRef<HTMLDivElement>(null);
   const shownAt = useRef(performance.now());
@@ -278,7 +279,7 @@ function Buzz() {
 
 /** "Spring 1, year 1. You wake up in Brian's spare room…": dawn light, the phone buzzing, Check phone. */
 export function Bridge({ card, onNext }: { card: StoryCardDef; onNext: () => void }) {
-  const still = useUiSettings().motion !== 'full';
+  const still = useUiSettings().motion === 'off';
   return (
     <div className={`st st--bridge ${still ? 'is-still' : ''}`} role="dialog" aria-label="Story">
       <div className="st-full st-full--dawn">

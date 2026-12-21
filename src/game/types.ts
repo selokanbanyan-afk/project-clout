@@ -99,6 +99,9 @@ export type Wardrobe = {
   outfits: (Partial<Record<string, string>> | null)[];
 };
 
+/** v0.8 (save v16): a pet you have (game/vanRules.d.ts). */
+export type OwnedPet = { species: string; coat: string; shiny?: string; accessories: { id: string; color?: string }[] };
+
 export type Owned = {
   homeId: string;
   /** What sits on each anchor of the room. */
@@ -109,7 +112,15 @@ export type Owned = {
   equipment: Record<EquipmentLineId, number>;
   /** Hired staff, one per role (Milestone 5). */
   team: StaffMember[];
-  pets: string[];
+  /**
+   * v0.8 (save v16, shops package): one pet per species, wearing one of its skins (or a shiny) and up to two
+   * accessories. Pets come from the Yin and Yang Van.
+   */
+  pets: OwnedPet[];
+  /** v0.8 (save v16): the skins found for each species (`*id` for a shiny). Finding a pet again unlocks another. */
+  petSkins: Record<string, string[]>;
+  /** v0.8 (save v16): pet accessories found in the Van (the rig's accessory ids). */
+  petAccessories: string[];
   /** Studio sets owned (Milestone 7). */
   sets: string[];
   /** The set standing behind the filming spot, if any (needs the City apartment or bigger). */
@@ -122,12 +133,14 @@ export type Van = {
   /** Unopened boxes by tier id. */
   boxes: Record<string, number>;
   tokens: number;
-  collection: { name: string; rarity: Rarity; tier: string }[];
+  /** Everything found, once each (v0.8, save v16: with its pool id, data/vanPool.js). */
+  collection: { id?: string; name: string; rarity: Rarity; tier: string }[];
   /** Boxes opened since the last Epic+ / Legendary, per tier. */
   counters: Record<string, { sinceEpic: number; sinceLegendary: number }>;
   /** A box set aside to film as Unboxing content. */
   toFilm: string | null;
-  lastPull: { name: string; rarity: Rarity; tier: string; duplicate: boolean; tokens: number } | null;
+  /** The last box opened. v0.8: `id` is the pool find; `pet` a pet or skin found (`newSkin`: a species you had). */
+  lastPull: { id?: string; name: string; rarity: Rarity; tier: string; duplicate: boolean; tokens: number; pet?: OwnedPet; newSkin?: boolean } | null;
 };
 
 /** 'active' = a running brand contract (Milestone 5). */

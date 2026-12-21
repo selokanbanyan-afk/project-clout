@@ -1011,3 +1011,17 @@ html[data-theme='cyber-sigil'], .th-sigil {
   --story-party-a: #ffd36b; --story-party-b: #ff7ac8; --story-party-c: #7fe6ff; --story-heart: #ff4f7b; --story-live: #ff2d55; --story-champagne: #ffe7a3;
   --story-phone: #2b2f3a; --story-phone-dark: #0d0f14; --story-phone-rim: #3e4352; --story-off: #555; --story-white: #fff; --story-ink: #000;
 }
+
+/* ── Videos (v0.8, world/VideoPlayer.tsx): the same in every theme, like the picture they sit on ── */
+:root {
+  --video-play: #FFFFFF;                 /* the play button (lead: white) */
+  --video-play-ink: #1b1433;             /* its triangle and pause bars */
+  --video-play-shadow: rgba(16, 8, 40, .45);
+  --video-text: #FFFFFF;                 /* words on screen */
+  --video-text-edge: #1b1433;
+  --video-live: #e0245e;                 /* hearts on a stream */
+  --video-vod: rgba(16, 8, 40, .62);     /* the VOD badge on a replayed stream */
+  --video-flash: #FFFFFF;
+  --video-bar: rgba(255, 255, 255, .85);
+  --video-bar-track: rgba(16, 8, 40, .35);
+}

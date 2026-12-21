@@ -93,7 +93,7 @@ function ENGINE_FURNITURE(): FurnitureItem[] {
     ...Object.entries(ENGINE_PIECES).filter(([cat]) => ENGINE_CATEGORY[cat]).flatMap(([cat, ps]) => ps.map(([v, name, large]): [string, string, string, number] => [cat, v, name, large])),
     ...Object.entries(ENGINE_TOPS).flatMap(([on, ps]) => ps.map(([v, name]): [string, string, string, number] => [on === 'desk' ? 'setup' : 'decor', v, name, 0])),
   ];
-  return list.filter(([cat, v]) => !taken.has(`${cat}.${v}`) && !(cat === 'lounge' && (v === 'metal' || v === 'bed'))).map(([cat, piece, name, large]): FurnitureItem => {
+  return list.filter(([cat, v]) => !taken.has(`${cat}.${v}`) && !(cat === 'lounge' && (ENGINE_PIECES.bed ?? []).some(([b]) => b === v)) /* a bed the sofa slot takes is sold as a bed */).map(([cat, piece, name, large]): FurnitureItem => {
     const id = `${cat}.${piece}`;
     const price = ENGINE_PRICE[id] ?? 100;
     return { id, name, category: ENGINE_CATEGORY[cat], kind: 'furniture', fits: cat, piece, size: large ? 'large' : 'small', price, upkeep: price >= 1_000 ? 2 : price >= 400 ? 1 : 0, bonus: '' };

@@ -6,6 +6,7 @@
 // the new room goes to storage.
 // ─────────────────────────────────────────────────────────────
 
+import { firstSkin } from '../data/vanItems';
 import { HOME_BONUS, HOME_RESALE_SHARE } from '../config/economyConfig';
 import { findFurniture, type FurnitureItem } from '../data/furniture';
 import { HOMES, canCustomise, findHome, slotCats, type HomeDef, type HomeLook, type HomeLookKey, type HomeSlot } from '../data/homes';
@@ -152,16 +153,23 @@ export function removeItem(slotId: string): void {
 }
 
 /**
- * PLACEHOLDER: take a pet home. Where pets are bought is OPEN
- * (SD 11.4), so this skips the shop and only shows the shape:
- * two pets at home at most; any more wait at Pet daycare.
+ * Take a pet home in its first skin (tests and Prototype tools; players find pets in the Yin and Yang Van,
+ * v0.8). Pets beyond the home's pet slots wait at Pet daycare.
  */
-export function adoptPet(petId: string): void {
-  updateState((state) => (state.owned.pets.includes(petId) ? state : { ...state, owned: { ...state.owned, pets: [...state.owned.pets, petId] } }));
+export function adoptPetState(state: GameState, species: string): GameState {
+  if (state.owned.pets.some((p) => p.species === species)) return state;
+  const coat = firstSkin(species);
+  const skins = state.owned.petSkins[species] ?? [];
+  return { ...state, owned: { ...state.owned, pets: [...state.owned.pets, { species, coat, accessories: [] }], petSkins: { ...state.owned.petSkins, [species]: skins.includes(coat) ? skins : [...skins, coat] } } };
 }
 
-export function rehomePet(petId: string): void {
-  updateState((state) => ({ ...state, owned: { ...state.owned, pets: state.owned.pets.filter((id) => id !== petId) } }));
+export function adoptPet(species: string): void {
+  updateState((state) => adoptPetState(state, species));
+}
+
+/** Give a pet up (its skins stay found, for the Collection). */
+export function rehomePet(species: string): void {
+  updateState((state) => ({ ...state, owned: { ...state.owned, pets: state.owned.pets.filter((p) => p.species !== species) } }));
 }
 
 /**

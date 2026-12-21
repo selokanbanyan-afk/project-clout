@@ -18,6 +18,7 @@
 // ─────────────────────────────────────────────────────────────
 
 import { findClothing, type WardrobeSlot } from './clothing';
+import { artedPiece } from './clothingArt';
 import { NEON_OPTIONS, V06 } from './neonLook';
 
 export type BodyId = 'feminine' | 'masculine' | 'neutral';
@@ -286,7 +287,8 @@ export function lookColours(look: CharacterLook) {
 }
 
 /** A worn piece as the drawing code takes it: a v0.6 kit id (converted when drawn) or a Neon piece. */
-export type WornPiece = string | { neon: [string, string, string, string | null, string] };
+/** A kit id, or a rig piece in its own colours; `art` names details painted over it (data/clothingArt.ts). */
+export type WornPiece = string | { neon: [string, string, string, string | null, string]; art?: string };
 
 /**
  * The pieces to draw for what is worn (spec G3, G4; M12-4): a dress replaces the top and the bottom;
@@ -295,11 +297,14 @@ export type WornPiece = string | { neon: [string, string, string, string | null,
  */
 export function kitWardrobe(equipped: Partial<Record<string, string>>): WornPiece[] {
   const items = Object.entries(equipped).map(([key, id]) => [key, id ? findClothing(id) : undefined] as const);
-  const dress = items.some(([key, c]) => key === 'Dresses' && c && (c.kit || c.neon));
+  const dress = items.some(([key, c]) => key === 'Dresses' && c && (c.kit || c.neon || artedPiece(c.id)));
   const out: WornPiece[] = [];
   for (const [key, c] of items) {
     if (!c || (dress && (key === 'Tops' || key === 'Bottoms'))) continue;
-    if (c.kit) out.push(c.kit);
+    // v0.8 (shops package): pieces with no rig drawing are drawn as the closest piece with painted details.
+    const arted = artedPiece(c.id, c.kit);
+    if (arted) out.push(arted);
+    else if (c.kit) out.push(c.kit);
     else if (c.neon) out.push({ neon: c.neon });
   }
   // Layer order the rig expects for the converter (dress or top and bottom first).

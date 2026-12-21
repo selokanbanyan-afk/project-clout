@@ -17,7 +17,7 @@ import { getFollowers } from '../../game/selectors';
 import { formatCompact } from '../../utils/format';
 
 export function AppearancePanel({ onOpen }: PanelProps) {
-  const { theme, preview, motion, motionChoice } = useUiSettings();
+  const { theme, preview, motion } = useUiSettings();
   const { player } = useGameState();
   const followers = formatCompact(getFollowers(player));
   // Leaving the panel any way at all drops an un-applied preview.
@@ -43,7 +43,7 @@ export function AppearancePanel({ onOpen }: PanelProps) {
       </div>
 
       <div className="setrow">
-        <span><b>Background motion</b><br /><span className="mu">{motionChoice ? MOTION_OPTIONS.find((m) => m.id === motion)?.note : 'Starts from your device’s motion setting'}</span></span>
+        <span><b>Background motion</b><br /><span className="mu">{MOTION_OPTIONS.find((m) => m.id === motion)?.note}</span></span>
         <span className="seg" role="radiogroup" aria-label="Background motion">
           {MOTION_OPTIONS.map((m) => (
             <button key={m.id} type="button" role="radio" aria-checked={motion === m.id} className={`segb ${motion === m.id ? 'on' : ''}`} onClick={() => setMotion(m.id)}>{m.name}</button>

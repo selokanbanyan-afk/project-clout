@@ -16,6 +16,7 @@
 // ─────────────────────────────────────────────────────────────
 
 import { captionFor } from '../data/captions';
+import { isVideoKind, videoCaption } from '../data/videoClips';
 import { creatorSpot, creatorTone } from '../data/postScenes';
 import { findPerson } from '../data/people';
 import {
@@ -95,7 +96,11 @@ export function creatorPost(state: GameState, creatorId: string, rng: Rng, extra
   // creator's own tone (data/postScenes.ts). Posts that bring their own words (the rival's copy, events) keep them.
   const id = newId('f');
   const at = creatorSpot(creator.isRival ? state.player.niche : creator.niche, id); // the rival works the player's niche
-  const placeCaption = captionFor(at, creatorTone(findPerson(creator.id)?.account.repScore ?? 0.2));
+  // A video's caption follows what it shows (its clip: data/videoClips.ts).
+  const tone = creatorTone(findPerson(creator.id)?.account.repScore ?? 0.2);
+  const placeCaption = isVideoKind(creator.postKind)
+    ? videoCaption({ kind: creator.postKind, niche: creator.isRival ? state.player.niche : creator.niche, at, seed: id }, tone)
+    : captionFor(at, tone);
   const post: FeedPost = {
     id,
     shot: { at },

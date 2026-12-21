@@ -56,7 +56,8 @@ describe('Dec 18 · the Room above a bakery is the first home', () => {
     expect(homes[0].id).toBe('bakery-room');
     expect(createInitialState('new').owned.homeId).toBe('bakery-room');
     expect(find('bedroom-corner').tier).toBe(2);
-    expect([homeDrawing(1), homeDrawing(2), homeDrawing(3)]).toEqual([1, 0, 2]);
+    // Preview 17 (Dec 20) put the Rented room first in the engine, so the indexes are in order now.
+    expect([homeDrawing(1), homeDrawing(2), homeDrawing(3)]).toEqual([0, 1, 2]);
     expect(homes[0].slots.map((s) => s.id)).toEqual(['bed', 'niche1']);
     const old = createInitialState('demo');
     const v13 = (homeId: string) => JSON.stringify({ v: 13, savedAt: '', state: { ...old, owned: { ...old.owned, homeId, homeLook: { [homeId]: { wall: 32 } } } } });
@@ -64,5 +65,39 @@ describe('Dec 18 · the Room above a bakery is the first home', () => {
     expect([a.owned.homeId, a.owned.homeLook]).toEqual(['bakery-room', { 'bakery-room': { wall: 32 } }]);
     expect(a.owned.placed).toEqual({ bed: 'single-bed', niche1: 'full-length-mirror' });
     expect(deserialize(v13('bakery-room'))!.owned.homeId).toBe('bedroom-corner');
+  });
+});
+
+describe('v0.8 · the mini-game package', () => {
+  it('maps the twelve package actions to package games, each installed in public/minigames', async () => {
+    const { ACTION_GAME, PACKAGE_GAMES, GAMES, GAME_TWISTS, PACKAGE_ART, PACKAGE_PLACE } = await import('../data/minigames');
+    // Vite's glob import reads the package files (no Node types needed in the app's TypeScript).
+    const sources = import.meta.glob<string>('/public/minigames/src/*.js', { query: '?raw', import: 'default', eager: true });
+    const art = Object.keys(import.meta.glob('/public/minigames/art/*.png'));
+    const expected: Record<string, string> = {
+      photo: 'perfectShot', 'short-video': 'editBay', livestream: 'goingLive', collab: 'inSync', 'brand-deal': 'pitchPerfect',
+      moderation: 'commentCheck', 'waiting-tables': 'tableService', 'convenience-store': 'shelfMemory', factory: 'qualityControl',
+      'boutique-shift': 'returnsRail', 'flyer-promo': 'flyerRun', 'runway-walk': 'styleShowdown',
+    };
+    for (const [action, game] of Object.entries(expected)) expect(ACTION_GAME[action], action).toBe(game);
+    for (const [id, entry] of Object.entries(PACKAGE_GAMES)) {
+      expect(GAMES[id as keyof typeof GAMES]?.name, id).toBeTruthy();
+      expect(GAME_TWISTS[id as keyof typeof GAME_TWISTS], id).toBeUndefined();
+      const src = sources[`/public/minigames/src/${entry!.file}.js`] ?? '';
+      expect(src, id).toContain(`MG.${entry!.global} =`);
+    }
+    for (const name of [...PACKAGE_ART, ...Object.values(PACKAGE_PLACE)]) expect(art, name).toContain(`/public/minigames/art/${name}.png`);
+  });
+
+  it('draws each game\'s background where the player is: job games ask for the picture the engine replaces', async () => {
+    const { PACKAGE_BACKDROP, PACKAGE_GAMES } = await import('../data/minigames');
+    const sources = import.meta.glob<string>('/public/minigames/src/*.js', { query: '?raw', import: 'default', eager: true });
+    for (const [id, b] of Object.entries(PACKAGE_BACKDROP)) {
+      const src = sources[`/public/minigames/src/${PACKAGE_GAMES[id as keyof typeof PACKAGE_GAMES]!.file}.js`] ?? '';
+      // Content games take a place by name (o.place); job games ask for their own fixed picture.
+      if (b!.at === 'post' || b!.at === 'home') expect(src, id).toContain('o.place');
+      else expect(src, id).toContain(`C.pic('${b!.pic}')`);
+    }
+    expect(PACKAGE_BACKDROP.commentCheck?.slot, 'moderation happens at night').toBe(3);
   });
 });

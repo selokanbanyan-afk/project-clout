@@ -1,7 +1,8 @@
-export type TownPlaceId = 'studio' | 'furniture-store' | 'boutique' | 'electronics-store' | 'real-estate-office' | 'van';
+export type TownPlaceId = 'furniture-store' | 'boutique' | 'electronics-store' | 'real-estate-office' | 'van';
 export type TownSeason = 'spring' | 'summer' | 'autumn' | 'winter';
 export type TownEvent = 'none' | 'newyear' | 'lunar' | 'valentine' | 'easter' | 'halloween' | 'christmas';
-export type TownTime = 'morning' | 'afternoon' | 'day' | 'evening' | 'night' | 0 | 1 | 2;
+/** The four day slots, or 0 (morning) to 3 (night). 'day' means afternoon. */
+export type TownTime = 'morning' | 'afternoon' | 'evening' | 'night' | 'day' | 0 | 1 | 2 | 3;
 
 /** A day in the game's year. Season may also be 'fall' or an index from 0 (spring) to 3 (winter). Day is 1 to 28. */
 export interface TownDay { season: TownSeason | 'fall' | number; day: number }
@@ -33,16 +34,16 @@ export interface TownLookOptions {
 }
 
 export interface TownMapOptions extends TownLookOptions {
-  /** Where the character stands when the map opens. Default 'studio'. */
+  /** Where the character stands when the map opens. Default 'furniture-store'. */
   place?: TownPlaceId;
-  /** Default 'day'. Morning and afternoon share the day light. */
+  /** Default 'morning'. Each slot has its own light. */
   time?: TownTime;
   /** false = still picture, no fades. Left out = follow the system's reduced-motion setting. */
   motion?: boolean;
   /** 1 is normal. */
   walkSpeed?: number;
   places?: Partial<Record<TownPlaceId, TownPlaceOptions>>;
-  /** The strip with the place name and six buttons. Default true. */
+  /** The strip with the place name and five buttons. Default true. */
   footer?: boolean;
   /** Test bar for time, season and special day. Default false. */
   controls?: boolean;

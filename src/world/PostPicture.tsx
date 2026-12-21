@@ -59,8 +59,21 @@ export function placeTags(at: LocationId | null): string[] {
   return at ? [`📍 ${findLocation(at).name}`, PLACE_TAG[at]] : [];
 }
 
+/**
+ * Where the player is, as the engine draws it: their own home (furniture, pets, look) or a location, in the
+ * light of the day slot (0 morning … 3 night). Also the mini-games' backgrounds (flow/minigames/PackageGame.tsx).
+ */
+export function playerPlace(state: GameState, at: LocationId, slot: number, api: SceneApi | null, homeTier?: number): PlaceSpec {
+  if (at === 'home') {
+    const home = findHome(state.owned.homeId);
+    const tier = homeDrawing(homeTier ?? home.tier);
+    return { kind: 'home', home: tier, light: lightFor(api, { kind: 'home' }, slot), furniture: homeFurniture(state.owned.placed, scenePiece), pets: state.owned.pets.slice(0, home.petSlots), look: homeLookOf(state) };
+  }
+  return { kind: 'location', id: locationScene(at), light: lightFor(api, { kind: 'location', id: locationScene(at) }, slot), crowd: false };
+}
+
 /** What the picture shows, and a key that changes whenever it would. */
-function shotFor(state: GameState, post: FeedPost, api: SceneApi | null): { key: string; shot: Shot } | null {
+export function shotFor(state: GameState, post: FeedPost, api: SceneApi | null): { key: string; shot: Shot } | null {
   const at = postPlace(post);
   if (!at) return null;
   const slot = Math.max(0, DAY_SLOTS.indexOf(post.slot as (typeof DAY_SLOTS)[number]));
@@ -72,15 +85,8 @@ function shotFor(state: GameState, post: FeedPost, api: SceneApi | null): { key:
     character = rigCharacter(state.look, kitWardrobe(equipped)) as RigCharacter;
     pose = post.rigPose ?? 'stand';
     expression = post.expression ?? 'happy';
-    if (at === 'home') {
-      const home = findHome(state.owned.homeId);
-      const tier = homeDrawing(post.shot?.home ?? home.tier);
-      place = { kind: 'home', home: tier, light: lightFor(api, { kind: 'home' }, slot), furniture: homeFurniture(state.owned.placed, scenePiece), pets: state.owned.pets.slice(0, home.petSlots), look: homeLookOf(state) };
-      placeKey = JSON.stringify(place);
-    } else {
-      place = { kind: 'location', id: locationScene(at), light: lightFor(api, { kind: 'location', id: locationScene(at) }, slot), crowd: false };
-      placeKey = JSON.stringify(place);
-    }
+    place = playerPlace(state, at, slot, api, post.shot?.home);
+    placeKey = JSON.stringify(place);
   } else {
     const person = findPerson(post.author)!;
     character = personCharacter(person) as RigCharacter;

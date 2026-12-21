@@ -18,7 +18,7 @@
 
 import type { RigCharacter } from '../character/characterAssets';
 import { Actor } from './actor';
-import { SCENE_H, SCENE_W, afterCapture, buildHome, loadHome, loadScene, onScreen, stepPets, tintForLight, useLocation, type PlaceSpec } from './scene';
+import { SCENE_H, SCENE_W, afterCapture, buildHome, homeEntry, loadHome, loadScene, onScreen, stepPets, tintForLight, useLocation, type PlaceSpec } from './scene';
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
 
@@ -54,41 +54,82 @@ export function capture(key: string, shot: () => Shot): Promise<Picture | null> 
   return job;
 }
 
-async function shoot(shot: Shot): Promise<Picture | null> {
+/** A place drawn without people: what is behind them, what is in front, the light's mode and where one enters. */
+type Drawn = { back: ImageData; front: ImageData; mode: number; entry: number };
+
+/** Draws a place into our own buffers in one synchronous turn: the engine switches, draws, and is put back. */
+async function drawPlace(place: PlaceSpec): Promise<Drawn> {
   const api = await loadScene();
-  const { RE, PIECES } = api;
-  const place = shot.place;
+  const { RE } = api;
   // Everything slow first.
   const home = place.kind === 'home' ? await loadHome(api, place) : null;
-  const back = new ImageData(SCENE_W, SCENE_H), front = new ImageData(SCENE_W, SCENE_H);
-  const b0 = new Uint32Array(back.data.buffer), b2 = new Uint32Array(front.data.buffer);
+  // Preview 17: a home can be up to 660 wide; draw the whole room, then keep the 440 around where one enters.
+  let wide = new ImageData(SCENE_W, SCENE_H), wideFront = new ImageData(SCENE_W, SCENE_H);
   const was = onScreen();
   let mode = 0, entry = SCENE_W / 2;
   // ── One synchronous turn: switch, draw, put back. ──
   try {
     if (place.kind === 'home' && home) {
       RE.use(home.room);
+      if (RE.width !== wide.width) { wide = new ImageData(RE.width, SCENE_H); wideFront = new ImageData(RE.width, SCENE_H); }
       const oldView = home.room.view;
       home.room.view = home.view;
       const { pets } = buildHome(api, place, null, new Set());
       RE.folk(pets.length ? stepPets(api, pets, 0, 0, true) : []);
-      RE.draw(0, b0, b2, 0);
+      RE.draw(0, new Uint32Array(wide.data.buffer), new Uint32Array(wideFront.data.buffer), 0);
       home.room.view = oldView ?? home.room.view;
       mode = home.room.mode;
-      entry = PIECES.HOMES[place.home][2];
+      entry = homeEntry(api, place.home, !!home.room.flip);
     } else if (place.kind === 'location') {
       const { def, set } = useLocation(api, place.id, place.light);
       RE.set(set.live);
       RE.folk([]);
-      RE.draw(0, b0, b2, 0);
+      RE.draw(0, new Uint32Array(wide.data.buffer), new Uint32Array(wideFront.data.buffer), 0);
       mode = set.room.mode;
-      entry = def.x;
+      entry = def.x + RE.OX;
     }
   } finally {
     if (was) { RE.use(was.room); if (was.tint) RE.mood(was.tint); RE.set(was.live, was.skin ? was.deco ?? {} : undefined, was.skin); }
     RE.folk([]);
     afterCapture();
   }
+  // The 440 the screen would show, with the one entering in the middle (never past the room's edges).
+  const left = Math.round(Math.min(wide.width - SCENE_W, Math.max(0, entry - SCENE_W / 2)));
+  return { back: crop(wide, left), front: crop(wideFront, left), mode, entry: entry - left };
+}
+
+/** 440 × 216 of a wider picture, from `left`. */
+function crop(img: ImageData, left: number): ImageData {
+  if (img.width === SCENE_W && !left) return img;
+  const out = new ImageData(SCENE_W, SCENE_H), o = new Uint32Array(out.data.buffer), i = new Uint32Array(img.data.buffer);
+  for (let y = 0; y < SCENE_H; y++) o.set(i.subarray(y * img.width + left, y * img.width + left + SCENE_W), y * SCENE_W);
+  return out;
+}
+
+/** A place's layers as canvases, for drawing people between them (videos: world/VideoPlayer.tsx). */
+export type Layers = { back: HTMLCanvasElement; front: HTMLCanvasElement; mode: number; entry: number };
+const layerCache = new Map<string, Promise<Layers | null>>();
+
+/** Draws (or returns) a place's layers, one capture at a time like the pictures. */
+export function placeLayers(place: PlaceSpec): Promise<Layers | null> {
+  const key = JSON.stringify(place);
+  const hit = layerCache.get(key);
+  if (hit) return hit;
+  const toCanvas = (img: ImageData) => {
+    const c = Object.assign(document.createElement('canvas'), { width: SCENE_W, height: SCENE_H });
+    c.getContext('2d')!.putImageData(img, 0, 0);
+    return c;
+  };
+  const job = (queue = queue.then(() => new Promise<void>((r) => requestAnimationFrame(() => r()))).then(() => drawPlace(place)).then((d) => ({
+    back: toCanvas(d.back), front: toCanvas(d.front), mode: d.mode, entry: d.entry,
+  })).catch(() => { layerCache.delete(key); return null; })) as Promise<Layers | null>;
+  if (layerCache.size >= 12) layerCache.delete(layerCache.keys().next().value!);
+  layerCache.set(key, job);
+  return job;
+}
+
+async function shoot(shot: Shot): Promise<Picture | null> {
+  const { back, front, mode, entry } = await drawPlace(shot.place);
   // ── Compose: back, characters, front. ──
   const out = Object.assign(document.createElement('canvas'), { width: SCENE_W, height: SCENE_H });
   const g = out.getContext('2d')!;

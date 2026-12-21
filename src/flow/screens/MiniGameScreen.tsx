@@ -11,7 +11,7 @@ import { useMemo } from 'react';
 import { Button } from '../../components/Button';
 import { findAction } from '../../data/actions';
 import { findBrand, findCreator, findOffer } from '../../data/creators';
-import { GAMES, TWISTS, type GameId } from '../../data/minigames';
+import { GAMES, PACKAGE_GAMES, TWISTS, type GameId } from '../../data/minigames';
 import { findNiche } from '../../data/niches';
 import { useGameState } from '../../app/useGameState';
 import { beginMiniGame, cancelMiniGame, finishMiniGame, finishModeration } from '../../game/commands';
@@ -21,6 +21,7 @@ import { weekOf } from '../../game/progress';
 import { updateState } from '../../game/store';
 import type { GameState } from '../../game/types';
 import { GAME_COMPONENTS } from '../minigames';
+import { usePackageTips } from '../minigames/PackageGame';
 import type { GameContext } from '../minigames/kit';
 import { FlowFrame } from '../FlowFrame';
 import '../minigames/minigames.css';
@@ -39,6 +40,9 @@ function contextFor(state: GameState, actionId: string): GameContext {
     guard: actionId === 'sneak-landmark',
     duel: duel ? { target: duel.target, rival: rivalFor(state).handle, format: weekOf(state.player.day) } : undefined,
     comments: flow.phase === 'moderating' ? flow.comments : undefined,
+    location: options?.location,
+    slot: state.day.slotIndex,
+    partnerId: actionId === 'collab' ? state.flaunt.collab?.creatorId : undefined,
   };
 }
 
@@ -51,12 +55,14 @@ function GameRunner({ game, title, started, onStart, onDone, onBack }: { game: G
   const actionId = state.flow.phase === 'minigame' ? state.flow.actionId : 'moderation';
   const ctx = useMemo(() => contextFor(state, actionId), [started]);
   const Game = GAME_COMPONENTS[game];
+  const tips = usePackageTips(game);
 
   return (
-    <FlowFrame kicker={`${GAMES[game].name}${twist ? ` · ${TWISTS[twist].name}` : ''}`} title={title} size="large">
+    <FlowFrame kicker={`${GAMES[game].name}${twist ? ` · ${TWISTS[twist].name}` : ''}`} title={title} size={PACKAGE_GAMES[game] ? 'wide' : 'large'}>
       {!started ? (
         <div className="mg-intro">
           <p>{GAMES[game].how}</p>
+          {tips.length > 0 && <ul className="mg-tips small">{tips.map((t) => <li key={t}>{t}</li>)}</ul>}
           <p className="small">
             Difficulty {'◆'.repeat(1 + Math.round(level * 4))}{'◇'.repeat(4 - Math.round(level * 4))} · {rankOf(mastery?.threes ?? 0)}
             {mastery ? ` · ${mastery.plays} played, ${mastery.threes} at three stars` : ''}
@@ -86,7 +92,7 @@ export function MiniGameScreen({ actionId }: { actionId: string }) {
 export function ModerationScreen() {
   const state = useGameState();
   const started = state.flow.phase === 'moderating' && state.flow.index > 0;
-  return <GameRunner game="mod" title="Tonight’s comments" started={started} onStart={beginModeration} onDone={finishModeration} />;
+  return <GameRunner game={gameFor('moderation') ?? 'mod'} title="Tonight’s comments" started={started} onStart={beginModeration} onDone={finishModeration} />;
 }
 
 /** Marks Comment Duty as started (index 1 = playing; the game keeps its own place). */

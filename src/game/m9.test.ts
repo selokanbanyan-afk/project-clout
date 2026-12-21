@@ -11,7 +11,7 @@ import type { GameState } from './types';
 import { formatCompact } from '../utils/format';
 import { cashLedger, dueTonight, livingCostsToday } from '../shell/cashLedger';
 import { isBigChange } from '../shell/useChangeFeedback';
-import { applyTheme, cancelPreview, getUiSettings, previewTheme, resetUiSettingsForTests, setMotion, UI_SETTINGS_KEY } from '../app/uiSettings';
+import { DEFAULT_MOTION, applyTheme, cancelPreview, getUiSettings, previewTheme, resetUiSettingsForTests, setMotion, UI_SETTINGS_KEY } from '../app/uiSettings';
 
 function setDay(day = 11, money = 200) {
   updateState(() => {
@@ -72,6 +72,12 @@ describe('R3 · cash ledger', () => {
 });
 
 describe('S3 · S6 · theme and motion live outside the save', () => {
+  it('every new player starts on Full motion, whatever the device (lead, Dec 18)', () => {
+    resetUiSettingsForTests();
+    expect(DEFAULT_MOTION).toBe('full');
+    expect(getUiSettings()).toMatchObject({ motion: 'full', motionChoice: null });
+  });
+
   it('previews, cancels and applies a theme without touching the game state', () => {
     resetUiSettingsForTests();
     setDay(11, 200);

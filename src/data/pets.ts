@@ -42,7 +42,13 @@ const CHARACTER: Record<string, string> = {
   axolotl: 'A big boost, with Legal trouble attached',
 };
 
-export const PETS: PetDef[] = ENGINE_PETS.map(([id, name, tier]) => {
+/**
+ * v0.8 (shops package, Dec 19): four pets the Yin and Yang Van brings, drawn by character/neon/ct-shop-art.js
+ * (loaded after the rig). Names and rarities are the art's own.
+ */
+export const VAN_PETS: [string, string, string][] = [['minipig', 'Mini pig', 'epic'], ['pixeldragon', 'Pixel dragon', 'legendary'], ['robotdog', 'Robot dog', 'legendary'], ['aliencat', 'Alien cat', 'legendary']];
+
+export const PETS: PetDef[] = [...ENGINE_PETS, ...VAN_PETS].map(([id, name, tier]) => {
   const t = (tier in PET_TIER_RULES ? tier : 'common') as PetTier;
   return { id, name, tier: t, character: CHARACTER[id] ?? `${PET_TIER_RULES[t].label} pet`, weeklyFood: PET_TIER_RULES[t].weeklyFood, fromHome: PET_TIER_RULES[t].fromHome };
 });

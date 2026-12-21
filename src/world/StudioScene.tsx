@@ -20,7 +20,7 @@
 import { useMemo } from 'react';
 import { EQUIPMENT_LINES } from '../data/equipment';
 import { homeDrawing, type HomeDef } from '../data/homes';
-import { locationScene } from '../data/sceneMap';
+import { equipmentInRoom, locationScene } from '../data/sceneMap';
 import { homeLookOf } from '../game/home';
 import { findFurniture } from '../data/furniture';
 import { activeStudioSet } from '../game/performance';
@@ -28,6 +28,7 @@ import type { GameState } from '../game/types';
 import type { Activity } from '../character/CharacterView';
 import type { RigCharacter } from '../character/characterAssets';
 import type { StudioPreview } from '../app/studioPreview';
+import { VideoPlayer } from './VideoPlayer';
 import { useUiSettings } from '../app/uiSettings';
 import { kitWardrobe, rigCharacter } from '../data/character';
 import { SceneView, type ActorSpec } from './SceneView';
@@ -54,7 +55,7 @@ export function scenePiece(id: string): string | undefined {
 export function usePlace(state: GameState, home: HomeDef, location?: string): PlaceSpec {
   const api = useSceneApi();
   const slot = state.day.slotIndex;
-  const placedKey = JSON.stringify([state.owned.placed, state.owned.pets, state.owned.homeLook?.[state.owned.homeId]]);
+  const placedKey = JSON.stringify([state.owned.placed, state.owned.pets, state.owned.homeLook?.[state.owned.homeId], state.owned.equipment]);
   return useMemo(() => {
     if (location && location !== 'home') return { kind: 'location', id: location, light: lightFor(api, { kind: 'location', id: location }, slot), crowd: true };
     return homePlace(api, state, home, slot);
@@ -67,7 +68,8 @@ export function homePlace(api: SceneApi | null, state: GameState, home: HomeDef,
   const drawing = homeDrawing(home.tier); // tiers 1 and 2 swapped drawings (Dec 18)
   return {
     kind: 'home', home: drawing, light: lightFor(api, { kind: 'home' }, slot),
-    furniture: homeFurniture(state.owned.placed, scenePiece),
+    // Preview 17: the equipment stands in the room too (the camera in the screen's corner).
+    furniture: { ...homeFurniture(state.owned.placed, scenePiece), ...equipmentInRoom(state.owned.equipment) },
     pets: state.owned.pets.slice(0, home.petSlots),
     // The home's own look (Home › Customise, ADR-053): its window shows its own outlook unless one is chosen.
     look: homeLookOf(state),
@@ -100,6 +102,8 @@ export function StudioScene({ state, home, onSelect, activity = { kind: 'idle' }
           onActorClick={() => onSelect({ kind: 'character' })}>
           <span className="set__where">{preview ? preview.label : home.name}</span>
         </SceneView>
+        {/* v0.8: composing a video, the Studio plays it (its place, its clip). */}
+        {preview?.video && <VideoPlayer post={preview.video} running={motion} className="set__video" />}
         <div className="set__links" hidden={Boolean(preview)}>
           <button type="button" className="slink" data-tut="studio.character" onClick={() => onSelect({ kind: 'character' })}>Style</button>
           {firstSlot && <button type="button" className="slink" onClick={() => onSelect({ kind: 'slot', slot: firstSlot.id })}>Home</button>}

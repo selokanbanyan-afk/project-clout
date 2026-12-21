@@ -203,19 +203,27 @@ export function ordinaryLikes(followers: number, haterShare = 0.25): number {
 // ── Factors ───────────────────────────────────────────────────
 
 /**
+ * The furniture part of the home bonus for a set of placed pieces (niche pieces only for the player's niches),
+ * capped by the home's tier. v0.8: also what the Home Store shows before you buy (panels/Map/FurnitureStore.tsx).
+ */
+export function furnitureBonusOf(state: GameState, placed: Partial<Record<string, string>>): number {
+  let bonus = 0;
+  for (const id of Object.values(placed)) {
+    const item = id ? findFurniture(id) : undefined;
+    if (!item || (item.niche && item.niche !== state.player.niche && item.niche !== state.player.niche2)) continue;
+    bonus += item.special ? specialBonus(item, state.player.day) : furnitureBonus(item);
+  }
+  return Math.min(homeBonusCap(findHome(state.owned.homeId).tier), bonus);
+}
+
+/**
  * Home factor (Milestone 5, decided Dec 14: better homes → more slots → niche
  * bonuses): every placed piece adds its bonus (niche pieces only for their
  * niche), capped by the home's tier (Milestone 7); the listing's perk adds to photos or videos.
  */
 export function homeFactor(state: GameState, contentId: string): number {
-  let bonus = 0;
-  for (const id of Object.values(state.owned.placed)) {
-    const item = id ? findFurniture(id) : undefined;
-    if (!item || (item.niche && item.niche !== state.player.niche && item.niche !== state.player.niche2)) continue;
-    bonus += item.special ? specialBonus(item, state.player.day) : furnitureBonus(item);
-  }
   const home = findHome(state.owned.homeId);
-  bonus = Math.min(homeBonusCap(home.tier), bonus);
+  let bonus = furnitureBonusOf(state, state.owned.placed);
   const perk = home.perk;
   const photo = contentId === 'photo' || contentId === 'gifted';
   const video = contentId === 'short-video' || contentId === 'unboxing' || contentId === 'livestream';

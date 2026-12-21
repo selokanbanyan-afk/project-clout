@@ -1,5 +1,5 @@
 /*
- * Clout Tycoon town map, v1.0.0
+ * Clout Tycoon town map, v1.1.0
  * One file, no dependencies. Draws the isometric town on a canvas inside a shadow root.
  * Types: town-map.d.ts   React wrapper: TownMap.tsx   Directions: README.md
  * The lines between DATES and DRAWING are the only ones you should need to edit.
@@ -49,7 +49,7 @@ export const lookForDate = (date, hemisphere = 'north') => {
 const CSS = `
 :host{display:block;width:100%;height:100%}
 .root{--ink:#2b1c3a;--paper:#fff6e8;--gold:#ffcf4a;--land:#6fae5c;container-type:inline-size;position:relative;width:100%;height:100%;display:flex;flex-direction:column;background:var(--land);color:var(--ink);font:600 17px/1.35 "Pixelify Sans",system-ui,sans-serif;word-spacing:.18em;overflow:hidden;transition:background-color .6s}
-.root[data-t="1"]{--land:#6a7848}.root[data-t="2"]{--land:#264038}
+.root[data-t="0"]{--land:#93b584}.root[data-t="2"]{--land:#6a7848}.root[data-t="3"]{--land:#264038}
 .root.wait{background:var(--ink)}.root.wait>*{opacity:0}.root>*{transition:opacity .35s}
 .root.still,.root.still *{transition:none!important}
 *{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
@@ -74,9 +74,9 @@ canvas{display:block;width:100%;height:100%;image-rendering:pixelated}
 nav{display:flex;flex-wrap:wrap;gap:6px}
 nav button{min-height:44px;padding:4px 12px;background:#45305c;border:2px solid #6f5590}
 nav button:hover,nav button.hot{border-color:var(--gold)}nav button.locked{opacity:.6}
-@container (max-width:760px){.time{width:100%}.time button{flex:1}.bar select{flex:1}.bar{padding:8px 12px;gap:6px 5px}.bar button,.bar select{padding:4px 7px;font-size:15px}.foot{padding:8px 12px 10px}nav{display:grid;grid-template-columns:repeat(3,1fr);width:100%;font-size:14px;line-height:1.15}nav button{padding:4px 6px}.tag{font-size:15px}}
+@container (max-width:760px){.time{width:100%}.bar .time button{flex:auto;padding:4px 3px}.bar select{flex:1}.bar{padding:8px 12px;gap:6px 5px}.bar button,.bar select{padding:4px 7px;font-size:15px}.foot{padding:8px 12px 10px}nav{display:grid;grid-template-columns:repeat(3,1fr);width:100%;font-size:14px;line-height:1.15}nav button{padding:4px 6px}.tag{font-size:15px}}
 `;
-const HTML = `<div class="root wait"><div class="bar" hidden><div class="time" role="group" aria-label="Time"><button data-v="0">Day</button><button data-v="1">Evening</button><button data-v="2">Night</button></div><select class="season" aria-label="Season"></select><select class="event" aria-label="Special day"></select><button class="motion">Pause</button></div>
+const HTML = `<div class="root wait"><div class="bar" hidden><div class="time" role="group" aria-label="Time"><button data-v="0">Morning</button><button data-v="1">Afternoon</button><button data-v="2">Evening</button><button data-v="3">Night</button></div><select class="season" aria-label="Season"></select><select class="event" aria-label="Special day"></select><button class="motion">Pause</button></div>
 <div class="view"><div class="stage"><div class="wrap"><canvas class="map" width="800" height="540" role="img" aria-label="Pixel-art town map"></canvas><canvas class="ghost" width="800" height="540" aria-hidden="true"></canvas></div></div><button class="zoom" hidden>Whole town</button></div>
 <div class="foot"><p class="tip" role="status"><span class="name"></span><span class="say"></span></p><nav aria-label="Places"></nav></div></div>`;
 
@@ -95,14 +95,17 @@ const FONT = { A:'25755',B:'65656',C:'34443',D:'65556',E:'74647',F:'74644',G:'34
 // ---------- buffers: colour, night colour, owner object ----------
 const col = new Int32Array(N).fill(-1), em = new Int32Array(N).fill(-1), own = new Uint16Array(N), lit = new Float32Array(N), base = new Uint32Array(LN);
 let objs = [null], rank = 0; let EV = 'none', SE = 'all', FO = 'none', WH = false, id = 0, mode = 0, moving = false, out = null; const hide = new Uint8Array(1024), lights = [];
-const AMB = [null, [.88, .70, .76, .16, .20, .06], [.34, .37, .62, .66, .50, .16]];
-const tone = (c, l) => { const a = AMB[mode]; return a ? mul(c, a[0] + a[3] * l, a[1] + a[4] * l, a[2] + a[5] * l) : c; };
+// mode: 0 morning, 1 afternoon, 2 evening, 3 night. AMB[0] holds the season's tint, used by both day lights.
+const AMB = [null, null, [.88, .70, .76, .16, .20, .06], [.34, .37, .62, .66, .50, .16]];
+const tone = (c, l) => { const a = AMB[mode < 2 ? 0 : mode], q = a ? mul(c, a[0] + a[3] * l, a[1] + a[4] * l, a[2] + a[5] * l) : c; return mode ? q : dawn(q); };
+// early light: shade turns violet, lit walls turn gold, snow turns pink
+const dawn = c => mix(WH ? mul(c, 1.06, .93, .98) : mul(c, 1.12, 1.0, .88), mix(0x7a64d8, WH ? 0xffc0c4 : 0xffd07c, Math.min(1, ((c >> 16) * 3 + (c >> 8 & 255) * 5 + (c & 255) * 2) / 1900)), .24);
 const abgr = c => (0xff000000 | (c & 255) << 16 | c & 0xff00 | c >> 16) >>> 0;
 const px = (x, y, c, e = -1) => { x = fl(x); y = fl(y); if (x < 0 || y < 0 || x >= W || y >= H) return; const i = y * W + x;
   if (moving) return dotL(x >> 1, y >> 1, c, e);
   col[i] = c; em[i] = e; own[i] = id; };
 let lowC, lowE, lowO, LL; const stamp = new Uint16Array(LN); let turn = 0, trail = [];
-const dotL = (x, y, c, e = -1) => { if (x < 1 || y < 1 || x >= LW - 1 || y >= LH - 1) return; const i = y * LW + x; if (hide[lowO[i]]) return; out[i] = abgr(mode && e >= 0 ? e : tone(c, LL[i])); if (stamp[i] !== turn) { stamp[i] = turn; trail.push(i); } };
+const dotL = (x, y, c, e = -1) => { if (x < 1 || y < 1 || x >= LW - 1 || y >= LH - 1) return; const i = y * LW + x; if (hide[lowO[i]]) return; out[i] = abgr(mode > 1 && e >= 0 ? e : tone(c, LL[i])); if (stamp[i] !== turn) { stamp[i] = turn; trail.push(i); } };
 const BULB = { newyear: [0xffcf4a, 0xe6f0ff, 0xff6a9a, 0x7ad0ff, 0xb890ff], lunar: [0xff5a3a, 0xffcf4a], valentine: [0xff5a88, 0xfff0f4, 0xf890b4], easter: [0xf8a8c8, 0x8fd0ec, 0xffe27a, 0xa8dc98, 0xb8a0e0], halloween: [0xff8a2c, 0xa060e0, 0x7ae04a], christmas: [0xff4a4a, 0xffd45a, 0x5ae07a, 0x6ab0ff, 0xff8ad0] };
 const bulb = (u, w = 8) => { const P = BULB[EV]; return P && ((u % w) + w) % w < 2 ? P[((fl(u / w) % P.length) + P.length) % P.length] : -1; }, SNOW = 0xf2f8ff, snow = (c, k = .84) => WH && !moving ? mix(c, SNOW, k) : c;
 const val = (c, i, j) => typeof c === 'function' ? c(i, j) : c;
@@ -153,7 +156,7 @@ const A = 78, B = 236, C = 394;
 const sprite = (i, x, y) => { const s = SPR[i]; return { x0: x, y0: y - (i === 5 ? 29 : 60), x1: x + s.b, y1: y, h: i === 5 ? 44 : 100, place: i + 1, X: OX + x + s.b - y - s.b, Y: OY + Math.round((x + s.b + y) / 2) - s.h, s }; };
 const town = [
   bld(14, A, 74, 150, { wall: 0xb5563e, mat: brick, trim: 0xe9dfe6, cols: 3, ground: 30, step: 24, more(x, y, w, h) { door(x, y, 30, 15, 25, 0x2e6f68); front(x, y, 26, 27, 23, 3, 0xe9dfe6); win(front, x, y, 8, 9, 13, 14, 3); win(front, x, y, 54, 9, 13, 14, 4); tank(x + 22, 40, h); ac(x + 46, 46, h); for (let z = 54; z < 130; z += 24) { front(x, y + 5, 28, z - 4, 19, 2, 0x4a3a5c); front(x, y + 5, 28, z - 2, 19, 7, i => i % 3 ? -1 : 0x4a3a5c); } } }),
-  sprite(0, 102, A),
+  bld(102, A, 66, 112, { wall: 0x9fbcd2, trim: 0xe9dfe6, cols: 3, ground: 30, step: 24, more(x, y, w, h) { door(x, y, 26, 14, 23, 0x3f5f80); front(x, y, 22, 25, 22, 3, 0xe9dfe6); win(front, x, y, 6, 9, 12, 14, 7); win(front, x, y, w - 18, 9, 12, 14, 8); ac(x + 10, y - 46, h); tank(x + 46, y - 30, h); } }),
   bld(182, A, 92, 84, { wall: 0x7a4a9c, trim: 0xf0b63c, ground: 0, step: 99, wh: 0, cols: 1, more(x, y, w, h, d) {
     front(x, y, 0, 36, w, h - 41, i => mul(0x7a4a9c, i % 10 < 5 ? 1.08 : .9)); for (let u = 6; u < w - 16; u += 28) { front(x, y, u, 5, 22, 26, 0xf0b63c); front(x, y, u + 2, 7, 18, 22, glass(22), WARM); front(x, y, u + 10, 7, 2, 22, 0xf0b63c); }
     box(x + 5, y, w - 10, 11, 34, 15, 0xf6efe2, 0xf0b63c, 0xffe7b0); front(x + 5, y + 11, 0, 34, w - 10, 2, i => i % 4 < 2 ? 0xffe27a : 0xe9407a, 1); front(x + 5, y + 11, 0, 47, w - 10, 2, i => i % 4 < 2 ? 0xffe27a : 0xe9407a, 1); tx('CINEMA', front, x + 5, y + 11, (w - 10) / 2, 38, 0xb02a5c, 0xf6efe2, 0xffe7b0);
@@ -178,7 +181,7 @@ const town = [
   bld(378, C, 86, 54, { wall: 0xc9483e, mat: brick, trim: 0xf1ecf8, cols: 4, ground: 99, wh: 0, step: 999, more(x, y, w, h, d) { front(x, y, 4, 36, w - 8, 11, 0xf1ecf8); tx('FIRE', front, x, y, w / 2, 38, 0xb02a2a, 0xf1ecf8); for (const u of [6, 46]) { front(x, y, u - 2, 0, 38, 33, 0xf1ecf8); front(x, y, u, 0, 34, 31, (i, j) => j % 7 === 6 ? 0x9a2f2a : 0xe0685a); front(x, y, u + 3, 17, 28, 6, glass(6), WARM); } win(side, x + w, y, 12, 22, 12, 15, 5); win(side, x + w, y, 36, 22, 12, 15, 9); box(x + 58, y - 52, 20, 20, h, 30, 0xb83f36); flat(x + 58, y - 32, 20, 20, h + 30, 0xf1ecf8); win(front, x + 58, y - 32, 5, h + 8, 10, 12, 6); } }),
   bld(477, C, 72, 56, { wall: 0xd9d3e4, trim: 0x8a7fa6, cols: 1, step: 99, wh: 0, more(x, y, w, h) { front(x, y, 4, h - 18, w - 8, 12, 0x5b4a6e); tx('BANK', front, x, y, w / 2, h - 16, 0xffe27a, 0x5b4a6e); front(x, y, 8, 4, w - 16, h - 24, 0xa79fba); door(x, y, 28, 15, 27, 0x3b5a7a); for (const u of [6, 20, 46, 60]) front(x, y + 4, u, 4, 7, h - 22, i => [0xf1ecf8, 0xffffff, 0xf1ecf8, 0xd9d3e4, 0xc6bed6, 0xb0a6c4, 0xa298b8][i]); box(x - 1, y, w + 2, 8, 0, 4, 0xcac2d8); for (const u of [10, 34]) win(side, x + w, y, u, 12, 11, 22, u + 3); cyl(x + 36, y - 30, 13, h, 5, 0xf0b63c, 0xffe27a); } }),
   house(564, C, 66, 42, 0xbcd8e8, 0xc2553f, 0x3f7a4a, 'y'),
-  sprite(5, 214, 514),
+  sprite(5, 848, 236),
   // petrol station
   { x0: 384, y0: 496, x1: 496, y1: 548, h: 44, paint() { const c = 0xf1ecf8; box(390, 500, 34, 40, 0, 26, 0xd9d3e4); win(front, 390, 540, 5, 7, 11, 13, 41); door(390, 540, 20, 10, 20, 0xd04848); win(side, 424, 540, 13, 8, 14, 12, 40); for (const x of [446, 472]) { box(x, 518, 9, 8, 0, 17, 0xd04848); front(x, 526, 2, 9, 5, 5, 0xbfe6f2, 1); } box(462, 521, 4, 4, 0, 38, 0xb9b2c8); box(488, 521, 4, 4, 0, 38, 0xb9b2c8); box(436, 500, 62, 46, 38, 9, c, 0xe6e0ee); front(436, 546, 0, 38, 62, 3, 0xd04848, 1); side(498, 546, 0, 38, 46, 3, 0xd04848, 1); tx('GAS', front, 436, 546, 31, 41, 0xb02a2a, 0xf1ecf8); lamp(468, 530, 8, 70, 1); } },
 ];
@@ -207,7 +210,7 @@ const props = [fount,  bench(60, 480), bench(130, 480), bench(26, 538), bench(15
 ];
 
 // ---------- scenery from the shooting locations (never selectable) ----------
-const RES = [[-1, 30, 290], [-1, 436, 650], [0, 640, 740], [1, 640, 740], [2, 640, 740], [3, 640, 740], [2, 800, 952], [1, -520, -158], [2, -520, -158], [-1, -350, -158], [0, -350, -158]];
+const RES = [[1, 822, 926], [-1, 30, 290], [-1, 436, 650], [0, 640, 740], [1, 640, 740], [2, 640, 740], [3, 640, 740], [2, 800, 952], [1, -520, -158], [2, -520, -158], [-1, -350, -158], [0, -350, -158]];
 const put3 = (x0, y0, x1, y1, h, paint) => props.push({ x0, y0, x1, y1, h, paint }), at3 = (x, y, z = 0) => [OX + x - y, OY + (x + y) / 2 - z];
 const cone = (x, y, r, z, h, c) => { const [X, Y] = at3(x, y, z); for (let t = 0; t < h; t++) { const R = r * 1.41 * (1 - t / h); for (let i = -fl(R); i <= R; i++) { const q = R / 2 * Math.sqrt(Math.max(0, 1 - (i / (R || 1)) ** 2)); for (let j = -q; j <= q; j++) px(X + i, Y - t + j, mul(val(c, i / (R || 1), t), 1.1 - .34 * (i / (R || 1) + 1) / 2 - (j < 0 ? .1 : 0))); } } };
 const ball = (x, y, z, r, c, e = -1) => { const [X, Y] = at3(x, y, z); for (let j = -r; j <= r; j++) for (let i = -r; i <= r; i++) if (i * i + j * j <= r * r + 1) px(X + i, Y + j, mul(c, 1.1 - (i + j) / r * .16), e); };
@@ -313,6 +316,10 @@ for (let n = -6; n <= 8; n++) { const y = 78 + PY * n + (n > 2 ? -0 : 0);
       x += w + 12; }
     for (let k = 0; k < 4; k++) { if ((n > 3 && 390 + PX * m + k * 104 < 800) || (n === 1 && m === -2)) continue; const X = 390 + PX * m + k * 104, t = n >= 0 && n <= 2 && X > 0 && X < 640; if (!t && seen(X, y + 15, 60)) props.push(post(X, y + 15)); const tx = X + 46, ty = y + 76; if (!(n >= 0 && n <= 1 && tx > 0 && tx < 640) && n !== 2 && seen(tx, ty, 60) && hash(tx, n) > .45) props.push(tree(tx, ty, 8, hash(tx, n) > .9 ? 1 : 0)); } } }
 for (const X of [40, 150, 410, 520, 610]) props.push(post(X, 567));
+// the van's lot: hedged in, two old trees, a bin
+props.push(tree(832, 230, 12), tree(916, 228, 11, 1), tree(912, 174, 13)); bush(828, 178, 8, 50); put3(908, 212, 914, 218, 5, () => box(908, 212, 6, 6, 0, 9, 0x4a6a58, 0x5a7e6a));
+// where the van used to park: a small square with shade
+props.push(tree(222, 494, 11), tree(268, 500, 10, 2), bench(232, 530), bench(256, 530));
 
 // ---------- special days: each one redecorates the whole town ----------
 const EVENTS = { none: 'Normal day', newyear: 'New Year', lunar: 'Lunar New Year', valentine: 'Valentine’s Day', easter: 'Easter', halloween: 'Halloween', christmas: 'Christmas' };
@@ -402,9 +409,12 @@ const seasonActors = (t, L) => {
   if (SE === 'summer') for (const [i, x, y] of [[0, 400, 768], [1, 432, 786], [2, 530, 770], [3, 566, 786], [4, 180, 776], [5, 130, 764]]) L.push([x, y, () => { const [X, Y] = at3(x + 5 * Math.sin(t / 50 + i), y, 1.5 * Math.sin(t / 14 + i)); icon(X, Y + 4, I.ring, { r: PAINT[i], w: 0xfff6e8 }); icon(X, Y, 'hhh/fff/fff', { h: 0x4d2e24, f: 0xf0c49c }); }]);
   if (SE === 'spring') for (const [i, x, y] of [[0, 520, 704], [1, 200, 706], [2, 420, 690]]) L.push([x, y, () => { const [X, Y] = at3(x, y, 14), kx = X + 46 + 12 * Math.sin(t / 40 + i * 2), ky = Y - 96 - i * 14 + 8 * Math.sin(t / 27 + i); for (let k = 0; k < 50; k++) px(X + (kx - X) * k / 50, Y + (ky - Y) * k / 50 + Math.sin(k / 50 * 3.14) * 9, 0xfff6e8); for (let k = 0; k < 6; k++) icon(kx - 4 - k * 4, ky + 4 + k * 4 + 3 * Math.sin(t / 8 - k), k & 1 ? 'a' : 'aa/aa', { a: [0xff6a5a, 0x38b8c8, 0xb890f0][i] }); icon(kx, ky + 8, I.kite, { k: 0x2b1c3a, r: [0xff6a5a, 0x38b8c8, 0xb890f0][i], y: 0xffd45a, b: 0xfff6e8 }); }]); };
 const flutter = (n, t, cs) => { for (let i = 0; i < n; i++) { const x = hash(i, 61) * LW + Math.sin(t / 30 + i * 2) * 16 | 0, y = 40 + hash(i, 62) * (LH - 80) + Math.sin(t / 19 + i) * 9 | 0, c = cs[i % cs.length], open = fl(t / 4 + i) & 1; dotL(x, y, 0x2b1c3a); dotL(x - 1, y - 1, c); dotL(x + 1, y - 1, c); if (open) { dotL(x - 2, y - 1, c); dotL(x + 2, y - 1, c); } } };
+// morning mist: low banks that drift across town
+const mist = t => { for (let k = 0; k < 18; k++) { const rx = 44 + hash(k, 91) * 46, ry = 6 + hash(k, 92) * 7, X = md(hash(k, 93) * 1100 + t * (.12 + hash(k, 94) * .16), LW + 200) - 100 | 0, Y = 20 + (k + hash(k, 95)) * 29 + Math.sin(t / 70 + k) * 3 | 0; for (let j = -ry | 0; j <= ry; j++) for (let i = -rx | 0; i <= rx; i++) { const x = X + i, y = Y + j; if (x < 0 || y < 0 || x >= LW || y >= LH) continue; const q = 1 - (i / rx) ** 2 - (j / ry) ** 2 + Math.sin(i * .16 + k) * .14; if (q * 1.25 < bay(x, y)) continue; const n = y * LW + x, c = out[n]; out[n] = (0xff000000 | ((c >> 16 & 255) * 5 + 750 >> 3) << 16 | ((c >> 8 & 255) * 5 + 732 >> 3) << 8 | (c & 255) * 5 + 750 >> 3) >>> 0; } } };
 const seasonSkies = t => {
-  if (SE === 'spring') { fall(EV === 'none' ? 90 : 40, t, .35, .4, (x, y, i) => { const c = i % 3 ? 0xf8b0cc : 0xfff0f4; dotL(x, y, c); if ((t + i * 5) % 30 < 18) dotL(x + 1, y, c); }); if (mode < 2) flutter(22, t, [0xffd45a, 0xffffff, 0x8fb8ff]); }
-  if (SE === 'summer') { if (mode < 2) { flutter(12, t, [0xff9a3a, 0xffe27a]); for (let i = 0; i < 7; i++) { const q = md(hash(i, 71) * 900 + t * (.9 + hash(i, 72) * .5), 900) - 50, Y = 660 + hash(i, 73) * 330 + Math.sin(t / 30 + i) * 12; icon(q, Y, fl(t / 7 + i) & 1 ? 'w...w/.w.w./..w..' : '..w../ww.ww', { w: 0xffffff }); } } else for (let i = 0; i < 110; i++) if ((t + i * 13) % 60 < 38) { const x = hash(i, 81) * LW + Math.sin(t / 40 + i) * 8 | 0, y = hash(i, 82) * LH + Math.cos(t / 33 + i) * 6 | 0; if (lowO[y * LW + x] > 1 || y < 260) { dotL(x, y, 0xf8ffb0, 0xf8ffb0); dotL(x + 1, y, 0xc8f060, 0xc8f060); dotL(x, y + 1, 0xc8f060, 0xc8f060); } } }
+  if (!mode) mist(t);
+  if (SE === 'spring') { fall(EV === 'none' ? 90 : 40, t, .35, .4, (x, y, i) => { const c = i % 3 ? 0xf8b0cc : 0xfff0f4; dotL(x, y, c); if ((t + i * 5) % 30 < 18) dotL(x + 1, y, c); }); if (mode < 3) flutter(22, t, [0xffd45a, 0xffffff, 0x8fb8ff]); }
+  if (SE === 'summer') { if (mode < 3) { flutter(12, t, [0xff9a3a, 0xffe27a]); for (let i = 0; i < 7; i++) { const q = md(hash(i, 71) * 900 + t * (.9 + hash(i, 72) * .5), 900) - 50, Y = 660 + hash(i, 73) * 330 + Math.sin(t / 30 + i) * 12; icon(q, Y, fl(t / 7 + i) & 1 ? 'w...w/.w.w./..w..' : '..w../ww.ww', { w: 0xffffff }); } } else for (let i = 0; i < 110; i++) if ((t + i * 13) % 60 < 38) { const x = hash(i, 81) * LW + Math.sin(t / 40 + i) * 8 | 0, y = hash(i, 82) * LH + Math.cos(t / 33 + i) * 6 | 0; if (lowO[y * LW + x] > 1 || y < 260) { dotL(x, y, 0xf8ffb0, 0xf8ffb0); dotL(x + 1, y, 0xc8f060, 0xc8f060); dotL(x, y + 1, 0xc8f060, 0xc8f060); } } }
   if (SE === 'autumn') fall(130, t, .55, .5, (x, y, i) => { const c = LEAF[i % 3], a = (t + i * 7) % 24; dotL(x, y, c); if (a < 14) dotL(x + 1, y, c); if (a > 8) dotL(x, y + 1, mul(c, .8)); }); };
 
 // ---------- ground ----------
@@ -431,6 +441,7 @@ const ground = (x, y) => { const X = fl(x), Y = fl(y), u = md(x - 286, PX), v = 
     if (in4(34, 284, -80) && (Math.abs(y + 117) < 9 || Math.abs(x - 190) < 8 || Math.hypot(x - 190, y + 117) < 32)) c = X % 8 === 0 || Y % 7 === 0 ? 0xb0a6bc : hash(fl(X / 8), fl(Y / 7)) > .7 ? 0xdcd4e0 : 0xcac0d0;
     else if (in4(440, 644, -80)) c = fl(X / 14) + fl(Y / 14) & 1 ? 0xeae4f0 : 0xd8d0e2;
     else if (inSq(x, y) && Math.abs(x - MX) < 13 && y > 176 && y < 252) c = Math.abs(x - MX) > 10.5 || y < 179 || y > 249 ? 0xfaf4f6 : WH ? (hash(X >> 2, Y >> 1) > .86 ? 0xffffff : 0xc8e6f6) : noise(x * 6, y * 6) > .9 ? 0x9adcec : 0x5ab4dc; else if (inSq(x, y) && sqPath(x, y)) { const q = Math.max(Math.abs(x - MX), Math.abs(y - MY)); c = q > 69 && q < 72 ? 0xb8a8b0 : X % 12 === 0 || Y % 12 === 0 ? 0xc6bac4 : fl(X / 12) + fl(Y / 12) & 1 ? 0xeee6e6 : 0xe2d6d6; }
+    else if (in4(826, 924, 236)) c = hash(X >> 1, Y >> 1) > .82 ? 0x9c8f86 : hash(X >> 2, Y >> 2) > .5 ? 0xb3a698 : 0xa89b8e;
     else if (in4(-346, -164, -80)) c = X % 9 === 0 || Y % 8 === 0 ? 0x5f5674 : hash(fl(X / 9), fl(Y / 8)) > .7 ? 0x857a98 : 0x746a88;
     else if (in4(-346, -164, 78) && ((x + 256) / 62) ** 2 + ((y - 52) / 24) ** 2 < 1 + .1 * Math.sin(x * .2)) c = hash(X >> 1, Y >> 1) > .85 ? 0xb07a56 : 0x9a6546;
     else if (in4(646, 734, 394) && Math.abs(x - 691) < 9) c = X % 8 === 0 || Y % 7 === 0 ? 0xb0a6bc : 0xd6cede;
@@ -468,16 +479,15 @@ for (const [t, x, y, cu, z, c, bg, e, k] of words) { const g = [...t].map(h => [
 // snow settles on the top edge of the six drawn buildings
 if (WH) { const P = new Set(town.filter(o => o.s).map(o => objs.indexOf(o))); for (let x = 1; x < LW - 1; x++) for (let y = 1; y < LH - 4; y++) { const i = y * LW + x, k = lowO[i]; if (P.has(k) && lowO[i - LW] < k) for (let j = 1; j < 4; j++) if (lowO[i + j * LW] === k) lowC[i + j * LW] = j < 3 ? SNOW : 0xc8d8e8; } }
 const old = Object.keys(ready); if (old.length > 3) delete ready[old[0]]; ready[key] = { lowC, lowE, lowO, LL, objs, rank }; };
-// ---------- the six places ----------
+// ---------- the five places ----------
 const PLACES = [
-  { id: 'studio', name: 'Studio', say: 'Home base. The attic room is upstairs.', to: [[146, 87]] },
   { id: 'furniture-store', name: 'Furniture store', say: 'Sofas, lamps and everything else you can swap in a room.', to: [[546, 245]] },
   { id: 'boutique', name: 'Boutique', say: 'Dresses, shoes and accessories for the next outfit.', to: [[516, 87]] },
   { id: 'electronics-store', name: 'Electronics store', say: 'Cameras, microphones and screens to upgrade your gear.', to: [[166, 245]] },
   { id: 'real-estate-office', name: 'Real-estate office', say: 'Browse listings and move up to your next home.', to: [[148, 403]] },
-  { id: 'van', name: 'Van', say: 'Mystery boxes, no refunds.', to: [[207, 467], [207, 528], [246, 528]] },
+  { id: 'van', name: 'Van', say: 'Mystery boxes, no refunds.', to: [[879, 245]] },
 ];
-const ORDER = [0, 1, 2, 3, 4, 5]; // sprite index = place index
+const ORDER = [1, 2, 3, 4, 5]; // sprite index = place index
 const placeOf = new Int8Array(1024), findPlaces = () => { placeOf.fill(-1); PLACES.forEach((p, i) => { p.o = objs.findIndex(o => o && o.place === ORDER[i] + 1); const o = objs[p.o]; p.tx = o.X + o.w / 2; p.ty = o.Y - 8; placeOf[p.o] = i; }); }; PLACES.forEach((p, i) => { const t = town.find(t => t.place === ORDER[i] + 1); p.tx = t.X + t.w / 2; p.ty = t.Y - 8; });
 
 // ---------- people and cars ----------
@@ -510,11 +520,11 @@ const route = p => { const s = [...hero.back, [hero.x, hero.y]], [hx, hy] = hero
 // ---------- frame ----------
 const cx = $('.map').getContext('2d'), im = cx.createImageData(LW, LH); out = new Uint32Array(im.data.buffer);
 let sel = 0, hot = -1, tick = 0, walking = false, play = !matchMedia('(prefers-reduced-motion:reduce)').matches;
-const bake = () => { for (let i = 0; i < LN; i++) base[i] = lowC[i] < 0 ? 0 : abgr(mode && lowE[i] >= 0 ? mix(tone(lowC[i], LL[i]), lowE[i], mode === 1 ? .75 : 1) : tone(lowC[i], LL[i])); };
+const bake = () => { for (let i = 0; i < LN; i++) base[i] = lowC[i] < 0 ? 0 : abgr(mode > 1 && lowE[i] >= 0 ? mix(tone(lowC[i], LL[i]), lowE[i], mode === 2 ? .75 : 1) : tone(lowC[i], LL[i])); };
 const put = (x, y, f, line) => { for (let k = 1; k < rank; k++) { const o = objs[k]; hide[k] = o.y1 > y && o.x1 > x ? 1 : 0; } turn = turn % 65535 + 1; trail = []; f(); if (line) { const K = abgr(tone(0x24172f, 0)); for (const i of trail) if (stamp[i - 1] !== turn || stamp[i + 1] !== turn || stamp[i - LW] !== turn || stamp[i + LW] !== turn) out[i] = K; } };
 const ring = (p, c) => { const k = p.o; for (let i = LW + 1; i < LN - LW - 1; i++) if (lowO[i] !== k && (lowO[i - 1] === k || lowO[i + 1] === k || lowO[i - LW] === k || lowO[i + LW] === k)) out[i] = c; };
 function frame() {
-  out.set(base); /* Clout Tycoon edit (lead, Dec 18): a hidden place (the Studio) gets no outline. */ if (!PLACES[sel].hidden) ring(PLACES[sel], abgr(0xffcf4a)); if (hot >= 0 && hot !== sel) ring(PLACES[hot], abgr(0xffffff)); moving = true; const t = tick, L = [];
+  out.set(base); ring(PLACES[sel], abgr(0xffcf4a)); if (hot >= 0 && hot !== sel) ring(PLACES[hot], abgr(0xffffff)); moving = true; const t = tick, L = [];
   for (const c of cars) { const [x, y] = at(c); L.push([x, y, () => car(x, y, c.ax, c.dir, c.c), 1]); }
   for (const [y, d, o, a, b, s] of folk) { const n = (o + t * .55) % 1500, x = d > 0 ? n - 450 : 1050 - n; L.push([x, y, () => man(x, y, t, (COATS[EV] || COATS[SE]) ? (COATS[EV] || COATS[SE])[o % 4] : a, EV === 'christmas' && o % 2 ? 0xe8303c : b, s, d, 1)]); }
   for (const [x, y, c, i] of IDLE) if (SE !== 'winter' || y < 690 || y > 750 || i % 3 === 0) L.push([x, y, () => man(x, y, t, (COATS[EV] || COATS[SE]) ? (COATS[EV] || COATS[SE])[(c + i) % 4] : PAINT[c], EV === 'christmas' && i % 2 ? 0xe8303c : [0x4d2e24, 0xc25f30, 0x2b1c3a][i % 3], [0xf0c49c, 0xb07850, 0x7a4a38][(i >> 1) % 3], i & 1 ? 1 : -1, 0)]);
@@ -598,8 +608,8 @@ return { PLACES, root, shell, show, hide: hide2, setPlaces, go, look, light, mot
 };
 
 // ==================== API ====================
-const TIMES = { morning: 0, afternoon: 0, day: 0, evening: 1, night: 2 };
-const timeOf = t => { const m = typeof t === 'number' ? t : TIMES[String(t).toLowerCase()]; if (!(m >= 0 && m <= 2)) throw new Error('town-map: unknown time "' + t + '"'); return m; };
+const TIMES = { morning: 0, afternoon: 1, evening: 2, night: 3, day: 1 };
+const timeOf = t => { const m = typeof t === 'number' ? t : TIMES[String(t).toLowerCase()]; if (![0, 1, 2, 3].includes(m)) throw new Error('town-map: unknown time "' + t + '"'); return m; };
 const EVENT_IDS = ['none', 'newyear', 'lunar', 'valentine', 'easter', 'halloween', 'christmas'], LOOKS = ['all', ...SEASON_ORDER];
 const known = (v, list, spare) => { if (list.includes(v)) return v; console.warn('town-map: unknown look "' + v + '"'); return spare; };
 const lookOf = o => { const base = o.calendar ? lookForCalendar(o.calendar, o.holidays) : o.date ? lookForDate(o.date, o.hemisphere) : { season: 'all', event: 'none' }; return { season: known(o.season && o.season !== 'auto' ? o.season : base.season, LOOKS, 'all'), event: known(o.event && o.event !== 'auto' ? o.event : base.event, EVENT_IDS, 'none') }; };
@@ -613,7 +623,7 @@ export const preload = async (o = {}) => { const E = await getTown(), l = lookOf
 
 /** Put the map in an element. The element needs a height. One map at a time: mounting again moves it. */
 export const mount = (host, options = {}) => {
-  const o = { place: 'studio', time: 'day', ...options }; timeOf(o.time); lookOf(o); // check the options before taking over
+  const o = { place: 'furniture-store', time: 'morning', ...options }; timeOf(o.time); lookOf(o); // check the options before taking over
   const me = owner = {}; let E = null, opened = false;
   const on = () => owner === me, idx = id => { const i = E.PLACES.findIndex(p => p.id === id); if (i < 0) throw new Error('town-map: unknown place "' + id + '"'); return i; };
   const relook = () => { if (E && on()) { const l = lookOf(o); E.look(l.event, l.season).catch(e => console.error(e)); } };

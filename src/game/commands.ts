@@ -27,7 +27,7 @@ import {
   MODERATION_WIN_OVER,
   STAR_MULTIPLIERS,
 } from '../config/gameConfig';
-import { captionFor } from '../data/captions';
+import { contentCaption, playerClipSeed } from '../data/videoClips';
 import { findLocation } from '../data/locations';
 import { STILL_TRENDING, VIEWS_PER_LIKE } from '../config/contentConfig';
 import { MODERATION, findAction, type ActionMode, type StatChange } from '../data/actions';
@@ -78,7 +78,7 @@ import {
   tierFor,
   undressedHeat,
 } from './selectors';
-import { grantPull, rollPull } from './shopping';
+import { openFindState } from './shopping';
 import { refitRoom } from './home';
 import { createDay, createInitialState, getState, updateState, type NewGameOptions, type StartPoint } from './store';
 import type { ActionResult, ComposerOptions, EventResult, GameState, OfferEntry } from './types';
@@ -192,9 +192,9 @@ function resolveAction(state: GameState, actionId: string, mode: ActionMode, opt
     heatEntries = roll.heat;
     const location = findLocation(options.location);
     tags = [...roll.tags, `tone:${options.tone}`];
-    // v0.8 (M13-3): the caption comes from the place and the tone (data/captions.ts); gifted, brand, collab
-    // and unboxing posts keep their own.
-    let caption = captionFor(location.id, options.tone);
+    // v0.8 (M13-3): the caption comes from the place and the tone (data/captions.ts); a video's from its clip
+    // (data/videoClips.ts); gifted, brand, collab and unboxing posts keep their own.
+    let caption = contentCaption({ actionId: content.id, video: Boolean(content.views) || content.id === 'livestream', niche: state.player.niche, at: location.id, seed: playerClipSeed(state.player.day, state.day.slotIndex) }, options.tone);
     let postTags: FeedPost['tags'];
 
     if (content.id === 'gifted' && options.offerId) {
@@ -236,11 +236,12 @@ function resolveAction(state: GameState, actionId: string, mode: ActionMode, opt
     const partner = content.id === 'collab' && state.flaunt.collab && state.flaunt.collab.untilDay >= state.player.day ? findCreator(state.flaunt.collab.creatorId) : undefined;
     if (partner) caption = `Collab with ${partner.handle} · ${location.name.toLowerCase()}`;
     if (content.id === 'unboxing' && next.van.toFilm) {
-      const rolled = rollPull(next.van, next.van.toFilm);
-      pull = rolled.pull;
-      next = grantPull({ ...next, van: { ...rolled.van, toFilm: null } }, rolled.pull);
-      caption = `Unboxing a ${findBoxTier(state.van.toFilm ?? '').name} box: ${pull.rarity}!`;
-      tags.push(`box:${pull.rarity.toLowerCase()}`);
+      // v0.8 (shops package): filmed boxes open with the Van's new rules too.
+      next = openFindState({ ...next, van: { ...next.van, toFilm: null } }, next.van.toFilm);
+      const found = next.van.lastPull!;
+      pull = found;
+      caption = `Unboxing a ${findBoxTier(state.van.toFilm ?? '').name} box: ${found.rarity}!`;
+      tags.push(`box:${found.rarity.toLowerCase()}`);
     }
     const likesShown = Math.round(roll.likesFinal * LIKES_SHOWN_AT_RESULT);
     post = {

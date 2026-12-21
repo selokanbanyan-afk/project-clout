@@ -4,11 +4,11 @@
 import { MOTION_OPTIONS, setMotion, useUiSettings } from '../../app/uiSettings';
 
 export function MotionControl() {
-  const { motion, motionChoice } = useUiSettings();
+  const { motion } = useUiSettings();
   const note = MOTION_OPTIONS.find((m) => m.id === motion)?.note;
   return (
     <div className="setrow">
-      <span className="mu">{note}.{motionChoice ? '' : ' Starts from your device’s motion setting.'}</span>
+      <span className="mu">{note}.</span>
       <span className="seg" role="radiogroup" aria-label="Background motion">
         {MOTION_OPTIONS.map((m) => (
           <button key={m.id} type="button" role="radio" aria-checked={motion === m.id} className={`segb ${motion === m.id ? 'on' : ''}`} onClick={() => setMotion(m.id)}>{m.name}</button>

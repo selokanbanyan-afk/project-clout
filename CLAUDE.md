@@ -4,7 +4,7 @@ Read this first in every session. The team (Selokan) is learning to program alon
 
 ## Project
 
-Clout Tycoon: a browser-based 2D pixel-art life sim about the business of attention. The full vision is in the Claude project "Selokan Asset Workshop": `docs/GAME_DESIGN_DOCUMENT.md`, `docs/SYSTEMS_DESIGN.md` and `docs/VISUAL_INTERFACE_DESIGN_BIBLE.md` (**v0.7 is current**; v0.8 decisions are in the project's `claude/v0.8-decision-log.md`). Where they disagree, GDD and Systems Design win over the Bible's navigation. Current stage: **v0.8 gameplay prototype**: the full gameplay model with saves, the Netspace Smooth interface (ten themes), the Neon Editorial characters, moving homes and places from the scene engine (preview 12), and post pictures captured from the scenes; clothing pictures cut from the rig, furniture pictures still placeholders. No backend.
+Clout Tycoon: a browser-based 2D pixel-art life sim about the business of attention. The full vision is in the Claude project "Selokan Asset Workshop": `docs/GAME_DESIGN_DOCUMENT.md`, `docs/SYSTEMS_DESIGN.md` and `docs/VISUAL_INTERFACE_DESIGN_BIBLE.md` (**v0.7 is current**; v0.8 decisions are in the project's `claude/v0.8-decision-log.md`). Where they disagree, GDD and Systems Design win over the Bible's navigation. Current stage: **v0.8 gameplay prototype**: the full gameplay model with saves, the Netspace Smooth interface (ten themes), the Neon Editorial characters, moving homes and places from the scene engine (preview 17: four times of day, homes up to 660 wide that pan, the camera in the screen's corner; ADR-065), and post pictures captured from the scenes; clothing pictures cut from the rig; the lead's shop pages and the Van's new rules (ADR-064). No backend.
 
 ## Interface philosophy
 
@@ -15,13 +15,14 @@ A game screen, not a website or dashboard. Independent layers, combined only in 
 - `src/daytrack/`: the side column: the day's slots, Next action, Sleep, and notification cards.
 - `src/dock/`: **Studio · Action · Flaunt · Map · Team**.
 - The Map screen is the isometric town module (`panels/Map/town-map/`, never edited; ADR-052).
+- The shops (`panels/Map/`, ADR-064): the lead's pages, classes prefixed `cs-` inside `.ct-shops` (`shops.css` is generated: change `shops-layout.css`); pictures in `public/shops/`. Pets come only from the Van: one per species, repeats unlock skins. The Van sells only in the Night slot (`vanOpen`).
 - `src/panels/`: sheets take the side column (Action, Style, Profile, Settings, Goals, Appearance, Cash); full screens (Flaunt, Map, Team, Home, Creator) take everything between the browser bar and the navigation.
 - `src/story/`: the title screen, the cold open and bridge (cutscenes from `story/cinema/`: our own pixel renderer, one pixel size, art made with pxl in `cinema/art/`; the player is a silhouette until the creator), story cards and Brian's tutorial on screen (`TutorialLayer`: pop-ups, tip strip, pointer, lock; M13). `app/front.ts` says what is in front of the game. Pointer targets are `data-tut="…"` attributes: keep them when restyling.
-- `src/flow/`: day-flow screens driven by `flow.phase` (mini-game, result, celebration, milestone, event, moderation, tally).
+- `src/flow/`: day-flow screens driven by `flow.phase` (mini-game, result, celebration, milestone, event, moderation, tally). Twelve actions play the lead's mini-game package (`public/minigames/`, never edited; `flow/minigames/PackageGame.tsx` runs each in a shadow root; ADR-061).
 
 Three different things, never confuse them: the **Studio** (main screen), **Home** (housing system: tiers, slots, pets), the **Home furniture store** (a Map destination).
 
-The look is **Netspace Smooth** (ADR-048): `src/styles/netspace.css`, loaded last, over the older sheets; icons in `src/components/smoothIcons.ts`; plate and action colours at the end of `tokens.css`. Bright themes stay bright: use `--card`, `--surface2` and `--ink`, never a fixed dark colour. Flaunt has four tabs (Feed, Discover, Inbox with Offers, Profile) and one row, card and button size (`panels/Flaunt/Rows.tsx`, `flaunt-app.css`). Anything that throws progress away asks first (`askConfirm`). `ui-lab/` holds design studies (Fine Pixel is kept for later) and `ui-lab/game.html`, a test page that never touches saves.
+The look is **Netspace Smooth** (ADR-048): `src/styles/netspace.css`, loaded last, over the older sheets; icons in `src/components/smoothIcons.ts`; plate and action colours at the end of `tokens.css`. Bright themes stay bright: use `--card`, `--surface2` and `--ink`, never a fixed dark colour. Flaunt has four tabs (Feed, Discover, Inbox with Offers, Profile) and one row, card and button size (`panels/Flaunt/Rows.tsx`, `flaunt-app.css`). Video posts play (white play button; `world/VideoPlayer.tsx`): a clip from `data/videoClips.ts` chosen from the post's context, never rolled; a video's caption follows its clip (ADR-062). Anything that throws progress away asks first (`askConfirm`). `ui-lab/` holds design studies (Fine Pixel is kept for later) and `ui-lab/game.html`, a test page that never touches saves.
 
 ## Rewards and actions
 
@@ -40,7 +41,7 @@ Testers play on Cloudflare (the Worker `project-clout-playtest`, static files fr
 
 ## Stack
 
-React 19 + TypeScript + Vite. Plain CSS with design tokens. No router, no state library, no CSS framework, no Phaser (the character uses the package runtime on a canvas). Vitest for tests. Decisions are in `docs/ARCHITECTURE_DECISIONS.md` (ADR-001 to ADR-060).
+React 19 + TypeScript + Vite. Plain CSS with design tokens. No router, no state library, no CSS framework, no Phaser (the character uses the package runtime on a canvas). Vitest for tests. Decisions are in `docs/ARCHITECTURE_DECISIONS.md` (ADR-001 to ADR-065).
 
 ## Rules
 
@@ -64,4 +65,4 @@ React 19 + TypeScript + Vite. Plain CSS with design tokens. No router, no state 
 
 ## Not built yet (on purpose)
 
-Furniture pictures in the stores, animations beyond walking, poses and phone use, where pets are bought and what they do, the Product Reviewer niche, the Settings › Guide list, the lead's cutscenes, backend. `game/tools.ts` (Prototype tools) is for testing only and will be removed.
+Animations beyond walking, poses, phone use and video clips, what pets do, the Product Reviewer niche, the Settings › Guide list, the lead's cutscenes, backend. `game/tools.ts` (Prototype tools) is for testing only and will be removed.

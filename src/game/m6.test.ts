@@ -143,7 +143,8 @@ describe('mini-games (M6)', () => {
     finishMiniGame(0.9);
     const f = S().flow;
     expect(f.phase === 'result' && f.result.stars).toBe(3);
-    expect(S().progress.mastery.change).toEqual({ plays: 1, threes: 1 });
+    // v0.8: the corner shop plays the package's Shelf Memory.
+    expect(S().progress.mastery.shelfMemory).toEqual({ plays: 1, threes: 1 });
   });
 });
 
@@ -260,7 +261,8 @@ describe('M6 follow-ups (decided Dec 15)', () => {
     const s = make();
     const shoes = grantPull(s, { name: 'Glitter sneakers', rarity: 'Legendary', tier: 'Glovebox', duplicate: false, tokens: 0 });
     const id = shoes.wardrobe.owned[shoes.wardrobe.owned.length - 1];
-    expect(findClothing(id)?.rarity).toBe('Legendary');
+    // v0.8 (shops package): the Van's pool gives each find its rarity; Glitter sneakers are Epic now.
+    expect(findClothing(id)?.rarity).toBe('Epic');
     const bed = grantPull(s, { name: 'Neon bean bag', rarity: 'Legendary', tier: 'Backseat', duplicate: false, tokens: 0 });
     const item = findFurniture(bed.owned.storage[bed.owned.storage.length - 1])!;
     expect(furnitureBonus(item)).toBeGreaterThan(0);

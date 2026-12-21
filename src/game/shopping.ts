@@ -11,15 +11,16 @@
 import { findClothing, fitsBody } from '../data/clothing';
 import { equipmentTier, type EquipmentLineId } from '../data/equipment';
 import { findFurniture } from '../data/furniture';
-import { GUARANTEE, ODDS, TOKENS_PER_DUPLICATE, VAN_SPECIALS, findBoxTier, pullName, type Rarity } from '../data/van';
+import { VAN_OPEN_SLOTS, VAN_SPECIALS, findBoxTier } from '../data/van';
 import { MEGA_SALE } from '../config/economyConfig';
 import { findHome } from '../data/homes';
 import { STUDIO_SET_MIN_HOME_TIER, findStudioSet } from '../data/studioSets';
 import { calendar } from './selectors';
 import { updateState } from './store';
-import { vanThing } from '../data/vanItems';
+import { firstSkin, poolAccessory, poolItem, vanThing } from '../data/vanItems';
+import { VAN_SWAP_COST, rollPet, rollVanBox, type VanFind } from './vanRules.js';
 import { bumpStat } from './progress';
-import type { GameState, Van } from './types';
+import type { GameState, OwnedPet, Van } from './types';
 
 /** Milestone 7: is today Mega Sale Day (Winter 7)? */
 export function isMegaSale(state: GameState): boolean {
@@ -91,8 +92,13 @@ export function buyStudioSet(id: string): void {
   updateState((state) => buyStudioSetState(state, id));
 }
 
+/** Whether the twins are selling right now (only at night, VAN_OPEN_SLOTS). */
+export const vanOpen = (state: GameState): boolean => VAN_OPEN_SLOTS.includes(state.day.slotIndex);
+const SHUT = 'The van is shut until tonight.';
+
 export function buyBox(tierId: string): void {
   updateState((state) => {
+    if (!vanOpen(state)) return withToast(state, SHUT);
     const tier = findBoxTier(tierId);
     const paid = pay(state, tier.price);
     if (!paid) return withToast(state, 'Not enough money.');
@@ -105,6 +111,7 @@ export function buyBox(tierId: string): void {
 export function buyVanSpecialState(state: GameState, id: string): GameState {
   const special = VAN_SPECIALS.find((s) => s.id === id);
   if (!special) return state;
+  if (!vanOpen(state)) return withToast(state, SHUT);
   if (special.gives === 'clothing' && state.wardrobe.owned.includes(id)) return withToast(state, `You already own the ${special.name.toLowerCase()}.`);
   const paid = pay(state, special.price);
   if (!paid) return withToast(state, 'Not enough money.');
@@ -116,7 +123,6 @@ export function buyVanSpecial(id: string): void {
   updateState((state) => buyVanSpecialState(state, id));
 }
 
-/** Roll a pull from a tier: equal odds in every tier, with bad-luck protection (SD 6.10, 6.13). */
 /**
  * A new pull becomes a real item (v0.5): clothing to the wardrobe,
  * furniture to Home's storage. Pets stay in the collection for now;
@@ -130,56 +136,116 @@ export function grantPull(state: GameState, pull: NonNullable<Van['lastPull']>):
   return state;
 }
 
-export function rollPull(van: Van, tierId: string): { van: Van; pull: NonNullable<Van['lastPull']> } {
-  const tier = findBoxTier(tierId);
-  const counter = van.counters[tierId] ?? { sinceEpic: 0, sinceLegendary: 0 };
+// ── v0.8 (shops package, ADR-064): the Van's new rules (game/vanRules.js, data/vanPool.js) ──
+// Seven boxes with their own odds; four groups (exclusive furniture 30%, exclusive clothes 30%, pet
+// accessories 25%, pets 15%); Epic-or-better within 30 and Legendary within 120, counted per box; shiny
+// pets 1 in 50 (Legendary 1 in 100); a pet you have unlocks a skin you haven't found; other repeats pay
+// tokens. The browser's random numbers, as before.
 
-  let rarity: Rarity;
-  if (counter.sinceLegendary + 1 >= GUARANTEE.legendaryWithin) rarity = 'Legendary';
-  else if (counter.sinceEpic + 1 >= GUARANTEE.epicWithin) rarity = 'Epic';
-  else {
-    const r = Math.random();
-    let acc = 0;
-    rarity = 'Common';
-    for (const o of ODDS) {
-      acc += o.chance;
-      if (r < acc) { rarity = o.rarity; break; }
-    }
+/** What the player has, as the Van's rules see it: the finds (pool ids), and every pet skin found as a pet. */
+export function vanOwned(state: GameState): { ids: string[]; pets: OwnedPet[] } {
+  const ids = [
+    ...state.van.collection.map((c) => c.id).filter((id): id is string => !!id),
+    ...state.owned.petAccessories.map((a) => poolAccessory(a)?.id).filter((id): id is string => !!id),
+  ];
+  const pets = Object.entries(state.owned.petSkins).flatMap(([species, skins]) => skins.map((k): OwnedPet => (k.startsWith('*') ? { species, coat: firstSkin(species), shiny: k.slice(1), accessories: [] } : { species, coat: k, accessories: [] })));
+  return { ids, pets };
+}
+
+/**
+ * A find becomes yours (v0.8): clothes to the wardrobe, furniture to storage, pet accessories to their list,
+ * a new pet home (or, for a pet you have, its new skin unlocked). Repeats bring their tokens instead.
+ */
+export function grantFind(state: GameState, find: VanFind, tierName: string): GameState {
+  const { item, rarity } = find;
+  const lastPull = { id: item.id, name: item.name, rarity, tier: tierName, duplicate: find.duplicate, tokens: find.tokens, ...(find.pet ? { pet: find.pet, newSkin: find.newSkin } : {}) };
+  const known = state.van.collection.some((c) => c.id === item.id);
+  const van = { ...state.van, tokens: state.van.tokens + find.tokens, lastPull, collection: known ? state.van.collection : [...state.van.collection, { id: item.id, name: item.name, rarity, tier: tierName }] };
+  let next: GameState = { ...state, van };
+  if (find.duplicate) return next;
+  if (item.group === 'wear' && !next.wardrobe.owned.includes(item.id)) next = { ...next, wardrobe: { ...next.wardrobe, owned: [...next.wardrobe.owned, item.id] } };
+  else if (item.group === 'furn') next = { ...next, owned: { ...next.owned, storage: [...next.owned.storage, item.id] } };
+  else if (item.group === 'acc' && item.accessory && !next.owned.petAccessories.includes(item.accessory)) next = { ...next, owned: { ...next.owned, petAccessories: [...next.owned.petAccessories, item.accessory] } };
+  else if (item.group === 'pet' && find.pet) {
+    const pet = find.pet;
+    const skin = pet.shiny ? `*${pet.shiny}` : pet.coat;
+    const skins = next.owned.petSkins[pet.species] ?? [];
+    const has = next.owned.pets.some((p) => p.species === pet.species);
+    next = { ...next, owned: { ...next.owned, petSkins: { ...next.owned.petSkins, [pet.species]: skins.includes(skin) ? skins : [...skins, skin] }, pets: has ? next.owned.pets : [...next.owned.pets, pet] } };
   }
+  return next;
+}
 
-  const name = pullName(tier, rarity);
-  const duplicate = van.collection.some((c) => c.name === name);
-  const tokens = duplicate ? TOKENS_PER_DUPLICATE[rarity] * tier.index : 0;
-  const isEpicPlus = rarity === 'Epic' || rarity === 'Legendary';
-  const pull = { name, rarity, tier: tier.name, duplicate, tokens };
-
-  return {
-    pull,
-    van: {
-      ...van,
-      tokens: van.tokens + tokens,
-      collection: duplicate ? van.collection : [...van.collection, { name, rarity, tier: tier.name }],
-      counters: {
-        ...van.counters,
-        [tierId]: {
-          sinceEpic: isEpicPlus ? 0 : counter.sinceEpic + 1,
-          sinceLegendary: rarity === 'Legendary' ? 0 : counter.sinceLegendary + 1,
-        },
-      },
-      lastPull: pull,
-    },
-  };
+/** Open one box with the new rules (the box is already paid for or taken from the unopened ones). */
+export function openFindState(state: GameState, tierId: string, rng: () => number = Math.random): GameState {
+  const tier = findBoxTier(tierId);
+  const counter = state.van.counters[tierId] ?? { sinceEpic: 0, sinceLegendary: 0 };
+  const find = rollVanBox(tierId, counter, vanOwned(state), rng);
+  const next = grantFind(state, find, tier.name);
+  return { ...next, van: { ...next.van, counters: { ...next.van.counters, [tierId]: find.counter } } };
 }
 
 /** Open a box privately: no slot (SD 6.9). */
 export function openBox(tierId: string): void {
   updateState((state) => {
     if (!state.van.boxes[tierId]) return state;
-    const boxes = { ...state.van.boxes, [tierId]: state.van.boxes[tierId] - 1 };
-    const { van, pull } = rollPull({ ...state.van, boxes }, tierId);
-    return grantPull({ ...state, van }, pull);
+    return openFindState({ ...state, van: { ...state.van, boxes: { ...state.van.boxes, [tierId]: state.van.boxes[tierId] - 1 } } }, tierId);
   });
 }
+
+/** Buy a box and open it at once (the lead, Dec 19: the page has both, open now or keep to film). */
+export function buyAndOpenBox(tierId: string): void {
+  updateState((state) => {
+    if (!vanOpen(state)) return withToast(state, SHUT);
+    const paid = pay(state, findBoxTier(tierId).price);
+    if (!paid) return withToast(state, 'Not enough money.');
+    return openFindState(paid, tierId);
+  });
+}
+
+/** Swap tokens for a find you haven't got (the Collection): 15, 90, 450 or 1,800 by rarity. A pet comes in a skin you haven't found. */
+export function swapForFind(id: string): void {
+  updateState((state) => {
+    const item = poolItem(id);
+    if (!item) return state;
+    // The twins make swaps themselves, so they wait for the night too.
+    if (!vanOpen(state)) return withToast(state, SHUT);
+    const cost = VAN_SWAP_COST[item.rarity];
+    if (state.van.tokens < cost) return withToast(state, 'Not enough tokens.');
+    const owned = vanOwned(state);
+    const got = item.group === 'pet' ? rollPet(item, owned.pets) : { pet: null, duplicate: owned.ids.includes(item.id), newSkin: false };
+    if (got.duplicate) return withToast(state, 'You have every skin of that one.');
+    const paid = { ...state, van: { ...state.van, tokens: state.van.tokens - cost } };
+    return withToast(grantFind(paid, { item, rarity: item.rarity, ...got, tokens: 0, counter: { sinceEpic: 0, sinceLegendary: 0 } }, 'Collection'), `${item.name} is yours.`);
+  });
+}
+
+/** Dress a pet in a skin you have found for it (`*id` for a shiny). */
+export function wearPetSkin(species: string, skin: string): void {
+  updateState((state) => {
+    if (!(state.owned.petSkins[species] ?? []).includes(skin)) return state;
+    const pets = state.owned.pets.map((p) => (p.species !== species ? p : skin.startsWith('*') ? { ...p, coat: firstSkin(species), shiny: skin.slice(1) } : { species: p.species, coat: skin, accessories: p.accessories }));
+    return { ...state, owned: { ...state.owned, pets } };
+  });
+}
+
+/** Put an accessory you own on a pet, or take it off. Two at most on one pet. */
+export function togglePetAccessory(species: string, accessory: string): void {
+  updateState((state) => {
+    if (!state.owned.petAccessories.includes(accessory)) return state;
+    const pets = state.owned.pets.map((p) => {
+      if (p.species !== species) return p;
+      const on = p.accessories.some((a) => a.id === accessory);
+      if (on) return { ...p, accessories: p.accessories.filter((a) => a.id !== accessory) };
+      if (p.accessories.length >= PET_ACCESSORIES_MAX) return p;
+      return { ...p, accessories: [...p.accessories, { id: accessory, color: poolAccessory(accessory)?.color }] };
+    });
+    return { ...state, owned: { ...state.owned, pets } };
+  });
+}
+
+/** How many accessories one pet can wear. */
+export const PET_ACCESSORIES_MAX = 2;
 
 /** Set a box aside to film as Unboxing content (one slot, in the Action tab). */
 export function filmBox(tierId: string): void {

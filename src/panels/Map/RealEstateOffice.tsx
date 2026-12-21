@@ -1,109 +1,150 @@
-// REAL-ESTATE OFFICE (Milestone 5, decided Dec 14): the Map's fifth
-// place. Every home on the market, by tier: price, daily cost,
-// household tax, slots, pet slots and any perk. Moving pays the new
-// price and sells the current home back for half; furniture that
-// doesn't fit goes to storage. Moving down is allowed.
+// REAL-ESTATE OFFICE (Milestone 5; v0.8 shops package, ADR-064): every
+// home on the market on the right, filtered by perk. The left shows the
+// chosen one drawn by the scene engine, its slots, home bonus cap, daily
+// cost and tax against where you live now, others of its tier, and the
+// move: its price minus what yours sells for (half its price). Moving is
+// confirmed (askConfirm); furniture that doesn't fit goes to storage.
+// Moving down is allowed. Pictures: public/shops/homes.
 
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { useGameState } from '../../app/useGameState';
-import { Chip } from '../../components/Bits';
-import { Button } from '../../components/Button';
-import { Facts, ItemCard, ItemGrid } from '../../components/ItemCard';
-import { Modal } from '../../components/Modal';
-import { TAX_RATE_BY_HOME_TIER } from '../../config/economyConfig';
-import { LISTINGS, findHome, type HomeDef } from '../../data/homes';
-import { moveCost, moveHome, resaleValue } from '../../game/home';
+import { useUiSettings } from '../../app/uiSettings';
+import type { RigCharacter } from '../../character/characterAssets';
 import { askConfirm } from '../../components/ConfirmDialog';
+import { Icon, type IconName } from '../../components/Icon';
+import { TAX_RATE_BY_HOME_TIER, homeBonusCap } from '../../config/economyConfig';
+import { kitWardrobe, rigCharacter } from '../../data/character';
+import { LISTINGS, findHome, homeDrawing, type HomeDef } from '../../data/homes';
+import { SHOP_PICTURES } from '../../data/shopPictures.js';
+import { moveCost, moveHome, resaleValue } from '../../game/home';
+import { lightFor, useSceneApi, type PlaceSpec } from '../../world/scene';
+import { SceneView, type ActorSpec } from '../../world/SceneView';
 import { formatMoney } from '../../utils/format';
+import { Fact, Gel, Glass, Pill, ShopHeader, money } from './shopKit';
 
-const TIERS = [...new Set(LISTINGS.map((h) => h.tier))];
+const homePic = (id: string): string | undefined => (SHOP_PICTURES.homes as Record<string, string>)[id];
+const PERK_ICON: Record<string, IconName> = { photo: 'style', video: 'play', quiet: 'sleep' };
+const tax = (h: HomeDef) => +(((h.taxRate ?? TAX_RATE_BY_HOME_TIER[h.tier - 1] ?? 0) * 100).toFixed(1));
+const perkShort = (h: HomeDef) => (h.perk ? (h.perk.kind === 'quiet' ? `Heat −${h.perk.value}` : `+${Math.round(h.perk.value * 100)}%`) : '');
+const counts = (h: HomeDef) => ({
+  furniture: h.slots.filter((s) => s.kind === 'furniture' && !s.on).length,
+  niche: h.slots.filter((s) => s.kind === 'niche').length,
+  signature: h.slots.filter((s) => s.kind === 'signature').length,
+  pet: h.petSlots,
+});
 
-function taxRate(h: HomeDef): number {
-  return h.taxRate ?? TAX_RATE_BY_HOME_TIER[h.tier - 1] ?? 0;
-}
-
-export function RealEstateOffice() {
+export function RealEstateOffice({ onBack }: { onBack: () => void }) {
   const state = useGameState();
+  const api = useSceneApi();
+  const motion = useUiSettings().motion !== 'off';
   const current = findHome(state.owned.homeId);
-  const [tier, setTier] = useState(Math.min(current.tier + 1, TIERS[TIERS.length - 1]));
-  const [detail, setDetail] = useState<HomeDef | null>(null);
-  const listings = LISTINGS.filter((h) => h.tier === tier);
+  const [picked, setPicked] = useState<string>(() => (LISTINGS.find((h) => h.tier === current.tier + 1) ?? current).id);
+  const [perk, setPerk] = useState<'all' | 'photo' | 'video' | 'quiet'>('all');
+  const h = LISTINGS.find((x) => x.id === picked) ?? current;
+  const live = h.id === current.id;
+  const back = resaleValue(state);
+  const cost = moveCost(state, h.id);
+  const s = counts(h), now = counts(current);
+  const same = LISTINGS.filter((q) => q.tier === h.tier && q.id !== h.id).slice(0, 3);
+  const list = LISTINGS.filter((q) => perk === 'all' || q.perk?.kind === perk);
 
-  /** V3 (M9): moving is confirmed, naming the home and the cost. */
-  const confirmMove = (h: HomeDef) => {
-    const cost = moveCost(state, h.id);
-    askConfirm({
-      title: `Move to ${h.name}?`,
-      body: <>You sell {current.name} for <strong>{formatMoney(resaleValue(state))}</strong>; the move costs <strong>{formatMoney(cost)}</strong>. Daily cost there: {formatMoney(h.dailyCost)}.</>,
-      confirm: cost > 0 ? `Move · ${formatMoney(cost)}` : 'Move',
-      keep: 'Stay',
-      onConfirm: () => moveHome(h.id),
-    });
-  };
+  // The home as it comes: its own room in today's light, nothing of yours in it.
+  const place: PlaceSpec = useMemo(() => ({ kind: 'home', home: homeDrawing(h.tier), light: lightFor(api, { kind: 'home' }, state.day.slotIndex), furniture: {}, pets: [] }), [api, h.tier, state.day.slotIndex]);
+  const character = useMemo(() => rigCharacter(state.look, kitWardrobe(state.wardrobe.equipped)) as RigCharacter, [state.look, state.wardrobe.equipped]);
+  const actors: ActorSpec[] = useMemo(() => [{ key: 'me', character, mode: { kind: 'wander' } }], [character]);
+
+  const confirmMove = () => askConfirm({
+    title: `Move to the ${h.name}?`,
+    body: <>You sell the {current.name} for <strong>{formatMoney(back)}</strong>; the move costs <strong>{formatMoney(cost)}</strong>. Daily cost there: {formatMoney(h.dailyCost)}. Furniture that has no slot goes to storage.</>,
+    confirm: cost > 0 ? `Move in · ${formatMoney(cost)}` : 'Move in',
+    keep: 'Stay',
+    onConfirm: () => moveHome(h.id),
+  });
+
+  const diff = (a: number, b: number, unit = '') => (a === b ? null : <span className={`${a > b ? 'cs-gain' : 'cs-loss'} cs-sm`}> {a > b ? '+' : '−'}{Math.abs(a - b)}{unit}</span>);
+  const slotFact = (n: number, icon: IconName, label: string, was: number) => (
+    <div className="cs-fact cs-slotfact"><div className="cs-row"><Icon name={icon} size={18} /><b>{n}</b>{diff(n, was)}</div><small>{label}</small></div>
+  );
+  const capPct = (t: number) => Math.round(homeBonusCap(t) * 100);
 
   return (
     <>
-      <div className="row" style={{ justifyContent: 'space-between', flexWrap: 'wrap', gap: 'var(--space-2)' }}>
-        <div className="store__cats" role="tablist" aria-label="Home tier">
-          {TIERS.map((t) => (
-            <button key={t} type="button" role="tab" aria-selected={t === tier} className={`store__cat ${t === tier ? 'is-active' : ''}`} onClick={() => setTier(t)}>
-              Tier {t}
-            </button>
-          ))}
+      <ShopHeader title="Real-Estate Office" onBack={onBack}>
+        <Glass icon="home">You live in: {current.name}</Glass>
+      </ShopHeader>
+      <div className="cs-main">
+        <div className="cs-win cs-left cs-wide">
+          <div className="cs-stage">
+            <SceneView place={place} actors={actors} motion={motion} label={`The ${h.name}`} fit="cover" />
+            <div className="cs-over" style={{ right: 12, top: 12 }}><Glass>Tier {h.tier}</Glass></div>
+          </div>
+          <div className="cs-body" style={{ gap: 8 }}>
+            <div className="cs-row">
+              <h2>{h.name}</h2>
+              {h.perk && <Glass icon={PERK_ICON[h.perk.kind]} className="cs-perk">{h.perk.label}</Glass>}
+              <span className="cs-sp" /><span className="cs-num" style={{ fontSize: 19 }}>{money(h.price)}</span>
+            </div>
+            {h.blurb && <div className="cs-mu cs-sm">{h.blurb}</div>}
+            <div className="cs-row cs-wrap">
+              {slotFact(s.furniture, 'home', 'Furniture', now.furniture)}
+              {slotFact(s.niche, 'star', 'Niche', now.niche)}
+              {slotFact(s.signature, 'upgrades', 'Signature', now.signature)}
+              {slotFact(s.pet, 'heart', 'Pets', now.pet)}
+              <Fact label="Home bonus up to"><b>{capPct(h.tier)}%</b>{diff(capPct(h.tier), capPct(current.tier), '%')}</Fact>
+              <Fact label="Cost a day"><b>{money(h.dailyCost)}</b>{!live && <span className="cs-mu cs-sm"> now {money(current.dailyCost)}</span>}</Fact>
+              <Fact label="Property tax"><b>{tax(h)}%</b></Fact>
+            </div>
+            {same.length > 0 && (
+              <div className="cs-row" style={{ gap: 8, alignItems: 'stretch' }}>
+                <div className="cs-sm" style={{ width: 70, display: 'flex', alignItems: 'center', lineHeight: 1.15 }}>Others in this tier</div>
+                {same.map((q) => (
+                  <button key={q.id} type="button" className="cs-it cs-samecard" onClick={() => setPicked(q.id)}>
+                    <span className="cs-crop"><img alt="" src={`${import.meta.env.BASE_URL}shops/${homePic(q.id)}`} /></span>
+                    <span>{q.name}<br /><span className="cs-num" style={{ fontSize: 12 }}>{money(q.price)}</span></span>
+                  </button>
+                ))}
+              </div>
+            )}
+            <div className="cs-row cs-actions" style={{ gap: 10 }}>
+              {live ? <><span className="cs-mu">This is your home.</span><span className="cs-sp" /></> : (
+                <div className="cs-row cs-sum">
+                  <div>New home<br /><span className="cs-num">{money(h.price)}</span></div>
+                  <span className="cs-num">−</span>
+                  <div>Sell {current.name}<br /><span className="cs-num">{formatMoney(back)}</span></div>
+                  <span className="cs-num">=</span>
+                  <div>{cost >= 0 ? 'You pay' : 'You get back'}<br /><span className="cs-num" style={{ fontSize: 16 }}>{formatMoney(Math.abs(cost))}</span></div>
+                </div>
+              )}
+              <Gel onClick={confirmMove} disabled={live || cost > state.player.money}>{live ? 'You live here' : cost > 0 ? <>Move in <b>{formatMoney(cost)}</b></> : 'Move in'}</Gel>
+            </div>
+          </div>
         </div>
-        <span className="small muted">You live in: <strong>{current.name}</strong> · sells for {formatMoney(resaleValue(state))}</span>
+        <div className="cs-win cs-right">
+          <div className="cs-body">
+            <div className="cs-row cs-filters">
+              <Pill on={perk === 'all'} onClick={() => setPerk('all')} count={LISTINGS.length}>All homes</Pill>
+              {([['photo', 'Photos'], ['video', 'Video'], ['quiet', 'Quiet']] as const).map(([k, n]) => <Pill key={k} on={perk === k} onClick={() => setPerk(k)}><Icon name={PERK_ICON[k]} size={15} />{n}</Pill>)}
+            </div>
+            <div className="cs-scr">
+              <div className="cs-grid cs-auto" style={{ ['--cell' as string]: '150px' }}>
+                {list.map((q) => (
+                  <button key={q.id} type="button" className={`cs-it ${q.id === h.id ? 'cs-sel' : ''}`} aria-pressed={q.id === h.id} onClick={() => setPicked(q.id)}>
+                    <span className="cs-crop cs-homepic">
+                      <img alt="" src={`${import.meta.env.BASE_URL}shops/${homePic(q.id)}`} />
+                      {q.perk && <span className="cs-corner"><Glass icon={PERK_ICON[q.perk.kind]} className="cs-perk">{perkShort(q)}</Glass></span>}
+                    </span>
+                    <div className="cs-nm">{q.name}</div>
+                    <div className="cs-ft">
+                      {q.id === current.id ? <span className="cs-pr cs-inuse">You live here</span> : <span className="cs-pr">{money(q.price)}</span>}
+                      <span className="cs-sp" /><span className="cs-mu" style={{ fontSize: 10.5 }}>${q.dailyCost.toLocaleString('en-US')}/day</span>
+                    </div>
+                  </button>
+                ))}
+              </div>
+            </div>
+          </div>
+        </div>
       </div>
-
-      <ItemGrid wide>
-        {listings.map((h) => {
-          const here = h.id === current.id;
-          const cost = moveCost(state, h.id);
-          return (
-            <ItemCard
-              key={h.id}
-              wide
-              name={h.name}
-              price={h.price}
-              badge={h.perk ? h.perk.label : `Tier ${h.tier}`}
-              state={here ? 'owned' : 'buy'}
-              canAfford={state.player.money >= cost}
-              buyLabel={cost > 0 ? `Move · ${formatMoney(cost)}` : 'Move'}
-              onOpen={() => setDetail(h)}
-              onBuy={() => confirmMove(h)}
-            >
-              <span className="small muted">{formatMoney(h.dailyCost)}/day · tax {(taxRate(h) * 100).toFixed(1)}%/day · {h.slots.length} slots</span>
-            </ItemCard>
-          );
-        })}
-      </ItemGrid>
-      <p className="small muted">Tax each night = (home price + all your furniture) × the home's tax rate. Bigger homes and more furniture mean bigger bills.</p>
-
-      {detail && (
-        <Modal title={detail.name} onClose={() => setDetail(null)}>
-          <div className="detail-pic" />
-          <p className="small">{detail.blurb}</p>
-          <Facts
-            rows={[
-              ['Tier', `${detail.tier} of 8`],
-              ['Price', detail.price ? formatMoney(detail.price) : 'Free'],
-              ['Move cost now', `${formatMoney(moveCost(state, detail.id))} (after selling yours for ${formatMoney(resaleValue(state))})`],
-              ['Daily cost', `${formatMoney(detail.dailyCost)}/day`],
-              ['Household tax', `${(taxRate(detail) * 100).toFixed(1)}% of home + furniture, each night`],
-              ['Slots', `${detail.slots.filter((s) => s.kind === 'furniture' && !s.on).length} furniture · ${detail.slots.filter((s) => s.kind === 'niche').length} niche · ${detail.slots.filter((s) => s.kind === 'signature').length} signature · ${detail.slots.filter((s) => s.size === 'large').length} large`],
-              ['Pets', detail.petSlots ? String(detail.petSlots) : 'None'],
-              ['Perk', detail.perk?.label ?? 'None'],
-              ['Customise', detail.customisation.join(', ') || 'Nothing'],
-            ]}
-          />
-          {detail.id === current.id ? (
-            <Chip tone="dark">You live here</Chip>
-          ) : (
-            <Button variant="primary" disabled={state.player.money < moveCost(state, detail.id)} onClick={() => { setDetail(null); confirmMove(detail); }}>
-              Move here · {formatMoney(moveCost(state, detail.id))}
-            </Button>
-          )}
-        </Modal>
-      )}
     </>
   );
 }

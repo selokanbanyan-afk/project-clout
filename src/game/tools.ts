@@ -6,6 +6,7 @@
 
 import { FOLLOWER_TIERS, type ReputationBand } from '../config/gameConfig';
 import { findEvent } from '../data/events';
+import { HOMES } from '../data/homes';
 import { morningOf } from './commands';
 import { addToFeed, newId } from './helpers';
 import { getFollowers } from './selectors';
@@ -67,4 +68,22 @@ export function sparkWithJune(): void {
       toast: 'June sparked. Ask her to be official from her profile.',
     };
   });
+}
+
+/** Preview 17 checks: jump to a day slot (0 Morning … 3 Night). */
+export function setSlot(slotIndex: number): void {
+  updateState((state) => ({ ...state, day: { ...state.day, slotIndex: Math.min(3, Math.max(0, slotIndex)) } }));
+}
+
+/** Preview 17 checks: move into the first listing of a tier, with its first look. */
+export function moveToTier(tier: number): void {
+  updateState((state) => {
+    const home = HOMES.find((h) => h.tier === tier);
+    return home ? { ...state, owned: { ...state.owned, homeId: home.id } } : state;
+  });
+}
+
+/** Preview 17 checks: every equipment line at one level (0–7). */
+export function setEquipment(level: number): void {
+  updateState((state) => ({ ...state, owned: { ...state.owned, equipment: { camera: level, lighting: level, audio: level, editing: level } } }));
 }

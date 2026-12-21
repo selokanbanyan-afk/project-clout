@@ -214,7 +214,7 @@ export function getHouseholdTax(state: GameState): number {
 /** Charged on day 7 of each week: team wages and pet food. */
 export function getWeeklyCosts(state: GameState): number {
   const wages = state.owned.team.reduce((sum, m) => sum + staffWage(m), 0);
-  const food = state.owned.pets.reduce((sum, id) => sum + (findPet(id)?.weeklyFood ?? 0), 0);
+  const food = state.owned.pets.reduce((sum, p) => sum + (findPet(p.species)?.weeklyFood ?? 0), 0);
   return wages + food;
 }
 

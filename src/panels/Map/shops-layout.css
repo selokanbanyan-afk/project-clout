@@ -1,0 +1,125 @@
+/* SHOP PAGES IN THE GAME (v0.8, ADR-064): how the package's design (shops.css, made for one 1600 × 940
+   screen) fits the Map screen at every size. Classes cs-, everything inside .ct-shops. */
+
+.ct-shops.cs-page { display: flex; flex-direction: column; gap: var(--space-2); height: 100%; min-height: 0; padding: var(--space-2); overflow: hidden; }
+.ct-shops .cs-hd { height: 52px; flex: none; gap: var(--space-3); }
+.ct-shops .cs-hd h1 { font-size: 18px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+.ct-shops .cs-main { flex: 1; min-height: 0; }
+
+/* Two windows: the picture and what is chosen on the left, the shelves on the right. */
+.ct-shops .cs-left { width: clamp(300px, 38%, 600px); flex: none; }
+.ct-shops .cs-right { flex: 1; min-width: 0; }
+.ct-shops .cs-left .cs-stage { flex: 1 1 200px; min-height: 160px; }
+.ct-shops .cs-left { overflow: clip; }
+/* When the details are taller than the window, they scroll; the picture keeps its top. */
+.ct-shops .cs-left .cs-body { flex: 0 1 auto; min-height: 0; overflow-y: auto; }
+
+/* A stage shows a 440 × 216 picture (a shop backdrop or the scene engine), covering it, sharp. */
+.ct-shops .cs-backdrop { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: var(--focus, 50%) 100%; image-rendering: pixelated; }
+.ct-shops .cs-stage .scene-view, .ct-shops .cs-stage .place-scene { position: absolute; inset: 0; width: 100%; height: 100%; }
+.ct-shops .cs-figure { position: absolute; bottom: 4%; left: var(--figure-x, 50%); height: 86%; translate: -50% 0; pointer-events: none; }
+.ct-shops .cs-figure canvas { height: 100%; width: auto; image-rendering: pixelated; }
+
+/* Grids fill their width with as many cards as fit. */
+.ct-shops .cs-auto { grid-template-columns: repeat(auto-fill, minmax(var(--cell, 116px), 1fr)); }
+.ct-shops .cs-tabs { display: grid; grid-template-columns: repeat(auto-fit, minmax(68px, 1fr)); gap: 6px; }
+.ct-shops .cs-fitpic { width: 100%; height: 100%; object-fit: contain; image-rendering: pixelated; }
+.ct-shops .cs-it .cs-pic { height: var(--pic, 96px); padding: 6px; }
+.ct-shops .cs-tab .cs-tp { height: 40px; width: 100%; padding: 2px 6px; }
+.ct-shops .cs-filters { flex-wrap: wrap; row-gap: 6px; }
+.ct-shops .cs-search input { border: 0; background: none; font: inherit; color: inherit; width: 9em; outline: none; }
+.ct-shops .cs-note { font-size: 12.5px; color: var(--mu); }
+.ct-shops .cs-actions { margin-top: auto; flex-wrap: wrap; }
+
+/* Narrow or short screens (phones): the two windows stack and the page scrolls. */
+@media (max-width: 760px) or (max-height: 480px) {
+  .ct-shops.cs-page { overflow-y: auto; }
+  .ct-shops .cs-main { flex-direction: column; flex: none; }
+  .ct-shops .cs-left { width: auto; }
+  .ct-shops .cs-left .cs-body { flex: none; overflow: visible; }
+  .ct-shops .cs-left .cs-stage { flex: none; height: clamp(180px, 34vh, 280px); }
+  .ct-shops .cs-right .cs-scr { overflow: visible; flex: none; }
+  .ct-shops .cs-hd { height: 46px; }
+  .ct-shops .cs-hd h1 { font-size: 15px; }
+  .ct-shops .cs-hd .cs-glassp { display: none; }
+  .ct-shops .cs-auto { --cell: 96px; }
+  /* The Van's tabs go on their own row under the title. */
+  .ct-shops .cs-hd:has(.cs-seg) { height: auto; flex-wrap: wrap; padding: 6px 10px; row-gap: 6px; }
+  .ct-shops .cs-hd .cs-seg { order: 5; width: 100%; overflow-x: auto; }
+  .ct-shops .cs-hd .cs-seg button { flex: 1 0 auto; padding-inline: 10px; }
+  .ct-shops .cs-twins { left: 46%; max-width: 52%; }
+}
+
+/* Equipment Store: four lines of eight tiers and the sets, sharing the height. */
+.ct-shops .cs-gear { gap: 6px; }
+.ct-shops .cs-gearrow { gap: 6px; align-items: stretch; flex: 1 1 0; min-height: 0; }
+.ct-shops .cs-gearrow > .cs-it { flex: 1 1 0; min-width: 0; }
+.ct-shops .cs-gearrow .cs-nm { font-size: 11.5px; padding: 4px 6px 0; }
+.ct-shops .cs-gearrow .cs-ft { padding: 2px 6px 6px; flex-wrap: wrap; row-gap: 0; }
+.ct-shops .cs-gearrow .cs-pr { font-size: 11.5px; }
+.ct-shops .cs-inuse { color: var(--plate); font-family: inherit; }
+.ct-shops .cs-rule { height: 2px; background: var(--bs); flex: none; }
+.ct-shops .cs-setcard { flex-direction: row !important; align-items: center; gap: 5px; padding: 5px; text-align: left; }
+.ct-shops .cs-setpic { flex: none; width: 60px; height: 50px; display: flex; align-items: center; justify-content: center; }
+.ct-shops .cs-setname { display: block; font-size: 12px; line-height: 1.15; }
+.ct-shops .cs-showcase { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; }
+.ct-shops .cs-setst { display: flex; align-items: center; justify-content: center; background: var(--s2); }
+.ct-shops .cs-flat { flex: none; }
+
+/* Real-Estate Office. */
+.ct-shops .cs-left.cs-wide { width: clamp(320px, 50%, 760px); }
+.ct-shops .cs-slotfact { text-align: center; padding: 6px 4px; flex: 1 0 64px; }
+.ct-shops .cs-slotfact .cs-row { justify-content: center; gap: 5px; }
+.ct-shops .cs-homepic { height: 76px; margin: 3px 3px 0; }
+.ct-shops .cs-crop img { position: absolute; left: 50%; top: 0; transform: translateX(-50%); translate: none; /* one shift only: shops.css already moves it by half */ height: 100%; width: auto; max-width: none; image-rendering: pixelated; }
+.ct-shops .cs-homepic img { height: 150%; top: -20%; }
+.ct-shops .cs-samecard { flex: 1 1 0; flex-direction: row !important; align-items: center; gap: 8px; padding: 5px; font-size: 12.5px; line-height: 1.2; text-align: left; }
+.ct-shops .cs-samecard .cs-crop { width: 84px; height: 50px; }
+.ct-shops .cs-sum { flex: 1; gap: 10px; font-size: 13px; }
+.ct-shops .cs-perk { padding: 2px 8px; font-size: 11.5px; gap: 4px; border-radius: 9px; }
+.ct-shops .cs-legacy { display: flex; flex-direction: column; gap: var(--space-3); }
+
+@media (max-width: 760px) or (max-height: 480px) {
+  .ct-shops .cs-left.cs-wide { width: auto; }
+  .ct-shops .cs-gearrow { flex: none; overflow-x: auto; }
+  .ct-shops .cs-gearrow > .cs-it { flex: 0 0 92px; }
+  .ct-shops .cs-gearrow .cs-lh { width: 76px; }
+}
+.ct-shops .cs-left.cs-wide .cs-fact { flex: 1 0 96px; }
+.ct-shops .cs-left.cs-wide .cs-fact.cs-slotfact { flex: 1 0 64px; }
+
+/* ── Yin and Yang Van (stage 3) ─────────────────────────────── */
+.ct-shops .cs-twins { left: 52%; top: 12px; max-width: 44%; }
+.ct-shops .cs-twins p { margin: 0; font-size: 13px; line-height: 1.3; }
+.ct-shops .cs-twins .cs-who { position: static; display: inline-block; margin-bottom: 5px; box-shadow: none; }
+.ct-shops .cs-m-epic { background: var(--glass), var(--color-rarity-epic); }
+.ct-shops .cs-m-leg { background: var(--glass), var(--color-rarity-legendary); }
+.ct-shops .cs-kept { gap: 8px; padding: 6px 10px; border-radius: 12px; background: var(--surface2); }
+.ct-shops .cs-catch { font-size: 12.5px; color: var(--ink); opacity: .75; font-style: italic; }
+.ct-shops .cs-onsale { background: var(--color-rarity-rare); color: var(--ink); }
+.ct-shops .cs-showcase-sm { flex: 1; display: flex; align-items: center; justify-content: center; min-height: 90px; }
+.ct-shops .cs-showcase-sm img.pet-pic { width: 82px; height: auto; image-rendering: pixelated; }
+.ct-shops .cs-vanbg { background: var(--surface2); }
+.ct-shops img.pet-pic.cs-petbig { width: auto; height: min(240px, 80%); max-width: 90%; image-rendering: pixelated; }
+.ct-shops .cs-rp img.pet-pic.cs-petbig { height: 92%; }
+.ct-shops .cs-pettabs { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 4px; flex: none; }
+.ct-shops .cs-ptab { flex: none; display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 6px 8px; font-size: 11.5px; min-width: 70px; }
+.ct-shops .cs-tp { height: 44px; display: flex; align-items: flex-end; }
+.ct-shops .cs-accs { gap: 6px; }
+.ct-shops .cs-accs .cs-mini { width: 52px; height: 44px; display: flex; align-items: center; justify-content: center; cursor: pointer; }
+.ct-shops .cs-accs .cs-mini.cs-on { box-shadow: 0 0 0 3px var(--ink); }
+.ct-shops .cs-accs .cs-mini:disabled { opacity: .45; cursor: default; }
+.ct-shops .cs-sec { margin-top: 10px; }
+.ct-shops .cs-sec:first-child { margin-top: 0; }
+.ct-shops .cs-vbox .cs-row > span:first-child { white-space: normal; line-height: 1.1; }
+.ct-shops .cs-vkey { background: var(--surface2); box-shadow: inset 0 0 0 1.5px var(--color-rarity-epic); }
+.ct-shops .cs-reveal { max-width: calc(100% - 24px); max-height: calc(100% - 24px); overflow-y: auto; }
+.ct-shops .cs-reveal .cs-row { flex-wrap: wrap; }
+.ct-shops.cs-page { position: relative; }
+.ct-shops .cs-veil { margin: 0; }
+.ct-shops .cs-stage { overflow: clip; }
+
+/* Preview 17 (Dec 20): the van is shut until night. The lock sits on top of the buttons it locks, without moving them. */
+.ct-shops .lockable { position: relative; }
+.ct-shops .lockable > .lock-overlay { position: absolute; inset: 0; margin: auto; width: max-content; height: max-content; z-index: 2; }
+.ct-shops .cs-twins.cs-asleep { left: auto; right: 10px; top: auto; bottom: 10px; max-width: 46%; }

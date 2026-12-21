@@ -75,6 +75,12 @@ export const VAN_SPECIALS = [
   { id: 'half-mirror', name: 'Half-and-half mirror', what: 'Wall decor: +3% on odd days, nothing on even days', catch: 'Shows a slightly different reflection in each half', price: 75, gives: 'furniture' as const },
 ];
 
+/**
+ * Preview 17 (Dec 20, lead): the van is open only at night. In the Morning, Afternoon and Evening it is shut and
+ * the twins sleep on its roof: no boxes or Van Specials are sold. Boxes already bought can still be opened or filmed.
+ */
+export const VAN_OPEN_SLOTS: readonly number[] = [3];
+
 export const TWINS = {
   yin: { name: 'Yin', look: 'A black cat with one white whisker', manner: 'Speaks in riddles; drives the hard bargains', line: '"Everything has a price. Most things have two."' },
   yang: { name: 'Yang', look: 'A white cat with one black whisker', manner: 'Purrs, smiles, offers "a little gift"', line: '"Balance, little creator. Balance."' },

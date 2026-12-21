@@ -10,6 +10,8 @@ import { Stat } from '../../components/Bits';
 import { Icon } from '../../components/Icon';
 import { PersonPic, PersonShot, PlayerShot } from '../../character/PersonPic';
 import { PostPicture, hasPicture, placeTags, postPlace } from '../../world/PostPicture';
+import { VideoPlayer, playable, setPlaying, usePlaying } from '../../world/VideoPlayer';
+import { isVideoKind } from '../../data/videoClips';
 import { findCreator } from '../../data/creators';
 import { findOffer } from '../../data/creators';
 import type { FeedPost } from '../../data/feed';
@@ -24,12 +26,24 @@ import { offerLabel, offerStatus } from './Offers';
 
 type Props = { post: FeedPost; onOpenPost: (id: string) => void; onOpenCreator: (id: string) => void; onSeeOffer: (id: string) => void; full?: boolean };
 
+/** The white play button over a video (outside the card's open-post button: a button can't hold a button). */
+export function PlayButton({ post }: { post: FeedPost }) {
+  const on = usePlaying(post.id);
+  return (
+    <button type="button" className={`vid__play ${on ? 'is-on' : ''}`} aria-label={on ? 'Pause video' : 'Play video'} aria-pressed={on} onClick={() => setPlaying(on ? null : post.id)}>
+      <i className={on ? 'vid__pause' : 'vid__tri'} />
+    </button>
+  );
+}
+
 function Shot({ post }: { post: FeedPost }) {
   const state = useGameState();
+  const on = usePlaying(post.id);
   if (post.kind === 'headline') return <span className="fz-headline">{post.caption}</span>;
   // The story's posts: a still from the cold open.
   if (post.cinema) return <CinemaPic which={post.cinema} />;
   // v0.8 (M13-4): player and creator posts show their captured picture (the place, the light, the pose).
+  if (on && playable(post)) return <VideoPlayer post={post} />;
   if (hasPicture(post)) return <PostPicture post={post} />;
   if (post.author === 'player') return <PlayerShot look={state.look} outfitIds={post.outfitIds} fallback={state.wardrobe.equipped} pose={post.rigPose} expression={post.expression} postId={post.id} />;
   if (findCreator(post.author)) return <PersonShot id={post.author} postId={post.id} kind={post.kind} />;
@@ -45,12 +59,14 @@ export function PostCard({ post, onOpenPost, onOpenCreator, onSeeOffer, full = f
   const stranger = !!creatorId && !follows(state, ME, creatorId) && !author.isRival;
   const tags = [...placeTags(postPlace(post)), post.trendTag, post.tags?.includes('ad') && '#ad', post.tags?.includes('work') && '#work', REACH_LABEL[post.reach], post.stillTrending && post.day < state.player.day && 'Still trending'].filter(Boolean) as string[];
   const pic = creatorId || author.castId ? <PersonPic id={(creatorId ?? author.castId)!} /> : author.isPlayer ? <span className="pic"><Avatar avatar={state.player.avatar} size="fill" /></span> : <Badge letter={author.name.slice(0, 1)} />;
-  const media = <><Shot post={post} />{(post.kind === 'video' || post.kind === 'stream') && <span className="post__play"><Icon name="play" size={32} /></span>}{tags.length > 0 && <span className="fz-tags">{tags.map((t) => <i key={t}>{t}</i>)}</span>}</>;
+  const video = playable(post);
+  const media = <><Shot post={post} />{isVideoKind(post.kind) && !video && <span className="post__play"><Icon name="play" size={32} /></span>}{tags.length > 0 && <span className="fz-tags">{tags.map((t) => <i key={t}>{t}</i>)}</span>}</>;
+  const box = full ? <div className="fz-media">{media}</div> : <button type="button" className="fz-media" onClick={() => (post.offerId ? onSeeOffer(post.offerId) : onOpenPost(post.id))} aria-label={post.offerId ? 'See the offer' : 'Open post'}>{media}</button>;
 
   return (
     <article className={`fz-post ${full ? 'fz-post--full' : ''}`}>
       <Row pic={pic} title={author.name} sub={[author.isBrand ? 'Brand' : author.tier, `Day ${post.day}`, post.slot, stranger && 'Suggested'].filter(Boolean).join(' · ')} onOpen={creatorId ? () => onOpenCreator(creatorId) : undefined} end={stranger && <Follow state={state} id={creatorId} />} />
-      {full ? <div className="fz-media">{media}</div> : <button type="button" className="fz-media" onClick={() => (post.offerId ? onSeeOffer(post.offerId) : onOpenPost(post.id))} aria-label={post.offerId ? 'See the offer' : 'Open post'}>{media}</button>}
+      {video ? <div className="fz-vid">{box}<PlayButton post={post} /></div> : box}
       <p className="fz-cap" title={full ? undefined : post.caption}>{post.kind === 'headline' ? 'Flaunt News' : post.caption}</p>
       <div className="fz-bar">
         {creatorId ? (
