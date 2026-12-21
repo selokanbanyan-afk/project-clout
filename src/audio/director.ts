@@ -15,18 +15,40 @@
 //      <button data-sfx="none">   (silent)
 //      <button data-sfx="coin">   (any cue id from config/audioConfig.ts)
 //    Panels opening and closing get their sound from App.showPanel.
+// 4. Music (step 2): audio/musicContext.ts picks the track from the
+//    front screen, the open panel (App tells us: setOpenPanel), the
+//    time of day and the day flow; audio/music.ts plays it. While
+//    music is on, a tier or milestone plays the celebration sting
+//    instead of the synthesised fanfare. A hidden tab pauses all sound.
 //
 // Interface code only: src/game never imports this.
 // ─────────────────────────────────────────────────────────────
 
 import { SFX, TAP_YIELD_MS, type CueId } from '../config/audioConfig';
-import { getFront } from '../app/front';
+import { getFront, subscribeFront } from '../app/front';
 import { getUiSettings } from '../app/uiSettings';
 import { getState, subscribe } from '../game/store';
 import { cuesFor } from './cues';
-import { cuePlayedWithin, playCue, unlockAudio } from './engine';
+import { cuePlayedWithin, playCue, setAudioHidden, unlockAudio } from './engine';
+import { playSting, preloadMusic, setMusic, setMusicDuck } from './music';
+import { musicFor } from './musicContext';
 
 let started = false;
+let openPanel: string | null = null;
+
+/** Pick the music for what is on screen now. */
+function updateMusic(): void {
+  const { track, duck } = musicFor(getFront(), openPanel, getState());
+  setMusic(track);
+  setMusicDuck(duck);
+}
+
+/** App tells us which panel is open (null = the Studio): the Map has its own music. */
+export function setOpenPanel(id: string | null): void {
+  if (id === openPanel) return;
+  openPanel = id;
+  updateMusic();
+}
 
 const isCue = (v: string | undefined): v is CueId => !!v && v in SFX;
 
@@ -75,7 +97,19 @@ export function startAudio(): void {
     const next = getState();
     const prev = seen;
     seen = next;
+    updateMusic();
     if (getFront() !== null) return;
-    for (const cue of cuesFor(prev, next, { calm: getUiSettings().motion === 'off' })) playCue(cue.id, cue.delayMs);
+    for (const cue of cuesFor(prev, next, { calm: getUiSettings().motion === 'off' })) {
+      // With music on, a tier or milestone gets the recorded sting instead of the synthesised fanfare.
+      if ((cue.id === 'fanfare' || cue.id === 'milestone') && playSting('celebration')) continue;
+      playCue(cue.id, cue.delayMs);
+    }
   });
+  subscribeFront(() => {
+    updateMusic();
+    // In the game: fetch the sting now, so it's ready the moment a tier is reached.
+    if (getFront() === null) preloadMusic('celebration');
+  });
+  document.addEventListener('visibilitychange', () => setAudioHidden(document.hidden));
+  updateMusic();
 }

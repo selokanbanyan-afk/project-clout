@@ -22,6 +22,8 @@ import { getAudioSettings, subscribeAudioSettings, type AudioSettings } from './
 type Graph = { ctx: AudioContext; sfx: GainNode; music: GainNode; noise: AudioBuffer };
 
 let graph: Graph | null = null;
+/** Told when the AudioContext starts, stops or is suspended (music starts once audio runs). */
+const stateListeners = new Set<() => void>();
 let failed = false;
 const lastPlayed = new Map<CueId, number>();
 /** When a cue was last triggered (ms, performance.now, the moment of the call, not its delayed start), so a plain tap can step aside for a bigger sound. */
@@ -56,6 +58,7 @@ function build(): Graph | null {
     const data = noise.getChannelData(0);
     for (let i = 0; i < data.length; i++) data[i] = Math.random() * 2 - 1;
     graph = { ctx, sfx, music, noise };
+    ctx.addEventListener('statechange', () => stateListeners.forEach((l) => l()));
     applyLevels(getAudioSettings(), true);
     return graph;
   } catch {
@@ -151,4 +154,18 @@ export function cuePlayedWithin(ms: number): boolean {
 /** The Music bus, for step 2's music player. Null until audio is unlocked. */
 export function musicBus(): { ctx: AudioContext; out: GainNode } | null {
   return graph ? { ctx: graph.ctx, out: graph.music } : null;
+}
+
+/** Hear when audio starts running or stops (audio/music.ts starts the music once a tap unlocks audio). */
+export function onAudioState(listener: () => void): () => void {
+  stateListeners.add(listener);
+  return () => { stateListeners.delete(listener); };
+}
+
+/** Pause everything while the tab is hidden; carry on when it comes back. */
+export function setAudioHidden(hidden: boolean): void {
+  const g = graph;
+  if (!g) return;
+  if (hidden && g.ctx.state === 'running') g.ctx.suspend().catch(() => undefined);
+  else if (!hidden && g.ctx.state === 'suspended') g.ctx.resume().catch(() => undefined);
 }

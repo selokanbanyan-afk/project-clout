@@ -118,6 +118,9 @@ export function getFront(): Front {
   return front;
 }
 
+/** Hear front-screen changes outside React (audio/director.ts). */
+export const subscribeFront = subscribe;
+
 export function useFront(): Front {
   return useSyncExternalStore(subscribe, () => front);
 }

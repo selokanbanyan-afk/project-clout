@@ -51,6 +51,7 @@ import { FrontCurtain } from '../story/FrontCurtain';
 import { BRIDGE } from '../data/story/coldOpen';
 import { hideTitle } from './front';
 import { playCue } from '../audio/engine';
+import { setOpenPanel } from '../audio/director';
 import { tutorialSignal } from '../game/commands';
 
 const STUDIO_KEY = 'studio';
@@ -183,6 +184,9 @@ export function App() {
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
   }, []);
+
+  // v0.10: the music follows the open panel (the Map has its own track; audio/director.ts).
+  useEffect(() => setOpenPanel(request?.id ?? null), [request?.id]);
 
   // M13: Brian's tutorial hears which panel opens and closes (open:flaunt, close:goals…).
   const shownPanel = useRef<string | null>(null);

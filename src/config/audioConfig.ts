@@ -105,3 +105,32 @@ export const TAP_YIELD_MS = 120;
 
 /** A cue that follows another in the same moment waits this long, so the two don't blur together (ms). */
 export const CUE_STAGGER_MS = 350;
+
+// ─────────────────────────────────────────────────────────────
+// MUSIC (v0.10 step 2, ADR-068; briefs in docs/MUSIC_TRACKS.md).
+// Files live in public/audio/music/ and load the first time they
+// are needed. A looping track plays from the start once, then
+// repeats between loop.start and loop.end (seconds). The files are
+// already levelled to the same loudness (about -18 LUFS); `gain` is
+// for taste (1 = as the file is, 0.8 = a little quieter).
+// ─────────────────────────────────────────────────────────────
+
+export type MusicId = 'title' | 'studio-day' | 'studio-night' | 'town' | 'event' | 'celebration';
+export type TrackDef = { file: string; gain: number; loop?: { start: number; end: number } };
+
+export const MUSIC: Record<MusicId, TrackDef> = {
+  // Loop points from the audit (bar-aligned at the measured tempo); the files already have the seam
+  // baked in by scripts/audio/prepare_music.py, which uses the same numbers: change both together.
+  title: { file: 'title.mp3', gain: 1, loop: { start: 19.281, end: 86.478 } },
+  'studio-day': { file: 'studio-day.mp3', gain: 1, loop: { start: 1.473, end: 105.109 } },
+  'studio-night': { file: 'studio-night.mp3', gain: 1, loop: { start: 4.958, end: 104.17 } },
+  town: { file: 'town.mp3', gain: 1, loop: { start: 2.331, end: 81.598 } },
+  event: { file: 'event.mp3', gain: 1, loop: { start: 4.378, end: 56.555 } },
+  /** One-shot: plays over the ducked music, then the music comes back. */
+  celebration: { file: 'celebration.mp3', gain: 1 },
+}
+
+/** Cross-fade between two tracks (ms). */
+export const MUSIC_FADE_MS = 1500;
+/** Music level while something else has the floor: mini-games, the tally, cutscenes, the sting (0 to 1). */
+export const MUSIC_DUCK = 0.3;
