@@ -184,6 +184,8 @@ export function packageGame(game: GameId) {
           // Quick Change: the outfits to change between, the worn one first. Mystery Box: the find in the box.
           outfits: game === 'quickChange' ? playerOutfits(state, 4).map(rigLook) : undefined,
           find: ctx.find,
+          topic: ctx.topic,
+          brand: ctx.brandId ? { id: ctx.brandId, name: ctx.brand } : undefined,
           // Content games take their picture by name: ours when the engine drew it, else the package's nearest
           // (job games ask for their own picture names and ignore this).
           place: backdrop?.pic ?? (ctx.location ? PACKAGE_PLACE[ctx.location] : undefined),

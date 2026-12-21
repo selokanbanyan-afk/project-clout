@@ -18,7 +18,7 @@ A game screen, not a website or dashboard. Independent layers, combined only in 
 - The shops (`panels/Map/`, ADR-064): the lead's pages, classes prefixed `cs-` inside `.ct-shops` (`shops.css` is generated: change `shops-layout.css`); pictures in `public/shops/`. Pets come only from the Van: one per species, repeats unlock skins. The Van sells only in the Night slot (`vanOpen`).
 - `src/panels/`: sheets take the side column (Action, Style, Profile, Settings, Goals, Appearance, Cash); full screens (Flaunt, Map, Team, Home, Creator) take everything between the browser bar and the navigation.
 - `src/story/`: the title screen, the cold open and bridge (cutscenes from `story/cinema/`: our own pixel renderer, one pixel size, art made with pxl in `cinema/art/`; the player is a silhouette until the creator), story cards and Brian's tutorial on screen (`TutorialLayer`: pop-ups, tip strip, pointer, lock; M13). `app/front.ts` says what is in front of the game. Pointer targets are `data-tut="…"` attributes: keep them when restyling.
-- `src/flow/`: day-flow screens driven by `flow.phase` (mini-game, result, celebration, milestone, event, moderation, tally). Twelve actions play the lead's mini-game package (`public/minigames/`, never edited; `flow/minigames/PackageGame.tsx` runs each in a shadow root; ADR-061). Outfit transition and Unboxing play our own games in the same style, `public/minigames-ct/` (Quick Change, Mystery Box; safe to edit; the box's find is rolled once with `filmRng`, so the game shows what you get; ADR-066).
+- `src/flow/`: day-flow screens driven by `flow.phase` (mini-game, result, celebration, milestone, event, moderation, tally). Twelve actions play the lead's mini-game package (`public/minigames/`, never edited; `flow/minigames/PackageGame.tsx` runs each in a shadow root; ADR-061). Seven content actions play our own games in the same style, `public/minigames-ct/` (safe to edit): Quick Change (Outfit transition), Mystery Box (Unboxing; the box's find is rolled once with `filmRng`, so the game shows what you get; ADR-066), Too Hot to Handle (Taste test), Clip That (Funny game clip), Flat Lay (Gifted post), Gotcha (Prank video) and Last Rep (Workout challenge) (ADR-067). They read the action's topic or brand.
 
 Three different things, never confuse them: the **Studio** (main screen), **Home** (housing system: tiers, slots, pets), the **Home furniture store** (a Map destination).
 
@@ -41,7 +41,7 @@ Testers play on Cloudflare (the Worker `project-clout-playtest`, static files fr
 
 ## Stack
 
-React 19 + TypeScript + Vite. Plain CSS with design tokens. No router, no state library, no CSS framework, no Phaser (the character uses the package runtime on a canvas). Vitest for tests. Decisions are in `docs/ARCHITECTURE_DECISIONS.md` (ADR-001 to ADR-066).
+React 19 + TypeScript + Vite. Plain CSS with design tokens. No router, no state library, no CSS framework, no Phaser (the character uses the package runtime on a canvas). Vitest for tests. Decisions are in `docs/ARCHITECTURE_DECISIONS.md` (ADR-001 to ADR-067).
 
 ## Rules
 

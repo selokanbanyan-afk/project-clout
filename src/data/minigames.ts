@@ -18,7 +18,7 @@ export type GameId =
   | 'perfectShot' | 'editBay' | 'goingLive' | 'inSync' | 'pitchPerfect' | 'commentCheck'
   | 'tableService' | 'shelfMemory' | 'qualityControl' | 'returnsRail' | 'flyerRun' | 'styleShowdown'
   // v0.8: our own games in the package's style (public/minigames-ct/).
-  | 'quickChange' | 'mysteryBox';
+  | 'quickChange' | 'mysteryBox' | 'tasteTest' | 'gameClip' | 'flatLay' | 'gotcha' | 'lastRep';
 
 export const GAMES: Record<GameId, { name: string; how: string }> = {
   shot: { name: 'Perfect Shot', how: 'One tap. Catch the moving subject inside the frame.' },
@@ -57,12 +57,17 @@ export const GAMES: Record<GameId, { name: string; how: string }> = {
   // v0.8: our own games in the package's style; the names and instructions are their own (the intro shows their tips too).
   quickChange: { name: 'Quick Change', how: 'Count along with the beat. Cut on the move (the clap, the top of the jump, the half-turn, the hand on the lens) and one outfit becomes the next.' },
   mysteryBox: { name: 'Mystery Box', how: 'Shake it when it rattles, then hold to peel the tape and lift the lid. Let go in the gold zone: suspense is the content.' },
+  tasteTest: { name: 'Too Hot to Handle', how: 'Bite through every dish and keep the heat in the gold band. A bite\'s heat comes a moment later; hold Sip to cool down, but the milk runs out.' },
+  gameClip: { name: 'Clip That', how: 'Something funny will happen. The Clip button saves the last few seconds, so clip after the moment and your reaction, before they slide out of the replay.' },
+  flatLay: { name: 'Flat Lay', how: 'Lay the brand\'s product out with your props, seen from above. Meet the brand\'s asks before the light goes, then take the photo.' },
+  gotcha: { name: 'Gotcha', how: 'Spring the prank when they stand on the X, never while they look at the camera. Then reveal it while their reaction peaks.' },
+  lastRep: { name: 'Last Rep', how: 'Hold to push, let go to breathe. Reps come faster while you\'re fresh. Run out completely and you burn out. Hit the number before the clock runs out.' },
 };
 
-/** Which game each action plays. Gifted posts are photos; Find the pet searches the streets (OPEN: no game was designed for it). */
+/** Which game each action plays. Find the pet searches the streets (OPEN: no game was designed for it). */
 /** v0.8: the twelve actions of the mini-game package play its games; every other action keeps its own until the package's variants arrive. */
 export const ACTION_GAME: Record<string, GameId> = {
-  photo: 'perfectShot', 'short-video': 'editBay', 'outfit-transition': 'quickChange', 'game-clip': 'shot', 'prank-video': 'hide', 'taste-test': 'unbox', 'workout-challenge': 'duet', livestream: 'goingLive', collab: 'inSync', 'brand-deal': 'pitchPerfect', gifted: 'shot', unboxing: 'mysteryBox',
+  photo: 'perfectShot', 'short-video': 'editBay', 'outfit-transition': 'quickChange', 'game-clip': 'gameClip', 'prank-video': 'gotcha', 'taste-test': 'tasteTest', 'workout-challenge': 'lastRep', livestream: 'goingLive', collab: 'inSync', 'brand-deal': 'pitchPerfect', gifted: 'flatLay', unboxing: 'mysteryBox',
   'convenience-store': 'shelfMemory', 'waiting-tables': 'tableService', factory: 'qualityControl', 'boutique-shift': 'returnsRail', 'paid-photoshoot': 'shot',
   'lookbook-shoot': 'style', 'charity-drive': 'pack', 'festival-crew': 'lights', 'flyer-promo': 'flyerRun', 'casino-promo': 'cards',
   'open-mic': 'duet', 'internet-cafe': 'belt', 'gym-front-desk': 'lights', 'street-food-stall': 'cafe',
@@ -119,6 +124,11 @@ export const PACKAGE_GAMES: Partial<Record<GameId, { global: string; file: strin
   styleShowdown: { global: 'styleShowdown', file: 'style-showdown' },
   quickChange: { global: 'quickChange', file: 'quick-change', own: true },
   mysteryBox: { global: 'mysteryBox', file: 'mystery-box', own: true },
+  tasteTest: { global: 'tasteTest', file: 'taste-test', own: true },
+  gameClip: { global: 'gameClip', file: 'game-clip', own: true },
+  flatLay: { global: 'flatLay', file: 'flat-lay', own: true },
+  gotcha: { global: 'gotcha', file: 'gotcha', own: true },
+  lastRep: { global: 'lastRep', file: 'last-rep', own: true },
 };
 
 /** The package's ten background pictures (public/minigames/art/<name>.png). */
@@ -133,7 +143,7 @@ export const PACKAGE_ART = [
  * - `pic`: the picture name the game asks for (content games are given it as their `place`).
  * - `at`: 'post' = the post's place (home or location), 'home' = the player's home, else the engine's place id.
  * - `slot`: a fixed day slot (night moderation happens at night); otherwise the slot being played.
- * Quality Control draws its own factory hall, so it has none. SAFE TO EDIT.
+ * Quality Control, Clip That (a game screen) and Flat Lay (a table from above) draw their own, so they have none. SAFE TO EDIT.
  */
 export const PACKAGE_BACKDROP: Partial<Record<GameId, { pic: string; at: string; slot?: number }>> = {
   perfectShot: { pic: 'ct-post-place', at: 'post' },
@@ -149,6 +159,9 @@ export const PACKAGE_BACKDROP: Partial<Record<GameId, { pic: string; at: string;
   flyerRun: { pic: 'night-market-evening', at: 'night-market' },
   quickChange: { pic: 'ct-post-place', at: 'post' },
   mysteryBox: { pic: 'ct-post-place', at: 'post' },
+  tasteTest: { pic: 'ct-post-place', at: 'post' },
+  gotcha: { pic: 'ct-post-place', at: 'post' },
+  lastRep: { pic: 'ct-post-place', at: 'post' },
 };
 
 /**

@@ -108,6 +108,8 @@ describe('v0.8 · our own games in the package style', () => {
     const { ACTION_GAME, PACKAGE_GAMES } = await import('../data/minigames');
     expect(ACTION_GAME['outfit-transition']).toBe('quickChange');
     expect(ACTION_GAME.unboxing).toBe('mysteryBox');
+    const ours = { 'taste-test': 'tasteTest', 'game-clip': 'gameClip', gifted: 'flatLay', 'prank-video': 'gotcha', 'workout-challenge': 'lastRep' } as const;
+    for (const [action, game] of Object.entries(ours)) { expect(ACTION_GAME[action], action).toBe(game); expect(PACKAGE_GAMES[game]?.own, game).toBe(true); }
     expect(PACKAGE_GAMES.quickChange?.own && PACKAGE_GAMES.mysteryBox?.own).toBe(true);
   });
 

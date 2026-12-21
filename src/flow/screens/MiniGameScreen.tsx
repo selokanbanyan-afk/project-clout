@@ -62,6 +62,8 @@ function contextFor(state: GameState, actionId: string): GameContext {
     slot: state.day.slotIndex,
     partnerId: actionId === 'collab' ? state.flaunt.collab?.creatorId : undefined,
     find: actionId === 'unboxing' ? findFor(state) : undefined,
+    topic: options?.topic,
+    brandId: offer?.brandId,
   };
 }
 

@@ -31,6 +31,9 @@ export type GameContext = {
   partnerId?: string;
   /** Mystery Box: the find in the box being filmed (game/shopping.ts filmedFind), so the game shows what you get. */
   find?: FilmedFind;
+  /** v0.8 our own games: a niche action's topic (genre, prank, dish, workout) and a gifted post's brand. */
+  topic?: string;
+  brandId?: string;
 };
 
 /** A Van find as the Mystery Box shows it: pictures are URLs; a pet is drawn by the rig in its skin. */

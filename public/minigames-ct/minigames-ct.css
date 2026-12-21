@@ -10,3 +10,12 @@
 .ct-beats i.peak.on{background:#cf1762}
 @media(prefers-reduced-motion:reduce){.ct-beats i{transition:none}}
 }
+/* Flat Lay: the brand's asks (ticked when met) and the piece in hand */
+.mg-host{
+.ct-asks{display:flex;flex-wrap:wrap;gap:4px 8px;margin:4px 0 0;padding:0;list-style:none;font-size:14px;line-height:1.3}
+.ct-asks li{padding:1px 8px;border-radius:999px;background:#dfe9f5;color:var(--mu)}
+.ct-asks li::before{content:"○ "}
+.ct-asks li.ok{background:#c9f3dc;color:#12704a}
+.ct-asks li.ok::before{content:"✓ "}
+.dish.ct-held{background:#ffe14d;outline:3px solid #17386f}
+}
