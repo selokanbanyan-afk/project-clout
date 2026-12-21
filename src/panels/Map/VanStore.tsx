@@ -17,6 +17,7 @@
 // game/shopping.ts. Pictures: public/shops/van and pets.
 // ─────────────────────────────────────────────────────────────
 
+import { VAN_SHAKE_MS } from '../../config/audioConfig';
 import { useEffect, useState } from 'react';
 import { useGameState } from '../../app/useGameState';
 import { useUiSettings } from '../../app/uiSettings';
@@ -62,7 +63,7 @@ export function VanStore({ onBack }: { onBack: () => void }) {
   };
   useEffect(() => {
     if (opening?.phase !== 'shake') return;
-    const t = window.setTimeout(() => setOpening((o) => (o ? { ...o, phase: 'open' } : o)), calm ? 150 : 1100);
+    const t = window.setTimeout(() => setOpening((o) => (o ? { ...o, phase: 'open' } : o)), calm ? VAN_SHAKE_MS.calm : VAN_SHAKE_MS.full);
     return () => window.clearTimeout(t);
   }, [opening, calm]);
   const closeReveal = () => { setOpening(null); clearLastPull(); };

@@ -30,6 +30,7 @@
 //   newer package changes those lines, the game loads unchanged.
 // ─────────────────────────────────────────────────────────────
 
+import { sfxAudible } from '../../audio/audioSettings';
 import { useEffect, useRef, useState } from 'react';
 import { useGameState } from '../../app/useGameState';
 import { CT, toNeon, type RigCharacter } from '../../character/characterAssets';
@@ -330,6 +331,8 @@ export function packageGame(game: GameId) {
         const partner = ctx.partnerId ? findPerson(ctx.partnerId) : undefined;
         backdrops.clear();
         if (backdrop) backdrops.set(backdrop.pic, image(backdrop.url));
+        // v0.10: the package's own blips follow the game's Effects setting (on/off only: it has its own audio).
+        if (win.MiniGames?.core) win.MiniGames.core.sound = sfxAudible();
         mounted = api.mount(target, {
           level,
           character: rigLook(rigCharacter(state.look, kitWardrobe(state.wardrobe.equipped)) as RigCharacter),

@@ -50,6 +50,7 @@ import { TutorialLayer } from '../story/TutorialLayer';
 import { FrontCurtain } from '../story/FrontCurtain';
 import { BRIDGE } from '../data/story/coldOpen';
 import { hideTitle } from './front';
+import { playCue } from '../audio/engine';
 import { tutorialSignal } from '../game/commands';
 
 const STUDIO_KEY = 'studio';
@@ -134,6 +135,10 @@ export function App() {
       // Same kind of view (sheet → sheet, full → full): the new panel fades in over the old one.
       // Another kind: the old one fades out and the new one unrolls.
       const swap = Boolean(prev && next && kindOf(prev) === kindOf(next));
+      // v0.10: its sound (audio/engine.ts; the button's own tap steps aside for it).
+      // Back to where it came from sounds like closing; anything new sounds like opening.
+      const back = !next || (prev?.from && prev.from !== 'menu' && prev.from.id === next.id);
+      playCue(back ? 'close' : swap ? 'swap' : 'open');
       if (prev) {
         const ms = navMs(swap ? (kindOf(next) === 'full' ? NAV_MS.screen : NAV_MS.sheet) : NAV_MS.sheetClose);
         if (ms > 0) {

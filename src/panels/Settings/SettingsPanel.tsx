@@ -1,6 +1,6 @@
 // ─────────────────────────────────────────────────────────────
 // SETTINGS (M9 scope, decided Dec 15): exactly these rows, in order:
-//   Save and load · New game · Appearance · Background motion
+//   Save and load · New game · Appearance · Background motion · Sound (v0.10)
 // then, below a divider, PROTOTYPE TOOLS: shortcuts
 // to moments that are slow to reach by playing (events, tier-ups,
 // Summer 1 for pets, debt, Heat bands). Not game features.
@@ -15,6 +15,7 @@ import { addMoney, jumpToDay, setHeat, setReputation, sparkWithJune, triggerEven
 import { useGameState } from '../../app/useGameState';
 import { SavesSection } from './SavesSection';
 import { MotionControl } from './MotionControl';
+import { AudioControl } from './AudioControl';
 import { THEMES, useUiSettings } from '../../app/uiSettings';
 
 export function SettingsPanel({ onOpen }: PanelProps) {
@@ -35,6 +36,11 @@ export function SettingsPanel({ onOpen }: PanelProps) {
       <section className="settings-row" aria-label="Background motion">
         <h3 className="settings-row__title">Background motion</h3>
         <MotionControl />
+      </section>
+
+      <section className="settings-row" aria-label="Sound">
+        <h3 className="settings-row__title">Sound</h3>
+        <AudioControl />
       </section>
 
       <div className="settings-divider" role="separator">Prototype tools · not part of the game</div>

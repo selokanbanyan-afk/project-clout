@@ -113,6 +113,11 @@ export function coldOpenResult(): 'seen' | 'skipped' {
   return coldOpen;
 }
 
+/** The front screen now, outside React (audio/director.ts). */
+export function getFront(): Front {
+  return front;
+}
+
 export function useFront(): Front {
   return useSyncExternalStore(subscribe, () => front);
 }

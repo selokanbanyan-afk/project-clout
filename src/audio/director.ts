@@ -1,0 +1,77 @@
+// ─────────────────────────────────────────────────────────────
+// AUDIO DIRECTOR (v0.10, ADR-068): decides WHEN sounds play.
+// startAudio() runs once in main.tsx and sets up three listeners:
+//
+// 1. The first tap or key press unlocks audio (browsers require it).
+// 2. The game state: every change goes through game/store's
+//    updateState, so one subscriber hears everything that happens
+//    and asks audio/cues.ts what it should sound like. Quiet while a
+//    front screen (title, cold open, bridge) is up: the demo game
+//    behind the title is not the player's.
+// 3. The interface: one click listener on the whole page gives
+//    buttons, tabs and choices their tap, so no component needs
+//    changing. A button can pick its own sound or none:
+//      <button data-sfx="none">   (silent)
+//      <button data-sfx="coin">   (any cue id from config/audioConfig.ts)
+//    Panels opening and closing get their sound from App.showPanel.
+//
+// Interface code only: src/game never imports this.
+// ─────────────────────────────────────────────────────────────
+
+import { SFX, type CueId } from '../config/audioConfig';
+import { getFront } from '../app/front';
+import { getUiSettings } from '../app/uiSettings';
+import { getState, subscribe } from '../game/store';
+import { cuesFor } from './cues';
+import { cuePlayedWithin, playCue, unlockAudio } from './engine';
+
+let started = false;
+
+const isCue = (v: string | undefined): v is CueId => !!v && v in SFX;
+
+/** The element a click was meant for, or null when it isn't something you press. */
+function pressable(target: EventTarget | null): HTMLElement | null {
+  return target instanceof Element ? (target.closest('button, [role="button"], [role="tab"], [role="radio"], [role="menuitem"], a[href], summary, input[type="checkbox"], select') as HTMLElement | null) : null;
+}
+
+function onClick(event: MouseEvent): void {
+  const el = pressable(event.target);
+  if (!el || el.matches(':disabled, [aria-disabled="true"]')) return;
+  const own = el.closest<HTMLElement>('[data-sfx]')?.dataset.sfx;
+  if (own === 'none') return;
+  if (isCue(own)) { playCue(own); return; }
+  // The click already made a bigger sound (a panel opened, a purchase, CREATE…): no tap on top.
+  if (cuePlayedWithin(120)) return;
+  const choice = el.matches('[role="tab"], [role="radio"], .segb, .tab');
+  playCue(choice ? 'tab' : 'tap');
+}
+
+function onPointerDown(event: PointerEvent): void {
+  unlockAudio();
+  const t = event.target instanceof Element ? event.target : null;
+  if (!t) return;
+  // Something locked or unavailable: a soft "no".
+  const locked = t.closest(':disabled, [aria-disabled="true"]') ?? t.closest('.lockable:has(.lock-overlay)');
+  if (locked && !locked.closest('[data-sfx="none"]')) playCue('locked');
+}
+
+/** Set everything up. Safe to call more than once. */
+export function startAudio(): void {
+  if (started || typeof window === 'undefined') return;
+  started = true;
+
+  // Capture phase: hears the press before any component can stop it.
+  window.addEventListener('pointerdown', onPointerDown, true);
+  window.addEventListener('keydown', unlockAudio, true);
+  // Bubble phase on the document: runs AFTER React's handlers, so a bigger sound they caused is already playing.
+  document.addEventListener('click', onClick);
+
+  let seen = getState();
+  subscribe(() => {
+    const next = getState();
+    const prev = seen;
+    seen = next;
+    if (getFront() !== null) return;
+    for (const cue of cuesFor(prev, next, { calm: getUiSettings().motion === 'off' })) playCue(cue.id, cue.delayMs);
+  });
+}

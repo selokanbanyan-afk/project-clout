@@ -1,0 +1,101 @@
+// ─────────────────────────────────────────────────────────────
+// AUDIO (v0.10 step 1, ADR-068): every sound effect, as numbers.
+//
+// SAFE TO EDIT. Each cue is a short list of notes the browser
+// synthesises on the spot (no sound files, nothing to download),
+// in the same style as the mini-game package's blips.
+//
+// A note:
+//   f     start pitch in Hz (440 = the A above middle C)
+//   to    end pitch: the note slides from f to `to` (omit = stays at f)
+//   at    when it starts, in seconds after the cue begins (omit = 0)
+//   len   how long it lasts, in seconds
+//   wave  'sine' (soft), 'triangle' (round), 'square' (buzzy),
+//         'sawtooth' (harsh), or 'noise' (a hiss: f is then the
+//         brightness, a low-pass filter in Hz)
+//   vol   loudness, 0 to 1. Keep most under 0.1: notes add up.
+//
+// Musical pitches used below: C5 523 · E5 659 · G5 784 · A5 880 ·
+// B5 988 · C6 1047 · D6 1175 · E6 1319 · G6 1568 · A6 1760.
+//
+// `gap` (ms) is the shortest time between two plays of the same
+// cue, so a fast double tap never stacks the sound.
+// ─────────────────────────────────────────────────────────────
+
+export type Wave = 'sine' | 'triangle' | 'square' | 'sawtooth' | 'noise';
+export type Note = { f: number; to?: number; at?: number; len: number; wave?: Wave; vol: number };
+export type CueDef = { notes: Note[]; gap?: number };
+
+/** Same pitch, notes one after another `step` seconds apart. */
+const arp = (freqs: number[], step: number, len: number, vol: number, wave: Wave = 'triangle', from = 0): Note[] =>
+  freqs.map((f, i) => ({ f, at: from + i * step, len, wave, vol }));
+
+export const SFX = {
+  // ── Interface ──────────────────────────────────────────────
+  /** Any button. Very quiet: it is heard all the time. */
+  tap: { notes: [{ f: 1400, to: 1000, len: 0.03, wave: 'triangle', vol: 0.035 }], gap: 40 },
+  /** A tab or a segmented choice. */
+  tab: { notes: [{ f: 1100, len: 0.035, wave: 'triangle', vol: 0.04 }], gap: 40 },
+  /** A panel opens (sheet or full screen). */
+  open: { notes: [{ f: 420, to: 700, len: 0.09, wave: 'sine', vol: 0.05 }, { f: 1050, at: 0.05, len: 0.05, wave: 'triangle', vol: 0.025 }], gap: 80 },
+  /** A panel closes, or Back. */
+  close: { notes: [{ f: 680, to: 400, len: 0.08, wave: 'sine', vol: 0.045 }], gap: 80 },
+  /** One panel fades over another of the same kind. */
+  swap: { notes: [{ f: 760, len: 0.05, wave: 'sine', vol: 0.04 }, { f: 1010, at: 0.04, len: 0.05, wave: 'sine', vol: 0.03 }], gap: 80 },
+  /** A locked or unavailable thing was tapped. */
+  locked: { notes: [{ f: 190, len: 0.06, wave: 'square', vol: 0.035 }, { f: 160, at: 0.08, len: 0.08, wave: 'square', vol: 0.035 }], gap: 200 },
+  /** A short message (toast). */
+  toast: { notes: [{ f: 1175, len: 0.08, wave: 'sine', vol: 0.04 }, { f: 1568, at: 0.06, len: 0.1, wave: 'sine', vol: 0.03 }], gap: 300 },
+
+  // ── Day flow ───────────────────────────────────────────────
+  /** CREATE: the camera shutter (matches the Studio's flash). */
+  shutter: { notes: [{ f: 3000, len: 0.03, wave: 'noise', vol: 0.06 }, { f: 2400, to: 300, len: 0.04, wave: 'square', vol: 0.04 }, { f: 1500, to: 200, at: 0.07, len: 0.05, wave: 'square', vol: 0.04 }, { f: 2500, at: 0.07, len: 0.03, wave: 'noise', vol: 0.05 }] },
+  /** A result card. */
+  result: { notes: arp([523, 659, 784], 0.07, 0.14, 0.07) },
+  /** A result that went Viral or Mega. */
+  viral: { notes: [...arp([659, 784, 988, 1319], 0.06, 0.16, 0.07), ...arp([1568, 1760], 0.05, 0.2, 0.04, 'sine', 0.28)] },
+  /** An event card arrives. */
+  event: { notes: [{ f: 880, len: 0.1, wave: 'sine', vol: 0.06 }, { f: 1175, at: 0.12, len: 0.16, wave: 'sine', vol: 0.06 }] },
+  /** An event choice turned out well / badly. */
+  good: { notes: arp([660, 880, 1320], 0.07, 0.12, 0.07) },
+  bad: { notes: [{ f: 220, to: 110, len: 0.25, wave: 'sawtooth', vol: 0.04 }] },
+  /** Night: the moderation prompt. */
+  night: { notes: [{ f: 392, to: 330, len: 0.3, wave: 'sine', vol: 0.06 }, { f: 494, at: 0.18, len: 0.35, wave: 'sine', vol: 0.04 }] },
+  /** Moderating: one comment sorted right / wrong. */
+  right: { notes: arp([880, 1175], 0.05, 0.08, 0.05), gap: 60 },
+  wrong: { notes: [{ f: 196, len: 0.12, wave: 'square', vol: 0.035 }], gap: 60 },
+  /** The end-of-day tally: a small lullaby. */
+  tally: { notes: [...arp([784, 659, 523], 0.12, 0.2, 0.05, 'sine'), { f: 392, at: 0.36, len: 0.5, wave: 'sine', vol: 0.05 }] },
+  /** A new day begins. */
+  morning: { notes: arp([523, 659, 784, 1047], 0.09, 0.22, 0.05, 'sine') },
+  /** A follower tier was reached. */
+  fanfare: { notes: [...arp([523, 659, 784], 0.1, 0.16, 0.08), { f: 1047, at: 0.3, len: 0.5, vol: 0.08, wave: 'triangle' }, { f: 1319, at: 0.3, len: 0.5, vol: 0.05, wave: 'triangle' }, { f: 1568, at: 0.3, len: 0.5, vol: 0.04, wave: 'sine' }] },
+  /** A follower milestone. */
+  milestone: { notes: [...arp([784, 988, 1175, 1568], 0.08, 0.18, 0.07), { f: 2093, at: 0.34, len: 0.3, wave: 'sine', vol: 0.03 }] },
+
+  // ── Money, Heat, the Van ───────────────────────────────────
+  /** Money in (outside the day-flow cards). */
+  coin: { notes: [{ f: 1319, len: 0.06, wave: 'square', vol: 0.03 }, { f: 1760, at: 0.06, len: 0.14, wave: 'square', vol: 0.03 }], gap: 120 },
+  /** Money out: a purchase. */
+  buy: { notes: [{ f: 4000, len: 0.025, wave: 'noise', vol: 0.05 }, { f: 1047, at: 0.04, len: 0.08, vol: 0.06 }, { f: 1319, at: 0.11, len: 0.16, vol: 0.06 }], gap: 120 },
+  /** Heat climbed into a hotter band. */
+  heat: { notes: [{ f: 440, to: 470, len: 0.12, wave: 'sawtooth', vol: 0.035 }, { f: 440, to: 470, at: 0.18, len: 0.12, wave: 'sawtooth', vol: 0.035 }], gap: 500 },
+  /** A Van box shaking before it opens. */
+  boxShake: { notes: [0, 0.18, 0.36, 0.54, 0.72].map((at) => ({ f: 600, at, len: 0.09, wave: 'noise' as const, vol: 0.06 })) },
+  /** What came out of the box, by rarity. */
+  revealCommon: { notes: arp([784, 988], 0.07, 0.14, 0.06) },
+  revealRare: { notes: arp([659, 784, 988, 1319], 0.06, 0.15, 0.065) },
+  revealEpic: { notes: [...arp([659, 784, 988, 1319], 0.06, 0.15, 0.07), ...arp([1568, 1976, 2349], 0.05, 0.18, 0.035, 'sine', 0.26)] },
+  revealLegendary: { notes: [...arp([523, 659, 784, 1047], 0.08, 0.2, 0.08), { f: 1319, at: 0.32, len: 0.6, vol: 0.06 }, { f: 1568, at: 0.32, len: 0.6, vol: 0.05 }, ...arp([2093, 2349, 2637, 3136], 0.06, 0.2, 0.03, 'sine', 0.4)] },
+} satisfies Record<string, CueDef>;
+
+export type CueId = keyof typeof SFX;
+
+/** Starting volumes, 0 to 1, until the player changes them in Settings. */
+export const AUDIO_DEFAULTS = { music: 0.6, sfx: 0.8, muted: false };
+
+/** How long the Van box shakes before the find shows (panels/Map/VanStore.tsx); `calm` = motion Off. */
+export const VAN_SHAKE_MS = { full: 1100, calm: 150 };
+
+/** A cue that follows another in the same moment waits this long, so the two don't blur together (ms). */
+export const CUE_STAGGER_MS = 350;
