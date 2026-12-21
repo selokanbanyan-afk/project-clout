@@ -63,7 +63,7 @@ export function RealEstateOffice({ onBack }: { onBack: () => void }) {
 
   const diff = (a: number, b: number, unit = '') => (a === b ? null : <span className={`${a > b ? 'cs-gain' : 'cs-loss'} cs-sm`}> {a > b ? '+' : '−'}{Math.abs(a - b)}{unit}</span>);
   const slotFact = (n: number, icon: IconName, label: string, was: number) => (
-    <div className="cs-fact cs-slotfact"><div className="cs-row"><Icon name={icon} size={18} /><b>{n}</b>{diff(n, was)}</div><small>{label}</small></div>
+    <div className="cs-fact cs-slotfact"><small>{label}</small><div className="cs-row"><Icon name={icon} size={18} /><b>{n}</b>{diff(n, was)}</div></div>
   );
   const capPct = (t: number) => Math.round(homeBonusCap(t) * 100);
 
@@ -85,12 +85,13 @@ export function RealEstateOffice({ onBack }: { onBack: () => void }) {
               <span className="cs-sp" /><span className="cs-num" style={{ fontSize: 19 }}>{money(h.price)}</span>
             </div>
             {h.blurb && <div className="cs-mu cs-sm">{h.blurb}</div>}
-            <div className="cs-row cs-wrap">
+            {/* One grid: four slot counts on the first row, three money facts on the second, every box the same height. */}
+            <div className="cs-facts">
               {slotFact(s.furniture, 'home', 'Furniture', now.furniture)}
               {slotFact(s.niche, 'star', 'Niche', now.niche)}
               {slotFact(s.signature, 'upgrades', 'Signature', now.signature)}
               {slotFact(s.pet, 'heart', 'Pets', now.pet)}
-              <Fact label="Home bonus up to"><b>{capPct(h.tier)}%</b>{diff(capPct(h.tier), capPct(current.tier), '%')}</Fact>
+              <Fact label="Bonus cap"><b>{capPct(h.tier)}%</b>{diff(capPct(h.tier), capPct(current.tier), '%')}</Fact>
               <Fact label="Cost a day"><b>{money(h.dailyCost)}</b>{!live && <span className="cs-mu cs-sm"> now {money(current.dailyCost)}</span>}</Fact>
               <Fact label="Property tax"><b>{tax(h)}%</b></Fact>
             </div>
@@ -115,7 +116,7 @@ export function RealEstateOffice({ onBack }: { onBack: () => void }) {
                   <div>{cost >= 0 ? 'You pay' : 'You get back'}<br /><span className="cs-num" style={{ fontSize: 16 }}>{formatMoney(Math.abs(cost))}</span></div>
                 </div>
               )}
-              <Gel onClick={confirmMove} disabled={live || cost > state.player.money}>{live ? 'You live here' : cost > 0 ? <>Move in <b>{formatMoney(cost)}</b></> : 'Move in'}</Gel>
+              <Gel onClick={confirmMove} disabled={live || cost > state.player.money} cost={live ? undefined : cost}>{live ? 'You live here' : cost > 0 ? <>Move in <b>{formatMoney(cost)}</b></> : 'Move in'}</Gel>
             </div>
           </div>
         </div>

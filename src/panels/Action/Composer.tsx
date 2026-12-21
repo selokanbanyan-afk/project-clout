@@ -135,8 +135,8 @@ function ContentPicker({ onPick, onCommitted }: { onPick: (id: string) => void; 
                 </span>
                 <span className="meta">
                   <span className="stat" title={`Niche affinity: ${fit} of 3`}>Fit <span className="fit">{[1, 2, 3].map((n) => <i key={n} className={n <= fit ? 'on' : ''} />)}</span></span>
-                  <span className="stat"><Icon name="slot" size={16} /><b>{c.slots} slot{c.slots === 1 ? '' : 's'}</b></span>
-                  {auto && <span className="stat fans" title="Fans (Auto-post estimate)"><Icon name="fan" size={16} />Fans <b className="up">+{formatRange(auto.range.fans)}</b></span>}
+                  <span className="stat"><Icon name="slot" size={16} /><b>{c.slots}<span className="w-word"> slot{c.slots === 1 ? '' : 's'}</span></b></span>
+                  {auto && <span className="stat fans" title="Fans (Auto-post estimate)"><Icon name="fan" size={16} /><span className="w-word">Fans </span><b className="up">+{formatRange(auto.range.fans)}</b></span>}
                   {auto && <span className="stat" title="Likes (Auto-post estimate)"><Icon name="heart" size={16} /><b>{formatRange(auto.range.likes)}</b></span>}
                   {autoOnly && <span className="stat">Auto-post only</span>}
                   {c.conditional === 'unboxing' && state.van.toFilm && <span className="stat">{findBoxTier(state.van.toFilm).name}</span>}
@@ -430,14 +430,17 @@ function Customise({ content, onBack, onCommitted, onOpen }: CustomiseProps) {
         <p><strong>{state.player.handle}</strong> {caption}{match.rides && <span className="post__tag"> #{state.trend.tag}</span>}</p>
       </div>
 
-      {/* Manual estimate (D-04): the range covers every Perfect Shot result, 1★ to 3★ */}
-      <EstimateRow estimate={estimate} slots={content.slots} />
+      {/* The estimate and CREATE stay at the sheet's foot while the options scroll. */}
+      <div className="composer__foot">
+        {/* Manual estimate (D-04): the range covers every Perfect Shot result, 1★ to 3★ */}
+        <EstimateRow estimate={estimate} slots={content.slots} />
 
-      {blocked && <p className="action-notice small">{blocked}</p>}
+        {blocked && <p className="action-notice small">{blocked}</p>}
 
-      <button type="button" className="create-btn" data-tut="composer.create" disabled={Boolean(blocked)} onClick={create} title={`Mini-game: ${content.miniGame}`}>
-        Create
-      </button>
+        <button type="button" className="create-btn" data-tut="composer.create" disabled={Boolean(blocked)} onClick={create} title={`Mini-game: ${content.miniGame}`}>
+          Create
+        </button>
+      </div>
 
       <Open>Which content types and locations suit which trends, how they add up, and every location's numbers are placeholders (config/contentConfig.ts, data/locations.ts). {findLocation('park').name} and {findLocation('thrift').name} are examples.</Open>
     </div>

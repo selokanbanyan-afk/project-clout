@@ -13,7 +13,7 @@ import type { DayTally } from '../../game/types';
 import { formatChange, formatCompact, formatMoney, formatNumber } from '../../utils/format';
 import { FlowFrame } from '../FlowFrame';
 import './EventCard.css';
-import '../../components/ChangeList.css';
+import { MoneyStat } from '../../components/ChangeList';
 
 export function TallyScreen({ tally }: { tally: DayTally }) {
   const net = tally.income - tally.livingCosts - tally.fixedCosts - tally.weeklyCosts - tally.tax;
@@ -24,8 +24,6 @@ export function TallyScreen({ tally }: { tally: DayTally }) {
       ['Home and gear', `−${formatMoney(tally.fixedCosts)}`],
       ...(tally.tax ? [['Household tax', `−${formatMoney(tally.tax)}`] as [string, string]] : []),
       ...(tally.weeklyCosts ? [['Weekly bills', `−${formatMoney(tally.weeklyCosts)}`] as [string, string]] : []),
-      ['Net today', net >= 0 ? `+${formatMoney(net)}` : `−${formatMoney(-net)}`],
-      ['Balance', formatMoney(tally.moneyEnd)],
     ],
   ];
   const heatFrom = heatBandFor(tally.heatStart);
@@ -33,19 +31,39 @@ export function TallyScreen({ tally }: { tally: DayTally }) {
 
   return (
     <FlowFrame kicker={`End of Day ${tally.day}`} title="Daily tally">
-      <div className="change-row" data-tut="tally.followers">
-        <Stat icon="heart" value={formatCompact(tally.likesToday)} label="Likes today" size="big" />
-        <Stat icon="fan" value={formatChange(tally.fansChange)} label="Fans" tone="good" size="big" />
-        <Stat icon="hater" value={formatChange(tally.hatersChange)} label="Haters" tone="bad" size="big" />
-        <Stat icon="followers" value={formatNumber(tally.followersEnd)} label="Followers" size="big" />
+      <div className="tally-top" data-tut="tally.followers">
+        {([
+          ['heart', formatCompact(tally.likesToday), 'Likes', undefined],
+          ['fan', formatChange(tally.fansChange), 'Fans', 'good'],
+          ['hater', formatChange(tally.hatersChange), 'Haters', 'bad'],
+          ['followers', formatNumber(tally.followersEnd), 'Followers', undefined],
+        ] as const).map(([icon, value, label, tone]) => (
+          <span key={label} className="tally-top__cell">
+            <Stat icon={icon} value={value} label={label} tone={tone} size="big" />
+            <span className="tally-top__label">{label}</span>
+          </span>
+        ))}
       </div>
-      {rows.map((group, i) => (
-        <ul key={i} className="change-list" data-tut={i === 0 ? 'tally.cash' : undefined}>
-          {group.map(([label, value]) => (
-            <li key={label}><span className="muted">{label}</span><strong>{value}</strong></li>
-          ))}
-        </ul>
-      ))}
+      <div className="stack" style={{ gap: 'var(--space-3)' }} data-tut="tally.cash">
+        {rows.map((group, i) => (
+          <ul key={i} className="change-list">
+            {group.map(([label, value]) => (
+              <li key={label}><span className="muted">{label}</span><strong>{value}</strong></li>
+            ))}
+          </ul>
+        ))}
+        {/* The day's bottom line: net large in the gain or loss colour, then the balance. */}
+        <div className="hero-panel tally-net">
+          <span className="tally-net__row">
+            <span>Net today</span>
+            <MoneyStat amount={net} label="Net today" />
+          </span>
+          <span className="tally-net__row">
+            <span className="muted">Balance</span>
+            <b className="tally-net__balance">{formatMoney(tally.moneyEnd)}</b>
+          </span>
+        </div>
+      </div>
       <div className="tally-heat" data-tut="tally.heat">
         <span className="muted small">Heat</span>
         <strong>{heatFrom === heatTo ? heatTo : `${heatFrom} → ${heatTo}`}</strong>

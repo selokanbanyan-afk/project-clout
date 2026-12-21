@@ -23,7 +23,13 @@ import { Actor, type ActorMode } from './actor';
 import { CAMERA_X, SCENE_H, SCENE_W, bounce, claim, enterPlace, isTop, loadScene, placeKey, release, sceneGeneration, stepPets, tintForLight, type Live, type PlaceSpec, type SceneApi } from './scene';
 import './SceneView.css';
 
-export type ActorSpec = { key: string; character: RigCharacter; mode: ActorMode; dir?: 1 | -1; offset?: number };
+export type ActorSpec = {
+  key: string; character: RigCharacter; mode: ActorMode; dir?: 1 | -1; offset?: number;
+  /** Playtest (Dec 21): on entering the place, start here (scene px from the entry point) and walk to `offset`. Ignored with motion Off. */
+  enter?: number;
+  /** Playtest (Dec 21): glance the way `dir` faces while holding a pose (two people talking). */
+  look?: boolean;
+};
 
 type Props = {
   place: PlaceSpec;
@@ -177,7 +183,11 @@ export function SceneView({ place, actors, motion, label, onActorClick, walkOnCl
       if (where !== s.placed) {
         s.placed = where;
         const x = scene.entry;
-        for (const [k, a] of s.actors) { const spec = s.specs.find((q) => q.key === k); a.place(x + (spec?.offset ?? 0)); }
+        for (const [k, a] of s.actors) {
+          const spec = s.specs.find((q) => q.key === k), to = x + (spec?.offset ?? 0);
+          // Walking in (a hangout's other person): start a few steps away, then walk to the spot.
+          if (spec?.enter !== undefined && s.motion) { a.place(x + spec.enter); a.walkIn(to); } else a.place(to);
+        }
       }
       s.dirty = true;
     };
@@ -200,12 +210,14 @@ export function SceneView({ place, actors, motion, label, onActorClick, walkOnCl
       const x = (s.scene?.entry ?? SCENE_W / 2) + (spec.offset ?? 0);
       if (!a) { a = new Actor(spec.character, spec.mode, x, undefined, spec.dir ?? 1); a.maxX = walkMax(s.sw); s.actors.set(spec.key, a); }
       a.character = spec.character;
+      a.look = Boolean(spec.look);
       if (JSON.stringify(a.mode) !== JSON.stringify(spec.mode)) {
         a.mode = spec.mode;
         // Holding a pose: stand at the spot, facing the right way. Taking out the phone (Action opened from
         // the Studio) happens where the character stands: they stop, face front and raise the phone, so the
         // character and the view don't jump back to the middle (lead, Dec 18).
-        if (spec.mode.kind === 'pose') { a.place(x); if (spec.dir) a.dir = spec.dir; }
+        // Still walking in: the new pose shows on arrival (no jump back to the spot).
+        if (spec.mode.kind === 'pose') { if (a.entering) a.walkIn(x); else { a.place(x); if (spec.dir) a.dir = spec.dir; } }
       }
     }
     for (const k of [...s.actors.keys()]) if (!seen.has(k)) s.actors.delete(k);

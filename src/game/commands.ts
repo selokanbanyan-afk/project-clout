@@ -396,6 +396,7 @@ function resolveAction(state: GameState, actionId: string, mode: ActionMode, opt
     news: progressed.news.length || specialText ? [...(specialText ? [specialText] : []), ...progressed.news] : undefined,
     change,
     livingCost,
+    cash: next.player.money - state.player.money,
     slots,
     heat: heatEntries,
     tierReached,

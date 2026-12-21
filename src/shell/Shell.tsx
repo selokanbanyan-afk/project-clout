@@ -90,10 +90,16 @@ function Delta({ chip, money }: { chip: Chip | null; money?: boolean }) {
   if (!chip || chip.delta === 0) return null;
   const gain = chip.delta > 0;
   const text = money ? formatMoneyChange(chip.delta) : `${gain ? '+' : '−'}${formatCompact(Math.abs(chip.delta))}`;
-  return <span key={chip.key} className={`delta ${gain ? '' : 'loss'} ${chip.big ? 'bigd' : ''}`} aria-hidden="true">{gain ? '▲' : '▼'} {text}</span>;
+  return <span key={chip.key} className={`delta ${gain ? '' : 'loss'} ${chip.big ? 'bigd' : ''} ${chip.held ? 'held' : ''}`} aria-hidden="true">{gain ? '▲' : '▼'} {text}</span>;
 }
 
 type WellProps = { open: WellId | null; onToggle: (id: WellId) => void };
+
+/** A result, event or tally card is up: change chips stay until it closes (useChangeFeedback). */
+function useHoldChips(): boolean {
+  const { flow } = useGameState();
+  return flow.phase !== 'idle' && flow.phase !== 'minigame';
+}
 
 function wellButton(id: WellId, { open, onToggle }: WellProps, label: string) {
   return { type: 'button' as const, 'data-well': id, 'aria-expanded': open === id, 'aria-haspopup': 'dialog' as const, 'aria-label': label, onClick: () => onToggle(id) };
@@ -102,7 +108,7 @@ function wellButton(id: WellId, { open, onToggle }: WellProps, label: string) {
 function FollowersWell(props: WellProps) {
   const { player } = useGameState();
   const followers = getFollowers(player);
-  const { shown, chip, ring } = useChangeFeedback(followers, tierFor);
+  const { shown, chip, ring } = useChangeFeedback(followers, tierFor, useHoldChips());
   const progress = tierProgress(player);
   return (
     <button data-tut="status.followers" className={`well big ${ring ? `hit ${ring}` : ''}`} {...wellButton('followers', props, `Followers ${formatNumber(followers)}. Show the detail`)}>
@@ -120,7 +126,7 @@ function FollowersWell(props: WellProps) {
 function CashWell(props: WellProps) {
   const state = useGameState();
   const { player } = state;
-  const { shown, chip, ring } = useChangeFeedback(player.money);
+  const { shown, chip, ring } = useChangeFeedback(player.money, undefined, useHoldChips());
   const inDebt = player.debt.since !== null || player.money < 0;
   const due = dueTonight(state).total;
   return (

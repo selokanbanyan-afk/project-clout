@@ -112,6 +112,12 @@ export function App() {
   }, []);
 
   const open = (r: PanelRequest | null) => { setMenu(false); setRequest(r); };
+  // Closing: a store goes back to the town map (not the Studio); the Creator asks first; anything else closes.
+  const closePanel = () => {
+    if (request?.id === 'map' && request.store) open({ id: 'map' });
+    else if (request?.id === 'creator') confirmLeaveCreator(() => open(null));
+    else open(null);
+  };
 
   // M13: Brian's tutorial hears which panel opens and closes (open:flaunt, close:goals…).
   const shownPanel = useRef<string | null>(null);
@@ -165,8 +171,8 @@ export function App() {
             a full screen takes everything between the address bar and the navigation. */}
         {panel && request && PanelContent && (
           <>
-            {panel.presentation !== 'sheet' && <div className="veil" onClick={() => open(null)} />}
-            <PanelFrame key={request.id} title={title} presentation={panel.presentation} onClose={() => (request.id === 'creator' ? confirmLeaveCreator(() => open(null)) : open(null))}>
+            {panel.presentation !== 'sheet' && <div className="veil" onClick={closePanel} />}
+            <PanelFrame key={request.id} title={title} presentation={panel.presentation} onClose={closePanel}>
               <PanelContent key={`${request.id}-${request.store ?? ''}-${request.tab ?? ''}-${request.slot ?? ''}`} request={request} onOpen={open} />
             </PanelFrame>
           </>

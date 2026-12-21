@@ -503,3 +503,35 @@
 @keyframes trend-tag-scroll { 0%, 22% { transform: translateX(0); } 55%, 78% { transform: translateX(var(--shift, 0)); } 100% { transform: translateX(0); } }
 html[data-motion="off"] .trend-tag.is-long .trend-tag__text { animation: none; }
 @media (prefers-reduced-motion: reduce) { .trend-tag.is-long .trend-tag__text { animation: none; } }
+
+/* The composer's foot: the estimate and CREATE stick to the bottom of the
+   sheet while the options scroll, so the price of a post is always in view.
+   The sheet's body has 12px padding (e2.css .wb): the foot reaches its edge. */
+.composer__foot {
+  position: sticky;
+  bottom: calc(-1 * var(--space-3));
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  margin-inline: calc(-1 * var(--space-3));
+  padding: var(--space-2) var(--space-3) var(--space-3);
+  background: var(--surface);
+  box-shadow: 0 -6px 12px -8px var(--shadow);
+}
+.composer__foot .estimate__why ul { max-height: 30vh; overflow-y: auto; }
+
+/* Phones: the Fans estimate stays on every content row (it drives the choice);
+   the words "Fans" and "slot" give way to their icons so the row still fits. */
+@container app (max-width: 599px) {
+  .e2.e2 .arow .meta .fans { display: inline-flex; }
+  .e2 .arow .meta .w-word { display: none; }
+  .e2.e2 .arow .meta { column-gap: var(--space-2); }
+}
+/* Phones: a slimmer foot (the estimate's heading is in its tooltip) so the options keep room */
+@container app (max-width: 599px) {
+  .composer__foot { padding-top: var(--space-1); }
+  .composer__foot .estimate { padding: var(--space-2) var(--space-3); gap: var(--space-1); }
+  .composer__foot .estimate > .section-title { display: none; }
+  .composer__foot .estimate__why { margin-top: 0; }
+}

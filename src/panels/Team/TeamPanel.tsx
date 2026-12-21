@@ -13,12 +13,13 @@ import { useState, type ReactNode } from 'react';
 import type { PanelProps } from '../../app/panelTypes';
 import { useGameState } from '../../app/useGameState';
 import { Chip, Portrait, Stat } from '../../components/Bits';
+import type { IconName } from '../../components/Icon';
 import { Button } from '../../components/Button';
 import { Facts } from '../../components/ItemCard';
 import { Modal } from '../../components/Modal';
 import { ROLE_MIN_STAFF_TIER, STAFF_TIER_OPENS } from '../../config/economyConfig';
 import { ROLES, type StaffMember, type TeamRole } from '../../data/team';
-import { hiringFee, staffEffectText, staffWage } from '../../game/staff';
+import { hiringFee, staffEffectText, staffEffectValue, staffWage } from '../../game/staff';
 import { candidatesFor, hire, letGo, openStaffTier } from '../../game/team';
 import { askConfirm } from '../../components/ConfirmDialog';
 import { formatMoney } from '../../utils/format';
@@ -27,6 +28,12 @@ import './TeamPanel.css';
 type Person = StaffMember;
 
 /** The fixed section order. */
+/** The icon of what each role improves: post quality, pay, Heat. */
+const EFFECT_ICON: Record<TeamRole, IconName> = { Editor: 'star', Manager: 'money', Moderator: 'heat' };
+
+/** Hire button text: the one-time fee and the weekly wage, both from the data. */
+const hireText = (p: Person) => `Hire · ${formatMoney(hiringFee(p))} + ${formatMoney(staffWage(p))}/wk`;
+
 const SECTIONS: { role: TeamRole; title: string }[] = [
   { role: 'Manager', title: 'Managers' },
   { role: 'Editor', title: 'Editors' },
@@ -106,7 +113,7 @@ function Recruitment({ filter, onFilter, onOpen }: { filter: TeamRole | 'all'; o
       </div>
       <div className="team__cards">
         {candidates.map((c) => (
-          <PersonCard key={c.id} person={c} showRole onOpen={() => onOpen(c)} action={<Button variant="secondary" disabled={filled(c.role) || state.player.money < hiringFee(c)} onClick={() => confirmHire(c)} title={filled(c.role) ? `Let your current ${c.role.toLowerCase()} go first` : undefined}>Hire · {formatMoney(hiringFee(c))}</Button>} />
+          <PersonCard key={c.id} person={c} showRole onOpen={() => onOpen(c)} action={<Button variant="secondary" disabled={filled(c.role) || state.player.money < hiringFee(c)} onClick={() => confirmHire(c)} title={filled(c.role) ? `Let your current ${c.role.toLowerCase()} go first` : undefined}>{hireText(c)}</Button>} />
         ))}
       </div>
       {candidates.length === 0 && !roles.some((r) => ROLE_MIN_STAFF_TIER[r] > openStaffTier(state.player)) && <p className="small muted">{openStaffTier(state.player) === 0 ? `Hiring opens at ${STAFF_TIER_OPENS[1]}.` : 'No one is looking right now.'}</p>}
@@ -135,7 +142,10 @@ function PersonCard({ person, onOpen, action, showRole = false }: { person: Pers
         <Portrait size={64} label={`${person.name}, portrait`} />
         <strong className="small">{person.name}</strong>
         <span className="small muted">{showRole ? `${person.role} · ` : ''}Tier {person.tier} · skill {person.skill}/{person.potential}</span>
-        <span className="small">{formatMoney(staffWage(person))}/wk</span>
+        <span className="team-card__effect">
+          <Stat icon={EFFECT_ICON[person.role]} value={staffEffectValue(person)} label={staffEffectText(person)} tone="good" />
+          {!action && <Stat icon="money" value={`${formatMoney(staffWage(person))}/wk`} label="Weekly wage" />}
+        </span>
       </button>
       {action}
     </article>
@@ -170,7 +180,7 @@ function PersonDetail({ person, hired, onClose }: { person: Person; hired: boole
       {hired ? (
         <Button variant="secondary" onClick={() => { letGo(person.id); onClose(); }}>Let go</Button>
       ) : (
-        <Button variant="primary" onClick={() => { onClose(); confirmHire(person); }}>Hire · {formatMoney(hiringFee(person))}</Button>
+        <Button variant="primary" onClick={() => { onClose(); confirmHire(person); }}>{hireText(person)}</Button>
       )}
     </Modal>
   );

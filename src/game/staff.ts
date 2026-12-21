@@ -62,6 +62,14 @@ export function moderatorMistakeChance(m: Pick<StaffMember, 'tier' | 'skill'>): 
   return MODERATOR_MISTAKE.chanceByTier[m.tier] * (1 - m.skill / 100);
 }
 
+/** What a member does at their current skill, as one short value for a stat chip (the Team cards). */
+export function staffEffectValue(m: Pick<StaffMember, 'role' | 'skill' | 'tier'>): string {
+  if (m.role === 'Editor') return `+${(m.skill * STAFF_EFFECT.editorQualityPerSkill * 100).toFixed(1)}%`;
+  if (m.role === 'Manager') return `+${(m.skill * STAFF_EFFECT.managerPayPerSkill * 100).toFixed(1)}%`;
+  const { coolingMin, coolingMax } = STAFF_EFFECT.moderator;
+  return `−${Math.round(coolingMin + ((coolingMax - coolingMin) * m.skill) / 100)}`;
+}
+
 /** What a member does at their current skill, in words (the Team screen). */
 export function staffEffectText(m: Pick<StaffMember, 'role' | 'skill' | 'tier'>): string {
   if (m.role === 'Editor') return `Post quality +${(m.skill * STAFF_EFFECT.editorQualityPerSkill * 100).toFixed(1)}%`;

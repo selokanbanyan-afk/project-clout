@@ -74,8 +74,8 @@
 
 /* Real-Estate Office. */
 .ct-shops .cs-left.cs-wide { width: clamp(320px, 50%, 760px); }
-.ct-shops .cs-slotfact { text-align: center; padding: 6px 4px; flex: 1 0 64px; }
-.ct-shops .cs-slotfact .cs-row { justify-content: center; gap: 5px; }
+.ct-shops .cs-slotfact { flex: 1 0 64px; }
+.ct-shops .cs-slotfact .cs-row { gap: 5px; }
 .ct-shops .cs-homepic { height: 76px; margin: 3px 3px 0; }
 .ct-shops .cs-crop img { position: absolute; left: 50%; top: 0; transform: translateX(-50%); translate: none; /* one shift only: shops.css already moves it by half */ height: 100%; width: auto; max-width: none; image-rendering: pixelated; }
 .ct-shops .cs-homepic img { height: 150%; top: -20%; }
@@ -91,8 +91,12 @@
   .ct-shops .cs-gearrow > .cs-it { flex: 0 0 92px; }
   .ct-shops .cs-gearrow .cs-lh { width: 76px; }
 }
-.ct-shops .cs-left.cs-wide .cs-fact { flex: 1 0 96px; }
-.ct-shops .cs-left.cs-wide .cs-fact.cs-slotfact { flex: 1 0 64px; }
+/* Real-Estate facts: a 12-column grid (slot counts span 3, money facts span 4), so every box lines up. */
+.ct-shops .cs-facts { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); grid-auto-rows: 1fr; gap: 6px; }
+.ct-shops .cs-facts > .cs-fact { grid-column: span 4; display: flex; flex-direction: column; justify-content: space-between; gap: 2px; }
+.ct-shops .cs-facts > .cs-fact.cs-slotfact { grid-column: span 3; }
+.ct-shops .cs-facts > .cs-fact small { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ct-shops .cs-facts > .cs-fact > .cs-row { gap: 4px; }
 
 /* ── Yin and Yang Van (stage 3) ─────────────────────────────── */
 .ct-shops .cs-twins { left: 52%; top: 12px; max-width: 44%; }
@@ -124,21 +128,21 @@
 .ct-shops .cs-veil { margin: 0; }
 .ct-shops .cs-stage { overflow: clip; }
 
-/* Preview 17 (Dec 20): the van is shut until night. The lock sits on top of the buttons it locks, without moving them. */
-.ct-shops .lockable { position: relative; }
-.ct-shops .lockable > .lock-overlay { position: absolute; inset: 0; margin: auto; width: max-content; height: max-content; z-index: 2; }
-.ct-shops .cs-twins.cs-asleep { left: auto; right: 10px; top: auto; bottom: 10px; max-width: 46%; }
 
-/* ── The van when it is shut (v0.8 shop fixes) ──────────────────
-   One big sign per window and greyed sections, instead of small locks over buttons.
-   Things stay readable and clickable for looking around; buying is off until night. */
-.ct-shops .cs-closed { display: flex; align-items: center; gap: 12px; flex: none; padding: 12px 16px; border-radius: 14px; background: var(--pd); color: var(--ontext); box-shadow: var(--moulded); }
-.ct-shops .cs-closed span { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
-.ct-shops .cs-closed b { font-family: var(--num); font-size: 17px; }
-.ct-shops .cs-closed small { font-size: 12.5px; opacity: .85; }
-.ct-shops .cs-shut .cs-closed ~ * { filter: grayscale(1); opacity: .55; transition: opacity .2s; }
-.ct-shops .cs-shut .cs-closed ~ *:hover { opacity: .8; }
+/* ── The van when it is shut ───────────────────────────────────
+   Each window that sells greys out as a whole, with one lock in its middle (ShutLock in VanStore.tsx).
+   The lock lets clicks and scrolling through, so the player can still look around; buying is off until night. */
+.ct-shops .cs-win.cs-shut { position: relative; }
+.ct-shops .cs-win.cs-right.cs-shut > .cs-body { filter: grayscale(1); opacity: .5; }
 .ct-shops .cs-left.cs-shut .cs-body > :not(.cs-kept):not(.cs-actions) { filter: grayscale(1); opacity: .55; }
+.ct-shops .cs-shutlock { position: absolute; inset: 0; z-index: 3; display: grid; place-items: center; pointer-events: none; border-radius: inherit; }
+.ct-shops .cs-shutlock__badge { display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 18px 26px; border-radius: 20px; background: var(--pd); color: var(--ontext); box-shadow: var(--moulded); }
+.ct-shops .cs-shutlock__badge b { font-family: var(--num); font-size: 18px; white-space: nowrap; }
+/* On a phone the page scrolls, not the window: the lock rides along in the middle of the screen. */
+@media (max-width: 760px) or (max-height: 480px) {
+  .ct-shops .cs-shutlock { display: block; padding-top: 18vh; }
+  .ct-shops .cs-shutlock__badge { position: sticky; top: 38vh; width: max-content; margin: 0 auto; }
+}
 .ct-shops .cs-closedbar { flex: 1; display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 48px; border-radius: 24px; background: var(--s2); color: var(--mu); box-shadow: inset 0 0 0 2px var(--bs); font-family: var(--num); font-size: 16px; }
 .ct-shops .cs-shutchip { display: inline-flex; align-items: center; gap: 5px; padding: 5px 11px; border-radius: 999px; background: var(--pd); color: var(--ontext); font-size: 13px; white-space: nowrap; }
 
@@ -159,3 +163,55 @@
 .ct-shops .cs-stage.cs-vanbg .cs-showcase img.pet-pic.cs-petbig { height: 72cqh; max-height: none; width: auto; max-width: 90cqw; }
 /* The Reveal shows the find large too (the Home panel caps pet pictures at 96px elsewhere). */
 .ct-shops .cs-rp img.pet-pic.cs-petbig { max-height: none; }
+
+/* ── Same-size lists (round 2) ─────────────────────────────────
+   Every row of a shop grid is as tall as its tallest card, so a name that wraps never makes one row
+   taller than the next; names stop at two lines. */
+.ct-shops .cs-grid { grid-auto-rows: 1fr; }
+.ct-shops .cs-it .cs-nm { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden; }
+/* A fact box is always two lines: its label, then its value (with any extra on the same line). */
+.ct-shops .cs-fact { display: flex; flex-direction: column; justify-content: center; gap: 2px; }
+.ct-shops .cs-fact small { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ct-shops .cs-fval { display: flex; flex-wrap: wrap; align-items: baseline; column-gap: 5px; min-width: 0; }
+/* Facts side by side stretch to the tallest, so a value that needs two lines never makes its box stand out. */
+.ct-shops .cs-row:has(> .cs-fact) { align-items: stretch; }
+/* Category tabs: every row the same height too. */
+.ct-shops .cs-tabs { grid-auto-rows: 1fr; }
+.ct-shops .cs-fval > .cs-sm { font-size: 12px; }
+/* The buy button never scrolls out of sight: it stays at the foot of the details window. */
+@media (min-width: 761px) and (min-height: 481px) {
+  .ct-shops .cs-left .cs-body > .cs-actions { position: sticky; bottom: 0; z-index: 2; margin-inline: -14px; margin-bottom: -14px; padding: 10px 14px 14px; background: var(--card); box-shadow: 0 -8px 12px -10px var(--ink); }
+}
+/* Phone: "Others in this tier" cards stack under their label, picture left, name and price right. */
+@media (max-width: 760px) or (max-height: 480px) {
+  .ct-shops .cs-row:has(> .cs-samecard) { flex-wrap: wrap; }
+  .ct-shops .cs-row:has(> .cs-samecard) > .cs-sm { width: 100% !important; }
+  .ct-shops .cs-samecard { flex: 1 1 100%; min-width: 0; }
+}
+
+/* ── Money in view (round 2) ───────────────────────────────────
+   Cash sits in every shop's header; a purchase floats its change beside it. */
+.ct-shops .cs-cash { position: relative; display: inline-flex; align-items: center; gap: 6px; padding: 5px 14px 5px 8px; border-radius: 999px; background: var(--card); color: var(--ink); box-shadow: inset 0 0 0 2px var(--bd); white-space: nowrap; }
+.ct-shops .cs-cash b { font: 400 18px var(--num); }
+.ct-shops .cs-cashdelta { position: absolute; right: 8px; top: 100%; margin-top: 4px; padding: 2px 10px; border-radius: 999px; font: 400 16px var(--num); color: var(--card); background: var(--color-gain); box-shadow: 0 3px 8px var(--color-shadow); animation: cs-cashpop 2.6s ease-out both; pointer-events: none; z-index: 5; }
+.ct-shops .cs-cashdelta.cs-down { background: var(--color-loss); }
+@keyframes cs-cashpop { 0% { opacity: 0; transform: translateY(-6px) scale(.9); } 10% { opacity: 1; transform: none; } 80% { opacity: 1; } 100% { opacity: 0; transform: translateY(4px); } }
+[data-motion-paused] .ct-shops .cs-cashdelta, .ct-shops.cs-calm .cs-cashdelta { animation: none; }
+/* On a phone the status row already shows Cash. */
+@media (max-width: 760px) or (max-height: 480px) { .ct-shops .cs-cash { display: none; } }
+
+/* A buy button the player cannot afford says how much is missing, on a tag at its edge (no layout shift). */
+.ct-shops .cs-gel { position: relative; }
+.ct-shops .cs-short { position: absolute; top: -10px; right: 16px; padding: 2px 10px; border-radius: 999px; background: var(--color-loss); color: var(--card); font: 400 12.5px var(--num); white-space: nowrap; box-shadow: 0 2px 6px var(--color-shadow); }
+/* Prices on cards: a little larger, and red when out of reach. */
+.ct-shops .cs-pr { font-size: 13px; }
+.ct-shops .cs-pr.cs-poor { color: var(--color-loss); }
+/* Equipment: the Quality header row takes only its own height, so the item rows get the room for picture, name and price. */
+.ct-shops .cs-gear > .cs-gearrow:first-child { flex: none; }
+.ct-shops .cs-gearrow .cs-it { overflow: hidden; }
+/* In a crowded equipment row the picture gives way first, so name and price always fit. */
+.ct-shops .cs-gearrow .cs-it .cs-pic { flex: 0 1 var(--pic, 56px); height: auto; min-height: 30px; }
+@media (max-width: 760px) or (max-height: 480px) {
+  /* Phone: every equipment card the same height, whatever its name. */
+  .ct-shops .cs-gearrow > .cs-it { height: 116px; }
+}

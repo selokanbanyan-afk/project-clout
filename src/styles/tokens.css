@@ -191,8 +191,8 @@
   /* ── Motion (values in motion/motion.json) ──────────────────── */
   --motion-count: 400ms;                /* NEW: count-up, normal change */
   --motion-count-big: 900ms;            /* NEW */
-  --motion-chip: 1500ms;                /* NEW: change chip visible */
-  --motion-chip-big: 3000ms;            /* NEW */
+  --motion-chip: 2500ms;                /* NEW: change chip visible */
+  --motion-chip-big: 4000ms;            /* NEW */
   --motion-ring: 300ms;                 /* NEW */
   --motion-batch: 1000ms;               /* NEW: at most one chip per well per second */
   --motion-sheet: 220ms;                /* NEW: sheets, popovers, menu: open */

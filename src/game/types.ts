@@ -337,6 +337,8 @@ export type ActionResult = {
   news?: string[];
   change: StatChange;
   livingCost: number;
+  /** What the action did to the cash in all: pay, living cost and rewards (optional: older saves lack it). */
+  cash?: number;
   slots: DaySlot[];
   post?: { id: string; likesShown: number; likesFinal: number; views?: number; reach: Reach; comments: FeedComment[]; commentCount?: number; trendTag?: string };
   /** Heat the action added, one entry per source and trouble type (SD 3.7). */

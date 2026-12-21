@@ -84,7 +84,7 @@
 
 .team__cards {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
   gap: var(--space-3);
 }
 
@@ -125,3 +125,14 @@
 .team__cards .team-card {
   width: auto;
 }
+
+/* What the person does (and, once hired, their wage) as stat chips */
+.team-card__effect {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--space-1) var(--space-3);
+  font-size: var(--font-size-body);
+}
+/* The Hire button carries the fee and the weekly wage on one line (cards are at least 200 wide) */
+.team__cards .team-card .button { white-space: nowrap; padding-inline: var(--space-2); }

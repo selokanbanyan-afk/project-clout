@@ -24,7 +24,7 @@ import { homeFurniture, useSceneApi } from '../../world/scene';
 import { SceneView, type ActorSpec } from '../../world/SceneView';
 import { homePlace, scenePiece } from '../../world/StudioScene';
 import { SaleNote } from './SaleNote';
-import { Fact, Gel, Glass, Pill, Seg, ShopHeader, ShopPic, money } from './shopKit';
+import { Fact, Gel, Glass, Pill, Seg, ShopHeader, ShopPic, money, Price } from './shopKit';
 
 /** A piece's picture: by its id, or by the engine piece it draws (older ids such as bean-bag draw seat.bean). */
 const PICS = SHOP_PICTURES.furniture as Record<string, string>;
@@ -88,7 +88,7 @@ export function FurnitureStore({ onBack }: { onBack: () => void }) {
       </div>
       <div className="cs-nm">{f.name}</div>
       <div className="cs-stl">{furnitureBonus(f) ? <b className="cs-gain">+{pct(furnitureBonus(f))}%</b> : 'No bonus'}{f.upkeep ? ` · $${f.upkeep}/day` : ''}</div>
-      <div className="cs-ft"><span className="cs-pr">{owns(f.id) ? <><Icon name="check" size={13} />Owned</> : money(price(f))}</span></div>
+      <div className="cs-ft">{owns(f.id) ? <span className="cs-pr"><Icon name="check" size={13} />Owned</span> : <Price n={price(f)} />}</div>
     </button>
   );
   const grouped = category === 'Niche items' || category === 'Signature pieces';

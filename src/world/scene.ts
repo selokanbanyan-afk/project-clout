@@ -70,7 +70,7 @@ export type SceneTime = 0 | 1 | 2 | 3;
 /** What a SceneView shows. `light` is the engine's time of day, the day slot's. */
 export type PlaceSpec =
   | { kind: 'home'; home: number; light: SceneTime; furniture: Record<string, { v: string; m?: number; n?: number; t?: string }>; /** Species, or (v0.8, save v16) a pet in its skin and accessories. */ pets?: (string | ScenePet)[]; view?: string; look?: HomeLook }
-  | { kind: 'location'; id: string; light: SceneTime; crowd: boolean };
+  | { kind: 'location'; id: string; light: SceneTime; crowd: boolean; /** The player's camera piece (data/sceneMap EQUIPMENT_PIECES), hung in the screen's corner while they shoot here. */ camera?: string };
 
 /** A pet as the rig draws it: its skin (coat), a shiny, up to two accessories. */
 export type ScenePet = { species: string; coat?: string; shiny?: string; accessories?: { id: string; color?: string }[] };
@@ -107,7 +107,7 @@ export type Live = {
   pets?: PetWalker[];
   /** Preview 17: the picture's width (440 for places, up to 660 for homes) and where one comes in, in picture pixels. */
   width: number; entry: number;
-  /** Preview 17: the player's camera, drawn in the screen's corner (RE.overlay), homes only. */
+  /** Preview 17: the player's camera, drawn in the screen's corner (RE.overlay): homes, and (v0.8) a location while the player shoots there. */
   camera?: any;
 };
 
@@ -165,7 +165,8 @@ export async function enterPlace(api: SceneApi, spec: PlaceSpec, previous: Live 
     RE.set(set.live);
     RE.folk([]);
     current = { room: set.room, live: set.live };
-    return { room: set.room, live: set.live, mode: set.room.mode, crowdId: spec.crowd ? def.id : undefined, width: RE.width, entry: def.x + RE.OX };
+    const camera = spec.camera ? locationCamera(api, `${def.id}|${spec.light}`, spec.camera) : undefined;
+    return { room: set.room, live: set.live, mode: set.room.mode, crowdId: spec.crowd ? def.id : undefined, width: RE.width, entry: def.x + RE.OX, camera };
   }
   // Load first (async), then switch the engine in one go, unless another view took it meanwhile
   // (v0.8: a covered Studio's night room used to replace a hangout's park here).
@@ -178,6 +179,23 @@ export async function enterPlace(api: SceneApi, spec: PlaceSpec, previous: Live 
   const { live, pets, deco, tint, camera } = buildHome(api, spec, previous, dropped);
   current = { room, live, skin: PIECES.SKIN?.[spec.home], deco, tint };
   return { room, live, mode: room.mode, homeIndex: spec.home, pets, camera, width: RE.width, entry: homeEntry(api, spec.home, !!room.flip) };
+}
+
+/**
+ * The player's camera for a location (v0.8): the same piece the home hangs in the screen's corner, built in the
+ * location's set so it takes the place's size and light. The engine builds the camera from any home's camera slot
+ * (it never stands in the room), so home 0's is used. Call right after the location is in use. Kept per place.
+ */
+function locationCamera(api: SceneApi, placeKey: string, v: string): any {
+  const { PIECES } = api;
+  const key = `cam|${placeKey}|${v}`;
+  if (pieceCache.has(key)) return pieceCache.get(key);
+  const slots = homeSlots(api, 0);
+  const k = slots.findIndex((s: any) => s.screen);
+  const item = k < 0 ? null : PIECES.item(slots[k], v);
+  const b = item ? PIECES.make(0, k, { v, m: item[2], n: item[3] }, 0) : null;
+  pieceCache.set(key, b);
+  return b;
 }
 
 /** A home's room file and window outlook (kept once loaded). */

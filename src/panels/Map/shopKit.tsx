@@ -10,7 +10,8 @@
 // whole-number scale where they fit, so the pixels stay sharp.
 // ─────────────────────────────────────────────────────────────
 
-import { useLayoutEffect, useRef, useState, type ReactNode } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
+import { useGameState } from '../../app/useGameState';
 import { CharacterView } from '../../character/CharacterView';
 import { Icon } from '../../components/Icon';
 import { SHOP_SCENE, type ShopStageSpec } from '../../data/shopStages';
@@ -93,7 +94,29 @@ export function ShopHeader({ title, onBack, children }: { title: string; onBack:
       <h1>{title}</h1>
       <span className="cs-sp" />
       {children}
+      <CashChip />
     </div>
+  );
+}
+
+/** The player's cash, always in a shop's header (the status row is covered while shopping on a big screen).
+ *  When it changes, the change floats up beside it for a moment, so a purchase is never missed. */
+function CashChip() {
+  const cash = useGameState().player.money;
+  const was = useRef(cash);
+  const [change, setChange] = useState<{ n: number; key: number } | null>(null);
+  useEffect(() => {
+    if (cash === was.current) return;
+    setChange({ n: cash - was.current, key: Date.now() });
+    was.current = cash;
+    const t = window.setTimeout(() => setChange(null), 2600);
+    return () => window.clearTimeout(t);
+  }, [cash]);
+  return (
+    <span className="cs-cash" aria-label={`Cash ${formatMoney(cash)}`}>
+      <Icon name="money" size={20} /><b>{formatMoney(cash)}</b>
+      {change && <span key={change.key} className={`cs-cashdelta ${change.n < 0 ? 'cs-down' : 'cs-up'}`} aria-live="polite">{change.n < 0 ? '−' : '+'}{formatMoney(Math.abs(change.n))}</span>}
+    </span>
   );
 }
 
@@ -121,17 +144,29 @@ export function Seg<T extends string | number>({ value, options, onChange, label
 }
 
 /** The page's main action: a glossy pink button with its price. */
-export function Gel({ onClick, disabled = false, children, price }: { onClick: () => void; disabled?: boolean; children: ReactNode; price?: number }) {
+/** The big buy button. `cost` (by default the price) is what it takes from the player's cash: when they
+ *  cannot afford it, a red tag on the button says how much is missing, so a greyed button is never a mystery. */
+export function Gel({ onClick, disabled = false, children, price, cost = price }: { onClick: () => void; disabled?: boolean; children: ReactNode; price?: number; cost?: number }) {
+  const cash = useGameState().player.money;
+  const short = cost !== undefined && cost > cash ? cost - cash : 0;
   return (
-    <button type="button" className="cs-gel" onClick={onClick} disabled={disabled}>
+    <button type="button" className={`cs-gel ${short ? 'cs-poorgel' : ''}`} onClick={onClick} disabled={disabled}>
       {children}{price !== undefined && <b>{formatMoney(price)}</b>}
+      {short > 0 && <span className="cs-short">Need {formatMoney(short)} more</span>}
     </button>
   );
 }
 
+/** A card's price: red when the player cannot afford it right now (same size, so nothing moves). */
+export function Price({ n, className = '' }: { n: number; className?: string }) {
+  const cash = useGameState().player.money;
+  return <span className={`cs-pr ${n > cash ? 'cs-poor' : ''} ${className}`}>{money(n)}</span>;
+}
+
 /** A small labelled fact (Goes in, Upkeep…). */
 export function Fact({ label, children, className = '' }: { label: string; children: ReactNode; className?: string }) {
-  return <div className={`cs-fact ${className}`}><small>{label}</small>{children}</div>;
+  // The value and its little extras (a change, the current price) share one line, so every fact box has the same two rows.
+  return <div className={`cs-fact ${className}`}><small>{label}</small><span className="cs-fval">{children}</span></div>;
 }
 
 /** A price, or Free. */

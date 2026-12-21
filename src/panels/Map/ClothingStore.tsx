@@ -19,7 +19,7 @@ import { buyClothing, storePrice } from '../../game/shopping';
 import { equip } from '../../game/style';
 import { SaleNote } from './SaleNote';
 import { SHOP_STAGES } from '../../data/shopStages';
-import { Gel, Glass, Pill, ShopHeader, ShopPic, ShopStage, money } from './shopKit';
+import { Gel, Glass, Pill, ShopHeader, ShopPic, ShopStage, Price } from './shopKit';
 
 type Filter = 'All' | 'Basic' | 'New in' | 'Trendy' | 'Designer' | 'Couture' | 'Owned';
 const FILTERS: Filter[] = ['All', 'Basic', 'New in', 'Trendy', 'Designer', 'Couture', 'Owned'];
@@ -105,7 +105,7 @@ export function ClothingStore({ onBack }: { onBack: () => void }) {
                 <button key={c.id} type="button" className={`cs-it cs-g-${c.grade} ${own(c) ? 'cs-own' : ''}`} onClick={() => tryPiece(c)} title={`Take off ${c.name}`}>
                   <div className="cs-pic" style={{ ['--pic' as string]: '52px' }}><Picture c={c} body={state.look.body} /></div>
                   <div className="cs-nm cs-one">{c.name}</div>
-                  <div className="cs-ft"><span className="cs-pr">{own(c) ? <><Icon name="check" size={12} />Owned</> : money(price(c))}</span></div>
+                  <div className="cs-ft">{own(c) ? <span className="cs-pr"><Icon name="check" size={12} />Owned</span> : <Price n={price(c)} />}</div>
                 </button>
               )) : <p className="cs-mu">Pick something to try on.</p>}
             </div>
@@ -161,7 +161,7 @@ export function ClothingStore({ onBack }: { onBack: () => void }) {
                       <div className="cs-nm">{c.name}</div>
                       <div className={`cs-stl ${hot(c) ? 'cs-hot' : ''}`}>#{hot(c) ? state.trend.tag : c.style.toLowerCase()}</div>
                       <div className="cs-ft">
-                        <span className="cs-pr">{own(c) ? <><Icon name="check" size={13} />Owned</> : money(price(c))}</span>
+                        {own(c) ? <span className="cs-pr"><Icon name="check" size={13} />Owned</span> : <Price n={price(c)} />}
                         <span className="cs-sp" />
                         {!stocked(c) && !own(c) && <span className="cs-mu" style={{ fontSize: 11 }}>Not this week</span>}
                       </div>

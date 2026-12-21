@@ -17,7 +17,7 @@ import { putUpStudioSet } from '../../game/home';
 import { buyEquipment, buyStudioSet, storePrice } from '../../game/shopping';
 import { SaleNote } from './SaleNote';
 import { SHOP_STAGES } from '../../data/shopStages';
-import { Fact, Gel, Glass, ShopHeader, ShopPic, ShopStage, money } from './shopKit';
+import { Fact, Gel, Glass, ShopHeader, ShopPic, ShopStage, money, Price } from './shopKit';
 
 const gearPic = (line: string, tier: number): string | undefined => (SHOP_PICTURES.equipment as Record<string, string[]>)[line]?.[tier];
 const setPic = (id: string): string | undefined => (SHOP_PICTURES.studioSets as Record<string, string>)[id];
@@ -102,13 +102,13 @@ export function ElectronicStore({ onBack }: { onBack: () => void }) {
                 {l.tiers.map((q, i) => {
                   const have = gear[l.id], sel = !('set' in pick) && pick.line === l.id && pick.tier === i;
                   return (
-                    <button key={i} type="button" className={`cs-it ${sel ? 'cs-sel' : ''} ${i <= have ? 'cs-own' : ''} ${i === have && !sel ? 'cs-use' : ''}`} aria-pressed={sel} onClick={() => setPick({ line: l.id, tier: i })} title={q.name}>
+                    <button key={i} type="button" className={`cs-it ${sel ? 'cs-sel' : ''} ${i <= have ? 'cs-own' : ''} ${i === have && !sel ? 'cs-use' : ''}`} aria-pressed={sel} onClick={() => setPick({ line: l.id, tier: i })} title={`${q.name} · upkeep $${q.upkeep.toLocaleString('en-US')}/day`}>
                       <div className={`cs-pic cs-q${i > 6 ? 4 : i > 5 ? 3 : i > 3 ? 2 : 1}`} style={{ ['--pic' as string]: '56px', opacity: i < have ? 0.55 : 1 }}><ShopPic path={gearPic(l.id, i)} w={80} h={50} /></div>
                       <div className="cs-nm">{q.name}</div>
                       <div className="cs-ft">
                         {i === have ? <span className="cs-pr cs-inuse"><Icon name="check" size={12} />In use</span>
                           : i < have ? <span className="cs-pr"><Icon name="check" size={12} /></span>
-                            : <><span className="cs-pr">{money(price(q.price))}</span><span className="cs-mu" style={{ fontSize: 11 }}>${q.upkeep.toLocaleString('en-US')}/day</span></>}
+                            : <Price n={price(q.price)} />}
                       </div>
                     </button>
                   );

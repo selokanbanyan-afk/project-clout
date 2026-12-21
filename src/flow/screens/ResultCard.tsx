@@ -11,12 +11,12 @@ import { useGameState } from '../../app/useGameState';
 import { PlayerShot } from '../../character/PersonPic';
 import { Button } from '../../components/Button';
 import { Chip, Stat } from '../../components/Bits';
-import { ChangeList } from '../../components/ChangeList';
+import { ChangeList, RewardChip } from '../../components/ChangeList';
 import { actionName } from '../../data/actions';
 import { continueAfterResult } from '../../game/commands';
 import { heatArrows } from '../../game/selectors';
 import type { ActionResult } from '../../game/types';
-import { formatCompact } from '../../utils/format';
+import { formatCompact, formatMoneyChange } from '../../utils/format';
 import { FlowFrame } from '../FlowFrame';
 import { HangoutScene, hangoutTitle } from './HangoutScene';
 import { PostPicture, hasPicture, placeTags, postPlace } from '../../world/PostPicture';
@@ -29,7 +29,9 @@ export function ResultCard({ result, onOpen }: { result: ActionResult; onOpen: (
   const { post } = result;
   // The post as Flaunt has it: it remembers the pose, the face and the outfit.
   const shown = state.flaunt.feed.find((p) => p.id === post?.id);
-  const extra: [string, number][] = result.livingCost ? [['Living cost', -result.livingCost]] : [];
+  // The money that actually moved: pay, the slot's living cost and any reward money, in one number.
+  const net = result.cash ?? (result.change.money ?? 0) - result.livingCost;
+  const moneyLabel = `Cash change${result.livingCost ? ` (includes living cost ${formatMoneyChange(-result.livingCost)})` : ''}`;
 
   return (
     <FlowFrame
@@ -63,17 +65,24 @@ export function ResultCard({ result, onOpen }: { result: ActionResult; onOpen: (
         </div>
       )}
 
-      <ChangeList change={result.change} extra={extra} />
-      {result.heat && result.heat.length > 0 && (
-        <div className="change-row">
-          {result.heat.map((h, i) => (
-            <Stat key={i} icon="heat" value={`${heatArrows(h.points)} ${h.trouble}`} label={`Heat: ${h.label}`} tone="bad" />
-          ))}
-        </div>
-      )}
-      {result.tierReached && <p><Chip tone="dark">New tier: {result.tierReached}</Chip></p>}
-      {/* Milestone 6: special outcomes, goals, briefs and requests this action finished. */}
-      {result.news && <ul className="small" style={{ margin: 0, paddingLeft: '1.2em' }}>{result.news.map((n) => <li key={n}>{n}</li>)}</ul>}
+      {/* What changed, large on a tinted panel: net cash first, then fans, haters and Heat; rewards as chips. */}
+      <div className="hero-panel">
+        <ChangeList change={{ ...result.change, money: net }} moneyLabel={moneyLabel} hero />
+        {result.heat && result.heat.length > 0 && (
+          <div className="change-row">
+            {result.heat.map((h, i) => (
+              <Stat key={i} icon="heat" value={`${heatArrows(h.points)} ${h.trouble}`} label={`Heat: ${h.label}`} tone="bad" />
+            ))}
+          </div>
+        )}
+        {/* Milestone 6: special outcomes, goals, briefs and requests this action finished. */}
+        {(result.tierReached || result.news) && (
+          <div className="reward-chips">
+            {result.tierReached && <Chip tone="dark">New tier: {result.tierReached}</Chip>}
+            {result.news?.map((n) => <RewardChip key={n} line={n} />)}
+          </div>
+        )}
+      </div>
 
       <div className="row" style={{ gap: 'var(--space-2)', flexWrap: 'wrap' }}>
         {/* A date with the partner waits for its ending before moving on. */}

@@ -80,8 +80,7 @@ export function VanStore({ onBack }: { onBack: () => void }) {
     const week = Math.floor((state.player.day - 1) / 7);
     const now = [0, 1, 2].map((i) => VAN_SPECIALS[(week * 3 + i) % VAN_SPECIALS.length].id);
     body = (
-      <div className={`cs-win cs-right ${open ? '' : 'cs-shut'}`}><div className="cs-body">
-        {!open && <ClosedBanner />}
+      <div className={`cs-win cs-right ${open ? '' : 'cs-shut'}`}>{!open && <ShutLock />}<div className="cs-body">
         <div className="cs-row"><h2>Van Specials</h2><span className="cs-mu">Three on sale each week, at a fixed price</span></div>
         <div className="cs-scr"><div className="cs-grid cs-auto" style={{ ['--cell' as string]: '230px' }}>
           {VAN_SPECIALS.map((s) => {
@@ -109,8 +108,7 @@ export function VanStore({ onBack }: { onBack: () => void }) {
     const list = VAN_POOL.items.filter((i) => i.group === group);
     const total = VAN_POOL.items.length, got = VAN_POOL.items.filter(has).length;
     body = (
-      <div className={`cs-win cs-right ${open ? '' : 'cs-shut'}`}><div className="cs-body">
-        {!open && <ClosedBanner />}
+      <div className={`cs-win cs-right ${open ? '' : 'cs-shut'}`}>{!open && <ShutLock />}<div className="cs-body">
         <div className="cs-row"><h2>Collection</h2><span className="cs-num cs-mu">{got} / {total}</span><span className="cs-sp" /><span className="cs-mu cs-sm">Swap tokens for anything you haven't found yet</span></div>
         <div className="cs-row cs-filters">{VAN_POOL.groups.map((g) => { const l = VAN_POOL.items.filter((i) => i.group === g.id); return <Pill key={g.id} on={group === g.id} onClick={() => setGroup(g.id)} count={`${l.filter(has).length} / ${l.length}`}>{g.name}</Pill>; })}</div>
         <div className="cs-scr"><div className="cs-grid cs-auto" style={{ ['--cell' as string]: '140px' }}>
@@ -193,9 +191,7 @@ export function VanStore({ onBack }: { onBack: () => void }) {
       <>
         <div className={`cs-win cs-left ${open ? '' : 'cs-shut'}`}>
           <ShopStage src={BACKDROP[slot]} spec={SHOP_STAGES.van} actor={{ look: state.look, wardrobe: kitWardrobe(state.wardrobe.equipped), label: 'You at the van' }}>
-            {open
-              ? <div className="cs-say cs-twins"><span className={`cs-who ${line === TWINS.yin ? 'cs-yin' : 'cs-yang'}`}>{line.name}</span><p>{line.line}</p></div>
-              : <div className="cs-say cs-twins cs-asleep"><span className="cs-who">Shut</span><p>The twins are asleep on the roof. The van opens at night.</p></div>}
+            {open && <div className="cs-say cs-twins"><span className={`cs-who ${line === TWINS.yin ? 'cs-yin' : 'cs-yang'}`}>{line.name}</span><p>{line.line}</p></div>}
           </ShopStage>
           <div className="cs-body" style={{ gap: 8 }}>
             <div className="cs-row"><h2>{t.name}</h2><span className="cs-sp" /><span className="cs-num" style={{ fontSize: 18 }}>{money(t.price)}</span></div>
@@ -229,8 +225,7 @@ export function VanStore({ onBack }: { onBack: () => void }) {
             )}
           </div>
         </div>
-        <div className={`cs-win cs-right ${open ? '' : 'cs-shut'}`}><div className="cs-body cs-scr" style={{ gap: 9 }}>
-          {!open && <ClosedBanner />}
+        <div className={`cs-win cs-right ${open ? '' : 'cs-shut'}`}>{!open && <ShutLock />}<div className="cs-body cs-scr" style={{ gap: 9 }}>
           <div className="cs-grid cs-auto" style={{ ['--cell' as string]: '150px', gap: 9 }}>
             {VAN_POOL.boxes.map((b) => (
               <button key={b.id} type="button" className={`cs-it cs-vbox ${b.id === boxId ? 'cs-sel' : ''}`} aria-pressed={b.id === boxId} onClick={() => setBoxId(b.id)}>
@@ -272,12 +267,12 @@ export function VanStore({ onBack }: { onBack: () => void }) {
   );
 }
 
-/** Shown across a window while the van is shut: one big, clear sign instead of small locks. */
-function ClosedBanner() {
+/** Laid over a whole window while the van is shut: the window greys out and one lock sits in its middle.
+ *  It lets clicks and scrolling through, so the player can still look around (buying stays off). */
+function ShutLock() {
   return (
-    <div className="cs-closed" role="status">
-      <Icon name="night" size={28} />
-      <span><b>Closed until night</b><small>The twins only sell in the Night slot. You can still look around.</small></span>
+    <div className="cs-shutlock" role="status" aria-label="Closed until night">
+      <span className="cs-shutlock__badge"><Icon name="lock" size={34} /><b>Opens at night</b></span>
     </div>
   );
 }

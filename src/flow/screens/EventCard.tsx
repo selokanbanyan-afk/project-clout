@@ -71,11 +71,11 @@ export function EventCard({ eventId, chosen, result, onOpen }: Props) {
         </div>
       ) : (
         <>
-          <div className="reward">
+          <div className="reward hero-panel">
             <span className="section-title">{t(picked.label)}</span>
             {picked.rolled && result && <Chip tone={result.variant === 'bad' ? 'warn' : 'dark'}>? {VARIANT_LABEL[result.variant]}</Chip>}
             <p>{result?.outcome ?? t(picked.outcome)}</p>
-            <ChangeList change={result?.change ?? picked.change} />
+            <ChangeList change={result?.change ?? picked.change} hero />
             {picked.clearDebt && <p className="small">Balance back to $0.</p>}
             {(result?.followUp || result?.feedPost) && (
               <span className="row small muted" style={{ gap: 'var(--space-3)' }}>

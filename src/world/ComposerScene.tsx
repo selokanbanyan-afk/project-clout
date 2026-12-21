@@ -20,7 +20,7 @@ import { VideoPlayer } from './VideoPlayer';
 
 export function ComposerScene({ location, label, pose, expression, video }: { location: LocationId; label: string; pose: string; expression: string; video?: FeedPost }) {
   const state = useGameState();
-  const place = usePlace(state, findHome(state.owned.homeId), locationScene(location));
+  const place = usePlace(state, findHome(state.owned.homeId), locationScene(location), true);
   const motion = useUiSettings().motion !== 'off';
   const character = useMemo(() => rigCharacter(state.look, kitWardrobe(state.wardrobe.equipped)) as RigCharacter, [state.look, state.wardrobe.equipped]);
   const actors: ActorSpec[] = useMemo(() => [{ key: 'me', character, mode: { kind: 'pose', pose, expression } }], [character, pose, expression]);
