@@ -88,10 +88,10 @@ export const TUTORIAL_STEPS: TutorialStep[] = [
     lines: [{ text: 'IT\'S UP. Go look! I liked it first, obviously. Day one fan.', face: 'delighted' }],
   },
   {
-    id: 'd1.reading', day: 1, title: 'Reading Flaunt', done: 'close:flaunt', pointer: ['flaunt.followers', 'panel.close'],
+    id: 'd1.reading', day: 1, title: 'Reading Flaunt', done: 'close:flaunt', pointer: ['status.followers', 'panel.close'],
     lines: [{ text: 'Fans, haters and bots. You\'ll sort them out tonight.' }],
     tips: [
-      { at: 'flaunt.followers', text: 'Followers: the big number. The one we\'re feeding.' },
+      { at: 'status.followers', text: 'Followers: the big number. The one we\'re feeding.' },
       { at: 'panel.close', text: 'Seen enough? Close Flaunt up here.' },
     ],
   },

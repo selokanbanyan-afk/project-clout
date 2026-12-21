@@ -200,7 +200,9 @@ export function morningProgress(state: GameState): GameState {
   const waiting = next.progress.request;
   if (waiting && day > waiting.until) next = withProgress(next, { request: null, nextRequestDay: day + 1 });
   if (!next.progress.request && day >= next.progress.nextRequestDay) next = offerRequest(next);
-  return checkProgress(next).state;
+  // Anything finished overnight waits in progress.news and shows with the next action's result.
+  const checked = checkProgress(next);
+  return withProgress(checked.state, { news: checked.news });
 }
 
 function offerRequest(state: GameState): GameState {
