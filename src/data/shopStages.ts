@@ -21,9 +21,10 @@ export type ShopActorSpot = { x: number; feet: number; height: number };
 export type ShopStageSpec = { focus: number; actor?: ShopActorSpot };
 
 export const SHOP_STAGES = {
-  /** In front of the fitting-room curtain, on the chequered floor. */
-  boutique: { focus: 0.41, actor: { x: 214, feet: 198, height: 150 } },
   /** On the pavement in front of the bins, the van to the right. */
   van: { focus: 0.12, actor: { x: 108, feet: 180, height: 128 } },
-  electronics: { focus: 0.5 },
 } satisfies Record<string, ShopStageSpec>;
+
+/** Playtest (Dec 21): the clothing store shows the engine's moving boutique. While trying clothes on, the player
+ *  stands here (scene px from the place's entry point) in this pose, so the outfit stays in view. Safe to tweak. */
+export const TRY_ON = { pose: ['weight_shift', 'happy'] as const, offset: 0 };

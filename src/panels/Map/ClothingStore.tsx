@@ -11,15 +11,15 @@ import { useMemo, useState } from 'react';
 import { useGameState } from '../../app/useGameState';
 import { ItemPic, bodyFor } from '../../character/ItemPic';
 import { Icon } from '../../components/Icon';
-import { kitWardrobe } from '../../data/character';
 import { ACCESSORY_PARTS, CLOTHING, GRADES, PART_NAMES, WARDROBE_SLOTS, fitsBody, inStock, wearKey, type ClothingItem } from '../../data/clothing';
 import { SHOP_PICTURES } from '../../data/shopPictures.js';
 import { hasReachedTier, itemRidesTrend } from '../../game/selectors';
 import { buyClothing, storePrice } from '../../game/shopping';
 import { equip } from '../../game/style';
 import { SaleNote } from './SaleNote';
-import { SHOP_STAGES } from '../../data/shopStages';
-import { Gel, Glass, Pill, ShopHeader, ShopPic, ShopStage, Price } from './shopKit';
+import { TRY_ON } from '../../data/shopStages';
+import { Gel, Glass, Pill, ShopHeader, ShopPic, ShopScene, Price } from './shopKit';
+import { STORE_SCENE } from '../../data/sceneMap';
 
 type Filter = 'All' | 'Basic' | 'New in' | 'Trendy' | 'Designer' | 'Couture' | 'Owned';
 const FILTERS: Filter[] = ['All', 'Basic', 'New in', 'Trendy', 'Designer', 'Couture', 'Owned'];
@@ -96,9 +96,9 @@ export function ClothingStore({ onBack }: { onBack: () => void }) {
       </ShopHeader>
       <div className="cs-main">
         <div className="cs-win cs-left">
-          <ShopStage src={`${import.meta.env.BASE_URL}shops/scenes/boutique.png`} spec={SHOP_STAGES.boutique} actor={{ look: state.look, wardrobe: kitWardrobe(worn), label: tryOn ? 'You, trying this on' : 'Your outfit' }}>
+          <ShopScene place={STORE_SCENE.clothing} label={tryOn ? 'You, trying this on in the boutique' : 'You in the boutique'} pose={TRY_ON.pose} offset={TRY_ON.offset} wardrobe={worn}>
             <div className="cs-over" style={{ left: 12, top: 12 }}><Glass icon="star">{tryOn ? 'Trying on' : 'Your outfit'}</Glass></div>
-          </ShopStage>
+          </ShopScene>
           <div className="cs-body">
             <div className="cs-fit">
               {wornItems.length ? wornItems.map((c) => (

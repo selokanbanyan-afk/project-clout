@@ -24,7 +24,8 @@ import { homeFurniture, useSceneApi } from '../../world/scene';
 import { SceneView, type ActorSpec } from '../../world/SceneView';
 import { homePlace, scenePiece } from '../../world/StudioScene';
 import { SaleNote } from './SaleNote';
-import { Fact, Gel, Glass, Pill, Seg, ShopHeader, ShopPic, money, Price } from './shopKit';
+import { Fact, Gel, Glass, Pill, Seg, ShopHeader, ShopPic, money, Price, ShopScene, StoreViewButton } from './shopKit';
+import { STORE_SCENE } from '../../data/sceneMap';
 
 /** A piece's picture: by its id, or by the engine piece it draws (older ids such as bean-bag draw seat.bean). */
 const PICS = SHOP_PICTURES.furniture as Record<string, string>;
@@ -41,6 +42,7 @@ export function FurnitureStore({ onBack }: { onBack: () => void }) {
   const [category, setCategory] = useState<FurnitureCategory>('Seating');
   const shelf = FURNITURE.filter((f) => f.category === category);
   const [picked, setPicked] = useState<string>(shelf[0]?.id ?? '');
+  const [browsing, setBrowsing] = useState(true);
   const [room, setRoom] = useState<'empty' | 'mine'>('mine');
   const item = FURNITURE.find((f) => f.id === picked) ?? shelf[0];
 
@@ -81,7 +83,7 @@ export function FurnitureStore({ onBack }: { onBack: () => void }) {
           : 'It stays in storage until you move somewhere with room for it.';
 
   const card = (f: FurnitureItem) => (
-    <button key={f.id} type="button" className={`cs-it ${f.id === item.id ? 'cs-sel' : ''} ${owns(f.id) ? 'cs-own' : ''}`} aria-pressed={f.id === item.id} onClick={() => setPicked(f.id)}>
+    <button key={f.id} type="button" className={`cs-it ${f.id === item.id ? 'cs-sel' : ''} ${owns(f.id) ? 'cs-own' : ''}`} aria-pressed={f.id === item.id} onClick={() => { setBrowsing(false); setPicked(f.id); }}>
       <div className="cs-pic" style={{ ['--pic' as string]: '100px' }}>
         <ShopPic path={furniturePic(f.id)} w={120} h={90} />
         {f.step && <div className="cs-corner"><span className="cs-tag">Step {f.step}</span></div>}
@@ -102,12 +104,20 @@ export function FurnitureStore({ onBack }: { onBack: () => void }) {
       </ShopHeader>
       <div className="cs-main">
         <div className="cs-win cs-left">
-          <div className="cs-stage">
-            <SceneView place={place} actors={actors} motion={motion} label={`${item.name} in your ${home.name}`} fit="cover" className="cs-room" />
-            <div className="cs-over" style={{ left: 12, top: 12 }}>
-              <Seg label="Room" value={room} onChange={setRoom} options={[['empty', 'Empty room'], ['mine', 'With my things']]} />
+          {/* The store itself until the player picks a piece; then the piece in their own room. */}
+          {browsing ? (
+            <ShopScene place={STORE_SCENE.furniture} label="You in the furniture store">
+              <div className="cs-over" style={{ left: 12, top: 12 }}><Glass icon="home">Pick a piece to see it at home</Glass></div>
+            </ShopScene>
+          ) : (
+            <div className="cs-stage">
+              <SceneView place={place} actors={actors} motion={motion} label={`${item.name} in your ${home.name}`} fit="cover" className="cs-room" />
+              <div className="cs-over" style={{ left: 12, top: 12 }}>
+                <Seg label="Room" value={room} onChange={setRoom} options={[['empty', 'Empty room'], ['mine', 'With my things']]} />
+              </div>
+              <StoreViewButton onClick={() => setBrowsing(true)} />
             </div>
-          </div>
+          )}
           <div className="cs-body" style={{ gap: 7 }}>
             <div className="cs-row"><h2>{item.name}</h2><span className="cs-sp" /><span className="cs-num" style={{ fontSize: 18 }}>{money(price(item))}</span></div>
             <div className="cs-row">
@@ -127,7 +137,7 @@ export function FurnitureStore({ onBack }: { onBack: () => void }) {
               <div className="cs-row" style={{ gap: 6 }}>
                 <span style={{ width: 64, fontSize: 13, lineHeight: 1.15 }}>Also fits here</span>
                 {others.map((f) => (
-                  <button key={f.id} type="button" className="cs-it" style={{ flex: 1 }} title={f.name} aria-label={f.name} onClick={() => { setCategory(f.category); setPicked(f.id); }}>
+                  <button key={f.id} type="button" className="cs-it" style={{ flex: 1 }} title={f.name} aria-label={f.name} onClick={() => { setBrowsing(false); setCategory(f.category); setPicked(f.id); }}>
                     <div className="cs-pic" style={{ ['--pic' as string]: '40px', padding: 3 }}><ShopPic path={furniturePic(f.id)} w={80} h={36} /></div>
                   </button>
                 ))}

@@ -20,7 +20,8 @@ import { moveCost, moveHome, resaleValue } from '../../game/home';
 import { lightFor, useSceneApi, type PlaceSpec } from '../../world/scene';
 import { SceneView, type ActorSpec } from '../../world/SceneView';
 import { formatMoney } from '../../utils/format';
-import { Fact, Gel, Glass, Pill, ShopHeader, money } from './shopKit';
+import { Fact, Gel, Glass, Pill, ShopHeader, money, ShopScene, StoreViewButton } from './shopKit';
+import { STORE_SCENE } from '../../data/sceneMap';
 
 const homePic = (id: string): string | undefined => (SHOP_PICTURES.homes as Record<string, string>)[id];
 const PERK_ICON: Record<string, IconName> = { photo: 'style', video: 'play', quiet: 'sleep' };
@@ -39,6 +40,7 @@ export function RealEstateOffice({ onBack }: { onBack: () => void }) {
   const motion = useUiSettings().motion !== 'off';
   const current = findHome(state.owned.homeId);
   const [picked, setPicked] = useState<string>(() => (LISTINGS.find((h) => h.tier === current.tier + 1) ?? current).id);
+  const [browsing, setBrowsing] = useState(true);
   const [perk, setPerk] = useState<'all' | 'photo' | 'video' | 'quiet'>('all');
   const h = LISTINGS.find((x) => x.id === picked) ?? current;
   const live = h.id === current.id;
@@ -74,10 +76,18 @@ export function RealEstateOffice({ onBack }: { onBack: () => void }) {
       </ShopHeader>
       <div className="cs-main">
         <div className="cs-win cs-left cs-wide">
-          <div className="cs-stage">
-            <SceneView place={place} actors={actors} motion={motion} label={`The ${h.name}`} fit="cover" />
-            <div className="cs-over" style={{ right: 12, top: 12 }}><Glass>Tier {h.tier}</Glass></div>
-          </div>
+          {/* The office itself until the player picks a home; then a walk around that home. */}
+          {browsing ? (
+            <ShopScene place={STORE_SCENE.realestate} label="You in the real-estate office">
+              <div className="cs-over" style={{ left: 12, top: 12 }}><Glass icon="home">Pick a home to look around</Glass></div>
+            </ShopScene>
+          ) : (
+            <div className="cs-stage">
+              <SceneView place={place} actors={actors} motion={motion} label={`The ${h.name}`} fit="cover" />
+              <div className="cs-over" style={{ left: 12, top: 12 }}><Glass>Tier {h.tier}</Glass></div>
+              <StoreViewButton onClick={() => setBrowsing(true)} />
+            </div>
+          )}
           <div className="cs-body" style={{ gap: 8 }}>
             <div className="cs-row">
               <h2>{h.name}</h2>
@@ -99,7 +109,7 @@ export function RealEstateOffice({ onBack }: { onBack: () => void }) {
               <div className="cs-row" style={{ gap: 8, alignItems: 'stretch' }}>
                 <div className="cs-sm" style={{ width: 70, display: 'flex', alignItems: 'center', lineHeight: 1.15 }}>Others in this tier</div>
                 {same.map((q) => (
-                  <button key={q.id} type="button" className="cs-it cs-samecard" onClick={() => setPicked(q.id)}>
+                  <button key={q.id} type="button" className="cs-it cs-samecard" onClick={() => { setBrowsing(false); setPicked(q.id); }}>
                     <span className="cs-crop"><img alt="" src={`${import.meta.env.BASE_URL}shops/${homePic(q.id)}`} /></span>
                     <span>{q.name}<br /><span className="cs-num" style={{ fontSize: 12 }}>{money(q.price)}</span></span>
                   </button>
@@ -111,7 +121,7 @@ export function RealEstateOffice({ onBack }: { onBack: () => void }) {
                 <div className="cs-row cs-sum">
                   <div>New home<br /><span className="cs-num">{money(h.price)}</span></div>
                   <span className="cs-num">−</span>
-                  <div>Sell {current.name}<br /><span className="cs-num">{formatMoney(back)}</span></div>
+                  <div title={`Sell ${current.name}`}>Sell yours<br /><span className="cs-num">{formatMoney(back)}</span></div>
                   <span className="cs-num">=</span>
                   <div>{cost >= 0 ? 'You pay' : 'You get back'}<br /><span className="cs-num" style={{ fontSize: 16 }}>{formatMoney(Math.abs(cost))}</span></div>
                 </div>
@@ -129,7 +139,7 @@ export function RealEstateOffice({ onBack }: { onBack: () => void }) {
             <div className="cs-scr">
               <div className="cs-grid cs-auto" style={{ ['--cell' as string]: '150px' }}>
                 {list.map((q) => (
-                  <button key={q.id} type="button" className={`cs-it ${q.id === h.id ? 'cs-sel' : ''}`} aria-pressed={q.id === h.id} onClick={() => setPicked(q.id)}>
+                  <button key={q.id} type="button" className={`cs-it ${q.id === h.id ? 'cs-sel' : ''}`} aria-pressed={q.id === h.id} onClick={() => { setBrowsing(false); setPicked(q.id); }}>
                     <span className="cs-crop cs-homepic">
                       <img alt="" src={`${import.meta.env.BASE_URL}shops/${homePic(q.id)}`} />
                       {q.perk && <span className="cs-corner"><Glass icon={PERK_ICON[q.perk.kind]} className="cs-perk">{perkShort(q)}</Glass></span>}

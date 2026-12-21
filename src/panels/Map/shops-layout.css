@@ -215,3 +215,19 @@
   /* Phone: every equipment card the same height, whatever its name. */
   .ct-shops .cs-gearrow > .cs-it { height: 116px; }
 }
+
+/* ── Live store scenes (playtest Dec 21) ───────────────────────
+   Each store shows its own moving place (ShopScene in shopKit.tsx). Picking an Equipment piece keeps the store
+   behind it, dimmed and softened, with the piece lit on a spotlight in front, so it never blends into the shelves. */
+.ct-shops .cs-stage.cs-live .scene-view { position: absolute; inset: 0; transition: filter .3s ease; }
+.ct-shops .cs-stage.cs-previewing .scene-view { filter: blur(2px) brightness(.5) saturate(.75); }
+.ct-shops .cs-spot { position: absolute; inset: 0; z-index: 1; pointer-events: none;
+  background: radial-gradient(ellipse 42% 56% at 50% 54%, color-mix(in srgb, var(--card) 55%, transparent), transparent 70%); }
+.ct-shops .cs-spot .cs-showcase { filter: drop-shadow(0 10px 14px var(--color-shadow)); }
+.ct-shops .cs-spot .cs-showcase::after { content: ''; position: absolute; left: 30%; right: 30%; bottom: 9%; height: 7%; border-radius: 50%; background: var(--color-shadow); opacity: .7; z-index: -1; }
+.ct-shops .cs-storeview { cursor: pointer; pointer-events: auto; }
+.ct-shops .cs-storeview:hover { filter: brightness(1.15); }
+/* The move sum keeps each part on one line (a long home name ends in …, full in the tooltip), so the pinned buy row stays short. */
+.ct-shops .cs-sum { min-width: 0; flex-wrap: nowrap; line-height: 1.25; }
+.ct-shops .cs-sum > div { min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ct-shops .cs-sum > div:nth-child(3) { flex: 1 1 0; }

@@ -10,8 +10,14 @@
 // whole-number scale where they fit, so the pixels stay sharp.
 // ─────────────────────────────────────────────────────────────
 
-import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { useGameState } from '../../app/useGameState';
+import { useUiSettings } from '../../app/uiSettings';
+import type { RigCharacter } from '../../character/characterAssets';
+import { kitWardrobe, rigCharacter } from '../../data/character';
+import { findHome } from '../../data/homes';
+import { SceneView, type ActorSpec } from '../../world/SceneView';
+import { usePlace } from '../../world/StudioScene';
 import { CharacterView } from '../../character/CharacterView';
 import { Icon } from '../../components/Icon';
 import { SHOP_SCENE, type ShopStageSpec } from '../../data/shopStages';
@@ -171,3 +177,37 @@ export function Fact({ label, children, className = '' }: { label: string; child
 
 /** A price, or Free. */
 export const money = (n: number): string => (n === 0 ? 'Free' : formatMoney(n));
+
+/** A store's own moving place from the scene engine (shoppers, staff, light by day slot), in the same fixed
+ *  3 : 2 stage, with the player in it, standing on the floor with their shadow. Without a `pose` the player
+ *  wanders (click the floor to walk); with one they stand at `offset` and hold it (the clothing store's try-on).
+ *  `wardrobe` dresses them in something else than what they wear (trying clothes on). */
+export function ShopScene({ place: id, label, pose, offset, wardrobe, className = '', children }: {
+  place: string; label: string; pose?: readonly [string, string]; offset?: number;
+  wardrobe?: Parameters<typeof kitWardrobe>[0]; className?: string; children?: ReactNode;
+}) {
+  const state = useGameState();
+  const place = usePlace(state, findHome(state.owned.homeId), id);
+  const motion = useUiSettings().motion !== 'off';
+  const worn = wardrobe ?? state.wardrobe.equipped;
+  const character = useMemo(() => rigCharacter(state.look, kitWardrobe(worn)) as RigCharacter, [state.look, worn]);
+  const actors: ActorSpec[] = useMemo(() => [{
+    key: 'me', character, offset,
+    mode: pose ? { kind: 'pose', pose: pose[0], expression: pose[1] } : { kind: 'wander' },
+  }], [character, pose, offset]);
+  return (
+    <div className={`cs-stage cs-fixed cs-live ${className}`}>
+      <SceneView place={place} actors={actors} motion={motion} label={label} fit="cover" walkOnClick={!pose} />
+      {children}
+    </div>
+  );
+}
+
+/** Back from an item's preview to the store's own scene (top right of a stage). */
+export function StoreViewButton({ onClick }: { onClick: () => void }) {
+  return (
+    <div className="cs-over" style={{ right: 12, top: 12 }}>
+      <button type="button" className="cs-glassp cs-storeview" onClick={onClick}><Icon name="map" size={18} />Store view</button>
+    </div>
+  );
+}
