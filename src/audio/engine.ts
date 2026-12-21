@@ -16,7 +16,7 @@
 // fails, every function here quietly does nothing.
 // ─────────────────────────────────────────────────────────────
 
-import { SFX, type CueId, type Note } from '../config/audioConfig';
+import { DEFAULT_CUE_GAP_MS, SFX, type CueId, type Note } from '../config/audioConfig';
 import { getAudioSettings, subscribeAudioSettings, type AudioSettings } from './audioSettings';
 
 type Graph = { ctx: AudioContext; sfx: GainNode; music: GainNode; noise: AudioBuffer };
@@ -24,7 +24,7 @@ type Graph = { ctx: AudioContext; sfx: GainNode; music: GainNode; noise: AudioBu
 let graph: Graph | null = null;
 let failed = false;
 const lastPlayed = new Map<CueId, number>();
-/** When any cue last played (ms, performance.now), so a plain tap can step aside for a bigger sound. */
+/** When a cue was last triggered (ms, performance.now, the moment of the call, not its delayed start), so a plain tap can step aside for a bigger sound. */
 let lastAnyCue = -Infinity;
 
 /** A slider is linear, our ears are not: squaring the value makes the middle of the slider sound like the middle. */
@@ -80,7 +80,8 @@ subscribeAudioSettings(() => applyLevels(getAudioSettings()));
 /** Make (or wake) the AudioContext. Call from inside a tap or key press. */
 export function unlockAudio(): void {
   const g = build();
-  if (g && g.ctx.state === 'suspended') g.ctx.resume().catch(() => undefined);
+  // Not only 'suspended': iOS can leave it 'interrupted' (a call, another app's audio).
+  if (g && g.ctx.state !== 'running') g.ctx.resume().catch(() => undefined);
 }
 
 /** Audio is running: unlocked by a gesture and not suspended. */
@@ -129,11 +130,13 @@ export function playCue(id: CueId, delayMs = 0): void {
   const s = getAudioSettings();
   if (s.muted || s.sfx <= 0) return;
   const def = SFX[id];
-  const now = performance.now() + delayMs;
-  const gap = ('gap' in def ? def.gap : undefined) ?? 60;
-  if (now - (lastPlayed.get(id) ?? -Infinity) < gap) return;
-  lastPlayed.set(id, now);
-  lastAnyCue = Math.max(lastAnyCue, now);
+  const now = performance.now();
+  // Compare START times (a delayed cue starts later), either way round: two plays of one cue closer than its gap.
+  const startsAt = now + delayMs;
+  const gap = ('gap' in def ? def.gap : undefined) ?? DEFAULT_CUE_GAP_MS;
+  if (Math.abs(startsAt - (lastPlayed.get(id) ?? -Infinity)) < gap) return;
+  lastPlayed.set(id, startsAt);
+  lastAnyCue = now;
   try {
     const start = g.ctx.currentTime + delayMs / 1000;
     for (const n of def.notes) playNote(g, n, start);

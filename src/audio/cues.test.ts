@@ -73,6 +73,13 @@ describe('cuesFor', () => {
     expect(cuesFor(s, next, { calm: true })[1].delayMs).toBe(VAN_SHAKE_MS.calm);
   });
 
+  it('a filmed unboxing finds its box on the result card: no shake there, just the result', () => {
+    const s = base();
+    const pull = { name: 'x', rarity: 'Rare' as const, tier: 't', duplicate: false, tokens: 0 };
+    const next: GameState = { ...s, van: { ...s.van, lastPull: pull }, flow: { phase: 'result', result: {} as never } };
+    expect(ids(s, next)).toEqual(['result']);
+  });
+
   it('a toast speaks only when nothing else did; a new day plays the morning', () => {
     const s = base();
     expect(ids(s, { ...s, toast: 'Hi' })).toEqual(['toast']);

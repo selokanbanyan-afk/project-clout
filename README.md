@@ -211,6 +211,7 @@ idle ──(Action panel)──► mini-game (manual) or straight on (automatic)
     ├── dock/             The navigation
     ├── panels/           PanelFrame + Action, Flaunt, Map (five places), Team, Style, Home, Goals, Profile,
     │                     Settings, Appearance, Cash breakdown and the character Creator
+    ├── audio/            Sound: the engine, the cue rules, Sound settings (sounds are tuned in config/audioConfig.ts)
     ├── flow/             Day-flow screens and the mini-games (flow/minigames/; the package's twelve load from public/minigames/)
     ├── story/            The title screen (M13); story cards and Brian's pop-ups to come
     ├── components/       Small reusable pieces: Button, ActionButtons, ItemCard, Modal, Icon, HeatMeter, Bits …
@@ -261,6 +262,7 @@ config/ + data/  →  game/store.ts  →  app/useGameState.ts  →  HUD, day tra
 - `src/styles/tokens.css`: colours, spacing, sizes and fonts for every theme.
 - `src/config/*.ts`: tuning values (living costs, tiers, bands, trend bonus, event rates, wages …).
 - `src/data/*.ts`: jobs, content types, events, creators, brands, clothing, furniture, homes, equipment, Van boxes and more. Also the composer's pose families (`look.ts`), the captions for each place and tone (`captions.ts`), where other creators shoot, their caption tone and the place hashtags (`postScenes.ts`), Home customisation (`homes.ts`, end of the file), pets (`pets.ts`) and the character options (`character.ts`).
+- `src/config/audioConfig.ts`: every sound effect as a few notes (pitch, length, loudness). Change a number, reload, tap.
 - `TREND_TIMING` in `src/config/contentConfig.ts`: how often trends run and for how long.
 - New clothing prices and grades: edit `scripts/character/gen_kit_catalog.py` and re-run it (it writes `src/data/kitCatalog.ts`).
 - `HOLIDAYS` near the top of `src/panels/Map/town-map/town-map.js`: which calendar days the town shows a holiday look (the only lines of that file meant to be edited).
@@ -306,6 +308,7 @@ On purpose, for now:
 - **Anniversary events and the late-game deck;** milestone events (total hate, eight billion fans).
 - **Product Reviewer** niche; the new niches' peak-season events and event decks.
 - **Tutorial:** after the mid-testing period.
+- **Music:** sound effects play (ADR-068); the soundtrack is step 2.
 - **Backend, accounts and monetization:** none in the first release (ADR-002).
 - `src/game/tools.ts` (Prototype tools) is for testing only and will be removed.
 

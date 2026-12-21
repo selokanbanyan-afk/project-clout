@@ -24,12 +24,13 @@ export function AudioControl() {
           type="range" min={0} max={100} step={5}
           value={Math.round(sfx * 100)}
           disabled={muted}
+          aria-label="Effects volume"
           aria-valuetext={`${Math.round(sfx * 100)}%`}
           data-sfx="none"
           onChange={(e) => setAudioSettings({ sfx: Number(e.target.value) / 100 })}
           // Let go of the slider: hear the new level.
           onPointerUp={() => playCue('coin')}
-          onKeyUp={() => playCue('tap')}
+          onKeyUp={(e) => { if (/^(Arrow|Home|End|Page)/.test(e.key)) playCue('tap'); }}
         />
         <span className="audio-control__value">{Math.round(sfx * 100)}%</span>
       </label>

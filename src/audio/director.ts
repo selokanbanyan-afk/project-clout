@@ -2,7 +2,8 @@
 // AUDIO DIRECTOR (v0.10, ADR-068): decides WHEN sounds play.
 // startAudio() runs once in main.tsx and sets up three listeners:
 //
-// 1. The first tap or key press unlocks audio (browsers require it).
+// 1. The first tap or key press unlocks audio (browsers require it),
+//    and every later one wakes it if the system paused it.
 // 2. The game state: every change goes through game/store's
 //    updateState, so one subscriber hears everything that happens
 //    and asks audio/cues.ts what it should sound like. Quiet while a
@@ -18,7 +19,7 @@
 // Interface code only: src/game never imports this.
 // ─────────────────────────────────────────────────────────────
 
-import { SFX, type CueId } from '../config/audioConfig';
+import { SFX, TAP_YIELD_MS, type CueId } from '../config/audioConfig';
 import { getFront } from '../app/front';
 import { getUiSettings } from '../app/uiSettings';
 import { getState, subscribe } from '../game/store';
@@ -41,17 +42,18 @@ function onClick(event: MouseEvent): void {
   if (own === 'none') return;
   if (isCue(own)) { playCue(own); return; }
   // The click already made a bigger sound (a panel opened, a purchase, CREATE…): no tap on top.
-  if (cuePlayedWithin(120)) return;
+  if (cuePlayedWithin(TAP_YIELD_MS)) return;
   const choice = el.matches('[role="tab"], [role="radio"], .segb, .tab');
   playCue(choice ? 'tab' : 'tap');
 }
 
 function onPointerDown(event: PointerEvent): void {
-  unlockAudio();
   const t = event.target instanceof Element ? event.target : null;
   if (!t) return;
   // Something locked or unavailable: a soft "no".
-  const locked = t.closest(':disabled, [aria-disabled="true"]') ?? t.closest('.lockable:has(.lock-overlay)');
+  // (Not :has(): older Safari and Firefox throw on it.) Best effort: some browsers send no pointer events to disabled buttons.
+  const lockable = t.closest('.lockable');
+  const locked = t.closest(':disabled, [aria-disabled="true"]') ?? (lockable?.querySelector('.lock-overlay') ? lockable : null);
   if (locked && !locked.closest('[data-sfx="none"]')) playCue('locked');
 }
 
@@ -62,7 +64,9 @@ export function startAudio(): void {
 
   // Capture phase: hears the press before any component can stop it.
   window.addEventListener('pointerdown', onPointerDown, true);
-  window.addEventListener('keydown', unlockAudio, true);
+  // Unlocking needs a real gesture: a touch counts only when the finger lifts (pointerup / touchend),
+  // a mouse on press, a key on press. iOS wants resume() inside that very handler. Cheap once running.
+  for (const ev of ['pointerdown', 'pointerup', 'touchend', 'click', 'keydown'] as const) window.addEventListener(ev, unlockAudio, true);
   // Bubble phase on the document: runs AFTER React's handlers, so a bigger sound they caused is already playing.
   document.addEventListener('click', onClick);
 

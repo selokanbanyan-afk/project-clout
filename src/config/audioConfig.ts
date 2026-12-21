@@ -97,5 +97,11 @@ export const AUDIO_DEFAULTS = { music: 0.6, sfx: 0.8, muted: false };
 /** How long the Van box shakes before the find shows (panels/Map/VanStore.tsx); `calm` = motion Off. */
 export const VAN_SHAKE_MS = { full: 1100, calm: 150 };
 
+/** The shortest time between two plays of one cue when it sets no `gap` (ms). */
+export const DEFAULT_CUE_GAP_MS = 60;
+
+/** A button's tap is skipped when its click already made a sound this recently (ms). */
+export const TAP_YIELD_MS = 120;
+
 /** A cue that follows another in the same moment waits this long, so the two don't blur together (ms). */
 export const CUE_STAGGER_MS = 350;

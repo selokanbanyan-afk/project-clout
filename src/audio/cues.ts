@@ -67,8 +67,9 @@ export function cuesFor(prev: GameState, next: GameState, opts: { calm: boolean 
   if (bandIndex(next) > bandIndex(prev)) out.push({ id: 'heat' });
 
   // ── The Van: the box shakes, then the find by rarity ──
+  // Only in the Van itself (flow idle): a filmed unboxing finds its box during the result card, where nothing shakes.
   const pull = next.van.lastPull;
-  if (pull && pull !== prev.van.lastPull) {
+  if (pull && pull !== prev.van.lastPull && a.phase === 'idle' && b.phase === 'idle') {
     // The money for a box is part of opening it: drop the 'buy' so the shake is heard clearly.
     const buy = out.findIndex((c) => c.id === 'buy');
     if (buy >= 0) out.splice(buy, 1);
