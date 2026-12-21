@@ -26,6 +26,10 @@ export type Env = {
   S: number;
   shot: Shot;
   zoom: number;
+  /** The set point (at depth 1) in the view's top left corner: set x − ox = view x. */
+  ox: number; oy: number;
+  /** The view's size in its own pixels. */
+  vw: number; vh: number;
 };
 export type LayerDef = {
   id: string;
@@ -47,7 +51,7 @@ export type Shot = {
   /** Shake in screen pixels, fading over `shakeMs`. */
   shake?: number; shakeMs?: number;
   /** The subject's x: on an upright (phone) screen the camera centres on it. */
-  focus?: number | (() => number);
+  focus?: number | ((T: number) => number);
   /** A camera that follows something (overrides from/to). */
   track?: () => Cam;
   /** Drawn over the picture, in the view's own pixels (a phone's camera screen, a vignette). */
@@ -69,6 +73,8 @@ export type Timeline = {
   /** When the card's action is over (real ms): a click before this jumps here. Default: 2.5 s into the last shot. */
   end?: number;
   reset: () => void;
+  /** Drawn over every shot, in the view's own pixels (speech bubbles, big lettering). */
+  hud?: (ctx: Ctx, env: Env) => void;
 };
 
 const EASE = {
@@ -203,7 +209,7 @@ export class Stage {
     const z = shot.zoom ?? 1;
     const k = EASE[shot.ease ?? 'inOut'](Math.min(1, Math.max(0, (T - shot.at) / shot.dur)));
     const cam: Cam = shot.track ? shot.track() : { x: shot.from.x + (shot.to.x - shot.from.x) * k, y: shot.from.y + (shot.to.y - shot.from.y) * k };
-    if (shot.focus !== undefined && this.W < this.H * 1.1) cam.x = typeof shot.focus === 'function' ? shot.focus() : shot.focus;
+    if (shot.focus !== undefined && this.W < this.H * 1.1) cam.x = typeof shot.focus === 'function' ? shot.focus(T) : shot.focus;
 
     // The view: the frame itself, or half of it for a 2× shot.
     const vw = Math.ceil(this.W / z), vh = Math.ceil(this.H / z);
@@ -224,7 +230,7 @@ export class Stage {
       if (age < len) { const a = shot.shake * (1 - age / len); sx = Math.round(Math.sin(T * 0.091) * a); sy = Math.round(Math.cos(T * 0.137) * a * 0.6); }
     }
 
-    const env: Env = { T, S: this.S, shot, zoom: z };
+    const env: Env = { T, S: this.S, shot, zoom: z, ox: Math.round(cam.x - vw / 2) - sx, oy: Math.round(cam.y - vh * this.aim) - sy, vw, vh };
     const { ref } = set;
     for (const layer of set.layers) {
       const lx = Math.round(cam.x * layer.p + (1 - layer.p) * ref.x - vw / 2) - sx;
@@ -236,6 +242,7 @@ export class Stage {
     }
     target.setTransform(1, 0, 0, 1, 0, 0);
     shot.overlay?.(target, vw, vh, env);
+    tl.hud?.(target, env);
 
     if (this.debug) {
       const d = target.getImageData(0, 0, vw, vh).data;

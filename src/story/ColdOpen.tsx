@@ -42,7 +42,7 @@ const TYPE_MS = 26; // per letter
 // ── The text: marks, then letter by letter ──
 
 /** *italic*, **bold**, ***both***, ^^the shout^^ → elements. */
-function marked(text: string): ReactNode {
+export function marked(text: string): ReactNode {
   const out: ReactNode[] = [];
   const re = /\*\*\*(.+?)\*\*\*|\*\*(.+?)\*\*|\*(.+?)\*|\^\^(.+?)\^\^/g;
   let last = 0, m: RegExpExecArray | null, k = 0;
@@ -60,7 +60,7 @@ function marked(text: string): ReactNode {
 
 /** Splits text into letters, each appearing a little after the last (in CSS, so a skipped card shows them all).
  *  Returns the letters and when the last appears (ms). The shout waits for `holdShoutAt`. */
-function typed(text: ReactNode, start: number, holdShoutAt?: number): { node: ReactNode; end: number } {
+export function typed(text: ReactNode, start: number, holdShoutAt?: number): { node: ReactNode; end: number } {
   let t = start, key = 0;
   const walk = (n: ReactNode, inShout: boolean): ReactNode => {
     if (typeof n === 'string') return [...n].map((ch) => {

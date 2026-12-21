@@ -27,9 +27,25 @@ export type Light = {
   rims?: { side: 1 | -1; color: RGB; k: number; width?: number }[];
   /** Draw as a dark shape (only the rims show): someone we shouldn't see yet. */
   silhouette?: RGB;
+  /** Cast in metal: dark, middle and light; the drawing's own shading picks between them (a statue). */
+  metal?: [RGB, RGB, RGB];
 };
 
 const clone = (s: Sk): Sk => JSON.parse(JSON.stringify(s));
+
+/** Puts a hand at (x, y): the shoulder stays where the pose has it, the elbow bends out (or down). The rig's own arm lengths. */
+function reach(s: Sk, side: 'l' | 'r', x: number, y: number, hand = 'fist', down = false): void {
+  const [ax, ay] = s.arm[side][0], [A, B] = [22, 20], k = side === 'l' ? -1 : 1;
+  let dx = x - ax, dy = y - ay;
+  const d0 = Math.hypot(dx, dy) || 0.01, d = Math.min(A + B - 0.1, Math.max(2.5, d0));
+  dx *= d / d0; dy *= d / d0;
+  const m = (A * A - B * B + d * d) / (2 * d), h = Math.sqrt(Math.max(0, A * A - m * m)), mx = ax + (dx / d) * m, my = ay + (dy / d) * m;
+  const p = [mx - (dy / d) * h, my + (dx / d) * h], q = [mx + (dy / d) * h, my - (dx / d) * h];
+  s.arm[side] = [[ax, ay], (down ? p[1] > q[1] : p[0] * k > q[0] * k) ? p : q, [ax + dx, ay + dy]];
+  s.hands = { ...s.hands, [side]: hand };
+}
+/** A pose from another one with its hands moved. */
+const posed = (move: (s: Sk) => void) => (b: Sk): Sk => { const s = clone(b); s.prop = undefined; s.behind = undefined; move(s); return s; };
 
 /** Poses made from the rig's joints. Coordinates are the rig's frame (128 × 192, feet at y 186). */
 export const CUSTOM: Record<string, (base: Sk) => Sk> = {
@@ -83,8 +99,35 @@ export const CUSTOM: Record<string, (base: Sk) => Sk> = {
   carryB: (b) => { const s = clone(b); s.prop = undefined; s.hip = [0, 1]; s.leg.r[1][1] -= 5; s.leg.r[2][1] -= 9; s.leg.r[2][0] -= 2; return s; },
   /** The tray pose with the tray taken out (the cutscene draws its own tower of glasses). */
   carry: (b) => b,
+  // For the tier and milestone cutscenes. The hands are where a prop is drawn (see anchor()).
+  /** Holding something out to somebody on the right of the picture. */
+  offer: posed((s) => reach(s, 'r', 106, 86, 'hold', true)),
+  /** Aiming a shop scanner to the left, over the counter; and holding it, waiting. */
+  scan: posed((s) => { reach(s, 'l', 26, 80, 'hold', true); reach(s, 'r', 82, 114); }),
+  scanrest: posed((s) => { reach(s, 'l', 30, 88, 'hold', true); reach(s, 'r', 82, 114); }),
+  /** The cup at the lips. */
+  sip: posed((s) => { reach(s, 'r', 72, 63, 'hold'); s.head = [-1, -1]; }),
+  /** A telephone at the ear. */
+  call: posed((s) => { reach(s, 'r', 79, 56, 'hold'); reach(s, 'l', 60, 96); }),
+  /** Holding something up in front, a hand at each shoulder of it. */
+  holdup: posed((s) => { reach(s, 'l', 42, 86, 'fist'); reach(s, 'r', 86, 86, 'fist'); }),
+  /** Both hands on the cheeks. */
+  gasp: posed((s) => { reach(s, 'l', 54, 63, 'open'); reach(s, 'r', 74, 63, 'open'); }),
+  /** A sign on a stick, held in front. */
+  sign: posed((s) => reach(s, 'r', 88, 98, 'hold')),
+  /** Something very small and very heavy, in both hands. */
+  heavy: posed((s) => { s.chest = [0, 5]; s.head = [0, 7]; s.hip = [0, 3]; for (const k of ['l', 'r']) s.arm[k][0][1] += 5; reach(s, 'l', 60, 114, 'hold'); reach(s, 'r', 68, 114, 'hold'); s.leg.l[1][0] -= 5; s.leg.r[1][0] += 5; }),
+  /** Hands wide of the hips, about to draw. */
+  ready: posed((s) => { reach(s, 'l', 36, 104, 'open'); reach(s, 'r', 92, 104, 'open'); }),
+  /** Down on one knee, both hands on something low on the right (mirror it for the left). */
+  kneel: posed((s) => {
+    const D = 34;
+    s.chest = [6, D]; s.head = [8, D + 1]; s.hip = [0, D]; s.arm.l[0] = [s.arm.l[0][0] + 6, s.arm.l[0][1] + D]; s.arm.r[0] = [s.arm.r[0][0] + 6, s.arm.r[0][1] + D];
+    reach(s, 'l', 92, 146, 'fist', true); reach(s, 'r', 104, 140, 'fist', true);
+    s.leg.l = [[58, 113 + D], [48, 174], [30, 178]]; s.leg.r = [[70, 113 + D], [88, 150], [86, 177]];
+  }),
 };
-const CUSTOM_BASE: Record<string, string> = { trip: 'stand', caught: 'stand', carry: 'tray', carryA: 'tray', carryB: 'tray', flail: 'stand', backstep: 'stand' };
+const CUSTOM_BASE: Record<string, string> = { trip: 'stand', caught: 'stand', carry: 'tray', carryA: 'tray', carryB: 'tray', flail: 'stand', backstep: 'stand', offer: 'stand', scan: 'stand', scanrest: 'stand', sip: 'hold', call: 'stand', holdup: 'stand', gasp: 'stand', sign: 'stand', heavy: 'stand', ready: 'stand', kneel: 'stand' };
 
 const BLEND = 0.3;
 
@@ -171,7 +214,14 @@ export class Actor {
 
   /** Where a hand or the head is, in the set (after the last drawing). */
   anchor(which: 'handL' | 'handR' | 'head' | 'chest'): [number, number] {
-    if (this.side) return [this.x + this.dir * 16, this.y + this.lift - 104 - Math.round(Math.abs(Math.sin((this.dist / CT.stride) * Math.PI * 2)) * 2)];
+    if (this.side) {
+      // The walk's own arithmetic (the rig's side view): the near arm swings with one leg, the far arm with the other.
+      const p = this.dist / CT.stride, b = Math.round((1 + Math.cos(p * Math.PI * 4)) * this.gait * 0.9);
+      if (which === 'head') return [this.x, this.y + this.lift - 146 + b];
+      if (which === 'chest') return [this.x, this.y + this.lift - 100 + b];
+      const near = (which === 'handL') === this.dir > 0, sw = -Math.cos((near ? p : p + 0.5) * Math.PI * 2) * 0.44 * this.gait + 0.02, t2 = sw + 0.22 + Math.max(0, sw) * 0.8;
+      return [this.x + this.dir * (22 * Math.sin(sw) + 20 * Math.sin(t2)), this.y + this.lift - 108 + b + 22 * Math.cos(sw) + 20 * Math.cos(t2)];
+    }
     if (!this.g) this.solve();
     const g = this.g;
     let fx = 64, fy = 40;
@@ -183,6 +233,14 @@ export class Actor {
     }
     if (this.flip) fx = 127 - fx;
     return [this.x - 64 + fx, this.y + this.lift - 186 + fy];
+  }
+
+  /** The near shoe's laces while walking (the rig's own step), or a standing shoe's. */
+  lace(side: 'l' | 'r' = 'r'): [number, number] {
+    if (!this.side) return [this.x + (side === 'l' ? -6 : 6), this.y - 6];
+    const a = 15.4 * this.gait, p0 = this.dist / CT.stride, p = p0 - Math.floor(p0), k = (p - 0.55) / 0.45, e = k * k * (3 - 2 * k);
+    const [fx, fy] = p <= 0.55 ? [a - (2 * a * p) / 0.55, -9 - Math.max(0, p - 0.34) * 24] : [-a + 2 * a * e, -9 - 4 * Math.sin(k * Math.PI) - 5 * (1 - e)];
+    return [this.x + this.dir * (fx + 5), this.y + this.lift + fy + 3];
   }
 
   private render(): void {
@@ -204,6 +262,9 @@ export class Actor {
     } else this.ctx.putImageData(img, 0, 0);
   }
 
+  /** The picture itself (128 × 192), for drawing it some other way: lying down, on a wall. */
+  picture(): HTMLCanvasElement { this.render(); return this.canvas; }
+
   draw(ctx: Ctx): void {
     if (!this.visible) return;
     this.render();
@@ -223,6 +284,10 @@ function shade(img: ImageData, L: Light, flipped: boolean, wet: number, tick: nu
     const o = i * 4;
     let r = d[o] * L.tint[0], g = d[o + 1] * L.tint[1], b = d[o + 2] * L.tint[2];
     if (L.silhouette) [r, g, b] = L.silhouette;
+    if (L.metal) {
+      const v = Math.min(1, (d[o] * 0.35 + d[o + 1] * 0.45 + d[o + 2] * 0.2) / 200 + 0.12), i0 = v < 0.5 ? 0 : 1, k = v * 2 - i0;
+      [r, g, b] = [0, 1, 2].map((c) => L.metal![i0][c] + (L.metal![i0 + 1][c] - L.metal![i0][c]) * k);
+    }
     for (const rim of L.rims ?? []) {
       // The picture is mirrored after this pass, so a light on the right is on the left here.
       const side = flipped ? -rim.side : rim.side;

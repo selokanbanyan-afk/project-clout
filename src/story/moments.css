@@ -1,0 +1,22 @@
+/* ─────────────────────────────────────────────────────────────
+   MOMENTS: the title card after a tier or milestone cutscene. The rest
+   of the screen is the cold open's (coldopen.css). Theme tokens only.
+   ───────────────────────────────────────────────────────────── */
+.st--moment { z-index: 60; }
+.st--moment.is-card .st-vignette { background: radial-gradient(120% 100% at 50% 50%, color-mix(in srgb, var(--story-night) 45%, transparent), color-mix(in srgb, var(--story-night) 88%, transparent)); }
+.mo-card { position: absolute; inset: 7vh 0; z-index: 7; display: grid; align-content: center; justify-items: center; gap: 16px; padding: 16px; overflow: auto; text-align: center; }
+.mo-kicker { padding: 7px 16px; border-radius: 999px; background: var(--color-action); color: var(--story-white); font: 400 13px/1 var(--fd); letter-spacing: .14em; text-transform: uppercase; animation: st-pop .35s cubic-bezier(.2,1.6,.4,1) both; }
+.mo-title { margin: 0; font: 400 clamp(36px, 8vw, 96px)/1 var(--fd); color: var(--story-white); text-wrap: balance; text-shadow: 0 4px 0 color-mix(in srgb, var(--color-plate) 80%, var(--story-night)), 0 10px 30px color-mix(in srgb, var(--story-night) 80%, transparent); }
+.mo-title span { display: inline-block; margin: 0 .14em; animation: mo-slam .4s cubic-bezier(.2,1.2,.3,1) both; }
+.mo-body { display: grid; gap: 12px; width: min(560px, 100%); box-sizing: border-box; padding: 16px 20px; border-radius: 20px; background: var(--card); color: var(--ink); box-shadow: inset 0 0 0 2px var(--rim), 0 14px 34px color-mix(in srgb, var(--story-night) 60%, transparent); text-align: left; animation: st-up .35s .35s both; }
+.mo-said { display: flex; gap: 12px; align-items: center; margin: 0; font: 400 16px/1.4 var(--fb); }
+.mo-said > :first-child { flex: none; width: 44px; height: 44px; border-radius: 50%; overflow: hidden; background: var(--surface2); }
+.mo-said b { display: block; font-size: 13px; }
+.mo-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.mo-row b { font: 700 13px/1 var(--fb); }
+.mo-chip { padding: 7px 12px; border-radius: 999px; background: var(--surface2); font: 600 14px/1.2 var(--fb); }
+.mo-chip--gift { background: var(--color-action); color: var(--story-white); }
+.mo-go { min-width: 200px; min-height: 52px; font-size: 17px; animation: st-up .35s .55s both; }
+@keyframes mo-slam { from { opacity: 0; transform: scale(2.4) rotate(-3deg); } }
+.st--moment.is-still :is(.mo-title span, .mo-kicker, .mo-body, .mo-go) { animation: none; }
+@media (max-width: 520px) { .mo-card { gap: 12px; } .mo-body { padding: 14px 16px; } }

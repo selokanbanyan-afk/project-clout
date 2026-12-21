@@ -17,7 +17,7 @@ A game screen, not a website or dashboard. Independent layers, combined only in 
 - The Map screen is the isometric town module (`panels/Map/town-map/`, never edited; ADR-052).
 - The shops (`panels/Map/`, ADR-064): the lead's pages, classes prefixed `cs-` inside `.ct-shops` (`shops.css` is generated: change `shops-layout.css`); pictures in `public/shops/`. Pets come only from the Van: one per species, repeats unlock skins. The Van sells only in the Night slot (`vanOpen`).
 - `src/panels/`: sheets take the side column (Action, Style, Profile, Settings, Goals, Appearance, Cash); full screens (Flaunt, Map, Team, Home, Creator) take everything between the browser bar and the navigation.
-- `src/story/`: the title screen, the cold open and bridge (cutscenes from `story/cinema/`: our own pixel renderer, one pixel size, art made with pxl in `cinema/art/`; the player is a silhouette until the creator), story cards and Brian's tutorial on screen (`TutorialLayer`: pop-ups, tip strip, pointer, lock; M13). `app/front.ts` says what is in front of the game. Pointer targets are `data-tut="…"` attributes: keep them when restyling.
+- `src/story/`: the title screen, the cold open and bridge (cutscenes from `story/cinema/`: our own pixel renderer, one pixel size, art made with pxl in `cinema/art/`; the player is a silhouette until the creator), the tier and milestone cutscenes (`MomentPlayer.tsx`, `cinema/moments/`, words in `data/story/moments.ts`; ADR-066), story cards and Brian's tutorial on screen (`TutorialLayer`: pop-ups, tip strip, pointer, lock; M13). `app/front.ts` says what is in front of the game. Pointer targets are `data-tut="…"` attributes: keep them when restyling.
 - `src/flow/`: day-flow screens driven by `flow.phase` (mini-game, result, celebration, milestone, event, moderation, tally). Twelve actions play the lead's mini-game package (`public/minigames/`, never edited; `flow/minigames/PackageGame.tsx` runs each in a shadow root; ADR-061).
 
 Three different things, never confuse them: the **Studio** (main screen), **Home** (housing system: tiers, slots, pets), the **Home furniture store** (a Map destination).
@@ -41,7 +41,7 @@ Testers play on Cloudflare (the Worker `project-clout-playtest`, static files fr
 
 ## Stack
 
-React 19 + TypeScript + Vite. Plain CSS with design tokens. No router, no state library, no CSS framework, no Phaser (the character uses the package runtime on a canvas). Vitest for tests. Decisions are in `docs/ARCHITECTURE_DECISIONS.md` (ADR-001 to ADR-065).
+React 19 + TypeScript + Vite. Plain CSS with design tokens. No router, no state library, no CSS framework, no Phaser (the character uses the package runtime on a canvas). Vitest for tests. Decisions are in `docs/ARCHITECTURE_DECISIONS.md` (ADR-001 to ADR-066).
 
 ## Rules
 
