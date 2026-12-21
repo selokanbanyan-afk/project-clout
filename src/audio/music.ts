@@ -13,15 +13,23 @@
 // It never throws: a file that fails to load just means no music.
 // ─────────────────────────────────────────────────────────────
 
-import { MUSIC, MUSIC_DUCK, MUSIC_FADE_MS, type MusicId } from '../config/audioConfig';
+import { MUSIC, MUSIC_DUCK, MUSIC_DUCK_GLIDE_S, MUSIC_FADE_MS, MUSIC_RETRY_MS, type MusicId } from '../config/audioConfig';
 import { getAudioSettings, subscribeAudioSettings } from './audioSettings';
 import { musicBus, onAudioState } from './engine';
 
 const BASE = `${import.meta.env.BASE_URL}audio/music/`;
+/** A track never starts closer than this to its file's end (seconds). */
+const END_MARGIN_S = 0.5;
 
 type Playing = { id: MusicId; src: AudioBufferSourceNode; gain: GainNode; startedAt: number; offset: number };
 
 const buffers = new Map<MusicId, Promise<AudioBuffer | null>>();
+/** Tracks already decoded and ready to start at once (the sting needs this). */
+const ready = new Map<MusicId, AudioBuffer>();
+/** Failed loads so far, per track (for the retry waits). */
+const failures = new Map<MusicId, number>();
+/** Tracks fading out: if one is wanted again before it's gone, it comes back up instead of starting a second copy. */
+const fading = new Map<MusicId, { p: Playing; timer: number }>();
 /** Where each track was when it last stopped (seconds into the file). */
 const resumeAt = new Map<MusicId, number>();
 let wanted: MusicId | null = null;
@@ -39,7 +47,15 @@ function load(id: MusicId): Promise<AudioBuffer | null> {
     p = fetch(BASE + MUSIC[id].file)
       .then((r) => (r.ok ? r.arrayBuffer() : Promise.reject(new Error(String(r.status)))))
       .then((data) => bus.ctx.decodeAudioData(data))
-      .catch(() => { buffers.delete(id); return null; });
+      .then((buffer) => { ready.set(id, buffer); failures.delete(id); return buffer; })
+      .catch(() => {
+        // Forget the failure so a later call fetches again; while the track is still wanted, try again soon.
+        buffers.delete(id);
+        const n = failures.get(id) ?? 0;
+        failures.set(id, n + 1);
+        if (n < MUSIC_RETRY_MS.length) window.setTimeout(() => { if (wanted === id) refresh(); }, MUSIC_RETRY_MS[n]);
+        return null;
+      });
     buffers.set(id, p);
   }
   return p;
@@ -63,14 +79,15 @@ function applyDuck(): void {
   const node = duckOut();
   if (!bus || !node) return;
   const low = ducked || bus.ctx.currentTime < stingUntil;
-  node.gain.setTargetAtTime(low ? MUSIC_DUCK : 1, bus.ctx.currentTime, 0.25);
+  node.gain.setTargetAtTime(low ? MUSIC_DUCK : 1, bus.ctx.currentTime, MUSIC_DUCK_GLIDE_S);
 }
 
 /** Seconds into the file the playing track is at now (inside its loop once it has looped). */
 function position(p: Playing, now: number): number {
   const loop = MUSIC[p.id].loop;
   let t = p.offset + (now - p.startedAt);
-  if (loop && t > loop.end) t = loop.start + ((t - loop.start) % (loop.end - loop.start));
+  const end = loop && p.src.buffer ? Math.min(loop.end, p.src.buffer.duration) : loop?.end;
+  if (loop && end && t > end) t = loop.start + ((t - loop.start) % (end - loop.start));
   return t;
 }
 
@@ -84,15 +101,47 @@ function stop(fadeMs: number): void {
   p.gain.gain.cancelScheduledValues(now);
   p.gain.gain.setValueAtTime(p.gain.gain.value, now);
   p.gain.gain.linearRampToValueAtTime(0, now + fadeMs / 1000);
-  try { p.src.stop(now + fadeMs / 1000 + 0.05); } catch { /* already stopped */ }
+  // Stopped for good only once the fade is over (a timer, so it can still be called back up).
+  const timer = window.setTimeout(() => {
+    fading.delete(p.id);
+    try { p.src.stop(); } catch { /* already stopped */ }
+    p.src.disconnect();
+  }, fadeMs + 100);
+  // An older copy of this track still fading: end it now (only one copy fades at a time).
+  const older = fading.get(p.id);
+  if (older) {
+    window.clearTimeout(older.timer);
+    try { older.p.src.stop(); } catch { /* already stopped */ }
+    older.p.src.disconnect();
+  }
+  fading.set(p.id, { p, timer });
+}
+
+/** The wanted track is still fading out: bring it back up where it is, no second copy. */
+function revive(id: MusicId): boolean {
+  const bus = musicBus();
+  const f = fading.get(id);
+  if (!bus || !f) return false;
+  window.clearTimeout(f.timer);
+  fading.delete(id);
+  stop(MUSIC_FADE_MS);
+  const now = bus.ctx.currentTime;
+  const g = f.p.gain.gain;
+  g.cancelScheduledValues(now);
+  g.setValueAtTime(g.value, now);
+  g.linearRampToValueAtTime(MUSIC[id].gain, now + MUSIC_FADE_MS / 1000);
+  playing = f.p;
+  return true;
 }
 
 async function start(id: MusicId): Promise<void> {
+  if (revive(id)) return;
   const buffer = await load(id);
   const bus = musicBus();
   const out = duckOut();
-  // Something else was asked for while this loaded, or audio went away: drop it.
-  if (!buffer || !bus || !out || wanted !== id || playing?.id === id || bus.ctx.state !== 'running') return;
+  // Something else was asked for while this loaded, sound was turned off, or audio went away: drop it.
+  if (!buffer || !bus || !out || wanted !== id || playing?.id === id || !audible() || bus.ctx.state !== 'running') return;
+  if (revive(id)) return;
   stop(MUSIC_FADE_MS);
   const def = MUSIC[id];
   const src = bus.ctx.createBufferSource();
@@ -107,9 +156,9 @@ async function start(id: MusicId): Promise<void> {
   gain.gain.setValueAtTime(0, now);
   gain.gain.linearRampToValueAtTime(def.gain, now + MUSIC_FADE_MS / 1000);
   src.connect(gain).connect(out);
-  const offset = Math.min(resumeAt.get(id) ?? 0, buffer.duration - 0.5);
-  src.start(now, Math.max(0, offset));
-  playing = { id, src, gain, startedAt: now, offset: Math.max(0, offset) };
+  const offset = Math.max(0, Math.min(resumeAt.get(id) ?? 0, buffer.duration - END_MARGIN_S));
+  src.start(now, offset);
+  playing = { id, src, gain, startedAt: now, offset };
 }
 
 function refresh(): void {
@@ -131,24 +180,27 @@ export function setMusicDuck(on: boolean): void {
   applyDuck();
 }
 
-/** Play a one-shot (the celebration) over the ducked music. Returns false when it can't (no music), so the caller can use a sound effect instead. */
-export function playSting(id: MusicId): boolean {
+/**
+ * Play a one-shot (the celebration) over the ducked music, `delayMs` from now. Only when it is
+ * already loaded: returns false otherwise (or with music off), so the caller plays a sound effect
+ * instead and a tier is never silent. A miss fetches it for next time.
+ */
+export function playSting(id: MusicId, delayMs = 0): boolean {
   const bus = musicBus();
-  const out = duckOut();
-  if (!bus || !out || !audible() || bus.ctx.state !== 'running') return false;
-  void load(id).then((buffer) => {
-    if (!buffer) return;
-    const src = bus.ctx.createBufferSource();
-    src.buffer = buffer;
-    const gain = bus.ctx.createGain();
-    gain.gain.value = MUSIC[id].gain;
-    // Straight to the Music bus, past the duck: the sting is the one thing not lowered.
-    src.connect(gain).connect(bus.out);
-    stingUntil = bus.ctx.currentTime + buffer.duration;
-    applyDuck();
-    src.start();
-    src.onended = () => applyDuck();
-  });
+  const buffer = ready.get(id);
+  if (!bus || !audible() || bus.ctx.state !== 'running') return false;
+  if (!buffer) { void load(id); return false; }
+  const src = bus.ctx.createBufferSource();
+  src.buffer = buffer;
+  const gain = bus.ctx.createGain();
+  gain.gain.value = MUSIC[id].gain;
+  // Straight to the Music bus, past the duck: the sting is the one thing not lowered.
+  src.connect(gain).connect(bus.out);
+  const at = bus.ctx.currentTime + delayMs / 1000;
+  stingUntil = at + buffer.duration;
+  window.setTimeout(applyDuck, delayMs);
+  src.onended = () => applyDuck();
+  src.start(at);
   return true;
 }
 

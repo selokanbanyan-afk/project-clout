@@ -59,6 +59,8 @@ function build(): Graph | null {
     for (let i = 0; i < data.length; i++) data[i] = Math.random() * 2 - 1;
     graph = { ctx, sfx, music, noise };
     ctx.addEventListener('statechange', () => stateListeners.forEach((l) => l()));
+    // A context made inside a gesture can be running from the start, with no statechange: tell listeners anyway.
+    queueMicrotask(() => stateListeners.forEach((l) => l()));
     applyLevels(getAudioSettings(), true);
     return graph;
   } catch {
@@ -167,5 +169,5 @@ export function setAudioHidden(hidden: boolean): void {
   const g = graph;
   if (!g) return;
   if (hidden && g.ctx.state === 'running') g.ctx.suspend().catch(() => undefined);
-  else if (!hidden && g.ctx.state === 'suspended') g.ctx.resume().catch(() => undefined);
+  else if (!hidden && g.ctx.state !== 'running') g.ctx.resume().catch(() => undefined);
 }

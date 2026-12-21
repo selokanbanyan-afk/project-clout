@@ -101,7 +101,7 @@ export function startAudio(): void {
     if (getFront() !== null) return;
     for (const cue of cuesFor(prev, next, { calm: getUiSettings().motion === 'off' })) {
       // With music on, a tier or milestone gets the recorded sting instead of the synthesised fanfare.
-      if ((cue.id === 'fanfare' || cue.id === 'milestone') && playSting('celebration')) continue;
+      if ((cue.id === 'fanfare' || cue.id === 'milestone') && playSting('celebration', cue.delayMs)) continue;
       playCue(cue.id, cue.delayMs);
     }
   });

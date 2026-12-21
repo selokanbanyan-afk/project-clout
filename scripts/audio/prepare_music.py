@@ -20,7 +20,8 @@ The loop points (seconds into the raw file) came from the audit: bar-aligned at
 the measured tempo, cut near a zero crossing, best waveform match. The same
 numbers go in MUSIC in src/config/audioConfig.ts; this script prints them.
 
-Needs ffmpeg and numpy.
+Needs ffmpeg and numpy (a Python library for arrays of numbers; `pip install numpy`).
+This script is a tool for preparing files, not part of the game: the game itself gains no dependency.
 """
 
 import json
@@ -37,7 +38,7 @@ TRACKS = {
     "title":        {"gain_db": -3.8, "loop": (19.281, 86.478), "xfade": 0.30},
     "studio-day":   {"gain_db": -3.8, "loop": (1.473, 105.109), "xfade": 0.30},
     # The weakest seam in the audit (the music doesn't repeat closely): a longer cross-fade hides it.
-    "studio-night": {"gain_db": -3.8, "loop": (4.958, 104.170), "xfade": 1.00},
+    "studio-night": {"gain_db": -3.8, "loop": (4.958, 104.170), "xfade": 1.00, "power": True},
     "town":         {"gain_db": -3.8, "loop": (2.331, 81.598), "xfade": 0.30},
     "event":        {"gain_db": -3.7, "loop": (4.378, 56.555), "xfade": 0.30},
     # The sting is a moment on its own: a little louder than the beds, silence after 4.7 s trimmed.
@@ -64,17 +65,22 @@ def encode(audio: np.ndarray, path: Path) -> None:
     )
 
 
-def bake_loop(x: np.ndarray, start: float, end: float, xfade: float) -> np.ndarray:
+def bake_loop(x: np.ndarray, start: float, end: float, xfade: float, power: bool = False) -> np.ndarray:
     s, e = round(start * RATE), round(end * RATE)
     length = e - s
     guard, tail, n = round(GUARD * RATE), round(TAIL * RATE), round(xfade * RATE)
     if s < n + guard:
         raise ValueError("loop_start is too close to the start for this cross-fade")
+    if e + tail > len(x) or e - guard - n <= s:
+        raise ValueError("loop_end is past the file, or the loop is shorter than the cross-fade")
     out = x[: e + tail].copy()
-    # Equal-power cross-fade from the original into the audio one loop earlier.
+    # Cross-fade from the original into the audio one loop earlier. The two sides are usually
+    # near-identical (a good seam): an equal-gain fade keeps the level flat. Where they differ
+    # (power=True), an equal-power fade avoids a dip in the middle.
     a = e - guard - n
-    w = np.sin(np.linspace(0, np.pi / 2, n))[:, None]
-    out[a : a + n] = x[a : a + n] * np.cos(np.linspace(0, np.pi / 2, n))[:, None] + x[a - length : a - length + n] * w
+    ramp = np.linspace(0, 1, n)
+    fade_in, fade_out = (np.sin(ramp * np.pi / 2), np.cos(ramp * np.pi / 2)) if power else (ramp, 1 - ramp)
+    out[a : a + n] = x[a : a + n] * fade_out[:, None] + x[a - length : a - length + n] * fade_in[:, None]
     # From there on (through loop_end and the tail) it IS the audio one loop earlier.
     out[a + n :] = x[a + n - length : e + tail - length]
     return out
@@ -91,8 +97,10 @@ def main() -> None:
         x = x - x.mean(axis=0)                     # DC offset
         x = x * 10 ** (t["gain_db"] / 20)          # level
         if t["loop"]:
-            x = bake_loop(x, *t["loop"], t["xfade"])
+            x = bake_loop(x, *t["loop"], t["xfade"], t.get("power", False))
         else:
+            if t["trim_end"] * RATE > len(x):
+                raise ValueError(f"{name}: trim_end is past the end of the file")
             x = x[: round(t["trim_end"] * RATE)]
             fade = round(0.05 * RATE)              # a clean end, never a click
             x[-fade:] *= np.linspace(1, 0, fade)[:, None]

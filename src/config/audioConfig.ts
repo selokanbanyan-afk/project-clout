@@ -132,5 +132,9 @@ export const MUSIC: Record<MusicId, TrackDef> = {
 
 /** Cross-fade between two tracks (ms). */
 export const MUSIC_FADE_MS = 1500;
+/** How quickly the music dips and comes back for ducking (seconds, a time constant). */
+export const MUSIC_DUCK_GLIDE_S = 0.25;
+/** A track that failed to load is tried again after these waits (ms), then left silent. */
+export const MUSIC_RETRY_MS = [3000, 10000, 30000];
 /** Music level while something else has the floor: mini-games, the tally, cutscenes, the sting (0 to 1). */
 export const MUSIC_DUCK = 0.3;

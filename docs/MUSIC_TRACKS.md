@@ -1,6 +1,25 @@
 # Music tracks: draft brief (ADR-068 step 2)
 
-Status: **DRAFT, waiting for the lead's approval. Nothing generated yet.**
+Status: **Tracks 1–6 generated (Dec 21, 2026; 103 credits), audited and in the game.** Track 7 not made.
+
+## Audit results (ffmpeg EBU R128 + numpy, before → after `scripts/audio/prepare_music.py`)
+
+| Track | Tempo found | Loudness | True peak | Loop (s, bars) | Raw file's problem |
+|---|---|---|---|---|---|
+| title | 100 ✓ | −14.2 → −18.5 LUFS | +0.1 → −4.0 dB | 19.281–86.478 (28) | quiet 19 s intro, hard stop |
+| studio-day | 88 ✓ | −14.2 → −18.3 | +0.3 → −3.2 | 1.473–105.109 (38) | fades out from 113 s |
+| studio-night | 75 (brief 76) | −14.2 → −18.3 | +0.2 → −3.6 | 4.958–104.170 (31) | fades out; weakest seam (1 s cross-fade) |
+| town | 109 (brief 108) | −14.2 → −18.4 | +0.4 → −3.3 | 2.331–81.598 (36) | hard stop + 2 s silence |
+| event | 92 ✓ | −14.3 → −18.4 | +1.9 → −1.8 | 4.378–56.555 (20) | clipping (155 samples over full scale) |
+| celebration | – | −12.9 → −16.6 | −0.5 → −4.1 | one-shot, 4.9 s | silent tail trimmed |
+
+The loops are baked into the files (a short cross-fade into the audio just before the loop start), so the
+seam matches the continuous audio to −23 to −38 dB whatever offset a browser's MP3 decoder adds. Not
+checked by a machine: the keys, and whether each track *sounds* right; that's the lead's ear.
+
+**Raw files:** Creative Claw keeps the originals (`cdn.creativeclaw.co`, the generation history). To
+re-make the game files after changing a loop point or level, download them into a folder as
+`<track>.mp3` and run `python3 scripts/audio/prepare_music.py <folder> public/audio/music`.
 
 ## One sound for the whole game
 
