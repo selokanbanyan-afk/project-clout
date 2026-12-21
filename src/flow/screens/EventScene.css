@@ -1,0 +1,10 @@
+/* v0.8: the event card's scene (a SceneView of where it happens), the same frame as the hangout scene. */
+.escene { position: relative; overflow: hidden; height: 240px; border-radius: var(--radius); background: var(--stage, var(--color-surface-2)); }
+.escene .scene-view { position: absolute; inset: 0; }
+.escene__cast {
+  position: absolute; left: var(--space-2); bottom: var(--space-2); z-index: 2; max-width: calc(100% - 2 * var(--space-2));
+  padding: 2px var(--space-2); border-radius: var(--radius); background: var(--card); color: var(--ink);
+  font-size: var(--font-size-small); opacity: .92; pointer-events: none;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+@container app (max-width: 599px) { .escene { height: 200px; } }

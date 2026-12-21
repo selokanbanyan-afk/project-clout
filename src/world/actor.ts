@@ -42,6 +42,8 @@ export class Actor {
   maxX?: number;
   /** Playtest (Dec 21): walking in to a held pose (walkIn); the pose shows once there. */
   private arriving = false;
+  /** Where the scene last asked this character to stand (SceneView: walking to a new spot, v0.8 event scenes). */
+  spot?: number;
   /** Playtest (Dec 21): glance the way the character faces while holding a pose (two people talking). */
   look = false;
 

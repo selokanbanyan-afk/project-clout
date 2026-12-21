@@ -16,6 +16,8 @@ import { createDay, createInitialState } from './store';
 import type { GameState } from './types';
 import type { StaffMember } from '../data/team';
 import { DEFAULT_OPTIONS } from './commands';
+import { findRosterPerson } from '../data/staffRoster';
+import { deserialize } from './save';
 
 function at(fans: number, haters = Math.round(fans / 4), change: (s: GameState) => GameState = (s) => s): GameState {
   const s = createInitialState('new');
@@ -149,5 +151,51 @@ describe('Team pass: brand offers come back (TM-03)', () => {
     s = morningOf(s, 12 + OFFER_RETURN_DAYS);
     expect(s.flaunt.offers[id]).toBeUndefined();
     expect(s.flaunt.feed.some((p) => p.kind === 'offer' && p.offerId === id)).toBe(true);
+  });
+});
+
+describe('Team roster (v0.8): candidates are people from data/staffRoster.ts', () => {
+  const ALL: StaffMember['role'][] = ['Manager', 'Editor', 'Moderator'];
+  const week = (fans: number, day: number) => at(fans, 0, (x) => ({ ...x, player: { ...x.player, day } }));
+
+  it('every non-bot candidate is a roster person of the right tier and role, nobody twice in a week', () => {
+    for (const fans of [2_000, 20_000, 200_000, 2_000_000]) {
+      for (const day of [1, 8, 15, 22, 29]) {
+        const s = week(fans, day);
+        const all = ALL.flatMap((r) => candidatesFor(s, r));
+        expect(all.length).toBeGreaterThan(0);
+        for (const c of all) {
+          if (c.role === 'Moderator' && c.tier === 2) { expect(c.personId).toBeUndefined(); expect(MOD_BOT_NAMES).toContain(c.name); continue; }
+          const p = findRosterPerson(c.personId);
+          expect(p, `${c.id} at ${fans} fans`).toBeDefined();
+          expect(p!.tier).toBe(c.tier);
+          expect(p!.roles).toContain(c.role);
+          expect(c.name).toBe(p!.name);
+        }
+        const people = all.map((c) => c.personId).filter(Boolean);
+        expect(new Set(people).size).toBe(people.length);
+      }
+    }
+  });
+
+  it('a hired person keeps their face and is not offered again next week; the rest of this week stays put', () => {
+    const s = week(200_000, 8);
+    const [first, ...rest] = candidatesFor(s, 'Editor');
+    const after = hireStaff({ ...s, player: { ...s.player, money: 1_000_000 } }, first);
+    expect(after.owned.team[0].personId).toBe(first.personId);
+    expect(candidatesFor(after, 'Editor').map((c) => c.personId)).toEqual(rest.map((c) => c.personId));
+    const later = { ...after, player: { ...after.player, day: 15 } };
+    expect(ALL.flatMap((r) => candidatesFor(later, r)).some((c) => c.personId === first.personId)).toBe(false);
+  });
+
+  it('save v17: older staff keep their names; a matching roster person gives them a face', () => {
+    const old = at(200_000, 0, (x) => ({ ...x, owned: { ...x.owned, team: [
+      { ...member('Editor', 1, 25), name: 'Ari' },
+      { ...member('Manager', 3, 55), name: 'Ari' },
+      { ...member('Moderator', 2, 40), name: MOD_BOT_NAMES[0] },
+    ] } }));
+    const back = deserialize(JSON.stringify({ v: 16, savedAt: '', state: old }))!;
+    expect(back.owned.team.map((m) => m.name)).toEqual(['Ari', 'Ari', MOD_BOT_NAMES[0]]);
+    expect(back.owned.team.map((m) => m.personId)).toEqual(['staff_ari', undefined, undefined]);
   });
 });

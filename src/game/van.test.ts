@@ -84,7 +84,7 @@ describe('v0.8 · the Yin and Yang Van (shops package)', () => {
     const s = base();
     const old = { ...s, owned: { ...s.owned, pets: ['dog'] as unknown as GameState['owned']['pets'], petSkins: undefined, petAccessories: undefined }, van: { ...s.van, tokens: 37, counters: { trunk: { sinceEpic: 12, sinceLegendary: 40 } }, collection: [{ name: 'Fuzzy-dice lamp', rarity: 'Common' as const, tier: 'Glovebox' }, { name: 'Capybara', rarity: 'Epic' as const, tier: 'Glovebox' }] } };
     const back = deserialize(JSON.stringify({ v: 15, savedAt: '', state: old }))!;
-    expect(SAVE_VERSION).toBe(16);
+    expect(SAVE_VERSION).toBeGreaterThanOrEqual(16); // v17: Team roster
     expect(back.owned.pets).toEqual([{ species: 'dog', coat: firstSkin('dog'), accessories: [] }, { species: 'capybara', coat: firstSkin('capybara'), accessories: [] }]);
     expect(back.van.tokens).toBe(37);
     expect(back.van.counters.trunk).toEqual({ sinceEpic: 12, sinceLegendary: 40 });

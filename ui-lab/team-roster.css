@@ -1,0 +1,22 @@
+/* Team roster preview (ui-lab/team.html). Tokens only. */
+body { margin: 0; background: var(--color-backdrop); color: var(--color-text); font-family: var(--font-body); }
+.tr { display: flex; flex-direction: column; gap: var(--space-4); padding: var(--space-4); }
+.tr__head { display: flex; align-items: baseline; gap: var(--space-3); }
+.tr__head h1 { margin: 0; font-family: var(--font-display); font-size: var(--font-size-title); }
+.tr__head span { color: var(--color-text-muted); font-size: var(--font-size-small); }
+.tr-tier { padding: var(--space-3); border-radius: var(--radius-window); background: var(--color-surface); border: var(--border-width) solid var(--color-border-soft); }
+.tr-tier h2 { margin: 0 0 var(--space-3); font-family: var(--font-display); font-size: var(--font-size-heading); }
+.tr-tier h2 small { margin-left: var(--space-2); font-family: var(--font-body); font-size: var(--font-size-small); font-weight: 400; color: var(--color-text-muted); }
+.tr-row { display: flex; flex-wrap: wrap; gap: var(--space-3); }
+.tr-card { display: flex; flex-direction: column; gap: var(--space-2); width: 176px; padding: var(--space-2); border-radius: var(--radius); background: var(--color-card); border: var(--border-width) solid var(--color-border-soft); }
+.tr-card__figure { display: grid; place-items: end center; justify-content: center; height: 340px; overflow: hidden; border-radius: var(--radius); background: var(--color-surface-2); }
+.tr-card__id { display: flex; align-items: center; gap: var(--space-2); }
+.tr-card__id > span:last-child { display: flex; flex-direction: column; gap: var(--space-1); min-width: 0; }
+.tr-card__face { flex: none; width: 40px; height: 40px; overflow: hidden; border-radius: var(--radius); background: var(--color-surface-2); }
+.tr-card__face .pic { display: block; width: 40px; height: 40px; image-rendering: pixelated; }
+.tr-card__roles { display: flex; flex-wrap: wrap; gap: var(--space-1); }
+.tr-card__roles b { padding: 0 var(--space-2); border-radius: var(--radius-pill); background: var(--color-surface-2); font-size: var(--font-size-small); font-weight: 600; }
+.tr-card q { font-size: var(--font-size-small); color: var(--color-text-muted); }
+.tr-card code { font-size: var(--font-size-pixel); color: var(--color-text-muted); }
+.tr-tier--t3 .tr-card { border-color: var(--color-accent); }
+.tr-tier--t4 .tr-card { border-color: var(--color-primary); box-shadow: 0 0 0 3px var(--color-primary-halo); }

@@ -69,6 +69,8 @@ export type IconName =
   | 'afternoon'
   | 'evening'
   | 'night'
+  // v0.8 Team roster: moderation bots' face (an E2 sprite)
+  | 'bot'
   // New in the Social v1 package (M11 S2)
   | 'follow'
   | 'following'

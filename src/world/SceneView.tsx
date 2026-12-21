@@ -29,6 +29,8 @@ export type ActorSpec = {
   enter?: number;
   /** Playtest (Dec 21): glance the way `dir` faces while holding a pose (two people talking). */
   look?: boolean;
+  /** v0.8 (event scenes): when `offset` changes while holding a pose, walk there (e.g. off the screen) instead of appearing there. */
+  walk?: boolean;
 };
 
 type Props = {
@@ -211,7 +213,10 @@ export function SceneView({ place, actors, motion, label, onActorClick, walkOnCl
       if (!a) { a = new Actor(spec.character, spec.mode, x, undefined, spec.dir ?? 1); a.maxX = walkMax(s.sw); s.actors.set(spec.key, a); }
       a.character = spec.character;
       a.look = Boolean(spec.look);
-      if (JSON.stringify(a.mode) !== JSON.stringify(spec.mode)) {
+      const moved = a.spot !== undefined && a.spot !== x;
+      a.spot = x;
+      if (moved && spec.walk && s.motion && spec.mode.kind === 'pose') { a.mode = spec.mode; a.walkIn(x); continue; }
+      if (JSON.stringify(a.mode) !== JSON.stringify(spec.mode) || moved) {
         a.mode = spec.mode;
         // Holding a pose: stand at the spot, facing the right way. Taking out the phone (Action opened from
         // the Studio) happens where the character stands: they stop, face front and raise the phone, so the

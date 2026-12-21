@@ -1,0 +1,111 @@
+// ─────────────────────────────────────────────────────────────
+// EVENT SCENE (v0.8, Dec 21): the top of an event card. The place it
+// happens, drawn by the scene engine at the slot's light; you; and
+// the people in it. They walk in and react (the opening); after a
+// choice, the choice's beats play (you film, sign, dance, shrug; they
+// cheer or storm off). Where, who and what they do all come from
+// data/eventStaging.ts. Background motion Off shows the last beat.
+// ─────────────────────────────────────────────────────────────
+
+import { useEffect, useMemo, useState } from 'react';
+import { useGameState } from '../../app/useGameState';
+import { useUiSettings } from '../../app/uiSettings';
+import type { RigCharacter } from '../../character/characterAssets';
+import { kitWardrobe, rigCharacter } from '../../data/character';
+import type { GameEvent } from '../../data/events';
+import { EVENT_SPACING, EVENT_STAGING, JOB_SCENE, castOf, choiceBeats, extraFor, openingBeats, type CastKind } from '../../data/eventStaging';
+import { stageAt, type StageBeat } from '../../data/hangoutStaging';
+import { findHome } from '../../data/homes';
+import { PEOPLE, personCharacter } from '../../data/people';
+import { locationScene } from '../../data/sceneMap';
+import { bestFriendPerson, rivalPerson } from '../../game/social';
+import type { GameState } from '../../game/types';
+import { SceneView, type ActorSpec } from '../../world/SceneView';
+import { useSceneApi, type PlaceSpec, type SceneTime } from '../../world/scene';
+import { homePlace } from '../../world/StudioScene';
+import './EventScene.css';
+
+type Beat = StageBeat & { leave?: boolean };
+type Props = { event: GameEvent; chosen: number | null; variant?: 'good' | 'bad' | 'unique'; label: string };
+
+/** Where the card happens: its own place, the job's, home for anything online, else where the post (or you) last were. */
+function placeOf(state: GameState, event: GameEvent, kind: CastKind): string {
+  const own = EVENT_STAGING[event.id]?.place;
+  if (own) return own;
+  if (event.job && JOB_SCENE[event.job]) return JOB_SCENE[event.job];
+  if (kind === 'online') return 'home';
+  const mine = state.flaunt.feed.filter((p) => p.author === 'player' && p.shot);
+  const post = (event.content ? mine.find((p) => p.actionId === event.content) : undefined) ?? mine.find((p) => p.day === state.player.day);
+  if (!post?.shot) return 'home';
+  return post.shot.at === 'home' ? 'home' : locationScene(post.shot.at as Parameters<typeof locationScene>[0]);
+}
+
+/** The people in the card: known people as themselves, anyone else a plain look of their own. */
+function castCharacters(state: GameState, event: GameEvent, count: number): RigCharacter[] {
+  const out: RigCharacter[] = [];
+  const known = /\{rival/i.test(event.cast) ? rivalPerson(state)
+    : /best friend/i.test(event.cast) ? bestFriendPerson(state)
+    : PEOPLE.find((p) => p.account?.handle && event.cast.includes(p.account.handle));
+  if (known) out.push(personCharacter(known) as RigCharacter);
+  for (let i = out.length; i < count; i++) {
+    const extra = extraFor(event.id, event.cast, i);
+    out.push(rigCharacter(extra.look, extra.wear) as RigCharacter);
+  }
+  return out;
+}
+
+export function EventScene({ event, chosen, variant, label }: Props) {
+  const state = useGameState();
+  const api = useSceneApi();
+  const motion = useUiSettings().motion !== 'off';
+  const { kind, count } = castOf(event);
+  const where = placeOf(state, event, kind);
+  // Job and post cards follow the action that just used the slot; anything else is now.
+  const slot = Math.min(3, Math.max(0, state.day.slotIndex - (event.job || event.content ? 1 : 0))) as SceneTime;
+  const homeId = state.owned.homeId;
+  const place: PlaceSpec = useMemo(() => where === 'home'
+    ? homePlace(api, state, findHome(homeId), slot)
+    : { kind: 'location', id: where, light: slot, crowd: kind !== 'person' },
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  [api, where, slot, homeId, kind]);
+
+  const beats: Beat[] = useMemo(() => chosen === null ? openingBeats(event, kind) : choiceBeats(event, chosen, variant, kind), [event, chosen, variant, kind]);
+  const [clock, setClock] = useState<{ of: Beat[]; t: number }>({ of: beats, t: 0 });
+  useEffect(() => {
+    if (!motion) return;
+    const timers = beats.filter((b) => b.at > 0).map((b) => window.setTimeout(() => setClock({ of: beats, t: b.at }), b.at * 1000));
+    return () => timers.forEach((id) => window.clearTimeout(id));
+  }, [beats, motion]);
+  const t = !motion ? Infinity : clock.of === beats ? clock.t : 0;
+  const now = stageAt(beats, t);
+  const gone = beats.some((b) => b.leave && b.at <= t);
+
+  const me = useMemo(() => rigCharacter(state.look, kitWardrobe(state.wardrobe.equipped)) as RigCharacter, [state.look, state.wardrobe.equipped]);
+  const people = useMemo(() => (kind === 'person' ? castCharacters(state, event, count) : []),
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  [event.id, kind, count, state.look.body]);
+
+  const { apart, second, walkIn } = EVENT_SPACING;
+  const alone = people.length === 0;
+  const actors: ActorSpec[] = useMemo(() => [
+    { key: 'me', character: me, mode: { kind: 'pose', pose: now.me[0], expression: now.me[1] }, dir: 1, offset: alone ? 0 : -apart, look: now.look },
+    ...(gone && !motion ? [] : people.map((character, i): ActorSpec => {
+      const spot = apart + i * second;
+      return {
+        key: `them${i}`, character, dir: -1, look: now.look, walk: true,
+        mode: { kind: 'pose', pose: now.them[0], expression: now.them[1] },
+        // They come in from the right, and walk back out that way when they leave.
+        offset: gone ? spot + 260 : spot,
+        enter: spot + walkIn + i * 24,
+      };
+    })),
+  ], [me, people, now, gone, alone, apart, second, walkIn, motion]);
+
+  return (
+    <div className={`escene escene--${kind}`}>
+      <SceneView place={place} actors={actors} motion={motion} fit="height" label={label}>
+        <span className="escene__cast">{label}</span>
+      </SceneView>
+    </div>
+  );
+}

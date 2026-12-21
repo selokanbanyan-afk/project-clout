@@ -29,6 +29,8 @@ export type StaffMember = {
   potential: number;
   hiredDay: number;
   note: string;
+  /** v0.8 (save v17): who they are in the staff roster (data/staffRoster.ts), for their picture. Unset: bots and older hires. */
+  personId?: string;
 };
 
 export const STAFF_NAMES = [

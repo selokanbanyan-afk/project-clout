@@ -5,11 +5,16 @@
 //               40 px (1×) or 80 px (2×): profile pictures
 //   PersonShot  the whole character in a pose on a soft background:
 //               the picture on their posts
+//   PersonFigure the whole character standing (Team: staff in the
+//               detail view and ui-lab/team.html)
+// Besides the network's people, it draws the story cast and the staff
+// roster (data/staffRoster.ts) by their ids.
 // Pixel art is shown at whole-number scales only.
 // ─────────────────────────────────────────────────────────────
 
 import { useEffect, useState } from 'react';
 import { STORY_CAST, findPerson, personCharacter } from '../data/people';
+import { STAFF_ROSTER } from '../data/staffRoster';
 import { findClothing, wearKey } from '../data/clothing';
 import { kitWardrobe, rigCharacter, type CharacterLook } from '../data/character';
 import { CharacterView } from './CharacterView';
@@ -17,9 +22,12 @@ import { FULL_VIEW, HEAD_VIEW, TALK_VIEW, paint, ready, renderCharacter } from '
 
 const cache = new Map<string, string>();
 
-/** The story's cast (Royale): their kit pieces worn as a wardrobe. */
+/** Someone drawn from a look and a wear list: the story's cast (Royale) and the staff roster. */
+const DRAWN: { id: string; name: string; look: CharacterLook; wear: string[] }[] = [...STORY_CAST, ...STAFF_ROSTER];
+
+/** A drawn person's kit pieces worn as a wardrobe. */
 function storyCharacter(id: string) {
-  const story = STORY_CAST.find((p) => p.id === id);
+  const story = DRAWN.find((p) => p.id === id);
   if (!story) return null;
   const worn: Record<string, string> = {};
   for (const itemId of story.wear) { const item = findClothing(itemId); if (item) worn[wearKey(item)] = itemId; }
@@ -75,7 +83,7 @@ function useStill(id: string, pose: string, expression: string, view: [number, n
 /** A person's profile picture: their face, at 40 px (1×) or 80 px (2×). */
 export function PersonPic({ id, large = false, className = '' }: { id: string; large?: boolean; className?: string }) {
   const url = useStill(id, 'stand', 'happy', HEAD_VIEW);
-  const name = findPerson(id)?.account.handle ?? STORY_CAST.find((p) => p.id === id)?.handle ?? '';
+  const name = findPerson(id)?.account.handle ?? STORY_CAST.find((p) => p.id === id)?.handle ?? DRAWN.find((p) => p.id === id)?.name ?? '';
   return url ? <img className={`pic ${large ? 'pic--lg' : ''} ${className}`} src={url} alt={name} width={large ? 80 : 40} height={large ? 80 : 40} /> : <span className={`pic ${large ? 'pic--lg' : ''} ${className}`} aria-label={name} />;
 }
 
@@ -87,6 +95,14 @@ export function PersonFace({ id, expression = 'smile', scale = 2, className = ''
   const url = useStill(id, 'stand', expression, TALK_VIEW);
   const size = TALK_VIEW[2] * scale;
   return url ? <img className={`pic pic--face ${className}`} src={url} alt="" width={size} height={size} style={{ imageRendering: 'pixelated' }} /> : <span className={`pic pic--face ${className}`} style={{ width: size, height: size }} />;
+}
+
+/** A person standing, whole (FULL_VIEW, 112 × 170), at a whole-number scale. */
+export function PersonFigure({ id, scale = 1, expression = 'happy', className = '' }: { id: string; scale?: number; expression?: string; className?: string }) {
+  const url = useStill(id, 'stand', expression, FULL_VIEW);
+  const [, , w, h] = FULL_VIEW;
+  const style = { width: w * scale, height: h * scale, imageRendering: 'pixelated' as const };
+  return url ? <img className={`pic--figure ${className}`} src={url} alt="" width={w * scale} height={h * scale} style={style} /> : <span className={`pic--figure ${className}`} style={{ ...style, display: 'inline-block' }} />;
 }
 
 /** Poses that suit each kind of post. */

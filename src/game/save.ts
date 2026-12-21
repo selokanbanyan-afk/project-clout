@@ -27,9 +27,11 @@ import { findHome } from '../data/homes';
 import { findFurniture } from '../data/furniture';
 import { findClothing, wearKey } from '../data/clothing';
 import { fitPieces } from './home';
+import { STAFF_ROSTER } from '../data/staffRoster';
+import type { StaffMember } from '../data/team';
 
 /** Bump this when the shape of the saved state changes, and add a step to `migrate`. */
-export const SAVE_VERSION = 16;
+export const SAVE_VERSION = 17;
 export const SAVE_KEY = 'clout-tycoon/save';
 export const BACKUP_KEY = 'clout-tycoon/backup';
 const CODE_PREFIX = 'CT';
@@ -247,6 +249,20 @@ function migrate(file: SaveFile): SaveFile {
       van: { ...s.van, collection, lastPull: null },
     };
     next.v = 16;
+  }
+  if (next.v < 17) {
+    // v17 (Dec 21, Team roster): staff carry the roster person they are (personId), for their picture.
+    // Older hires keep their name, tier and numbers. One whose name, tier and role match a roster person
+    // becomes that person (same name, so nothing visibly changes but the face); the rest (and the bots)
+    // keep the plain portrait.
+    const s = next.state as any;
+    const team = (s.owned?.team ?? []).map((m: StaffMember) => {
+      if (m.personId) return m;
+      const p = STAFF_ROSTER.find((r) => r.name === m.name && r.tier === m.tier && r.roles.includes(m.role));
+      return p ? { ...m, personId: p.id } : m;
+    });
+    next.state = { ...s, owned: { ...s.owned, team } };
+    next.v = 17;
   }
   return next;
 }

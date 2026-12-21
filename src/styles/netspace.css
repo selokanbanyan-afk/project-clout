@@ -65,6 +65,8 @@
 
 /* ── Buttons: clear gel for the main one, quiet glass for the rest ── */
 .e2.e2 :is(.btn:not(.ter, .off, .pri), .action-button:not(.action-button--manual), .mini-btn, .item__buy, .post__btn, .recruit-btn):not(:disabled) { border-radius: 999px; background: linear-gradient(180deg, color-mix(in srgb, var(--card) 88%, white), var(--card) 55%, color-mix(in srgb, var(--card) 90%, var(--line))); box-shadow: inset 0 0 0 1.5px var(--sec-edge), 0 2px 4px var(--drop); }
+/* v0.8 fix: a hovered event choice kept the hover's white text on the light card above, so its label vanished. */
+.e2.e2 .event__choice:hover:not(:disabled) { color: var(--ink); box-shadow: inset 0 0 0 2px var(--color-select), 0 2px 4px var(--drop); }
 .e2.e2 :is(.btn.pri:not(.off), .action-button.action-button--manual, .create-btn):not(:disabled) { border-radius: 999px; background: var(--gel); color: var(--color-action-text); box-shadow: inset 0 0 0 1.5px var(--color-action-dark), inset 0 -6px 10px -4px var(--color-action-dark), 0 3px 10px color-mix(in srgb, var(--color-action) 40%, transparent); }
 .e2.e2 .btn.pri.lg:not(.off, :disabled) { min-height: 60px; }
 .e2.e2 :is(.btn.pri:not(.off), .action-button.action-button--manual, .create-btn):not(:disabled):hover { filter: brightness(1.06); }

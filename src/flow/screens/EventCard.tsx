@@ -2,7 +2,7 @@
 // EVENT CARD (Bible 4.6, SD 9.10–9.13). Top to bottom:
 //   category tag (Scheduled / Stat / Chance) and trouble tag
 //   context line: niche · tier
-//   cast art (placeholder) with the player's expression
+//   the scene (v0.8): the place, you and the cast (EventScene)
 //   title and a short story
 //   2–4 choices: a verb, with hint chips (arrows, never numbers,
 //     except fixed money; ? = rolled, ↻ = books a follow-up)
@@ -22,6 +22,7 @@ import { chooseEventOption, continueAfterEvent } from '../../game/commands';
 import { choiceAvailable, choiceHints, getTier } from '../../game/selectors';
 import type { EventResult } from '../../game/types';
 import { FlowFrame } from '../FlowFrame';
+import { EventScene } from './EventScene';
 import './EventCard.css';
 
 type Props = { eventId: string; chosen: number | null; result?: EventResult; onOpen: (r: PanelRequest | null) => void };
@@ -45,10 +46,8 @@ export function EventCard({ eventId, chosen, result, onOpen }: Props) {
         <span className="small muted">{player.niche} · {getTier(player)}</span>
       </div>
 
-      <div className="cast">
-        <span>{t(event.cast)}</span>
-        {!picked && event.expression && <span className="chip" title="Your expression">{event.expression}</span>}
-      </div>
+      {/* v0.8: the scene where it happens: you, and whoever is in it (data/eventStaging.ts). */}
+      <EventScene event={event} chosen={chosen} variant={result?.variant} label={t(event.cast)} />
 
       <p>{t(event.story)}</p>
 

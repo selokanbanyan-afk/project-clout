@@ -16,7 +16,7 @@
 
 /* One section per role: Managers → Editors → Moderators */
 .team-section {
-  flex: 1;
+  flex: 1 0 auto; /* grow to fill, never squeeze the cards out (v0.8: taller faces) */
   min-height: 150px;
   display: flex;
   flex-direction: column;
@@ -136,3 +136,34 @@
 }
 /* The Hire button carries the fee and the weekly wage on one line (cards are at least 200 wide) */
 .team__cards .team-card .button { white-space: nowrap; padding-inline: var(--space-2); }
+
+/* v0.8: a face in one 80 px frame (drawn person, bot icon or plain portrait), so every card is the same size.
+   The frame's ring gets stronger with the staff tier. */
+.team-face {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 80px;
+  height: 80px;
+  overflow: hidden;
+  border-radius: var(--radius);
+  background: var(--color-surface-2);
+  color: var(--color-text-muted);
+  outline: var(--border-width) solid var(--color-border-soft);
+  outline-offset: calc(var(--border-width) * -1);
+}
+.team-face .pic { display: block; width: 80px; height: 80px; image-rendering: pixelated; }
+.team-face--t2 { outline: 2px solid var(--color-border); outline-offset: -2px; }
+.team-face--t3 { outline: 2px solid var(--color-accent); outline-offset: -2px; }
+.team-face--t4 { outline: 2px solid var(--color-primary); outline-offset: -2px; box-shadow: 0 0 0 3px var(--color-primary-halo); }
+
+/* The detail view: the person standing, whole */
+.team-figure {
+  flex: none;
+  display: grid;
+  place-items: end center;
+  width: 112px;
+  height: 170px;
+  border-radius: var(--radius);
+  background: var(--color-surface-2);
+}

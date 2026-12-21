@@ -13,7 +13,8 @@ import { useState, type ReactNode } from 'react';
 import type { PanelProps } from '../../app/panelTypes';
 import { useGameState } from '../../app/useGameState';
 import { Chip, Portrait, Stat } from '../../components/Bits';
-import type { IconName } from '../../components/Icon';
+import { Icon, type IconName } from '../../components/Icon';
+import { PersonFigure, PersonPic } from '../../character/PersonPic';
 import { Button } from '../../components/Button';
 import { Facts } from '../../components/ItemCard';
 import { Modal } from '../../components/Modal';
@@ -32,6 +33,20 @@ type Person = StaffMember;
 const EFFECT_ICON: Record<TeamRole, IconName> = { Editor: 'star', Manager: 'money', Moderator: 'heat' };
 
 /** Hire button text: the one-time fee and the weekly wage, both from the data. */
+/**
+ * v0.8: a person's face. Roster people are drawn by the rig (their look gets busier with the
+ * tier); moderation bots show the bot icon; older hires with no roster person, the plain portrait.
+ * Every face sits in the same 80 px frame, so cards keep one size.
+ */
+function Face({ person }: { person: Person }) {
+  const bot = person.role === 'Moderator' && person.tier === 2 && !person.personId;
+  return (
+    <span className={`team-face team-face--t${person.tier}`} aria-hidden="true">
+      {person.personId ? <PersonPic id={person.personId} large /> : bot ? <Icon name="bot" size={40} /> : <Portrait size={56} />}
+    </span>
+  );
+}
+
 const hireText = (p: Person) => `Hire · ${formatMoney(hiringFee(p))} + ${formatMoney(staffWage(p))}/wk`;
 
 const SECTIONS: { role: TeamRole; title: string }[] = [
@@ -77,7 +92,7 @@ export function TeamPanel(_props: PanelProps) {
                 ))}
                 {hired.length === 0 && (
                   <button type="button" className="recruit-slot" onClick={() => setRecruiting(role)} aria-label={`Recruit a ${role.toLowerCase()}`}>
-                    <Portrait size={56} label="Open position" />
+                    <span className="team-face"><Portrait size={56} label="Open position" /></span>
                     <span className="small"><strong>+ Recruit</strong></span>
                   </button>
                 )}
@@ -139,7 +154,7 @@ function PersonCard({ person, onOpen, action, showRole = false }: { person: Pers
   return (
     <article className="team-card">
       <button type="button" className="team-card__open" onClick={onOpen}>
-        <Portrait size={64} label={`${person.name}, portrait`} />
+        <Face person={person} />
         <strong className="small">{person.name}</strong>
         <span className="small muted">{showRole ? `${person.role} · ` : ''}Tier {person.tier} · skill {person.skill}/{person.potential}</span>
         <span className="team-card__effect">
@@ -160,7 +175,7 @@ function PersonDetail({ person, hired, onClose }: { person: Person; hired: boole
   return (
     <Modal title={person.name} onClose={onClose}>
       <div className="row" style={{ gap: 'var(--space-3)', alignItems: 'center' }}>
-        <Portrait size={72} />
+        {person.personId ? <span className="team-figure"><PersonFigure id={person.personId} /></span> : <Face person={person} />}
         <div className="stack" style={{ gap: 2 }}>
           <strong>{person.role}</strong>
           <span className="small muted">“{person.note}”</span>
