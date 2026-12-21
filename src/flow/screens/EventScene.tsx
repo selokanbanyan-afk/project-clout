@@ -13,7 +13,7 @@ import { useUiSettings } from '../../app/uiSettings';
 import type { RigCharacter } from '../../character/characterAssets';
 import { kitWardrobe, rigCharacter } from '../../data/character';
 import type { GameEvent } from '../../data/events';
-import { EVENT_SPACING, EVENT_STAGING, JOB_SCENE, castOf, choiceBeats, extraFor, openingBeats, type CastKind } from '../../data/eventStaging';
+import { EVENT_SPACING, EVENT_STAGING, EVENT_ZOOM, JOB_SCENE, castOf, choiceBeats, extraFor, openingBeats, type CastKind } from '../../data/eventStaging';
 import { stageAt, type StageBeat } from '../../data/hangoutStaging';
 import { findHome } from '../../data/homes';
 import { PEOPLE, personCharacter } from '../../data/people';
@@ -103,7 +103,7 @@ export function EventScene({ event, chosen, variant, label }: Props) {
 
   return (
     <div className={`escene escene--${kind}`}>
-      <SceneView place={place} actors={actors} motion={motion} fit="height" label={label}>
+      <SceneView place={place} actors={actors} motion={motion} fit="height" zoom={{ ...EVENT_ZOOM, dx: alone ? 0 : apart + (people.length - 1) * second / 2 }} label={label}>
         <span className="escene__cast">{label}</span>
       </SceneView>
     </div>

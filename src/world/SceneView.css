@@ -3,6 +3,7 @@
 .scene-view__frame { position: relative; cursor: pointer; }
 .scene-view__frame canvas { position: absolute; inset: 0; width: 100%; height: 100%; image-rendering: pixelated; pointer-events: none; }
 .scene-view__frame.is-following { justify-self: start; }
+.scene-view__frame.is-zoomed { align-self: start; } /* zoomed (event cards): placed from the top by the view (margin-top) */
 .scene-view__frame canvas.is-smooth { image-rendering: auto; } /* fractional scale: smoothed down from a whole-number enlargement */
 .scene-view__frame.is-cover { align-self: end; } /* cover: a box wider than the scene crops the top, never the floor */ /* wider than the box: pinned left, panned by the view (translateX) */
 

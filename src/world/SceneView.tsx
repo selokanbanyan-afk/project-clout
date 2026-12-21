@@ -51,6 +51,12 @@ type Props = {
    * the sides, a narrower one crops the sides and follows the first character.
    */
   fit?: 'whole' | 'cover' | 'height';
+  /**
+   * v0.8 (event cards): with fit 'height', enlarge past the box's height by this much and crop: the scene
+   * height `y` (scene px) is kept in the middle, and sideways the view follows `dx` px right of the first
+   * character (the middle of a group). Feet and the ceiling may be cut off.
+   */
+  zoom?: { k: number; y: number; dx?: number };
   children?: ReactNode;
 };
 
@@ -60,7 +66,7 @@ const ACTOR_MS = 40;
 /** Where one may walk to on the right: 36 from the picture's edge (440's WALK_AREA in a wider room). */
 const walkMax = (width: number) => width - 36;
 
-export function SceneView({ place, actors, motion, label, onActorClick, walkOnClick, className = '', fit = 'whole', children }: Props) {
+export function SceneView({ place, actors, motion, label, onActorClick, walkOnClick, className = '', fit = 'whole', zoom, children }: Props) {
   const box = useRef<HTMLDivElement>(null);
   const back = useRef<HTMLCanvasElement>(null);
   const mid = useRef<HTMLCanvasElement>(null);
@@ -102,6 +108,7 @@ export function SceneView({ place, actors, motion, label, onActorClick, walkOnCl
     cam: null as ImageData | null,
     camY: 0,
     boxW: 0,
+    zoomDx: 0 as number,
     pan: 0,
     dropPending: false,
     gen: 0,
@@ -122,14 +129,18 @@ export function SceneView({ place, actors, motion, label, onActorClick, walkOnCl
   // Whole-number scaling to the box. A box narrower than the scene (phones, tall windows) is filled by
   // height instead, and the view follows the first character sideways.
   const [follow, setFollow] = useState(false);
+  const [lift, setLift] = useState(0);
+  const zoomKey = zoom ? `${zoom.k}|${zoom.y}` : '';
+  s.zoomDx = zoom?.dx ?? 0;
   useEffect(() => {
     const el = box.current;
     if (!el) return;
     const ro = new ResizeObserver(([e]) => {
       const { width, height } = e.contentRect;
       if (fit === 'cover' || fit === 'height') {
-        const k = fit === 'height' ? height / SCENE_H : Math.max(width / SCENE_W, height / SCENE_H);
+        const k = fit === 'height' ? (height / SCENE_H) * (zoom?.k ?? 1) : Math.max(width / SCENE_W, height / SCENE_H);
         setScale(k); setFollow(sw * k > width + 1);
+        setLift(zoom ? Math.round(Math.min(0, Math.max(height - SCENE_H * k, height / 2 - zoom.y * k))) : 0);
       } else {
         const fitK = Math.min(width / SCENE_W, height / SCENE_H);
         const tall = Math.floor(height / SCENE_H);
@@ -141,7 +152,7 @@ export function SceneView({ place, actors, motion, label, onActorClick, walkOnCl
     ro.observe(el);
     return () => ro.disconnect();
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [fit, sw]);
+  }, [fit, sw, zoomKey]);
 
   // Only a view that is on screen takes the engine (a hidden composer preview must not take it from the Studio).
   const [shown, setShown] = useState(false);
@@ -313,7 +324,7 @@ export function SceneView({ place, actors, motion, label, onActorClick, walkOnCl
       // Following: keep the first character in the middle of a narrow box, never past the scene's edges.
       const el = frameEl.current, first = list.length ? s.actors.get(s.specs[0]?.key ?? '') : undefined;
       if (el && el.dataset.follow === '1' && first) {
-        const k = Number(el.dataset.scale) || 1, want = s.boxW / 2 - first.x * k;
+        const k = Number(el.dataset.scale) || 1, want = s.boxW / 2 - (first.x + (s.zoomDx ?? 0)) * k;
         const pan = Math.round(Math.min(0, Math.max(s.boxW - s.sw * k, want)));
         if (pan !== s.pan) { s.pan = pan; el.style.transform = `translateX(${pan}px)`; }
       } else if (el && s.pan) { s.pan = 0; el.style.transform = ''; }
@@ -387,7 +398,7 @@ export function SceneView({ place, actors, motion, label, onActorClick, walkOnCl
   useEffect(() => { s.dirty = true; }, [res, sw, s]);
   return (
     <div ref={box} className={`scene-view ${className}`} role="img" aria-label={label}>
-      <div ref={frameEl} className={`scene-view__frame ${follow ? 'is-following' : ''} ${fit !== 'whole' ? `is-${fit}` : ''}`} data-follow={follow ? '1' : '0'} data-scale={scale} style={{ width: w, height: h }} onPointerUp={onClick}>
+      <div ref={frameEl} className={`scene-view__frame ${follow ? 'is-following' : ''} ${fit !== 'whole' ? `is-${fit}` : ''} ${zoom ? 'is-zoomed' : ''}`} data-follow={follow ? '1' : '0'} data-scale={scale} style={{ width: w, height: h, ...(zoom ? { marginTop: lift } : {}) }} onPointerUp={onClick}>
         <canvas ref={back} width={sw * res} height={SCENE_H * res} className={whole ? '' : 'is-smooth'} />
         <canvas ref={mid} width={sw * res} height={SCENE_H * res} className={whole ? '' : 'is-smooth'} />
         <canvas ref={front} width={sw * res} height={SCENE_H * res} className={whole ? '' : 'is-smooth'} />

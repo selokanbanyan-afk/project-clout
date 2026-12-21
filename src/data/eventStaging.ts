@@ -192,6 +192,13 @@ export const CARD_FACE: Record<string, string> = { Neutral: 'neutral', Happy: 'h
 /** How far apart you and the first person stand, and how far out they start (scene px; the scene is 440 wide). */
 export const EVENT_SPACING = { apart: 34, second: 38, walkIn: 120 };
 
+/**
+ * How close the card's camera is (lead, Dec 21: "zoom in a bit more; it's fine if it doesn't show the full body"):
+ * `k` times the height that fits, with the scene height `y` kept in the middle (feet stand at about 204, heads
+ * top out near 55; 112 keeps heads to knees in view). SAFE TO EDIT.
+ */
+export const EVENT_ZOOM = { k: 1.65, y: 112 };
+
 /** The opening: you at work (or on your phone), they walk in and react to you. */
 export function openingBeats(event: GameEvent, kind: CastKind): StageBeat[] {
   const own = EVENT_STAGING[event.id]?.opening;
