@@ -1,5 +1,5 @@
 // ─────────────────────────────────────────────────────────────
-// WHICH MUSIC (v0.10 step 2, ADR-068): a pure rule, like cues.ts.
+// WHICH MUSIC (v0.9 step 2, ADR-068): a pure rule, like cues.ts.
 // Reads what is on screen and returns the track (or null for
 // silence) and whether the music should be quieter.
 //

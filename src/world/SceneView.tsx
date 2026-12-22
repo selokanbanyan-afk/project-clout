@@ -21,7 +21,7 @@ import { useEffect, useRef, useState, type ReactNode } from 'react';
 import type { RigCharacter } from '../character/characterAssets';
 import MOTION from '../assets/ui/motion.json';
 import { Actor, type ActorMode } from './actor';
-import { CAMERA_X, SCENE_H, SCENE_W, bounce, claim, enterPlace, isTop, loadScene, placeKey, release, sceneGeneration, stepPets, tintForLight, type Live, type PlaceSpec, type SceneApi } from './scene';
+import { CAMERA_X, HEADROOM, SCENE_H, SCENE_W, bounce, claim, enterPlace, isTop, loadScene, placeKey, release, sceneGeneration, stepPets, tintForLight, type Live, type PlaceSpec, type SceneApi } from './scene';
 import './SceneView.css';
 
 export type ActorSpec = {
@@ -49,7 +49,8 @@ type Props = {
    * (the sides follow the first character). Fractional scales are drawn "sharp bilinear": the scene is
    * enlarged by a whole number first, then smoothed down to the size, so pixels stay even.
    * 'height' (lead, Dec 17): the full height always shows; a box wider than the scene leaves margins at
-   * the sides, a narrower one crops the sides and follows the first character.
+   * the sides, a narrower one crops the sides and follows the first character. On very wide screens
+   * (FILL_FROM) it zooms in instead of leaving margins: the ceiling goes first, then the floor.
    */
   fit?: 'whole' | 'cover' | 'height';
   /**
@@ -63,6 +64,8 @@ type Props = {
 
 const SHADOW: [number, number][] = [[17, -2], [23, -1], [25, 0], [23, 1], [17, 2]];
 const ACTOR_MS = 40;
+/** From this box width (px: ultrawide and very large screens) a scene zooms in to fill the box instead of leaving margins. */
+const FILL_FROM = 1500;
 
 /** Where one may walk to on the right: 36 from the picture's edge (440's WALK_AREA in a wider room). */
 const walkMax = (width: number) => width - 36;
@@ -135,6 +138,7 @@ export function SceneView({ place, actors, motion, label, onActorClick, walkOnCl
   // height instead, and the view follows the first character sideways.
   const [follow, setFollow] = useState(false);
   const [lift, setLift] = useState(0);
+  const [fill, setFill] = useState(false);
   const zoomKey = zoom ? `${zoom.k}|${zoom.y}` : '';
   s.zoomDx = zoom?.dx ?? 0;
   useEffect(() => {
@@ -143,9 +147,12 @@ export function SceneView({ place, actors, motion, label, onActorClick, walkOnCl
     const ro = new ResizeObserver(([e]) => {
       const { width, height } = e.contentRect;
       if (fit === 'cover' || fit === 'height') {
-        const k = fit === 'height' ? (height / SCENE_H) * (zoom?.k ?? 1) : Math.max(width / SCENE_W, height / SCENE_H);
+        const tall = height / SCENE_H, wide = width / sw;
+        const fills = fit === 'height' && !zoom && width >= FILL_FROM && wide > tall;
+        const k = fills ? wide : fit === 'height' ? tall * (zoom?.k ?? 1) : Math.max(width / SCENE_W, tall);
+        setFill(fills);
         setScale(k); setFollow(sw * k > width + 1);
-        setLift(zoom ? Math.round(Math.min(0, Math.max(height - SCENE_H * k, height / 2 - zoom.y * k))) : 0);
+        setLift(zoom ? Math.round(Math.min(0, Math.max(height - SCENE_H * k, height / 2 - zoom.y * k))) : fills ? -Math.round(Math.min(SCENE_H * k - height, HEADROOM * k)) : 0);
       } else {
         const fitK = Math.min(width / SCENE_W, height / SCENE_H);
         const tall = Math.floor(height / SCENE_H);
@@ -266,8 +273,9 @@ export function SceneView({ place, actors, motion, label, onActorClick, walkOnCl
         checkedAt = now;
         const el = box.current;
         visible = !document.hidden && Boolean(el && (el.checkVisibility ? el.checkVisibility({ visibilityProperty: true }) : el.offsetParent));
-        // Mini-games, events and the tally pause background motion (App sets data-motion-paused).
-        paused = Boolean(el?.closest('[data-motion-paused]'));
+        // Mini-games, events and the tally pause background motion (App sets data-motion-paused), but not in
+        // the card's own scene: an event's passers-by used to stand frozen while its people moved.
+        paused = Boolean(el?.closest('[data-motion-paused]')) && !el?.closest('.flow');
       }
       if (!visible) return;
       // A post capture borrowed the engine (v0.8): draw again, people and pets included.
@@ -417,7 +425,7 @@ export function SceneView({ place, actors, motion, label, onActorClick, walkOnCl
   useEffect(() => { s.dirty = true; }, [res, sw, s]);
   return (
     <div ref={box} className={`scene-view ${className}`} role="img" aria-label={label}>
-      <div ref={frameEl} className={`scene-view__frame ${follow ? 'is-following' : ''} ${fit !== 'whole' ? `is-${fit}` : ''} ${zoom ? 'is-zoomed' : ''}`} data-follow={follow ? '1' : '0'} data-scale={scale} style={{ width: w, height: h, ...(zoom ? { marginTop: lift } : {}) }} onPointerUp={onClick}>
+      <div ref={frameEl} className={`scene-view__frame ${follow ? 'is-following' : ''} ${fit !== 'whole' ? `is-${fit}` : ''} ${zoom || fill ? 'is-zoomed' : ''}`} data-follow={follow ? '1' : '0'} data-scale={scale} style={{ width: w, height: h, ...(zoom || fill ? { marginTop: lift } : {}) }} onPointerUp={onClick}>
         <canvas ref={back} width={sw * res} height={SCENE_H * res} className={whole ? '' : 'is-smooth'} />
         <canvas ref={mid} width={sw * res} height={SCENE_H * res} className={whole ? '' : 'is-smooth'} />
         <canvas ref={front} width={sw * res} height={SCENE_H * res} className={whole ? '' : 'is-smooth'} />

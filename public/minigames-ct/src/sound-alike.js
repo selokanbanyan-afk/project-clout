@@ -1,0 +1,37 @@
+// Sound-Alike (special: Copyright appeal). They say it's their song. Tune your recording until its wave sits on top of the
+// evidence: across is pitch, up and down is volume, and from the third track the shape matters too. SAFE TO EDIT.
+(function (root) {
+  const MG = root.MiniGames, C = MG.core, K = MG.kit, { rnd, any, clamp } = C, X0 = 14, X1 = 274, MID = 92, SHAPES = ['Round', 'Square', 'Spiky'];
+  const wave = (k, p) => k === 0 ? Math.sin(p) : k === 1 ? clamp(Math.sin(p) * 4, -1, 1) * .85 : 2 / Math.PI * Math.asin(Math.sin(p));
+  K.game('soundAlike', {
+    id: 'wave', name: 'Sound-Alike', time: 38, cap: 'Copyright appeal', place: 'rooftop-evening',
+    how: 'Drag on the screen to tune your track: across for pitch, up and down for volume. Hold it on the evidence until it locks.',
+    tips: ['Get the pitch first: count the waves.', 'Later tracks also need the right shape.', 'Keyboard: arrows tune, 1 to 3 pick the shape.']
+  }, s => {
+    const N = 4, bars = Array.from({ length: 9 }, () => rnd(0, 6)); let n = 0, goal, mine = { f: 3, a: .5, k: 0 }, lock = 0, wait = 0, points = 0, since = 0, from = null, held = {};
+    const row = s.el('div', { className: 'pass' }), btns = SHAPES.map((x, i) => { const c = C.canvas(44, 24, 'px'), q = c.getContext('2d'); q.fillStyle = '#152a1c'; q.fillRect(0, 0, 44, 24); q.fillStyle = '#8dffb0'; for (let j = 2; j < 42; j++) q.fillRect(j, Math.round(12 - 8 * wave(i, j / 40 * 12.6)) - 1, 1, 3); const b = s.el('button', { className: 'btn ct-wave', type: 'button' }, c, s.el('span', { text: x })); b.onclick = () => pick(i); row.append(b); s.key(String(i + 1), () => pick(i)); return b; }); s.under.append(row);
+    const pick = i => { if (s.over) return; mine.k = i; C.sfx('tick'); btns.forEach((b, j) => { b.classList.toggle('ct-on', j === i); b.setAttribute('aria-pressed', j === i); }); };
+    function next() { if (n >= N) return finish(); n++; const old = goal; do { goal = { f: rnd(1.6, 5.6 + s.a), a: rnd(.3, .95), k: n > 2 || s.a > .5 && n > 1 ? any([0, 1, 2]) : 0 }; } while (Math.abs(goal.f - mine.f) < .8 || (old && Math.abs(goal.f - old.f) < .7)); if (n === 1) pick(0); if (n === 3 && goal.k === mine.k) goal.k = (goal.k + 1) % 3; lock = 0; since = 0; s.title(`Track ${n} of ${N}`); s.lcd(`${n - 1}/${N}`); }
+    const near = () => { const f = Math.abs(goal.f - mine.f) / (.17 - .05 * s.a), a = Math.abs(goal.a - mine.a) / (.1 - .02 * s.a); return { f: f < 1, a: a < 1, k: goal.k === mine.k, all: f < 1 && a < 1 && goal.k === mine.k }; };
+    const tune = (df, da) => { mine.f = clamp(mine.f + df, 1.2, 7); mine.a = clamp(mine.a + da, .15, 1); };
+    s.drag((x, y) => { from = { x, y }; }, (x, y) => { if (from) { tune((x - from.x) * .02, (from.y - y) * .008); from = { x, y }; } }, () => { from = null; });
+    s.key(['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown'], k => { held[k] = true; }, k => { held[k] = false; });
+    const finish = () => { const done = points; s.end(done / N, done / N >= .85 ? 'Case dismissed!' : done / N >= .45 ? 'Appeal accepted, mostly' : 'The claim stands', { tracks: n - (wait > 0 ? 0 : 1) }); };
+    next();
+    return {
+      frame(dt) {
+        if (s.over) return; since += dt; tune(((held.ArrowRight || 0) - (held.ArrowLeft || 0)) * dt * 1.3, ((held.ArrowUp || 0) - (held.ArrowDown || 0)) * dt * .6);
+        if (wait > 0) { if ((wait -= dt) <= 0) next(); return; } if (near().all) { if (!lock) C.sfx('clue'); lock += dt; if (lock > .55) { const q = clamp(1.1 - Math.max(0, since - 3) * .07, .6, 1); points += q; wait = .65; C.sfx('good'); s.pop(q >= .95 ? 'Locked, fast!' : 'Locked', 144, 60); s.lcd(`${n}/${N}`); } } else lock = Math.max(0, lock - dt * 2);
+      },
+      paint(g) {
+        g.fillStyle = '#454569'; g.fillRect(0, 0, 288, 216); K.panel(g, 4, 4, 280, 208, '#2e2c4d', '#63668c'); K.panel(g, 9, 9, 270, 166, '#0f2418'); g.fillStyle = 'rgba(141,255,176,.1)'; for (let x = 40; x < 270; x += 26) g.fillRect(x, 12, 1, 160); for (let y = 14; y < 172; y += 26) g.fillRect(12, y, 264, 1);
+        const n0 = near(), draw = (w, c, th, move) => { let py = null; g.fillStyle = c; for (let x = X0; x <= X1; x++) { const y = Math.round(MID - 68 * w.a * wave(w.k, (x - X0) / (X1 - X0) * w.f * 6.283)); const a = py === null ? y : Math.min(y, py), b = py === null ? y : Math.max(y, py); g.fillRect(x, a - th / 2, 1, b - a + th); py = y; } };
+        draw(goal, 'rgba(255,90,138,.35)', 12); draw(goal, '#ff9abf', 2); draw(mine, wait > 0 || n0.all ? K.GOLD : '#8dffb0', 4);
+        // three small lights: which parts already match
+        [['PITCH', n0.f], ['VOLUME', n0.a], ['SHAPE', n0.k]].forEach(([t, ok], i) => { const x = 14 + i * 90; K.panel(g, x, 182, 80, 22, '#1d1a33', '#454569'); C.oval(g, x + 11, 193, 5, 5, ok ? K.GREEN : '#63668c'); g.font = '700 10px Silkscreen, monospace'; g.fillStyle = ok ? '#fff' : '#9197ba'; g.fillText(t, x + 21, 197); });
+        if (lock > 0 && wait <= 0) s.bar(94, 160, 100, 6, lock / .55, K.GOLD);
+      },
+      timeout: finish, tune, pick, peek: () => ({ goal, mine, n, wait, points })
+    };
+  });
+})(window);

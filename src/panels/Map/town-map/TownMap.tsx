@@ -38,6 +38,43 @@ function showWholeTown(host: HTMLElement | null) {
   if (zoom && zoom.textContent === 'Whole town') zoom.click();
 }
 
+/** How far (px) the pointer may travel between press and release on the map and still count as a click on a building. */
+const CLICK_SLOP = 16;
+
+/**
+ * Clout Tycoon addition (the module itself stays unchanged): makes choosing a place dependable.
+ * - Until the town is painted, its hidden labels must not answer: a click there broke the module's drawing,
+ *   and the error took the whole game down with it.
+ * - The module takes any press that moves more than 5 px for a drag and drops the click. A press and release on
+ *   the same label is always a click, and on a building a small slip (CLICK_SLOP) is allowed.
+ * Listens on the host in the capture phase, so it hears events before the module does.
+ */
+function guardClicks(host: HTMLElement, isReady: () => boolean): () => void {
+  let from: [number, number] | null = null;
+  const early = (e: Event) => { if (!isReady()) { e.stopPropagation(); e.preventDefault(); } };
+  const down = (e: PointerEvent) => { from = [e.clientX, e.clientY]; };
+  const click = (e: MouseEvent) => {
+    if (!isReady() || !from) return;
+    const moved = Math.hypot(e.clientX - from[0], e.clientY - from[1]);
+    from = null;
+    if (moved <= 5) return; // the module's own click
+    const el = e.composedPath()[0];
+    if (!(el instanceof HTMLElement) || !el.onclick) return;
+    if (el.tagName !== 'BUTTON' && moved > CLICK_SLOP) return;
+    e.stopPropagation();
+    el.onclick(e as PointerEvent);
+  };
+  const EARLY = ['click', 'pointerdown', 'pointermove', 'pointerenter', 'pointerleave'] as const;
+  EARLY.forEach((t) => host.addEventListener(t, early, true));
+  host.addEventListener('pointerdown', down, true);
+  host.addEventListener('click', click, true);
+  return () => {
+    EARLY.forEach((t) => host.removeEventListener(t, early, true));
+    host.removeEventListener('pointerdown', down, true);
+    host.removeEventListener('click', click, true);
+  };
+}
+
 /** Fills its parent, so the parent needs a height. */
 export function TownMap(props: TownMapProps) {
   const host = useRef<HTMLDivElement>(null);
@@ -58,8 +95,10 @@ export function TownMap(props: TownMapProps) {
       onLocked: id => latest.current.onLocked?.(id),
     });
     map.current = handle;
-    handle.ready.then(() => { if (latest.current.whole) showWholeTown(host.current); }).catch(error => console.error('Town map failed to open', error));
-    return () => { handle.unmount(); map.current = null; };
+    let ready = false;
+    const unguard = guardClicks(host.current, () => ready);
+    handle.ready.then(() => { ready = true; if (latest.current.whole) showWholeTown(host.current); }).catch(error => console.error('Town map failed to open', error));
+    return () => { unguard(); handle.unmount(); map.current = null; };
   }, []);
 
   useEffect(() => { map.current?.setCalendar(calendar.season, calendar.day); }, [calendar.season, calendar.day]);

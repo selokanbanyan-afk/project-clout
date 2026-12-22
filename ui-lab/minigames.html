@@ -1,0 +1,19 @@
+<!doctype html>
+<!-- SAFE TEST PAGE: plays one mini-game on its own, without the game around it (never part of the build).
+     http://localhost:5173/ui-lab/minigames.html?g=gotcha&l=0.4&topic=Food   (g: the global in PACKAGE_GAMES, l: level 0 to 1) -->
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Mini-game bench</title>
+<link rel="stylesheet" href="/minigames/minigames.css"><link rel="stylesheet" href="/minigames-ct/minigames-ct.css">
+<style>@font-face{font-family:Silkscreen;src:url(/assets/ui/fonts/silkscreen_400.woff2);font-weight:400}@font-face{font-family:Silkscreen;src:url(/assets/ui/fonts/silkscreen_700.woff2);font-weight:700}@font-face{font-family:'Varela Round';src:url(/assets/ui/fonts/varela-round_400.woff2)}body{margin:0;background:#f8f5ee}#h{padding:12px;max-width:1100px;margin:auto}</style></head><body><div id="h" class="mg-host"></div>
+<script type="module">
+import '/src/styles/tokens.css';
+import { PACKAGE_ART, PACKAGE_GAMES } from '/src/data/minigames.ts';
+import '/src/character/neon/ct-rig.bundle.js';
+const q = new URLSearchParams(location.search), g = q.get('g'), load = src => new Promise((ok, no) => { const s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = no; document.head.append(s); });
+window.MG_ART = Object.fromEntries(PACKAGE_ART.map(n => [n, '/minigames/art/' + n + '.png']));
+await load('/minigames/src/core.js'); await load('/minigames/src/props.js');
+const e = Object.values(PACKAGE_GAMES).find(x => x.global === g);
+if (e.own) await load('/minigames-ct/src/kit.js').catch(() => {});
+await load((e.own ? '/minigames-ct/src/' : '/minigames/src/') + e.file + '.js');
+await document.fonts.load('700 10px Silkscreen'); if (q.get('m')) MiniGames.core.manual = true; MiniGames.core.sound = !q.get('m');
+window.api = MiniGames[g].mount(document.getElementById('h'), { level: +(q.get('l') || 0), place: q.get('place') || undefined, topic: q.get('topic') || undefined, action: q.get('a') || undefined, twist: q.get('tw') || undefined, find: q.get('find') ? JSON.parse(q.get('find')) : undefined, brand: q.get('brand') ? { id: q.get('brand'), name: q.get('bn') || q.get('brand') } : undefined, onDone: r => { window.result = r; } });
+</script></body></html>

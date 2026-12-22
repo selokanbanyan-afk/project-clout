@@ -804,9 +804,15 @@
 }
 
 /* Scene themes: the background is a 960×540 layered pixel picture at a whole-number scale,
-   anchored to the bottom centre. 2× (1920×1080 shows all of it); 3× on screens 2000×1100 or larger. */
-:root { --scene-scale: 2; }
-@media (min-width: 2000px) and (min-height: 1100px) { :root { --scene-scale: 3; } }
+   anchored to the bottom centre. 2× fills up to 1920×1080. Larger screens zoom in to the next whole
+   number that covers them, so the picture never ends before the screen's sides or top. What doesn't
+   fit is cropped, --scene-drop (a third) of it from the bottom, so wide screens keep the horizon. */
+:root { --scene-scale: 2; --scene-drop: 0px; }
+@media (min-width: 1921px) or (min-height: 1081px) { :root { --scene-scale: 3; --scene-drop: calc((1620px - 100vh) / 3); } }
+@media (min-width: 2881px) or (min-height: 1621px) { :root { --scene-scale: 4; --scene-drop: calc((2160px - 100vh) / 3); } }
+@media (min-width: 3841px) or (min-height: 2161px) { :root { --scene-scale: 5; --scene-drop: calc((2700px - 100vh) / 3); } }
+@media (min-width: 4801px) or (min-height: 2701px) { :root { --scene-scale: 6; --scene-drop: calc((3240px - 100vh) / 3); } }
+@media (min-width: 5761px) or (min-height: 3241px) { :root { --scene-scale: 8; --scene-drop: calc((4320px - 100vh) / 3); } }
 
 /* ── Gradients built from the colour roles ──────────────────────
    Declared on :root AND on every [data-theme] element, so they are

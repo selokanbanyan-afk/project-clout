@@ -1,5 +1,5 @@
 // ─────────────────────────────────────────────────────────────
-// GAME CUES (v0.10, ADR-068): which sounds a change in the game
+// GAME CUES (v0.9, ADR-068): which sounds a change in the game
 // state should make. A PURE function: it reads the state before and
 // after a change and returns a list of cues. It never plays anything
 // itself, which is what lets audio/cues.test.ts check it without a

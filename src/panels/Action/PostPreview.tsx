@@ -61,15 +61,13 @@ function Figure({ pose }: { pose: string }) {
     Wave: 'M20 26 L11 44 M20 26 L31 8',
     Hips: 'M20 26 L10 35 L17 42 M20 26 L30 35 L23 42',
     Phone: 'M20 26 L11 44 M20 26 L30 30 L25 15',
-    Sit: 'M20 26 L11 44 M20 26 L29 44',
   };
-  const legs = pose === 'Sit' ? 'M20 48 L33 48 L33 72 M20 48 L30 52 L30 74' : 'M20 48 L13 74 M20 48 L27 74';
+  const legs = 'M20 48 L13 74 M20 48 L27 74';
   return (
     <svg viewBox="0 0 40 80" className="preview__svg" aria-label={`Pose: ${pose}`} role="img">
       <circle cx="20" cy="12" r="7" />
       <path d={`M20 19 L20 48 ${arms[pose] ?? arms.Stand} ${legs}`} />
       {pose === 'Phone' && <rect x="22" y="9" width="6" height="9" rx="1" />}
-      {pose === 'Sit' && <path d="M15 52 H38" strokeDasharray="2 2" />}
     </svg>
   );
 }

@@ -1,5 +1,5 @@
 // ─────────────────────────────────────────────────────────────
-// AUDIO DIRECTOR (v0.10, ADR-068): decides WHEN sounds play.
+// AUDIO DIRECTOR (v0.9, ADR-068): decides WHEN sounds play.
 // startAudio() runs once in main.tsx and sets up three listeners:
 //
 // 1. The first tap or key press unlocks audio (browsers require it),

@@ -31,25 +31,56 @@ export type Picture = { url: string; focus: number };
 const SHADOW: [number, number][] = [[17, -2], [23, -1], [25, 0], [23, 1], [17, 2]];
 const pictures = new Map<string, Picture>();
 const waiting = new Map<string, Promise<Picture | null>>();
-let queue: Promise<unknown> = Promise.resolve();
+
+/**
+ * The line of captures: one at a time, between frames. `urgent` ones (the result card) go to the front, so a
+ * new post's picture never waits behind a feed full of others.
+ */
+type Task = { key: string; run: () => Promise<void> };
+const line: Task[] = [];
+let busy = false;
+
+function enqueue<T>(key: string, job: () => Promise<T>, urgent: boolean): Promise<T> {
+  return new Promise<T>((ok, fail) => {
+    const task: Task = { key, run: () => job().then(ok, fail) };
+    if (urgent) line.unshift(task); else line.push(task);
+    void work();
+  });
+}
+
+/** Moves a capture that is still waiting to the front. */
+function hurry(key: string): void {
+  const i = line.findIndex((t) => t.key === key);
+  if (i > 0) line.unshift(...line.splice(i, 1));
+}
+
+async function work(): Promise<void> {
+  if (busy) return;
+  busy = true;
+  while (line.length) {
+    await new Promise<void>((r) => requestAnimationFrame(() => r()));
+    await line.shift()?.run();
+  }
+  busy = false;
+}
 
 /** A picture already made, if there is one. */
 export const pictureFor = (key: string): Picture | undefined => pictures.get(key);
 
 /** Makes (or returns) the picture for a shot. `key` must change whenever the shot does. */
-export function capture(key: string, shot: () => Shot): Promise<Picture | null> {
+export function capture(key: string, shot: () => Shot, urgent = false): Promise<Picture | null> {
   const hit = pictures.get(key);
   if (hit) return Promise.resolve(hit);
   const pending = waiting.get(key);
-  if (pending) return pending;
-  const job = (queue = queue.then(() => new Promise<void>((r) => requestAnimationFrame(() => r()))).then(() => shoot(shot())).then((p) => {
+  if (pending) { if (urgent) hurry(key); return pending; }
+  const job = enqueue(key, () => shoot(shot()), urgent).then((p) => {
     waiting.delete(key);
     if (p) {
       if (pictures.size >= 80) pictures.delete(pictures.keys().next().value!);
       pictures.set(key, p);
     }
     return p;
-  }).catch(() => { waiting.delete(key); return null; })) as Promise<Picture | null>;
+  }).catch(() => { waiting.delete(key); return null; });
   waiting.set(key, job);
   return job;
 }
@@ -111,18 +142,18 @@ export type Layers = { back: HTMLCanvasElement; front: HTMLCanvasElement; mode: 
 const layerCache = new Map<string, Promise<Layers | null>>();
 
 /** Draws (or returns) a place's layers, one capture at a time like the pictures. */
-export function placeLayers(place: PlaceSpec): Promise<Layers | null> {
+export function placeLayers(place: PlaceSpec, urgent = false): Promise<Layers | null> {
   const key = JSON.stringify(place);
   const hit = layerCache.get(key);
-  if (hit) return hit;
+  if (hit) { if (urgent) hurry(key); return hit; }
   const toCanvas = (img: ImageData) => {
     const c = Object.assign(document.createElement('canvas'), { width: SCENE_W, height: SCENE_H });
     c.getContext('2d')!.putImageData(img, 0, 0);
     return c;
   };
-  const job = (queue = queue.then(() => new Promise<void>((r) => requestAnimationFrame(() => r()))).then(() => drawPlace(place)).then((d) => ({
+  const job: Promise<Layers | null> = enqueue(key, () => drawPlace(place), urgent).then((d) => ({
     back: toCanvas(d.back), front: toCanvas(d.front), mode: d.mode, entry: d.entry,
-  })).catch(() => { layerCache.delete(key); return null; })) as Promise<Layers | null>;
+  })).catch(() => { layerCache.delete(key); return null; });
   if (layerCache.size >= 12) layerCache.delete(layerCache.keys().next().value!);
   layerCache.set(key, job);
   return job;
@@ -160,4 +191,19 @@ export function characterKey(c: unknown): string {
   let h = 0;
   for (let i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) >>> 0;
   return h.toString(36);
+}
+
+/** Waits between tries when a picture could not be made (ms). */
+const AGAIN_MS = [600, 2000, 6000];
+
+/** Asks for a picture (or a place's layers) until it is there, a few times over. Returns a stop function. */
+export function persist<T>(ask: () => Promise<T | null>, got: (v: T) => void): () => void {
+  let alive = true, timer = 0;
+  const go = (n: number) => void ask().then((v) => {
+    if (!alive) return;
+    if (v) got(v);
+    else if (n < AGAIN_MS.length) timer = window.setTimeout(() => go(n + 1), AGAIN_MS[n]);
+  });
+  go(0);
+  return () => { alive = false; window.clearTimeout(timer); };
 }

@@ -82,7 +82,9 @@ export type IconName =
   | 'search'
   | 'discover'
   | 'insights'
-  | 'pinned';
+  | 'pinned'
+  // Drawn only as a smooth icon (smoothIcons.ts): the creator's random handle
+  | 'dice';
 
 type Cell = { x: number; y: number; w: number; h: number };
 type Sheet = { url: string; cells: Record<string, Cell>; step: number; width: number; height: number };

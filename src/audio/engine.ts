@@ -1,5 +1,5 @@
 // ─────────────────────────────────────────────────────────────
-// AUDIO ENGINE (v0.10, ADR-068): one AudioContext for the whole game.
+// AUDIO ENGINE (v0.9, ADR-068): one AudioContext for the whole game.
 //
 //   cue notes ──► Effects bus ──┐
 //   (step 2) music ─► Music bus ─┼─► limiter ──► speakers
