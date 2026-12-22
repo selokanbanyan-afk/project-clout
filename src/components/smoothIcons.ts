@@ -22,7 +22,13 @@ const person = (x: number, top: string, bottom: string, s = 1) =>
   `<g transform="translate(${x} ${16 - 16 * s}) scale(${s})">` + gel(top, bottom, '<path d="M5 28c0-7 4.5-10.5 11-10.5S27 21 27 28z"', '<circle cx="16" cy="10.5" r="6.5"') + shine('M12 8.5c.8-2 2.4-3 4.5-3-.6 1.6-2 2.8-4.5 3z') + '</g>';
 const sun = (rays: string) => line(rays, '#ffb52e', 3);
 
+/** Two dice, a pink five in front of a white three: the random handle in the creator. */
+const pips = (colour: string, ...at: [number, number][]) => at.map(([x, y]) => `<circle cx="${x}" cy="${y}" r="1.7" fill="${colour}"/>`).join('');
+const DICE = '<g transform="rotate(14 22 10.5)">' + gel('#fff', '#cfd3ea', '<rect x="14.5" y="3" width="15" height="15" rx="4"') + pips(INK, [18.5, 7], [22, 10.5], [25.5, 14]) + '</g>'
+  + '<g transform="rotate(-10 12 20)">' + gel('#ff9ac4', '#e0357f', '<rect x="3" y="11" width="18" height="18" rx="4.5"') + pips('#fff', [7.5, 15.5], [16.5, 15.5], [12, 20], [7.5, 24.5], [16.5, 24.5]) + '</g>';
+
 const COLOUR: Record<string, string> = {
+  dice: DICE,
   // Taskbar
   studio: gel('#ffe9c7', '#f7b96b', '<path d="M6 14.5h20V28H6z"') + gel('#ff9ac4', '#e0357f', '<path d="M16 3.5 2.5 15.5h27z"') + gel('#8fe3ff', '#2f8fe0', '<path d="M13 19h6v9h-6z"') + shine('M15.5 6 8 12.7h5.5z'),
   action: gel('#ff8f9c', '#e02a4d', '<rect x="3" y="11" width="26" height="17" rx="4"') + gel('#fff', '#cfd3ea', '<path d="M4 5.5 27 3l1.5 6L4.5 11.5z"') + line('M11 5l-2.5 5M18 4.2l-2.5 5M25 3.6l-2.5 5') + '<path d="M13.5 15.5v8l7-4z" fill="#fff"/>',

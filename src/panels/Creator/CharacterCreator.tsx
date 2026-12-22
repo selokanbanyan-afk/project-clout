@@ -27,6 +27,7 @@ import { resetGame } from '../../game/commands';
 import { beginSaving } from '../../game/save';
 import { confirmLeaveCreator } from '../../app/newGame';
 import { coldOpenResult, showBridge } from '../../app/front';
+import { Icon } from '../../components/Icon';
 import { randomHandle } from '../../data/handleWords';
 import { checkHandle } from '../../game/selectors';
 import './CharacterCreator.css';
@@ -147,7 +148,7 @@ export function CharacterCreator({ onOpen }: PanelProps) {
                   <span aria-hidden="true">@</span>
                   <input className="text-input" value={handle} onChange={(e) => setHandle(e.target.value)} placeholder="your.name" maxLength={21} aria-label="Handle" />
                   {/* M13 C1: a die fills a valid handle, so the first post can come without typing. */}
-                  <button type="button" className="creator__die" onClick={() => setHandle(randomHandle())} aria-label="Roll a random handle" title="Roll a random handle">🎲</button>
+                  <button type="button" className="creator__die" onClick={() => setHandle(randomHandle())} aria-label="Roll a random handle" title="Roll a random handle"><Icon name="dice" size={32} /></button>
                 </label>
                 {!handle && <span className="small creator__die-hint">Stuck? Roll one.</span>}
                 <span className={handleCheck.error && handle ? 'inline-error' : 'small muted'}>{handle ? (handleCheck.error ?? `You'll be ${handleCheck.handle}`) : '3 to 20 letters, numbers, "." or "_".'}</span>
