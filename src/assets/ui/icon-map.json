@@ -50,6 +50,7 @@
  "discover": "icons16:discover",
  "insights": "icons16:trend",
  "pinned": "icons16:pin",
+ "dice": "icons16:dice",
  "_inline": {
   "_comment": "When a nav32 icon is drawn smaller than 32 px (inside text or a card), use this icons16 sprite instead: never scale pixel art by a fraction.",
   "flaunt": "icons16:like",

@@ -90,6 +90,32 @@ function playerAlt(state: GameState, worn: Partial<Record<string, string>>, seed
   return other ? (rigCharacter(state.look, kitWardrobe(other)) as RigCharacter) : recoloured(base, seed);
 }
 
+/**
+ * The player's outfits for Quick Change (v0.8): what is worn first, then saved outfits that differ, then other
+ * owned pieces or colourways (playerAlt with other seeds) until there are `n`.
+ */
+export function playerOutfits(state: GameState, n: number): RigCharacter[] {
+  const worn = { ...state.wardrobe.equipped };
+  const key = (o: Partial<Record<string, string>>) => JSON.stringify(Object.entries(o).filter(([, v]) => v).sort());
+  const looks = [rigCharacter(state.look, kitWardrobe(worn)) as RigCharacter];
+  const seen = new Set([key(worn)]);
+  for (const o of state.wardrobe.outfits) {
+    if (looks.length >= n) break;
+    if (!o || !Object.values(o).some(Boolean) || seen.has(key(o))) continue;
+    seen.add(key(o));
+    looks.push(rigCharacter(state.look, kitWardrobe(o)) as RigCharacter);
+  }
+  const drawn = new Set(looks.map((l) => JSON.stringify(l)));
+  for (let i = 0; looks.length < n && i < n * 4; i++) {
+    const alt = playerAlt(state, worn, `quick-change-${state.player.day}-${i}`);
+    const k = JSON.stringify(alt);
+    if (drawn.has(k)) continue;
+    drawn.add(k);
+    looks.push(alt);
+  }
+  return looks;
+}
+
 /** A post's video: its place and person from its picture, its clip from its context. */
 export function videoFor(state: GameState, post: FeedPost, api: Parameters<typeof shotFor>[2]): VideoSpec | null {
   const made = shotFor(state, post, api);

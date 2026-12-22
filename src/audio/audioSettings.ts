@@ -1,5 +1,5 @@
 // ─────────────────────────────────────────────────────────────
-// AUDIO SETTINGS (v0.10, ADR-068): Music and Effects volume, and
+// AUDIO SETTINGS (v0.9, ADR-068): Music and Effects volume, and
 // Mute. Like the theme and motion (app/uiSettings.ts) they belong
 // to the player, not to a game: their own browser key, OUTSIDE the
 // save, so the save format is unchanged.

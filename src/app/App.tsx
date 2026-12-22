@@ -136,7 +136,7 @@ export function App() {
       // Same kind of view (sheet → sheet, full → full): the new panel fades in over the old one.
       // Another kind: the old one fades out and the new one unrolls.
       const swap = Boolean(prev && next && kindOf(prev) === kindOf(next));
-      // v0.10: its sound (audio/engine.ts; the button's own tap steps aside for it).
+      // v0.9: its sound (audio/engine.ts; the button's own tap steps aside for it).
       // Back to where it came from sounds like closing; anything new sounds like opening.
       const back = !next || (prev?.from && prev.from !== 'menu' && prev.from.id === next.id);
       playCue(back ? 'close' : swap ? 'swap' : 'open');
@@ -185,7 +185,7 @@ export function App() {
     return () => window.removeEventListener('keydown', onKeyDown);
   }, []);
 
-  // v0.10: the music follows the open panel (the Map has its own track; audio/director.ts).
+  // v0.9: the music follows the open panel (the Map has its own track; audio/director.ts).
   useEffect(() => setOpenPanel(request?.id ?? null), [request?.id]);
 
   // M13: Brian's tutorial hears which panel opens and closes (open:flaunt, close:goals…).

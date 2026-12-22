@@ -1,6 +1,6 @@
 // ─────────────────────────────────────────────────────────────
 // SETTINGS (M9 scope, decided Dec 15): exactly these rows, in order:
-//   Save and load · New game · Appearance · Background motion · Sound (v0.10)
+//   Save and load · New game · Appearance · Background motion · Sound (v0.9)
 // then, below a divider, PROTOTYPE TOOLS: shortcuts
 // to moments that are slow to reach by playing (events, tier-ups,
 // Summer 1 for pets, debt, Heat bands). Not game features.
