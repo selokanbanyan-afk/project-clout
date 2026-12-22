@@ -29,6 +29,7 @@ import { POSE_FAMILIES, poseFamily, poseName } from '../../data/look';
 import { locationScene } from '../../data/sceneMap';
 import { TOPIC_HEAT, findTrend, topicsFor } from '../../data/trends';
 import type { TrendCompat } from '../../game/performance';
+import { newsOpen } from '../../game/morningNews';
 import { heatArrows, locationFitsTrend, nextTrendDay, outfitStyle, poseFitsTrend, trendTopic, type acceptedOffers } from '../../game/selectors';
 import { wearOutfit } from '../../game/style';
 import type { ComposerOptions, GameState } from '../../game/types';
@@ -72,6 +73,7 @@ export function shootTools(state: GameState, content: ContentDef, options: Compo
 
 /** Today's trend and how much of it this post rides: outfit (or topic) 60%, place 20%, pose 20%. */
 export function TrendMeter({ state, content, match }: { state: GameState; content: ContentDef; match: TrendCompat }) {
+  if (!state.trend.tag && !newsOpen(state)) return null;
   if (!state.trend.tag) return <div className="trend-meter is-none small muted"><Icon name="trend" size={16} /> No trend right now · next on Day {nextTrendDay(state)}</div>;
   const pct = Math.round(match.score * 100);
   const parts: [string, number, boolean][] = [

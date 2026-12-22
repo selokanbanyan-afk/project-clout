@@ -85,7 +85,7 @@ export const SFX = {
   /** No stars: a soft deflate, never harsh. */
   stars0: { notes: [{ f: 392, to: 330, len: 0.22, wave: 'triangle', vol: 0.05 }, { f: 330, to: 262, at: 0.2, len: 0.3, wave: 'triangle', vol: 0.045 }] },
 
-  // ── Cutscenes (story/cinema; cue sheets in the cards' `sfx`, ADR-076) ──
+  // ── Cutscenes (story/cinema; cue sheets in the cards' `sfx`, ADR-077) ──
   /** The party's bass through the hull: one kick, and the off-beat hat. `kickFar` is the boat from the sea. */
   kick: { notes: [{ f: 120, to: 45, len: 0.16, wave: 'sine', vol: 0.08 }], gap: 120 },
   kickFar: { notes: [{ f: 100, to: 45, len: 0.14, wave: 'sine', vol: 0.035 }], gap: 120 },

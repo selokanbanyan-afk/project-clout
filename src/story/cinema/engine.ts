@@ -71,7 +71,7 @@ export type Timeline = {
   step: (dt: number, S: number, T: number) => void;
   /** Things that happen at a moment (real ms). */
   events: { at: number; run: () => void }[];
-  /** v0.9 (ADR-076): the card's sounds, a cue sheet in real ms (story/cinema/sound.ts). Played only while the card really plays. */
+  /** v0.9 (ADR-077): the card's sounds, a cue sheet in real ms (story/cinema/sound.ts). Played only while the card really plays. */
   sfx?: Sfx[];
   /** Also a sound for every shot that cuts in with a flash (`cutFlash`) or shakes (`thump`). Default true; false when the sheet covers them. */
   autoSfx?: boolean;

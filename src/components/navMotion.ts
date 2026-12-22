@@ -20,7 +20,7 @@ const T = MOTION.transitions_v09;
 
 /** The token times (ms), named as in tokens.css. */
 export const NAV_MS = {
-  sheet: 220,
+  sheet: T.sheet_ms,
   sheetClose: T.sheet_close_ms,
   popoverClose: T.popover_close_ms,
   screen: T.screen_ms,

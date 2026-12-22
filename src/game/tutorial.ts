@@ -51,6 +51,16 @@ export function firstPostLock(state: GameState): boolean {
   return tutorialActive(state) && state.tutorial.tips && state.player.day === 1 && !state.story.firstPost;
 }
 
+/** Is Brian saying something, or about to (a run of lines not read yet, or the chapter card)? Other things wait their turn. */
+export function brianTalking(state: GameState): boolean {
+  const step = currentStep(state);
+  if (step?.id === 'd3.chapter') return true;
+  if (!tutorialActive(state) || !state.tutorial.tips) return false;
+  const filed = (ref: string) => (state.social.inbox ?? []).some((m) => m.kind === 'tutorial' && m.ref === ref);
+  const { after } = state.tutorial;
+  return Boolean((after && !filed(`${after}:after`)) || (step?.lines.length && !filed(step.id)));
+}
+
 // ── Moving between steps ──
 
 const ORDER = TUTORIAL_STEPS.map((s) => s.id);
@@ -149,6 +159,7 @@ export function tutorialSignal(state: GameState, signal: string): GameState {
   // Auto-post (the row's right side) skips the composer and the mini-game: straight to the result's lines.
   if (signal === 'post' && (def.id === 'd1.action' || def.id === 'd1.firstPost' || def.id === 'd1.composer')) return enter(next, 'd1.minigame');
   const matches = signal === def.done
+    || (def.id === 'd2.free' && signal === 'invited')
     // D3-1b: opening Hangouts, or any first action of day 3, moves on to "I'll stop hovering".
     || (def.id === 'd3.notBooked' && signal === 'action');
   return matches ? complete(next) : next;
@@ -171,10 +182,13 @@ function giveGift(state: GameState): GameState {
   return { ...state, wardrobe: { ...state.wardrobe, owned: [...state.wardrobe.owned, gift] } };
 }
 
+/** Brian's Day 2 invite: from this slot on (2 = Evening). Sleeping before it still brings the invite with the tally. */
+const INVITE_FROM_SLOT = 2;
+
 let runCounter = 0;
-function brianMessage(state: GameState, kind: InboxMessage['kind'], text: string, ref?: string): GameState {
+function brianMessage(state: GameState, kind: InboxMessage['kind'], text: string, ref?: string, read = false): GameState {
   runCounter += 1;
-  const message: InboxMessage = { id: `tut-${state.player.day}-${runCounter}-${Date.now().toString(36)}`, day: state.player.day, slot: 'Morning', from: bestFriendPerson(state).id, kind, text, ref };
+  const message: InboxMessage = { id: `tut-${state.player.day}-${runCounter}-${Date.now().toString(36)}`, day: state.player.day, slot: 'Morning', from: bestFriendPerson(state).id, kind, text, ref, ...(read ? { read } : {}) };
   return { ...state, social: { ...state.social, inbox: [message, ...(state.social.inbox ?? [])] } };
 }
 
@@ -185,7 +199,7 @@ function fileRun(state: GameState, id: TutorialStepId, after = false): GameState
   if (!def || (state.social.inbox ?? []).some((m) => m.kind === 'tutorial' && m.ref === ref)) return state;
   const lines = after ? def.after ?? [] : def.id === 'd1.wake' && state.story.coldOpen === 'skipped' && def.skippedFirst ? [def.skippedFirst, ...def.lines.slice(1)] : def.lines;
   if (!lines.length) return state;
-  return brianMessage(state, 'tutorial', lines.map((l) => castText(state, l.text)).join('\n'), ref);
+  return brianMessage(state, 'tutorial', lines.map((l) => castText(state, l.text)).join('\n'), ref, state.tutorial.tips); // just read in the pop-up: no badge
 }
 
 /** The lines of a step as the pop-up shows them (tokens filled; D1-1's recap when the story was skipped). */
@@ -253,6 +267,11 @@ export function watchTutorial(prev: GameState, next: GameState): GameState {
     }
   }
   if (!dayChanged && s.day.slotIndex > prev.day.slotIndex) signals.push('slot');
+  // D2-6: the invite comes once the afternoon is over, while the player can still open Flaunt and answer (ADR-076).
+  if (!dayChanged && s.tutorial.step === 'd2.free' && s.day.slotIndex > prev.day.slotIndex && s.day.slotIndex >= INVITE_FROM_SLOT && s.day.log.length > prev.day.log.length) {
+    s = sendInvite(s);
+    signals.push('invited');
+  }
 
   // The day flow.
   if (prev.flow.phase === 'result' && s.flow.phase !== 'result') signals.push('result');

@@ -11,7 +11,7 @@ Storage.prototype.clear = () => {};
 await import('../src/main');
 const { resetGame } = await import('../src/game/commands');
 const { hideTitle } = await import('../src/app/front');
-resetGame('new', { niche: 'fashion', handle: 'new.face', tutorial: { tips: true, coldOpen: 'seen' } });
+resetGame('new', { niche: 'Fashion', handle: 'new.face', tutorial: { tips: true, coldOpen: 'seen' } });
 hideTitle();
 
 const asked = new URLSearchParams(location.search).get('theme');

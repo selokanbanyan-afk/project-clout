@@ -1,5 +1,5 @@
 // ─────────────────────────────────────────────────────────────
-// CUTSCENE SOUND (v0.9, ADR-076): helpers for a timeline's `sfx`,
+// CUTSCENE SOUND (v0.9, ADR-077): helpers for a timeline's `sfx`,
 // its cue sheet. Each entry plays one sound effect (a cue from
 // config/audioConfig.ts) at a moment in real ms, like `events`.
 //

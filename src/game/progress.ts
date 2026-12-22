@@ -12,6 +12,7 @@
 // Pure functions: state in, state out.
 // ─────────────────────────────────────────────────────────────
 
+import { FIRST_DAYS } from '../config/contentConfig';
 import { sendMessage } from './inbox';
 import { REFERENCE_DAY_INCOME } from '../config/economyConfig';
 import { ACHIEVEMENTS, ACHIEVEMENT_TOKENS, BRIEFS, BRIEF_REWARD, GOALS, MILESTONES, REQUESTS, REQUEST_RULES, STORY_REQUESTS, type Request, type Reward } from '../data/goals';
@@ -199,7 +200,7 @@ export function morningProgress(state: GameState): GameState {
   // An expired request is dropped quietly.
   const waiting = next.progress.request;
   if (waiting && day > waiting.until) next = withProgress(next, { request: null, nextRequestDay: day + 1 });
-  if (!next.progress.request && day >= next.progress.nextRequestDay) next = offerRequest(next);
+  if (!next.progress.request && day >= FIRST_DAYS.newsFrom && day >= next.progress.nextRequestDay) next = offerRequest(next);
   // Anything finished overnight waits in progress.news and shows with the next action's result.
   const checked = checkProgress(next);
   return withProgress(checked.state, { news: checked.news });

@@ -89,7 +89,7 @@ import { gameFor, recordPlay, starsFor, twistBonus, twistFor } from './minigames
 import { TWISTS } from '../data/minigames';
 import { TRENDS, findTrend } from '../data/trends';
 import { traitValue } from '../data/traits';
-import { FITNESS_RULES, TREND_ROTATION, TREND_TIMING } from '../config/contentConfig';
+import { FIRST_DAYS, FITNESS_RULES, TREND_ROTATION, TREND_TIMING } from '../config/contentConfig';
 import { bumpStat, checkProgress, morningProgress, trackAction } from './progress';
 import { specialOutcome, weeklySpecials } from './specials';
 import { CONTRACTS, VAN_SPECIAL_EFFECTS } from '../config/economyConfig';
@@ -801,8 +801,9 @@ export function morningOf(state: GameState, day: number): GameState {
 
   // Trends run about twice a month for a few days (TREND_TIMING, Dec 16); the days between are quiet.
   // v0.5: a new trend is a weighted pick from the niche's trends (harsh pranks come round more often), never the last one again.
-  const phase = (day - 1) % TREND_TIMING.everyDays;
-  const running = phase < TREND_TIMING.lastsDays;
+  // None before FIRST_DAYS.trendFrom (ADR-076).
+  const phase = (day - FIRST_DAYS.trendFrom) % TREND_TIMING.everyDays;
+  const running = day >= FIRST_DAYS.trendFrom && phase < TREND_TIMING.lastsDays;
   const starts = phase === 0 || (running && !state.trend.tag);
   const tag = !running ? '' : starts ? pickTrend(player, state.trend.tag || state.trend.last || '') : state.trend.tag;
   next = { ...next, trend: { tag, dayOfTrend: !running ? 0 : starts ? 1 : state.trend.dayOfTrend + 1, last: tag || state.trend.tag || state.trend.last } };

@@ -30,6 +30,12 @@ import { OFFERS, findBrand } from '../data/creators';
 import { findTrend } from '../data/trends';
 import { commentsToModerate, goToSleep, moderateAutomatically, moderateManually, skipTonightsModeration } from '../game/commands';
 import { openGoals } from '../game/progress';
+import { FIRST_DAYS } from '../config/contentConfig';
+import { threads } from '../game/inbox';
+import { useMorning } from './morningState';
+import { newsOpen } from '../game/morningNews';
+import { tutorialActive } from '../game/tutorial';
+import { findCreator } from '../data/creators';
 import { NIGHT_INDEX, hasReachedTier, slotsLeft, tierProgress, nextTrendDay } from '../game/selectors';
 import type { GameState } from '../game/types';
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
@@ -59,7 +65,7 @@ function slotView(state: GameState, index: number, nightModeration: boolean): { 
 function trendLine(state: GameState): string {
   const def = findTrend(state.player.niche, state.trend.tag);
   if (!def) return 'Posts that match it reach further';
-  return def.kind === 'style' ? `${def.niche} posts with a ${state.trend.tag} outfit fit best` : `${def.niche} posts about ${def.main} fit best`;
+  return def.kind === 'style' ? `${def.niche} posts with ${/^[aeiou]/i.test(state.trend.tag) ? 'an' : 'a'} ${state.trend.tag} outfit fit best` : `${def.niche} posts about ${def.main} fit best`;
 }
 
 type NoteProps = { index: number; tone?: 'alert'; icon: IconName; cap: string; title: ReactNode; children?: ReactNode; onClick?: () => void; /** v0.9: shown after the column's first showing: arrives at once, without the stagger. */ late?: boolean };
@@ -135,6 +141,15 @@ export function DayPanel({ onNextAction, onOpen }: { onNextAction: () => void; o
   const openSpecials = SPECIALS.filter((sp) => specials.includes(sp.id));
   const deals = dealsToDeliver(state);
   const offers = offersOpen(state);
+  const news = newsOpen(state);
+  // While the morning news is up, what it announces waits here and slides in afterwards.
+  const { news: newsUp } = useMorning();
+  // On a phone the cards are one sideways row: back to its start, where the new ones arrive.
+  const row = useRef<HTMLDivElement>(null);
+  useEffect(() => { if (!newsUp) row.current?.scrollTo({ left: 0 }); }, [newsUp]);
+  const mail = news && !newsUp ? threads(state).filter((t) => t.unread) : [];
+  // The first days (ADR-076): Brian shows the way, so the column stays quiet; without his tips the next goal is the guide.
+  const guided = !news && state.tutorial.tips && tutorialActive(state);
   let n = 0;
   const just = useJustDone(state, nightModeration);
   // v0.9: a card that turns up later (a trend starting, a deal accepted) comes in at once, not after the first showing's stagger.
@@ -185,13 +200,13 @@ export function DayPanel({ onNextAction, onOpen }: { onNextAction: () => void; o
         </div>
       </section>
 
-      <div className="notes" aria-label="Notifications">
+      <div className="notes" ref={row} aria-label="Notifications">
         {eventQueue.length > 0 && (
           <Note late={late} index={n++} tone="alert" icon="warning" cap="Waiting" title={`${eventQueue.length} event${eventQueue.length > 1 ? 's' : ''} waiting`}>
             <span className="mu">Coming up</span>
           </Note>
         )}
-        {openSpecials.length > 0 && (
+        {!newsUp && openSpecials.length > 0 && (
           <Note late={late} index={n++} tone="alert" icon="star" cap="Special action open" title={openSpecials[0].name} onClick={() => onOpen({ id: 'action', tab: 'special' })}>
             <span className="mu">{openSpecials.length > 1 ? `and ${openSpecials.length - 1} more · ` : ''}Action → Special</span>
           </Note>
@@ -201,16 +216,21 @@ export function DayPanel({ onNextAction, onOpen }: { onNextAction: () => void; o
             <span className="mu">{(() => { const e = state.flaunt.offers[deals[0].id]; return e?.dueDay ? `Due by Day ${e.dueDay}` : deals[0].type; })()}{deals.length > 1 ? ` · and ${deals.length - 1} more` : ''}</span>
           </Note>
         )}
-        {trend.tag ? (
+        {mail.length > 0 && (
+          <Note late={late} index={n++} icon="inbox" cap={mail.length > 1 ? `${mail.length} new messages` : 'New message'} title={findCreator(mail[0].from)?.handle ?? mail[0].from} onClick={() => onOpen({ id: 'flaunt', tab: 'inbox', person: mail.length === 1 ? mail[0].from : undefined })}>
+            <span className="mu ncard__line">{([...mail[0].messages].reverse().find((m) => !m.read) ?? mail[0].last).text}</span>
+          </Note>
+        )}
+        {!news || (newsUp && trend.dayOfTrend === 1) ? null : trend.tag ? (
           <Note late={late} index={n++} icon="trend" cap="Trending today" title={`#${trend.tag}${trend.dayOfTrend > 1 ? ` · day ${trend.dayOfTrend}` : ''}`} onClick={() => onOpen({ id: 'action', tab: 'content' })}>
             <span className="mu">{trendLine(state)}</span>
           </Note>
         ) : (
           <Note late={late} index={n++} icon="trend" cap="Trending" title="No trend right now">
-            <span className="mu">The next one starts on Day {nextTrendDay(state)}</span>
+            <span className="mu">{player.day < FIRST_DAYS.trendFrom ? 'The first' : 'The next'} one starts on Day {nextTrendDay(state)}</span>
           </Note>
         )}
-        {goal ? (
+        {guided ? null : goal ? (
           <Note late={late} index={n++} icon="trophy" cap="Next goal" title={goal.text} onClick={() => onOpen({ id: 'goals' })}>
             <span className="meter"><i style={{ width: `${Math.min(100, Math.round((goal.value(state) / goal.target) * 100))}%` }} /></span>
             <span className="mu">{goal.hint}</span>
@@ -223,7 +243,7 @@ export function DayPanel({ onNextAction, onOpen }: { onNextAction: () => void; o
         ) : (
           <Note late={late} index={n++} icon="trophy" cap="Next goal" title="Top tier reached" />
         )}
-        {offers.length > 0 && (
+        {news && offers.length > 0 && (
           <Note late={late} index={n++} icon="mail" cap="Brand offers" title={`${offers.length} open to you`} onClick={() => onOpen({ id: 'flaunt', tab: 'offers' })}>
             <span className="mu">Flaunt → Inbox</span>
           </Note>

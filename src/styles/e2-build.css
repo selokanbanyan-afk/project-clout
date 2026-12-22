@@ -196,14 +196,19 @@ html[data-motion='reduced'] .e2 .well.hit, html[data-motion='off'] .e2 .well.hit
 .e2 .app > .veil { position: relative; inset: auto; z-index: 4; grid-row: 2 / -2; grid-column: 1 / -1; background: none; }
 .e2 .app > :is(.panel--focus, .panel--map, .panel--app) { grid-row: 2 / -2; grid-column: 1 / -1; }
 .e2 .app > .panel--app { justify-self: center; width: min(440px, 100%); }
-.e2:is([data-presentation="focus"], [data-presentation="map"], [data-presentation="app"]) :is(.side, .stage) { visibility: hidden; }
+/* What a window replaces stays on screen until the window has covered it (ADR-076): no bare wallpaper in between. */
+.e2:is([data-presentation="focus"], [data-presentation="map"], [data-presentation="app"]) :is(.side, .stage) { visibility: hidden; transition: visibility 0s linear var(--motion-screen); }
 @container app (min-width: 600px) {
-  .e2:is([data-presentation="focus"], [data-presentation="map"], [data-presentation="app"]) .hud { visibility: hidden; }
+  .e2:is([data-presentation="focus"], [data-presentation="map"], [data-presentation="app"]) .hud { visibility: hidden; transition: visibility 0s linear var(--motion-screen); }
 }
+/* Flaunt is narrower than the screen, so what is around it fades away instead of vanishing. */
+.e2[data-presentation="app"] :is(.side, .stage) { opacity: 0; transition: opacity var(--motion-screen) ease, visibility 0s linear var(--motion-screen); }
+@container app (min-width: 600px) { .e2[data-presentation="app"] .hud { opacity: 0; transition: opacity var(--motion-screen) ease, visibility 0s linear var(--motion-screen); } }
+html[data-motion="reduced"] .e2.e2[data-presentation] :is(.side, .stage, .hud) { transition-duration: 120ms, 0s; transition-delay: 0s, 120ms; }
 /* Tablet portrait has no left column: a sheet takes the Studio and day rows; the status rows stay */
 @container app (min-width: 600px) and (max-width: 839px) {
   .e2 .app > .panel--sheet { grid-row: 3 / -2; grid-column: 1 / -1; }
-  .e2[data-presentation="sheet"] :is(.side, .stage) { visibility: hidden; }
+  .e2[data-presentation="sheet"] :is(.side, .stage) { visibility: hidden; transition: visibility 0s linear var(--motion-sheet); }
 }
 /* Phone: every panel fills the space between the status row and the navigation, as on the phone boards */
 @container app (max-width: 599px) {
@@ -271,7 +276,7 @@ html[data-motion='reduced'] .e2 .well.hit, html[data-motion='off'] .e2 .well.hit
   .e2 .app { grid-template-areas: "bar bar" "hud hud" "stage day" "nav nav"; grid-template-columns: minmax(0, 1fr) 400px; }
   .e2[data-presentation="sheet"] .app { grid-template-columns: minmax(0, 1fr) 400px; }
   .e2 .app > .panel--sheet { grid-area: day; }
-  .e2[data-presentation="sheet"] .side { display: none; }
+  .e2[data-presentation="sheet"] .side { visibility: hidden; transition: visibility 0s linear var(--motion-sheet); }
 }
 @container app (min-width: 1100px) and (min-height: 480px) {
   .e2 .app { grid-template-columns: minmax(0, 1fr) 460px; }
