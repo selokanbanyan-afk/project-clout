@@ -51,11 +51,11 @@ html[data-motion='reduced'] .game::before { animation-duration: calc(var(--motio
    their original drifting pattern (.game::before) on top of the picture. NEW markup, first child of .game:
      <div class="scene" aria-hidden="true"> <i class="scene__layer"></i> × 9 </div>
    The theme decides what each layer shows. The picture is 960×540 art px at
-   --scene-scale (2×; 3× on screens 2000×1100 or larger), anchored bottom-centre, so
-   1920×1080 shows all of it and other screens a centred part. Drifting layers span the
+   --scene-scale (2×; more on larger screens, always enough to cover them: tokens.css),
+   anchored bottom-centre, so 1920×1080 shows all of it and other screens a centred part. Drifting layers span the
    full screen and loop whole widths or heights; frame layers step through a sprite
    sheet. Reduced: drift 3× slower, frames and sprites hold still. Off: still picture. */
-.scene { display: block; position: absolute; inset: 0; z-index: -2; overflow: hidden; pointer-events: none;
+.scene { display: block; position: absolute; inset: 0 0 calc(-1 * var(--scene-drop)) 0; z-index: -2; overflow: hidden; pointer-events: none;
   --sw: calc(960px * var(--scene-scale)); --sh: calc(540px * var(--scene-scale)); }
 [data-theme='nostalgic'] .game::before, [data-theme='aero'] .game::before, [data-theme='metro'] .game::before, [data-theme='crimson'] .game::before { content: none; }
 .scene__layer {

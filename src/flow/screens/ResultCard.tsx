@@ -13,6 +13,7 @@ import { Button } from '../../components/Button';
 import { Chip, Stat } from '../../components/Bits';
 import { ChangeList, RewardChip } from '../../components/ChangeList';
 import { actionName } from '../../data/actions';
+import { postPose } from '../../data/look';
 import { continueAfterResult } from '../../game/commands';
 import { heatArrows } from '../../game/selectors';
 import type { ActionResult } from '../../game/types';
@@ -33,6 +34,9 @@ export function ResultCard({ result, onOpen }: { result: ActionResult; onOpen: (
   const net = result.cash ?? (result.change.money ?? 0) - result.livingCost;
   const moneyLabel = `Cash change${result.livingCost ? ` (includes living cost ${formatMoneyChange(-result.livingCost)})` : ''}`;
 
+  // The character on a plain background: shown until the scene's picture is ready, so the card is never empty.
+  const plain = post && <PlayerShot look={state.look} outfitIds={shown?.outfitIds} fallback={state.wardrobe.equipped} pose={postPose(shown?.rigPose)} expression={shown?.expression} postId={post.id} />;
+
   return (
     <FlowFrame
       kicker={result.hangout ? `${result.hangout.date ? 'Date' : 'Hangout'} · ${result.slots.join(' + ')}` : `Result · ${result.slots.join(' + ')} · ${result.mode === 'auto' ? 'Automatic · reduced rewards' : `Manual${result.twist ? ` · ${result.twist}` : ''}`}`}
@@ -46,7 +50,7 @@ export function ResultCard({ result, onOpen }: { result: ActionResult; onOpen: (
           {REACH_BANNER[post.reach] && <div className="result-post__banner">{REACH_BANNER[post.reach]}</div>}
           {/* v0.8 (M13-4): the post as it was shot: the place, its light, the pose, the face and the outfit. */}
           <div className="result-post__image">
-            {shown && playable(shown) ? <VideoPlayer post={shown} /> : shown && hasPicture(shown) ? <PostPicture post={shown} /> : <PlayerShot look={state.look} outfitIds={shown?.outfitIds} fallback={state.wardrobe.equipped} pose={shown?.rigPose} expression={shown?.expression} postId={post.id} />}
+            {shown && playable(shown) ? <VideoPlayer post={shown} urgent fallback={plain} /> : shown && hasPicture(shown) ? <PostPicture post={shown} urgent fallback={plain} /> : plain}
             {shown && <span className="fz-tags">{placeTags(postPlace(shown)).map((t) => <i key={t}>{t}</i>)}</span>}
           </div>
           <div className="row" style={{ gap: 'var(--space-3)' }} title="Likes keep climbing until the end of the day">

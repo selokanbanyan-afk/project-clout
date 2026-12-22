@@ -40,15 +40,29 @@ export type SceneApi = {
 
 export const SCENE_W = 440;
 export const SCENE_H = 216;
+/** How much of a scene's top can be cropped before a standing character's head is cut (scene px). */
+export const HEADROOM = 42;
 
 let loading: Promise<SceneApi> | null = null;
+
+/** Waits (ms) between tries when the engine's download fails: it is a large file, and one dropped connection
+ *  used to leave every scene and post picture empty until the page was reloaded. */
+const RETRY_MS = [800, 2000, 5000, 10000, 20000];
 
 /** Loads the engine once (a classic script; it reads globalThis.CTRig, which the game has already loaded). */
 export function loadScene(): Promise<SceneApi> {
   if (loading) return loading;
   // The rig must be on globalThis before the engine runs.
   (globalThis as any).CTRig ??= CT;
-  loading = new Promise((resolve, reject) => {
+  const attempt = (n: number): Promise<SceneApi> => fetchScene().catch((e) => {
+    if (n >= RETRY_MS.length) { loading = null; throw e; } // the next view to ask starts again
+    return new Promise((r) => setTimeout(r, RETRY_MS[n])).then(() => attempt(n + 1));
+  });
+  return (loading = attempt(0));
+}
+
+function fetchScene(): Promise<SceneApi> {
+  return new Promise((resolve, reject) => {
     const tag = document.createElement('script');
     tag.src = `${import.meta.env.BASE_URL}scene/ct-scene.js`;
     tag.async = true;
@@ -58,10 +72,9 @@ export function loadScene(): Promise<SceneApi> {
       api.RE.ramps((api as any).RAMPS);
       resolve(api);
     };
-    tag.onerror = () => reject(new Error('Scene engine failed to load'));
+    tag.onerror = () => { tag.remove(); reject(new Error('Scene engine failed to load')); };
     document.head.appendChild(tag);
   });
-  return loading;
 }
 
 /** The engine's time of day (preview 17): 0 Morning, 1 Afternoon, 2 Evening, 3 Night. */

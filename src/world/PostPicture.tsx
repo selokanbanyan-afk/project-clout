@@ -15,7 +15,7 @@
 // made, the box shows the theme's soft background.
 // ─────────────────────────────────────────────────────────────
 
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import { useGameState } from '../app/useGameState';
 import type { RigCharacter } from '../character/characterAssets';
 import { DAY_SLOTS } from '../config/gameConfig';
@@ -28,9 +28,10 @@ import { LOCATIONS, findLocation, type LocationId } from '../data/locations';
 import { findPerson, personCharacter } from '../data/people';
 import { CREATOR_HOME_STEPS, PLACE_TAG, SHOT_FACES, SHOT_POSES, creatorSpot } from '../data/postScenes';
 import { locationScene } from '../data/sceneMap';
+import { postPose } from '../data/look';
 import { homeLookOf } from '../game/home';
 import type { GameState } from '../game/types';
-import { capture, characterKey, pictureFor, type Picture, type Shot } from './capture';
+import { capture, characterKey, persist, pictureFor, type Picture, type Shot } from './capture';
 import { homeFurniture, lightFor, useSceneApi, type PlaceSpec, type SceneApi } from './scene';
 import { scenePiece } from './StudioScene';
 
@@ -83,7 +84,7 @@ export function shotFor(state: GameState, post: FeedPost, api: SceneApi | null):
     const equipped: Partial<Record<string, string>> = post.outfitIds?.length ? {} : { ...state.wardrobe.equipped };
     for (const id of post.outfitIds ?? []) { const item = findClothing(id); if (item) equipped[wearKey(item)] = id; }
     character = rigCharacter(state.look, kitWardrobe(equipped)) as RigCharacter;
-    pose = post.rigPose ?? 'stand';
+    pose = postPose(post.rigPose);
     expression = post.expression ?? 'happy';
     place = playerPlace(state, at, slot, api, post.shot?.home);
     placeKey = JSON.stringify(place);
@@ -117,9 +118,10 @@ export function shotFor(state: GameState, post: FeedPost, api: SceneApi | null):
 
 /**
  * The post's picture, or null when the post has none (brands, news, jobs): the caller shows its own.
- * `className` is added to the frame (CSS sets its size; the picture covers it).
+ * `className` is added to the frame (CSS sets its size; the picture covers it). `urgent`: made before any other
+ * picture that is waiting (the result card). `fallback` shows until the picture is there.
  */
-export function PostPicture({ post, className = '' }: { post: FeedPost; className?: string }) {
+export function PostPicture({ post, className = '', urgent = false, fallback }: { post: FeedPost; className?: string; urgent?: boolean; fallback?: ReactNode }) {
   const state = useGameState();
   const api = useSceneApi();
   // Only what the picture depends on: the look and outfit, the home and its pieces.
@@ -131,11 +133,10 @@ export function PostPicture({ post, className = '' }: { post: FeedPost; classNam
     if (!made) return;
     const hit = pictureFor(made.key);
     if (hit) { setPic(hit); return; }
-    let alive = true;
-    void capture(made.key, () => made.shot).then((p) => { if (alive && p) setPic(p); });
-    return () => { alive = false; };
-  }, [made]);
+    return persist(() => capture(made.key, () => made.shot, urgent), setPic);
+  }, [made, urgent]);
   const bg = hash(post.id) % 4;
+  if (!pic && fallback) return <>{fallback}</>;
   return (
     <span className={`shot shot--scene shot--bg${bg} ${className}`}>
       {pic && <img src={pic.url} alt="" style={{ objectPosition: `${Math.round(pic.focus * 100)}% 100%` }} />}

@@ -12,7 +12,7 @@
 // the result card and the Studio's preview play by themselves.
 // ─────────────────────────────────────────────────────────────
 
-import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
+import { useEffect, useMemo, useRef, useState, useSyncExternalStore, type ReactNode } from 'react';
 import './video.css';
 import { useGameState } from '../app/useGameState';
 import { toNeon, type RigCharacter } from '../character/characterAssets';
@@ -24,9 +24,9 @@ import { findPerson, personCharacter } from '../data/people';
 import { VIDEO_CAMERA, clipFor, isVideoKind, playerClipSeed, type Beat, type Clip } from '../data/videoClips';
 import type { GameState } from '../game/types';
 import { Actor } from './actor';
-import { placeLayers, type Layers } from './capture';
+import { persist, placeLayers, type Layers } from './capture';
 import { hasPicture, shotFor } from './PostPicture';
-import { SCENE_H, SCENE_W, tintForLight, useSceneApi, type PlaceSpec } from './scene';
+import { HEADROOM, SCENE_H, SCENE_W, tintForLight, useSceneApi, type PlaceSpec } from './scene';
 
 // ── One video at a time (Flaunt) ──
 let playing: string | null = null;
@@ -115,7 +115,7 @@ export function videoFor(state: GameState, post: FeedPost, api: Parameters<typeo
 type Overlay = { flash: number };
 
 /** Plays a video spec on a loop (`running` false: the first frame, held). */
-export function ClipCanvas({ spec, running = true, className = '' }: { spec: VideoSpec; running?: boolean; className?: string }) {
+export function ClipCanvas({ spec, running = true, className = '', urgent = false, fallback }: { spec: VideoSpec; running?: boolean; className?: string; urgent?: boolean; fallback?: ReactNode }) {
   const canvas = useRef<HTMLCanvasElement>(null);
   const bar = useRef<HTMLSpanElement>(null);
   const [layers, setLayers] = useState<Layers | null>(null);
@@ -124,10 +124,8 @@ export function ClipCanvas({ spec, running = true, className = '' }: { spec: Vid
   const total = clip.beats.reduce((s, b) => s + b.s, 0);
 
   useEffect(() => {
-    let alive = true;
-    void placeLayers(spec.place).then((l) => { if (alive) setLayers(l); });
-    return () => { alive = false; };
-  }, [spec.place]);
+    return persist(() => placeLayers(spec.place, urgent), setLayers);
+  }, [spec.place, urgent]);
 
   useEffect(() => {
     const cv = canvas.current;
@@ -200,12 +198,13 @@ export function ClipCanvas({ spec, running = true, className = '' }: { spec: Vid
       cam = cam < 0 || dt === 0 ? target : cam + (target - cam) * Math.min(1, dt * VIDEO_CAMERA.follow);
       const box = cv.parentElement?.getBoundingClientRect();
       const aspect = box && box.width && box.height ? box.width / box.height : 16 / 9;
-      const h = Math.round(SCENE_H / VIDEO_CAMERA.zoom), w = Math.min(SCENE_W, Math.round(h * aspect));
+      // A frame wider than the scene (an ultrawide Studio) zooms in further instead of leaving bars.
+      const h = Math.round(Math.min(SCENE_H / VIDEO_CAMERA.zoom, SCENE_W / aspect)), w = Math.min(SCENE_W, Math.round(h * aspect));
       if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; }
       const x = Math.round(Math.min(SCENE_W - w, Math.max(0, cam - w / 2)));
       out.imageSmoothingEnabled = false;
       out.clearRect(0, 0, w, h);
-      out.drawImage(scene, x, SCENE_H - h, w, h, 0, 0, w, h);
+      out.drawImage(scene, x, Math.min(SCENE_H - h, HEADROOM), w, h, 0, 0, w, h);
     };
 
     frame(0);
@@ -222,6 +221,7 @@ export function ClipCanvas({ spec, running = true, className = '' }: { spec: Vid
     return () => cancelAnimationFrame(raf);
   }, [layers, spec, running, clip, total]);
 
+  if (!layers && fallback) return <>{fallback}</>;
   return (
     <span className={`shot shot--scene shot--video ${className}`}>
       <canvas ref={canvas} width={SCENE_W} height={SCENE_H} aria-label={`${clip.name} video`} />
@@ -234,13 +234,13 @@ export function ClipCanvas({ spec, running = true, className = '' }: { spec: Vid
   );
 }
 
-/** A post's video, playing (or its first frame when `running` is false). */
-export function VideoPlayer({ post, running = true, className = '' }: { post: FeedPost; running?: boolean; className?: string }) {
+/** A post's video, playing (or its first frame when `running` is false). `urgent` and `fallback`: as PostPicture. */
+export function VideoPlayer({ post, running = true, className = '', urgent, fallback }: { post: FeedPost; running?: boolean; className?: string; urgent?: boolean; fallback?: ReactNode }) {
   const state = useGameState();
   const api = useSceneApi();
   const deps = post.author === 'player' ? JSON.stringify([state.look, state.wardrobe, state.owned.placed, state.owned.pets, state.owned.homeId, state.owned.homeLook]) : String(state.flaunt.creators[post.author]?.followers ?? 0);
   // eslint-disable-next-line react-hooks/exhaustive-deps
   const spec = useMemo(() => (api ? videoFor(state, post, api) : null), [api, post, deps]);
-  if (!spec) return <span className={`shot shot--scene ${className}`} />;
-  return <ClipCanvas spec={spec} running={running} className={className} />;
+  if (!spec) return fallback ? <>{fallback}</> : <span className={`shot shot--scene ${className}`} />;
+  return <ClipCanvas spec={spec} running={running} className={className} urgent={urgent} fallback={fallback} />;
 }

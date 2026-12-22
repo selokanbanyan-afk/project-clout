@@ -103,7 +103,7 @@
 }
 
 /* Your post's picture: the character in the pose, face and outfit of the post. */
-.result-post__image { position: relative; height: 180px; overflow: hidden; border-radius: var(--radius); background: var(--color-placeholder); }
+.result-post__image { position: relative; height: auto; aspect-ratio: 16 / 9; max-height: 260px; overflow: hidden; border-radius: var(--radius); background: var(--color-placeholder); }
 /* v0.8: a captured picture is as wide as the card, at the scene's shape (cropped a little). */
 .result-post__image:has(.shot--scene) { height: auto; aspect-ratio: 16 / 9; max-height: 260px; }
 .result-post__image .shot--scene img { height: 100%; transform: none; }
