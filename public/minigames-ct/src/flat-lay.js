@@ -38,7 +38,7 @@
     how: 'Lay the brand\'s product out with your props, seen from above. Meet the brand\'s three asks before the light goes, then take the photo.',
     tips: ['Tap a piece, then a spot. Tap a placed piece to pick it up.', 'The + marks are where the eye goes first.'],
     mount(host, o = {}) {
-      const a = clamp(o.level ?? 0, 0, 1), life = C.life(), brand = o.brand && BRAND[o.brand.id] ? o.brand : { id: 'sunny-soda', name: 'Sunny Soda' }, [shape, colour] = BRAND[brand.id], N = 2, TIME = 26 - 8 * a;
+      const a = clamp(o.level ?? 0, 0, 1), life = C.life(), brand = o.brand && BRAND[o.brand.id] ? o.brand : { id: 'sunny-soda', name: 'Sunny Soda' }, [shape, colour] = BRAND[brand.id], N = 2, TIME = 21 - 5 * a;
       const view = C.canvas(W, H, 'px'), g = view.getContext('2d'), word = el('div', { className: 'word top', ariaLive: 'polite' }), flash = el('div', { className: 'flash' }), stage = el('div', { className: 'stage edit' }, view, flash, word);
       view.setAttribute('role', 'img'); view.setAttribute('aria-label', 'The table, from above.');
       const title = el('b', { text: brand.name + ' sent you something' }), film = el('i'), count = el('span', { className: 'lcd' }), asks = el('ul', { className: 'ct-asks' });

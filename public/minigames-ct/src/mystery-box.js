@@ -31,12 +31,12 @@
       const sign = el('span', { className: 'sign', ariaLive: 'polite' }), btn = el('button', { className: 'btn pri big hold', id: 'box-act', text: 'Shake' });
       host.replaceChildren(el('div', { className: 'game' }, el('div', { className: 'brief' }, boxPic, el('div', {}, el('span', { className: 'cap', text: find.box ? `Box ${find.box.index} · ${find.box.name}` : 'Mystery box' }), title, hint), where), stage, el('div', { className: 'under split' }, sign, btn)));
 
-      let scene = null, item = null, t = 0, step = -1, state = 'load', v = 0, held = false, zone = { c: .8, w: .16 }, swing = { P: 1, k: 0 }, taps = [], lock = 0, wait = 0, chat = 0, rip = false, lidOff = false, shown = 0;
+      let scene = null, item = null, t = 0, step = -1, state = 'load', v = 0, held = false, zone = { c: .8, w: .16 }, swing = { P: 1, k: 0 }, taps = [], lock = 0, wait = 0, idle = 0, chat = 0, rip = false, lidOff = false, shown = 0;
       const scores = [], kept = new Map();
       const person = (pose, face) => { const k = pose + face; if (!kept.has(k)) kept.set(k, C.person(me, { pose, expression: face })); return kept.get(k); };
 
       function begin(i) {
-        step = i; v = 0; held = false; lock = 0; const [id, name, how] = STEPS[i]; title.textContent = name; hint.textContent = how; where.textContent = `${i + 1}/3`;
+        step = i; v = 0; held = false; lock = 0; idle = 0; const [id, name, how] = STEPS[i]; title.textContent = name; hint.textContent = how; where.textContent = `${i + 1}/3`;
         btn.textContent = id === 'shake' ? 'Shake' : 'Hold'; sign.textContent = 'Ready'; sign.className = 'sign warn'; state = 'play'; say(any(CHAT[id]));
         if (id === 'shake') { taps = []; swing = { P: 1.15 - .4 * a, k: 0 }; }
         else zone = id === 'peel' ? { c: rnd(.7, .84), w: .17 - .07 * a } : { c: rnd(.55, .84), w: .15 - .08 * a };
@@ -121,6 +121,7 @@
         if (chat > 0 && (chat -= dt) <= 0) word.className = 'word top';
         if (state === 'play') {
           const id = STEPS[step][0]; if (lock > 0) lock -= dt;
+          if (!held && (idle += dt) > 10) { done(0, 'Chat got bored'); paint(); return; }   // nobody waits for ever: ten seconds a step
           if (id === 'shake') swing.k += dt / swing.P * (1 + (a > .5 ? Math.sin(t * 1.3) * .25 * a : 0));
           else if (held) { v += dt * (id === 'peel' ? .36 + .32 * a + v * .5 : .44 + .38 * a + v * .6) * (1 + Math.sin(t * 7) * .3 * a); if (v >= 1) { v = 1; held = false; btn.classList.remove('down'); if (id === 'peel') rip = true; else lidOff = true; done(0, id === 'peel' ? 'Ripped the tape!' : 'The lid flew off'); } }
         } else if (state === 'pause' && (wait -= dt) <= 0) { if (step < 2) begin(step + 1); else reveal(); }

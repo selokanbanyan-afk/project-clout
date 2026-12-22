@@ -1,7 +1,9 @@
 // ─────────────────────────────────────────────────────────────
 // MINI-GAMES (Milestone 6, v0.5). Every manual action plays one.
-// Rules and scoring come from the two-shot build; the look is our
-// own wireframe (no art from that build).
+// v0.8 (ADR-068): every action has a game of its own, drawn like the
+// rest of the game: the lead's package or ours. The old wireframe
+// games (shot, edit, live… duel's old three) are no longer played;
+// their ids stay because saves keep mastery by id.
 //
 // Each game reports a score from 0 to 1, which becomes 0–3 stars
 // (config/contentConfig.ts STAR_THRESHOLDS). Difficulty (0–1) rises
@@ -18,7 +20,11 @@ export type GameId =
   | 'perfectShot' | 'editBay' | 'goingLive' | 'inSync' | 'pitchPerfect' | 'commentCheck'
   | 'tableService' | 'shelfMemory' | 'qualityControl' | 'returnsRail' | 'flyerRun' | 'styleShowdown'
   // v0.8: our own games in the package's style (public/minigames-ct/).
-  | 'quickChange' | 'mysteryBox' | 'tasteTest' | 'gameClip' | 'flatLay' | 'gotcha' | 'lastRep';
+  | 'quickChange' | 'mysteryBox' | 'tasteTest' | 'gameClip' | 'flatLay' | 'gotcha' | 'lastRep'
+  // v0.8: one game each for the jobs, weekly things and one-offs that shared the old wireframe games (ADR-068).
+  | 'strikeAPose' | 'artDirector' | 'stackUp' | 'liveWire' | 'towelToss' | 'pushYourLuck' | 'highNote'
+  | 'popUpPanic' | 'onTheGrill' | 'exactChange' | 'outrun' | 'damageControl' | 'soundAlike' | 'sneakIn'
+  | 'hereKitty' | 'doubleAct' | 'freshCoat' | 'copycat' | 'merchDrop';
 
 export const GAMES: Record<GameId, { name: string; how: string }> = {
   shot: { name: 'Perfect Shot', how: 'One tap. Catch the moving subject inside the frame.' },
@@ -59,21 +65,40 @@ export const GAMES: Record<GameId, { name: string; how: string }> = {
   mysteryBox: { name: 'Mystery Box', how: 'Shake it when it rattles, then hold to peel the tape and lift the lid. Let go in the gold zone: suspense is the content.' },
   tasteTest: { name: 'Too Hot to Handle', how: 'Bite through every dish and keep the heat in the gold band. A bite\'s heat comes a moment later; hold Sip to cool down, but the milk runs out.' },
   gameClip: { name: 'Clip That', how: 'Something funny will happen. The Clip button saves the last few seconds, so clip after the moment and your reaction, before they slide out of the replay.' },
-  flatLay: { name: 'Flat Lay', how: 'Lay the brand\'s product out with your props, seen from above. Meet the brand\'s asks before the light goes, then take the photo.' },
-  gotcha: { name: 'Gotcha', how: 'Spring the prank when they stand on the X, never while they look at the camera. Then reveal it while their reaction peaks.' },
+  flatLay: { name: 'Flat Lay', how: 'Lay the brand\'s product out with your props, seen from above. Meet the brand\'s three asks before the light goes, then take the photo.' },
+  gotcha: { name: 'Gotcha', how: 'Bait on a string! Hold to reel it in so they follow it onto the X. Too close and they grab it, too far and they lose interest.' },
   lastRep: { name: 'Last Rep', how: 'Hold to push, let go to breathe. Reps come faster while you\'re fresh. Run out completely and you burn out. Hit the number before the clock runs out.' },
+  strikeAPose: { name: 'Strike a Pose', how: 'A shadow falls on the paper. Tap the pose that makes it before the shutter goes.' },
+  artDirector: { name: 'Art Director', how: 'The director has a look in mind. Tap a piece to change its colour, take a photo, and read the notes. Find the look in five photos.' },
+  stackUp: { name: 'Stack Up', how: 'Drop each donation box square on the pile. Crooked boxes make the pile sway; one that lands half off falls.' },
+  liveWire: { name: 'Live Wire', how: 'Tap a cable to turn it. Run power from the generator on the left to every stage light on the right, before the headliner is on.' },
+  towelToss: { name: 'Towel Toss', how: 'Pull back anywhere on the picture, aim with the dotted line, and let go. Throw a towel to whoever has a towel bubble.' },
+  pushYourLuck: { name: 'Push Your Luck', how: 'Turn cards to grow the pot, and bank it before it goes. The first trouble card is a warning; the second takes everything.' },
+  highNote: { name: 'High Note', how: 'Hold to sing higher, let go to sink. Keep the dot on the melody and catch the stars.' },
+  popUpPanic: { name: 'Pop-Up Panic', how: 'Close the pop-ups by their X so the customer’s upload can finish. Never press the big button. The green window is real: press its OK.' },
+  onTheGrill: { name: 'On the Grill', how: 'Tap an empty spot to start cooking. When the ring turns gold, tap to flip. Gold again, tap to serve. Don’t let anything burn.' },
+  exactChange: { name: 'Exact Change', how: 'Add up the price tags, look at what they paid, and count out the difference. Exact change is handed over by itself.' },
+  outrun: { name: 'Outrun', how: 'Tap to jump, hold to jump further. Clear the bins and puddles, stay low under the birds, and reach your ride before they catch you.' },
+  damageControl: { name: 'Damage Control', how: 'Calm the comments before they finish you. Own it calms Angry, proof ends a Rumour, laughing along disarms Mocking. Each one makes another mood worse.' },
+  soundAlike: { name: 'Sound-Alike', how: 'Drag on the screen to tune your track: across for pitch, up and down for volume. Hold it on the evidence until it locks.' },
+  sneakIn: { name: 'Sneak In', how: 'Every step you take, the guards take one too. Stay out of their torchlight and reach the door. Three rooms.' },
+  hereKitty: { name: 'Here, Kitty', how: 'Look in a bush. A wrong one shows how many steps away your pet is (across plus up or down). Find it three times.' },
+  doubleAct: { name: 'Double Act', how: 'You post for two audiences now. Tap the left or right side to change that side’s lane. Catch the hearts, dodge the storm clouds.' },
+  freshCoat: { name: 'Fresh Coat', how: 'Your patch starts in the top-left corner. Pick a colour and it takes every neighbour of that colour. Cover the whole billboard before the paint runs out.' },
+  copycat: { name: 'Copycat', how: 'Watch the routine, dance it back in order, then add one move of your own. Your rival does the same, and it keeps growing.' },
+  merchDrop: { name: 'Merch Drop', how: 'Tap a switch to turn it. Send every parcel to the van with its colour and shape.' },
 };
 
 /** Which game each action plays. Find the pet searches the streets (OPEN: no game was designed for it). */
 /** v0.8: the twelve actions of the mini-game package play its games; every other action keeps its own until the package's variants arrive. */
 export const ACTION_GAME: Record<string, GameId> = {
   photo: 'perfectShot', 'short-video': 'editBay', 'outfit-transition': 'quickChange', 'game-clip': 'gameClip', 'prank-video': 'gotcha', 'taste-test': 'tasteTest', 'workout-challenge': 'lastRep', livestream: 'goingLive', collab: 'inSync', 'brand-deal': 'pitchPerfect', gifted: 'flatLay', unboxing: 'mysteryBox',
-  'convenience-store': 'shelfMemory', 'waiting-tables': 'tableService', factory: 'qualityControl', 'boutique-shift': 'returnsRail', 'paid-photoshoot': 'shot',
-  'lookbook-shoot': 'style', 'charity-drive': 'pack', 'festival-crew': 'lights', 'flyer-promo': 'flyerRun', 'casino-promo': 'cards',
-  'open-mic': 'duet', 'internet-cafe': 'belt', 'gym-front-desk': 'lights', 'street-food-stall': 'cafe',
+  'convenience-store': 'shelfMemory', 'waiting-tables': 'tableService', factory: 'qualityControl', 'boutique-shift': 'returnsRail', 'paid-photoshoot': 'strikeAPose',
+  'lookbook-shoot': 'artDirector', 'charity-drive': 'stackUp', 'festival-crew': 'liveWire', 'flyer-promo': 'flyerRun', 'casino-promo': 'pushYourLuck',
+  'open-mic': 'highNote', 'internet-cafe': 'popUpPanic', 'gym-front-desk': 'towelToss', 'street-food-stall': 'onTheGrill',
   moderation: 'commentCheck',
-  'hide-from-haters': 'hide', 'damage-control': 'clash', 'copyright-appeal': 'recut', 'sneak-landmark': 'hide', 'find-pet': 'route',
-  expansion: 'edit', 'rebrand-reveal': 'edit', 'runway-walk': 'styleShowdown', 'dance-off': 'duet', duel: 'duel', 'popup-stall': 'cafe', 'merch-drop': 'pack',
+  'hide-from-haters': 'outrun', 'damage-control': 'damageControl', 'copyright-appeal': 'soundAlike', 'sneak-landmark': 'sneakIn', 'find-pet': 'hereKitty',
+  expansion: 'doubleAct', 'rebrand-reveal': 'freshCoat', 'runway-walk': 'styleShowdown', 'dance-off': 'copycat', duel: 'duel', 'popup-stall': 'exactChange', 'merch-drop': 'merchDrop',
 };
 
 export type TwistId = 'rush' | 'mirror' | 'long';
@@ -90,7 +115,18 @@ export const GAME_TWISTS: Partial<Record<GameId, TwistId[]>> = {
   brief: ['rush', 'mirror', 'long'], unbox: ['rush', 'long'], change: ['rush', 'mirror', 'long'], cafe: ['rush', 'long'],
   belt: ['rush', 'mirror', 'long'], pack: ['rush', 'long'], route: ['rush', 'mirror', 'long'], rail: ['rush', 'mirror', 'long'],
   lights: ['rush', 'mirror', 'long'], cards: ['mirror'], style: ['rush', 'long'], clash: ['rush', 'long'], hide: ['rush', 'long'], recut: ['rush', 'long'],
+  // our kit games (public/minigames-ct/src/kit.js) all know Rush hour: less time and a harder level
+  strikeAPose: ['rush'], artDirector: ['rush'], stackUp: ['rush'], liveWire: ['rush'], towelToss: ['rush'],
+  pushYourLuck: ['rush'], highNote: ['rush'], popUpPanic: ['rush'], onTheGrill: ['rush'], exactChange: ['rush'],
+  outrun: ['rush'], damageControl: ['rush'], soundAlike: ['rush'], sneakIn: ['rush'], hereKitty: ['rush'],
+  doubleAct: ['rush'], freshCoat: ['rush'], copycat: ['rush'], merchDrop: ['rush'],
 };
+
+/** The weekly Flaunt Duel: three contests that take turns. SAFE TO EDIT (package games or ours). */
+export const DUEL_GAMES: GameId[] = ['styleShowdown', 'copycat', 'damageControl'];
+
+/** The game a play really is: the duel stands for this week's contest. */
+export const contestOf = (game: GameId, week: number): GameId => (game === 'duel' ? DUEL_GAMES[week % DUEL_GAMES.length] : game);
 
 /** Mastery ranks by three-star runs. */
 export const RANKS: { name: string; threes: number }[] = [
@@ -129,7 +165,39 @@ export const PACKAGE_GAMES: Partial<Record<GameId, { global: string; file: strin
   flatLay: { global: 'flatLay', file: 'flat-lay', own: true },
   gotcha: { global: 'gotcha', file: 'gotcha', own: true },
   lastRep: { global: 'lastRep', file: 'last-rep', own: true },
+  strikeAPose: { global: 'strikeAPose', file: 'strike-a-pose', own: true },
+  artDirector: { global: 'artDirector', file: 'art-director', own: true },
+  stackUp: { global: 'stackUp', file: 'stack-up', own: true },
+  liveWire: { global: 'liveWire', file: 'live-wire', own: true },
+  towelToss: { global: 'towelToss', file: 'towel-toss', own: true },
+  pushYourLuck: { global: 'pushYourLuck', file: 'push-your-luck', own: true },
+  highNote: { global: 'highNote', file: 'high-note', own: true },
+  popUpPanic: { global: 'popUpPanic', file: 'pop-up-panic', own: true },
+  onTheGrill: { global: 'onTheGrill', file: 'on-the-grill', own: true },
+  exactChange: { global: 'exactChange', file: 'exact-change', own: true },
+  outrun: { global: 'outrun', file: 'outrun', own: true },
+  damageControl: { global: 'damageControl', file: 'damage-control', own: true },
+  soundAlike: { global: 'soundAlike', file: 'sound-alike', own: true },
+  sneakIn: { global: 'sneakIn', file: 'sneak-in', own: true },
+  hereKitty: { global: 'hereKitty', file: 'here-kitty', own: true },
+  doubleAct: { global: 'doubleAct', file: 'double-act', own: true },
+  freshCoat: { global: 'freshCoat', file: 'fresh-coat', own: true },
+  copycat: { global: 'copycat', file: 'copycat', own: true },
+  merchDrop: { global: 'merchDrop', file: 'merch-drop', own: true },
 };
+
+/**
+ * The most seconds one round may take (an average player needs 15 to 41). Our kit games stop themselves at their own `time`,
+ * which may never be higher (public/minigames-ct/src/kit.js K.MAX; a test checks both).
+ */
+export const ROUND_LIMIT = 45;
+
+/**
+ * Package games whose hardest levels run far past ROUND_LIMIT (more customers, more walking in). Their level stops
+ * here, because the package itself is never edited. Measured with an average player: Shelf Memory took 91 s at level 1
+ * and takes about 45 s at this one; Style Showdown 58 s and about 44 s. SAFE TO EDIT.
+ */
+export const PACKAGE_LEVEL_MAX: Partial<Record<GameId, number>> = { shelfMemory: 0.24, styleShowdown: 0.45 };
 
 /** The package's ten background pictures (public/minigames/art/<name>.png). */
 export const PACKAGE_ART = [
@@ -162,6 +230,22 @@ export const PACKAGE_BACKDROP: Partial<Record<GameId, { pic: string; at: string;
   tasteTest: { pic: 'ct-post-place', at: 'post' },
   gotcha: { pic: 'ct-post-place', at: 'post' },
   lastRep: { pic: 'ct-post-place', at: 'post' },
+  // jobs, weekly things and one-offs: each at its own place (pop-ups, waves, the museum board and the two roads draw their own)
+  strikeAPose: { pic: 'ct-strike-a-pose', at: 'museum' },
+  artDirector: { pic: 'ct-art-director', at: 'boutique' },
+  stackUp: { pic: 'ct-stack-up', at: 'public-park' },
+  liveWire: { pic: 'ct-live-wire', at: 'city-park', slot: 2 },
+  towelToss: { pic: 'ct-towel-toss', at: 'gym' },
+  pushYourLuck: { pic: 'ct-push-your-luck', at: 'hotel-lobby' },
+  highNote: { pic: 'ct-high-note', at: 'rooftop', slot: 2 },
+  onTheGrill: { pic: 'ct-on-the-grill', at: 'night-market' },
+  exactChange: { pic: 'ct-exact-change', at: 'stores' },
+  outrun: { pic: 'ct-outrun', at: 'city-park' },
+  damageControl: { pic: 'ct-damage-control', at: 'home' },
+  hereKitty: { pic: 'ct-here-kitty', at: 'garden' },
+  freshCoat: { pic: 'ct-fresh-coat', at: 'stores' },
+  copycat: { pic: 'ct-copycat', at: 'night-market', slot: 2 },
+  merchDrop: { pic: 'ct-merch-drop', at: 'stores' },
 };
 
 /**

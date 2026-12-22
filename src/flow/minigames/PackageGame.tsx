@@ -25,7 +25,7 @@ import { useGameState } from '../../app/useGameState';
 import { CT, toNeon, type RigCharacter } from '../../character/characterAssets';
 import { kitWardrobe, rigCharacter } from '../../data/character';
 import type { LocationId } from '../../data/locations';
-import { PACKAGE_ART, PACKAGE_BACKDROP, PACKAGE_GAMES, PACKAGE_PLACE, type GameId } from '../../data/minigames';
+import { PACKAGE_ART, PACKAGE_BACKDROP, PACKAGE_GAMES, PACKAGE_LEVEL_MAX, PACKAGE_PLACE, type GameId } from '../../data/minigames';
 import { findPerson, personCharacter } from '../../data/people';
 import type { GameState, OwnedPet } from '../../game/types';
 import { capture } from '../../world/capture';
@@ -142,6 +142,7 @@ export async function loadPackageGame(game: GameId): Promise<PackageGameApi> {
   await script('core');
   hookPictures();
   await script('props');
+  if (entry.own) await script('kit', OWN); // the shared frame of our own games
   await script(entry.file, entry.own ? OWN : BASE);
   // Silkscreen is drawn inside some canvases: wait for it (the game already self-hosts it).
   await document.fonts?.load('700 10px Silkscreen').catch(() => undefined);
@@ -159,7 +160,7 @@ function petFor(pet: OwnedPet | undefined): unknown {
 
 /** Makes the component for one package game (same props as every mini-game). */
 export function packageGame(game: GameId) {
-  return function PackageGame({ level, ctx, done }: GameProps) {
+  return function PackageGame({ level, twist, ctx, done }: GameProps) {
     const state = useGameState();
     const host = useRef<HTMLDivElement>(null);
     const finished = useRef(false);
@@ -177,7 +178,8 @@ export function packageGame(game: GameId) {
         backdrops.clear();
         if (backdrop) backdrops.set(backdrop.pic, image(backdrop.url));
         mounted = api.mount(target, {
-          level,
+          level: Math.min(level, PACKAGE_LEVEL_MAX[game] ?? 1),
+          twist: twist ?? undefined,
           character: rigLook(rigCharacter(state.look, kitWardrobe(state.wardrobe.equipped)) as RigCharacter),
           pet: petFor(state.owned.pets[0]),
           partner: partner ? rigLook(personCharacter(partner) as RigCharacter) : undefined,

@@ -1,0 +1,36 @@
+// Copycat (special: Festival dance-off). Your rival adds a move to the routine; you dance the whole thing back and add one
+// of your own. The routine grows from both sides. The crowd likes a fresh move, not the one you just did. SAFE TO EDIT.
+(function (root) {
+  const MG = root.MiniGames, C = MG.core, K = MG.kit, { any, clamp } = C, FEET = 208;
+  const MOVE = [{ n: 'Up', pose: 'cheer' }, { n: 'Guns', pose: 'finger_guns' }, { n: 'Flip', pose: 'hair_flip' }, { n: 'Flex', pose: 'flex' }];
+  K.game('copycat', {
+    id: 'copycat', name: 'Copycat', time: 45, cap: 'Dance-off', place: 'night-market-evening',
+    how: 'Watch the routine, dance it back in order, then add one move of your own. Your rival does the same, and it keeps growing.',
+    tips: ['Say the moves out loud.', 'Your own move is worth more if it isn’t the one before it.', 'A slip costs points, then the routine carries on.']
+  }, s => {
+    const foe = s.o.partner || s.cast[3].look, ROUNDS = 4, BEAT = .56 - .16 * s.a; let seq = [any([0, 1, 2, 3])], round = 0, state = 'wait', at = 0, clock = .9, me = null, them = null, slips = 0, points = 0, own = 0, patience = 0, right = 0, total = 0;
+    const acts = s.el('div', { className: 'acts ct-poses' }); s.under.append(acts); const btns = MOVE.map((m, i) => { const c = C.canvas(100, 96, 'px'); c.getContext('2d').drawImage(s.person(s.me, m.pose, 'happy'), 14, 14, 100, 96, 0, 0, 100, 96); const b = s.el('button', { className: 'btn act', type: 'button' }, c, s.el('span', { text: m.n })); b.onclick = () => press(i); acts.append(b); s.key(String(i + 1), () => press(i)); return b; });
+    const ready = on => btns.forEach(b => { b.disabled = !on; });
+    function start() { round++; if (round > ROUNDS) return finish(); let m; do { m = Math.floor(Math.random() * 4); } while (seq.length > 1 && m === seq[seq.length - 1] && m === seq[seq.length - 2]); seq.push(m); state = 'show'; at = 0; clock = .35; them = me = null; ready(false); s.title('Watch…'); s.lcd(`${round}/${ROUNDS}`); }
+    function press(i) {
+      if (s.over || (state !== 'copy' && state !== 'own')) return; me = { i, t: 0 }; patience = 4;
+      if (state === 'own') { own += i === seq[seq.length - 1] ? .4 : 1; seq.push(i); C.sfx('good'); s.pop(i === seq[seq.length - 2] ? 'Again?' : 'Fresh!', 82, 44, i === seq[seq.length - 2] ? '#fff' : K.GOLD); state = 'wait'; clock = .7; ready(false); return; }
+      total++; if (i === seq[at]) { right++; C.sfx('clue'); at++; } else { slips++; C.sfx('bad'); s.pop('It was ' + MOVE[seq[at]].n, 82, 44, K.RED); at++; } s.title(at < seq.length ? `Your turn: ${at}/${seq.length}` : 'Now add your own!'); if (at >= seq.length) state = 'own';
+    }
+    const finish = () => { let need = 0; for (let k = 2; k < 2 + ROUNDS * 2; k += 2) need += k; const score = .85 * right / need * Math.max(.7, 1 - .02 * slips) + .15 * own / ROUNDS; s.end(score, score >= .85 ? 'You own this floor!' : score >= .5 ? 'The crowd is into it' : 'They wanted an encore. Of them.', { slips, length: seq.length }); };
+    ready(false); s.title('Your rival starts');
+    return {
+      frame(dt) {
+        if (me) me.t += dt; if (them) them.t += dt; if (s.over) return;
+        if (state === 'wait') { if ((clock -= dt) <= 0) start(); } else if (state === 'show') { if ((clock -= dt) <= 0) { if (at < seq.length) { them = { i: seq[at], t: 0 }; C.sfx('tick'); at++; clock = BEAT; } else { state = 'copy'; at = 0; them = null; patience = 5; ready(true); s.title(`Your turn: 0/${seq.length}`); } } } else if ((patience -= dt) <= 0) { if (state === 'copy') { total++; slips++; at++; s.pop('Too slow', 82, 44, K.RED); C.sfx('bad'); if (at >= seq.length) { state = 'own'; s.title('Now add your own!'); } } else { seq.push(any([0, 1, 2, 3])); state = 'wait'; clock = .5; ready(false); } patience = 3; }
+      },
+      paint(g) {
+        const mine = state === 'copy' || state === 'own'; s.bg(.45); for (const [x, on, c] of [[82, mine, '255,225,77'], [208, !mine, '255,154,191']]) { g.fillStyle = `rgba(${c},${on ? .3 : .08})`; g.beginPath(); g.moveTo(x - 16, 0); g.lineTo(x + 16, 0); g.lineTo(x + 60, 208); g.lineTo(x - 60, 208); g.fill(); g.beginPath(); g.ellipse(x, 206, 58, 8, 0, 0, 7); g.fill(); }
+        const hop = p => p && p.t < .2 ? -Math.sin(p.t / .2 * Math.PI) * 7 : 0, bop = Math.floor(s.now * 2) % 2 ? 'hips' : 'stand'; s.draw(foe, them && them.t < BEAT * .82 ? MOVE[them.i].pose : bop, them ? 'smug' : 'calm', 208, FEET, hop(them)); s.draw(s.me, me && me.t < .42 ? MOVE[me.i].pose : bop, me && me.t < .42 ? 'hyped' : 'calm', 82, FEET, hop(me));
+        // the routine as dots: how long it is and where you are, never which move
+        const n = seq.length + (mine ? 1 : 0), w = n * 14; for (let i = 0; i < n; i++) { const x = 144 - w / 2 + i * 14 + 7, own = i === seq.length, done = mine ? i < at : i < at && state === 'show'; C.oval(g, x, 14, 6, 6, K.INK); C.oval(g, x, 14, 4, 4, own ? state === 'own' ? K.GOLD : '#8d69d2' : done ? K.GREEN : '#cfd6ea'); }
+      },
+      timeout: finish, press, peek: () => ({ state, at, seq: [...seq], round, slips })
+    };
+  });
+})(window);

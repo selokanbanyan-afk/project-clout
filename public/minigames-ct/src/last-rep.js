@@ -38,8 +38,6 @@
         const dy = pushing && K.hop ? -Math.round(Math.abs(Math.sin(phase * Math.PI)) * K.hop) : 0;
         C.shadow(g, MID, FEET, 22); g.drawImage(person(pose, face), MID - 64, FEET - 186 + dy);
         if (tired && pushing) for (let i = 0; i < 3; i++) { const y = (t * 34 + i * 11) % 26; g.fillStyle = '#7bd3ff'; g.fillRect(MID + (i - 1) * 15, FEET - 168 + y, 2, 3); }
-        // the rep counter on screen, as the video will show it
-        g.font = '700 22px Silkscreen, monospace'; g.textAlign = 'left'; g.fillStyle = '#1b1433'; g.fillText(`${reps}/${GOAL}`, 9, 31); g.fillStyle = reps >= GOAL ? '#ffe14d' : '#ffffff'; g.fillText(`${reps}/${GOAL}`, 8, 30);
         // stamina, with the burnout line
         g.fillStyle = '#1b1433'; g.fillRect(0, H, W, STRIP); const L = W - 16; g.fillStyle = '#46527a'; g.fillRect(8, H + 4, L, 8);
         const sx = Math.round(stamina * L); g.fillStyle = stamina > .55 ? '#3fce8c' : stamina > .25 ? '#ffe14d' : '#ff5a4a'; g.fillRect(8, H + 4, sx, 8); g.fillStyle = '#fff'; g.fillRect(8 + sx - 1, H + 2, 3, 12);
@@ -47,7 +45,7 @@
       function finish(won) {
         if (over) return; over = true; held = false; btn.classList.remove('down'); btn.disabled = true;
         const score = clamp(.8 * Math.min(1, reps / GOAL) + (won ? .2 * (1 - t / TIME) / .35 : 0) - .12 * burns, 0, 1);
-        word.textContent = won ? (burns ? 'Done. Barely.' : 'Challenge complete!') : 'Out of time'; word.className = 'word top show ' + (score >= .8 ? 'great' : score >= .5 ? '' : 'poor'); C.sfx(won ? 'win' : 'bad');
+        word.textContent = won ? (burns ? 'Done. Barely.' : 'Challenge complete!') : 'Out of time'; word.className = 'word top show ' + (score >= .85 ? 'great' : score >= .5 ? '' : 'poor'); C.sfx(won ? 'win' : 'bad');
         life.after(1.2, () => { life.stop(); if (o.onDone) o.onDone({ score, stars: C.stars(score), reps, goal: GOAL, burns, topic }); });
       }
 

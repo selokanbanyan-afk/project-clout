@@ -11,7 +11,7 @@ import { useMemo } from 'react';
 import { Button } from '../../components/Button';
 import { findAction } from '../../data/actions';
 import { findBrand, findCreator, findOffer } from '../../data/creators';
-import { GAMES, PACKAGE_GAMES, TWISTS, type GameId } from '../../data/minigames';
+import { contestOf, GAMES, PACKAGE_GAMES, TWISTS, type GameId } from '../../data/minigames';
 import { findNiche } from '../../data/niches';
 import { useGameState } from '../../app/useGameState';
 import { beginMiniGame, cancelMiniGame, finishMiniGame, finishModeration } from '../../game/commands';
@@ -76,13 +76,15 @@ function GameRunner({ game, title, started, onStart, onDone, onBack }: { game: G
   const actionId = state.flow.phase === 'minigame' ? state.flow.actionId : 'moderation';
   const ctx = useMemo(() => contextFor(state, actionId), [started]);
   const Game = GAME_COMPONENTS[game];
-  const tips = usePackageTips(game);
+  // The duel explains (and is as wide as) this week's contest.
+  const contest = contestOf(game, weekOf(state.player.day));
+  const tips = usePackageTips(contest);
 
   return (
-    <FlowFrame kicker={`${GAMES[game].name}${twist ? ` · ${TWISTS[twist].name}` : ''}`} title={title} size={PACKAGE_GAMES[game] ? 'wide' : 'large'}>
+    <FlowFrame kicker={`${GAMES[game].name}${contest !== game ? ` · ${GAMES[contest].name}` : ''}${twist ? ` · ${TWISTS[twist].name}` : ''}`} title={title} size={PACKAGE_GAMES[contest] ? 'wide' : 'large'}>
       {!started ? (
         <div className="mg-intro">
-          <p>{GAMES[game].how}</p>
+          <p>{contest !== game ? `${GAMES[game].how} This week: ` : ''}{GAMES[contest].how}</p>
           {tips.length > 0 && <ul className="mg-tips small">{tips.map((t) => <li key={t}>{t}</li>)}</ul>}
           <p className="small">
             Difficulty {'◆'.repeat(1 + Math.round(level * 4))}{'◇'.repeat(4 - Math.round(level * 4))} · {rankOf(mastery?.threes ?? 0)}

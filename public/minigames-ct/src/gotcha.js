@@ -1,98 +1,57 @@
-// Gotcha (content: Prank video). Our own game in the package's style. Someone walks towards the setup. Spring the prank
-// when they stand on the X, never while they're looking at the camera. Then shout "It's a prank!" when their reaction
-// peaks: too soon spoils it, too late and the joke goes sour. Three people. The prank (o.topic) sets the setup; harsh
-// pranks leave less time to make it right. SAFE TO EDIT (it is not the package).
+// Gotcha (content: Prank video). Bait on a string. Someone spots it: reel it along so they follow, close enough to stay
+// curious, far enough that they don't grab it, and keep it still when they look around. Lead them onto the X and the
+// prank springs. Three people. The prank (o.topic) sets the bait and the setup. SAFE TO EDIT.
 (function (root) {
-  const CT = root.CTRig, MG = root.MiniGames, C = MG.core, { el, clamp, rnd, any, shuffle } = C;
-  const W = 288, H = 216, SX = 76, FEET = 204, MX = 176, INK = '#2d2438';
+  const MG = root.MiniGames, C = MG.core, K = MG.kit, P = MG.props, { clamp, rnd } = C, FEET = 200, MX = 176, INK = K.INK, NEAR = 27, FAR = 88;
   const PRANK = {
-    Wholesome: { name: 'Surprise gift', react: ['happy', 'cheer'], sour: 'bored' },
-    'Fake-out': { name: 'Fake spider', react: ['shocked', 'shrug'], sour: 'angry' },
-    Food: { name: 'Sponge cake', react: ['shocked', 'hold'], sour: 'pout' },
-    Scare: { name: 'Jump scare', react: ['shocked', 'cheer'], sour: 'angry' },
-    Harsh: { name: 'Water bucket', react: ['shocked', 'shrug'], sour: 'sad' }
+    Wholesome: { name: 'Surprise gift', bait: 'cake', react: ['happy', 'cheer'] },
+    'Fake-out': { name: 'Fake spider', bait: 'note', react: ['shocked', 'shrug'] },
+    Food: { name: 'Sponge cake', bait: 'donut', react: ['shocked', 'hold'] },
+    Scare: { name: 'Jump scare', bait: 'boba', react: ['shocked', 'cheer'] },
+    Harsh: { name: 'Water bucket', bait: 'note', react: ['shocked', 'shrug'] }
   };
-
-  MG.gotcha = {
-    id: 'prank', name: 'Gotcha',
-    how: 'Spring the prank when they stand on the X, never while they look at the camera. Then reveal it while their reaction peaks.',
-    tips: ['They stop, look around, sometimes straight at you. Wait.', 'Reveal too late and it isn\'t funny any more.'],
-    mount(host, o = {}) {
-      const a = clamp(o.level ?? 0, 0, 1), me = o.character || CT.characters.remi, life = C.life(), topic = PRANK[o.topic] ? o.topic : 'Fake-out', K = PRANK[topic], N = 3;
-      const PEAK = .5, WIN = (topic === 'Harsh' ? .75 : 1.1) - .35 * a;
-      const view = C.canvas(W, H, 'px'), g = view.getContext('2d'), word = el('div', { className: 'word top', ariaLive: 'polite' }), stage = el('div', { className: 'stage edit' }, view, word);
-      view.setAttribute('role', 'img'); view.setAttribute('aria-label', 'The hidden camera.');
-      const title = el('b', { text: K.name }), who = el('span', { className: 'cap' }), where = el('span', { className: 'lcd' }), sign = el('span', { className: 'sign', ariaLive: 'polite' });
-      const btn = el('button', { className: 'btn pri big', id: 'prank-go', text: 'Go!' });
-      host.replaceChildren(el('div', { className: 'game' }, el('div', { className: 'brief slim' }, el('div', {}, el('span', { className: 'cap', text: 'Prank video · hidden camera' }), title, who), where), stage, el('div', { className: 'under split' }, sign, btn)));
-
-      const people = shuffle(Object.values(C.cast)); let scene = null, n = -1, t = 0, plan = [], state = 'load', sprung = null, revealed = null, q = 0, wait = 0; const rounds = [], kept = new Map();
-      const walker = (look, dir, i) => { const k = look.skin + dir + i; if (!kept.has(k)) kept.set(k, C.walker(look, { dir, phase: i / 10 })); return kept.get(k); };
-      const person = (look, pose, face) => { const k = look.skin + JSON.stringify(look.hair) + pose + face; if (!kept.has(k)) kept.set(k, C.person(look, { pose, expression: face })); return kept.get(k); };
-
-      // Their walk as pieces: walk from x0 to x1, look around (side to side), or glance at the camera.
-      function next() {
-        n++; if (n >= N) return finish(); const target = people[n % people.length]; who.textContent = 'Here comes ' + target.name; where.textContent = `${n + 1}/${N}`;
-        t = 0; sprung = revealed = null; q = 0; state = 'play'; btn.textContent = 'Go!'; sign.textContent = 'Wait…'; sign.className = 'sign warn'; word.className = 'word top';
-        plan = []; let at = 0, x = -50; const v = rnd(48, 70) + 20 * a, add = (mode, len, x1 = x, dir = 1) => { plan.push({ mode, t0: at, t1: at + len, x0: x, x1, dir }); at += len; x = x1; };
-        const stops = [rnd(40, 90), MX - rnd(28, 46)]; if (Math.random() < .5 + .3 * a) stops.push(MX + rnd(-3, 3));
-        for (const s of stops) { add('walk', Math.abs(s - x) / v, s); const r = Math.random(); if (r < .3 + .4 * a) { add('look', rnd(.4, .8), x, -1); add('glance', rnd(.5, .9) - .2 * a); } else add('look', rnd(.6, 1.1), x, Math.random() < .5 ? -1 : 1); }
-        add('walk', (W + 60 - x) / v, W + 60); plan.target = target; plan.end = at;
-      }
-      const seg = s => plan.find(p => s < p.t1) || plan[plan.length - 1];
-      const xAt = s => { const p = seg(s); return p.x0 + (p.x1 - p.x0) * clamp((s - p.t0) / Math.max(.001, p.t1 - p.t0), 0, 1); };
-
-      function drawSetup(k) {   // k: seconds since the prank was sprung (or null)
-        g.fillStyle = 'rgba(255,90,74,.75)'; for (let i = -6; i <= 6; i++) { g.fillRect(MX + i - 1, FEET + 2 + i * .5, 3, 2); g.fillRect(MX + i - 1, FEET + 2 - i * .5, 3, 2); }
-        const s = k ?? -1;
-        if (topic === 'Wholesome') { if (s < 0) { C.box(g, MX + 20, FEET - 22, 22, 22, INK); C.box(g, MX + 21, FEET - 21, 20, 20, '#ff9abf'); C.box(g, MX + 29, FEET - 21, 4, 20, '#ffd858'); } else for (let i = 0; i < 18; i++) { const c = ['#ffd858', '#ff9abf', '#5bcaa9', '#7bb3f5'][i % 4]; g.fillStyle = c; g.fillRect(Math.round(MX + 30 + Math.cos(i * 1.7) * s * 70), Math.round(FEET - 30 - Math.sin(i * 2.3) * s * 60 + s * s * 40), 3, 3); } }
-        if (topic === 'Fake-out') { const y = s < 0 ? 0 : Math.min(FEET - 150, s * 500); g.fillStyle = '#cfd6ea'; g.fillRect(MX, 0, 1, y); if (s >= 0) { C.oval(g, MX, y + 4, 7, 6, INK); for (let i = -1; i <= 1; i += 2) for (let j = 0; j < 3; j++) g.fillRect(MX + i * (6 + j), y + j * 3, 5 * i, 1); } }
-        if (topic === 'Food') { C.box(g, MX + 16, FEET - 30, 30, 4, INK); C.box(g, MX + 18, FEET - 26, 3, 26, INK); C.box(g, MX + 41, FEET - 26, 3, 26, INK); const sq = s < 0 ? 0 : Math.min(1, s * 5); C.box(g, MX + 20, FEET - 44 + sq * 8, 22, 14 - sq * 8, '#fae3bf'); C.box(g, MX + 20, FEET - 44 + sq * 8, 22, 4, '#ff9abf'); if (sq >= 1) for (let i = 0; i < 6; i++) { g.fillStyle = '#fff6e2'; g.fillRect(MX + 18 + i * 5, FEET - 40 + Math.sin(i) * 4 - s * 8, 3, 3); } }
-        if (topic === 'Scare') { C.box(g, MX + 18, FEET - 34, 34, 34, INK); C.box(g, MX + 19, FEET - 33, 32, 32, '#b9783f'); C.box(g, MX + 19, FEET - 33, 32, 4, '#d59257'); }
-        if (topic === 'Harsh') { const k2 = s < 0 ? 0 : Math.min(1, s * 4); g.save(); g.translate(MX - 4, 20); g.rotate(k2 * 2.2); C.box(g, -12, -10, 24, 20, INK); C.box(g, -11, -9, 22, 18, '#747a9d'); g.restore(); if (s > .15 && s < 1) { g.fillStyle = 'rgba(123,179,245,.8)'; g.fillRect(MX - 16, 30, 32, Math.min(FEET - 40, (s - .15) * 600)); } }
-      }
-      function paint() {
-        g.drawImage(scene, -SX, 0); const target = plan.target.look, k = sprung == null ? null : t - sprung;
-        drawSetup(k);
-        let x = sprung == null ? xAt(t) : xAt(sprung); const p = seg(sprung ?? t);
-        if (k != null) {
-          const late = k > PEAK + WIN, sour = revealed == null ? late : revealed > PEAK + WIN, ok = revealed != null && !sour;
-          const [face, pose] = ok && t - sprung > revealed + .2 ? ['happy', 'clap'] : sour && k > PEAK + WIN ? [K.sour, 'crossed'] : k > .08 ? K.react : ['calm', 'stand'], hop = k > .05 && k < .4 ? Math.round(-14 * Math.sin((k - .05) / .35 * Math.PI)) : 0;
-          C.shadow(g, x, FEET, 22); g.drawImage(person(target, pose, face), Math.round(x) - 64, FEET - 186 + hop);
-          if (topic === 'Scare' && k > 0) { const up = Math.min(1, k * 6); g.save(); g.beginPath(); g.rect(0, 0, W, FEET - 33); g.clip(); g.drawImage(person(me, 'cheer', 'hyped'), MX + 35 - 64, FEET - 186 + 120 - up * 110); g.restore(); }
-          if (revealed != null && k > revealed) { const s2 = Math.min(1, (k - revealed) * 4); g.drawImage(person(me, 'point', 'happy'), Math.round(W + 40 - s2 * 90) - 64, FEET - 186); }
-        } else if (p.mode === 'walk') { C.shadow(g, x, FEET, 22); const i = Math.floor(((t * 60 / CT.stride) % 1) * 10); g.drawImage(walker(target, p.x1 >= p.x0 ? 1 : -1, i), Math.round(x) - 64, FEET - 187); }
-        else if (p.mode === 'look') { C.shadow(g, x, FEET, 22); g.drawImage(walker(target, p.dir, 0), Math.round(x) - 64, FEET - 187); }
-        else { C.shadow(g, x, FEET, 22); g.drawImage(person(target, 'think', 'bored'), Math.round(x) - 64, FEET - 186); g.fillStyle = '#ffe14d'; g.font = '700 16px Silkscreen, monospace'; g.textAlign = 'center'; g.fillText('?', Math.round(x) + 2, FEET - 176); }
-        // the camera's own frame: you are filming from a hiding place
-        g.fillStyle = 'rgba(20,12,40,.35)'; g.fillRect(0, 0, W, 10); g.fillRect(0, H - 10, W, 10); g.fillStyle = '#ff5a4a'; if (t % 1 < .6) g.fillRect(8, 2, 6, 6);
-      }
-      function press() {
-        if (state !== 'play') return;
-        if (sprung == null) {
-          const p = seg(t), x = xAt(t), d = Math.abs(x - MX); sprung = t; C.sfx('call');
-          if (p.mode === 'glance') { q = 0; return settle(0, 'They saw the camera'); }
-          q = clamp(1 - (d - 5) / (24 - 8 * a), 0, 1); if (q < .2) return settle(q * .6, x < MX ? 'Way too early' : 'They were already past it');
-          btn.textContent = 'It\'s a prank!'; sign.textContent = 'Now reveal'; sign.className = 'sign go';
-        } else if (revealed == null) {
-          revealed = t - sprung; const early = revealed < PEAK - .1, r = early ? clamp(1 - (PEAK - revealed) * 3, 0, .5) : revealed <= PEAK + WIN ? 1 : clamp(1 - (revealed - PEAK - WIN) * 2, 0, .4);
-          settle(.6 * q + .4 * r, early ? 'You spoiled the reaction' : r >= 1 ? (q >= .8 ? 'GOTCHA!' : 'Got them') : 'Not funny any more');
-        }
-      }
-      function settle(score, say) { rounds.push({ score, say }); word.textContent = say; word.className = 'word top show ' + (score >= .8 ? 'great' : score >= .5 ? '' : 'poor'); C.sfx(score >= .5 ? 'good' : 'bad'); sign.textContent = score >= .8 ? 'Viral' : score >= .5 ? 'Funny' : 'Flop'; sign.className = 'sign ' + (score >= .5 ? 'go' : 'stop'); state = 'after'; wait = 1.8; if (sprung == null) sprung = t; }
-      function finish() { state = 'over'; const score = rounds.reduce((s, r) => s + r.score, 0) / N; life.after(.2, () => { life.stop(); if (o.onDone) o.onDone({ score, stars: C.stars(score), rounds, prank: topic }); }); }
-
-      life.loop(dt => {
-        if (!scene || state === 'over' || state === 'load') return; t += dt;
-        if (state === 'after') { if ((wait -= dt) <= 0) { next(); return; } }
-        else if (sprung == null && t > plan.end - .5) settle(0, 'They walked right past');
-        else if (sprung != null && revealed == null && t - sprung > PEAK + WIN + .9) settle(.6 * q, 'You never revealed it');
-        paint();
-      });
-      life.on(btn, 'click', press); life.on(view, 'pointerdown', e => { e.preventDefault(); press(); });
-      life.on(root, 'keydown', e => { if ((e.key === ' ' || e.key === 'Enter') && !e.repeat && (e.target === document.body || host.contains(e.target))) { e.preventDefault(); press(); } });
-      C.pic(o.place || 'stores-day').then(i => { scene = i; next(); paint(); }).catch(e => { word.textContent = e.message; word.className = 'word top show poor'; });
-      return { stop: () => life.stop(), press, peek: () => ({ state, n, t, x: plan.length ? xAt(t) : 0, mode: plan.length ? seg(t).mode : '', mx: MX, sprung, peak: PEAK, win: WIN, rounds }) };
+  K.game('gotcha', {
+    id: 'prank', name: 'Gotcha', time: 42, low: true, cap: 'Prank video · hidden camera', place: 'stores-day',
+    how: 'Bait on a string! Hold to reel it in so they follow it onto the X. Too close and they grab it, too far and they lose interest.',
+    tips: ['When a “?” shows they’re looking around: keep the bait still.', 'A “!” means they’re about to lunge: reel fast.', 'The bar is how curious they are: the fuller it is on the X, the better the video.']
+  }, s => {
+    const topic = PRANK[s.o.topic] ? s.o.topic : 'Fake-out', PR = PRANK[topic], N = 3; let n = 0, x, b, mind, mode, clock, held = false, sprung = null, wait = 0, points = 0, streak = 0, plan = [], who, walkT = 0, spooked = false; const results = [];
+    const btn = s.button('Hold to reel', null, 'pri big hold'); s.hold(btn, v => { held = v; });
+    function next() { if (n >= N) return finish(); who = s.cast[n % 5]; n++; x = -14; b = 62; mind = .5; mode = 'walk'; clock = 0; sprung = null; spooked = false; plan = C.shuffle(['look', 'lunge', Math.random() < .3 + .5 * s.a ? 'lunge' : 'look']).map((m, i) => ({ m, x: [38, 82, 126][i] + rnd(-10, 14) })); s.icon(s.head(who.look)); s.title(`Here comes ${who.name}`); s.lcd(`${n}/${N}`); }
+    const settle = (q, say) => { results.push({ who: who.name, score: q }); points += q; wait = q > 0 ? 1.7 : 1.2; s.say(say, q >= .85 ? 'great' : q > 0 ? '' : 'poor', 1.1); C.sfx(q > 0 ? 'good' : 'bad'); };
+    const finish = () => s.end(points / N, points / N >= .85 ? 'Going viral!' : points / N >= .5 ? 'That’s an upload' : 'Straight to drafts', { rounds: results, prank: topic });
+    next();
+    function setup(g, k) {   // k: seconds since it sprang, or null
+      g.fillStyle = 'rgba(255,90,74,.85)'; for (let i = -7; i <= 7; i++) { g.fillRect(MX + i - 1, FEET + 2 + Math.round(i * .5), 3, 2); g.fillRect(MX + i - 1, FEET + 2 - Math.round(i * .5), 3, 2); } const q = k ?? -1;
+      if (topic === 'Wholesome' && q >= 0) for (let i = 0; i < 22; i++) { g.fillStyle = ['#ffd858', '#ff9abf', '#5bcaa9', '#7bb3f5'][i % 4]; g.fillRect(Math.round(MX + Math.cos(i * 1.7) * q * 70), Math.round(FEET - 110 - Math.sin(i * 2.3) * q * 60 + q * q * 70), 4, 4); }
+      if (topic === 'Fake-out' || topic === 'Scare') { const y = q < 0 ? 4 : Math.min(FEET - 150, 4 + q * 500); g.fillStyle = '#e6eaf6'; g.fillRect(MX, 0, 1, y); C.oval(g, MX, y + 5, 10, 8, INK); g.fillStyle = INK; for (const i of [-1, 1]) for (let j = 0; j < 3; j++) { g.fillRect(MX + (i > 0 ? 8 : -16), y + j * 4, 8, 2); g.fillRect(MX + (i > 0 ? 14 : -16), y + j * 4, 2, 5); } g.fillStyle = K.RED; g.fillRect(MX - 5, y + 5, 3, 3); g.fillRect(MX + 3, y + 5, 3, 3); }
+      if (topic === 'Food') { const y = q < 0 ? 0 : Math.min(FEET - 172, q * 380); if (q < .4) { K.panel(g, MX - 16, y, 32, 18, '#fae3bf', '#ff9abf'); } else for (let i = 0; i < 9; i++) { g.fillStyle = i % 2 ? '#ff9abf' : '#fff6e2'; g.fillRect(Math.round(MX - 20 + i * 5), Math.round(FEET - 168 + Math.sin(i * 2) * 6 + (q - .4) * 60), 5, 5); } }
+      if (topic === 'Harsh') { g.save(); g.translate(MX - 4, 16); g.rotate(q < 0 ? 0 : Math.min(1, q * 4) * 2.2); K.panel(g, -13, -11, 26, 21, '#747a9d', '#d3d8eb'); g.restore(); if (q > .15 && q < 1) { g.fillStyle = 'rgba(123,179,245,.8)'; g.fillRect(MX - 16, 26, 32, Math.min(FEET - 40, (q - .15) * 600)); } }
     }
-  };
+    return {
+      frame(dt) {
+        if (s.over) return; if (sprung != null) sprung += dt; if (wait > 0) { if ((wait -= dt) <= 0) next(); else if (sprung == null) x -= 60 * dt; return; }
+        const pull = held && b < 238; if (pull) b = Math.min(238, b + (72 + 14 * s.a) * dt); clock -= dt; const gap = b - x;
+        if (mode === 'walk') { const e = plan[0]; if (e && x >= e.x) { plan.shift(); mode = e.m; clock = e.m === 'look' ? rnd(.75, 1.15) : .5 - .14 * s.a; C.sfx(e.m === 'look' ? 'tick' : 'call'); spooked = false; } else { x += clamp(gap * .55, 22, 40 + 8 * s.a) * dt; walkT += dt; } }
+        else if (mode === 'look') { if (held && clock < .75 && !spooked) { spooked = true; mind -= .4; s.pop('It moved?!', x, 178, K.RED); C.sfx('bad'); } if (clock <= 0) mode = 'walk'; }
+        else if (mode === 'lunge') { if (clock <= 0) { mode = 'dash'; clock = .36; } } else { x += (128 + 24 * s.a) * dt; walkT += dt * 2.2; if (clock <= 0) mode = 'walk'; }
+        const g2 = b - x; if (g2 >= NEAR + 6 && g2 <= FAR) { if (g2 > 36 && g2 < 74) mind = Math.min(1, mind + (.17 - .04 * s.a) * dt); else mind -= .05 * dt; } else if (g2 > FAR) mind -= (.28 + (g2 - FAR) * .012) * dt;
+        if (g2 < NEAR && x < MX - 4) return settle(0, 'They took the bait. All of it.'); if (mind <= 0) return settle(0, 'They lost interest');
+        if (x >= MX - 1) { x = MX; sprung = 0; streak++; const q = clamp(.5 + .55 * mind, 0, 1); settle(q, q >= .85 ? 'GOTCHA!' : 'Got them'); }
+      },
+      paint(g) {
+        s.bg(); setup(g, sprung); const lost = wait > 0 && sprung == null, i = Math.floor(walkT * 11) % 10;
+        // the string and the bait, unless they ran off with it
+        if (sprung == null && !lost) { const y = FEET - 6 - (held ? Math.abs(Math.sin(s.now * 18)) * 3 : 0); g.fillStyle = '#fff'; for (let q = b + 10; q < 262; q += 4) g.fillRect(Math.round(q), Math.round(y - 6 - (q - b) * .22), 3, 1); if (PR.bait === 'note') { K.panel(g, b - 15, y - 10, 30, 16, '#a1d765', '#d3f2a0'); C.oval(g, b, y - 2, 4, 4, '#42893b'); } else g.drawImage(P.good(PR.bait), Math.round(b) - 20, Math.round(y) - 32); }
+        C.shadow(g, x, FEET, 22);
+        if (sprung != null && sprung > .12) { const h = sprung < .5 ? Math.round(-14 * Math.sin((sprung - .12) / .38 * Math.PI)) : 0; g.drawImage(s.person(who.look, sprung > .95 ? 'clap' : PR.react[1], sprung > .95 ? 'happy' : PR.react[0]), Math.round(x) - 64, FEET - 186 + h); }
+        else if (lost) g.drawImage(s.walker(who.look, -1, Math.floor(s.now * 11) % 10, 'calm'), Math.round(x) - 64, FEET - 187); else if (mode === 'look') g.drawImage(s.person(who.look, 'think', 'neutral'), Math.round(x) - 64, FEET - 186); else g.drawImage(s.walker(who.look, 1, mode === 'lunge' ? 0 : i, mode === 'lunge' || mode === 'dash' ? 'happy' : 'calm'), Math.round(x) - 64, FEET - 187);
+        if (!wait && (mode === 'look' || mode === 'lunge')) { const c = mode === 'look' ? '#8d69d2' : K.RED, X = clamp(Math.round(x), 18, 270); K.panel(g, X - 13, 4, 26, 26, c, '#fff'); s.text(mode === 'look' ? '?' : '!', X + 1, 24, 18); }
+        // you, behind the hedge
+        const up = sprung != null && sprung > .7; g.drawImage(s.person(s.me, up ? 'cheer' : 'hold', up ? 'hyped' : held ? 'silly' : 'smile'), 254 - 64, (up ? FEET : FEET + 46) - 186); for (const [dx, dy, r] of [[-26, 6, 17], [0, 0, 20], [26, 6, 17]]) C.oval(g, 260 + dx, 192 + dy, r + 1, r + 1, '#1d3a22'); for (const [dx, dy, r] of [[-26, 6, 16], [0, 0, 19], [26, 6, 16]]) C.oval(g, 260 + dx, 192 + dy, r, r, '#42893b'); for (const [dx, dy] of [[-30, 0], [-6, -8], [20, 0]]) C.oval(g, 260 + dx, 192 + dy, 8, 5, '#6fb54a'); g.fillStyle = '#42893b'; g.fillRect(218, 200, 70, 16);
+        if (sprung == null && !lost) s.bar(12, 206, 92, 5, mind, mind > .35 ? K.GREEN : K.RED);
+      },
+      timeout: finish, set: v => { held = v; }, peek: () => ({ n, x, b, gap: b - x, mode, clock, mind, wait, points, results })
+    };
+  });
 })(window);

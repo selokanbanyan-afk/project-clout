@@ -41,7 +41,7 @@
       }
       function finish() {
         if (over) return; over = true; const score = clamp(.6 * Math.min(1, inBand / Math.max(1, t * .8)) + .4 * eaten / BITES - .1 * cried, 0, 1);
-        say(score >= .8 ? 'Ten out of ten. Crying.' : score >= .5 ? 'Solid review' : 'Nobody finished the video', score >= .8 ? 'great' : score >= .5 ? '' : 'poor'); C.sfx(score >= .5 ? 'win' : 'bad');
+        say(score >= .85 ? 'Ten out of ten. Crying.' : score >= .5 ? 'Solid review' : 'Nobody finished the video', score >= .8 ? 'great' : score >= .5 ? '' : 'poor'); C.sfx(score >= .5 ? 'win' : 'bad');
         life.after(1.2, () => { life.stop(); if (o.onDone) o.onDone({ score, stars: C.stars(score), bites: eaten, cried, topic }); });
       }
       function paint() {

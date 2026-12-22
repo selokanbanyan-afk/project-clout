@@ -19,3 +19,28 @@
 .ct-asks li.ok::before{content:"✓ "}
 .dish.ct-held{background:#ffe14d;outline:3px solid #17386f}
 }
+/* The kit games (kit.js): pictures on buttons, notes, pots */
+.mg-host{
+.ct-game .under{gap:8px 12px}
+.ct-poses,.ct-moves{width:100%}
+.ct-poses .act canvas{max-width:92px}
+.ct-answer{display:grid;justify-items:center;gap:2px;padding:6px 4px;font-size:15px;line-height:1.2}
+.ct-answer canvas{width:45px;height:42px;image-rendering:pixelated}
+.ct-answer.ct-stale{background:linear-gradient(#eef1f6,#c9d2de)}
+.ct-answer.ct-stale span::after{content:" ½"}
+.ct-chip canvas{width:42px;height:42px}
+.ct-coin{min-width:66px}.ct-coin canvas{width:48px;height:48px}
+.ct-pot{min-width:66px}.ct-pot canvas{width:48px;height:48px}
+.ct-wave{display:grid;justify-items:center;gap:3px;padding:6px 10px;font-size:14px;line-height:1.2}.ct-wave canvas{width:66px;height:36px;border-radius:6px;image-rendering:pixelated}
+.ct-wave.ct-on{background:#ffe14d}
+.ct-notes{display:flex;gap:6px;justify-content:center;width:100%;min-height:50px}
+.ct-note{display:grid;justify-items:center;gap:2px;padding:4px 5px;background:#fff;border:2px solid var(--line);border-radius:8px;font-size:14px;line-height:1.2}
+.ct-note span{display:flex;gap:1px}.ct-note canvas{width:18px;height:18px;image-rendering:pixelated}
+.ct-pad{grid-template-columns:repeat(5,minmax(0,92px));width:100%}.ct-pad .btn:last-child{font-size:15px}
+.ct-game .under .ct-switch{flex:1 1 0;width:auto;max-width:180px;padding:8px 4px;font-size:15px}
+@media(max-width:560px){.ct-game .pass{width:100%}.ct-game .pass>.btn:not(.dish,.ct-wave){grid-column:1/-1}.ct-game .pass:has(.ct-wave){grid-template-columns:repeat(3,1fr)}.ct-coin,.ct-pot{min-width:0;flex:1 1 52px;padding:4px 2px}.ct-coin canvas,.ct-pot canvas{width:40px;height:40px}.ct-note canvas{width:14px;height:14px}.ct-note{padding:3px}.ct-answer{font-size:13px}}
+}
+/* The package leaves box-sizing to the page, but a shadow root has none: without this the stage is 12 px too wide on a phone */
+.mg-host{
+*,*::before,*::after{box-sizing:border-box}
+}

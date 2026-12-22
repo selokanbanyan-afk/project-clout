@@ -82,9 +82,11 @@ describe('v0.8 · the mini-game package', () => {
     for (const [action, game] of Object.entries(expected)) expect(ACTION_GAME[action], action).toBe(game);
     for (const [id, entry] of Object.entries(PACKAGE_GAMES)) {
       expect(GAMES[id as keyof typeof GAMES]?.name, id).toBeTruthy();
-      expect(GAME_TWISTS[id as keyof typeof GAME_TWISTS], id).toBeUndefined();
       const src = sources[`/public/${entry!.own ? 'minigames-ct' : 'minigames'}/src/${entry!.file}.js`] ?? '';
-      expect(src, id).toContain(`MG.${entry!.global} =`);
+      // Games built on our kit register through K.game and know Rush hour; the others attach themselves and have no twists.
+      const kit = src.includes(`K.game('${entry!.global}'`);
+      expect(kit || src.includes(`MG.${entry!.global} =`), id).toBe(true);
+      if (!kit) expect(GAME_TWISTS[id as keyof typeof GAME_TWISTS], id).toBeUndefined();
     }
     for (const name of [...PACKAGE_ART, ...Object.values(PACKAGE_PLACE)]) expect(art, name).toContain(`/public/minigames/art/${name}.png`);
   });
@@ -96,6 +98,7 @@ describe('v0.8 · the mini-game package', () => {
       const entry = PACKAGE_GAMES[id as keyof typeof PACKAGE_GAMES]!;
       const src = sources[`/public/${entry.own ? 'minigames-ct' : 'minigames'}/src/${entry.file}.js`] ?? '';
       // Content games take a place by name (o.place); job games ask for their own fixed picture.
+      if (src.includes('K.game(')) continue; // our kit always draws o.place (kit.js)
       if (b!.at === 'post' || b!.at === 'home') expect(src, id).toContain('o.place');
       else expect(src, id).toContain(`C.pic('${b!.pic}')`);
     }
@@ -111,6 +114,40 @@ describe('v0.8 · our own games in the package style', () => {
     const ours = { 'taste-test': 'tasteTest', 'game-clip': 'gameClip', gifted: 'flatLay', 'prank-video': 'gotcha', 'workout-challenge': 'lastRep' } as const;
     for (const [action, game] of Object.entries(ours)) { expect(ACTION_GAME[action], action).toBe(game); expect(PACKAGE_GAMES[game]?.own, game).toBe(true); }
     expect(PACKAGE_GAMES.quickChange?.own && PACKAGE_GAMES.mysteryBox?.own).toBe(true);
+  });
+
+  it('every action plays a game of its own, drawn like the rest, and says so', async () => {
+    const { ACTION_GAME, PACKAGE_GAMES, GAMES, DUEL_GAMES } = await import('../data/minigames');
+    const { findAction } = await import('../data/actions');
+    const games = Object.entries(ACTION_GAME).filter(([action]) => action !== 'duel');
+    expect(new Set(games.map(([, g]) => g)).size, 'no two actions share a game').toBe(games.length);
+    for (const [action, game] of games) {
+      expect(PACKAGE_GAMES[game], action).toBeDefined();
+      const def = findAction(action)?.def as { miniGame?: string } | undefined;
+      if (def?.miniGame) expect(def.miniGame, action).toBe(GAMES[game].name);
+    }
+    for (const game of DUEL_GAMES) expect(PACKAGE_GAMES[game], game).toBeDefined();
+  });
+
+  it('a kit game never runs past the round limit, and explains itself the same way in both places', async () => {
+    const { PACKAGE_GAMES, GAMES, ROUND_LIMIT } = await import('../data/minigames');
+    const sources = import.meta.glob<string>('/public/minigames-ct/src/*.js', { query: '?raw', import: 'default', eager: true });
+    expect(sources['/public/minigames-ct/src/kit.js']).toContain(`K.MAX = ${ROUND_LIMIT};`);
+    for (const [id, entry] of Object.entries(PACKAGE_GAMES)) {
+      if (!entry!.own) continue;
+      const src = sources[`/public/minigames-ct/src/${entry!.file}.js`];
+      expect(src.replaceAll("\\'", "'"), id).toContain(GAMES[id as keyof typeof GAMES].how);
+      if (!src.includes('K.game(')) continue;
+      const time = Number(/name: '[^']+', time: (\d+)/.exec(src)?.[1]);
+      expect(time, id).toBeGreaterThan(0);
+      expect(time, id).toBeLessThanOrEqual(ROUND_LIMIT);
+    }
+  });
+
+  it('the duel stands for this week’s contest', async () => {
+    const { contestOf, DUEL_GAMES } = await import('../data/minigames');
+    expect([0, 1, 2, 3].map((w) => contestOf('duel', w))).toEqual([...DUEL_GAMES, DUEL_GAMES[0]]);
+    expect(contestOf('perfectShot', 2)).toBe('perfectShot');
   });
 
   it('the find the Mystery Box shows is the one filming the box gives', async () => {
