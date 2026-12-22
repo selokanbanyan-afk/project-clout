@@ -24,7 +24,9 @@ export type GameId =
   // v0.8: one game each for the jobs, weekly things and one-offs that shared the old wireframe games (ADR-071).
   | 'strikeAPose' | 'artDirector' | 'stackUp' | 'liveWire' | 'towelToss' | 'pushYourLuck' | 'highNote'
   | 'popUpPanic' | 'onTheGrill' | 'exactChange' | 'outrun' | 'damageControl' | 'soundAlike' | 'sneakIn'
-  | 'hereKitty' | 'doubleAct' | 'freshCoat' | 'copycat' | 'merchDrop';
+  | 'hereKitty' | 'doubleAct' | 'freshCoat' | 'copycat' | 'merchDrop'
+  // Dec 22: the brand deal, told in pictures instead of captions (ADR-073).
+  | 'storyboard';
 
 export const GAMES: Record<GameId, { name: string; how: string }> = {
   shot: { name: 'Perfect Shot', how: 'One tap. Catch the moving subject inside the frame.' },
@@ -52,6 +54,7 @@ export const GAMES: Record<GameId, { name: string; how: string }> = {
   editBay: { name: 'Edit Bay', how: 'Your footage plays once. Hold to cut while something goes wrong, and let go when it is good again.' },
   goingLive: { name: 'Going Live', how: 'Give chat what it asks for before the comment runs out. One action answers everyone who wants it, so a short wait can win a combo.' },
   inSync: { name: 'In Sync', how: 'Your collab partner leads. When a move reaches the ring, press the same move.' },
+  storyboard: { name: 'Storyboard', how: 'The pictures of the brand’s ad got mixed up. Tap them in the order the story goes, then watch your ad play.' },
   pitchPerfect: { name: 'Pitch Perfect', how: 'Read the brief. For every line of the post, pick the caption that sounds like one of the voices the brand wants.' },
   commentCheck: { name: 'Comment Check', how: 'Deal with each comment: like the fans, reply to questions and to critics, block trolls and bots.' },
   tableService: { name: 'Table Service', how: 'Tap a dish to put it on your tray, then tap the customer who ordered it. You can carry two at once.' },
@@ -92,7 +95,7 @@ export const GAMES: Record<GameId, { name: string; how: string }> = {
 /** Which game each action plays. Find the pet searches the streets (OPEN: no game was designed for it). */
 /** v0.8: the twelve actions of the mini-game package play its games; every other action keeps its own until the package's variants arrive. */
 export const ACTION_GAME: Record<string, GameId> = {
-  photo: 'perfectShot', 'short-video': 'editBay', 'outfit-transition': 'quickChange', 'game-clip': 'gameClip', 'prank-video': 'gotcha', 'taste-test': 'tasteTest', 'workout-challenge': 'lastRep', livestream: 'goingLive', collab: 'inSync', 'brand-deal': 'pitchPerfect', gifted: 'flatLay', unboxing: 'mysteryBox',
+  photo: 'perfectShot', 'short-video': 'editBay', 'outfit-transition': 'quickChange', 'game-clip': 'gameClip', 'prank-video': 'gotcha', 'taste-test': 'tasteTest', 'workout-challenge': 'lastRep', livestream: 'goingLive', collab: 'inSync', 'brand-deal': 'storyboard', gifted: 'flatLay', unboxing: 'mysteryBox',
   'convenience-store': 'shelfMemory', 'waiting-tables': 'tableService', factory: 'qualityControl', 'boutique-shift': 'returnsRail', 'paid-photoshoot': 'strikeAPose',
   'lookbook-shoot': 'artDirector', 'charity-drive': 'stackUp', 'festival-crew': 'liveWire', 'flyer-promo': 'flyerRun', 'casino-promo': 'pushYourLuck',
   'open-mic': 'highNote', 'internet-cafe': 'popUpPanic', 'gym-front-desk': 'towelToss', 'street-food-stall': 'onTheGrill',
@@ -119,7 +122,7 @@ export const GAME_TWISTS: Partial<Record<GameId, TwistId[]>> = {
   strikeAPose: ['rush'], artDirector: ['rush'], stackUp: ['rush'], liveWire: ['rush'], towelToss: ['rush'],
   pushYourLuck: ['rush'], highNote: ['rush'], popUpPanic: ['rush'], onTheGrill: ['rush'], exactChange: ['rush'],
   outrun: ['rush'], damageControl: ['rush'], soundAlike: ['rush'], sneakIn: ['rush'], hereKitty: ['rush'],
-  doubleAct: ['rush'], freshCoat: ['rush'], copycat: ['rush'], merchDrop: ['rush'],
+  doubleAct: ['rush'], freshCoat: ['rush'], copycat: ['rush'], merchDrop: ['rush'], storyboard: ['rush'],
 };
 
 /** The weekly Flaunt Duel: three contests that take turns. SAFE TO EDIT (package games or ours). */
@@ -150,6 +153,7 @@ export const PACKAGE_GAMES: Partial<Record<GameId, { global: string; file: strin
   editBay: { global: 'editBay', file: 'edit-bay' },
   goingLive: { global: 'goingLive', file: 'going-live' },
   inSync: { global: 'inSync', file: 'in-sync' },
+  // no longer played: the brand deal is Storyboard now (ADR-073); kept so it can come back by changing ACTION_GAME
   pitchPerfect: { global: 'pitchPerfect', file: 'pitch-perfect' },
   commentCheck: { global: 'commentCheck', file: 'comment-check' },
   tableService: { global: 'tableService', file: 'table-service' },
@@ -184,6 +188,7 @@ export const PACKAGE_GAMES: Partial<Record<GameId, { global: string; file: strin
   freshCoat: { global: 'freshCoat', file: 'fresh-coat', own: true },
   copycat: { global: 'copycat', file: 'copycat', own: true },
   merchDrop: { global: 'merchDrop', file: 'merch-drop', own: true },
+  storyboard: { global: 'storyboard', file: 'storyboard', own: true },
 };
 
 /**
@@ -224,6 +229,7 @@ export const PACKAGE_BACKDROP: Partial<Record<GameId, { pic: string; at: string;
   goingLive: { pic: 'ct-post-place', at: 'post' },
   inSync: { pic: 'ct-post-place', at: 'post' },
   pitchPerfect: { pic: 'ct-post-place', at: 'post' },
+  storyboard: { pic: 'ct-post-place', at: 'post' },
   commentCheck: { pic: 'ct-home', at: 'home', slot: 3 },
   tableService: { pic: 'cafe-day', at: 'cafe' },
   shelfMemory: { pic: 'convenience-store-day', at: 'convenience-store', backdrop: 'drawn' },

@@ -27,5 +27,5 @@ export const GAME_COMPONENTS: Record<GameId, ComponentType<GameProps>> = {
   exactChange: packageGame('exactChange'), outrun: packageGame('outrun'), damageControl: packageGame('damageControl'),
   soundAlike: packageGame('soundAlike'), sneakIn: packageGame('sneakIn'), hereKitty: packageGame('hereKitty'),
   doubleAct: packageGame('doubleAct'), freshCoat: packageGame('freshCoat'), copycat: packageGame('copycat'),
-  merchDrop: packageGame('merchDrop'),
+  merchDrop: packageGame('merchDrop'), storyboard: packageGame('storyboard'),
 };

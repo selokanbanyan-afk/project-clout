@@ -43,4 +43,10 @@
 /* The package leaves box-sizing to the page, but a shadow root has none: without this the stage is 12 px too wide on a phone */
 .mg-host{
 *,*::before,*::after{box-sizing:border-box}
+/* Storyboard (brand deal): the shuffled pictures, with the number you gave each in its corner */
+.ct-shots{display:grid;grid-template-columns:repeat(var(--n,4),minmax(0,128px));gap:8px;justify-content:center;width:100%}
+.ct-shot{position:relative;display:block;padding:4px;min-width:0;line-height:0}.ct-shot canvas{display:block;width:100%;height:auto;border-radius:4px}
+.ct-shot.on{background:#ffe14d}.ct-shot.lock{background:#3fce8c;opacity:1}.ct-shot.out{opacity:.45}
+.ct-num{position:absolute;top:0;left:0;min-width:26px;padding:3px 0 4px;border-radius:6px 0 8px;background:#1b1433;color:#fff;font:700 18px/1 Silkscreen,monospace;text-align:center}.ct-num:empty{display:none}
+@media(max-width:560px){.ct-shots{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}}
 }

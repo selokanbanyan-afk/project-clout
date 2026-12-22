@@ -34,6 +34,7 @@ package's `minigames.css`. **Unlike the package, these files are ours: safe to e
 - `src/fresh-coat.js`: Rebrand reveal.
 - `src/copycat.js`: Dance-off, and some duels.
 - `src/merch-drop.js`: Merch drop.
+- `src/storyboard.js`: Storyboard (Brand deal). Tap the ad's shuffled pictures in story order; no reading. New stories go in `STORY`.
 - `minigames-ct.css`: the few extra rules (`ct-` names, all under `.mg-host`).
 
 They are listed in `PACKAGE_GAMES` in `src/data/minigames.ts` with `own: true`, and loaded by `src/flow/minigames/PackageGame.tsx`.

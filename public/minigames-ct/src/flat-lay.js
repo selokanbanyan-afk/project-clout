@@ -6,35 +6,10 @@
   const MG = root.MiniGames, C = MG.core, ART = MG.art, P = MG.props, { el, clamp, any, shuffle } = C;
   const W = 288, H = 216, COLS = 5, ROWS = 3, CW = 48, CH = 56, X0 = (W - COLS * CW) / 2, Y0 = (H - ROWS * CH) / 2, INK = '#2d2438';
   const POWER = [[1, 0], [3, 0], [1, 2], [3, 2]].map(([c, r]) => r * COLS + c);
-  const HUE = { yellow: ['#d98a1c', '#ffd858'], purple: ['#6545aa', '#b898ee'], teal: ['#177266', '#5bcaa9'], pink: ['#cc4179', '#ff9abf'], blue: ['#2b5cb0', '#7bb3f5'], green: ['#42893b', '#a1d765'] };
+  const HUE = ['yellow', 'purple', 'teal', 'pink', 'blue', 'green'];
   const BRAND = { 'sunny-soda': ['can', 'yellow'], edgewave: ['can', 'purple'], threadbare: ['tote', 'teal'], luxelane: ['perfume', 'pink'], 'pocket-pixel': ['console', 'blue'] };
 
-  // Pieces drawn from above, on a 40x40 grid with an ink outline.
-  const draw = {
-    can: (g, [d, l]) => { C.oval(g, 20, 20, 13, 13, INK); C.oval(g, 20, 20, 12, 12, d); C.oval(g, 20, 20, 9, 9, '#d3d8eb'); C.oval(g, 22, 17, 3, 2, '#747a9d'); C.box(g, 13, 26, 14, 2, l); },
-    tote: (g, [d, l]) => { C.box(g, 7, 9, 26, 26, INK); C.box(g, 8, 10, 24, 24, d); C.box(g, 8, 10, 24, 4, l); C.box(g, 14, 4, 2, 7, INK); C.box(g, 24, 4, 2, 7, INK); C.box(g, 14, 4, 12, 2, INK); C.box(g, 15, 18, 10, 8, l); },
-    perfume: (g, [d, l]) => { C.box(g, 10, 12, 20, 22, INK); C.box(g, 11, 13, 18, 20, l); C.box(g, 11, 13, 6, 20, '#ffffff'); C.box(g, 15, 6, 10, 7, INK); C.box(g, 16, 7, 8, 5, '#f7b92c'); C.box(g, 15, 20, 10, 6, d); },
-    console: (g, [d, l]) => { C.box(g, 4, 11, 32, 18, INK); C.box(g, 5, 12, 30, 16, d); C.box(g, 13, 14, 14, 12, '#a8f0b0'); C.box(g, 7, 18, 4, 2, INK); C.box(g, 8, 17, 2, 4, INK); C.box(g, 30, 16, 2, 2, l); C.box(g, 28, 20, 2, 2, l); },
-    shades: (g, [d, l]) => { C.oval(g, 13, 20, 7, 6, INK); C.oval(g, 27, 20, 7, 6, INK); C.oval(g, 13, 20, 6, 5, d); C.oval(g, 27, 20, 6, 5, d); C.box(g, 18, 18, 4, 2, INK); C.box(g, 11, 18, 2, 2, l); C.box(g, 25, 18, 2, 2, l); },
-    notebook: (g, [d, l]) => { C.box(g, 9, 6, 22, 28, INK); C.box(g, 10, 7, 20, 26, d); C.box(g, 10, 7, 3, 26, l); C.box(g, 16, 13, 10, 2, l); },
-    phone: (g, [d]) => { C.box(g, 12, 6, 16, 28, INK); C.box(g, 13, 7, 14, 26, d); C.box(g, 14, 9, 12, 20, '#1b1433'); C.box(g, 15, 10, 4, 3, '#4686de'); },
-    flower: (g, [d, l]) => { C.box(g, 19, 20, 2, 16, '#42893b'); for (const [x, y] of [[20, 9], [14, 14], [26, 14], [17, 20], [23, 20]]) C.oval(g, x, y, 5, 5, d); C.oval(g, 20, 15, 4, 4, '#ffd858'); C.box(g, 22, 26, 5, 3, l); },
-    latte: g => g.drawImage(P.good('latte'), 0, 0),
-    croissant: g => g.drawImage(P.good('croissant'), 0, 0),
-    donut: g => g.drawImage(P.good('donut'), 0, 0)
-  };
-  // the small things on each piece: a rim, a seam, a label, a glint
-  const G1 = 'rgba(255,255,255,.7)', S1 = 'rgba(27,16,58,.25)';
-  const TRIM = {
-    can: () => [['#a4aac9', 14, 14, 3, 1], ['#ffffff', 13, 16, 2, 5], ['#ffffff', 15, 13, 5, 1], ['#a4aac9', 19, 21, 5, 3], [INK, 20, 22, 3, 1], [S1, 25, 24, 4, 3], ['#747a9d', 15, 26, 9, 1]],
-    tote: ([d, l]) => [[G1, 8, 10, 24, 1], [S1, 29, 14, 3, 20], [S1, 8, 32, 24, 2], [l, 10, 16, 1, 14], ['#ffffff', 17, 20, 6, 4], [d, 18, 21, 4, 2], [INK, 14, 11, 2, 2], [INK, 24, 11, 2, 2]],
-    perfume: ([d]) => [['#fff1a6', 16, 7, 3, 4], ['#a85a10', 22, 7, 2, 5], [S1, 26, 13, 3, 20], [S1, 11, 31, 18, 2], ['#ffffff', 17, 22, 6, 1], ['#ffffff', 17, 24, 4, 1], [d, 11, 28, 18, 1]],
-    console: ([d, l]) => [[l, 5, 12, 30, 1], [S1, 5, 26, 30, 2], [INK, 12, 13, 16, 1], [INK, 12, 13, 1, 14], ['#42893b', 15, 22, 10, 2], ['#1d4d2a', 18, 19, 3, 3], ['#ffffff', 14, 14, 4, 1], ['#ff9abf', 30, 16, 2, 2]],
-    shades: ([, l]) => [[INK, 6, 15, 3, 2], [INK, 31, 15, 3, 2], ['#ffffff', 10, 17, 3, 1], ['#ffffff', 24, 17, 3, 1], [l, 9, 22, 5, 1], [l, 23, 22, 5, 1]],
-    notebook: ([, l]) => [[G1, 10, 7, 20, 1], [S1, 28, 8, 2, 25], ['#fffaf0', 14, 11, 13, 7], [INK, 16, 13, 9, 1], [INK, 16, 15, 6, 1], ['#cf1762', 25, 26, 2, 9], ...[10, 15, 20, 25, 30].map(y => [INK, 10, y, 2, 1]), [l, 16, 28, 5, 1]],
-    phone: () => [['#ff9abf', 15, 14, 4, 3], ['#ffd858', 20, 10, 5, 3], ['#5bcaa9', 20, 14, 5, 3], ['#fffaf0', 15, 20, 10, 1], ['#a4aac9', 15, 22, 7, 1], ['rgba(255,255,255,.22)', 22, 9, 2, 20], ['#cfd6ea', 18, 30, 4, 1]],
-    flower: ([, l]) => [[l, 18, 6, 4, 2], [l, 11, 12, 3, 2], [l, 25, 11, 4, 2], ['#a1d765', 19, 22, 1, 12], ['#6fb54a', 14, 28, 5, 2], ['#a85a10', 19, 16, 3, 1], ['#fff1a6', 18, 13, 2, 1]]
-  };
+  // the pieces themselves are painted in art.js (ART.prop): the product and four props, some in the brand's colour
   const FIXED = { latte: 'cream', croissant: 'orange', donut: 'pink-iced' };
   const RULES = {
     power: ['On a + mark', 'The product sits on a + mark', (L, pr) => POWER.includes(L.indexOf(pr))],
@@ -58,11 +33,11 @@
       host.replaceChildren(el('div', { className: 'game' }, el('div', { className: 'brief slim' }, el('div', {}, el('span', { className: 'cap', text: 'Gifted post · #ad' }), title, asks, el('div', { className: 'film', title: 'Daylight left' }, film)), count), stage, pass, el('div', { className: 'under' }, tray, btn)));
 
       let n = -1, t = 0, layout = [], pieces = [], rules = [], held = null, state = 'play', wait = 0; const results = [];
-      const pic = p => { if (!p.pic) { const c = C.canvas(40, 40, 'px'); const q = c.getContext('2d'); draw[p.shape](q, p.hue in HUE ? HUE[p.hue] : []); const T = TRIM[p.shape]; if (T) for (const [c, x, y, w, h] of T(p.hue in HUE ? HUE[p.hue] : [])) C.box(q, x, y, w, h, c); p.pic = c; } return p.pic; };
+      const pic = p => ART.prop(p.shape, p.hue);
 
       function next() {
         n++; if (n >= N) return finish(); t = 0; held = null; state = 'play'; layout = Array(COLS * ROWS).fill(null); count.textContent = `${n + 1}/${N}`; word.className = 'word top';
-        const others = shuffle(Object.keys(HUE).filter(h => h !== colour)), product = { shape, hue: colour, product: true, name: brand.name };
+        const others = shuffle(HUE.filter(h => h !== colour)), product = { shape, hue: colour, product: true, name: brand.name };
         const kinds = shuffle(['shades', 'notebook', 'phone', 'flower', 'latte', 'croissant', 'donut']).slice(0, 4);
         const tinted = kinds.filter(k => !FIXED[k]); const match = tinted.length ? any(tinted) : null;
         pieces = [product, ...kinds.map((k, i) => ({ shape: k, hue: FIXED[k] || (k === match ? colour : others[i % others.length]), name: k }))];
