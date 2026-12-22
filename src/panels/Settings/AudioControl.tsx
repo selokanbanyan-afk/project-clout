@@ -1,4 +1,4 @@
-// AUDIO (v0.10, ADR-068): Sound on/off, then the Music and Effects volumes.
+// AUDIO (v0.9, ADR-068): Sound on/off, then the Music and Effects volumes.
 // Changes one store (audio/audioSettings), outside the save.
 
 import { playCue } from '../../audio/engine';

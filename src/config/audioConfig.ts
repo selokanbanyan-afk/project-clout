@@ -1,5 +1,5 @@
 // ─────────────────────────────────────────────────────────────
-// AUDIO (v0.10 step 1, ADR-068): every sound effect, as numbers.
+// AUDIO (v0.9 step 1, ADR-068): every sound effect, as numbers.
 //
 // SAFE TO EDIT. Each cue is a short list of notes the browser
 // synthesises on the spot (no sound files, nothing to download),
@@ -107,7 +107,7 @@ export const TAP_YIELD_MS = 120;
 export const CUE_STAGGER_MS = 350;
 
 // ─────────────────────────────────────────────────────────────
-// MUSIC (v0.10 step 2, ADR-068; briefs in docs/MUSIC_TRACKS.md).
+// MUSIC (v0.9 step 2, ADR-068; briefs in docs/MUSIC_TRACKS.md).
 // Files live in public/audio/music/ and load the first time they
 // are needed. A looping track plays from the start once, then
 // repeats between loop.start and loop.end (seconds). The files are

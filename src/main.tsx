@@ -32,7 +32,7 @@ startSaving();
 // Theme and background motion (stored outside the save).
 startUiSettings();
 installSmoothIcons();
-// Sound effects (v0.10, ADR-068): unlocked by the first tap; settings are outside the save.
+// Sound effects (v0.9, ADR-068): unlocked by the first tap; settings are outside the save.
 startAudio();
 
 createRoot(document.getElementById('root')!).render(

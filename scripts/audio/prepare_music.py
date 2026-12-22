@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-PREPARE MUSIC (v0.10 step 2, ADR-068): raw generated tracks -> game-ready files.
+PREPARE MUSIC (v0.9 step 2, ADR-068): raw generated tracks -> game-ready files.
 
     python3 scripts/audio/prepare_music.py <raw folder> public/audio/music
 

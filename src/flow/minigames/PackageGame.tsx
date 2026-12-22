@@ -339,7 +339,7 @@ export function packageGame(game: GameId) {
         const partner = ctx.partnerId ? findPerson(ctx.partnerId) : undefined;
         backdrops.clear();
         if (backdrop) backdrops.set(backdrop.pic, image(backdrop.url));
-        // v0.10: the package's own blips follow the game's Effects setting (on/off only: it has its own audio).
+        // v0.9: the package's own blips follow the game's Effects setting (on/off only: it has its own audio).
         if (win.MiniGames?.core) win.MiniGames.core.sound = sfxAudible();
         mounted = api.mount(target, {
           level: Math.min(level, PACKAGE_LEVEL_MAX[game] ?? 1),

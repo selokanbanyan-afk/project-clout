@@ -678,7 +678,8 @@ Status values: **Accepted** (team agreed), **Proposed** (awaiting team agreement
 - **Where:** new rules in `styles/motion-front.css`, `motion-flow.css` and `motion-nav.css`, loaded last.
 - **Saves:** no change.
 
-## ADR-068: Sound effects and music (v0.10)
+## ADR-068: Sound effects and music (v0.9)
+- **Version note (Dec 22, 2026):** first labelled v0.10, which was a numbering error (lead). It is part of v0.9; old commits and the branch `v0.10-sound-and-music` keep the old label.
 - **Status:** Accepted (lead, Dec 21, 2026: "create and manage the SFX and Music for the game"). Step 1: sound effects. Step 2: music (track list approved, "Generate tracks 1-6").
 - **One engine:** `src/audio/engine.ts` owns the game's single AudioContext: an Effects bus and a Music bus, through a limiter so sounds that play together never clip. Browsers keep audio locked until a gesture, so it starts on the first tap or key press; before that, cues are skipped, never queued. No Web Audio = silence, never an error.
 - **Sound effects are synthesised,** not files: each cue is a few notes in `config/audioConfig.ts` (pitch, slide, start, length, wave or noise, volume), the same style as the mini-game package's blips. Nothing to download; tuning is editing numbers.

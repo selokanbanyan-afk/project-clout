@@ -1,5 +1,5 @@
 // ─────────────────────────────────────────────────────────────
-// MUSIC PLAYER (v0.10 step 2, ADR-068): one looping track at a time
+// MUSIC PLAYER (v0.9 step 2, ADR-068): one looping track at a time
 // on the Music bus (audio/engine.ts), cross-faded when it changes.
 //
 //   setMusic('town')   → the town track fades in, the last one out
