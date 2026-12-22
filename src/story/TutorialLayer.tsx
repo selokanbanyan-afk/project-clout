@@ -28,6 +28,7 @@ import { PersonFace } from '../character/PersonPic';
 import { CHAPTER_1 } from '../data/story/chapterCards';
 import { findTutorialStep, type BrianLine, type TutorialStepId } from '../data/story/tutorial';
 import { setTutorialTips, tutorialSignal } from '../game/commands';
+import { useMorning } from '../daytrack/morningState';
 import { getFollowers } from '../game/selectors';
 import { bestFriendPerson, castText } from '../game/social';
 import { currentStep, firstPostLock, stepLines, tutorialActive } from '../game/tutorial';
@@ -122,8 +123,10 @@ function useBringIntoView(id: string | null) {
 export function TutorialLayer() {
   const state = useGameState();
   useTick();
+  const { night } = useMorning();
   const lockTip = useLock(state) ? <div className="tut-lock-tip" role="status">After your first post!</div> : null;
-  if (!tutorialActive(state)) return null;
+  // Brian waits until the night is over (ADR-076): nothing is said, or clicked away, behind the dark.
+  if (!tutorialActive(state) || night) return null;
 
   const step = currentStep(state);
   const phase = state.flow.phase;

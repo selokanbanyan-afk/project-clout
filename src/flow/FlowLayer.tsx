@@ -31,6 +31,7 @@ import { MilestoneScreen } from './screens/MilestoneScreen';
 import { ModerationPrompt } from './screens/ModerationPrompt';
 import { ResultCard } from './screens/ResultCard';
 import { TallyScreen } from './screens/TallyScreen';
+import { setMorning } from '../daytrack/morningState';
 import { NightWipe } from './NightWipe';
 
 const T = MOTION.transitions_v09;
@@ -113,12 +114,21 @@ export function FlowLayer({ onOpen }: { onOpen: (request: PanelRequest | null) =
   if (!open) first.current = null;
   else if (first.current === null) first.current = flow.phase;
   if (flow.phase === 'tally') lastTallyDay.current = flow.tally.day;
+  // The night comes straight after the tally: a morning's event or milestone waits until it is over (ADR-076).
+  const nightFalls = flow.phase !== 'tally' && lastTallyDay.current !== null && player.day > lastTallyDay.current && motionNow() !== 'off';
+  const dark = nightFalls || night !== null;
+
+  useLayoutEffect(() => {
+    if (flow.phase === 'tally') return;
+    if (nightFalls) { setNight(player.day); setMorning({ night: true }); }
+    lastTallyDay.current = null;
+  }, [flow.phase, player.day]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => () => setMorning({ night: false }), []);
+  const nightOver = () => { setNight(null); setMorning({ night: false }); };
 
   useLayoutEffect(() => {
     if (wasOpen.current && !open) {
       const off = motionNow() === 'off';
-      if (lastTallyDay.current !== null && player.day > lastTallyDay.current && !off) setNight(player.day);
-      lastTallyDay.current = null;
       if (!off) setClosing(true);
     }
     if (open) setClosing(false);
@@ -157,9 +167,9 @@ export function FlowLayer({ onOpen }: { onOpen: (request: PanelRequest | null) =
   return (
     <>
       {(open || closing) && <div className={`scrim flow-scrim ${open ? '' : 'is-leaving'}`} data-flow={first.current ?? undefined} />}
-      {night !== null && <NightWipe key={night} onDone={() => setNight(null)} />}
+      {night !== null && <NightWipe key={night} day={night} onDone={nightOver} />}
       <div ref={ghosts} className="flow-ghosts" aria-hidden="true" />
-      {open && key && (
+      {open && key && !dark && (
         <FlowCard key={key} phase={flow.phase} onLeave={leave}>
           {screenFor(flow, onOpen)}
         </FlowCard>

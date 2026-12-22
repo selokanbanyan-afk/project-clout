@@ -19,6 +19,7 @@ import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { Toast } from '../components/Toast';
 import { ConfirmHost } from '../components/ConfirmDialog';
 import { DayPanel } from '../daytrack/DayPanel';
+import { MorningNews } from '../daytrack/MorningNews';
 import { Dock, type DockItem } from '../dock/Dock';
 import { findHome } from '../data/homes';
 import { FlowLayer } from '../flow/FlowLayer';
@@ -242,6 +243,7 @@ export function App() {
 
       <div className="app">
         <BrowserBar request={request} onOpen={open} />
+        {front === null && <MorningNews studio={request === null} onOpen={open} />}
         <Hud request={request} onOpen={open} onOpenDetail={openFrom} menuOpen={menu} onMenu={() => setMenu(!menu)} />
         <DayPanel onNextAction={() => open({ id: 'action' })} onOpen={open} />
         <StudioScene state={state} home={home} onSelect={(target) => open(requestFor(target))} activity={request?.id === 'action' ? PHONE : IDLE} preview={request?.id === 'action' ? preview : null} />

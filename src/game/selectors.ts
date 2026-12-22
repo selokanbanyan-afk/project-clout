@@ -33,7 +33,7 @@ import { findHome } from '../data/homes';
 import { findNiche } from '../data/niches';
 import { traitValue } from '../data/traits';
 import { findTrend } from '../data/trends';
-import { BRAND_PIECE, GAMING_DONATIONS, TRAVEL_RULES, TREND_TIMING } from '../config/contentConfig';
+import { BRAND_PIECE, FIRST_DAYS, GAMING_DONATIONS, TRAVEL_RULES, TREND_TIMING } from '../config/contentConfig';
 import { findPet } from '../data/pets';
 import { staffInRole, managerPay, staffWage } from './staff';
 import { AD_REVENUE, CONTRACTS, FAME_PAY, LIVING_COST_PER_SLOT, MONETISATION_FROM, SHOUTOUT_PAY_PER_FOLLOWER, TAX_RATE_BY_HOME_TIER } from '../config/economyConfig';
@@ -386,7 +386,8 @@ export function acceptedOffers(state: GameState): OfferDef[] {
 }
 
 export function newFeedCount(state: GameState): number {
-  return Math.max(0, state.flaunt.feed.length - state.flaunt.seen);
+  // Newest first. Posts from the calm first days never count (ADR-076), so day 3 doesn't open with a pile.
+  return state.flaunt.feed.slice(0, Math.max(0, state.flaunt.feed.length - state.flaunt.seen)).filter((p) => p.day >= FIRST_DAYS.newsFrom).length;
 }
 
 export function findOfferStatus(state: GameState, offerId: string) {
@@ -462,8 +463,10 @@ export function heatArrows(points: number): string {
 /** The day the next trend starts (TREND_TIMING, Dec 16): today when one is running. */
 export function nextTrendDay(state: GameState): number {
   if (state.trend.tag) return state.player.day;
+  const { day } = state.player;
+  if (day < FIRST_DAYS.trendFrom) return FIRST_DAYS.trendFrom;
   const every = TREND_TIMING.everyDays;
-  return state.player.day + (every - ((state.player.day - 1) % every));
+  return day + (every - ((day - FIRST_DAYS.trendFrom) % every));
 }
 
 /** Does this item count for today's style trend? (Items can carry several styles, Dec 16.) */

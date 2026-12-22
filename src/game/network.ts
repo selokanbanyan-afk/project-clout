@@ -13,6 +13,7 @@
 // they never shift the rest of the game's random rolls.
 // ─────────────────────────────────────────────────────────────
 
+import { FIRST_DAYS } from '../config/contentConfig';
 import { REPUTATION_BANDS, type ReputationBand } from '../config/gameConfig';
 import { BAND_SHIFT, FOLLOW_BACK, FOLLOW_REQUEST, MOMENTS_KEPT, SPONTANEOUS_FOLLOW } from '../config/socialConfig';
 import { BFF_UNFOLLOWED, RIVAL_UNFOLLOWED, UNFOLLOW } from '../data/inboxLines';
@@ -129,6 +130,8 @@ export function requestFollowBack(id: string): void {
 export function morningNetwork(state: GameState): GameState {
   let next = state;
   const day = state.player.day;
+  // The first days are Brian's alone (ADR-076); anyone due earlier answers on the first morning after.
+  if (day < FIRST_DAYS.newsFrom) return state;
   const considerOn = { ...(state.social.considerOn ?? {}) };
   const requests = { ...(state.social.requests ?? {}) };
 

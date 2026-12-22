@@ -14,7 +14,7 @@ A game screen, not a website or dashboard. Independent layers, combined only in 
 - `src/shell/`: browser bar (address, Theme, Settings), the status row (profile chip, day, Followers, Cash, Heat, Goals) and popovers; the phone header and Menu.
 - `src/world/`: the **Studio**, the main screen: the player's home from the scene engine (`public/scene/ct-scene.js`, never edited; `scene.ts` hosts it) with the character walking (phone use while Action is open; the post's place while the composer is open). The character opens Style; Home and Equipment are corner shortcuts. `capture.ts` and `PostPicture.tsx` make post pictures from the same engine.
 - `src/character/`: draws characters and pets with the Neon Editorial rig (`neon/ct-rig.bundle.js`, never edited; installed by `scripts/character/install_neon.py`); `CharacterView` animates it.
-- `src/daytrack/`: the side column: the day's slots, Next action, Sleep, and notification cards.
+- `src/daytrack/`: the side column: the day's slots, Next action, Sleep, and notification cards. `MorningNews.tsx`: what arrived overnight lands at the top of the Studio, one card at a time (`game/morningNews.ts` decides what counts; ADR-076).
 - `src/dock/`: **Studio · Action · Flaunt · Map · Team**.
 - The Map screen is the isometric town module (`panels/Map/town-map/`, never edited; ADR-052).
 - The shops (`panels/Map/`, ADR-064): the lead's pages, classes prefixed `cs-` inside `.ct-shops` (`shops.css` is generated: change `shops-layout.css`); pictures in `public/shops/`. Pets come only from the Van: one per species, repeats unlock skins. The Van sells only in the Night slot (`vanOpen`).
@@ -30,7 +30,7 @@ The look is **Netspace Smooth** (ADR-048): `src/styles/netspace.css`, loaded las
 ## Rewards and actions
 
 - Content shows ESTIMATES only (`game/performance.ts`); results are rolled. Jobs show FIXED pay.
-- The composer has two steps: type (row click = customise; Auto-post on the right) → customise, ending in one CREATE button. The Studio shows the post preview. v0.9: customise works like a camera app (`panels/Action/ShootTools.tsx`, `shoot.css`): a row of tools (Place, Pose, Face, Vibe, Outfit, and Topic, Sound, Offer or Niche when used) opens one tray of pictures at a time, a meter shows the trend match, and the dice picks for you. No drop-downs or cycling words: new choices are pictures (`PlacePic` for places, `LookThumb` for the character; a new place needs its picture from `scripts/scene/gen_place_pics.cjs`). The expression is per post; the place gives three captions, one per tone, and picking one picks the tone (`data/captions.ts`, ADR-050). Trends are never a setting: `trendCompat` reads the outfit's styles (or topic), place and pose, and anything that fits today's trend shows its #tag. Trends run about twice a month (`TREND_TIMING`).
+- The composer has two steps: type (row click = customise; Auto-post on the right) → customise, ending in one CREATE button. The Studio shows the post preview. v0.9: customise works like a camera app (`panels/Action/ShootTools.tsx`, `shoot.css`): a row of tools (Place, Pose, Face, Vibe, Outfit, and Topic, Sound, Offer or Niche when used) opens one tray of pictures at a time, a meter shows the trend match, and the dice picks for you. No drop-downs or cycling words: new choices are pictures (`PlacePic` for places, `LookThumb` for the character; a new place needs its picture from `scripts/scene/gen_place_pics.cjs`). The expression is per post; the place gives three captions, one per tone, and picking one picks the tone (`data/captions.ts`, ADR-050). Trends are never a setting: `trendCompat` reads the outfit's styles (or topic), place and pose, and anything that fits today's trend shows its #tag. Trends run about twice a month (`TREND_TIMING`), the first on Day 5; Days 1–2 show only Brian's tutorial (`FIRST_DAYS`, ADR-076).
 - Locked items use `<LockOverlay why="…" />` on a `lockable` parent: greyed layer, centred lock, short requirement; never shift the layout.
 - Every action uses `components/ActionButtons`: Manual (primary) with Automatic directly below, labelled only "Reduced rewards".
 - Event choices show hint arrows (▲/▼, `?`, `↻`), never exact numbers except fixed money.
@@ -44,7 +44,7 @@ Testers play on Cloudflare (the Worker `project-clout-playtest`, static files fr
 
 ## Stack
 
-React 19 + TypeScript + Vite. Plain CSS with design tokens. No router, no state library, no CSS framework, no Phaser (the character uses the package runtime on a canvas). Vitest for tests. Decisions are in `docs/ARCHITECTURE_DECISIONS.md` (ADR-001 to ADR-075).
+React 19 + TypeScript + Vite. Plain CSS with design tokens. No router, no state library, no CSS framework, no Phaser (the character uses the package runtime on a canvas). Vitest for tests. Decisions are in `docs/ARCHITECTURE_DECISIONS.md` (ADR-001 to ADR-076).
 
 ## Rules
 

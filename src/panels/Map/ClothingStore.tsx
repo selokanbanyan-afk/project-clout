@@ -92,7 +92,7 @@ export function ClothingStore({ onBack }: { onBack: () => void }) {
     <>
       <ShopHeader title="Clothing Stores" onBack={onBack}>
         <SaleNote store="clothing" />
-        <Glass icon="star">Trending <span className="cs-tag cs-hot">#{state.trend.tag}</span></Glass>
+        {state.trend.tag && <Glass icon="star">Trending <span className="cs-tag cs-hot">#{state.trend.tag}</span></Glass>}
       </ShopHeader>
       <div className="cs-main">
         <div className="cs-win cs-left">

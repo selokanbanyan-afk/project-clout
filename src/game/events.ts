@@ -60,7 +60,7 @@ import type { StatChange } from '../data/actions';
 import { CHANCE_EVENTS, CONTENT_EVENT_POOL, EVENTS, JOB_EVENT_POOL, SCHEDULE, findEvent, type EventChoice, type GameEvent, type Outcome } from '../data/events';
 import { applyChange, queueEvent } from './helpers';
 import { BANDWAGON_EVENTS, COLLAB_SOUR } from '../data/contentEvents';
-import { GAMING_COLLAB_SOUR } from '../config/contentConfig';
+import { FIRST_DAYS, GAMING_COLLAB_SOUR } from '../config/contentConfig';
 import type { Rng } from './rng';
 import { bandMeets, calendar, getFollowers, getHeat, getHeatBand, getTier, mainTrouble } from './selectors';
 import type { EventResult, GameState, PlayerStats } from './types';
@@ -341,6 +341,8 @@ export function reputationNight(state: GameState): { state: GameState; drift: 'u
   const band = nextBand(p.reputationBand, score);
   let next: GameState = { ...state, player: { ...p, reputationScore: score, reputationBand: band } };
   let changed: 'worse' | 'better' | null = null;
+  // Not in the calm first days (ADR-076): the band still moves, without a card.
+  if (band !== p.reputationBand && p.day < FIRST_DAYS.newsFrom) return { state: next, drift, changed: null };
   if (band !== p.reputationBand) {
     changed = REPUTATION_BANDS.indexOf(band) > REPUTATION_BANDS.indexOf(p.reputationBand) ? 'worse' : 'better';
     next = queueEvent(next, changed === 'worse' ? 'fall-from-grace' : 'redemption');

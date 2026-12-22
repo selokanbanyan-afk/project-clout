@@ -179,7 +179,7 @@ export function createInitialState(start: StartPoint = 'demo', options: NewGameO
       collabAskedOn: {},
     },
     social: initialSocial(isDemo ? MAYA_LOOK.body : normalizeLook(options.look ?? DEFAULT_LOOK).body, isDemo),
-    trend: isDemo && niche.id === 'Fashion' ? { tag: 'Y2K', dayOfTrend: 2 } : { tag: niche.trendPool[0], dayOfTrend: 1 },
+    trend: isDemo && niche.id === 'Fashion' ? { tag: 'Y2K', dayOfTrend: 2 } : start === 'new' ? { tag: '', dayOfTrend: 0 } : { tag: niche.trendPool[0], dayOfTrend: 1 },
     day: createDay(player),
     flow: { phase: 'idle' },
     // M13 (decision 8): the tutorial's bridge card and Brian replace the Welcome event for new games from the creator.

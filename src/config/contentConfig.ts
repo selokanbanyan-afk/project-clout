@@ -210,8 +210,14 @@ export const GAMING_COLLAB_SOUR = { niche: 'Gaming', chance: 0.3 };
 export const TREND_ROTATION = { ownNiche: 1, otherNiche: 0.12 };
 
 /**
- * When trends run (lead, Dec 16, M10 expansion): about twice a month, for a few days each. A trend starts
- * on day 1 of every `everyDays` (days 1 and 15 of a 28-day month) and runs `lastsDays` days; the days
+ * A new player's first days stay calm (lead, Dec 22, ADR-076). Before `newsFrom` only Brian's tutorial speaks:
+ * no messages, offers or badges. The first trend starts on `trendFrom`. SAFE TO EXPERIMENT.
+ */
+export const FIRST_DAYS = { newsFrom: 3, trendFrom: 5 };
+
+/**
+ * When trends run (lead, Dec 16, M10 expansion): about twice a month, for a few days each. The first starts on
+ * FIRST_DAYS.trendFrom, the next every `everyDays` after it (days 5 and 19 of a month), each for `lastsDays` days; the days
  * between are quiet, with no trend. Before this, a new trend came every three days. SAFE TO EXPERIMENT.
  */
 export const TREND_TIMING = { everyDays: 14, lastsDays: 4 };

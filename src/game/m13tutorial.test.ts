@@ -145,6 +145,15 @@ describe('M13 · Brian walks the player through days 1 to 3', () => {
     expect(currentStep(getState())?.id).toBe('d3.hangout');
   });
 
+  it('the day-2 invite comes with the Evening, while there is still time to answer it (ADR-076)', () => {
+    resetGame('new', TUTORIAL);
+    updateState((s) => ({ ...s, eventQueue: [], player: { ...s.player, day: 2 }, day: { ...s.day, slotIndex: 1 }, tutorial: { ...s.tutorial, step: 'd2.free', seen: ['d2.free'] } }));
+    startAction('convenience-store', 'auto'); settle();
+    expect(getState().day.slotIndex).toBeGreaterThanOrEqual(2);
+    expect(getState().social.inbox!.filter((m) => m.kind === 'tutorialInvite' && !m.read)).toHaveLength(1);
+    expect(getState().tutorial.step).toBe('d2.invite');
+  });
+
   it('wandering off: steps left on day 1 are dropped and day 2 starts at Goals; Chapter 1 waits for day 4', () => {
     resetGame('new', TUTORIAL);
     endDay();

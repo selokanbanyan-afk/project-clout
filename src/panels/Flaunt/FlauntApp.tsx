@@ -47,7 +47,7 @@ export function FlauntApp({ request, onOpen }: PanelProps) {
   const [inbox, setInbox] = useState<'messages' | 'offers'>(request.tab === 'offers' ? 'offers' : 'messages');
   const [mine, setMine] = useState(request.tab === 'stats' ? 'insights' : 'posts');
   // M13 (D1-6): Flaunt can open straight on a post.
-  const [stack, setStack] = useState<Screen[]>(request.post ? [{ type: 'post', id: request.post }] : []);
+  const [stack, setStack] = useState<Screen[]>(request.post ? [{ type: 'post', id: request.post }] : request.tab === 'inbox' && request.person ? [{ type: 'thread', from: request.person }] : []);
   const [offer, setOffer] = useState<string | null>(null);
   const [seenAtOpen] = useState(state.flaunt.seen);
   const body = useRef<HTMLDivElement>(null);

@@ -37,11 +37,13 @@
 .e2.e2.e2[data-from]:has(> .flow-scrim) .side { animation: none; }
 
 /* ── Sleep → the next morning: a short dark pass, the moon turning into the sun (flow/NightWipe.tsx) ── */
-.e2 .night-wipe { position: absolute; inset: 0; z-index: 40; display: grid; place-items: center; pointer-events: none; background: color-mix(in srgb, var(--lcd) 88%, black); animation: night-wipe calc(var(--motion-flow) * 2 + 160ms) var(--motion-ease-out) forwards; }
+.e2 .night-wipe { position: absolute; inset: 0; z-index: 40; display: grid; place-items: center; cursor: pointer; background: color-mix(in srgb, var(--lcd) 88%, black); animation: night-wipe var(--motion-night) var(--motion-ease-out) forwards; }
 .e2 .night-wipe__glyph { grid-area: 1 / 1; display: grid; place-items: center; width: 96px; height: 96px; }
-.e2 .night-wipe__moon { animation: night-moon calc(var(--motion-flow) * 2 + 160ms) ease forwards; }
-.e2 .night-wipe__sun { opacity: 0; animation: night-sun calc(var(--motion-flow) * 2 + 160ms) ease forwards; }
-@keyframes night-wipe { 0% { opacity: 0; } 25%, 62% { opacity: 1; } 100% { opacity: 0; } }
+.e2 .night-wipe__moon { animation: night-moon var(--motion-night) ease forwards; }
+.e2 .night-wipe__sun { opacity: 0; animation: night-sun var(--motion-night) ease forwards; }
+.e2 .night-wipe__day { grid-area: 1 / 1; translate: 0 64px; color: var(--color-lcd-text); font-family: var(--font-display, inherit); font-size: 22px; animation: night-day var(--motion-night) ease forwards; }
+@keyframes night-day { 0%, 40% { opacity: 0; } 58% { opacity: 1; } 100% { opacity: 0; } }
+@keyframes night-wipe { 0% { opacity: 0; } 18%, 76% { opacity: 1; } 100% { opacity: 0; } }
 @keyframes night-moon { 0%, 30% { opacity: 1; translate: 0 0; rotate: 0deg; } 55%, 100% { opacity: 0; translate: 0 14px; rotate: -30deg; } }
 @keyframes night-sun { 0%, 38% { opacity: 0; translate: 0 14px; } 62% { opacity: 1; translate: 0 0; } 100% { opacity: 0; translate: 0 -4px; } }
 
@@ -53,7 +55,7 @@
 /* A change chip never makes its well taller (it hung 3 px below the number's line and pushed the whole row). */
 .e2 .well .val > .delta { margin-block: -6px; }
 /* The new day's number rises into place after the night (Shell DayWell). */
-.e2 .well .lcd.is-new { animation: flow-rise var(--motion-flow) var(--motion-ease-out) calc(var(--motion-flow) * 2) backwards; }
+.e2 .well .lcd.is-new { animation: flow-rise var(--motion-flow) var(--motion-ease-out) backwards; }
 
 /* ── The Today card ── */
 /* The current slot's highlight moves softly instead of snapping. */
@@ -69,8 +71,10 @@
 html[data-motion="reduced"] .e2 .flow-card > .flow { animation-name: flow-fade-in; }
 html[data-motion="reduced"] .e2 .flow-ghosts > [data-leaving] { animation-name: flow-fade-out; }
 html[data-motion="reduced"] .e2 :is(.flow .reward, .well .lcd.is-new) { animation-name: flow-fade-in; }
-html[data-motion="reduced"] .e2 :is(.night-wipe__moon, .night-wipe__sun) { translate: none; rotate: none; }
-html[data-motion="reduced"] .e2 .night-wipe__moon { animation-name: flow-fade-out; }
+@keyframes night-moon-fade { 0%, 30% { opacity: 1; } 55%, 100% { opacity: 0; } }
+@keyframes night-sun-fade { 0%, 38% { opacity: 0; } 62% { opacity: 1; } 100% { opacity: 0; } }
+html[data-motion="reduced"] .e2 .night-wipe__moon { animation-name: night-moon-fade; }
+html[data-motion="reduced"] .e2 .night-wipe__sun { animation-name: night-sun-fade; }
 html[data-motion="reduced"] .e2 :is(.slot.just-done .dot, .day .acts.is-pulse > :first-child) { animation: none; }
 /* ── Off: instant; nothing here may hold anything up ── */
 html[data-motion="off"] .e2 :is(.flow-card > *, .flow-ghosts *, .flow-scrim, .flow .reward, .flow .mg-tips, .flow .mg-package, .flow .escene .scene-view__frame, .night-wipe, .night-wipe *, .flash-shot, .well .lcd, .slot, .slot .dot, .day .acts *) { animation: none !important; transition: none !important; }
@@ -85,3 +89,7 @@ html[data-motion="reduced"] .e2 .flash-shot { display: none; }
 .e2:has(> .flow-card:empty) > .flow-scrim { display: none; } /* a screen with nothing to show never leaves an empty dim layer */
 html[data-motion="off"] .e2 .flow .escene .scene-view__frame { opacity: 1; }
 .e2 .ncard.late { animation-delay: 0ms; } /* DayPanel: a card arriving later (a trend starting, a deal accepted) comes in at once */
+
+.e2 .ncard__line { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 1; overflow: hidden; }
+/* The new day's number and the side cards wait for the night to end, however it ends (daytrack/morningState.ts). */
+html[data-night] .e2 :is(.well .lcd.is-new, .ncard) { animation-play-state: paused; }
