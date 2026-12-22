@@ -20,6 +20,7 @@ import { updateState } from './store';
 import { firstSkin, poolAccessory, poolItem, vanThing } from '../data/vanItems';
 import { VAN_SWAP_COST, rollPet, rollVanBox, type VanFind } from './vanRules.js';
 import { bumpStat } from './progress';
+import { seededRng, type Rng } from './rng';
 import type { GameState, OwnedPet, Van } from './types';
 
 /** Milestone 7: is today Mega Sale Day (Winter 7)? */
@@ -183,6 +184,27 @@ export function openFindState(state: GameState, tierId: string, rng: () => numbe
   const find = rollVanBox(tierId, counter, vanOwned(state), rng);
   const next = grantFind(state, find, tier.name);
   return { ...next, van: { ...next.van, counters: { ...next.van.counters, [tierId]: find.counter } } };
+}
+
+/**
+ * The random numbers for filming the box set aside (v0.8, Mystery Box): fixed by the day, the slot, the box and
+ * what the Van has counted so far, so the mini-game can show the find before the action opens the box, and the
+ * find it shows is the one you get. Nothing new is saved.
+ */
+export function filmRng(state: GameState, tierId: string): Rng {
+  const counter = state.van.counters[tierId] ?? { sinceEpic: 0, sinceLegendary: 0 };
+  const key = `${state.player.day}|${state.day.slotIndex}|${tierId}|${counter.sinceEpic}|${counter.sinceLegendary}|${state.van.collection.length}|${state.van.tokens}`;
+  let h = 2166136261;
+  for (let i = 0; i < key.length; i++) h = Math.imul(h ^ key.charCodeAt(i), 16777619);
+  return seededRng(h >>> 0);
+}
+
+/** What filming the box set aside will find (read only: the action opens it with the same numbers). */
+export function filmedFind(state: GameState): VanFind | null {
+  const tierId = state.van.toFilm;
+  if (!tierId) return null;
+  const counter = state.van.counters[tierId] ?? { sinceEpic: 0, sinceLegendary: 0 };
+  return rollVanBox(tierId, counter, vanOwned(state), filmRng(state, tierId));
 }
 
 /** Open a box privately: no slot (SD 6.9). */

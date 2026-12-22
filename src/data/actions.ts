@@ -65,16 +65,16 @@ export const CONTENT: ContentDef[] = [
   { id: 'photo', affinityKind: 'photo', name: 'Photo', description: 'Quick and cheap; the everyday staple.', slots: 1, miniGame: 'Perfect Shot', fans: 1, haters: 1, likes: 1, postLabel: 'Photo post: ♥ likes, comments', options: ['pose', 'location', 'landmark'] },
   { id: 'short-video', affinityKind: 'short-video', name: 'Short video', description: 'More effort, more reach.', slots: 1, miniGame: 'Edit Bay', requires: { tier: 'Micro' }, fans: 1.6, haters: 1.3, likes: 1.1, views: true, postLabel: 'Video post: ▶ views, ♥ likes, comments', options: ['pose', 'location', 'music'] },
   { id: 'livestream', affinityKind: 'livestream', name: 'Livestream', description: 'Takes more of the day; huge engagement, and drama spreads fastest here.', slots: 2, miniGame: 'Going Live', requires: { tier: 'Rising' }, fans: 3, haters: 2.5, likes: 2, postLabel: 'Stream recap: peak viewers, ♥ hearts, comments', options: ['pose', 'music'] },
-  { id: 'collab', affinityKind: 'collab', name: 'Collab', description: "Borrow a partner's audience, along with their baggage.", slots: 1, miniGame: 'Duet', requires: { tier: 'Rising' }, fans: 2.5, haters: 1.5, likes: 1.8, postLabel: 'A post on both profiles, partner tagged', options: ['partner', 'pose'] },
-  { id: 'brand-deal', affinityKind: 'brand-deal', name: 'Brand deal', description: 'Content made for a sponsor. Money first, credibility at stake.', slots: 1, miniGame: 'The Brief', requires: { tier: 'Influencer' }, fans: 0.4, haters: 1.2, likes: 0.9, postLabel: 'Sponsored post with #ad', options: ['offer', 'pose'] },
-  { id: 'gifted', affinityKind: 'brand-deal', name: 'Gifted post', description: 'An accepted brand offer, due by its day.', slots: 1, miniGame: 'Perfect Shot', fans: 0.8, haters: 0.8, likes: 1, postLabel: 'Sponsored post with #ad, brand tagged', options: ['offer', 'pose'], conditional: 'gifted' },
+  { id: 'collab', affinityKind: 'collab', name: 'Collab', description: "Borrow a partner's audience, along with their baggage.", slots: 1, miniGame: 'In Sync', requires: { tier: 'Rising' }, fans: 2.5, haters: 1.5, likes: 1.8, postLabel: 'A post on both profiles, partner tagged', options: ['partner', 'pose'] },
+  { id: 'brand-deal', affinityKind: 'brand-deal', name: 'Brand deal', description: 'Content made for a sponsor. Money first, credibility at stake.', slots: 1, miniGame: 'Pitch Perfect', requires: { tier: 'Influencer' }, fans: 0.4, haters: 1.2, likes: 0.9, postLabel: 'Sponsored post with #ad', options: ['offer', 'pose'] },
+  { id: 'gifted', affinityKind: 'brand-deal', name: 'Gifted post', description: 'An accepted brand offer, due by its day.', slots: 1, miniGame: 'Flat Lay', fans: 0.8, haters: 0.8, likes: 1, postLabel: 'Sponsored post with #ad, brand tagged', options: ['offer', 'pose'], conditional: 'gifted' },
   // v0.5 (decided Dec 15): each niche's own content action. Its "topic" option is what the niche's trends are about.
-  { id: 'outfit-transition', affinityKind: 'short-video', niche: 'Fashion', name: 'Outfit transition', description: 'One clap, a new outfit. The style you wear is the topic.', slots: 1, miniGame: 'Edit Bay', fans: 1.4, haters: 1.1, likes: 1.15, views: true, postLabel: 'Video post: ▶ views, ♥ likes, comments', options: ['pose', 'location', 'music'] },
-  { id: 'game-clip', affinityKind: 'short-video', niche: 'Gaming', name: 'Funny game clip', description: 'Your best (worst) moment, clipped. The genre is the topic.', slots: 1, miniGame: 'Perfect Shot', fans: 1.4, haters: 1.1, likes: 1.15, views: true, postLabel: 'Video post: ▶ views, ♥ likes, comments', options: ['topic', 'pose', 'music'] },
-  { id: 'prank-video', affinityKind: 'short-video', niche: 'Comedy', name: 'Prank video', description: 'Pick a prank. Harsh ones trend, and burn.', slots: 1, miniGame: 'Freeze!', fans: 1.5, haters: 1.4, likes: 1.2, views: true, postLabel: 'Video post: ▶ views, ♥ likes, comments', options: ['topic', 'pose', 'location', 'landmark'] },
-  { id: 'taste-test', affinityKind: 'short-video', niche: 'Travel', name: 'Taste test', description: 'Eat it, rate it, film it. The dish or place is the topic.', slots: 1, miniGame: 'Slow Reveal', fans: 1.4, haters: 1.1, likes: 1.15, views: true, postLabel: 'Video post: ▶ views, ♥ likes, comments', options: ['topic', 'pose', 'location', 'landmark'] },
-  { id: 'workout-challenge', affinityKind: 'short-video', niche: 'Sport', name: 'Workout challenge', description: 'Set a challenge, survive it on camera. The workout is the topic.', slots: 1, miniGame: 'Duet', fans: 1.4, haters: 1.1, likes: 1.15, views: true, postLabel: 'Video post: ▶ views, ♥ likes, comments', options: ['topic', 'pose', 'location'] },
-  { id: 'unboxing', affinityKind: 'short-video', name: 'Unboxing (filmed)', description: 'Open a mystery box on camera. The rarer the pull, the bigger the reaction.', slots: 1, miniGame: 'Slow Reveal', fans: 1.2, haters: 0.8, likes: 1.2, views: true, postLabel: "Video post: ▶ views, ♥ likes, the pull's rarity", options: ['pose'], conditional: 'unboxing' },
+  { id: 'outfit-transition', affinityKind: 'short-video', niche: 'Fashion', name: 'Outfit transition', description: 'One clap, a new outfit. The style you wear is the topic.', slots: 1, miniGame: 'Quick Change', fans: 1.4, haters: 1.1, likes: 1.15, views: true, postLabel: 'Video post: ▶ views, ♥ likes, comments', options: ['pose', 'location', 'music'] },
+  { id: 'game-clip', affinityKind: 'short-video', niche: 'Gaming', name: 'Funny game clip', description: 'Your best (worst) moment, clipped. The genre is the topic.', slots: 1, miniGame: 'Clip That', fans: 1.4, haters: 1.1, likes: 1.15, views: true, postLabel: 'Video post: ▶ views, ♥ likes, comments', options: ['topic', 'pose', 'music'] },
+  { id: 'prank-video', affinityKind: 'short-video', niche: 'Comedy', name: 'Prank video', description: 'Pick a prank. Harsh ones trend, and burn.', slots: 1, miniGame: 'Gotcha', fans: 1.5, haters: 1.4, likes: 1.2, views: true, postLabel: 'Video post: ▶ views, ♥ likes, comments', options: ['topic', 'pose', 'location', 'landmark'] },
+  { id: 'taste-test', affinityKind: 'short-video', niche: 'Travel', name: 'Taste test', description: 'Eat it, rate it, film it. The dish or place is the topic.', slots: 1, miniGame: 'Too Hot to Handle', fans: 1.4, haters: 1.1, likes: 1.15, views: true, postLabel: 'Video post: ▶ views, ♥ likes, comments', options: ['topic', 'pose', 'location', 'landmark'] },
+  { id: 'workout-challenge', affinityKind: 'short-video', niche: 'Sport', name: 'Workout challenge', description: 'Set a challenge, survive it on camera. The workout is the topic.', slots: 1, miniGame: 'Last Rep', fans: 1.4, haters: 1.1, likes: 1.15, views: true, postLabel: 'Video post: ▶ views, ♥ likes, comments', options: ['topic', 'pose', 'location'] },
+  { id: 'unboxing', affinityKind: 'short-video', name: 'Unboxing (filmed)', description: 'Open a mystery box on camera. The rarer the pull, the bigger the reaction.', slots: 1, miniGame: 'Mystery Box', fans: 1.2, haters: 0.8, likes: 1.2, views: true, postLabel: "Video post: ▶ views, ♥ likes, the pull's rarity", options: ['pose'], conditional: 'unboxing' },
 ];
 
 export type ToneId = 'wholesome' | 'neutral' | 'spicy';
@@ -109,21 +109,21 @@ export type JobDef = {
 };
 
 export const JOBS: JobDef[] = [
-  { id: 'convenience-store', name: 'Convenience-store shift', description: 'Part-time. Short, steady, and nobody follows you for it.', slots: 1, miniGame: 'Exact Change', pay: 35, tags: ['job:store'] },
+  { id: 'convenience-store', name: 'Convenience-store shift', description: 'Part-time. Short, steady, and nobody follows you for it.', slots: 1, miniGame: 'Shelf Memory', pay: 35, tags: ['job:store'] },
   { id: 'waiting-tables', name: 'Waiting tables', description: 'Everyday work, with the occasional very strange customer.', slots: 1, miniGame: 'Table Service', pay: 40, tags: ['job:waiter', 'place:restaurant'] },
-  { id: 'factory', name: 'Factory shift', description: 'A long shift. Pays well, earns no followers.', slots: 2, miniGame: 'Quality Check', pay: 75, tags: ['job:factory'] },
+  { id: 'factory', name: 'Factory shift', description: 'A long shift. Pays well, earns no followers.', slots: 2, miniGame: 'Quality Control', pay: 75, tags: ['job:factory'] },
   { id: 'boutique-shift', name: 'Boutique shift', description: 'Fashion niche job. Pays a little less, brings a few followers, and pays more once people know you.', slots: 1, miniGame: 'Returns Rail', pay: 30, fans: 8, niche: 'Fashion', tags: ['job:boutique'], fame: true },
-  { id: 'paid-photoshoot', name: 'Paid photoshoot', description: 'Professional work that pays and brings followers. The bigger you are, the bigger the fee.', slots: 2, miniGame: 'Perfect Shot', pay: 220, fans: 120, requires: { tier: 'Rising', reputation: ['Beloved', 'Relatable'] }, postsWork: true, tags: ['job:photoshoot'], fame: true },
-  { id: 'lookbook-shoot', name: 'Lookbook shoot', description: 'Fashion niche pro job. The fee follows your following.', slots: 2, miniGame: 'Style Match', pay: 500, fans: 250, niche: 'Fashion', requires: { tier: 'Influencer' }, postsWork: true, tags: ['job:lookbook'], fame: true },
+  { id: 'paid-photoshoot', name: 'Paid photoshoot', description: 'Professional work that pays and brings followers. The bigger you are, the bigger the fee.', slots: 2, miniGame: 'Strike a Pose', pay: 220, fans: 120, requires: { tier: 'Rising', reputation: ['Beloved', 'Relatable'] }, postsWork: true, tags: ['job:photoshoot'], fame: true },
+  { id: 'lookbook-shoot', name: 'Lookbook shoot', description: 'Fashion niche pro job. The fee follows your following.', slots: 2, miniGame: 'Art Director', pay: 500, fans: 250, niche: 'Fashion', requires: { tier: 'Influencer' }, postsWork: true, tags: ['job:lookbook'], fame: true },
   // Reputation jobs (Milestone 5, decided Dec 14): good reputations get charity and festival work, bad ones get shady promos.
-  { id: 'charity-drive', name: 'Charity drive volunteer', description: 'Beloved only. Pays expenses, not much more, but people notice who shows up.', slots: 1, miniGame: 'Pack the Crate', pay: 25, fans: 15, requires: { reputation: ['Beloved'] }, tags: ['job:charity'] },
-  { id: 'festival-crew', name: 'Music festival crew', description: 'A good name gets you backstage work. Long day, good stories.', slots: 2, miniGame: 'Lighting Cue', pay: 110, fans: 30, requires: { tier: 'Micro', reputation: ['Beloved', 'Relatable'] }, tags: ['job:festival'], fame: true },
-  { id: 'flyer-promo', name: 'Sketchy flyer promo', description: 'Controversial or worse. Hand out flyers for a "totally legit" app. Cash in hand, questions not welcome.', slots: 1, miniGame: 'Street Route', pay: 60, requires: { reputation: ['Controversial', 'Infamous'] }, tags: ['job:flyer'], heat: { points: 3, trouble: 'Legal' } },
+  { id: 'charity-drive', name: 'Charity drive volunteer', description: 'Beloved only. Pays expenses, not much more, but people notice who shows up.', slots: 1, miniGame: 'Stack Up', pay: 25, fans: 15, requires: { reputation: ['Beloved'] }, tags: ['job:charity'] },
+  { id: 'festival-crew', name: 'Music festival crew', description: 'A good name gets you backstage work. Long day, good stories.', slots: 2, miniGame: 'Live Wire', pay: 110, fans: 30, requires: { tier: 'Micro', reputation: ['Beloved', 'Relatable'] }, tags: ['job:festival'], fame: true },
+  { id: 'flyer-promo', name: 'Sketchy flyer promo', description: 'Controversial or worse. Hand out flyers for a "totally legit" app. Cash in hand, questions not welcome.', slots: 1, miniGame: 'Flyer Run', pay: 60, requires: { reputation: ['Controversial', 'Infamous'] }, tags: ['job:flyer'], heat: { points: 3, trouble: 'Legal' } },
   // Milestone 6: early niche jobs for the four new niches (SD 4.4). Pay like the boutique shift; fame pay from 5K.
-  { id: 'open-mic', name: 'Open-mic night', description: 'Comedy niche job. Five minutes, one mic, a room that has seen it all.', slots: 1, miniGame: 'Duet', pay: 30, fans: 8, niche: 'Comedy', tags: ['job:openmic'], fame: true },
-  { id: 'internet-cafe', name: 'Internet café shift', description: 'Gaming niche job. Fix the frozen PCs before the regulars riot.', slots: 1, miniGame: 'Quality Check', pay: 30, fans: 8, niche: 'Gaming', tags: ['job:netcafe'], fame: true },
-  { id: 'street-food-stall', name: 'Street-food stall', description: 'Travel niche job (food included). Plates out, orders right, queue happy.', slots: 1, miniGame: 'Table Service', pay: 30, fans: 8, niche: 'Travel', tags: ['job:streetfood'], fame: true },
-  { id: 'gym-front-desk', name: 'Gym front desk', description: 'Sport niche job. Wipe the machines in rhythm, smile at 6am.', slots: 1, miniGame: 'Lighting Cue', pay: 30, fans: 8, niche: 'Sport', tags: ['job:gym'], fame: true },
+  { id: 'open-mic', name: 'Open-mic night', description: 'Comedy niche job. Five minutes, one mic, a room that has seen it all.', slots: 1, miniGame: 'High Note', pay: 30, fans: 8, niche: 'Comedy', tags: ['job:openmic'], fame: true },
+  { id: 'internet-cafe', name: 'Internet café shift', description: 'Gaming niche job. Fix the frozen PCs before the regulars riot.', slots: 1, miniGame: 'Pop-Up Panic', pay: 30, fans: 8, niche: 'Gaming', tags: ['job:netcafe'], fame: true },
+  { id: 'street-food-stall', name: 'Street-food stall', description: 'Travel niche job (food included). Plates out, orders right, queue happy.', slots: 1, miniGame: 'On the Grill', pay: 30, fans: 8, niche: 'Travel', tags: ['job:streetfood'], fame: true },
+  { id: 'gym-front-desk', name: 'Gym front desk', description: 'Sport niche job. Wipe the machines in rhythm, smile at 6am.', slots: 1, miniGame: 'Towel Toss', pay: 30, fans: 8, niche: 'Sport', tags: ['job:gym'], fame: true },
   { id: 'casino-promo', name: 'Casino app promo', description: 'Controversial or worse. Promote a gambling app to your audience. Pays well; regulators are watching.', slots: 1, miniGame: 'Push Your Luck', pay: 220, requires: { tier: 'Rising', reputation: ['Controversial', 'Infamous'] }, tags: ['job:casino'], fame: true, heat: { points: 8, trouble: 'Legal' } },
 ];
 
@@ -134,7 +134,7 @@ export const MODERATION = {
   name: 'Moderation session',
   description: 'Work through your comments: Block, Reply or Like. Cools Heat and can turn haters into fans.',
   slots: 1,
-  miniGame: 'Comment Duty',
+  miniGame: 'Comment Check',
 };
 
 // ── Special actions (SD 1.7) ──────────────────────────────────
@@ -150,19 +150,19 @@ export type SpecialDef = {
 };
 
 export const SPECIALS: SpecialDef[] = [
-  { id: 'hide-from-haters', name: 'Hide from the haters', openedBy: 'Infamous with Heat 75+', miniGame: 'Freeze!', slots: 1, reward: { heat: -10 } },
-  { id: 'damage-control', name: 'Damage-control livestream', openedBy: 'A scandal or receipts video', miniGame: 'Word Clash', slots: 2, reward: { fans: 40, heat: -15 } },
-  { id: 'copyright-appeal', name: 'Copyright appeal', openedBy: 'A copyright strike', miniGame: 'Re-cut', slots: 1, reward: { heat: -10 } },
-  { id: 'sneak-landmark', name: 'Sneak into the landmark', openedBy: 'The landmark event', miniGame: 'Freeze!', slots: 1, reward: { fans: 120, heat: 20, trouble: 'Legal' } },
-  { id: 'find-pet', name: 'Find the runaway pet', openedBy: 'A pet runs away, or comes back', miniGame: 'Street Route', slots: 1, reward: { fans: 20 } },
-  { id: 'expansion', name: 'Expansion', openedBy: 'Choosing a secondary niche', miniGame: 'Edit Bay', slots: 1, reward: { fans: 50 } },
+  { id: 'hide-from-haters', name: 'Hide from the haters', openedBy: 'Infamous with Heat 75+', miniGame: 'Outrun', slots: 1, reward: { heat: -10 } },
+  { id: 'damage-control', name: 'Damage-control livestream', openedBy: 'A scandal or receipts video', miniGame: 'Damage Control', slots: 2, reward: { fans: 40, heat: -15 } },
+  { id: 'copyright-appeal', name: 'Copyright appeal', openedBy: 'A copyright strike', miniGame: 'Sound-Alike', slots: 1, reward: { heat: -10 } },
+  { id: 'sneak-landmark', name: 'Sneak into the landmark', openedBy: 'The landmark event', miniGame: 'Sneak In', slots: 1, reward: { fans: 120, heat: 20, trouble: 'Legal' } },
+  { id: 'find-pet', name: 'Find the runaway pet', openedBy: 'A pet runs away, or comes back', miniGame: 'Here, Kitty', slots: 1, reward: { fans: 20 } },
+  { id: 'expansion', name: 'Expansion', openedBy: 'Choosing a secondary niche', miniGame: 'Double Act', slots: 1, reward: { fans: 50 } },
   // Milestone 6: weekly and event specials (two-shot build).
-  { id: 'runway-walk', name: 'Walk the runway', openedBy: 'Fashion Week events', miniGame: 'Style Match', slots: 1, reward: {} },
-  { id: 'dance-off', name: 'Festival dance-off', openedBy: 'Festival events', miniGame: 'Duet', slots: 1, reward: {} },
+  { id: 'runway-walk', name: 'Walk the runway', openedBy: 'Fashion Week events', miniGame: 'Style Showdown', slots: 1, reward: {} },
+  { id: 'dance-off', name: 'Festival dance-off', openedBy: 'Festival events', miniGame: 'Copycat', slots: 1, reward: {} },
   { id: 'duel', name: 'Flaunt Duel', openedBy: 'Every week from 25K followers', miniGame: 'Flaunt Duel', slots: 1, reward: {} },
-  { id: 'popup-stall', name: 'Pop-up stall', openedBy: 'Every week from 35K followers', miniGame: 'Table Service', slots: 1, reward: {} },
-  { id: 'merch-drop', name: 'Merch drop', openedBy: 'Every week from 1M followers', miniGame: 'Pack the Crate', slots: 1, reward: {} },
-  { id: 'rebrand-reveal', name: 'Rebrand reveal', openedBy: 'Choosing to rebrand', miniGame: 'Edit Bay', slots: 4, reward: {} },
+  { id: 'popup-stall', name: 'Pop-up stall', openedBy: 'Every week from 35K followers', miniGame: 'Exact Change', slots: 1, reward: {} },
+  { id: 'merch-drop', name: 'Merch drop', openedBy: 'Every week from 1M followers', miniGame: 'Merch Drop', slots: 1, reward: {} },
+  { id: 'rebrand-reveal', name: 'Rebrand reveal', openedBy: 'Choosing to rebrand', miniGame: 'Fresh Coat', slots: 4, reward: {} },
 ];
 
 // ── Lookups ───────────────────────────────────────────────────
