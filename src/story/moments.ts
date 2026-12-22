@@ -12,7 +12,8 @@ import { EXTRAS } from '../data/story/extras';
 import { MILESTONE_WORDS, TIER_WORDS, type MomentWords } from '../data/story/moments';
 import { castText, rivalPerson } from '../game/social';
 import type { GameState } from '../game/types';
-import type { Cast, Moment } from './cinema/moments/kit';
+import { FOLLOWER_TIERS } from '../config/gameConfig';
+import { counter, type Cast, type Moment } from './cinema/moments/kit';
 import { fifty, duel, influencer, laces, nans, queue } from './cinema/moments/middle';
 import { celebrity, everywhere, icon, mural, wrongName } from './cinema/moments/big';
 import { hundred, localFace, micro, rising, theThumb, threeCents } from './cinema/moments/small';
@@ -56,10 +57,12 @@ function castOf(state: GameState, words: MomentWords): { cast: Cast; fill: (s: s
   const who = (id: string) => character(state, id === 'rival' ? rivalPerson(state).id : id);
   return { fill, cast: { you: who('player'), who, name, say: Object.fromEntries(Object.entries(words.say).map(([k, v]) => [k, fill(v)])) } };
 }
-function ready(state: GameState, make: Make | undefined, words: MomentWords | undefined): ReadyMoment | null {
+function ready(state: GameState, make: Make | undefined, words: MomentWords | undefined, at: number): ReadyMoment | null {
   if (!make || !words) return null;
-  const { cast, fill } = castOf(state, words);
-  return { ...make(cast), about: fill(words.about) };
+  const { cast, fill } = castOf(state, words), m = make(cast), hud = m.tl.hud;
+  // Every cutscene opens with the reason for it: the follower count reaching its number. (The first one IS that story.)
+  if (at !== 100) m.tl.hud = (ctx, e) => { hud?.(ctx, e); counter(ctx, e, at); };
+  return { ...m, about: fill(words.about) };
 }
-export const tierMoment = (state: GameState, tier: string) => ready(state, TIER_MOMENTS[tier], TIER_WORDS[tier]);
-export const milestoneMoment = (state: GameState, at: number) => ready(state, MILESTONE_MOMENTS[at], MILESTONE_WORDS[at]);
+export const tierMoment = (state: GameState, tier: string) => ready(state, TIER_MOMENTS[tier], TIER_WORDS[tier], FOLLOWER_TIERS.find((t) => t.name === tier)?.minFollowers ?? 0);
+export const milestoneMoment = (state: GameState, at: number) => ready(state, MILESTONE_MOMENTS[at], MILESTONE_WORDS[at], at);

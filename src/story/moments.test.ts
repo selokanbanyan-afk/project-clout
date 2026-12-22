@@ -31,8 +31,14 @@ describe('Tier and milestone cutscenes', () => {
   it('uses every word it is given', () => {
     const scenes = Object.values(import.meta.glob('./cinema/moments/*.ts', { query: '?raw', import: 'default', eager: true }) as Record<string, string>).join('\n');
     const keys = Object.values(words).filter((w) => typeof w === 'object').flatMap((w) => Object.values(w as Record<string, words.MomentWords>)).flatMap((m) => Object.keys(m.say ?? {}));
-    expect(keys.length).toBeGreaterThan(20);
     expect(keys.filter((k) => !new RegExp(`say\\.${k}\\b`).test(scenes))).toEqual([]);
+  });
+
+  it('has no dialogue: a speech bubble holds a picture or a number, never words', () => {
+    for (const [name, code] of Object.entries(import.meta.glob('./cinema/moments/{small,middle,big}.ts', { query: '?raw', import: 'default', eager: true }) as Record<string, string>)) {
+      const spoken = [...code.matchAll(/until: [^,]+, by: [^}]*?text: ([^,}]+)/g)].map((m) => m[1].trim()).filter((t) => !/^'[\d,.]+'$/.test(t));
+      expect(spoken, name).toEqual([]);
+    }
   });
 
   it('leaves time to take in each part before the next one', () => {

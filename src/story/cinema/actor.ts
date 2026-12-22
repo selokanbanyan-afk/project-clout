@@ -113,10 +113,10 @@ export const CUSTOM: Record<string, (base: Sk) => Sk> = {
   holdup: posed((s) => { reach(s, 'l', 42, 86, 'fist'); reach(s, 'r', 86, 86, 'fist'); }),
   /** Both hands on the cheeks. */
   gasp: posed((s) => { reach(s, 'l', 54, 63, 'open'); reach(s, 'r', 74, 63, 'open'); }),
+  /** Knitting: both hands together in front. */
+  knit: posed((s) => { reach(s, 'l', 53, 98, 'fist'); reach(s, 'r', 75, 98, 'fist'); }),
   /** A sign on a stick, held in front. */
   sign: posed((s) => reach(s, 'r', 88, 98, 'hold')),
-  /** Something very small and very heavy, in both hands. */
-  heavy: posed((s) => { s.chest = [0, 5]; s.head = [0, 7]; s.hip = [0, 3]; for (const k of ['l', 'r']) s.arm[k][0][1] += 5; reach(s, 'l', 60, 114, 'hold'); reach(s, 'r', 68, 114, 'hold'); s.leg.l[1][0] -= 5; s.leg.r[1][0] += 5; }),
   /** Hands wide of the hips, about to draw. */
   ready: posed((s) => { reach(s, 'l', 36, 104, 'open'); reach(s, 'r', 92, 104, 'open'); }),
   /** Down on one knee, both hands on something low on the right (mirror it for the left). */
@@ -127,7 +127,7 @@ export const CUSTOM: Record<string, (base: Sk) => Sk> = {
     s.leg.l = [[58, 113 + D], [48, 174], [30, 178]]; s.leg.r = [[70, 113 + D], [88, 150], [86, 177]];
   }),
 };
-const CUSTOM_BASE: Record<string, string> = { trip: 'stand', caught: 'stand', carry: 'tray', carryA: 'tray', carryB: 'tray', flail: 'stand', backstep: 'stand', offer: 'stand', scan: 'stand', scanrest: 'stand', sip: 'hold', call: 'stand', holdup: 'stand', gasp: 'stand', sign: 'stand', heavy: 'stand', ready: 'stand', kneel: 'stand' };
+const CUSTOM_BASE: Record<string, string> = { trip: 'stand', caught: 'stand', carry: 'tray', carryA: 'tray', carryB: 'tray', flail: 'stand', backstep: 'stand', offer: 'stand', scan: 'stand', scanrest: 'stand', sip: 'hold', call: 'stand', holdup: 'stand', gasp: 'stand', knit: 'stand', sign: 'stand', ready: 'stand', kneel: 'stand' };
 
 const BLEND = 0.3;
 

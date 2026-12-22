@@ -4,20 +4,22 @@
 // 500,000 (the lace). Safe to edit: times, camera points, poses, colours.
 // ─────────────────────────────────────────────────────────────
 
+import type { Actor } from '../actor';
 import { drawGlow, hash, type Ctx, type Env, type SetDef } from '../engine';
-import { CYAN, GOLD, LIGHT, ORANGE, PIGEON, PIGEON_COLS, PINK, WARM, WHITE, actor, art, audience, box, bubbles, confetti, disc, drawPeople, drops, fitScale, follow, hairOf, icon, mark, moment, peopleLayer, portrait, ramp, setOf, skinOf, tone, youLight, slam, speedLines, sprite, street, sunburst, text, tri, type Cast, type Moment } from './kit';
+import { CYAN, GOLD, LIGHT, ORANGE, PIGEON, PIGEON_COLS, PINK, WARM, WHITE, actor, art, audience, box, bubbles, confetti, disc, drawPeople, flashes, follow, hairOf, heartStream, icon, mark, miniFace, moment, peopleLayer, photo, portrait, ramp, setOf, skinOf, textWidth, youLight, speedLines, sprite, street, sunburst, text, tri, type Cast, type Moment } from './kit';
 
 // ── 25,000 · WORTH COMPETING WITH: a duel, with phones ──
 export function duel(c: Cast): Moment {
   const you = actor(c.you, 330, 268, youLight(LIGHT.dusk, ORANGE, PINK, 0.9), 30);
   const rival = actor(c.who('rival'), 770, 268, { tint: [0.62, 0.42, 0.5], rims: [{ side: -1, color: [255, 190, 110], k: 0.75 }] }, 30);
-  const EYES = 3600, DRAW = 7600, AFTER = 9000;
+  const EYES = 2800, DRAW = 6000, AFTER = 7300, DEAD = AFTER + 2600, WON = AFTER + 5000;
   const petals = (ctx: Ctx, e: Env) => confetti(ctx, e, -4000, 60, ['#ffb0a0', '#ff8a7a', '#ffd0b0'], 26, 60);
   const field = setOf('field', 1100, 310, '#3a1c4c', [
     { id: 'sky', p: 0.3, src: art('field', 'sky') }, { id: 'hills', p: 0.7, src: art('field', 'hills') },
     { id: 'grass', p: 1, src: art('field', 'grass') }, peopleLayer([you, rival]),
     // the phones, worn like pistols until the draw
     { id: 'holster', p: 1, draw: (ctx, e) => { if (e.T >= DRAW - 60) return; for (const [a, d] of [[you, 1], [rival, -1]] as const) { const x = Math.round(a.x + d * 13), y = Math.round(a.y - 80); ctx.fillStyle = '#5a3020'; ctx.fillRect(x - 5, y + 3, 10, 13); ctx.fillRect(x - 6, y + 1, 12, 3); ctx.fillStyle = '#120a20'; ctx.fillRect(x - 3, y - 5, 7, 9); ctx.fillStyle = '#a8f0ff'; ctx.fillRect(x - 2, y - 4, 5, 7); ctx.fillStyle = '#ffd87a'; ctx.fillRect(x - 1, y + 8, 2, 2); } } },
+    { id: 'hearts', p: 1, draw: (ctx, e) => { if (e.T > AFTER + 600) { const [x, y] = you.anchor('handR'); if (e.T < WON) heartStream(ctx, e.S, [x, y - 10], [x + 60, -30], { n: 16, arc: 0, speed: 0.6 }); } } },
     { id: 'tuft', p: 1.25, draw: (ctx, e) => { ctx.fillStyle = '#2c0c24'; for (let x = -300; x < 1700; x += 4) { const h = 10 + hash(x, 3) * 26, lean = Math.sin(e.S * 1.6 + x * 0.02) * 5 + 4; for (let i = 0; i < h; i++) ctx.fillRect(Math.round(x + (i / h) ** 2 * lean), Math.round(306 - i), 2, 1); } } },
   ]);
   /** The draw itself: they pass each other in one white cut. */
@@ -50,80 +52,107 @@ export function duel(c: Cast): Moment {
     ctx.fillStyle = '#ffffff'; ctx.fillRect(0, half - 1, w, 3);
   };
   return moment({
-    set: field, people: [you, rival], beats: [0, EYES + 300, AFTER + 500], end: 15000, still: 2400,
+    set: field, people: [you, rival], beats: [0, EYES, AFTER, DEAD], end: WON + 4200, still: WON + 1600,
     slow: [[DRAW + 200, DRAW + 700, 0.4]],
     shots: [
-      { id: 'sunset', at: 0, dur: EYES, cut: 'dip', from: { x: 550, y: 168 }, to: { x: 550, y: 160 }, focus: follow([0, you], [800, rival], [2800, you]) },
-      { id: 'the eyes', at: EYES, dur: 2600, from: { x: 550, y: 160 }, to: { x: 550, y: 160 }, overlay: faces },
-      { id: 'the hand on the phone', at: EYES + 2600, dur: DRAW - EYES - 2600, zoom: 2, from: { x: 356, y: 186 }, to: { x: 366, y: 182 }, focus: 394 },
+      { id: 'sunset', at: 0, dur: EYES, cut: 'dip', from: { x: 550, y: 168 }, to: { x: 550, y: 160 }, focus: follow([0, you], [1300, rival]) },
+      { id: 'the eyes', at: EYES, dur: 2100, from: { x: 550, y: 160 }, to: { x: 550, y: 160 }, overlay: faces },
+      { id: 'the hand on the phone', at: EYES + 2100, dur: DRAW - EYES - 2100, zoom: 2, from: { x: 356, y: 186 }, to: { x: 366, y: 182 }, focus: 394 },
       { id: 'the draw', at: DRAW, dur: AFTER - DRAW, set: cut, from: { x: 240, y: 108 }, to: { x: 240, y: 108 }, overlay: drawCut },
-      { id: 'back to back', at: AFTER, dur: 3000, cut: 'flash', from: { x: 550, y: 160 }, to: { x: 550, y: 160 }, focus: follow([0, you], [AFTER + 1500, rival]) },
-      { id: 'one percent', at: AFTER + 3000, dur: 6000, zoom: 2, from: { x: 496, y: 132 }, to: { x: 494, y: 128 }, focus: 482 },
+      { id: 'back to back', at: AFTER, dur: DEAD - AFTER, cut: 'flash', from: { x: 550, y: 160 }, to: { x: 550, y: 160 }, focus: follow([0, you], [AFTER + 1700, rival]) },
+      { id: 'the phone dies', at: DEAD, dur: WON - DEAD, zoom: 2, from: { x: 462, y: 124 }, to: { x: 458, y: 122 }, focus: 452 },
+      { id: 'fair enough', at: WON, dur: 5000, from: { x: 550, y: 160 }, to: { x: 550, y: 158 }, focus: follow([0, rival], [WON + 1400, you]) },
     ],
     start: () => { you.place(390, 268); rival.place(710, 268); you.set('pockets', 'calm'); rival.set('sass', 'smug'); rival.flip = true; },
-    at: [[1700, () => rival.set('hair_flip', 'smug')], [2700, () => rival.set('power', 'smug')], [EYES, () => { you.set('ready', 'angry'); rival.set('ready', 'angry'); }],
+    at: [[1100, () => rival.set('hair_flip', 'smug')], [2000, () => rival.set('power', 'smug')], [EYES, () => { you.set('ready', 'angry'); rival.set('ready', 'angry'); }],
       [DRAW - 60, () => { you.set('selfie', 'angry'); rival.set('selfie', 'angry'); }],
       [AFTER, () => { you.place(626, 268); rival.place(474, 268); rival.flip = true; you.set('selfie', 'smug'); rival.set('selfie', 'smug'); }],
-      [AFTER + 1800, () => { rival.set('phone', 'neutral'); }], [AFTER + 2600, () => { rival.flip = false; rival.set('phone', 'shocked'); }], [AFTER + 4600, () => rival.set('hair_flip', 'pout')]],
+      [DEAD + 900, () => rival.set('selfie', 'shocked')], [WON, () => { rival.flip = false; rival.set('crossed', 'pout'); you.set('fist_pump', 'hyped'); }], [WON + 1500, () => rival.set('clap', 'pout')], [WON + 2300, () => { you.flip = true; you.set('peace', 'smile'); }]],
     hud: (ctx, e) => {
-      if (e.shot.set !== cut && !(e.T >= EYES && e.T < EYES + 2600)) petals(ctx, e);
-      if (e.T > DRAW - 420 && e.T < DRAW) { const big = e.vw > 120; text(ctx, c.say.draw, big ? e.vw * 0.3 : e.vw / 2, e.vh * (big ? 0.3 : 0.12), '#ffffff', { align: 'c', scale: fitScale(c.say.draw, 5, big ? e.vw * 0.5 : e.vw - 16), edge: '#8a1c34' }); }
-      if (e.T > AFTER + 200 && e.T < AFTER + 1500) slam(ctx, e, c.say.click, AFTER + 200, { y: 0.16, scale: 4, color: '#ffffff', edge: '#8a1c34' });
-      if (e.T > AFTER + 3000) {
-        // The battery, over the rival's head.
-        const x = Math.round(e.vw * 0.5 - 22), y = Math.round(e.vh * 0.12), on = Math.floor(e.T / 260) % 2;
-        box(ctx, x, y, 40, 18, '#22163a', '#ffffff'); ctx.fillStyle = '#ffffff'; ctx.fillRect(x + 40, y + 5, 3, 8); if (on) { ctx.fillStyle = '#ff3b5c'; ctx.fillRect(x + 3, y + 3, 3, 12); } text(ctx, c.say.batt, x + 23, y + 7, '#ffffff', { align: 'c', scale: 1 });
+      if (e.shot.set !== cut && !(e.T >= EYES && e.T < EYES + 2100)) petals(ctx, e);
+      if (e.T > AFTER + 500 && (e.T < DEAD || e.T >= WON)) {
+        // The score: hearts for each photo. Yours runs away; the other one never starts.
+        const run = Math.round(25000 * ramp(e.T, AFTER + 700, 1500));
+        for (const [a, n] of [[you, run], [rival, 0]] as const) { const t = `♥ ${n.toLocaleString('en-US')}`, k = 2, w = textWidth('♥ 25,000', k) + 12, x = Math.round(a.x - e.ox - w / 2), y = Math.round(72 - e.oy); if (x + w < 0 || x > e.vw) continue; box(ctx, x, y, w, 20, n ? '#e0406a' : '#5a4a68', '#22163a'); text(ctx, t, x + w / 2, y + 5, '#ffffff', { align: 'c', scale: k }); }
       }
+      if (e.T >= DEAD && e.T < WON) {
+        // Why: the battery beside the other phone blinks red, then it is empty.
+        const [hx, hy] = rival.anchor('handR'), x = Math.max(4, Math.round(hx - e.ox - 22)), y = Math.round(hy - e.oy - 42), dead = e.T > DEAD + 900;
+        box(ctx, x, y, 40, 18, '#22163a', '#ffffff'); ctx.fillStyle = '#ffffff'; ctx.fillRect(x + 40, y + 5, 3, 8);
+        if (!dead && Math.floor(e.T / 200) % 2) { ctx.fillStyle = '#ff3b5c'; ctx.fillRect(x + 4, y + 4, 6, 10); }
+        if (dead) { ctx.fillStyle = '#ff3b5c'; for (let i = 0; i < 10; i++) { ctx.fillRect(x + 15 + i, y + 4 + i, 2, 1); ctx.fillRect(x + 24 - i, y + 4 + i, 2, 1); } }
+      }
+      if (e.T > WON) confetti(ctx, e, WON, 50);
     },
   });
 }
 
-// ── 35,000 · QUEUE MATERIAL ──
+// ── 35,000 · QUEUE MATERIAL: you join a queue to see what it is for. It is for you ──
 export function queue(c: Cast): Moment {
   const IDS = ['customer', 'fan', 'grandpa', 'coworker', 'stranger', 'kid', 'rich', 'mum', 'fan-2'];
   const POSES = ['phone', 'bopA', 'read', 'hold', 'crossed', 'phone', 'think', 'neck', 'bopA'];
-  const line = IDS.map((id, i) => { const a = actor(c.who(id), 250 + i * 82, 254 + (i % 2) * 5, LIGHT.day, 12); a.pose = POSES[i]; return a; });
-  const rio = actor(c.who('rio'), 1206, 258, LIGHT.day);
-  const you = actor(c.you, 60, 262, youLight(LIGHT.day, WHITE, CYAN), 30);
-  const FRONT = 9200;
-  const things = (ctx: Ctx, e: Env) => {
-    // a rope along the queue, tents, a camp fire, the pigeons' own queue
-    for (let x = 220; x < 1010; x += 98) { ctx.fillStyle = '#c89a3c'; ctx.fillRect(x, 228, 3, 26); ctx.fillStyle = '#ffe08a'; disc(ctx, x + 1, 226, 3); if (x < 960) { ctx.fillStyle = '#b02c4c'; for (let i = 0; i < 98; i++) ctx.fillRect(x + i, Math.round(232 + Math.sin((i / 98) * Math.PI) * 9), 1, 3); } }
-    for (const [x, col, dark] of [[508, '#ff9f5a', '#c8602c'], [756, '#7fd0c0', '#3c8a84']] as const) { ctx.fillStyle = dark; tri(ctx, x - 46, 250, x + 46, 250, x, 176); ctx.fillStyle = col; tri(ctx, x - 42, 250, x + 12, 250, x - 4, 180); ctx.fillStyle = '#22163a'; tri(ctx, x - 18, 250, x + 4, 250, x - 6, 206); text(ctx, c.say.week, x + 24, 238, '#ffffff', { align: 'c' }); }
-    for (let i = 0; i < 11; i++) sprite(ctx, PIGEON, 640 + i * 13, 276 - (Math.floor(e.S * 2 + i * 0.7) % 5 === 0 ? 1 : 0), PIGEON_COLS, 1, true);
-    // the front: a table, a sign, an empty chair
-    ctx.fillStyle = '#7a4430'; ctx.fillRect(1066, 226, 78, 5); ctx.fillStyle = '#e0406a'; ctx.fillRect(1070, 231, 70, 34); ctx.fillStyle = '#b02c4c'; for (let x = 1076; x < 1140; x += 9) ctx.fillRect(x, 231, 3, 34);
-    ctx.fillStyle = '#3a2f4c'; ctx.fillRect(1156, 196, 4, 70); ctx.fillRect(1156, 230, 26, 5); ctx.fillRect(1179, 230, 4, 36);
-    ctx.fillStyle = '#ffd86a'; ctx.fillRect(1098, 217, 3, 9); ctx.fillStyle = '#22163a'; ctx.fillRect(1098, 214, 3, 3);
-    const s = c.say.sign2, k = fitScale(s, 2, 104);
-    ctx.fillStyle = '#b02c4c'; ctx.fillRect(1070, 160, 3, 68); ctx.fillRect(1137, 160, 3, 68);
-    box(ctx, 1046, 78, 118, 84, '#fffaf0', '#e0406a'); ctx.fillStyle = '#e0406a'; ctx.fillRect(1046, 78, 118, 4);
-    box(ctx, 1084, 85, 42, 42, '#ffd27a', '#6a5a98'); portrait(ctx, you, 1085, 86);
-    text(ctx, c.say.sign, 1105, 131, '#6a5a98', { align: 'c', scale: 2 }); text(ctx, s, 1105, 146, '#e0406a', { align: 'c', scale: k });
+  const line = IDS.map((id, i) => actor(c.who(id), 250 + i * 74, 254 + (i % 2) * 5, LIGHT.day, 12));
+  const rio = actor(c.who('rio'), 1136, 258, LIGHT.day), first = line[8], next = line[7];
+  const you = actor(c.you, 60, 262, youLight(LIGHT.day, WHITE, CYAN), 30), face = actor(c.you, 0, 0, LIGHT.day, 12);
+  const PAN = 3500, FRONT = 8600, SEAT = FRONT + 2800, SIGNED = SEAT + 1700;
+  const card = (ctx: Ctx, a: Actor) => { const [x, y] = a.anchor('handR'); box(ctx, x - 8, y - 14, 17, 19, '#fffaf0', '#22163a'); miniFace(ctx, c.you, x - 4, y - 10); };
+  const table = (ctx: Ctx) => {
+    ctx.save(); ctx.translate(-70, 0);
+    ctx.fillStyle = '#7a4430'; ctx.fillRect(1056, 214, 98, 6); ctx.fillStyle = '#e0406a'; ctx.fillRect(1060, 220, 90, 46); ctx.fillStyle = '#b02c4c'; for (let x = 1066; x < 1148; x += 10) ctx.fillRect(x, 220, 3, 46);
+    for (const [x, n] of [[1124, 4], [1074, 2]]) for (let i = 0; i < n; i++) box(ctx, x, 211 - i * 2, 18, 4, '#fffaf0', '#22163a'); // the photos to sign
+    ctx.restore();
   };
-  const set = street('day', [...line, rio, you], things);
+  const things = (ctx: Ctx, e: Env) => {
+    // a rope along the queue, tents for those who slept here, pigeons waiting their turn
+    for (let x = 220; x < 890; x += 98) { ctx.fillStyle = '#c89a3c'; ctx.fillRect(x, 228, 3, 26); ctx.fillStyle = '#ffe08a'; disc(ctx, x + 1, 226, 3); if (x < 780) { ctx.fillStyle = '#b02c4c'; for (let i = 0; i < 98; i++) ctx.fillRect(x + i, Math.round(232 + Math.sin((i / 98) * Math.PI) * 9), 1, 3); } }
+    for (const [x, col, dark] of [[470, '#ff9f5a', '#c8602c'], [692, '#7fd0c0', '#3c8a84']] as const) { ctx.fillStyle = dark; tri(ctx, x - 46, 250, x + 46, 250, x, 176); ctx.fillStyle = col; tri(ctx, x - 42, 250, x + 12, 250, x - 4, 180); ctx.fillStyle = '#22163a'; tri(ctx, x - 18, 250, x + 4, 250, x - 6, 206); }
+    for (let i = 0; i < 11; i++) sprite(ctx, PIGEON, 640 + i * 13, 276 - (Math.floor(e.S * 2 + i * 0.7) % 5 === 0 ? 1 : 0), PIGEON_COLS, 1, true);
+    // the front: a board with your face on it, and an empty chair behind the table
+    ctx.save(); ctx.translate(-70, 0);
+    ctx.fillStyle = '#b02c4c'; ctx.fillRect(1062, 130, 3, 90); ctx.fillRect(1145, 130, 3, 90);
+    box(ctx, 1052, 26, 106, 106, '#fffaf0', '#e0406a'); ctx.fillStyle = '#ffd27a'; ctx.fillRect(1057, 31, 96, 96); ctx.fillStyle = '#ffe9a8'; disc(ctx, 1105, 78, 44); ctx.save(); ctx.beginPath(); ctx.rect(1057, 31, 96, 96); ctx.clip(); portrait(ctx, face, 1065, 45, 2); ctx.restore();
+    for (const [x, y] of [[1066, 40], [1140, 48], [1070, 112]]) text(ctx, '♥', x, y, '#e0406a', { align: 'c', scale: 2 });
+    ctx.fillStyle = '#3a2f4c'; ctx.fillRect(1088, 172, 4, 90); ctx.fillRect(1118, 172, 4, 90); ctx.fillRect(1088, 172, 34, 22);
+    ctx.restore();
+    if (e.T < SEAT) table(ctx);
+  };
+  // Once you sit down, the table is in front of you.
+  const set = street('day', [...line, rio], things, (ctx, e) => {
+    if (e.T < SEAT) { drawPeople(ctx, e, [you]); return; }
+    you.draw(ctx); if (e.T < SIGNED) card(ctx, you); table(ctx);
+    drawPeople(ctx, e, [first]); if (e.T >= SIGNED) card(ctx, first);
+  });
   return moment({
-    set, people: [you, rio, ...line], beats: [0, 4200, FRONT], end: 14600, still: 11500,
+    set, people: [you, face, rio, ...line], beats: [0, PAN, FRONT, SEAT], end: SEAT + 4600, still: SIGNED + 400,
     shots: [
-      { id: 'a queue', at: 0, dur: 3200, cut: 'dip', from: { x: 240, y: 158 }, to: { x: 260, y: 158 }, focus: follow([0, you], [2700, line[0]]) },
-      { id: 'along it', at: 3200, dur: 6000, from: { x: 260, y: 158 }, to: { x: 992, y: 158 }, ease: 'inOut' },
-      { id: 'the front', at: FRONT, dur: 3000, from: { x: 992, y: 158 }, to: { x: 988, y: 156 }, focus: follow([0, 1015], [FRONT + 1000, 1105]) },
-      { id: 'oh no', at: FRONT + 3000, dur: 5000, zoom: 2, from: { x: 1062, y: 134 }, to: { x: 1064, y: 130 }, focus: follow([0, 1090], [FRONT + 4000, you]) },
+      { id: 'what is this for?', at: 0, dur: PAN, cut: 'dip', from: { x: 242, y: 140 }, to: { x: 252, y: 136 }, focus: follow([0, you], [3200, line[0]]) },
+      { id: 'they are all thinking of one person', at: PAN, dur: FRONT - PAN, from: { x: 252, y: 136 }, to: { x: 960, y: 136 } },
+      { id: 'the front', at: FRONT, dur: SEAT - FRONT, from: { x: 960, y: 136 }, to: { x: 996, y: 140 }, focus: follow([0, 944], [FRONT + 700, 1035], [FRONT + 1700, you]) },
+      { id: 'the chair was yours', at: SEAT, dur: 5000, cut: 'dip', from: { x: 996, y: 146 }, to: { x: 990, y: 144 }, focus: follow([0, 1035], [SIGNED + 200, first], [SIGNED + 1900, 1035]) },
     ],
-    start: () => { you.set('stand', 'calm'); you.walkTo(172, 70); line.forEach((a, i) => a.set(POSES[i], ['neutral', 'happy', 'calm', 'bored', 'bored', 'smile', 'neutral', 'calm', 'hyped'][i])); rio.flip = true; rio.set('hips', 'bored'); },
-    at: [[2100, () => you.set('pockets', 'calm')], [6500, () => { you.place(930, 270); you.walkTo(1016, 40); }], [FRONT + 400, () => { rio.set('offer', 'smug'); you.set('stand', 'neutral'); }], [FRONT + 1300, () => { you.set('stand', 'shocked'); line.forEach((a, i) => a.set(i % 2 ? 'cheer' : 'selfie', 'hyped')); }], [FRONT + 3000, () => you.set('gasp', 'shocked')], [FRONT + 4600, () => you.set('peace', 'smile')]],
+    start: () => {
+      line.forEach((a, i) => { a.place(250 + i * 74); a.set(POSES[i], ['neutral', 'happy', 'calm', 'bored', 'bored', 'smile', 'neutral', 'calm', 'hyped'][i]); });
+      face.set('stand', 'happy'); you.place(60, 262); you.set('stand', 'calm'); you.walkTo(172, 80); rio.flip = true; rio.set('hips', 'bored');
+    },
+    at: [[1700, () => you.set('think', 'neutral')], [FRONT - 1700, () => { you.place(880, 270); you.set('stand', 'calm'); you.walkTo(936, 45); }],
+      [FRONT + 500, () => you.set('stand', 'shocked')], [FRONT + 1100, () => rio.set('offer', 'happy')], [FRONT + 1700, () => you.set('gasp', 'shocked')],
+      [SEAT, () => { you.place(1035, 284); you.set('sithold', 'smile'); rio.set('clap', 'happy'); line.forEach((a) => a.set('cheer', 'hyped')); first.place(890, 266); first.set('stand', 'hyped'); first.walkTo(950, 60); next.walkTo(860, 60); }],
+      [SIGNED, () => { first.set('offer', 'hyped'); you.set('sitrelaxed', 'happy'); }], [SIGNED + 700, () => { first.flip = true; first.set('selfie', 'hyped'); }]],
     hud: (ctx, e) => {
-      bubbles(ctx, e, [{ at: 2100, until: 3300, by: you, icon: 'ask' }, { at: 2700, until: 4400, by: line[0], icon: 'bread' }, { at: 4300, until: 5900, by: line[3], icon: 'ask' }, { at: 5000, until: 6600, by: line[5], icon: 'note' }, { at: 5900, until: 7600, by: line[7], icon: 'bread' }]);
-      if (e.T > FRONT + 1300) { confetti(ctx, e, FRONT + 1300, 70); mark(ctx, e, you, '!', FRONT + 1300); if (e.T > FRONT + 3000 && e.T < FRONT + 4600) drops(ctx, e, you, 'sweat'); }
+      bubbles(ctx, e, [{ at: 2100, until: PAN + 300, by: you, icon: 'ask', kind: 'think' },
+        ...[[1, 700], [3, 1500], [4, 2300], [6, 3000], [7, 3500], [8, 4000]].map(([i, t]) => ({ at: PAN + t, until: PAN + t + 1900, by: line[i], face, icon: 'heart' as const, kind: 'think' as const })),
+        { at: SIGNED + 400, until: 99999, by: first, icon: 'heart' }]);
+      mark(ctx, e, you, '!', FRONT + 500, FRONT + 2300);
+      if (e.T > SIGNED) confetti(ctx, e, SIGNED, 60);
     },
   });
 }
 
-// ── 50,000 · ABOVE THE CROWD: the ascension ──
+// ── 50,000 · ABOVE THE CROWD: carried by the crowd, then hung in a museum above somebody else's picture ──
 export function fifty(c: Cast): Moment {
   const you = actor(c.you, 0, 0, youLight(LIGHT.stage, GOLD, PINK, 0.95), 24);
-  const nova = actor(c.who('nova'), 250, 266, LIGHT.indoor), guard = actor(c.who('security'), 560, 258, LIGHT.indoor);
-  const PAINT = 7600;
+  const nova = actor(c.who('nova'), 580, 262, LIGHT.indoor), guard = actor(c.who('security'), 236, 256, LIGHT.indoor), small = actor(c.who('nova'), 0, 0, LIGHT.indoor, 6);
+  const PAINT = 4600, SEES = PAINT + 2300, CROWD = PAINT + 4400;
   /** You, lying on fifty thousand hands: the rig's picture turned a quarter, so its pixels stay whole. */
   const lying = (ctx: Ctx, x: number, y: number) => { ctx.save(); ctx.translate(Math.round(x), Math.round(y - 64)); ctx.rotate(-Math.PI / 2); ctx.drawImage(you.picture(), -128, 0); ctx.restore(); };
   const hands = (ctx: Ctx, S: number, x0: number, x1: number, y: number, seed: number, col: string, rim: string) => {
@@ -144,9 +173,6 @@ export function fifty(c: Cast): Moment {
   };
   const surf: SetDef = setOf('surf', 480, 270, '#c8506a', [{ id: 'surf', p: 1, draw: () => {} }]);
   const drawSurf = (ctx: Ctx, w: number, h: number, e: Env) => { sunburst(ctx, e, w / 2, h * 0.42, '#e0607a', '#ffb07a', 0.12, 14); const cx = w / 2 + 6 + Math.sin(e.S * 0.8) * 10, cy = h * 0.5; ascension(ctx, e.S, 0, w, cx, cy);
-    // one hand too many: it comes up behind your pocket, and leaves with the wallet
-    if (e.T > 3500 && e.T < 7400) { const up = ramp(e.T, 3500, 500), off = ramp(e.T, 4700, 2300), X = Math.round(cx + 34 + off * w * 0.5), Y = Math.round(cy + 40 - 44 * up - Math.sin(off * 3.14) * 16), skin = '#c98a62'; ctx.fillStyle = tone(skin, 0.5); ctx.fillRect(X - 5, Y + 6, 11, 190); ctx.fillStyle = skin; ctx.fillRect(X - 4, Y + 6, 9, 190); ctx.fillStyle = tone(skin, 0.5); ctx.fillRect(X - 7, Y - 1, 15, 10); ctx.fillStyle = skin; ctx.fillRect(X - 6, Y, 13, 8);
-      if (e.T > 4300) { ctx.fillStyle = '#7fd080'; ctx.fillRect(X - 8, Y - 17, 14, 6); ctx.fillStyle = '#3a1c14'; ctx.fillRect(X - 12, Y - 13, 24, 17); ctx.fillStyle = '#8a4a2c'; ctx.fillRect(X - 11, Y - 12, 22, 15); ctx.fillStyle = '#ffd27a'; ctx.fillRect(X + 5, Y - 7, 4, 4); ctx.fillStyle = skin; for (const q of [-5, -1, 3]) ctx.fillRect(X + q, Y - 3, 3, 8); } }
     audience(ctx, e.S, 0, w, h * 0.8, { color: '#160f28', rim: '#ff9f7a', phones: 0.3, bob: 3 }); };
   const FX = 290, FY = 34, FW = 196, FH = 112;
   const museum = setOf('museum', 760, 310, '#4c2030', [
@@ -156,77 +182,90 @@ export function fifty(c: Cast): Moment {
       ctx.save(); ctx.beginPath(); ctx.rect(FX, FY, FW, FH); ctx.clip();
       ctx.fillStyle = '#e0607a'; ctx.fillRect(FX, FY, FW, FH); ctx.fillStyle = '#ffb07a'; for (let i = 0; i < 14; i++) { const t = (i / 14) * 6.283 + 0.1; tri(ctx, FX + 98, FY + 40, FX + 98 + Math.cos(t - 0.11) * 220, FY + 40 + Math.sin(t - 0.11) * 220, FX + 98 + Math.cos(t + 0.11) * 220, FY + 40 + Math.sin(t + 0.11) * 220); }
       ascension(ctx, 1.2, FX, FX + FW, FX + 102, FY + 46); ctx.restore();
-      box(ctx, FX + 76, FY + FH + 18, 44, 9, '#ffe9b0', '#7a4828'); void e;
+      box(ctx, FX + 76, FY + FH + 18, 44, 9, '#ffe9b0', '#7a4828');
+      // the picture next to it: the same wall, a different size
+      box(ctx, 556, 42, 48, 48, '#c89a3c', '#54281c'); ctx.fillStyle = '#8fd0d8'; ctx.fillRect(560, 46, 40, 40); portrait(ctx, small, 560, 46);
+      if (e.T > CROWD) flashes(ctx, e, [[300, 226], [360, 232], [430, 228], [470, 234]], CROWD, 0.22);
     } },
     { id: 'floor', p: 1, src: art('museum', 'floor'), draw: (ctx) => { for (const x of [214, 330, 446, 562]) { ctx.fillStyle = '#c89a3c'; ctx.fillRect(x, 214, 3, 32); ctx.fillStyle = '#ffe08a'; disc(ctx, x + 1, 212, 3); if (x < 560) { ctx.fillStyle = '#e0506a'; for (let i = 0; i < 116; i++) ctx.fillRect(x + i, Math.round(218 + Math.sin((i / 116) * Math.PI) * 10), 1, 3); } } } },
     peopleLayer([nova, guard]),
+    // everybody who came to look, phones up: the painting again, in front of the painting
+    { id: 'visitors', p: 1.1, draw: (ctx, e) => { if (e.T > CROWD) audience(ctx, e.S, 200, 500, Math.round(400 - 120 * ramp(e.T, CROWD, 700)), { color: '#1c1028', rim: '#ffb04c', phones: 0.75, bob: 3, taper: 60 }); } },
   ]);
   return moment({
-    set: surf, people: [you, nova, guard], beats: [0, 3800, PAINT], end: 14800, still: 5200,
+    set: surf, people: [you, nova, guard, small], beats: [0, PAINT, CROWD], end: CROWD + 4600, still: 2200,
     shots: [
       { id: 'up', at: 0, dur: PAINT, cut: 'flash', from: { x: 240, y: 108 }, to: { x: 240, y: 108 }, overlay: drawSurf },
-      { id: 'oil on canvas', at: PAINT, dur: 9000, cut: 'dip', set: museum, from: { x: 388, y: 150 }, to: { x: 388, y: 156 }, focus: follow([0, 388], [PAINT + 1900, 290], [PAINT + 3700, guard]) },
+      { id: 'the small picture and the big one', at: PAINT, dur: CROWD - PAINT, cut: 'flash', set: museum, from: { x: 452, y: 142 }, to: { x: 440, y: 142 }, focus: follow([0, 388], [PAINT + 1000, 580], [SEES + 300, 400], [SEES + 1300, 580]) },
+      { id: 'everybody came for one of them', at: CROWD, dur: 5000, set: museum, from: { x: 440, y: 142 }, to: { x: 420, y: 142 }, focus: follow([0, 580], [CROWD + 300, 388], [CROWD + 1500, 580], [CROWD + 2900, 262]) },
     ],
-    start: () => { you.set('cheer', 'shocked'); nova.back = true; nova.set('stand', 'neutral'); guard.set('behind', 'neutral'); },
-    at: [[2000, () => you.set('cheer', 'hyped')], [4300, () => you.set('neck', 'shocked')], [6000, () => you.set('cheer', 'hyped')], [PAINT + 2000, () => { nova.back = false; nova.set('crossed', 'bored'); }], [PAINT + 3100, () => nova.walkTo(20, 95)], [PAINT + 3700, () => guard.walkTo(450, 70)], [PAINT + 5700, () => guard.set('selfie', 'hyped')]],
+    start: () => { you.set('cheer', 'shocked'); small.set('stand', 'smug'); nova.place(580, 262); nova.set('selfie', 'smug'); guard.set('behind', 'neutral'); },
+    at: [[1300, () => you.set('cheer', 'hyped')], [SEES, () => { nova.flip = true; nova.set('stand', 'shocked'); }], [SEES + 1100, () => nova.set('crossed', 'pout')], [CROWD + 900, () => { nova.set('shrug', 'pout'); }], [CROWD + 3200, () => guard.set('selfie', 'hyped')]],
     hud: (ctx, e) => {
-      if (e.T < PAINT) { confetti(ctx, e, 0, 70, ['#ffe08a', '#ffffff', '#ffb0c0']); }
+      if (e.T < PAINT) { confetti(ctx, e, 0, 70, ['#ffe08a', '#ffffff', '#ffb0c0']); return; }
+      mark(ctx, e, nova, '!', SEES, SEES + 1100);
+      if (e.T > CROWD) bubbles(ctx, e, [{ at: CROWD + 3400, until: 99999, by: guard, icon: 'heart' }]);
     },
   });
 }
 
-// ── INFLUENCER: do not sneeze ──
+// ── INFLUENCER: whatever you do, the street does next. Do not sneeze ──
 export function influencer(c: Cast): Moment {
   const IDS = ['customer', 'grandpa', 'coworker', 'stranger', 'fan', 'rich', 'mum', 'kid'], AT = [330, 412, 492, 704, 784, 866, 250, 946];
+  const OWN: [string, string][] = [['phone', 'neutral'], ['read', 'calm'], ['crossed', 'bored'], ['pockets', 'neutral'], ['stand', 'happy'], ['think', 'neutral'], ['hips', 'calm'], ['stand', 'bored']];
   const crowd = IDS.map((id, i) => actor(c.who(id), AT[i], 248 + (i % 2) * 4, LIGHT.day, 15));
   const you = actor(c.you, 600, 266, youLight(LIGHT.day, WHITE, CYAN), 30);
-  const SNEEZE = 7000, CHOO = 9700, AFTER = 11600;
-  const MOVES: [number, string, string][] = [[0, 'hold', 'calm'], [900, 'sip', 'calm'], [2900, 'hold', 'happy'], [3600, 'neck', 'neutral'], [4700, 'hips', 'smug'], [5400, 'double_peace', 'wink'], [6100, 'flex', 'smug'], [SNEEZE, 'stand', 'shocked'], [SNEEZE + 900, 'gasp', 'shocked'], [CHOO, 'caught', 'silly'], [AFTER, 'shrug', 'shocked']];
-  const HELP = AFTER + 1600;
+  const NOTICE = 5600, FEATHER = 7600, CHOO = 10000, QUIET = 12300, HEART = QUIET + 1100;
+  // You, on your own; then everybody else, spreading outwards from you.
+  const MOVES: [number, string, string][] = [[1300, 'sip', 'calm'], [3400, 'double_peace', 'wink'], [NOTICE, 'stand', 'shocked'], [CHOO, 'caught', 'silly'], [QUIET, 'gasp', 'shocked'], [HEART, 'heart_hands', 'happy']];
+  const later = (a: Actor) => 260 + Math.abs(a.x - 600) * 2.2;
+  const nose = () => { const [x, y] = you.anchor('head'); return [x + 1, y + 16] as const; };
   const set = street('day', [...crowd, you], undefined, (ctx, e) => {
-    for (let i = 0; i < 9; i++) { const fly = e.T > CHOO ? (e.T - CHOO) / 900 : 0; const jump = MOVES.some(([t]) => e.T >= t && e.T < t + 160) ? 3 : 0; sprite(ctx, PIGEON, 420 + i * 42 + fly * (hash(i, 1) - 0.5) * 300, 274 + (i % 2) * 4 - jump - fly * (120 + hash(i, 2) * 120), PIGEON_COLS, 1, i % 2 === 0); }
-    // Afterwards, everybody has a tissue for you.
-    if (e.T > HELP + 190) for (const a of crowd) { const [x, y] = a.anchor('handR'); ctx.fillStyle = '#c8c0dc'; ctx.fillRect(Math.round(x) - 6, Math.round(y) - 9, 13, 11); ctx.fillStyle = '#ffffff'; ctx.fillRect(Math.round(x) - 5, Math.round(y) - 10, 11, 10); ctx.fillRect(Math.round(x) - 2, Math.round(y) - 13, 4, 4); ctx.fillRect(Math.round(x) + 3, Math.round(y) - 12, 3, 3); }
-    // The sneeze: everything the street wasn't holding down.
-    if (e.T > CHOO) { const t = (e.T - CHOO) / 1000; for (let i = 0; i < 90; i++) { const x = 600 + (hash(i, 1) - 0.5) * 620 * Math.min(1, t * 2.2), y = 250 - Math.sin(Math.min(1, t * 0.55) * Math.PI) * (60 + hash(i, 2) * 130); if (t > 1.85) break; ctx.fillStyle = ['#ffffff', '#e0506a', '#ffd86a', '#7fb0a0', '#8a5a40'][i % 5]; ctx.fillRect(Math.round(x), Math.round(y), 3 + (i % 3) * 2, 2 + (i % 2) * 3); } }
+    const fly = e.T > CHOO ? (e.T - CHOO) / 900 : 0;
+    for (let i = 0; i < 9; i++) sprite(ctx, PIGEON, 420 + i * 42 + fly * (hash(i, 1) - 0.5) * 300, 274 + (i % 2) * 4 - fly * (120 + hash(i, 2) * 120), PIGEON_COLS, 1, i % 2 === 0);
+    // One pigeon overhead loses one feather. It lands on your nose, and it tickles.
+    if (e.T > FEATHER - 900 && e.T < FEATHER + 900) { const t = (e.T - FEATHER + 900) / 1800; sprite(ctx, PIGEON, 480 + t * 260, 66 - Math.sin(t * 3) * 10 + (Math.floor(e.S * 10) % 2) * 2, PIGEON_COLS, 2, true); }
+    if (e.T > FEATHER && e.T < CHOO + 500) {
+      const [nx, ny] = nose(), k = ramp(e.T, FEATHER, 1300), land = k >= 1, gone = Math.max(0, e.T - CHOO) / 500;
+      const x = Math.round(nx + Math.sin((1 - k) * 9) * 24 * (1 - k) + (land ? Math.sin(e.T * 0.02) * 1.5 : 0) + gone * 90), y = Math.round(74 + (ny - 74) * k - gone * 50);
+      ctx.fillStyle = '#22163a'; for (let i = -6; i <= 6; i++) ctx.fillRect(x + i - 1, y - Math.round(i * 0.5) - 2, 3, 5 - Math.round(Math.abs(i) * 0.4));
+      ctx.fillStyle = '#ffffff'; for (let i = -5; i <= 5; i++) ctx.fillRect(x + i, y - Math.round(i * 0.5) - 1, 1, 3 - Math.round(Math.abs(i) * 0.3)); ctx.fillStyle = '#8a90a8'; for (let i = -6; i <= 5; i++) ctx.fillRect(x + i, y - Math.round(i * 0.5), 1, 1);
+    }
+    // A puff in front of each face as the sneeze goes down the street.
+    if (e.T > CHOO) for (const a of [you, ...crowd]) { const t = (e.T - CHOO - (a === you ? 0 : later(a))) / 700; if (t < 0 || t > 1) continue; const [x, y] = a.anchor('head'), big = a === you ? 2 : 1; for (let i = 0; i < 14 * big; i++) { ctx.fillStyle = i % 3 ? '#ffffff' : '#bfe8ff'; const r = (10 + hash(i, 2) * 34 * big) * t; ctx.fillRect(Math.round(x + (a.flip ? -1 : 1) * r), Math.round(y + 8 + (hash(i, 1) - 0.5) * 30 * t * big), 3, 2); } }
   });
-  const flash = (e: Env) => MOVES.find(([t], i) => i > 1 && i < 7 && e.T >= t && e.T < t + 200);
   return moment({
-    set, people: [you, ...crowd], beats: [0, 3600, SNEEZE, AFTER], end: 16000, still: 4000,
-    slow: [[CHOO - 900, CHOO, 0.4]],
+    set, people: [you, ...crowd], beats: [0, 3100, NOTICE, FEATHER, CHOO, QUIET], end: 16600, still: 4600,
     shots: [
-      { id: 'one sip', at: 0, dur: 1700, zoom: 2, cut: 'dip', from: { x: 600, y: 126 }, to: { x: 600, y: 124 }, focus: 600 },
-      { id: 'the whole street', at: 1700, dur: SNEEZE - 1700, from: { x: 600, y: 158 }, to: { x: 600, y: 158 }, focus: follow([0, 640], [2600, 744], [3600, 560], [4700, 450], [6000, 640]) },
-      { id: 'the nose', at: SNEEZE, dur: CHOO - SNEEZE, zoom: 2, from: { x: 600, y: 122 }, to: { x: 600, y: 118 }, focus: 600, overlay: (ctx, _w, _h, e) => speedLines(ctx, e, '#22163a', 0.5, 0.36, 0.72 - ramp(e.T, SNEEZE, 2600) * 0.2, 40) },
-      { id: 'CHOO', at: CHOO, dur: AFTER - CHOO, cut: 'flash', from: { x: 600, y: 160 }, to: { x: 600, y: 160 }, focus: 600, shake: 10, shakeMs: 1500 },
-      { id: 'the silence', at: AFTER, dur: 6000, from: { x: 600, y: 158 }, to: { x: 604, y: 156 }, focus: follow([0, you], [HELP, 660], [HELP + 1600, 560]) },
+      { id: 'you have a drink; so does the street', at: 0, dur: NOTICE, cut: 'dip', from: { x: 600, y: 158 }, to: { x: 600, y: 158 }, focus: follow([0, 620], [2100, 744], [3100, 610], [4100, 470]) },
+      { id: 'oh', at: NOTICE, dur: FEATHER - NOTICE, zoom: 2, from: { x: 600, y: 124 }, to: { x: 600, y: 122 }, focus: 600 },
+      { id: 'a feather', at: FEATHER, dur: CHOO - FEATHER, zoom: 2, from: { x: 600, y: 116 }, to: { x: 600, y: 116 }, focus: 600, overlay: (ctx, _w, _h, e) => { if (e.T > FEATHER + 1300) speedLines(ctx, e, '#22163a', 0.5, 0.42, 0.74 - ramp(e.T, FEATHER + 1300, 1100) * 0.2, 40); } },
+      { id: 'it spreads', at: CHOO, dur: QUIET - CHOO, cut: 'flash', from: { x: 600, y: 160 }, to: { x: 600, y: 160 }, focus: follow([0, 600], [CHOO + 500, 744], [CHOO + 1300, 450]), shake: 10, shakeMs: 900 },
+      { id: 'use it well', at: QUIET, dur: 5000, from: { x: 600, y: 158 }, to: { x: 600, y: 156 }, focus: follow([0, you], [HEART + 700, 700], [HEART + 1700, 500]) },
     ],
-    start: () => { you.set('hold', 'calm'); crowd.forEach((a, i) => { a.flip = i % 2 === 1; a.set('hold', 'calm'); }); },
-    // You first; the street a blink later.
-    at: MOVES.slice(1).flatMap(([t, pose, face]) => [[t, () => you.set(pose, face)], [t + (t === CHOO ? 120 : t === 900 ? 1100 : 190), () => crowd.forEach((a) => a.set(pose, face))]] as [number, () => void][])
-      .concat([[HELP, () => crowd.forEach((a) => { a.flip = a.x > you.x; a.set('offer', 'happy'); })], [HELP + 900, () => you.set('neck', 'smile')]]),
+    start: () => { you.set('hold', 'calm'); crowd.forEach((a, i) => { a.flip = i % 2 === 1; a.set(...OWN[i]); }); },
+    at: [...MOVES.flatMap(([t, pose, face]) => [[t, () => you.set(pose, face)], ...crowd.map((a) => [t + later(a), () => a.set(pose, face)])] as [number, () => void][]),
+      [FEATHER + 1300, () => you.set('gasp', 'shocked')], [FEATHER + 1900, () => you.set('gasp', 'sad')]],
     hud: (ctx, e) => {
-      const f = flash(e); if (f) { ctx.fillStyle = '#ffffff'; for (const [x, y, w, h] of [[0, 0, e.vw, 4], [0, 0, 4, e.vh], [e.vw - 4, 0, 4, e.vh]]) ctx.fillRect(x, y, w, h); }
-      const wait: [number, string, number][] = [[SNEEZE + 300, c.say.a, 2], [SNEEZE + 1100, c.say.b, 3], [SNEEZE + 1900, c.say.c, 3]];
-      const now = wait.filter(([t]) => e.T >= t).pop(); if (now && e.T < CHOO) slam(ctx, e, now[1], now[0], { y: 0.1, scale: now[2], color: '#fff6da' });
-      if (e.T >= CHOO && e.T < AFTER) { slam(ctx, e, c.say.choo, CHOO, { y: 0.12, scale: 6, color: '#ffe04a', edge: '#b02c4c' }); }
+      mark(ctx, e, you, '!', NOTICE + 200, NOTICE + 1500);
+      if (e.T > HEART + 300) for (const a of [you, ...crowd]) { const t = e.T - HEART - (a === you ? 0 : later(a)); if (t > 300) text(ctx, '♥', a.x - e.ox, a.y - 178 - e.oy - Math.sin(t / 260) * 3, '#ff5f8c', { scale: a === you ? 4 : 3, align: 'c', edge: '#22163a' }); }
     },
   });
 }
 
-// ── 250,000 · HOUSEHOLD HANDLE: the nans assemble ──
+// ── 250,000 · HOUSEHOLD HANDLE: one nan tells another, and somebody starts to knit ──
 export function nans(c: Cast): Moment {
   const nan = actor(c.who('grandma'), 470, 262, LIGHT.indoor);
   const others = [actor(c.who('nan-2'), 0, 0, LIGHT.stage), actor(c.who('nan-3'), 0, 0, LIGHT.stage), actor(c.who('grandma'), 0, 0, LIGHT.stage), actor(c.who('nan-2'), 0, 0, LIGHT.fire)];
   const squad = [actor(c.who('nan-2'), 476, 256, LIGHT.indoor), actor(c.who('nan-3'), 540, 262, LIGHT.indoor)];
   const you = actor(c.you, 200, 264, youLight(LIGHT.indoor, WARM, CYAN)), cover = actor(c.you, 0, 0, LIGHT.day, 12);
-  const LIFTED = 2700, GLASSES = 4000, CALL = 7400, JUMPER = 11600;
+  const READ = 2200, LIFTED = 3300, TELLS = 3700, CALL = 6000, STEP = 850, JUMPER = 10800;
   const phone = (ctx: Ctx, e: Env) => {
-    const r = e.T < LIFTED && Math.floor(e.T / 60) % 2 && Math.floor(e.T / 700) % 2 === 0 ? 1 : 0, x = 590 + r, y = 184;
+    const x = 590, y = 184;
     ctx.fillStyle = '#5a1424'; ctx.fillRect(x - 1, y, 34, 13); ctx.fillStyle = '#c8344c'; ctx.fillRect(x, y + 1, 32, 11); ctx.fillStyle = '#fff2dc'; disc(ctx, x + 16, y + 6, 5); ctx.fillStyle = '#5a1424'; disc(ctx, x + 16, y + 6, 1);
     if (e.T >= LIFTED && e.T < JUMPER) { // the handset is at her ear, on its curly cord
       const [hx, hy] = nan.anchor('handR'); ctx.fillStyle = '#5a1424'; for (let i = 0; i <= 90; i++) { const k = i / 90; ctx.fillRect(Math.round(hx + (x + 4 - hx) * k + Math.sin(i * 1.1) * 2), Math.round(hy + 10 + (y - hy - 8) * k + Math.sin(k * Math.PI) * 26), 2, 1); }
-    } else { ctx.fillStyle = '#e0506a'; ctx.fillRect(x - 3, y - 6 - r * 2, 38, 5); ctx.fillRect(x - 4, y - 5 - r * 2, 8, 7); ctx.fillRect(x + 28, y - 5 - r * 2, 8, 7); }
+    } else { ctx.fillStyle = '#e0506a'; ctx.fillRect(x - 3, y - 6, 38, 5); ctx.fillRect(x - 4, y - 5, 8, 7); ctx.fillRect(x + 28, y - 5, 8, 7); }
   };
   /** A telephone's handset, upright at somebody's ear. */
   const handset = (ctx: Ctx, x: number, y: number, col: string) => { x = Math.round(x); y = Math.round(y); ctx.fillStyle = '#2c1020'; ctx.fillRect(x - 5, y - 14, 10, 9); ctx.fillRect(x - 5, y + 5, 10, 9); ctx.fillRect(x + 0, y - 9, 6, 20); ctx.fillStyle = col; ctx.fillRect(x - 4, y - 13, 8, 7); ctx.fillRect(x - 4, y + 6, 8, 7); ctx.fillRect(x + 1, y - 8, 4, 18); };
@@ -247,39 +286,48 @@ export function nans(c: Cast): Moment {
       drawPeople(ctx, e, e.T >= JUMPER ? [you, nan, ...squad] : [nan]);
       if (e.T >= JUMPER) { const [hx, hy] = nan.anchor('handL'), x = Math.round(nan.x - 34), y = Math.round(hy - 3); void hx; sprite(ctx, JUMPER_ART, x, y, { a: '#e0506a', b: '#fff2dc', k: hairOf(c.you), f: skinOf(c.you) }, 4); ctx.fillStyle = '#1a1030'; ctx.fillRect(x + 30, y + 23, 3, 4); ctx.fillRect(x + 36, y + 23, 3, 4); ctx.fillStyle = '#e8b890'; ctx.fillRect(x + 5, y - 2, 8, 6); ctx.fillRect(x + 55, y - 2, 8, 6); }
       // the magazine she is reading, with you all over the cover
-      if (e.T < 1300) { const [ax, ay] = nan.anchor('handL'), [bx] = nan.anchor('handR'), x = Math.round((ax + bx) / 2), y = Math.round(ay); box(ctx, x - 16, y - 26, 32, 38, '#ffd27a', '#22163a'); ctx.fillStyle = '#e0406a'; ctx.fillRect(x - 15, y - 25, 30, 5); ctx.drawImage(cover.picture(), 50, 34, 28, 30, x - 14, y - 19, 28, 30); }
+      if (e.T < READ) { const [ax, ay] = nan.anchor('handL'), [bx] = nan.anchor('handR'), x = Math.round((ax + bx) / 2), y = Math.round(ay); box(ctx, x - 16, y - 26, 32, 38, '#ffd27a', '#22163a'); ctx.fillStyle = '#e0406a'; ctx.fillRect(x - 15, y - 25, 30, 5); ctx.drawImage(cover.picture(), 50, 34, 28, 30, x - 14, y - 19, 28, 30); }
       if (e.T >= LIFTED && e.T < JUMPER) { const [hx, hy] = nan.anchor('handR'); handset(ctx, hx, hy, '#e0506a'); }
     } },
   ]);
   /** Four nans, four phones, one purpose. */
   const split = (ctx: Ctx, w: number, h: number, e: Env) => {
-    const BG = [['#e0506a', '#f07a8a'], ['#3c8a84', '#5cb0a4'], ['#6a48b0', '#8c68d8'], ['#e8904c', '#ffb87a']], says = ['heart', 'soup', 'note', 'yarn'] as const, phones = ['#ffe04a', '#ffffff', '#ff8fb8', '#7fd0c0'];
+    const BG = [['#e0506a', '#f07a8a'], ['#3c8a84', '#5cb0a4'], ['#6a48b0', '#8c68d8'], ['#e8904c', '#ffb87a']], phones = ['#ffe04a', '#ffffff', '#ff8fb8', '#7fd0c0'];
     const n = w > 260 ? 4 : 2, sw = w / n, rows = n === 4 ? 1 : 2, rh = Math.ceil(h / rows);
     others.forEach((a, i) => {
-      const t0 = CALL + i * 520; if (e.T < t0) return;
+      const t0 = CALL + i * STEP; if (e.T < t0) return;
       const drop = Math.round((1 - ramp(e.T, t0, 200)) * -h), x = Math.round((i % n) * sw), y = Math.floor(i / n) * rh + drop, W = Math.ceil(sw);
       ctx.save(); ctx.beginPath(); ctx.rect(x, y, W, rh); ctx.clip();
       ctx.fillStyle = BG[i][0]; ctx.fillRect(x, y, W, rh); ctx.fillStyle = BG[i][1]; for (let k = -4; k < 12; k++) tri(ctx, x + k * 30 + ((e.S * 20) % 30), y, x + k * 30 + 14 + ((e.S * 20) % 30), y, x + k * 30 - 40, y + rh, h);
-      const px = Math.round(x + W / 2 - 64), py = Math.round(y + (n === 4 ? rh - 176 : rh - 96)); ctx.drawImage(a.picture(), px, py); handset(ctx, px + a.anchor('handR')[0] - a.x + 64, py + a.anchor('handR')[1] - a.y + 186, phones[i]);
-      if (e.T > t0 + 260) { const bx = Math.round(x + (n === 4 ? W / 2 - 24 : 3)), by = y + (n === 4 ? 26 : 26), q = n === 4 ? 4 : 2, bw = 12 * q, bh = 10 * q; ctx.fillStyle = '#22163a'; ctx.fillRect(bx - 1, by - 1, bw + 2, bh + 2); ctx.fillStyle = '#fffaf0'; ctx.fillRect(bx, by, bw, bh); icon(ctx, says[i], bx + bw / 2, by + bh / 2, q); }
+      const knits = i === 3, wide = n === 4, px = Math.round(x + W / 2 - 64), py = Math.round(y + (wide ? rh - 176 : knits ? rh - 146 : rh - 92)); ctx.drawImage(a.picture(), px, py);
+      if (knits) {
+        // the last one says nothing: she is already knitting, and you can see what
+        const rowsDone = Math.max(1, Math.ceil(JUMPER_ART.length * ramp(e.T, t0 + 100, 2000))), q = wide ? 4 : 2, jx = Math.round(x + W / 2 - 8.5 * q), jy = py + 100, tick = Math.floor(e.T / 110) % 2 * 3;
+        sprite(ctx, JUMPER_ART.slice(0, rowsDone), jx, jy, { a: '#e0506a', b: '#fff2dc', k: hairOf(c.you), f: skinOf(c.you) }, q);
+        ctx.fillStyle = '#22163a'; for (const d of [-1, 1]) for (let k = 0; k < 26; k++) ctx.fillRect(Math.round(x + W / 2 + d * (12 - k * 0.75)), jy + 4 - k + (d > 0 ? tick : 3 - tick), 3, 2); ctx.fillStyle = '#ffe9b0'; for (const d of [-1, 1]) for (let k = 0; k < 26; k++) ctx.fillRect(Math.round(x + W / 2 + d * (12 - k * 0.75)), jy + 4 - k + (d > 0 ? tick : 3 - tick), 1, 1);
+      } else {
+        handset(ctx, px + a.anchor('handR')[0] - a.x + 64, py + a.anchor('handR')[1] - a.y + 186, phones[i]);
+        // what she is saying: you
+        if (e.T > t0 + 260) { const bx = Math.round(x + W / 2 - 20), by = y + (wide ? 24 : 5); photo(ctx, cover, bx, by, 1); icon(ctx, 'heart', bx + 38, by + 36, 2); }
+      }
       ctx.restore(); ctx.fillStyle = '#fffaf0'; ctx.fillRect(x + W - 1, y, 2, rh); ctx.fillRect(x, y + rh - 1, W, 2);
     });
   };
   return moment({
-    set, people: [nan, you, cover, ...others, ...squad], beats: [0, GLASSES, CALL, JUMPER], end: 16600, still: 2400,
+    set, people: [nan, you, cover, ...others, ...squad], beats: [0, TELLS, CALL, JUMPER], end: 15400, still: 1400,
     shots: [
-      { id: 'one nan', at: 0, dur: GLASSES, cut: 'dip', from: { x: 460, y: 148 }, to: { x: 512, y: 147 }, focus: follow([0, nan], [900, 590], [1800, nan]) },
-      { id: 'the glasses', at: GLASSES, dur: CALL - GLASSES, zoom: 2, from: { x: 556, y: 128 }, to: { x: 552, y: 116 }, focus: 550, overlay: (ctx, _w, _h, e) => { if (e.T > GLASSES + 1500) speedLines(ctx, e, '#3a1826', 0.5, 0.36, 0.7, 30); } },
-      { id: 'the network', at: CALL, dur: JUMPER - CALL, from: { x: 400, y: 148 }, to: { x: 400, y: 148 }, overlay: split },
-      { id: 'the jumper', at: JUMPER, dur: 6000, cut: 'flash', from: { x: 330, y: 148 }, to: { x: 330, y: 147 }, focus: follow([0, you], [JUMPER + 900, nan], [JUMPER + 3400, 230]) },
+      { id: 'one nan, one magazine', at: 0, dur: READ, zoom: 2, cut: 'dip', from: { x: 474, y: 130 }, to: { x: 472, y: 128 }, focus: 470 },
+      { id: 'to the telephone', at: READ, dur: TELLS - READ, from: { x: 500, y: 148 }, to: { x: 520, y: 147 }, focus: () => nan.x },
+      { id: 'she has news', at: TELLS, dur: CALL - TELLS, zoom: 2, from: { x: 556, y: 104 }, to: { x: 552, y: 100 }, focus: 550 },
+      { id: 'every nan tells another', at: CALL, dur: JUMPER - CALL, from: { x: 400, y: 148 }, to: { x: 400, y: 148 }, overlay: split },
+      { id: 'the jumper', at: JUMPER, dur: 6000, cut: 'flash', from: { x: 330, y: 148 }, to: { x: 330, y: 147 }, focus: follow([0, you], [JUMPER + 900, nan], [JUMPER + 3000, you]) },
     ],
-    start: () => { nan.place(470, 262); nan.set('read', 'calm'); cover.set('peace', 'silly'); you.set('caught', 'shocked'); others.forEach((a, i) => a.set('call', ['hyped', 'angry', 'happy', 'smug'][i])); squad[0].set('clap', 'happy'); squad[1].set('heart_hands', 'happy'); },
-    at: [[900, () => nan.set('read', 'shocked')], [1300, () => { nan.set('stand', 'neutral'); nan.walkTo(552, 80); }], [LIFTED - 200, () => nan.set('call', 'neutral')], [GLASSES + 300, () => nan.set('call', 'shocked')], [GLASSES + 1500, () => nan.set('call', 'angry')],
-      [JUMPER, () => { nan.place(330, 264); nan.set('holdup', 'happy'); }], [JUMPER + 3400, () => you.set('heart_hands', 'smile')]],
+    start: () => { nan.place(470, 262); nan.set('read', 'calm'); cover.set('peace', 'silly'); you.set('caught', 'shocked'); others.forEach((a, i) => a.set(i === 3 ? 'knit' : 'call', ['hyped', 'shocked', 'happy', 'smug'][i])); squad[0].set('clap', 'happy'); squad[1].set('heart_hands', 'happy'); },
+    at: [[900, () => nan.set('read', 'shocked')], [1500, () => nan.set('read', 'happy')], [READ, () => { nan.set('stand', 'hyped'); nan.walkTo(552, 105); }], [LIFTED - 200, () => nan.set('call', 'neutral')], [TELLS + 500, () => nan.set('call', 'hyped')],
+      [JUMPER, () => { nan.place(330, 264); nan.set('holdup', 'happy'); }], [JUMPER + 2300, () => you.set('heart_hands', 'smile')]],
     hud: (ctx, e) => {
-      if (e.T < LIFTED - 200 && Math.floor(e.T / 700) % 2 === 0) text(ctx, c.say.ring, 606 - e.ox, 160 - e.oy, '#c8344c', { align: 'c', scale: 2, edge: '#fffaf0' });
-      bubbles(ctx, e, [{ at: GLASSES + 1600, until: CALL, by: nan, text: c.say.know }, { at: JUMPER + 1200, until: 99999, by: nan, icon: 'heart' }]);
-      if (e.T > JUMPER) mark(ctx, e, you, '!?', JUMPER + 300, JUMPER + 2400);
+      bubbles(ctx, e, [{ at: TELLS + 500, until: CALL, by: nan, face: cover, icon: 'heart' }, { at: JUMPER + 1200, until: 99999, by: nan, icon: 'heart' }]);
+      if (e.T > JUMPER) mark(ctx, e, you, '!', JUMPER + 300, JUMPER + 2000);
     },
   });
 }
@@ -289,7 +337,7 @@ export function laces(c: Cast): Moment {
   const you = actor(c.you, 160, 262, youLight(LIGHT.day, WHITE, CYAN), 30);
   const crew = [actor(c.who('chef'), 0, 268, LIGHT.day, 24), actor(c.who('fan-2'), 0, 270, LIGHT.day, 24), actor(c.who('coworker'), 0, 268, LIGHT.day, 24), actor(c.who('theo'), 0, 256, LIGHT.day, 24)];
   const watch = [actor(c.who('customer'), 520, 242, LIGHT.day, 12), actor(c.who('kid'), 800, 242, LIGHT.day, 12), actor(c.who('mum'), 440, 240, LIGHT.day, 12), actor(c.who('grandpa'), 880, 240, LIGHT.day, 12)];
-  const LACE = 4000, PIT = 7400, DONE = 9500, X = 660;
+  const LACE = 2700, PIT = 5900, DONE = 8000, AGAIN = DONE + 2700, X = 660;
   // Two loose ends, white with a dark edge so they show against the shoe and the pavement; they flick as you walk.
   const lace = (ctx: Ctx, x: number, y: number, S: number) => {
     const dots: [number, number, string][] = [];
@@ -298,9 +346,9 @@ export function laces(c: Cast): Moment {
     for (const [px, py, col] of dots) { ctx.fillStyle = col; ctx.fillRect(px, py, 1, 1); }
   };
   const set = street('day', [you, ...watch], undefined, (ctx, e) => {
-    const pulled = e.T > PIT + 200 && e.T < DONE; if (e.T > 1500 && e.T < DONE && !pulled) lace(ctx, ...you.lace('r'), e.S);
-    if (e.T > DONE + 2300) lace(ctx, ...you.lace('l'), e.S);
-    if (e.T >= PIT - 200 && e.T < DONE + 700) {
+    const pulled = e.T > PIT + 200 && e.T < DONE; if (e.T > 900 && e.T < DONE && !pulled) lace(ctx, ...you.lace('r'), e.S);
+    if (e.T > AGAIN - 400) lace(ctx, ...you.lace('l'), e.S);
+    if ((e.T >= PIT - 200 && e.T < DONE + 700) || e.T > AGAIN + 1100) {
       drawPeople(ctx, e, crew);
       // each end of the lace pulled tight, from the shoe up to a pair of hands
       if (pulled) for (const a of crew.slice(0, 2)) {
@@ -309,32 +357,31 @@ export function laces(c: Cast): Moment {
         ctx.fillStyle = '#ffffff'; for (let i = 0; i <= 30; i++) { const [x, y] = at(i); ctx.fillRect(x, y, 1, 1); }
       }
       // the lollipop sign, the tyre gun's sparks round the shoe
-      const [hx, hy0] = crew[3].anchor('handR'), hy = hy0 - 34; ctx.fillStyle = '#c8c8d8'; ctx.fillRect(Math.round(hx), Math.round(hy) - 46, 3, 100); ctx.fillStyle = skinOf(c.who('theo')); ctx.fillRect(Math.round(hx) - 2, Math.round(hy0) - 3, 6, 5); const go = e.T > DONE - 200; ctx.fillStyle = go ? '#3ca860' : '#c8344c'; disc(ctx, hx + 1, hy - 56, 15); ctx.fillStyle = '#ffffff'; for (let a = 0; a < 60; a++) ctx.fillRect(Math.round(hx + 1 + Math.cos(a / 60 * 6.283) * 13), Math.round(hy - 56 + Math.sin(a / 60 * 6.283) * 13), 1, 1); text(ctx, go ? 'GO' : 'STOP', hx + 1, hy - 58, '#ffffff', { align: 'c' });
+      const [hx, hy0] = crew[3].anchor('handR'), hy = hy0 - 34; ctx.fillStyle = '#c8c8d8'; ctx.fillRect(Math.round(hx), Math.round(hy) - 46, 3, 100); ctx.fillStyle = skinOf(c.who('theo')); ctx.fillRect(Math.round(hx) - 2, Math.round(hy0) - 3, 6, 5); const go = e.T > DONE - 200 && e.T < AGAIN; ctx.fillStyle = go ? '#3ca860' : '#c8344c'; disc(ctx, hx + 1, hy - 56, 15); ctx.fillStyle = '#ffffff'; for (let a = 0; a < 60; a++) ctx.fillRect(Math.round(hx + 1 + Math.cos(a / 60 * 6.283) * 13), Math.round(hy - 56 + Math.sin(a / 60 * 6.283) * 13), 1, 1); text(ctx, go ? 'GO' : 'STOP', hx + 1, hy - 58, '#ffffff', { align: 'c' });
       if (e.T > PIT + 300 && e.T < DONE - 200) for (let i = 0; i < 26; i++) { const t = (e.S * 3 + hash(i, 1)) % 1, a = -3.14 * hash(i, 2); ctx.fillStyle = i % 2 ? '#ffe04a' : '#ffffff'; ctx.fillRect(Math.round(X + 6 + Math.cos(a) * t * 60), Math.round(256 + Math.sin(a) * t * 40 + t * t * 30), 2, 1); }
     }
   });
   return moment({
-    set, people: [you, ...crew, ...watch], beats: [0, LACE, PIT, DONE + 400], end: 15000, still: PIT + 1200,
-    slow: [[LACE, PIT - 300, 0.35]],
+    set, people: [you, ...crew, ...watch], beats: [0, LACE, PIT, DONE + 400], end: 14000, still: PIT + 1200,
+    slow: [[LACE, LACE + 1700, 0.35]],
     shots: [
       { id: 'unstoppable', at: 0, dur: LACE, cut: 'dip', from: { x: 330, y: 158 }, to: { x: 640, y: 158 }, focus: () => you.x },
       { id: 'the lace', at: LACE, dur: 1700, zoom: 2, from: { x: 0, y: 0 }, to: { x: 0, y: 0 }, track: () => ({ x: Math.round(you.x + 6), y: 250 }), focus: () => you.x + 6, overlay: (ctx, _w, _h, e) => speedLines(ctx, e, '#ffffff', 0.5, 0.42, 0.6) },
-      { id: 'the gasp', at: LACE + 1700, dur: PIT - LACE - 1700, zoom: 2, from: { x: 484, y: 104 }, to: { x: 476, y: 104 }, focus: follow([0, watch[2]], [LACE + 2500, watch[0]]) },
+      { id: 'the gasp', at: LACE + 1700, dur: PIT - LACE - 1700, zoom: 2, from: { x: 484, y: 104 }, to: { x: 476, y: 104 }, focus: follow([0, watch[2]], [LACE + 2400, watch[0]]) },
       { id: 'pit stop', at: PIT, dur: DONE - PIT + 700, cut: 'flash', from: { x: X, y: 160 }, to: { x: X, y: 160 }, focus: X, shake: 4, shakeMs: 2000 },
       { id: 'world record', at: DONE + 700, dur: 6000, from: { x: X, y: 158 }, to: { x: X + 70, y: 158 }, focus: () => you.x },
     ],
     start: () => { you.place(150, 262); you.set('stand', 'smug'); you.walkTo(X, 112); watch.forEach((a, i) => { a.flip = a.x > X; a.set(['phone', 'selfie', 'stand', 'phone'][i], 'happy'); }); crew.forEach((a, i) => { a.place(X + [-520, 540, -620, 480][i], a.y); a.flip = i % 2 === 1; a.set(i < 2 ? 'kneel' : i === 2 ? 'clip' : 'sign', 'angry'); }); },
-    at: [[LACE + 1700, () => watch.forEach((a) => a.set('gasp', 'shocked'))], [LACE + 1800, () => { you.place(X); you.set('stand', 'shocked'); }], [PIT, () => you.set('behind', 'shocked')], [DONE, () => { you.set('model', 'smug'); watch.forEach((a) => a.set('cheer', 'hyped')); }], [DONE + 1200, () => you.walkTo(X + 90, 60)], [DONE + 2700, () => you.set('caught', 'shocked')], [DONE + 3100, () => watch.forEach((a) => a.set('gasp', 'shocked'))]],
+    at: [[LACE + 1700, () => watch.forEach((a) => a.set('gasp', 'shocked'))], [LACE + 1800, () => { you.place(X); you.set('stand', 'shocked'); }], [PIT, () => you.set('behind', 'shocked')], [DONE, () => { you.set('model', 'smug'); watch.forEach((a) => a.set('cheer', 'hyped')); }], [DONE + 1200, () => you.walkTo(X + 90, 60)], [AGAIN, () => you.set('caught', 'shocked')], [AGAIN + 400, () => watch.forEach((a) => a.set('gasp', 'shocked'))]],
     step: (_dt, _S, T) => {
       // In like a rocket, a blur of elbows, out again.
-      const inn = ramp(T, PIT - 150, 350), out = ramp(T, DONE, 450);
-      crew.forEach((a, i) => { const home = X + [-34, 46, -104, 124][i], far = X + [-520, 540, -620, 480][i]; a.x = far + (home - far) * inn * (1 - out); if (T > PIT + 200 && T < DONE && i < 2) { a.x += Math.sin(T * 0.05 + i) * 2; a.lift = 0; } else a.lift = 0; });
+      const inn = ramp(T, PIT - 150, 350), out = ramp(T, DONE, 450), back = ramp(T, AGAIN + 1200, 350);
+      crew.forEach((a, i) => { const home = X + [-34, 46, -104, 124][i], far = X + [-520, 540, -620, 480][i]; a.x = far + (home - far) * inn * (1 - out) + (home + 90 - far) * back; if (T > PIT + 200 && T < DONE && i < 2) { a.x += Math.sin(T * 0.05 + i) * 2; a.lift = 0; } else a.lift = 0; });
     },
     hud: (ctx, e) => {
-      if (e.T >= PIT && e.T < PIT + 900) slam(ctx, e, c.say.pit, PIT, { y: 0.12, scale: 5, color: '#ffe04a', edge: '#b02c4c' });
-      if (e.T >= PIT) { const s = e.T < DONE ? (((e.T - PIT) / (DONE - PIT)) * 2.1).toFixed(1) : c.say.time, done = e.T >= DONE, k = done ? 4 : 2, w = done ? 66 : 50, hh = done ? 34 : 22, ty = done ? e.vh * 0.02 : e.vh * (e.vw > 200 ? 0.08 : 0.01), x = done ? e.vw / 2 - w / 2 : e.vw - w - 10, col = done ? (Math.floor(e.T / 160) % 2 ? '#ffe04a' : '#ffffff') : '#8ff0b0'; if (e.T < DONE + 2600) { box(ctx, x, ty, w, hh, '#120d20', col); text(ctx, s, x + w / 2, ty + (hh - 5 * k) / 2, col, { align: 'c', scale: k }); } }
+      if (e.T >= PIT) { const s = e.T < DONE ? (((e.T - PIT) / (DONE - PIT)) * 2.1).toFixed(1) : '2.1', done = e.T >= DONE, k = done ? 4 : 2, w = done ? 66 : 50, hh = done ? 34 : 22, ty = done ? e.vh * 0.02 : e.vh * (e.vw > 200 ? 0.08 : 0.01), x = done ? e.vw / 2 - w / 2 : e.vw - w - 10, col = done ? (Math.floor(e.T / 160) % 2 ? '#ffe04a' : '#ffffff') : '#8ff0b0'; if (e.T < DONE + 2600) { box(ctx, x, ty, w, hh, '#120d20', col); text(ctx, s, x + w / 2, ty + (hh - 5 * k) / 2, col, { align: 'c', scale: k }); } }
       if (e.T > DONE) confetti(ctx, e, DONE, 60);
-      if (e.T > DONE + 2700) mark(ctx, e, you, '!', DONE + 2700, 99999);
+      mark(ctx, e, you, '!', AGAIN, AGAIN + 1500);
     },
   });
 }

@@ -56,7 +56,7 @@ export function actor(c: RigCharacter, x: number, y: number, light: Light, fps =
 /** Draws people back to front, only those the camera can see. */
 export function drawPeople(ctx: Ctx, e: Env, people: Actor[]): void {
   for (const a of [...people].sort((p, q) => p.y - q.y)) {
-    if (a.x < e.ox - 64 || a.x > e.ox + e.vw + 64) continue;
+    if (!a.visible || a.x < e.ox - 64 || a.x > e.ox + e.vw + 64) continue;
     shadow(ctx, a.x, a.y);
     a.draw(ctx);
   }
@@ -156,7 +156,7 @@ function wrap(s: string, room: number): string[] {
   }
   return out;
 }
-export type Line = { at: number; until: number; by: Actor | (() => [number, number]); text?: string; /** A picture instead of words. */ icon?: keyof typeof ICONS; kind?: 'say' | 'shout' | 'think' };
+export type Line = { at: number; until: number; by: Actor | (() => [number, number]); /** A number, never a sentence: the cutscenes have no dialogue. */ text?: string; /** A picture instead of words. */ icon?: keyof typeof ICONS; /** Somebody's face instead of words. */ face?: Actor; kind?: 'say' | 'shout' | 'think' };
 /** On a phone the frame is narrow: look at one thing after another, with a quick pan between. Each stop: from when, and where (or whom). */
 export function follow(...stops: [at: number, x: number | Actor][]): (T: number) => number {
   const xOf = (s: number | Actor) => (typeof s === 'number' ? s : s.x);
@@ -170,19 +170,10 @@ export function follow(...stops: [at: number, x: number | Actor][]): (T: number)
   };
 }
 /** Small pictures for bubbles and signs: people think in pictures before they think in words. */
-export const ICONS: Record<'bread' | 'heart' | 'ask' | 'note' | 'yarn' | 'soup' | 'shirt' | 'tooth' | 'cloud' | 'broken' | 'shades' | 'camera', { art: string[]; cols: Record<string, string> }> = {
-  bread: { art: ['...oooooo...', '.oollollollo', 'ollollollolo', 'olllllllllld', '.oddddddddd.'], cols: { o: '#a85c28', l: '#f0b058', d: '#c87a34' } },
+export const ICONS: Record<'heart' | 'ask' | 'camera', { art: string[]; cols: Record<string, string> }> = {
   heart: { art: ['.rr...rr.', 'rprr.rrrr', 'rrrrrrrrr', '.rrrrrrr.', '..rrrrr..', '...rrr...', '....r....'], cols: { r: '#e0406a', p: '#ffb0c8' } },
   ask: { art: ['.kkk.', 'k...k', '....k', '..kk.', '..k..', '.....', '..k..'], cols: { k: '#22163a' } },
-  note: { art: ['..kkkk', '..k..k', '..k..k', '..k..k', 'kkk.kk', 'kk..kk'], cols: { k: '#e0406a' } },
-  yarn: { art: ['..rrrrr..', '.rprrprr.', 'rprrprrpr', 'rrprrprrr', 'rprrprrpr', '.rrprrpr.', '..rrrrr.r', '.......r.'], cols: { r: '#c8344c', p: '#ff9fb0' } },
-  soup: { art: ['...s..s...', '..s..s....', '...s..s...', 'bbbbbbbbbb', 'boooooooob', '.bbbbbbbb.', '..bbbbbb..'], cols: { s: '#a8a0b8', b: '#4a78b8', o: '#ff9f5a' } },
-  tooth: { art: ['.www.www.', 'wwwwwwwww', 'wwwwwwwgw', 'wwwwwwwgw', '.wwwwwgw.', '.www.wgw.', '.www.wgw.', '..w...w..'], cols: { w: '#f4f0ff', g: '#b8b0d8' } },
-  cloud: { art: ['...yyy.....', '..yyyyy....', '..yyywww...', '..yywwwww..', '.wwwwwwwww.', 'wwwwwwwwwww', '.wwwwwwwww.', '..b..b..b..', '.b..b..b...'], cols: { y: '#ffc83c', w: '#a8c8e8', b: '#4a8ad8' } },
-  broken: { art: ['.rr...rr.', 'rrrr.rrrr', 'rrr.rrrrr', '.rrr.rrr.', '..r.rrr..', '...r.r...', '....r....'], cols: { r: '#8a5a9c' } },
-  shades: { art: ['kkkkkkkkkkk', 'kkwkk.kkwkk', 'kkkkk.kkkkk', '.kkk...kkk.'], cols: { k: '#120a20', w: '#8fb0ff' } },
   camera: { art: ['...kkk...', 'kkkkkkkkk', 'kkkwwwkkk', 'kkwbbbwkk', 'kkwbbbwkk', 'kkkwwwkkk', 'kkkkkkkkk'], cols: { k: '#3a3454', w: '#d8d4e8', b: '#5aa9e6' } },
-  shirt: { art: ['..www...www..', '.wwwwwwwwwww.', 'wwwwwwwwwwwww', 'www.wwwww.www', '....wwwww....', '....wgwww....', '....wwwgw....', '....wgwww....', '....wwwww....'], cols: { w: '#b87ad8', g: '#5a7a1c' } },
 };
 /** Speech bubbles over people's heads, kept inside the picture on every screen size. */
 export function bubbles(ctx: Ctx, e: Env, lines: Line[]): void {
@@ -191,8 +182,8 @@ export function bubbles(ctx: Ctx, e: Env, lines: Line[]): void {
     const [hx, hy] = typeof l.by === 'function' ? l.by() : (() => { const [x] = (l.by as Actor).anchor('head'); return [x, (l.by as Actor).y + (l.by as Actor).lift - 158] as [number, number]; })();
     const shout = l.kind === 'shout', think = l.kind === 'think', k = shout && e.vw > 200 ? 2 : 1;
     const room = Math.min(e.vw - 26, shout ? 190 : 124);
-    const pic = l.icon ? ICONS[l.icon] : null, rows = pic ? [] : wrap(l.text ?? '', room / k), tw = pic ? pic.art[0].length * 2 : Math.max(...rows.map((r) => textWidth(r, k))), lh = 7 * k;
-    const w = tw + 12, h = pic ? pic.art.length * 2 + 10 : rows.length * lh + 9;
+    const pic = l.icon ? ICONS[l.icon] : null, rows = pic ? [] : wrap(l.text ?? '', room / k), tw = l.face ? 40 : pic ? pic.art[0].length * 2 : Math.max(...rows.map((r) => textWidth(r, k))), lh = 7 * k;
+    const w = tw + 12, h = l.face ? 48 : pic ? pic.art.length * 2 + 10 : rows.length * lh + 9;
     const vx = Math.round(hx - e.ox), vy = Math.round(hy - e.oy);
     if (vx < -4 || vx > e.vw + 4) continue; // the speaker is out of the picture: no bubble over somebody else's face
     const pop = e.T - l.at < 70 ? 3 : 0;
@@ -205,7 +196,8 @@ export function bubbles(ctx: Ctx, e: Env, lines: Line[]): void {
     const tx = Math.min(x + w - 10, Math.max(x + 6, vx - 2));
     if (think) { for (const [i, r] of [[0, 3], [1, 2]] as const) { ctx.fillStyle = ink; ctx.fillRect(tx - 1, y + h + 2 + i * 5, r + 2, r + 2); ctx.fillStyle = paper; ctx.fillRect(tx, y + h + 3 + i * 5, r, r); } }
     else for (let i = 0; i < 6; i++) { ctx.fillStyle = ink; ctx.fillRect(tx - 1, y + h + i, 8 - i, 1); ctx.fillStyle = paper; if (i < 5) ctx.fillRect(tx, y + h + i, 5 - i, 1); }
-    if (pic) sprite(ctx, pic.art, x + 6, y + 5, pic.cols, 2);
+    if (l.face) { ctx.fillStyle = '#ffd27a'; ctx.fillRect(x + 6, y + 4, 40, 40); portrait(ctx, l.face, x + 6, y + 4); if (pic) sprite(ctx, pic.art, x + 34, y + 32, pic.cols, 2); }
+    else if (pic) sprite(ctx, pic.art, x + 6, y + 5, pic.cols, 2);
     rows.forEach((r, i) => text(ctx, r, x + w / 2, y + 5 + i * lh, ink, { align: 'c', scale: k }));
   }
 }
@@ -239,6 +231,29 @@ export function drops(ctx: Ctx, e: Env, a: Actor, kind: 'tears' | 'sweat'): void
     const x = kind === 'tears' ? x0 + d * (4 + t * 3) : x0 + d * (10 + t * (8 + hash(i, 1) * 10)), y = kind === 'tears' ? y0 + 2 + t * 22 : y0 - 14 + hash(i, 2) * 10 + t * t * 26 - t * 8;
     ctx.fillStyle = '#7fd8ff'; ctx.fillRect(Math.round(x - e.ox), Math.round(y - e.oy), 2, 3); ctx.fillStyle = '#ffffff'; ctx.fillRect(Math.round(x - e.ox), Math.round(y - e.oy), 1, 1);
   }
+}
+
+/** Hearts floating from one place to another in a loose stream: attention, going somewhere. In set coordinates. */
+export function heartStream(ctx: Ctx, S: number, from: [number, number], to: [number, number], o: { n?: number; arc?: number; speed?: number; scale?: number } = {}): void {
+  const n = o.n ?? 9;
+  for (let i = 0; i < n; i++) {
+    const t = (S * (o.speed ?? 0.7) + i / n) % 1, wob = Math.sin(t * 9 + i * 2) * 6;
+    text(ctx, '♥', from[0] + (to[0] - from[0]) * t + wob, from[1] + (to[1] - from[1]) * t - Math.sin(t * Math.PI) * (o.arc ?? 30), i % 3 ? '#ff5f8c' : '#ffb0c8', { scale: o.scale ?? (i % 2 ? 2 : 1), align: 'c' });
+  }
+}
+/** A photo in a white border, with a face in it. */
+export function photo(ctx: Ctx, a: Actor, x: number, y: number, k = 1, bg = '#ffd27a'): void {
+  box(ctx, x - 3, y - 3, 40 * k + 6, 40 * k + 6, '#fffaf0', '#22163a'); ctx.fillStyle = bg; ctx.fillRect(Math.round(x), Math.round(y), 40 * k, 40 * k); portrait(ctx, a, x, y, k);
+}
+const PERSON = ['..###..', '.#####.', '.#####.', '..###..', '.......', '.#####.', '#######', '#######'];
+/** Why this is happening: your follower count rolls up to the number, before the story starts. */
+export function counter(ctx: Ctx, e: Env, at: number): void {
+  const T0 = 350, HIT = 1250, OUT = 1950;
+  if (e.T < T0 || e.T > OUT + 250) return;
+  const k = ramp(e.T, T0, HIT - T0), hit = e.T >= HIT, n = hit ? at : Math.min(at - 1, Math.floor(at * (0.9 + 0.1 * k)));
+  const s = n.toLocaleString('en-US'), z = Math.min(e.zoom === 2 ? 1 : 3, fitScale(at.toLocaleString('en-US'), 3, e.vw - 40)), w = textWidth(at.toLocaleString('en-US'), z) + 12 * z + 14, h = 8 * z + 10;
+  const x = Math.round(e.vw / 2 - w / 2), y = Math.round(e.vh * (e.vw > 200 ? 0.1 : 0.03) - 60 * (1 - ramp(e.T, T0, 220)) - 60 * ramp(e.T, OUT, 250)) - (hit && e.T < HIT + 90 ? 3 : 0), ink = hit ? '#ffffff' : '#22163a';
+  box(ctx, x, y, w, h, hit ? '#e0406a' : '#fffaf0', '#22163a'); sprite(ctx, PERSON, x + 7, y + 5, { '#': ink }, z); text(ctx, s, x + 7 + 10 * z, y + 5 + Math.round(1.5 * z), ink, { scale: z });
 }
 
 // ── Effects ──
@@ -305,10 +320,10 @@ export function shade(ctx: Ctx, e: Env, color: string, k: number): void {
   for (let y = 0; y < e.vh; y++) for (let x = 0; x < e.vw; x++) if (dither(x, y, k)) ctx.fillRect(x, y, 1, 1);
 }
 /** A dark row of heads along the bottom of a shot: the audience, some holding phones up. */
-export function audience(ctx: Ctx, S: number, x0: number, x1: number, y: number, o: { color?: string; rim?: string; phones?: number; bob?: number; seed?: number } = {}): void {
+export function audience(ctx: Ctx, S: number, x0: number, x1: number, y: number, o: { color?: string; rim?: string; phones?: number; bob?: number; seed?: number; /** The crowd thins out over this many pixels at each end, instead of stopping dead. */ taper?: number } = {}): void {
   const seed = o.seed ?? 1;
   for (let x = x0, i = 0; x < x1; i++) {
-    const r = 9 + Math.floor(hash(i, seed) * 4), up = Math.round(Math.max(0, Math.sin(S * 6 + i * 1.7)) * (o.bob ?? 1)), top = y - Math.floor(hash(i, seed, 2) * 9) - up;
+    const r = 9 + Math.floor(hash(i, seed) * 4), up = Math.round(Math.max(0, Math.sin(S * 6 + i * 1.7)) * (o.bob ?? 1)), thin = o.taper ? Math.max(0, 1 - Math.min(x - x0, x1 - x) / o.taper) : 0, top = y - Math.floor(hash(i, seed, 2) * 9) - up + Math.round(thin * thin * 44);
     ctx.fillStyle = o.rim ?? '#c86a98';
     disc(ctx, x, top - 1, r);
     ctx.fillStyle = o.color ?? '#160f28';

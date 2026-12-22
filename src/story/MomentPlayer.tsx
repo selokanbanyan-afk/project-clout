@@ -51,7 +51,7 @@ export function MomentPlayer({ moment, kicker, title, children, button = 'Keep g
     let alive = true, timer = 0;
     st.load(...allSets([tl])).then(() => {
       if (!alive) return;
-      st.play(tl, still ? tl.still : null);
+      st.play(tl, still ? stillAt(moment, 0) : null);
       setLoaded(true);
       // The picture leads: the parts and the title follow its clock.
       if (!still) timer = window.setInterval(() => {
@@ -114,5 +114,5 @@ export function MomentPlayer({ moment, kicker, title, children, button = 'Keep g
   );
 }
 
-/** With motion off, the picture for a part: a moment into it (or the cutscene's own still for the first). */
+/** With motion off, the picture for a part: a moment into it, so the parts stay in story order. */
 const stillAt = (m: ReadyMoment, i: number) => Math.min(m.beats[i] + 1600, m.tl.end!);
