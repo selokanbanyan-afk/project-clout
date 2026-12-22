@@ -17,6 +17,9 @@
 //   people and effects use; the camera keeps real time.
 // ─────────────────────────────────────────────────────────────
 
+import { playCue } from '../../audio/engine';
+import type { Sfx } from './sound';
+
 export type Ctx = CanvasRenderingContext2D;
 export type Cam = { x: number; y: number };
 export type Env = {
@@ -68,6 +71,10 @@ export type Timeline = {
   step: (dt: number, S: number, T: number) => void;
   /** Things that happen at a moment (real ms). */
   events: { at: number; run: () => void }[];
+  /** v0.9 (ADR-076): the card's sounds, a cue sheet in real ms (story/cinema/sound.ts). Played only while the card really plays. */
+  sfx?: Sfx[];
+  /** Also a sound for every shot that cuts in with a flash (`cutFlash`) or shakes (`thump`). Default true; false when the sheet covers them. */
+  autoSfx?: boolean;
   /** The still frame for Reduced/Off motion (real ms). */
   still: number;
   /** When the card's action is over (real ms): a click before this jumps here. Default: 2.5 s into the last shot. */
@@ -99,6 +106,8 @@ export class Stage {
   private ctx: Ctx;
   private half: [HTMLCanvasElement, Ctx];
   private T = 0; private S = 0; private eventIx = 0;
+  /** The card's sounds (sorted), and the moment they have been heard up to. */
+  private sounds: Sfx[] = []; private heardT = Infinity;
   private start = 0; private raf = 0; private frozen: number | null = null;
   private lastShot = -1; private cutAt = -1e9; private cutKind: Shot['cut'] = 'cut';
 
@@ -136,6 +145,10 @@ export class Stage {
     tl.reset();
     this.T = 0; this.S = 0; this.eventIx = 0; this.lastShot = -1; this.cutAt = -1e9;
     this.frozen = frozenAt;
+    // The card's sounds, in time order. Heard from the start of a real play only: a jump begins after
+    // `from`, and a frozen still (motion Off) or a snapshot hears nothing.
+    this.sounds = soundsOf(tl);
+    this.heardT = frozenAt !== null ? Infinity : from > 0 ? from - 1 : -1;
     if (frozenAt !== null) { this.advance(frozenAt); this.draw(); cancelAnimationFrame(this.raf); this.raf = 0; return; }
     if (from > 0) { this.advance(from); this.lastShot = this.shotAt(this.T); } // no flash or dip when jumping ahead
     this.start = performance.now() - from;
@@ -151,6 +164,13 @@ export class Stage {
     if (!tl || this.frozen !== null) return;
     const end = endOf(tl);
     if (this.T < end) this.play(tl, null, end);
+  }
+
+  /** The sounds whose moment came in this frame (never from play/finish/snapshot, which jump: no bursts). */
+  private hear(): void {
+    // A frame that jumped far (the tab was hidden, the page stalled) catches up silently: no burst.
+    if (this.T - this.heardT <= HEAR_CATCH_UP_MS) for (const s of this.sounds) if (s.at > this.heardT && s.at <= this.T) playCue(s.cue, 0, true);
+    this.heardT = this.T;
   }
 
   stop(): void { cancelAnimationFrame(this.raf); this.raf = 0; }
@@ -187,6 +207,7 @@ export class Stage {
     this.raf = requestAnimationFrame(this.loop);
     if (!this.tl) return;
     this.advance(Math.min(performance.now() - this.start, this.T + 250));
+    this.hear();
     this.draw();
   };
 
@@ -261,6 +282,18 @@ export class Stage {
       this.ctx.globalAlpha = 1;
     }
   }
+}
+
+/** A timeline's sounds in time order: its cue sheet, plus (unless autoSfx is false) a flash or a thump for shots that cut in with a flash or shake. */
+/** A frame that moved further than this (ms) plays no sounds (see hear). */
+const HEAR_CATCH_UP_MS = 120;
+
+export function soundsOf(tl: Timeline): Sfx[] {
+  const auto: Sfx[] = tl.autoSfx === false ? [] : tl.shots.flatMap((s) => [
+    ...(s.cut === 'flash' ? [{ at: s.at, cue: 'cutFlash' as const }] : []),
+    ...(s.shake ? [{ at: s.at, cue: 'thump' as const }] : []),
+  ]);
+  return [...(tl.sfx ?? []), ...auto].sort((a, b) => a.at - b.at);
 }
 
 /** When a card's action is over (see Timeline.end). */

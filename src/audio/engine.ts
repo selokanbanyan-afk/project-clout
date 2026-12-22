@@ -16,7 +16,7 @@
 // fails, every function here quietly does nothing.
 // ─────────────────────────────────────────────────────────────
 
-import { DEFAULT_CUE_GAP_MS, SFX, type CueId, type Note } from '../config/audioConfig';
+import { DEFAULT_CUE_GAP_MS, SFX, VOICES, type CueId, type Note, type Voice, type VoiceId } from '../config/audioConfig';
 import { getAudioSettings, subscribeAudioSettings, type AudioSettings } from './audioSettings';
 
 type Graph = { ctx: AudioContext; sfx: GainNode; music: GainNode; noise: AudioBuffer };
@@ -94,7 +94,7 @@ export function audioReady(): boolean {
   return graph?.ctx.state === 'running';
 }
 
-function playNote(g: Graph, n: Note, start: number): void {
+function playNote(g: Graph, n: Note, start: number, dest: AudioNode = g.sfx): void {
   const { ctx } = g;
   const t = start + (n.at ?? 0);
   const end = t + n.len;
@@ -103,7 +103,7 @@ function playNote(g: Graph, n: Note, start: number): void {
   amp.gain.setValueAtTime(0.0001, t);
   amp.gain.exponentialRampToValueAtTime(Math.max(0.0001, n.vol), t + 0.004);
   amp.gain.exponentialRampToValueAtTime(0.0001, end);
-  amp.connect(g.sfx);
+  amp.connect(dest);
   if (n.wave === 'noise') {
     const src = ctx.createBufferSource();
     src.buffer = g.noise;
@@ -128,8 +128,9 @@ function playNote(g: Graph, n: Note, start: number): void {
 /**
  * Play one sound effect now (or `delayMs` from now). Skipped when audio is not unlocked yet,
  * when effects are muted, or when the same cue played less than its `gap` ago.
+ * `ambient`: a cutscene's sound, which never makes a click hold back its tap (cuePlayedWithin).
  */
-export function playCue(id: CueId, delayMs = 0): void {
+export function playCue(id: CueId, delayMs = 0, ambient = false): void {
   const g = graph;
   if (!g || g.ctx.state !== 'running') return;
   const s = getAudioSettings();
@@ -141,7 +142,7 @@ export function playCue(id: CueId, delayMs = 0): void {
   const gap = ('gap' in def ? def.gap : undefined) ?? DEFAULT_CUE_GAP_MS;
   if (Math.abs(startsAt - (lastPlayed.get(id) ?? -Infinity)) < gap) return;
   lastPlayed.set(id, startsAt);
-  lastAnyCue = now;
+  if (!ambient) lastAnyCue = now;
   try {
     const start = g.ctx.currentTime + delayMs / 1000;
     for (const n of def.notes) playNote(g, n, start);
@@ -170,4 +171,47 @@ export function setAudioHidden(hidden: boolean): void {
   if (!g) return;
   if (hidden && g.ctx.state === 'running') g.ctx.suspend().catch(() => undefined);
   else if (!hidden && g.ctx.state !== 'running') g.ctx.resume().catch(() => undefined);
+}
+
+/** The blips for one line (pure, tested in voice.test.ts): one every `every` letters, timed to its letter, pitched by it. */
+export function voiceBlips(text: string, v: Voice, lettersPerSecond: number): Note[] {
+  const out: Note[] = [];
+  let letters = 0;
+  [...text].forEach((ch, i) => {
+    if (!/[\p{L}\p{N}]/u.test(ch)) return;
+    if (letters++ % v.every !== 0) return;
+    const step = v.steps[ch.toLowerCase().codePointAt(0)! % v.steps.length];
+    const f = v.f * 2 ** (step / 12);
+    out.push({ f, to: f * 0.94, at: i / lettersPerSecond, len: v.len, wave: v.wave, vol: v.vol });
+  });
+  return out;
+}
+
+/**
+ * A character "talks" while their line types itself: one pixel blip every few letters, timed to
+ * the letter that appears (letter i shows at i / lettersPerSecond). Everything is scheduled at once
+ * on the audio clock, through one volume knob; the returned stop() silences what hasn't played yet
+ * (the player clicked to finish the line, or the card closed). Same line, same tune: each blip's
+ * pitch comes from its letter.
+ */
+export function speak(text: string, voiceId: VoiceId, lettersPerSecond: number): () => void {
+  const g = graph;
+  const s = getAudioSettings();
+  if (!g || g.ctx.state !== 'running' || s.muted || s.sfx <= 0 || lettersPerSecond <= 0) return () => undefined;
+  const knob = g.ctx.createGain();
+  knob.connect(g.sfx);
+  const start = g.ctx.currentTime + 0.02;
+  try {
+    for (const n of voiceBlips(text, VOICES[voiceId], lettersPerSecond)) playNote(g, n, start, knob);
+  } catch { /* a voice failing never stops the line */ }
+  let stopped = false;
+  return () => {
+    if (stopped) return;
+    stopped = true;
+    // A short grace, so the last blip of a line that finished on its own isn't clipped.
+    const now = g.ctx.currentTime + 0.05;
+    knob.gain.setValueAtTime(1, now);
+    knob.gain.linearRampToValueAtTime(0, now + 0.03);
+    window.setTimeout(() => knob.disconnect(), 200);
+  };
 }

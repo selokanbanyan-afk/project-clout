@@ -338,6 +338,7 @@ html[data-motion='reduced'] .e2 .well.hit, html[data-motion='off'] .e2 .well.hit
 .e2 .rstars__word { font: 400 10px/1 var(--px); letter-spacing: .06em; text-transform: uppercase; white-space: nowrap; }
 .e2 .rstars--3 { background: rgba(255, 210, 63, .22); box-shadow: inset 0 0 0 1px rgba(255, 230, 140, .7), 0 0 16px rgba(255, 210, 63, .45); }
 @container app (max-width: 599px) { .e2 .rstar { font-size: 24px; } }
+/* The pop's timing (.15s, then .18s a star) is also STAR_POP_MS in config/audioConfig.ts (the star dings): change both together. */
 html:not([data-motion="off"]) .e2 .rstar.on { animation: rstar-pop .45s cubic-bezier(.3, 1.6, .5, 1) both; animation-delay: calc(.15s + var(--i) * .18s); }
 @keyframes rstar-pop { from { transform: scale(0) rotate(-40deg); opacity: 0; } to { transform: none; opacity: 1; } }
 @media (prefers-reduced-motion: reduce) { .e2 .rstar.on { animation: none !important; } }

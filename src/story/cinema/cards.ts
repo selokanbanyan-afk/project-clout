@@ -15,6 +15,7 @@
 // Safe to edit: times, camera points, who does what.
 // ─────────────────────────────────────────────────────────────
 
+import { at, beat, every } from './sound';
 import { findPerson, personCharacter } from '../../data/people';
 import type { RigCharacter } from '../../character/characterAssets';
 import { Actor } from './actor';
@@ -55,6 +56,8 @@ function card1(): Timeline {
       { id: '1b on board: the party', at: 5400, dur: 7000, set: d.set, from: { x: 380, y: 158 }, to: { x: 560, y: 160 }, focus: 600 },
     ],
     events: [{ at: 5400, run: () => d.royale.set('vlog', 'hyped') }],
+    // The sea, fireworks, the party heard from the water; then on board, loud.
+    sfx: [at(200, 'waveWash'), at(2600, 'waveWash'), at(900, 'firework'), at(2300, 'firework'), at(3900, 'firework'), ...beat(0, 5400, true), at(5400, 'cheer'), ...beat(5400, 60000)],
     step: (dt, S) => d.step(dt, S),
     still: 3800,
     reset: () => { d.reset(); d.waiter.visible = false; d.royale.set('wave', 'happy'); },
@@ -76,6 +79,8 @@ function card2(): Timeline {
       { at: 0, run: () => { target = 330; } },
       { at: 4200, run: () => { target = 420; d.wobble = 1; } },
     ],
+    // Your steps under the beat, the glasses clinking; closer, they rattle.
+    sfx: [...beat(0, 60000), ...every('step', 150, 4200, 600), at(1200, 'clink'), at(3000, 'clink'), ...every('rattle', 4300, 10200, 1300)],
     step: (dt, S) => { d.step(dt, S); if (!carryWalk(waiter, target, 52, dt, S)) waiter.set('carry'); },
     still: 3600,
     reset: () => {
@@ -122,6 +127,8 @@ function card3(): Timeline {
       // The back foot comes up, and the cable comes with it.
       { at: 6300, run: () => { target = waiter.x; waiter.set('carryB', 'shocked'); d.snag = true; d.wobble = 3; } },
     ],
+    // Her phone: rec, likes. You walk up; the cable catches; everything wobbles. The party slows with the picture.
+    sfx: [...beat(0, 4800), at(100, 'recBeep'), at(700, 'likePop'), at(1200, 'likePop'), at(1900, 'likePop'), ...every('step', 2700, 4800, 600), at(6300, 'snag'), at(6400, 'rattle'), at(7000, 'rattle')],
     step: (dt, S) => { d.step(dt, S); if (!d.snag && !carryWalk(waiter, target, 42, dt, S)) waiter.set('carry'); },
     still: 7000,
     end: 7400,
@@ -186,6 +193,9 @@ function card5(): Timeline {
       } },
       { at: SPLASH_AT + 900, run: () => { sinker.set('flail', 'shocked'); } },
     ],
+    // A scuffle at the rail, the long fall, the splash, then under: bubbles, muffled.
+    sfx: [at(0, 'step'), at(250, 'step'), at(500, 'thump'), at(FALL_AT, 'fall'), at(Math.round(SPLASH_AT), 'splash'), ...every('bubbles', SPLASH_AT + 1200, SPLASH_AT + 7000, 1500)].map((s) => ({ ...s, at: Math.round(s.at) })),
+    autoSfx: false,
     step: (dt, S, t) => {
       T = t;
       for (const a of [me, guard, sinker]) a.step(S);
@@ -210,6 +220,8 @@ function card6(): Timeline {
     set: DAWN,
     shots: [{ id: '6 dawn', at: 0, dur: 12000, cut: 'dip', from: { x: 420, y: 150 }, to: { x: 480, y: 146 }, focus: 450 }],
     events: [], step: () => {}, still: 4000, reset: () => {},
+    // The post on the phone (ColdOpen's DOM: views roll 0.7–3.1 s, the screen cracks at 3.4 s).
+    sfx: [...every('ping', 700, 3100, 400), at(3400, 'crack')],
   };
 }
 
@@ -235,6 +247,8 @@ function card7(): Timeline {
       { at: 7800, run: () => { me.back = false; me.set('stand', 'sad'); } },
       { at: 8200, run: () => { brian.set('pockets', 'smile'); } },
     ],
+    // The harbour at 3 a.m.: water, a gull, Brian's footsteps; he sees you; a warm note as he stays.
+    sfx: [at(300, 'waveWash'), at(1800, 'gull'), at(3300, 'waveWash'), ...every('step', 600, 4500, 550), at(4700, 'surprise'), at(8200, 'warm')],
     step: (_dt, S) => { me.step(S); brian.step(S); },
     still: 9000,
     reset: () => {

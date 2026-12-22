@@ -21,6 +21,7 @@
 // off only the chapter card shows (the story still plays).
 // ─────────────────────────────────────────────────────────────
 
+import { speak } from '../audio/engine';
 import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode, type RefObject } from 'react';
 import { useGameState } from '../app/useGameState';
 import { askConfirm } from '../components/ConfirmDialog';
@@ -213,6 +214,11 @@ function TalkCard({ state, stepId, after }: { state: GameState; stepId: Tutorial
     const b = window.setTimeout(() => setReady(true), NEXT_DELAY_MS);
     return () => { window.clearTimeout(a); window.clearTimeout(b); };
   }, [i, answer]); // eslint-disable-line react-hooks/exhaustive-deps
+  // Brian talks while his line types (pixel blips, audio/engine.speak); a click that finishes the line, or a new line, stops him.
+  useEffect(() => {
+    if (typed || still) return;
+    return speak(line.text, 'brian', TYPE_RATE);
+  }, [typed, i, answer]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => {
     const before = document.activeElement as HTMLElement | null;
     next.current?.focus({ preventScroll: true });

@@ -11,6 +11,7 @@
 
 import { toNeon, type RigCharacter } from '../../../character/characterAssets';
 import { Actor, type Light } from '../actor';
+import type { Sfx } from '../sound';
 import { dither, hash, type Ctx, type Env, type LayerDef, type SetDef, type Shot, type Timeline } from '../engine';
 
 export type RGB = [number, number, number];
@@ -85,6 +86,8 @@ export function street(hour: Hour, people: Actor[], ground?: LayerDef['draw'], a
 // ── A cutscene from its parts ──
 export type Parts = {
   set: SetDef; shots: Shot[]; beats: number[]; people: Actor[];
+  /** The moment's sounds (story/cinema/sound.ts). */
+  sfx?: Sfx[];
   /** Puts everyone in place (also when it is played again). */
   start: () => void;
   at?: [number, () => void][];
@@ -97,7 +100,7 @@ export function moment(p: Parts): Moment {
   return {
     beats: p.beats,
     tl: {
-      set: p.set, shots: p.shots, slow: p.slow, still: p.still, end: p.end, hud: p.hud,
+      set: p.set, shots: p.shots, slow: p.slow, still: p.still, end: p.end, hud: p.hud, sfx: p.sfx,
       events: (p.at ?? []).map(([at, run]) => ({ at, run })).sort((a, b) => a.at - b.at),
       step: (dt, S, T) => { for (const a of p.people) a.step(S); p.step?.(dt, S, T); },
       reset: () => { for (const a of p.people) { a.clear(); a.visible = true; a.back = false; a.flip = false; a.wet = 0; } p.start(); },

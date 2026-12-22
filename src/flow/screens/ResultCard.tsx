@@ -7,6 +7,7 @@
 // ─────────────────────────────────────────────────────────────
 
 import type { PanelRequest } from '../../app/panelTypes';
+import { STAR_POP_MS } from '../../config/audioConfig';
 import { useGameState } from '../../app/useGameState';
 import { PlayerShot } from '../../character/PersonPic';
 import { Button } from '../../components/Button';
@@ -72,7 +73,7 @@ export function ResultCard({ result, onOpen }: { result: ActionResult; onOpen: (
       {/* What changed, large on a tinted panel: net cash first, then fans, haters and Heat; rewards as chips. */}
       <div className="hero-panel">
         {/* v0.9: the numbers count up once the stars have popped (rstar-pop: .15 s + .18 s a star, .45 s each). */}
-        <ChangeList change={{ ...result.change, money: net }} moneyLabel={moneyLabel} hero countDelay={result.mode === 'auto' || result.hangout ? 200 : 150 + 180 * Math.max(0, (result.stars ?? 0) - 1) + 250} />
+        <ChangeList change={{ ...result.change, money: net }} moneyLabel={moneyLabel} hero countDelay={result.mode === 'auto' || result.hangout ? 200 : STAR_POP_MS.first + STAR_POP_MS.step * Math.max(0, (result.stars ?? 0) - 1) + STAR_POP_MS.finish} />
         {result.heat && result.heat.length > 0 && (
           <div className="change-row">
             {result.heat.map((h, i) => (

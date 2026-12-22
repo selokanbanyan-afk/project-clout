@@ -12,7 +12,7 @@
 // A replaced game (a new game, a loaded save) is not a change: silent.
 // ─────────────────────────────────────────────────────────────
 
-import { CUE_STAGGER_MS, VAN_SHAKE_MS, type CueId } from '../config/audioConfig';
+import { CUE_STAGGER_MS, STAR_POP_MS, VAN_SHAKE_MS, type CueId } from '../config/audioConfig';
 import { getHeatBand } from '../game/selectors';
 import type { GameState } from '../game/types';
 import { HEAT_BANDS } from '../config/gameConfig';
@@ -37,7 +37,18 @@ export function cuesFor(prev: GameState, next: GameState, opts: { calm: boolean 
         break;
       case 'result': {
         const reach = b.result.post?.reach;
-        out.push({ id: reach === 'viral' || reach === 'mega' ? 'viral' : 'result' });
+        const viral = reach === 'viral' || reach === 'mega';
+        const stars = b.result.stars;
+        if (b.result.mode === 'manual' && typeof stars === 'number') {
+          // A played mini-game: a ding as each star pops on the result card, then a finish that
+          // says how it went (3, 2, 1 or 0 stars each sound different). A viral post adds its fanfare after.
+          const n = Math.max(0, Math.min(3, Math.round(stars)));
+          // With motion Off the stars are simply there (no pop), so only the finish plays, at once.
+          if (!opts.calm) for (let k = 0; k < n; k++) out.push({ id: (['star1', 'star2', 'star3'] as const)[k], delayMs: STAR_POP_MS.first + k * STAR_POP_MS.step });
+          const finish = opts.calm ? 0 : STAR_POP_MS.first + Math.max(0, n - 1) * STAR_POP_MS.step + STAR_POP_MS.finish;
+          out.push({ id: (['stars0', 'stars1', 'stars2', 'stars3'] as const)[n], delayMs: finish });
+          if (viral) out.push({ id: 'viral', delayMs: finish + STAR_POP_MS.viral });
+        } else out.push({ id: viral ? 'viral' : 'result' });
         break;
       }
       case 'celebration': out.push({ id: 'fanfare' }); break;

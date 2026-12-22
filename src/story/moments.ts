@@ -4,6 +4,7 @@
 // This file fills in the names and the people from the game.
 // ─────────────────────────────────────────────────────────────
 
+import { at as at_, every } from './cinema/sound';
 import type { RigCharacter } from '../character/characterAssets';
 import { kitWardrobe, lookFromV06, rigCharacter } from '../data/character';
 import { findClothing, wearKey } from '../data/clothing';
@@ -61,7 +62,11 @@ function ready(state: GameState, make: Make | undefined, words: MomentWords | un
   if (!make || !words) return null;
   const { cast, fill } = castOf(state, words), m = make(cast), hud = m.tl.hud;
   // Every cutscene opens with the reason for it: the follower count reaching its number. (The first one IS that story.)
-  if (at !== 100) m.tl.hud = (ctx, e) => { hud?.(ctx, e); counter(ctx, e, at); };
+  if (at !== 100) {
+    m.tl.hud = (ctx, e) => { hud?.(ctx, e); counter(ctx, e, at); };
+    // The counter's sound: ticks as it rolls in (0.35 s), a coin as it lands (1.25 s; kit.counter).
+    m.tl.sfx = [...(m.tl.sfx ?? []), ...every('likePop', 350, 1250, 150), at_(1250, 'coin')];
+  }
   return { ...m, about: fill(words.about) };
 }
 export const tierMoment = (state: GameState, tier: string) => ready(state, TIER_MOMENTS[tier], TIER_WORDS[tier], FOLLOWER_TIERS.find((t) => t.name === tier)?.minFollowers ?? 0);

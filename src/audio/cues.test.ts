@@ -3,7 +3,7 @@
 import { describe, expect, it } from 'vitest';
 import { createInitialState } from '../game/store';
 import type { GameState } from '../game/types';
-import { CUE_STAGGER_MS, SFX, VAN_SHAKE_MS } from '../config/audioConfig';
+import { CUE_STAGGER_MS, SFX, STAR_POP_MS, VAN_SHAKE_MS } from '../config/audioConfig';
 import { cuesFor } from './cues';
 
 const base = (): GameState => createInitialState('new');
@@ -33,6 +33,25 @@ describe('cuesFor', () => {
     expect(ids(s, result())).toEqual(['result']);
     expect(ids(s, result('popular'))).toEqual(['result']);
     expect(ids(s, result('mega'))).toEqual(['viral']);
+  });
+
+  it('a played mini-game: a ding per star as they pop, then a finish that differs for 3, 2, 1 and 0 stars', () => {
+    const s = base();
+    const played = (stars: number, reach?: string): GameState => ({ ...s, flow: { phase: 'result', result: { mode: 'manual', stars, post: reach ? { reach } : undefined } as never } });
+    const { first, step, finish } = STAR_POP_MS;
+    expect(cuesFor(s, played(3))).toEqual([
+      { id: 'star1', delayMs: first }, { id: 'star2', delayMs: first + step }, { id: 'star3', delayMs: first + 2 * step },
+      { id: 'stars3', delayMs: first + 2 * step + finish },
+    ]);
+    expect(ids(s, played(2))).toEqual(['star1', 'star2', 'stars2']);
+    expect(ids(s, played(1))).toEqual(['star1', 'stars1']);
+    expect(cuesFor(s, played(0))).toEqual([{ id: 'stars0', delayMs: first + finish }]);
+    expect(ids(s, played(3, 'viral'))).toEqual(['star1', 'star2', 'star3', 'stars3', 'viral']);
+    // Motion Off: the stars are just there, so only the finish, at once.
+    expect(cuesFor(s, played(2), { calm: true })).toEqual([{ id: 'stars2', delayMs: 0 }]);
+    // Automatic (no mini-game) keeps the plain result sound.
+    const auto: GameState = { ...s, flow: { phase: 'result', result: { mode: 'auto' } as never } };
+    expect(ids(s, auto)).toEqual(['result']);
   });
 
   it('event choices sound good or bad', () => {
