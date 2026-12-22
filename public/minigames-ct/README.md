@@ -1,0 +1,40 @@
+# Clout Tycoon mini-games: our own, in the package's style
+
+Games we made ourselves, built like the lead's mini-game package (`public/minigames/`): classic scripts that attach to
+`window.MiniGames`, use the package's `core.js` helpers and the same character rig, and run in the same shadow root with the
+package's `minigames.css`. **Unlike the package, these files are ours: safe to edit.**
+
+- `src/quick-change.js`: Quick Change (Outfit transition). Cut on the move and one outfit becomes the next.
+- `src/mystery-box.js`: Mystery Box (Unboxing, filmed). Shake, peel, lift; then the find comes out. The find is given by the
+  game (`options.find`) and is the very one the action then opens (`game/shopping.ts` `filmRng`).
+- `src/taste-test.js`: Too Hot to Handle (Taste test). Bite through the dishes, keep the heat in the gold band; Sip cools.
+- `src/game-clip.js`: Clip That (Funny game clip). Clip after the funny moment, before it slides out of the replay.
+- `src/flat-lay.js`: Flat Lay (Gifted post). Lay out the brand's product and props to meet the brand's asks.
+- `src/gotcha.js`: Gotcha (Prank video). Bait on a string: reel them onto the X, not too close and not too far.
+- `src/last-rep.js`: Last Rep (Workout challenge). Hold to push, let go to breathe; hit the number without burning out.
+- `src/kit.js`: the shared frame (card, stage, clock, words, input, the end). The games below and Gotcha are built on it:
+  start a new one by copying the smallest, `double-act.js`. `time` is the most seconds a round may take (45 at most).
+- `src/strike-a-pose.js`: Paid photoshoot.
+- `src/art-director.js`: Lookbook shoot.
+- `src/stack-up.js`: Charity drive.
+- `src/live-wire.js`: Festival crew.
+- `src/towel-toss.js`: Gym front desk.
+- `src/push-your-luck.js`: Casino promo.
+- `src/high-note.js`: Open mic.
+- `src/pop-up-panic.js`: Internet café.
+- `src/on-the-grill.js`: Street food stall.
+- `src/exact-change.js`: Pop-up stall.
+- `src/outrun.js`: Hide from the haters.
+- `src/damage-control.js`: Damage-control livestream.
+- `src/sound-alike.js`: Copyright appeal.
+- `src/sneak-in.js`: Sneak into the landmark.
+- `src/here-kitty.js`: Find the runaway pet.
+- `src/double-act.js`: Expansion.
+- `src/fresh-coat.js`: Rebrand reveal.
+- `src/copycat.js`: Dance-off, and some duels.
+- `src/merch-drop.js`: Merch drop.
+- `minigames-ct.css`: the few extra rules (`ct-` names, all under `.mg-host`).
+
+They are listed in `PACKAGE_GAMES` in `src/data/minigames.ts` with `own: true`, and loaded by `src/flow/minigames/PackageGame.tsx`.
+
+To play one on its own: `npm run dev`, then `/ui-lab/minigames.html?g=stackUp&l=0.4` (`g` from `PACKAGE_GAMES`, `l` the level, 0 to 1).

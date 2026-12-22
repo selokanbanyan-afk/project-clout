@@ -36,11 +36,12 @@ import { useGameState } from '../../app/useGameState';
 import { CT, toNeon, type RigCharacter } from '../../character/characterAssets';
 import { kitWardrobe, rigCharacter } from '../../data/character';
 import type { LocationId } from '../../data/locations';
-import { PACKAGE_ART, PACKAGE_BACKDROP, PACKAGE_GAMES, PACKAGE_PLACE, QUIET_AT_HOME, type BackdropPattern, type GameId } from '../../data/minigames';
+import { PACKAGE_ART, PACKAGE_BACKDROP, PACKAGE_GAMES, PACKAGE_LEVEL_MAX, PACKAGE_PLACE, QUIET_AT_HOME, type BackdropPattern, type GameId } from '../../data/minigames';
 import { findPerson, personCharacter } from '../../data/people';
 import type { GameState, OwnedPet } from '../../game/types';
 import { capture } from '../../world/capture';
 import { playerPlace } from '../../world/PostPicture';
+import { playerOutfits } from '../../world/VideoPlayer';
 import { lightFor, loadScene, type PlaceSpec } from '../../world/scene';
 import type { GameContext, GameProps } from './kit';
 
@@ -147,12 +148,14 @@ async function patternBackdrop(pic: string, pattern: BackdropPattern): Promise<{
 const rigLook = (c: RigCharacter) => toNeon(c).character;
 
 const BASE = `${import.meta.env.BASE_URL}minigames/`;
+/** Our own games in the package's style (safe to edit): public/minigames-ct/. */
+const OWN = `${import.meta.env.BASE_URL}minigames-ct/`;
 const loaded = new Map<string, Promise<void>>();
 const win = globalThis as unknown as { CTRig?: unknown; MiniGames?: MiniGamesGlobal; MG_ART?: Record<string, string> };
 
 /** Loads a classic script once (later calls share the same promise). */
-function script(file: string): Promise<void> {
-  const src = `${BASE}src/${file}.js`;
+function script(file: string, dir = BASE): Promise<void> {
+  const src = `${dir}src/${file}.js`;
   let hit = loaded.get(src);
   if (!hit) {
     hit = new Promise<void>((ok, fail) => {
@@ -179,9 +182,13 @@ function isolate(outer: HTMLElement): HTMLElement {
   const link = document.createElement('link');
   link.rel = 'stylesheet';
   link.href = `${BASE}minigames.css`;
+  // Our own games' few extra rules, all under .mg-host .ct-… (nothing the package uses).
+  const own = document.createElement('link');
+  own.rel = 'stylesheet';
+  own.href = `${OWN}minigames-ct.css`;
   const host = document.createElement('div');
   host.className = 'mg-host';
-  root.append(link, host);
+  root.append(link, own, host);
   // The games take Space and Enter only when the page or their own element has focus. Inside a shadow
   // root a clicked button reports the outer element instead, so a pointer click hands focus back.
   root.addEventListener('pointerup', () => (root.activeElement as HTMLElement | null)?.blur?.());
@@ -294,7 +301,8 @@ export async function loadPackageGame(game: GameId): Promise<PackageGameApi> {
   await script('core');
   hookPictures();
   await script('props');
-  await script(entry.file);
+  if (entry.own) await script('kit', OWN); // the shared frame of our own games
+  await script(entry.file, entry.own ? OWN : BASE);
   // Silkscreen is drawn inside some canvases: wait for it (the game already self-hosts it).
   await document.fonts?.load('700 10px Silkscreen').catch(() => undefined);
   const api = win.MiniGames?.[entry.global];
@@ -311,7 +319,7 @@ function petFor(pet: OwnedPet | undefined): unknown {
 
 /** Makes the component for one package game (same props as every mini-game). */
 export function packageGame(game: GameId) {
-  return function PackageGame({ level, ctx, done }: GameProps) {
+  return function PackageGame({ level, twist, ctx, done }: GameProps) {
     const state = useGameState();
     const host = useRef<HTMLDivElement>(null);
     const finished = useRef(false);
@@ -334,10 +342,16 @@ export function packageGame(game: GameId) {
         // v0.10: the package's own blips follow the game's Effects setting (on/off only: it has its own audio).
         if (win.MiniGames?.core) win.MiniGames.core.sound = sfxAudible();
         mounted = api.mount(target, {
-          level,
+          level: Math.min(level, PACKAGE_LEVEL_MAX[game] ?? 1),
+          twist: twist ?? undefined,
           character: rigLook(rigCharacter(state.look, kitWardrobe(state.wardrobe.equipped)) as RigCharacter),
           pet: petFor(state.owned.pets[0]),
           partner: partner ? rigLook(personCharacter(partner) as RigCharacter) : undefined,
+          // Quick Change: the outfits to change between, the worn one first. Mystery Box: the find in the box.
+          outfits: game === 'quickChange' ? playerOutfits(state, 4).map(rigLook) : undefined,
+          find: ctx.find,
+          topic: ctx.topic,
+          brand: ctx.brandId ? { id: ctx.brandId, name: ctx.brand } : undefined,
           // Content games take their picture by name: ours when the engine drew it, else the package's nearest
           // (job games ask for their own picture names and ignore this).
           place: backdrop?.pic ?? (ctx.location ? PACKAGE_PLACE[ctx.location] : undefined),
