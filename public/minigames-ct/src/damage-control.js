@@ -2,11 +2,15 @@
 // comments has a mood or two; every answer is strong against one mood and weak against another, and saying the same thing
 // twice sounds scripted. The next waves are shown, so you can plan. SAFE TO EDIT.
 (function (root) {
-  const MG = root.MiniGames, C = MG.core, K = MG.kit, { any, clamp, shuffle } = C, FEET = 208;
+  const MG = root.MiniGames, C = MG.core, K = MG.kit, ART = MG.art, { any, clamp, shuffle } = C, FEET = 208;
   const MOOD = { angry: { n: 'Angry', c: '#d33344', l: '#ff9d92' }, rumour: { n: 'Rumour', c: '#6545aa', l: '#b898ee' }, mocking: { n: 'Mocking', c: '#d98a1c', l: '#ffd858' } };
   const SAY = { angry: ['“Unfollowed.”', '“Explain yourself.”', '“I had your poster!”'], rumour: ['“My cousin was there.”', '“There’s a video.”', '“It’s all fake.”'], mocking: ['“lol. lmao, even.”', '“New sound just dropped.”', '“Someone draw this.”'] };
   const MOVES = [{ id: 'sorry', n: 'Own it', hit: 'angry', weak: 'rumour', pose: 'chin_up', face: 'sad' }, { id: 'proof', n: 'Show proof', hit: 'rumour', weak: 'mocking', pose: 'present', face: 'neutral' }, { id: 'joke', n: 'Laugh along', hit: 'mocking', weak: 'angry', pose: 'shrug', face: 'silly' }, { id: 'breathe', n: 'Breathe', pose: 'relaxed', face: 'asleep' }];
-  const icon = (g, m, x, y) => { const M = MOOD[m]; K.panel(g, x, y, 26, 24, M.c, M.l); g.fillStyle = '#fff'; const px = { angry: '1.....1|.1...1.|..1.1..|.......|.11111.|1.....1', rumour: '.11111.|1.....1|.....1.|...11..|.......|...1...', mocking: '1.1.1.1|.......|1.....1|.11111.|..111..|.......' }[m].split('|'); px.forEach((r, j) => [...r].forEach((c, i) => { if (c === '1') g.fillRect(x + 6 + i * 2, y + 6 + j * 2, 2, 2); })); };
+  const FACE = { angry: '1.....1|.1...1.|..1.1..|.......|.11111.|1.....1', rumour: '.11111.|1.....1|.....1.|...11..|.......|...1...', mocking: '1.1.1.1|.......|1.....1|.11111.|..111..|.......' }, px0 = (g, m, x, y) => FACE[m].split('|').forEach((r, j) => [...r].forEach((c, i) => { if (c === '1') g.fillRect(x + i * 2, y + j * 2, 2, 2); }));
+  // the bars' dark strip, and a phone that shows what is coming
+  const hud = () => ART.keep('hud', 288, 33, g => { const R = ART.r; R(g, '#1d1a33', 0, 0, 288, 30); R(g, '#2e2c4d', 0, 0, 288, 2); R(g, '#454569', 0, 28, 288, 1); R(g, K.INK, 0, 29, 288, 2); R(g, 'rgba(20,14,44,.3)', 0, 31, 288, 2); });
+  const phone = () => ART.keep('phone', 70, 92, g => { const R = ART.r; ART.block(g, 0, 0, 70, 90, ART.NIGHT); R(g, '#120e24', 4, 4, 62, 78); R(g, '#2a2a55', 5, 5, 60, 76); R(g, '#353670', 5, 5, 60, 14); R(g, '#4a4b8a', 5, 19, 60, 1); R(g, '#63668c', 28, 84, 14, 2); ART.shine(g, 5, 5, 60, 76, [[44, 12]], '#ffffff', .08); });
+  const icon = (g, m, x, y) => { const M = MOOD[m]; K.panel(g, x, y, 26, 24, M.c, M.l); g.fillStyle = 'rgba(255,255,255,.55)'; g.fillRect(x + 3, y + 3, 5, 1); g.fillStyle = 'rgba(27,16,58,.35)'; px0(g, m, x + 7, y + 7); g.fillStyle = '#fff'; px0(g, m, x + 6, y + 6); };
   K.game('damageControl', {
     id: 'damage', name: 'Damage Control', time: 45, cap: 'Damage-control livestream', place: 'rooftop-evening',
     how: 'Calm the comments before they finish you. Own it calms Angry, proof ends a Rumour, laughing along disarms Mocking. Each one makes another mood worse.',
@@ -29,10 +33,10 @@
       frame(dt) { shake -= dt; if (s.over) return; if (wait > 0) { if ((wait -= dt) <= 0) { if (rage <= 0 || trust <= 0) return finish(); queue.shift(); queue.push(wave()); move = null; open(); } } else if ((left -= dt) <= 0) { trust = Math.max(0, trust - 18); s.pop('Dead air', 144, 72, K.RED); C.sfx('bad'); wait = .7; last = ''; } },
       paint(g) {
         s.bg(.3); const m = queue[0]; s.draw(s.me, move ? move.pose : charge ? 'power' : 'stand', move ? move.face : charge ? 'smug' : 'neutral', 68, FEET); s.draw(foe, rage <= 0 ? 'clap' : m[0] === 'mocking' ? 'point' : m[0] === 'angry' ? 'crossed' : 'think', rage <= 0 ? 'happy' : m[0] === 'mocking' ? 'silly' : m[0] === 'angry' ? 'angry' : 'smug', 222 + (shake > 0 ? Math.round(Math.sin(shake * 60) * 3) : 0), FEET);
-        g.fillStyle = 'rgba(20,14,44,.78)'; g.fillRect(0, 0, 288, 30); s.bar(12, 18, 108, 7, trust / 100, trust > 35 ? K.GREEN : K.RED); s.bar(168, 18, 108, 7, rage / 100, '#ff7a5a'); g.font = '700 10px Silkscreen, monospace'; g.fillStyle = '#fff'; g.fillText('TRUST', 11, 12); g.textAlign = 'right'; g.fillText('OUTRAGE', 277, 12); g.textAlign = 'left';
+        g.drawImage(hud(), 0, 0); s.bar(12, 18, 108, 7, trust / 100, trust > 35 ? K.GREEN : K.RED); s.bar(168, 18, 108, 7, rage / 100, '#ff7a5a'); g.font = '700 10px Silkscreen, monospace'; g.fillStyle = '#fff'; g.fillText('TRUST', 11, 12); g.textAlign = 'right'; g.fillText('OUTRAGE', 277, 12); g.textAlign = 'left';
         // this wave (big), then the next two (dimmed)
         const box = (w, x, y, a) => { g.globalAlpha = a; w.forEach((q, i) => icon(g, q, x + i * 28, y)); g.globalAlpha = 1; }; const w0 = m.length * 28; K.panel(g, 144 - w0 / 2 - 4, 72, w0 + 6, 34, K.PAPER, '#fff'); box(m, 144 - w0 / 2, 77, 1); s.bar(120, 110, 48, 4, left / TURN, left > 2 ? K.GOLD : K.RED);
-        g.fillStyle = 'rgba(20,14,44,.7)'; g.fillRect(114, 128, 60, 74); g.fillStyle = '#cfd6ea'; g.textAlign = 'center'; g.fillText('NEXT', 144.5, 138); g.textAlign = 'left'; [1, 2].forEach(i => box(queue[i], 144 - queue[i].length * 14 + 1, 114 + i * 29, i === 1 ? .95 : .7));
+        g.drawImage(phone(), 109, 122); g.fillStyle = '#cfd6ea'; g.textAlign = 'center'; g.fillText('NEXT', 144.5, 138); g.textAlign = 'left'; [1, 2].forEach(i => box(queue[i], 144 - queue[i].length * 14 + 1, 114 + i * 29, i === 1 ? .95 : .7));
       },
       timeout: finish, play, peek: () => ({ power: MOVES.map((m, i) => i < 3 ? power(m) : 0), charge, last, rage, trust, wait, queue, next: MOVES.slice(0, 3).map(m => queue[1].reduce((k, w) => k * (w === m.hit ? 2 : w === m.weak ? .5 : 1), 1)) })
     };

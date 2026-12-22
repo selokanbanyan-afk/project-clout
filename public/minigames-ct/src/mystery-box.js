@@ -4,7 +4,7 @@
 // The find is given (options.find): it is the one the action opens with the same numbers, so what comes out of the
 // box here is what you get. Without one (a test page) it shows a pet. SAFE TO EDIT (it is not the package).
 (function (root) {
-  const CT = root.CTRig, MG = root.MiniGames, C = MG.core, { el, clamp, rnd, any } = C;
+  const CT = root.CTRig, MG = root.MiniGames, C = MG.core, ART = MG.art, { el, clamp, rnd, any } = C;
   const W = 288, H = 216, STRIP = 16, SX = 76, FEET = 206, MID = W / 2, TABLE = 170, INK = '#2d2438';
   const RAYS = { Common: ['#c8cfe6', '#ffffff'], Rare: ['#4686de', '#c0deff'], Epic: ['#8d69d2', '#e2d1ff'], Legendary: ['#f7b92c', '#fff1a6'] };
   const REACT = { Common: ['clap', 'smile'], Rare: ['heart_hands', 'happy'], Epic: ['cheer', 'hyped'], Legendary: ['cheer', 'shocked'] };
@@ -45,18 +45,23 @@
       const swingAt = () => Math.sin(swing.k * Math.PI * 2);
 
       // ---------- drawing ----------
+      // the parcel, its lid and the table: painted once, with corrugated edges, a printed label and the "this way up" arrows
+      const CARD = ['#6b3a26', '#8c4e37', '#b9783f', '#d59257', '#f0bc7f'];
+      const carton = () => ART.keep('carton', 66, 44, g => { const R = ART.r; ART.block(g, 0, 0, 66, 44, CARD, INK); ART.speck(g, 3, 6, 58, 34, ['#c98a4b', '#a86a38'], 46, 6, 4, 1); R(g, '#a5653a', 52, 2, 1, 40); g.globalAlpha = .4; R(g, '#8c4e37', 53, 2, 11, 40); g.globalAlpha = 1; for (let y = 5; y < 42; y += 3) R(g, '#c98a4b', 62, y, 2, 1); R(g, '#8c4e37', 4, 27, 21, 13); R(g, '#fff4e2', 4, 26, 20, 13); R(g, '#e05a4a', 4, 26, 20, 3); for (const [y, w] of [[31, 13], [33, 9]]) R(g, '#8a5136', 6, y, w, 1); for (let i = 0; i < 9; i++) if (i % 3 !== 1) R(g, INK, 6 + i * 2, 35, 1, 3); for (const x of [43, 48]) { R(g, '#8c4e37', x + 1, 29, 1, 8); R(g, '#8c4e37', x, 30, 3, 1); R(g, '#8c4e37', x - 1, 31, 5, 1); } R(g, '#8c4e37', 42, 38, 10, 1); });
+      const lidPic = () => ART.keep('lid', 72, 14, g => { const R = ART.r; ART.block(g, 0, 0, 72, 14, ['#8c4e37', '#a5653a', '#c98a4b', '#e0a868', '#ffd9a4'], INK); for (let x = 5; x < 68; x += 4) R(g, '#b9783f', x, 9, 2, 1); });
+      const bench = () => ART.keep('bench', W - 104, H - TABLE + 4, (g, w, h) => { const R = ART.r; for (const x of [12, w - 24]) ART.block(g, x, 6, 12, h, ART.WOOD); g.globalAlpha = .45; R(g, '#3a1c20', 13, 9, 10, 5); R(g, '#3a1c20', w - 23, 9, 10, 5); g.globalAlpha = 1; ART.block(g, 0, 0, w, 11, ART.WOOD); R(g, ART.WOOD[4], 3, 2, w - 7, 1); ART.speck(g, 4, 4, w - 10, 4, [ART.WOOD[1], ART.WOOD[3]], 18, 5, 12, 1); });
       function drawBox(x, y, tilt, lift) {
         g.save(); g.translate(Math.round(x), Math.round(y)); g.rotate(tilt);
         const bw = 64, bh = 42;
         if (lift > 0 && state !== 'reveal') { g.globalAlpha = clamp(lift * 1.4, 0, 1); for (let i = 0; i < 5; i++) { g.fillStyle = i % 2 ? glow : ray; g.beginPath(); const s = -1.1 + i * .55 + Math.sin(t * 2 + i) * .05; g.moveTo(0, -bh); g.lineTo(Math.sin(s - .1) * 160, -bh - Math.cos(s - .1) * 160); g.lineTo(Math.sin(s + .1) * 160, -bh - Math.cos(s + .1) * 160); g.fill(); } g.globalAlpha = 1; }
-        C.box(g, -bw / 2 - 1, -bh - 1, bw + 2, bh + 2, INK); C.box(g, -bw / 2, -bh, bw, bh, '#b9783f'); C.box(g, -bw / 2, -bh, bw, 5, '#d59257'); C.box(g, bw / 2 - 9, -bh, 9, bh, '#8c4e37'); C.box(g, -bw / 2 + 4, -12, 18, 7, '#f6d7b6'); C.box(g, -bw / 2 + 6, -10, 14, 1, '#8a5136'); C.box(g, -bw / 2 + 6, -8, 9, 1, '#8a5136');
+        g.drawImage(carton(), -bw / 2 - 1, -bh - 1);
         const peeled = step > 1 || state === 'reveal' ? 1 : step === 1 ? v : 0, tapeTop = -bh, tapeLen = bh * (1 - peeled);
-        if (tapeLen > 0 && !rip) C.box(g, -7, tapeTop + bh - tapeLen, 14, tapeLen, '#e8d8a0');
+        if (tapeLen > 0 && !rip) { C.box(g, -7, tapeTop + bh - tapeLen, 14, tapeLen, '#e8d8a0'); C.box(g, -7, tapeTop + bh - tapeLen, 1, tapeLen, '#fff6d0'); C.box(g, 5, tapeTop + bh - tapeLen, 2, tapeLen, '#c9b67c'); }
         if (step === 1 && !rip && peeled > 0) { g.fillStyle = '#f4e7b8'; g.fillRect(-7, tapeTop + bh - tapeLen - Math.round(peeled * 22), 14, Math.round(peeled * 22)); }
         if (lift > 0) { g.fillStyle = glow; g.globalAlpha = .9; g.fillRect(-bw / 2 + 3, -bh - 3, bw - 6, 4); g.globalAlpha = 1; }
         const off = state === 'reveal', ly = off ? -8 : -bh - 12 - lift * 46, lr = off ? .35 : lidOff ? .5 : lift * .12;
-        g.save(); g.translate(off ? bw / 2 + 30 : 0, ly + 6); g.rotate(lr); C.box(g, -bw / 2 - 4, -7, bw + 8, 14, INK); C.box(g, -bw / 2 - 3, -6, bw + 6, 12, '#c98a4b'); C.box(g, -bw / 2 - 3, -6, bw + 6, 3, '#e0a868');
-        if (!rip && (step < 1 || (step === 1 && v < .5))) C.box(g, -7, -6, 14, 12, '#e8d8a0'); g.restore();
+        g.save(); g.translate(off ? bw / 2 + 30 : 0, ly + 6); g.rotate(lr); g.drawImage(lidPic(), -bw / 2 - 4, -7);
+        if (!rip && (step < 1 || (step === 1 && v < .5))) { C.box(g, -7, -6, 14, 12, '#e8d8a0'); C.box(g, -7, -6, 14, 1, '#fff6d0'); C.box(g, 5, -6, 2, 12, '#c9b67c'); } g.restore();
         g.restore();
       }
       function drawFind(k) {   // k: 0 in the box, 1 risen
@@ -81,7 +86,7 @@
         const pose = reveal && shown > .4 ? rp : held ? 'think' : 'hips';
         C.shadow(g, MID, FEET, 22); g.drawImage(person(pose, face), MID - 64, FEET - 186);
         // the table, then the box on it
-        C.box(g, 56, TABLE - 1, W - 112, 8, INK); C.box(g, 57, TABLE, W - 114, 3, '#d59257'); C.box(g, 57, TABLE + 3, W - 114, 3, '#8c4e37'); for (const x of [64, W - 72]) { C.box(g, x - 1, TABLE + 7, 10, H - TABLE, INK); C.box(g, x, TABLE + 7, 8, H - TABLE, '#8c4e37'); C.box(g, x, TABLE + 7, 3, H - TABLE, '#b36d42'); }
+        g.drawImage(bench(), 52, TABLE - 2);
         const sw = id === 'shake' && state === 'play' ? swingAt() : 0, lift = reveal ? 1 : id === 'lift' ? Math.min(1, v) : 0;
         drawBox(MID + sw * 9, TABLE, sw * .2, lift);
         if (reveal) drawFind(clamp(shown / .8, 0, 1));

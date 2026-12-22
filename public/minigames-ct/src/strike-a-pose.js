@@ -1,9 +1,11 @@
 // Strike a Pose (job: Paid photoshoot). A shadow falls on the studio paper: pick the pose that makes it. Sometimes the
 // photographer wants it mirrored. Ten photos, a little faster each time. SAFE TO EDIT.
 (function (root) {
-  const MG = root.MiniGames, C = MG.core, K = MG.kit, { any, shuffle } = C, FEET = 204;
+  const MG = root.MiniGames, C = MG.core, K = MG.kit, ART = MG.art, { any, shuffle } = C, FEET = 204;
   const POSES = ['wave', 'peace', 'selfie', 'shrug', 'cheer', 'crossed', 'think', 'hair_flip', 'flex', 'vlog', 'finger_guns', 'point', 'stretch', 'neck', 'fist_pump', 'power', 'shades', 'double_peace', 'lean', 'heart_hands'];
   const PAPER = ['#ff9abf', '#7bb3f5', '#ffd858', '#5bcaa9', '#b898ee', '#ffa95a'];
+  // the paper sweep: it hangs off a steel roll, bends at the floor, and the softbox throws a hard-edged shape on it
+  const sweep = c => ART.keep('sweep' + c, 228, 210, g => { const R = ART.r; R(g, K.INK, 12, 8, 204, 200); R(g, c, 14, 10, 200, 196); ART.shine(g, 14, 14, 200, 160, [[96, 74], [180, 14]], '#ffffff', .24); g.globalAlpha = .1; for (const x of [50, 104, 172]) R(g, '#26184a', x, 14, 1, 156); g.globalAlpha = .16; R(g, '#ffffff', 14, 172, 200, 3); g.globalAlpha = .13; R(g, '#26184a', 14, 176, 200, 30); g.globalAlpha = .12; R(g, '#26184a', 14, 192, 200, 14); R(g, '#26184a', 206, 14, 8, 192); g.globalAlpha = .4; R(g, '#ffffff', 14, 14, 2, 192); g.globalAlpha = .22; R(g, '#26184a', 14, 13, 200, 4); g.globalAlpha = 1; ART.block(g, 4, 2, 220, 12, ART.STEEL); for (const x of [0, 216]) ART.block(g, x, 0, 12, 16, ART.NIGHT); for (const x of [24, 194]) { ART.block(g, x, 9, 10, 12, ['#a85a10', '#d98a1c', '#f7b92c', '#ffd858', '#fff1a6']); } for (const x of [16, 196]) { R(g, '#f0e6c8', x, 198, 16, 6); R(g, '#fffbe8', x, 198, 16, 1); } });
   K.game('strikeAPose', {
     id: 'pose', name: 'Strike a Pose', time: 36, cap: 'Paid photoshoot',
     how: 'A shadow falls on the paper. Tap the pose that makes it before the shutter goes.',
@@ -30,7 +32,7 @@
     return {
       frame(dt) { if (s.over) return; swing += dt; if (wait > 0) { if ((wait -= dt) <= 0) next(); } else if ((left -= dt) <= 0) { pick = { pose: 'shrug', flip: false }; streak = 0; s.pop('Too slow', 144, 52, K.RED); C.sfx('bad'); wait = .7; } },
       paint(g) {
-        s.bg(.25); g.fillStyle = K.INK; g.fillRect(42, 8, 204, 200); g.fillStyle = paper; g.fillRect(44, 12, 200, 190); g.fillStyle = 'rgba(255,255,255,.28)'; g.beginPath(); g.ellipse(144, 100, 84, 88, 0, 0, 7); g.fill(); g.fillStyle = 'rgba(38,24,70,.12)'; g.fillRect(44, 176, 200, 26); K.panel(g, 36, 6, 216, 9, '#d3d8eb', '#fff');
+        s.bg(.25); g.drawImage(sweep(paper), 30, 2);
         const who = pick ? s.person(s.me, pick.pose, 'happy') : want && shadow(want.pose), flip = pick ? pick.flip : want && want.flip; if (who) { g.save(); if (flip) { g.translate(288, 0); g.scale(-1, 1); } if (pick) C.shadow(g, 144, FEET, 22); g.drawImage(who, 80, FEET - 186); g.restore(); }
         s.bar(54, 200, 180, 5, left / max, left / max > .4 ? K.GREEN : K.RED);
       },

@@ -1,7 +1,9 @@
 // Towel Toss (job: Gym front desk). Pull back and let go to throw a towel to whoever is waving for one. Members work out
 // at different distances and some keep moving. Not everyone wants a towel to the face. SAFE TO EDIT.
 (function (root) {
-  const MG = root.MiniGames, C = MG.core, K = MG.kit, { rnd, any, clamp } = C, X0 = 62, Y0 = 122, G = 420, FEET = 206;
+  const MG = root.MiniGames, C = MG.core, K = MG.kit, ART = MG.art, { rnd, any, clamp } = C, X0 = 62, Y0 = 122, G = 420, FEET = 206;
+  // the front desk: a pale stone top over ribbed blue panels, with a brass plate
+  const desk = () => ART.keep('desk', 108, 68, g => { const R = ART.r; ART.block(g, -4, 8, 104, 62, ['#12275c', '#1b3777', '#2b5cb0', '#4686de', '#7bb3f5']); for (let x = 6; x < 96; x += 9) { R(g, '#1b3777', x, 17, 1, 48); R(g, '#3a70c8', x + 1, 17, 1, 48); } R(g, '#12275c', 0, 13, 97, 4); ART.block(g, -4, 1, 110, 12, ART.STONE); ART.speck(g, 2, 4, 98, 5, ['#8b90b8', '#ffffff'], 26, 3); ART.block(g, 30, 26, 38, 20, ['#a85a10', '#d98a1c', '#f7b92c', '#ffd858', '#fff1a6']); K.shape(g, 0, 49.5, 36, '#a85a10', 1); for (const x of [36, 57]) R(g, '#a85a10', x, 35, 6, 1); R(g, '#1b3777', 0, 60, 97, 6); });
   K.game('towelToss', {
     id: 'towel', name: 'Towel Toss', time: 32, wide: true, cap: 'Gym front desk',
     how: 'Pull back anywhere on the picture, aim with the dotted line, and let go. Throw a towel to whoever has a towel bubble.',
@@ -39,9 +41,9 @@
         for (const f of folk) if (f.want > 0) { const x = Math.round(clamp(f.x, 24, 412)), low = f.want < 2.2; MG.props.bubble(g, x - 17, 4, 34, 24, x); g.fillStyle = low ? '#e03a2a' : '#4686de'; g.fillRect(x - 11, 8, 22, 10); g.fillStyle = low ? '#ff9d92' : '#c0deff'; g.fillRect(x - 11, 8, 22, 3); g.fillRect(x - 11, 14, 22, 1); g.fillStyle = '#d3d8eb'; g.fillRect(x - 13, 23, 26, 3); g.fillStyle = low ? '#e03a2a' : '#2fae74'; g.fillRect(x - 13, 23, Math.round(26 * f.want / f.max), 3); }
         // the desk, with a pile of towels
         s.draw(s.me, aim ? 'point' : cool > 0 ? 'fist_pump' : 'hold', streak > 2 ? 'hyped' : 'happy', 44, 206);
-        K.panel(g, -4, 158, 104, 62, '#2b5cb0', '#7bb3f5'); K.panel(g, -4, 152, 110, 11, '#d3d8eb', '#ffffff'); g.fillStyle = '#1b3777'; g.fillRect(6, 172, 86, 3); for (let i = 0; i < 4; i++) K.panel(g, 72 + i % 2, 146 - i * 7, 28, 9, ['#c0deff', '#ffffff', '#ff9abf', '#ffffff'][i], '#ffffff');
+        g.drawImage(desk(), 0, 150); for (let i = 0; i < 4; i++) { const x = 72 + i % 2, y = 146 - i * 7; K.panel(g, x, y, 28, 9, ['#c0deff', '#f4f6fc', '#ff9abf', '#f4f6fc'][i], '#ffffff'); g.fillStyle = ['#7bb3f5', '#4686de', '#cc4179', '#289c85'][i]; g.fillRect(x + 20, y + 2, 2, 5); g.fillStyle = 'rgba(27,16,58,.2)'; g.fillRect(x + 3, y + 5, 15, 1); }
         if (aim || !towels.length) { g.fillStyle = '#fff'; for (let i = 1; i < 9; i++) { const t = i * .07, x = X0 + 12 + power.x * t, y = Y0 + power.y * t + G * t * t / 2; if (y > 210 || x > 436) break; g.fillStyle = K.INK; g.fillRect(Math.round(x) - 2, Math.round(y) - 2, 6, 6); g.fillStyle = aim ? K.GOLD : 'rgba(255,255,255,.8)'; g.fillRect(Math.round(x) - 1, Math.round(y) - 1, 4, 4); } }
-        for (const w of towels) if (!w.gone) { g.save(); g.translate(Math.round(w.x), Math.round(w.y)); g.rotate(Math.round(w.r * 2) / 2); K.panel(g, -10, -7, 20, 14, '#ffffff', '#c0deff'); g.restore(); }
+        for (const w of towels) if (!w.gone) { g.save(); g.translate(Math.round(w.x), Math.round(w.y)); g.rotate(Math.round(w.r * 2) / 2); K.panel(g, -10, -7, 20, 14, '#f4f6fc', '#ffffff'); g.fillStyle = '#4686de'; g.fillRect(-8, 1, 16, 2); g.fillStyle = '#c0deff'; g.fillRect(-8, -2, 11, 1); g.restore(); }
       },
       timeout: finish, toss, peek: () => ({ folk: folk.map(f => ({ x: f.x, want: f.want })), hits, points, thrown, cool, X0: X0 + 12, Y0, G })
     };

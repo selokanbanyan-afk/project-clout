@@ -52,7 +52,7 @@ type PackageGameApi = {
   mount(host: HTMLElement, options: Record<string, unknown>): MountedGame;
 };
 type PackageCore = { sound: boolean; pic: (name: string) => Promise<HTMLImageElement>; ctBackdrops?: boolean };
-type MiniGamesGlobal = Record<string, PackageGameApi> & { core?: PackageCore };
+type MiniGamesGlobal = Record<string, PackageGameApi> & { core?: PackageCore; art?: { shop(): HTMLCanvasElement } };
 
 /** Pictures the scene engine drew for the game being played, by the package's picture name. */
 const backdrops = new Map<string, Promise<HTMLImageElement>>();
@@ -80,6 +80,12 @@ const image = (url: string) => new Promise<HTMLImageElement>((ok, fail) => {
 async function drawBackdrop(game: GameId, state: GameState, ctx: GameContext): Promise<{ pic: string; url: string } | null> {
   const b = PACKAGE_BACKDROP[game];
   if (!b) return null;
+  // Drawn by our own art kit (public/minigames-ct/src/art.js): a calm place with the detail inside each object.
+  if (b.backdrop === 'drawn') {
+    await loadPackageGame(game);
+    const c = win.MiniGames?.art?.shop();
+    return c ? { pic: b.pic, url: c.toDataURL() } : null;
+  }
   if (b.backdrop === 'pattern') return patternBackdrop(b.pic, b.pattern ?? 'dots');
   const at = b.at === 'post' ? ctx.location : b.at;
   if (!at) return null;
@@ -301,6 +307,7 @@ export async function loadPackageGame(game: GameId): Promise<PackageGameApi> {
   await script('core');
   hookPictures();
   await script('props');
+  await script('art', OWN); // our drawing kit, and its small fixes to the package's props (ADR-072)
   if (entry.own) await script('kit', OWN); // the shared frame of our own games
   await script(entry.file, entry.own ? OWN : BASE);
   // Silkscreen is drawn inside some canvases: wait for it (the game already self-hosts it).

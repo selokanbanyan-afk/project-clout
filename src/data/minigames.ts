@@ -214,10 +214,11 @@ export const PACKAGE_ART = [
  * - `backdrop: 'pattern'` (draft, Dec 21): a calm patterned background in the theme's colours instead of the
  *   busy picture, so the game's own pieces stand out. `pattern` picks the marks (dots by default).
  *   Turn it on or off for a game by changing this one value.
+ * - `backdrop: 'drawn'` (Dec 22, ADR-072): the calm shop wall from our art kit (`art.js`), for Shelf Memory.
  * Quality Control, Clip That (a game screen) and Flat Lay (a table from above) draw their own, so they have none. SAFE TO EDIT.
  */
 export type BackdropPattern = 'dots' | 'stripes' | 'checker';
-export const PACKAGE_BACKDROP: Partial<Record<GameId, { pic: string; at: string; slot?: number; backdrop?: 'scene' | 'pattern'; pattern?: BackdropPattern }>> = {
+export const PACKAGE_BACKDROP: Partial<Record<GameId, { pic: string; at: string; slot?: number; backdrop?: 'scene' | 'pattern' | 'drawn'; pattern?: BackdropPattern }>> = {
   perfectShot: { pic: 'ct-post-place', at: 'post' },
   editBay: { pic: 'ct-post-place', at: 'post' },
   goingLive: { pic: 'ct-post-place', at: 'post' },
@@ -225,7 +226,7 @@ export const PACKAGE_BACKDROP: Partial<Record<GameId, { pic: string; at: string;
   pitchPerfect: { pic: 'ct-post-place', at: 'post' },
   commentCheck: { pic: 'ct-home', at: 'home', slot: 3 },
   tableService: { pic: 'cafe-day', at: 'cafe' },
-  shelfMemory: { pic: 'convenience-store-day', at: 'convenience-store', backdrop: 'pattern', pattern: 'dots' },
+  shelfMemory: { pic: 'convenience-store-day', at: 'convenience-store', backdrop: 'drawn' },
   returnsRail: { pic: 'boutique-day', at: 'boutique' },
   styleShowdown: { pic: 'boutique-day', at: 'boutique' },
   flyerRun: { pic: 'night-market-evening', at: 'night-market' },

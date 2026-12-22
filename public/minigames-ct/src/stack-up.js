@@ -1,7 +1,7 @@
 // Stack Up (job: Charity drive). Donation boxes swing over the pile. Drop each one square on the last: a crooked pile
 // sways, and a box that lands more than half off falls. Boxes differ in width, so the target changes. SAFE TO EDIT.
 (function (root) {
-  const MG = root.MiniGames, C = MG.core, K = MG.kit, P = MG.props, { rnd, any, clamp, shuffle } = C, BH = 30, GROUND = 200, X = 188;
+  const MG = root.MiniGames, C = MG.core, K = MG.kit, ART = MG.art, P = MG.props, { rnd, any, clamp, shuffle } = C, BH = 30, GROUND = 200, X = 188;
   K.game('stackUp', {
     id: 'stack', name: 'Stack Up', time: 36, cap: 'Charity drive',
     how: 'Drop each donation box square on the pile. Crooked boxes make the pile sway; one that lands half off falls.',
@@ -22,7 +22,7 @@
       }
       box = null; wait = .28; s.lcd(`${pile.length}/${N}`);
     }
-    const crate = (g, b, x, y) => { K.panel(g, x - b.w / 2, y - BH, b.w, BH, b.tint[0], b.tint[1]); g.fillStyle = b.tint[2]; g.fillRect(Math.round(x - b.w / 2) + 2, y - 5, b.w - 4, 3); g.fillStyle = K.PAPER; g.fillRect(Math.round(x) - 14, y - BH + 3, 28, 24); g.drawImage(P.good(b.good), 4, 4, 32, 32, Math.round(x) - 12, y - BH + 3, 24, 24); };
+    const crate = (g, b, x, y) => { const q = s.keep('crate' + b.good + b.w + b.tint[0], () => { const c = C.canvas(b.w, BH, 'px'), a = c.getContext('2d'), [m, l, d] = b.tint, R = ART.r, w = b.w; ART.block(a, 0, 0, w, BH, [d, d, m, l, '#ffffff']); R(a, d, 3, 8, w - 7, 1); R(a, l, 3, 9, w - 7, 1); for (const X of [5, w - 12]) { R(a, d, X, 2, 6, BH - 4); R(a, l, X, 2, 5, BH - 5); R(a, m, X + 1, 2, 3, BH - 5); } R(a, d, w / 2 - 15, 3, 31, 25); R(a, K.PAPER, w / 2 - 14, 3, 28, 24); R(a, '#e8dcc8', w / 2 - 14, 25, 28, 2); a.imageSmoothingEnabled = false; a.drawImage(P.good(b.good), 4, 4, 32, 32, Math.round(w / 2) - 12, 3, 24, 24); return c; }); g.drawImage(q, Math.round(x - b.w / 2), Math.round(y - BH)); };
     s.button('Drop', drop, 'pri big', [' ', 'Enter']); s.tap(drop); next();
     return {
       frame(dt) {
@@ -36,7 +36,7 @@
         s.bg(); g.fillStyle = 'rgba(28,18,52,.28)'; if (cam < 30) { g.beginPath(); g.ellipse(X, GROUND + cam, 40, 4, 0, 0, 7); g.fill(); }
         s.draw(s.me, box && box.drop ? 'clap' : streak > 1 ? 'cheer' : 'hold', streak > 1 ? 'hyped' : 'happy', 52, 206);
         pile.forEach((b, i) => crate(g, b, b.x + sway(i), GROUND + cam - i * BH)); for (const f of falls) if (f.y < 260) crate(g, f, f.x, f.y + BH);
-        if (box) { if (!box.drop) { g.fillStyle = K.INK; g.fillRect(Math.round(box.x) - 1, 0, 3, 24); g.fillRect(Math.round(box.x) - 10, 18, 21, 4); } crate(g, box, box.x, box.y + BH); }
+        if (box) { if (!box.drop) { g.fillStyle = K.INK; g.fillRect(Math.round(box.x) - 1, 0, 3, 24); g.fillRect(Math.round(box.x) - 10, 18, 21, 4); g.fillStyle = '#ffd858'; g.fillRect(Math.round(box.x) - 9, 18, 19, 2); g.fillStyle = '#a4aac9'; g.fillRect(Math.round(box.x), 0, 1, 18); } crate(g, box, box.x, box.y + BH); }
       },
       timeout: finish, peek: () => ({ box: box && { x: box.x, drop: box.drop }, target: pile.length ? pile[pile.length - 1].x + sway(pile.length - 1) : X, n, stacked: pile.length, points }), drop
     };

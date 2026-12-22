@@ -17,7 +17,7 @@
   /** A small picture for colour i (heart, star, drop, diamond) centred on x, y. */
   K.shape = (g, i, x, y, c = '#fff', k = 1) => { g.fillStyle = c; SHAPE[i].split('|').forEach((row, j) => [...row].forEach((b, q) => { if (b === '1') g.fillRect(Math.round(x + (q - 4.5) * k), Math.round(y + (j - 3.5) * k), k, k); })); };
   /** A rounded pixel box with an ink edge and a light top. */
-  K.panel = (g, x, y, w, h, c, light, edge = K.INK) => { x = Math.round(x); y = Math.round(y); w = Math.round(w); h = Math.round(h); g.fillStyle = edge; g.fillRect(x + 1, y, w - 2, h); g.fillRect(x, y + 1, w, h - 2); g.fillStyle = c; g.fillRect(x + 2, y + 2, w - 4, h - 4); if (light) { g.fillStyle = light; g.fillRect(x + 2, y + 2, w - 4, 2); } };
+  K.panel = (g, x, y, w, h, c, light, edge = K.INK) => { x = Math.round(x); y = Math.round(y); w = Math.round(w); h = Math.round(h); g.fillStyle = edge; g.fillRect(x + 1, y, w - 2, h); g.fillRect(x, y + 1, w, h - 2); g.fillStyle = c; g.fillRect(x + 2, y + 2, w - 4, h - 4); if (w > 9 && h > 9) { g.fillStyle = 'rgba(27,16,58,.17)'; g.fillRect(x + w - 4, y + 2, 2, h - 4); g.fillRect(x + 2, y + h - 4, w - 6, 2); } if (light) { g.fillStyle = light; g.fillRect(x + 2, y + 2, w - 4, 2); if (h > 9) g.fillRect(x + 2, y + 4, 1, h - 8); } };
 
   K.game = (name, spec, start) => {
     const { id, how, tips, time, wide = false, low = false, place = 'public-park-day', cap = '' } = spec, W = wide ? 440 : 288, H = 216, TOP = low ? 'word' : 'word top';
@@ -58,9 +58,9 @@
           draw: (look, pose, face, x, y, dy = 0) => { C.shadow(g, x, y, 22); g.drawImage(s.person(look, pose, face), Math.round(x) - 64, Math.round(y + dy) - 186); },
           /** Text with an ink edge that always stays inside the picture. */
           text: (x, px, py, size = 16, color = '#fff', align = 'center') => { g.font = `700 ${size}px Silkscreen, monospace`; g.textAlign = 'left'; g.textBaseline = 'alphabetic'; const w = g.measureText(x).width; let q = align === 'center' ? px - w / 2 : align === 'right' ? px - w : px; q = Math.round(clamp(q, 4, Math.max(4, W - w - 4))); py = Math.round(clamp(py, size, H - 5)); g.fillStyle = K.INK; for (const [i, j] of [[-1, 0], [1, 0], [0, -1], [0, 1], [1, 1], [2, 2]]) g.fillText(x, q + i, py + j); g.fillStyle = color; g.fillText(x, q, py); },
-          /** A short score that floats up from x, y. */
-          pop: (x, px, py, color = K.GOLD) => { pops.push({ x, px, py: Math.max(36, py), color, t: 0 }); if (pops.length > 4) pops.shift(); },
-          bar: (x, y, w, h, k, c) => { g.fillStyle = K.INK; g.fillRect(x - 2, y - 2, w + 4, h + 4); g.fillStyle = '#46527a'; g.fillRect(x, y, w, h); g.fillStyle = c; g.fillRect(x, y, Math.round(w * clamp(k, 0, 1)), h); g.fillStyle = 'rgba(255,255,255,.35)'; g.fillRect(x, y, Math.round(w * clamp(k, 0, 1)), 2); },
+          /** A short score that floats up from x, y. A new one replaces an old one it would cover. */
+          pop: (x, px, py, color = K.GOLD) => { for (let i = pops.length - 1; i >= 0; i--) if (Math.abs(pops[i].px - px) < 90 && Math.abs(Math.max(36, py) - (pops[i].py - pops[i].t * 26)) < 22) pops.splice(i, 1); pops.push({ x, px, py: Math.max(36, py), color, t: 0 }); if (pops.length > 4) pops.shift(); },
+          bar: (x, y, w, h, k, c) => { g.fillStyle = K.INK; g.fillRect(x - 2, y - 2, w + 4, h + 4); g.fillStyle = '#46527a'; g.fillRect(x, y, w, h); g.fillStyle = c; g.fillRect(x, y, Math.round(w * clamp(k, 0, 1)), h); g.fillStyle = 'rgba(255,255,255,.35)'; g.fillRect(x, y, Math.round(w * clamp(k, 0, 1)), 2); if (h > 5) { g.fillStyle = 'rgba(27,16,58,.22)'; g.fillRect(x, y + h - 1, w, 1); } },
           /** The round is over: a last word, then the score (0 to 1) goes to the game. */
           end: (score, text, more = {}) => { if (over) return; over = true; clock = false; score = clamp(score, 0, 1); word.textContent = text; word.className = TOP + ' show ' + (score >= .85 ? 'great' : score >= .5 ? '' : 'poor'); wordFor = 9; C.sfx(score >= .5 ? 'win' : 'bad'); for (const b of under.querySelectorAll('button')) b.disabled = true; life.after(1.4, () => { life.stop(); if (o.onDone) o.onDone({ score, stars: C.stars(score), ...more }); }); }
         };

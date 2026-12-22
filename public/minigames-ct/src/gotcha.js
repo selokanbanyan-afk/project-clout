@@ -2,7 +2,7 @@
 // curious, far enough that they don't grab it, and keep it still when they look around. Lead them onto the X and the
 // prank springs. Three people. The prank (o.topic) sets the bait and the setup. SAFE TO EDIT.
 (function (root) {
-  const MG = root.MiniGames, C = MG.core, K = MG.kit, P = MG.props, { clamp, rnd } = C, FEET = 200, MX = 176, INK = K.INK, NEAR = 27, FAR = 88;
+  const MG = root.MiniGames, C = MG.core, K = MG.kit, ART = MG.art, P = MG.props, { clamp, rnd } = C, FEET = 200, MX = 176, INK = K.INK, NEAR = 27, FAR = 88;
   const PRANK = {
     Wholesome: { name: 'Surprise gift', bait: 'cake', react: ['happy', 'cheer'] },
     'Fake-out': { name: 'Fake spider', bait: 'note', react: ['shocked', 'shrug'] },
@@ -10,6 +10,8 @@
     Scare: { name: 'Jump scare', bait: 'boba', react: ['shocked', 'cheer'] },
     Harsh: { name: 'Water bucket', bait: 'note', react: ['shocked', 'shrug'] }
   };
+  // the hedge you hide behind: round masses, then small leaves lit from the top left
+  const hedge = () => ART.keep('hedge', 76, 50, g => { const R = ART.r, q = ART.rng(31), F = [[22, 32, 17], [48, 26, 20], [72, 32, 17]]; for (const [x, y, r] of F) C.oval(g, x, y, r + 1, r + 1, '#1d3a22'); R(g, '#1d3a22', 5, 34, 71, 16); for (const [x, y, r] of F) C.oval(g, x, y, r, r, '#2f6e35'); R(g, '#2f6e35', 6, 34, 70, 16); for (const [x, y, r] of F) C.oval(g, x - 1, y - 2, r - 2, r - 3, '#42893b'); for (const [x, y, r] of F) for (let i = 0; i < 34; i++) { const a = q() * 6.28, m = q() * (r - 3), dy = Math.sin(a) * m, X = x + Math.cos(a) * m, up = dy < -1; if (X > 73) continue; R(g, up ? '#6fb54a' : q() < .5 ? '#2f6e35' : '#5aa044', X, y + dy, 4, 2); if (up && q() < .6) R(g, '#b4e276', X, y + dy, 2, 1); } });
   K.game('gotcha', {
     id: 'prank', name: 'Gotcha', time: 42, low: true, cap: 'Prank video · hidden camera', place: 'stores-day',
     how: 'Bait on a string! Hold to reel it in so they follow it onto the X. Too close and they grab it, too far and they lose interest.',
@@ -48,7 +50,7 @@
         else if (lost) g.drawImage(s.walker(who.look, -1, Math.floor(s.now * 11) % 10, 'calm'), Math.round(x) - 64, FEET - 187); else if (mode === 'look') g.drawImage(s.person(who.look, 'think', 'neutral'), Math.round(x) - 64, FEET - 186); else g.drawImage(s.walker(who.look, 1, mode === 'lunge' ? 0 : i, mode === 'lunge' || mode === 'dash' ? 'happy' : 'calm'), Math.round(x) - 64, FEET - 187);
         if (!wait && (mode === 'look' || mode === 'lunge')) { const c = mode === 'look' ? '#8d69d2' : K.RED, X = clamp(Math.round(x), 18, 270); K.panel(g, X - 13, 4, 26, 26, c, '#fff'); s.text(mode === 'look' ? '?' : '!', X + 1, 24, 18); }
         // you, behind the hedge
-        const up = sprung != null && sprung > .7; g.drawImage(s.person(s.me, up ? 'cheer' : 'hold', up ? 'hyped' : held ? 'silly' : 'smile'), 254 - 64, (up ? FEET : FEET + 46) - 186); for (const [dx, dy, r] of [[-26, 6, 17], [0, 0, 20], [26, 6, 17]]) C.oval(g, 260 + dx, 192 + dy, r + 1, r + 1, '#1d3a22'); for (const [dx, dy, r] of [[-26, 6, 16], [0, 0, 19], [26, 6, 16]]) C.oval(g, 260 + dx, 192 + dy, r, r, '#42893b'); for (const [dx, dy] of [[-30, 0], [-6, -8], [20, 0]]) C.oval(g, 260 + dx, 192 + dy, 8, 5, '#6fb54a'); g.fillStyle = '#42893b'; g.fillRect(218, 200, 70, 16);
+        const up = sprung != null && sprung > .7; g.drawImage(s.person(s.me, up ? 'cheer' : 'hold', up ? 'hyped' : held ? 'silly' : 'smile'), 254 - 64, (up ? FEET : FEET + 46) - 186); g.drawImage(hedge(), 212, 166);
         if (sprung == null && !lost) s.bar(12, 206, 92, 5, mind, mind > .35 ? K.GREEN : K.RED);
       },
       timeout: finish, set: v => { held = v; }, peek: () => ({ n, x, b, gap: b - x, mode, clock, mind, wait, points, results })

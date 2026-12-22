@@ -3,7 +3,7 @@
 // spot (tap a placed piece to pick it up again). Two photos. The brand (o.brand = { id, name }) sets the product and
 // its colour. SAFE TO EDIT (it is not the package).
 (function (root) {
-  const MG = root.MiniGames, C = MG.core, P = MG.props, { el, clamp, any, shuffle } = C;
+  const MG = root.MiniGames, C = MG.core, ART = MG.art, P = MG.props, { el, clamp, any, shuffle } = C;
   const W = 288, H = 216, COLS = 5, ROWS = 3, CW = 48, CH = 56, X0 = (W - COLS * CW) / 2, Y0 = (H - ROWS * CH) / 2, INK = '#2d2438';
   const POWER = [[1, 0], [3, 0], [1, 2], [3, 2]].map(([c, r]) => r * COLS + c);
   const HUE = { yellow: ['#d98a1c', '#ffd858'], purple: ['#6545aa', '#b898ee'], teal: ['#177266', '#5bcaa9'], pink: ['#cc4179', '#ff9abf'], blue: ['#2b5cb0', '#7bb3f5'], green: ['#42893b', '#a1d765'] };
@@ -22,6 +22,18 @@
     latte: g => g.drawImage(P.good('latte'), 0, 0),
     croissant: g => g.drawImage(P.good('croissant'), 0, 0),
     donut: g => g.drawImage(P.good('donut'), 0, 0)
+  };
+  // the small things on each piece: a rim, a seam, a label, a glint
+  const G1 = 'rgba(255,255,255,.7)', S1 = 'rgba(27,16,58,.25)';
+  const TRIM = {
+    can: () => [['#a4aac9', 14, 14, 3, 1], ['#ffffff', 13, 16, 2, 5], ['#ffffff', 15, 13, 5, 1], ['#a4aac9', 19, 21, 5, 3], [INK, 20, 22, 3, 1], [S1, 25, 24, 4, 3], ['#747a9d', 15, 26, 9, 1]],
+    tote: ([d, l]) => [[G1, 8, 10, 24, 1], [S1, 29, 14, 3, 20], [S1, 8, 32, 24, 2], [l, 10, 16, 1, 14], ['#ffffff', 17, 20, 6, 4], [d, 18, 21, 4, 2], [INK, 14, 11, 2, 2], [INK, 24, 11, 2, 2]],
+    perfume: ([d]) => [['#fff1a6', 16, 7, 3, 4], ['#a85a10', 22, 7, 2, 5], [S1, 26, 13, 3, 20], [S1, 11, 31, 18, 2], ['#ffffff', 17, 22, 6, 1], ['#ffffff', 17, 24, 4, 1], [d, 11, 28, 18, 1]],
+    console: ([d, l]) => [[l, 5, 12, 30, 1], [S1, 5, 26, 30, 2], [INK, 12, 13, 16, 1], [INK, 12, 13, 1, 14], ['#42893b', 15, 22, 10, 2], ['#1d4d2a', 18, 19, 3, 3], ['#ffffff', 14, 14, 4, 1], ['#ff9abf', 30, 16, 2, 2]],
+    shades: ([, l]) => [[INK, 6, 15, 3, 2], [INK, 31, 15, 3, 2], ['#ffffff', 10, 17, 3, 1], ['#ffffff', 24, 17, 3, 1], [l, 9, 22, 5, 1], [l, 23, 22, 5, 1]],
+    notebook: ([, l]) => [[G1, 10, 7, 20, 1], [S1, 28, 8, 2, 25], ['#fffaf0', 14, 11, 13, 7], [INK, 16, 13, 9, 1], [INK, 16, 15, 6, 1], ['#cf1762', 25, 26, 2, 9], ...[10, 15, 20, 25, 30].map(y => [INK, 10, y, 2, 1]), [l, 16, 28, 5, 1]],
+    phone: () => [['#ff9abf', 15, 14, 4, 3], ['#ffd858', 20, 10, 5, 3], ['#5bcaa9', 20, 14, 5, 3], ['#fffaf0', 15, 20, 10, 1], ['#a4aac9', 15, 22, 7, 1], ['rgba(255,255,255,.22)', 22, 9, 2, 20], ['#cfd6ea', 18, 30, 4, 1]],
+    flower: ([, l]) => [[l, 18, 6, 4, 2], [l, 11, 12, 3, 2], [l, 25, 11, 4, 2], ['#a1d765', 19, 22, 1, 12], ['#6fb54a', 14, 28, 5, 2], ['#a85a10', 19, 16, 3, 1], ['#fff1a6', 18, 13, 2, 1]]
   };
   const FIXED = { latte: 'cream', croissant: 'orange', donut: 'pink-iced' };
   const RULES = {
@@ -46,7 +58,7 @@
       host.replaceChildren(el('div', { className: 'game' }, el('div', { className: 'brief slim' }, el('div', {}, el('span', { className: 'cap', text: 'Gifted post · #ad' }), title, asks, el('div', { className: 'film', title: 'Daylight left' }, film)), count), stage, pass, el('div', { className: 'under' }, tray, btn)));
 
       let n = -1, t = 0, layout = [], pieces = [], rules = [], held = null, state = 'play', wait = 0; const results = [];
-      const pic = p => { if (!p.pic) { const c = C.canvas(40, 40, 'px'); draw[p.shape](c.getContext('2d'), p.hue in HUE ? HUE[p.hue] : []); p.pic = c; } return p.pic; };
+      const pic = p => { if (!p.pic) { const c = C.canvas(40, 40, 'px'); const q = c.getContext('2d'); draw[p.shape](q, p.hue in HUE ? HUE[p.hue] : []); const T = TRIM[p.shape]; if (T) for (const [c, x, y, w, h] of T(p.hue in HUE ? HUE[p.hue] : [])) C.box(q, x, y, w, h, c); p.pic = c; } return p.pic; };
 
       function next() {
         n++; if (n >= N) return finish(); t = 0; held = null; state = 'play'; layout = Array(COLS * ROWS).fill(null); count.textContent = `${n + 1}/${N}`; word.className = 'word top';
@@ -68,10 +80,11 @@
         if (layout[i] && !held) { held = layout[i]; layout[i] = null; } else if (held) { const from = layout.indexOf(held); if (from >= 0) layout[from] = null; const there = layout[i]; layout[i] = held; held = there || null; } else return;
         C.sfx('clue'); tray0(); check();
       }
+      // the table from above: pale planks, a hemmed linen cloth, the window's light lying across it
+      const cloth = () => ART.keep('cloth', W, H, g => { const R = ART.r, x = X0 - 6, y = Y0 - 6, w = COLS * CW + 12, h = ROWS * CH + 12; ART.planks(g, 0, 0, W, H, ART.PALE, 24, 14); g.globalAlpha = .26; R(g, '#5e2f2a', x + 3, y + 4, w, h); g.globalAlpha = 1; R(g, '#d8bfa6', x, y, w, h); R(g, '#fdf4e6', x, y, w - 1, h - 1); g.globalAlpha = .5; for (let i = 0; i < w; i += 3) R(g, '#f3e5d2', x + i, y, 1, h); for (let j = 0; j < h; j += 3) R(g, '#f3e5d2', x, y + j, w, 1); g.globalAlpha = 1; for (let i = 3; i < w - 4; i += 5) { R(g, '#e8a58c', x + i, y + 2, 3, 1); R(g, '#e8a58c', x + i, y + h - 4, 3, 1); } for (let j = 3; j < h - 4; j += 5) { R(g, '#e8a58c', x + 2, y + j, 1, 3); R(g, '#e8a58c', x + w - 4, y + j, 1, 3); } ART.shine(g, 0, 0, W, H, [[150, 62], [226, 18]], '#fff6d8', .34); });
       function paint() {
-        g.fillStyle = '#e6b68c'; g.fillRect(0, 0, W, H); for (let y = 0; y < H; y += 12) { g.fillStyle = y % 24 ? '#dba67a' : '#cf9468'; g.fillRect(0, y, W, 1); }   // the table, from above
-        g.fillStyle = 'rgba(255,255,255,.35)'; g.fillRect(X0 - 6, Y0 - 6, COLS * CW + 12, ROWS * CH + 12);
-        for (let i = 0; i < COLS * ROWS; i++) { const x = X0 + (i % COLS) * CW, y = Y0 + Math.floor(i / COLS) * CH; g.strokeStyle = 'rgba(45,36,56,.18)'; g.strokeRect(x + .5, y + .5, CW - 1, CH - 1); if (POWER.includes(i)) { g.fillStyle = 'rgba(207,23,98,.55)'; g.fillRect(x + CW / 2 - 5, y + CH / 2, 11, 1); g.fillRect(x + CW / 2, y + CH / 2 - 5, 1, 11); } }
+        g.drawImage(cloth(), 0, 0);
+        for (let i = 0; i < COLS * ROWS; i++) { const x = X0 + (i % COLS) * CW, y = Y0 + Math.floor(i / COLS) * CH; g.fillStyle = 'rgba(120,80,70,.42)'; for (const [a, b] of [[0, 0], [CW, 0], [0, CH], [CW, CH]]) { g.fillRect(x + a - 2, y + b, 5, 1); g.fillRect(x + a, y + b - 2, 1, 5); } if (POWER.includes(i)) { g.fillStyle = 'rgba(207,23,98,.55)'; g.fillRect(x + CW / 2 - 5, y + CH / 2, 11, 1); g.fillRect(x + CW / 2, y + CH / 2 - 5, 1, 11); } }
         layout.forEach((p, i) => { if (!p) return; const x = X0 + (i % COLS) * CW + 4, y = Y0 + Math.floor(i / COLS) * CH + 8; g.globalAlpha = .22; g.filter = 'brightness(0)'; g.drawImage(pic(p), x + 2, y + 3); g.filter = 'none'; g.globalAlpha = 1; g.drawImage(pic(p), x, y); });
         if (held) { g.font = '700 10px Silkscreen, monospace'; g.textAlign = 'center'; g.fillStyle = INK; g.fillText('Tap a spot', W / 2, H - 4); }
         const light = clamp(t / TIME, 0, 1); if (light > .6) { g.fillStyle = `rgba(27,20,51,${(light - .6) * .8})`; g.fillRect(0, 0, W, H); }

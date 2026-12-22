@@ -1,7 +1,11 @@
 // Live Wire (job: Festival crew). Turn the cable tiles until power runs from the generator to every stage light. Three
 // boards, each made fresh from a random cable tree, so there is always an answer. SAFE TO EDIT.
 (function (root) {
-  const MG = root.MiniGames, C = MG.core, K = MG.kit, { any, shuffle } = C, SZ = 38, OX = 44, OY = 14, D = [[0, -1], [1, 0], [0, 1], [-1, 0]];
+  const MG = root.MiniGames, C = MG.core, K = MG.kit, ART = MG.art, { any, shuffle } = C, SZ = 38, OX = 44, OY = 14, D = [[0, -1], [1, 0], [0, 1], [-1, 0]];
+  // the board: a bolted steel frame round dark plates, each with a lit edge
+  const board = () => ART.keep('board', CO5 * SZ + 18, CO5 * SZ + 18, (g, w, h) => { const R = ART.r; ART.block(g, 0, 0, w, h, ART.STEEL); R(g, '#120e24', 7, 7, w - 14, h - 14); for (let y = 0; y < CO5; y++) for (let x = 0; x < CO5; x++) { const X = 9 + x * SZ, Y = 9 + y * SZ, [b, l, d] = (x + y) % 2 ? ['#2e2c4d', '#3d3b62', '#232140'] : ['#353359', '#474570', '#292746']; R(g, d, X + 1, Y + 1, SZ - 2, SZ - 2); R(g, b, X + 1, Y + 1, SZ - 4, SZ - 4); R(g, l, X + 1, Y + 1, SZ - 2, 1); R(g, l, X + 1, Y + 1, 1, SZ - 2); for (const [i, j] of [[4, 4], [SZ - 7, 4], [4, SZ - 7], [SZ - 7, SZ - 7]]) { R(g, '#120e24', X + i, Y + j, 3, 3); R(g, l, X + i, Y + j, 2, 1); } } for (const [x, y] of [[2, 2], [w - 6, 2], [2, h - 6], [w - 6, h - 6]]) ART.bolt(g, x, y); }), CO5 = 5;
+  const genny = () => ART.keep('genny', 38, 38, g => { const R = ART.r; ART.block(g, 5, 32, 8, 6, ART.NIGHT); ART.block(g, 25, 32, 8, 6, ART.NIGHT); ART.block(g, 0, 2, 37, 33, ART.RED); for (let i = 0; i < 3; i++) { R(g, '#6d102c', 4, 13 + i * 5, 9, 2); R(g, '#ff9d92', 4, 15 + i * 5, 9, 1); } ART.block(g, 9, 0, 19, 5, ART.STEEL); R(g, '#6d102c', 15, 7, 15, 23); R(g, '#a31b38', 16, 8, 13, 21); });
+  const lamp = on => ART.keep('lamp' + on, 38, 34, g => { const R = ART.r; ART.block(g, 5, 3, 11, 28, ART.NIGHT); R(g, '#63668c', 8, 8, 3, 2); R(g, '#63668c', 8, 13, 3, 2); C.oval(g, 20, 17, 15, 15, K.INK); C.oval(g, 20, 17, 13, 13, '#747a9d'); C.oval(g, 19, 16, 12, 12, '#a4aac9'); C.oval(g, 20, 17, 10, 10, on ? '#f7b92c' : '#454569'); C.oval(g, 20, 17, 9, 9, on ? '#ffe58a' : '#565a80'); if (on) C.oval(g, 20, 17, 5, 5, '#fffbe0'); for (let i = 0; i < 6; i++) R(g, '#ffffff', 13 + i, 15 - i, 2, 1); R(g, '#ffffff', 18, 22, 1, 1); });
   K.game('liveWire', {
     id: 'wire', name: 'Live Wire', time: 42, cap: 'Festival crew',
     how: 'Tap a cable to turn it. Run power from the generator on the left to every stage light on the right, before the headliner is on.',
@@ -31,17 +35,18 @@
     return {
       frame(dt) { if (spin && (spin.t += dt) > .1) spin = null; if (wait > 0 && (wait -= dt) <= 0) { b++; if (b >= BOARDS) finish(); else make(); } },
       paint(g) {
-        s.bg(.55); K.panel(g, OX - 5, OY - 5, CO * SZ + 10, RO * SZ + 10, '#1d1a33', '#454569');
+        s.bg(.55); g.drawImage(board(), OX - 9, OY - 9);
         cells.forEach((c, i) => {
-          const x = OX + i % CO * SZ, y = OY + Math.floor(i / CO) * SZ, on = live.has(i), cx = x + SZ / 2, cy = y + SZ / 2; g.fillStyle = (i + Math.floor(i / CO)) % 2 ? '#2e2c4d' : '#353359'; g.fillRect(x + 1, y + 1, SZ - 2, SZ - 2);
+          const x = OX + i % CO * SZ, y = OY + Math.floor(i / CO) * SZ, on = live.has(i), cx = x + SZ / 2, cy = y + SZ / 2; 
           if (keys && i === sel) { g.strokeStyle = '#fff'; g.lineWidth = 2; g.strokeRect(x + 2, y + 2, SZ - 4, SZ - 4); } if (!c.m) return;
           g.save(); g.translate(cx, cy); if (spin && spin.i === i) g.rotate(-(1 - spin.t / .1) * Math.PI / 2);
           for (const [w, col] of [[12, '#120e24'], [8, on ? '#f7b92c' : '#63668c'], [3, on ? '#fff6c0' : '#9197ba']]) { g.fillStyle = col; for (let d = 0; d < 4; d++) if (c.m & 1 << d) { const L = SZ / 2; if (d === 0) g.fillRect(-w / 2, -L, w, L); if (d === 1) g.fillRect(0, -w / 2, L, w); if (d === 2) g.fillRect(-w / 2, 0, w, L); if (d === 3) g.fillRect(-L, -w / 2, L, w); } g.fillRect(-w / 2 - 1, -w / 2 - 1, w + 2, w + 2); }
+          g.fillStyle = on ? '#d98a1c' : '#454569'; for (let d = 0; d < 4; d++) if (c.m & 1 << d) { const q = d === 0 || d === 3 ? -13 : 11; if (d % 2) g.fillRect(q, -5, 2, 10); else g.fillRect(-5, q, 10, 2); } g.fillStyle = on ? '#fff' : '#cfd6ea'; g.fillRect(-2, -2, 2, 2);
           g.restore();
         });
-        const gy = OY + src * SZ + SZ / 2; K.panel(g, 4, gy - 15, 34, 30, '#d33344', '#ff9d92'); g.fillStyle = K.GOLD; for (const [x, y, w, h] of [[21, -9, 5, 6], [17, -4, 9, 4], [18, 0, 5, 8]]) g.fillRect(x, gy + y, w, h);
+        const gy = OY + src * SZ + SZ / 2; g.drawImage(genny(), 2, gy - 19); g.fillStyle = K.GOLD; for (const [x, y, w, h] of [[21, -9, 5, 6], [17, -4, 9, 4], [18, 0, 5, 8]]) g.fillRect(x, gy + y, w, h);
         g.fillStyle = '#120e24'; g.fillRect(37, gy - 6, 7, 12); g.fillStyle = '#f7b92c'; g.fillRect(37, gy - 4, 7, 8);
-        for (const y of lamps) { const on = live.has(idx(CO - 1, y)) && cells[idx(CO - 1, y)].m & 2, ly = OY + y * SZ + SZ / 2, lx = OX + CO * SZ + 5; if (on) { g.fillStyle = 'rgba(255,235,140,.35)'; g.beginPath(); g.arc(lx + 18, ly, 25, 0, 7); g.fill(); } g.fillStyle = K.INK; g.fillRect(lx - 1, ly - 6, 9, 12); C.oval(g, lx + 18, ly, 13, 13, K.INK); C.oval(g, lx + 18, ly, 11, 11, on ? '#ffe58a' : '#63668c'); C.oval(g, lx + 15, ly - 3, 4, 4, on ? '#ffffff' : '#9197ba'); }
+        for (const y of lamps) { const on = live.has(idx(CO - 1, y)) && cells[idx(CO - 1, y)].m & 2, ly = OY + y * SZ + SZ / 2, lx = OX + CO * SZ + 5; if (on) { g.fillStyle = 'rgba(255,235,140,.35)'; g.beginPath(); g.arc(lx + 18, ly, 25, 0, 7); g.fill(); } g.fillStyle = K.INK; g.fillRect(lx - 1, ly - 6, 9, 12); g.drawImage(lamp(on), lx + 1, ly - 17); }
       },
       timeout: finish, turn, peek: () => ({ b, done, cells: cells.map(c => ({ ...c })), wait })
     };

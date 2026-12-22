@@ -1,7 +1,10 @@
 // High Note (job: Open mic). Your voice is a glowing dot: hold to sing higher, let go to sink. Stay on the melody as it
 // comes. The song is written fresh each time (steps, slides, held notes and gaps to breathe in). SAFE TO EDIT.
 (function (root) {
-  const MG = root.MiniGames, C = MG.core, K = MG.kit, { rnd, any, clamp } = C, X = 176, TOP = 26, BOT = 196;
+  const MG = root.MiniGames, C = MG.core, K = MG.kit, ART = MG.art, { rnd, any, clamp } = C, X = 176, TOP = 26, BOT = 196;
+  // the karaoke screen: a dark set with rivets, a calm dusk in it; and a microphone with a woven grille
+  const tv = () => ART.keep('tv', 324, 208, g => { const R = ART.r; ART.block(g, 0, 0, 324, 208, ART.NIGHT); for (const x of [2, 318]) for (const y of [2, 202]) ART.bolt(g, x, y); R(g, '#120e24', 5, 5, 314, 198); ['#1c1840', '#211c4a', '#272054', '#2e245e', '#362868'].forEach((c, i) => R(g, c, 7, 7 + i * 39, 310, 39)); g.globalAlpha = .1; for (let i = 0; i < 6; i++) R(g, '#ffffff', 8, 24 + i * 33, 308, 1); g.globalAlpha = 1; ART.speck(g, 10, 10, 300, 110, ['#5b4f94', '#453b78'], 30, 5, 1, 1); let q = ART.rng(3); for (let x = 7; x < 317; x += 13) { const h = 10 + Math.floor(q() * 5) * 4; R(g, '#251c4c', x, 201 - h, 11, h); R(g, '#443579', x, 201 - h, 11, 1); } ART.shine(g, 7, 7, 310, 194, [[250, 26], [284, 6]], '#ffffff', .045); R(g, '#5b4f94', 7, 7, 80, 1); R(g, '#5b4f94', 7, 7, 1, 40); });
+  const mic = () => ART.keep('mic', 26, 124, g => { const R = ART.r; ART.block(g, 9, 26, 7, 96, ART.STEEL); ART.block(g, 3, 117, 20, 7, ART.NIGHT); ART.block(g, 7, 17, 11, 12, ART.NIGHT); R(g, K.GOLD, 9, 19, 7, 2); ART.ball(g, 12, 10, 8, ART.STEEL); for (let y = 3; y < 18; y += 3) for (let x = 6 + y % 2; x < 19; x += 3) R(g, '#454569', x, y, 1, 1); });
   K.game('highNote', {
     id: 'note', name: 'High Note', time: 30, wide: true, cap: 'Open mic', place: 'rooftop-evening',
     how: 'Hold to sing higher, let go to sink. Keep the dot on the melody and catch the stars.',
@@ -22,8 +25,8 @@
         trail.push(y); if (trail.length > 40) trail.shift(); if (total > .5) s.lcd(Math.round(on / total * 100) + '%'); if (d > line.end + 10) finish();
       },
       paint(g) {
-        s.bg(.1); g.fillStyle = 'rgba(20,14,44,.72)'; g.fillRect(116, 8, 316, 200); g.fillStyle = 'rgba(255,255,255,.08)'; for (let i = 0; i < 6; i++) g.fillRect(120, 28 + i * 33, 308, 1);
-        const sing = tune && !s.over; s.draw(s.me, s.over ? 'cheer' : y < 90 ? 'stretch' : tune ? 'vlog' : 'hold', sing ? 'hyped' : total ? 'neutral' : 'calm', 62, 206); K.panel(g, 85, 98, 7, 108, '#747a9d', '#d3d8eb'); C.oval(g, 88, 94, 7, 8, K.INK); C.oval(g, 88, 94, 5, 6, '#a4aac9');
+        s.bg(.1); g.drawImage(tv(), 112, 4);
+        const sing = tune && !s.over; s.draw(s.me, s.over ? 'cheer' : y < 90 ? 'stretch' : tune ? 'vlog' : 'hold', sing ? 'hyped' : total ? 'neutral' : 'calm', 62, 206); g.drawImage(mic(), 76, 84);
         g.save(); g.beginPath(); g.rect(118, 10, 312, 196); g.clip();
         for (const [w, c] of [[WIDE * 2, 'rgba(255,154,191,.25)'], [7, '#ff9abf'], [2, '#ffeff5']]) for (const p of line) { const a = Math.max(p.x0, d - X + 118), b = Math.min(p.x1, d - X + 430); for (let x = Math.ceil(a); x < b; x += 2) { const q = at(x); if (q) { g.fillStyle = c; g.fillRect(Math.round(x - d + X), Math.round(q.y - w / 2), 2, Math.round(w)); } } }
         for (const t of stars) if (!t.got) { const x = t.x - d + X; if (x > 110 && x < 440) K.shape(g, 1, x, t.y, K.GOLD, 2); }

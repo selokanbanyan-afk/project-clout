@@ -12,6 +12,7 @@ const q = new URLSearchParams(location.search), g = q.get('g'), load = src => ne
 window.MG_ART = Object.fromEntries(PACKAGE_ART.map(n => [n, '/minigames/art/' + n + '.png']));
 await load('/minigames/src/core.js'); await load('/minigames/src/props.js');
 const e = Object.values(PACKAGE_GAMES).find(x => x.global === g);
+await load('/minigames-ct/src/art.js').catch(() => {});
 if (e.own) await load('/minigames-ct/src/kit.js').catch(() => {});
 await load((e.own ? '/minigames-ct/src/' : '/minigames/src/') + e.file + '.js');
 await document.fonts.load('700 10px Silkscreen'); if (q.get('m')) MiniGames.core.manual = true; MiniGames.core.sound = !q.get('m');

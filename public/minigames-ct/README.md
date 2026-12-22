@@ -12,6 +12,7 @@ package's `minigames.css`. **Unlike the package, these files are ours: safe to e
 - `src/flat-lay.js`: Flat Lay (Gifted post). Lay out the brand's product and props to meet the brand's asks.
 - `src/gotcha.js`: Gotcha (Prank video). Bait on a string: reel them onto the X, not too close and not too far.
 - `src/last-rep.js`: Last Rep (Workout challenge). Hold to push, let go to breathe; hit the number without burning out.
+- `src/art.js`: the drawing kit (wood, steel, tiles, felt, light, shading), the convenience store's wall, and the small run-time fixes to the package's props. `ART.keep(name, w, h, draw)` paints a picture once and reuses it.
 - `src/kit.js`: the shared frame (card, stage, clock, words, input, the end). The games below and Gotcha are built on it:
   start a new one by copying the smallest, `double-act.js`. `time` is the most seconds a round may take (45 at most).
 - `src/strike-a-pose.js`: Paid photoshoot.

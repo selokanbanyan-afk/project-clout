@@ -2,9 +2,12 @@
 // the next one on, tap when golden to turn it, tap when golden again to serve. Pale is raw, black is a review.
 // SAFE TO EDIT.
 (function (root) {
-  const MG = root.MiniGames, C = MG.core, K = MG.kit, { any, clamp } = C;
+  const MG = root.MiniGames, C = MG.core, K = MG.kit, ART = MG.art, { any, clamp } = C;
   const FOOD = { corn: { t: 2.6, raw: '#ffe58a', done: '#f0a020' }, skewer: { t: 3.4, raw: '#ffb0a8', done: '#b3522f' }, burger: { t: 4.3, raw: '#e58a80', done: '#7d4526' }, squid: { t: 2, raw: '#ffe3ea', done: '#e8904a' } };
   const mix = (a, b, k) => { const p = c => [1, 3, 5].map(i => parseInt(c.substr(i, 2), 16)), A = p(a), B = p(b); return `rgb(${A.map((v, i) => Math.round(v + (B[i] - v) * k))})`; };
+  // the stove: a steel tray of coals, then the bars that lie over the glow
+  const stove = () => ART.keep('stove', 288, 116, g => { const R = ART.r, q = ART.rng(6); ART.block(g, 0, 0, 288, 116, ART.STEEL); R(g, '#a4aac9', 3, 4, 282, 2); for (const x of [3, 281]) for (const y of [14, 58, 104]) ART.bolt(g, x, y); R(g, K.INK, 6, 9, 276, 101); R(g, '#1c1016', 8, 11, 272, 97); for (let y = 0; y < 5; y++) for (let x = 0; x < 13; x++) { const X = 11 + x * 21 + (y % 2) * 9 + q() * 3, Y = 15 + y * 18 + q() * 3, w = Math.min(17, 278 - X); R(g, '#2c161b', X, Y, w, 12); R(g, '#3d1c1e', X + 1, Y, w - 3, 9); R(g, '#6b2c22', X + 2, Y, w - 6, 1); if (q() < .22) { R(g, '#b8481f', X + 3, Y + 3, 7, 3); R(g, '#ef7f2d', X + 4, Y + 3, 4, 1); } } });
+  const bars = () => ART.keep('bars', 272, 96, g => { const R = ART.r; for (let x = 5; x < 270; x += 11) { R(g, '#120a12', x + 3, 0, 2, 96); R(g, '#747a9d', x, 0, 4, 96); R(g, '#c8cfe6', x, 0, 1, 96); R(g, '#454569', x + 3, 0, 1, 96); } for (const y of [2, 90]) { R(g, '#120a12', 0, y + 4, 272, 1); R(g, '#747a9d', 0, y, 272, 4); R(g, '#c8cfe6', 0, y, 272, 1); } });
   K.game('onTheGrill', {
     id: 'grill', name: 'On the Grill', time: 40, cap: 'Street food stall', place: 'night-market-evening',
     how: 'Tap an empty spot to start cooking. When the ring turns gold, tap to flip. Gold again, tap to serve. Don’t let anything burn.',
@@ -26,18 +29,18 @@
     s.key(['1', '2', '3', '4', '5', '6'], k => tap(+k - 1)); s.lcd(`0/${GOAL}`); s.title('Serve them golden on both sides'); s.under.append(s.el('span', { className: 'cap', text: 'Tap a spot: put on, flip, serve' }));
     const food = (g, f, x, y) => {
       const F = FOOD[f.id], k = f.k, col = k > 1.2 ? mix(F.done, '#2b1c22', clamp((k - 1.2) / .5, 0, 1)) : mix(f.side ? F.raw : F.raw, F.done, clamp(k, 0, 1)), o = (rx, ry, dx = 0, dy = 0) => { C.oval(g, x + dx, y + dy, rx + 2, ry + 2, K.INK); C.oval(g, x + dx, y + dy, rx, ry, col); }, lift = f.flip > 0 ? Math.sin(f.flip / .2 * Math.PI) * 9 : 0; y = Math.round(y - lift);
-      if (f.id === 'corn') { K.panel(g, x - 25, y - 2, 50, 5, '#d59257'); o(17, 7); g.fillStyle = 'rgba(80,30,0,.3)'; for (let i = -14; i < 14; i += 4) for (let j = -4; j < 5; j += 4) g.fillRect(x + i, y + j, 2, 2); }
-      if (f.id === 'skewer') { K.panel(g, x - 27, y - 2, 54, 5, '#f0bc7f'); for (const i of [-14, 0, 14]) { K.panel(g, x + i - 7, y - 8, 14, 16, col, 'rgba(255,255,255,.35)'); } }
-      if (f.id === 'burger') { o(17, 10); g.fillStyle = 'rgba(40,10,10,.4)'; for (const i of [-8, 0, 8]) g.fillRect(x + i - 1, y - 7, 3, 14); }
-      if (f.id === 'squid') { for (const i of [-10, -5, 0, 5]) K.panel(g, x + 6 + (i & 1), y + i, 18, 5, col); o(11, 9, -6); g.fillStyle = 'rgba(255,255,255,.4)'; g.fillRect(x - 12, y - 6, 7, 2); }
+      if (f.id === 'corn') { K.panel(g, x - 25, y - 2, 50, 5, '#d59257'); o(17, 7); for (let j = -5; j < 6; j += 3) for (let i = -14 + (j & 1); i < 14; i += 4) { g.fillStyle = 'rgba(80,30,0,.32)'; g.fillRect(x + i + 2, y + j, 1, 3); g.fillRect(x + i, y + j + 2, 3, 1); g.fillStyle = 'rgba(255,255,255,.38)'; if (j < 1) g.fillRect(x + i, y + j, 2, 1); } K.panel(g, x + 15, y - 4, 8, 9, '#a1d765', '#d3f2a0'); }
+      if (f.id === 'skewer') { K.panel(g, x - 27, y - 2, 54, 5, '#f0bc7f'); for (const i of [-14, 0, 14]) { K.panel(g, x + i - 7, y - 8, 14, 16, col, 'rgba(255,255,255,.35)'); g.fillStyle = 'rgba(60,20,10,.35)'; g.fillRect(x + i - 4, y - 3, 7, 2); g.fillRect(x + i - 4, y + 2, 7, 2); } for (const i of [-7, 7]) { g.fillStyle = '#245c2c'; g.fillRect(x + i - 2, y - 6, 4, 12); g.fillStyle = '#6fb54a'; g.fillRect(x + i - 1, y - 5, 2, 10); } }
+      if (f.id === 'burger') { o(17, 10); g.fillStyle = 'rgba(40,10,10,.4)'; for (const i of [-8, 0, 8]) g.fillRect(x + i - 1, y - 7, 3, 14); g.fillStyle = 'rgba(255,255,255,.4)'; g.fillRect(x - 11, y - 7, 6, 1); g.fillRect(x - 14, y - 4, 2, 2); g.fillStyle = 'rgba(40,10,10,.22)'; g.fillRect(x - 11, y + 7, 22, 2); }
+      if (f.id === 'squid') { for (const i of [-10, -5, 0, 5]) K.panel(g, x + 6 + (i & 1), y + i, 18, 5, col); o(11, 9, -6); g.fillStyle = 'rgba(255,255,255,.5)'; g.fillRect(x - 12, y - 6, 7, 2); g.fillStyle = 'rgba(120,30,40,.28)'; for (const i of [-12, -7, -2]) g.fillRect(x + i, y - 2, 2, 6); }
     };
     return {
       frame(dt) { mood = Math.max(0, mood - dt); if (s.over) return; for (let i = 0; i < spots.length; i++) { const f = spots[i]; if (!f) continue; if (f.flip > 0) f.flip -= dt; const was = f.k; f.k += dt * PACE / FOOD[f.id].t; if (was < GOLD0 && f.k >= GOLD0) C.sfx('tick'); if (was < BURN && f.k >= BURN) { burnt++; streak = 0; C.sfx('bad'); s.pop('Burnt', pos(i).x, pos(i).y + 6, K.RED); } } },
       paint(g) {
         s.bg(); s.draw(s.me, mood > 0 ? 'cheer' : 'hips', mood > 0 ? 'hyped' : 'happy', 144, 196);
-        K.panel(g, 0, 102, 288, 114, '#454569', '#9197ba'); K.panel(g, 6, 110, 276, 100, '#2b1c22'); const glow = .5 + .15 * Math.sin(s.now * 4); g.fillStyle = `rgba(255,96,40,${glow * .45})`; g.fillRect(8, 112, 272, 96); g.fillStyle = '#747a9d'; for (let x = 14; x < 280; x += 11) g.fillRect(x, 112, 3, 96);
+        g.drawImage(stove(), 0, 100); const glow = .5 + .15 * Math.sin(s.now * 4); g.fillStyle = `rgba(255,96,40,${glow * .45})`; g.fillRect(8, 112, 272, 96); g.drawImage(bars(), 8, 112);
         spots.forEach((f, i) => {
-          const { x, y } = pos(i); if (!f) { g.strokeStyle = 'rgba(255,255,255,.55)'; g.lineWidth = 2; g.setLineDash([5, 4]); g.beginPath(); g.ellipse(x, y, 25, 15, 0, 0, 7); g.stroke(); g.setLineDash([]); g.fillStyle = 'rgba(255,255,255,.7)'; g.fillRect(x - 5, y - 1, 11, 3); g.fillRect(x - 1, y - 5, 3, 11); return; }
+          const { x, y } = pos(i); if (!f) { C.oval(g, x, y, 25, 15, 'rgba(18,10,18,.55)'); g.fillStyle = K.INK; g.fillRect(x - 7, y - 3, 15, 7); g.fillRect(x - 3, y - 7, 7, 15); g.fillStyle = '#fff'; g.fillRect(x - 5, y - 1, 11, 3); g.fillRect(x - 1, y - 5, 3, 11); return; }
           const c = f.k >= BURN ? '#000' : f.k > GOLD1 ? K.RED : f.k >= GOLD0 ? K.GOLD : '#d3d8eb'; g.lineWidth = 6; g.strokeStyle = K.INK; g.beginPath(); g.ellipse(x, y, 34, 19, 0, 0, 7); g.stroke(); g.lineWidth = 3; g.strokeStyle = c; g.beginPath(); g.ellipse(x, y, 34, 19, 0, -1.57, -1.57 + 6.29 * Math.min(1, f.k / GOLD0)); g.stroke(); food(g, f, x, y);
           for (let d = 0; d < 2; d++) { g.fillStyle = K.INK; g.fillRect(x - 8 + d * 9, y + 13, 7, 7); g.fillStyle = d < f.side ? K.GOLD : '#63668c'; g.fillRect(x - 7 + d * 9, y + 14, 5, 5); } MG.props.steam(g, x + 6, y - 9, s.now + i);
         });

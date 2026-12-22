@@ -1,8 +1,11 @@
 // Sound-Alike (special: Copyright appeal). They say it's their song. Tune your recording until its wave sits on top of the
 // evidence: across is pitch, up and down is volume, and from the third track the shape matters too. SAFE TO EDIT.
 (function (root) {
-  const MG = root.MiniGames, C = MG.core, K = MG.kit, { rnd, any, clamp } = C, X0 = 14, X1 = 274, MID = 92, SHAPES = ['Round', 'Square', 'Spiky'];
+  const MG = root.MiniGames, C = MG.core, K = MG.kit, ART = MG.art, { rnd, any, clamp } = C, X0 = 14, X1 = 274, MID = 92, SHAPES = ['Round', 'Square', 'Spiky'];
   const wave = (k, p) => k === 0 ? Math.sin(p) : k === 1 ? clamp(Math.sin(p) * 4, -1, 1) * .85 : 2 / Math.PI * Math.asin(Math.sin(p));
+  // the lab scope: a bolted steel face round a curved green screen, a slant of light over the glass
+  const scope = () => ART.keep('scope', 288, 216, g => { const R = ART.r; ART.block(g, 0, 0, 288, 216, ['#1d1a33', '#2e2c4d', '#454569', '#63668c', '#a4aac9']); ART.speck(g, 4, 4, 280, 208, ['#4e4e74', '#3d3d60'], 160, 5, 14, 1); for (const [x, y] of [[3, 3], [281, 3], [3, 208], [281, 208]]) ART.bolt(g, x, y); R(g, '#120e24', 7, 7, 274, 170); R(g, '#747a9d', 9, 175, 270, 2); R(g, '#0b1d14', 10, 10, 268, 164); R(g, '#12301f', 13, 13, 262, 158); R(g, '#173c27', 24, 26, 240, 132); for (let x = 14; x < 276; x += 26) R(g, '#235338', x, 13, 1, 158); for (let y = 14; y < 172; y += 26) R(g, '#235338', 13, y, 262, 1); R(g, '#347a50', 13, 92, 262, 1); for (let x = 14; x < 276; x += 13) R(g, '#347a50', x, 90, 1, 5); });
+  const glass = () => ART.keep('scopeglass', 264, 160, g => { ART.shine(g, 0, 0, 264, 160, [[200, 26], [234, 7]], '#d8ffe8', .09); ART.r(g, 'rgba(216,255,232,.3)', 3, 2, 60, 1); ART.r(g, 'rgba(216,255,232,.3)', 2, 3, 1, 34); });
   K.game('soundAlike', {
     id: 'wave', name: 'Sound-Alike', time: 38, cap: 'Copyright appeal', place: 'rooftop-evening',
     how: 'Drag on the screen to tune your track: across for pitch, up and down for volume. Hold it on the evidence until it locks.',
@@ -24,12 +27,12 @@
         if (wait > 0) { if ((wait -= dt) <= 0) next(); return; } if (near().all) { if (!lock) C.sfx('clue'); lock += dt; if (lock > .55) { const q = clamp(1.1 - Math.max(0, since - 3) * .07, .6, 1); points += q; wait = .65; C.sfx('good'); s.pop(q >= .95 ? 'Locked, fast!' : 'Locked', 144, 60); s.lcd(`${n}/${N}`); } } else lock = Math.max(0, lock - dt * 2);
       },
       paint(g) {
-        g.fillStyle = '#454569'; g.fillRect(0, 0, 288, 216); K.panel(g, 4, 4, 280, 208, '#2e2c4d', '#63668c'); K.panel(g, 9, 9, 270, 166, '#0f2418'); g.fillStyle = 'rgba(141,255,176,.1)'; for (let x = 40; x < 270; x += 26) g.fillRect(x, 12, 1, 160); for (let y = 14; y < 172; y += 26) g.fillRect(12, y, 264, 1);
+        g.drawImage(scope(), 0, 0);
         const n0 = near(), draw = (w, c, th, move) => { let py = null; g.fillStyle = c; for (let x = X0; x <= X1; x++) { const y = Math.round(MID - 68 * w.a * wave(w.k, (x - X0) / (X1 - X0) * w.f * 6.283)); const a = py === null ? y : Math.min(y, py), b = py === null ? y : Math.max(y, py); g.fillRect(x, a - th / 2, 1, b - a + th); py = y; } };
         draw(goal, 'rgba(255,90,138,.35)', 12); draw(goal, '#ff9abf', 2); draw(mine, wait > 0 || n0.all ? K.GOLD : '#8dffb0', 4);
         // three small lights: which parts already match
-        [['PITCH', n0.f], ['VOLUME', n0.a], ['SHAPE', n0.k]].forEach(([t, ok], i) => { const x = 14 + i * 90; K.panel(g, x, 182, 80, 22, '#1d1a33', '#454569'); C.oval(g, x + 11, 193, 5, 5, ok ? K.GREEN : '#63668c'); g.font = '700 10px Silkscreen, monospace'; g.fillStyle = ok ? '#fff' : '#9197ba'; g.fillText(t, x + 21, 197); });
-        if (lock > 0 && wait <= 0) s.bar(94, 160, 100, 6, lock / .55, K.GOLD);
+        [['PITCH', n0.f], ['VOLUME', n0.a], ['SHAPE', n0.k]].forEach(([t, ok], i) => { const x = 14 + i * 90; K.panel(g, x, 182, 80, 22, '#1d1a33', '#454569'); C.oval(g, x + 11, 193, 6, 6, '#120e24'); C.oval(g, x + 11, 193, 5, 5, ok ? K.GREEN : '#454569'); g.fillStyle = ok ? '#eafff4' : '#747a9d'; g.fillRect(x + 8, 190, 3, 2); g.font = '700 10px Silkscreen, monospace'; g.fillStyle = ok ? '#fff' : '#9197ba'; g.fillText(t, x + 21, 197); });
+        g.drawImage(glass(), 12, 12); if (lock > 0 && wait <= 0) s.bar(94, 160, 100, 6, lock / .55, K.GOLD);
       },
       timeout: finish, tune, pick, peek: () => ({ goal, mine, n, wait, points })
     };
