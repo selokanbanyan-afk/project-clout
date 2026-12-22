@@ -9,31 +9,33 @@
   K.game('strikeAPose', {
     id: 'pose', name: 'Strike a Pose', time: 36, cap: 'Paid photoshoot',
     how: 'A shadow falls on the paper. Tap the pose that makes it before the shutter goes.',
-    tips: ['Look at the hands first.', 'On “Mirror it”, pick the pose facing the other way.']
+    tips: ['Look at the hands first. For the last photos the shadow fades: remember it!', 'On “Mirror it”, pick the pose facing the other way.']
   }, s => {
-    const N = 10, acts = s.el('div', { className: 'acts ct-poses' }); s.under.append(acts); let n = 0, pick = null, want = null, left = 0, max = 1, wait = 0, points = 0, streak = 0, last = '', paper = PAPER[0], swing = 0;
+    const N = 10, acts = s.el('div', { className: 'acts ct-poses' }); s.under.append(acts); let n = 0, pick = null, want = null, left = 0, max = 1, wait = 0, points = 0, streak = 0, last = '', paper = PAPER[0], swing = 0, swing2 = 0; const shots = [];
     const small = (pose, flip) => { const c = C.canvas(100, 96, 'px'), q = c.getContext('2d'); if (flip) { q.translate(100, 0); q.scale(-1, 1); } q.drawImage(s.person(s.me, pose, 'happy'), 14, 14, 100, 96, 0, 0, 100, 96); return c; };
     const shadow = pose => s.keep('sh' + pose, () => { const c = C.canvas(128, 192), q = c.getContext('2d'); q.drawImage(s.person(s.me, pose, 'calm'), 0, 0); q.globalCompositeOperation = 'source-in'; q.fillStyle = 'rgba(38,24,70,.78)'; q.fillRect(0, 0, 128, 192); return c; });
     function next() {
       if (n >= N) return finish(); n++; pick = null; const mirror = n > 3 && Math.random() < .3 + .3 * s.a, pose = any(POSES.filter(p => p !== last)); last = pose; paper = PAPER[n % PAPER.length]; const flip = Math.random() < .5; swing = 0;
-      want = { pose, flip, mirror }; const others = shuffle(POSES.filter(p => p !== pose)).slice(0, 2), right = { pose, flip: flip !== mirror }, list = shuffle([right, { pose, flip: !right.flip }, ...others.map(p => ({ pose: p, flip: Math.random() < .5 }))]);
-      // "power" and "heart hands" look the same both ways, so their mirror image can't be a wrong answer
-      if (['heart_hands', 'power', 'flex', 'cheer', 'double_peace', 'crossed', 'stretch'].includes(pose)) list.splice(list.findIndex(x => x.pose === pose && x.flip !== right.flip), 1, { pose: any(POSES.filter(p => p !== pose && !others.includes(p))), flip });
+      want = { pose, flip, mirror }; const ALIKE = ['crossed', 'think'], others = shuffle(POSES.filter(p => p !== pose && !(ALIKE.includes(p) && ALIKE.includes(pose)))).filter((p, i, l) => p !== 'think' || !l.slice(0, i).includes('crossed')).slice(0, 2), right = { pose, flip: flip !== mirror }, list = shuffle([right, { pose, flip: !right.flip }, ...others.map(p => ({ pose: p, flip: Math.random() < .5 }))]);
+      // "power", "shrug" and the like look the same both ways, so their mirror image can't be a wrong answer
+      if (['heart_hands', 'power', 'flex', 'cheer', 'double_peace', 'crossed', 'stretch', 'shrug', 'think'].includes(pose)) list.splice(list.findIndex(x => x.pose === pose && x.flip !== right.flip), 1, { pose: any(POSES.filter(p => p !== pose && !others.includes(p) && !(ALIKE.includes(p) && [pose, ...others].some(q => ALIKE.includes(q))))), flip });
       max = left = Math.max(2, 3.4 - .9 * s.a - n * .08); s.title(mirror ? 'Mirror it!' : 'Match the shadow'); s.lcd(`${n}/${N}`);
       acts.replaceChildren(...list.map((x, i) => { const b = s.el('button', { className: 'btn act', type: 'button', ariaLabel: `Pose ${i + 1}: ${x.pose.replace('_', ' ')}` }, small(x.pose, x.flip)); b.onclick = () => choose(x, b); return b; })); want.list = list; want.right = right;
     }
     function choose(x, b) {
-      if (pick || s.over || !want) return; pick = x; const ok = x.pose === want.pose && x.flip === want.right.flip; if (b) b.classList.add('on'); s.flash(); C.sfx('shutter');
-      if (ok) { streak++; const q = .72 + .38 * Math.min(1, left / max / .55); points += q; s.pop(left / max > .5 ? streak > 2 ? 'Fire x' + streak : 'Instant!' : 'Got it', 144, 52); s.life.after(.1, () => C.sfx('good')); } else { streak = 0; s.pop(x.pose === want.pose ? 'Other way!' : 'Not that one', 144, 52, K.RED); }
+      if (pick || s.over || !want) return; pick = x; const ok = x.pose === want.pose && x.flip === want.right.flip; if (b) b.classList.add('on'); s.flash(); swing2 = .09; C.sfx('shutter');
+      if (ok) { streak++; const q = .72 + .38 * Math.min(1, left / max / .55); points += q; shots.push({ pose: x.pose, flip: x.flip, paper }); K.note(streak); s.burst(144, 90, [K.GOLD, '#fff', paper], 12, 110); s.pop(left / max > .5 ? streak > 2 ? 'Fire x' + streak : 'Instant!' : 'Got it', 144, 52); s.life.after(.1, () => C.sfx('good')); } else { streak = 0; s.pop(x.pose === want.pose ? 'Other way!' : 'Not that one', 144, 52, K.RED); }
       wait = ok ? .5 : .8;
     }
     const finish = () => s.end(points / N, points / N >= .85 ? 'Cover material!' : points / N >= .5 ? 'That’s a wrap' : 'We’ll fix it in post', { photos: n });
     s.key(['1', '2', '3', '4'], k => { const i = +k - 1; if (want && want.list[i]) choose(want.list[i], acts.children[i]); }); next();
     return {
-      frame(dt) { if (s.over) return; swing += dt; if (wait > 0) { if ((wait -= dt) <= 0) next(); } else if ((left -= dt) <= 0) { pick = { pose: 'shrug', flip: false }; streak = 0; s.pop('Too slow', 144, 52, K.RED); C.sfx('bad'); wait = .7; } },
+      frame(dt) { swing2 -= dt; if (s.over) return; swing += dt; if (wait > 0) { if ((wait -= dt) <= 0) next(); } else if ((left -= dt) <= 0) { pick = { pose: 'shrug', flip: false }; streak = 0; s.pop('Too slow', 144, 52, K.RED); C.sfx('bad'); wait = .7; } },
       paint(g) {
         s.bg(.25); g.drawImage(sweep(paper), 30, 2);
-        const who = pick ? s.person(s.me, pick.pose, 'happy') : want && shadow(want.pose), flip = pick ? pick.flip : want && want.flip; if (who) { g.save(); if (flip) { g.translate(288, 0); g.scale(-1, 1); } if (pick) C.shadow(g, 144, FEET, 22); g.drawImage(who, 80, FEET - 186); g.restore(); }
+        const who = pick ? s.person(s.me, pick.pose, 'happy') : want && shadow(want.pose), flip = pick ? pick.flip : want && want.flip; if (who) { g.save(); if (flip) { g.translate(288, 0); g.scale(-1, 1); } if (pick) C.shadow(g, 144, FEET, 22); const dark = !pick && n > N - 3 ? Math.max(.06, Math.min(1, (1.1 - (max - left)) * 4)) : 1, z = pick && swing2 > 0 ? 1.08 : 1; g.globalAlpha = dark; g.drawImage(who, Math.round(144 - 64 * z), Math.round(FEET - 186 * z), Math.round(128 * z), Math.round(192 * z)); g.globalAlpha = 1; g.restore(); }
+        // every photo you nailed hangs at the sides
+        shots.forEach((q, i) => { const x = i % 2 ? 256 : 6, y = 14 + Math.floor(i / 2) * 37; g.fillStyle = 'rgba(20,14,44,.35)'; g.fillRect(x + 2, y + 2, 26, 34); g.fillStyle = '#fff'; g.fillRect(x, y, 26, 34); g.drawImage(s.keep('mini' + i, () => { const c = C.canvas(22, 26), k = c.getContext('2d'); k.imageSmoothingEnabled = false; k.fillStyle = q.paper; k.fillRect(0, 0, 22, 26); if (q.flip) { k.translate(22, 0); k.scale(-1, 1); } k.drawImage(s.person(s.me, q.pose, 'happy'), 20, 26, 88, 104, 0, 0, 22, 26); return c; }), x + 2, y + 2); });
         s.bar(54, 200, 180, 5, left / max, left / max > .4 ? K.GREEN : K.RED);
       },
       timeout: finish, choose, peek: () => ({ n, want, pick, points, streak })

@@ -43,6 +43,12 @@
 /* The package leaves box-sizing to the page, but a shadow root has none: without this the stage is 12 px too wide on a phone */
 .mg-host{
 *,*::before,*::after{box-sizing:border-box}
+/* Clip That: the stars under each saved clip */
+.ct-game .tray .polaroid span{display:block;font-size:14px;line-height:1.1;color:#8a4b00}.ct-game .tray .polaroid.empty span{color:#4a6287;font-size:16px}
+/* Flat Lay: three asks as little pictures, five pieces in one row */
+.ct-asks3{width:100%;margin:0;justify-content:center;flex-wrap:nowrap}.ct-asks3 li{display:grid;justify-items:center;align-content:start;gap:3px;flex:1 1 0;max-width:150px;padding:6px 4px;border-radius:8px;font-size:13px;line-height:1.2;text-align:center}.ct-asks3 li::before,.ct-asks3 li.ok::before{content:none}.ct-asks3 canvas{width:84px;height:52px;image-rendering:pixelated}.ct-asks3 li{position:relative;min-height:88px}.ct-asks3 li.ok::after{content:"✓";position:absolute;top:2px;right:5px;font-size:20px;font-weight:700}
+.ct-game .ct-pieces{display:grid;grid-template-columns:repeat(5,minmax(0,72px));gap:6px;justify-content:center;width:100%}.ct-pieces .dish{min-width:0;padding:4px}.ct-pieces .dish canvas{width:100%;max-width:60px;height:auto}
+.ct-glow{outline:4px solid #ffe14d}.ct-game .ct-three{grid-template-columns:repeat(3,1fr)}.ct-three .ct-answer canvas{width:90px;height:42px}
 /* Storyboard (brand deal): the shuffled pictures, with the number you gave each in its corner */
 .ct-shots{display:grid;grid-template-columns:repeat(var(--n,4),minmax(0,128px));gap:8px;justify-content:center;width:100%}
 .ct-shot{position:relative;display:block;padding:4px;min-width:0;line-height:0}.ct-shot canvas{display:block;width:100%;height:auto;border-radius:4px}
@@ -50,3 +56,5 @@
 .ct-num{position:absolute;top:0;left:0;min-width:26px;padding:3px 0 4px;border-radius:6px 0 8px;background:#1b1433;color:#fff;font:700 18px/1 Silkscreen,monospace;text-align:center}.ct-num:empty{display:none}
 @media(max-width:560px){.ct-shots{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}}
 }
+.ct-pair{display:flex;gap:8px;width:100%}.ct-pair .btn{flex:1 1 0;min-width:0}.ct-lost{align-content:center;color:#b3261a;font-weight:700}
+.ct-game .btn.ct-face{display:flex;align-items:center;justify-content:center;gap:4px;padding:4px 2px 2px}.ct-game .ct-three .ct-face canvas{width:72px;height:68px;flex:none}.ct-game .ct-face span{font-size:20px;font-weight:800;min-width:1.4em;text-align:left}.ct-face.none canvas{opacity:.4}.ct-face.none span{visibility:hidden}.ct-face.ct-glow{animation:ct-glow .7s steps(2) infinite}@keyframes ct-glow{50%{outline-color:#fff6c4;transform:translateY(-3px)}}@media(prefers-reduced-motion:reduce){.ct-face.ct-glow{animation:none}}

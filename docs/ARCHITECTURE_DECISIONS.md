@@ -738,3 +738,21 @@ Status values: **Accepted** (team agreed), **Proposed** (awaiting team agreement
 - **Pitch Perfect** is no longer played. The package is untouched and its id stays, so changing `ACTION_GAME['brand-deal']` brings it back. Mastery for the brand deal starts again, because it is a different game.
 - **Props:** `ART.prop(shape, hue)` in `art.js` paints the brand products and the flat-lay props (can, tote, perfume, console, sunglasses, notebook, phone, flowers) with the package's own brush, so they match its food. Both games use the same product pictures.
 - **Checks:** 300 tests, types and build; every story's pictures looked at in order; all five brands played to the result screen in the real game (two at phone width); text checked for leaving the picture or covering other text. A good scripted player finishes in about 23 seconds with full marks, an average one scores about 0.65 to 0.85, an idle one 0. Not checked on a real phone.
+
+## ADR-074: Three scored rounds of improvement for our own mini-games
+- **Status:** Accepted pending review (Dec 22, 2026). The lead asked for three rounds of improvement, each led by scores from separate reviewers who compare the games with successful indie ones.
+- **How it was scored:** new reviewers (AI agents, not people) each round, with the same sheet: fun, depth, feel, clarity, replay and look, 1 to 10. They judged from picture sheets and the code, not from playing by hand. Average of all 27 games: 6.6 at the start, 7.15 after round 1, 7.35 after round 2, 7.6 after round 3. The lowest game went from 5.2 to 7.3. Bugs from the last review were fixed after that score.
+- **Round 1:** Last Rep, Clip That, Too Hot to Handle and Flat Lay were rebuilt around a risk you choose (bank or push on, which moment to clip, how hot to go, fewest moves) and moved onto `kit.js`. The kit got notes, drums, a held voice, sparks, a screen bump and stacked words.
+- **Round 2:** Mystery Box's lid is a dare, Quick Change has five cuts that speed up, Copycat scores the beat, Fresh Coat has extra paint, On the Grill a crispy band, Merch Drop express parcels, Towel Toss moving people, Sneak In shows the guards' next look, and one Storyboard ad runs backwards.
+- **Round 3:** Clip That shows what comes next, Here, Kitty's old numbers go stale when the pet creeps, Stack Up climbs into the sky and can topple, Damage Control has fuses, Exact Change has late coins, Pop-Up Panic a window that opens others, High Note a big finish, Sound-Alike a last change of shape.
+- **Fairness fixes:** the rival in Copycat now dances on the beat you are graded on; Clip That's best score counts only moments that fit the round; Enter on a focused button presses that button; Storyboard's clock stops while the ad plays; long boards in Live Wire are drawn again; Stack Up's perfect window is the same length at every speed.
+- **Rush hour** (a shorter round) now also applies to the four rebuilt games (`GAME_TWISTS`), and Quick Change is given up to six outfits.
+- **Checks:** 300 tests, types and build; all 27 games played to the end by scripted players at three levels; text checked for leaving the picture or covering other text (only Pop-Up Panic's windows overlap, on purpose). A scripted player who does nothing scores about 0 to 0.2. Not checked by hand or on a real phone.
+
+## ADR-075: Damage Control has one rule
+- **Status:** Accepted pending review (Dec 22, 2026). Playtesters did not understand what to do in the damage-control livestream.
+- **Why it failed:** too much to learn at once (three moods, three answers with other names, feeding arrows, fuses, two bars, a "next" box). More explanation would not have fixed that.
+- **Now:** mean comments drift towards you. Tap a face and every comment with that face goes. More at once wins back far more people, so waiting pays; a comment that reaches you costs one of three hearts.
+- **Taught by playing:** the first comment, then a pair, stop and wait while the right button glows. The buttons are drawn by the same code as the comments and show how many each would clear.
+- **Replaces** the turn-based version described in ADR-074.
+- **Checks:** scripted players at two levels: a careful one wins, one that mashes the three buttons in turn does not, one that does nothing scores 0. Not yet tried by a person.

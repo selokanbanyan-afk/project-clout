@@ -1,9 +1,10 @@
 // Quick Change (content: Outfit transition). Our own game in the package's style: core.js helpers, the rig, the
 // package's CSS. A beat counts in; the creator makes a move (a clap, a jump, a half-turn, a hand over the lens) and
 // you cut on the exact moment the move peaks. A clean cut swaps one outfit for the next without a seam.
-// Three transitions; each one starts in the outfit the last one ended in. SAFE TO EDIT (it is not the package).
+// Five transitions, each a little faster than the last; the last one counts double. Each starts in the outfit the last
+// one ended in. SAFE TO EDIT (it is not the package).
 (function (root) {
-  const CT = root.CTRig, MG = root.MiniGames, C = MG.core, { el, clamp, rnd, any, shuffle } = C;
+  const CT = root.CTRig, MG = root.MiniGames, C = MG.core, K = MG.kit, { el, clamp, rnd, any, shuffle } = C;
   const W = 288, H = 216, SX = 76, FEET = 206, MID = W / 2;
 
   // Each move: its name on the card, its pose before the peak, the pose it peaks in, and the pose that follows the cut.
@@ -20,12 +21,12 @@
   MG.quickChange = {
     id: 'change', name: 'Quick Change',
     how: 'Count along with the beat. Cut on the move (the clap, the top of the jump, the half-turn, the hand on the lens) and one outfit becomes the next.',
-    tips: ['The lights count you in. Later on, the second bar is yours to count.', 'Cut early or late and the outfit jumps mid-move: everyone sees the seam.'],
+    tips: ['The gold light is the beat to cut on. Listen for the drum.', 'It gets faster, and the last cut counts double.', 'Cut early or late and the outfit jumps mid-move: everyone sees the seam.'],
     mount(host, o = {}) {
-      const a = clamp(o.level ?? 0, 0, 1), me = o.character || CT.characters.remi, life = C.life(), S = CT.styles.neon, N = o.changes || 3;
+      const a = clamp(o.level ?? 0, 0, 1), me = o.character || CT.characters.remi, life = C.life(), S = CT.styles.neon, N = 5;
       const looks = (o.outfits && o.outfits.length > 1 ? o.outfits : [me, ...shuffle(Object.values(C.cast)).map(p => dressAs(me, p.look))]).slice(0, N + 1);
       while (looks.length < N + 1) looks.push(looks[looks.length % 2]);
-      const BEAT = .62 - .16 * a, WIN = .05 + .04 * (1 - a), SPAN = .3, BLIND = a >= .45;
+      let BEAT = .6 - .12 * a; const B0 = BEAT, WIN = .05 + .04 * (1 - a), SPAN = .3, BLIND = a >= .45;
 
       const view = C.canvas(W, H, 'px'), g = view.getContext('2d'), buf = C.canvas(S.canvas[0], S.canvas[1]), bg = buf.getContext('2d');
       const word = el('div', { className: 'word top', ariaLive: 'polite' }), flash = el('div', { className: 'flash' }), stage = el('div', { className: 'stage edit' }, view, flash, word);
@@ -36,15 +37,15 @@
       const btn = el('button', { className: 'btn pri big', id: 'change-cut', text: 'Cut' });
       host.replaceChildren(el('div', { className: 'game' }, el('div', { className: 'brief slim' }, el('div', {}, el('span', { className: 'cap', text: 'Outfit transition' }), title, cue, pips), where), stage, el('div', { className: 'under' }, tray, btn)));
 
-      const order = shuffle(Object.keys(MOVES)).slice(0, N);
-      let scene = null, n = -1, t = 0, hit = 0, beat = -1, cutAt = null, state = 'load', wait = 0, shake = 0, look = 0, drawn = -1; const rounds = [];
+      const order = shuffle(Object.keys(MOVES)); while (order.length < N) order.push(any(Object.keys(MOVES).filter(m => m !== order[order.length - 1])));
+      let scene = null, n = -1, t = 0, hit = 0, beat = -1, cutAt = null, state = 'load', wait = 0, shake = 0, frozen = 0, look = 0, drawn = -1; const rounds = [];
 
       // The peak lands on the 8th beat (or the 7th, later on). The move takes the two beats before it.
       function next() {
         n++; if (n >= N) return finish();
-        const peakBeat = a > .4 && Math.random() < .5 ? 6 : 7; t = 0; hit = peakBeat * BEAT; beat = -1; cutAt = null; state = 'play'; look = n;
-        const m = MOVES[order[n]]; title.textContent = m.name; cue.textContent = m.cue; where.textContent = `${n + 1}/${N}`; word.className = 'word top';
-        [...pips.children].forEach((p, i) => { p.className = i === peakBeat ? 'peak' : ''; p.textContent = ''; });
+        BEAT = B0 * .92 ** n; const peakBeat = n ? any([3, 4, 5]) : 6; t = 0; hit = peakBeat * BEAT; beat = -1; cutAt = null; state = 'play'; look = n;
+        const m = MOVES[order[n]]; title.textContent = n === N - 1 ? 'Last one, double! ' + m.name : m.name; cue.textContent = m.cue; where.textContent = `${n + 1}/${N}`; word.className = 'word top';
+        [...pips.children].forEach((p, i) => { p.className = i === peakBeat ? 'peak' : ''; p.textContent = ''; p.style.visibility = i > peakBeat ? 'hidden' : ''; });
       }
       const u = () => (t - (hit - 2 * BEAT)) / (2 * BEAT);   // 0 when the move starts, 1 at the peak
       const smooth = k => k * k * (3 - 2 * k);
@@ -71,8 +72,8 @@
         if (order[n] === 'clap' && Math.abs(k - 1) < .06) { g.fillStyle = '#ffe14d'; for (const [x, y] of [[-14, -6], [14, -6], [0, -16], [-10, 8], [10, 8]]) g.fillRect(MID + x - 1, FEET - 112 + y - 1, 3, 3); }
       }
       function lights() {
-        const b = Math.floor(t / BEAT); if (b === beat || b > 7) return; beat = b; C.sfx('tick');
-        [...pips.children].forEach((p, i) => { const peak = p.classList.contains('peak'); p.className = (peak ? 'peak' : '') + (i === b && (!BLIND || b < 4) ? ' on' : '') + (BLIND && i >= 4 ? ' blind' : ''); });
+        const b = Math.floor(t / BEAT); if (b === beat || b > 7) return; beat = b; if (t < hit + .02) K.drum(pips.children[b].classList.contains('peak') ? 'snare' : b % 2 ? 'hat' : 'kick');
+        [...pips.children].forEach((p, i) => { const peak = p.classList.contains('peak'); p.className = (peak ? 'peak' : '') + (i === b && (!BLIND || b < 2) ? ' on' : '') + (BLIND && i >= 2 && !peak ? ' blind' : ''); });
       }
       function photo(i0, i1) {   // before | after, side by side
         const c = C.canvas(64, 96, 'px'), q = c.getContext('2d'), k = .55; q.drawImage(scene, SX + MID - 32 / k, FEET + 4 / k - 96 / k, 64 / k, 96 / k, 0, 0, 64, 96);
@@ -89,13 +90,13 @@
       function settle(score, say) {
         rounds.push({ move: order[n], score, say }); word.textContent = say; word.className = 'word top show ' + (score >= .8 ? 'great' : score >= .5 ? '' : 'poor'); C.sfx(score >= .5 ? 'good' : 'bad');
         const slot = tray.children[n]; slot.className = 'polaroid' + (score >= .8 ? ' great' : ''); slot.replaceChildren(photo(look, look + 1), el('span', { text: say }));
-        state = 'after'; wait = 1.7;
+        if (score >= .8) K.note(rounds.length + 1, .3); state = 'after'; wait = n === N - 1 ? 1.5 : 1.05; frozen = score === 1 ? .16 : 0;
       }
-      function finish() { state = 'over'; const score = rounds.reduce((s, r) => s + r.score, 0) / N; life.after(.2, () => { life.stop(); if (o.onDone) o.onDone({ score, stars: C.stars(score), rounds }); }); }
+      function finish() { state = 'over'; const score = rounds.reduce((s, r, i) => s + r.score * (i === N - 1 ? 2 : 1), 0) / (N + 1); life.after(.2, () => { life.stop(); if (o.onDone) o.onDone({ score, stars: C.stars(score), rounds }); }); }
 
       life.loop(dt => {
         if (!scene || state === 'over' || state === 'load') return;
-        t += dt; if (shake > 0) shake = Math.max(0, shake - dt * 3);
+        if (frozen > 0) { frozen -= dt; return; } t += dt; if (shake > 0) shake = Math.max(0, shake - dt * 3);
         if (state === 'play') { lights(); if (t > hit + SPAN + WIN + .1 && cutAt == null) { cutAt = t; shake = 1; settle(0, 'Missed the beat'); } }
         else if (state === 'after' && (wait -= dt) <= 0) { next(); return; }
         const f = Math.floor(t * 24); if (f !== drawn) { drawn = f; paint(); }

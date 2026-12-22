@@ -1,86 +1,54 @@
-// Flat Lay (content: Gifted post). Our own game in the package's style. The brand sent its product: lay it out on the
-// table with your props, seen from above, and meet the brand's three asks before the light goes. Tap a piece, then a
-// spot (tap a placed piece to pick it up again). Two photos. The brand (o.brand = { id, name }) sets the product and
-// its colour. SAFE TO EDIT (it is not the package).
+// Flat Lay (content: Gifted post). The brand sent its product: lay it out with your props, seen from above. Every photo asks
+// for three different things (small pictures show what), and every extra prop on the table is worth points, so a full table
+// fights the asks. Three photos before the light goes. The brand (o.brand = { id, name }) sets the product. SAFE TO EDIT.
 (function (root) {
-  const MG = root.MiniGames, C = MG.core, ART = MG.art, P = MG.props, { el, clamp, any, shuffle } = C;
-  const W = 288, H = 216, COLS = 5, ROWS = 3, CW = 48, CH = 56, X0 = (W - COLS * CW) / 2, Y0 = (H - ROWS * CH) / 2, INK = '#2d2438';
-  const POWER = [[1, 0], [3, 0], [1, 2], [3, 2]].map(([c, r]) => r * COLS + c);
-  const HUE = ['yellow', 'purple', 'teal', 'pink', 'blue', 'green'];
+  const MG = root.MiniGames, C = MG.core, K = MG.kit, ART = MG.art, P = MG.props, { any, shuffle, clamp } = C, W = 288, H = 216, COLS = 5, ROWS = 3, CW = 48, CH = 56, X0 = (W - COLS * CW) / 2, Y0 = (H - ROWS * CH) / 2, INK = '#2d2438';
+  const HUE = ['yellow', 'purple', 'teal', 'pink', 'blue', 'green'], TINT = { yellow: '#f7b92c', purple: '#8d69d2', teal: '#289c85', pink: '#ff7fa8', blue: '#4686de', green: '#6fb54a' }, FIXED = { latte: 'cream', croissant: 'orange', donut: 'pink-iced' };
   const BRAND = { 'sunny-soda': ['can', 'yellow'], edgewave: ['can', 'purple'], threadbare: ['tote', 'teal'], luxelane: ['perfume', 'pink'], 'pocket-pixel': ['console', 'blue'] };
-
-  // the pieces themselves are painted in art.js (ART.prop): the product and four props, some in the brand's colour
-  const FIXED = { latte: 'cream', croissant: 'orange', donut: 'pink-iced' };
-  const RULES = {
-    power: ['On a + mark', 'The product sits on a + mark', (L, pr) => POWER.includes(L.indexOf(pr))],
-    colour: c => ['A ' + c + ' prop', 'At least one prop in the brand\'s colour', L => L.some(p => p && !p.product && p.hue === c)],
-    room: ['Room to breathe', 'Nothing right next to the product', (L, pr) => { const i = L.indexOf(pr); if (i < 0) return false; const c = i % COLS, r = Math.floor(i / COLS); return L.every((p, j) => !p || p === pr || Math.max(Math.abs(j % COLS - c), Math.abs(Math.floor(j / COLS) - r)) > 1); }],
-    balance: ['Balanced', 'As many props left of the product as right', (L, pr) => { const i = L.indexOf(pr); if (i < 0) return false; let l = 0, r = 0; L.forEach((p, j) => { if (p && p !== pr) { if (j % COLS < i % COLS) l++; else if (j % COLS > i % COLS) r++; } }); return l === r && l > 0; }],
-    corners: ['Clear corners', 'Nothing in the four corners', L => [0, COLS - 1, COLS * (ROWS - 1), COLS * ROWS - 1].every(i => !L[i])],
-    all: ['Use every prop', 'Every piece is on the table', (L, pr, pieces) => pieces.every(p => L.includes(p))]
-  };
-
-  MG.flatLay = {
-    id: 'flat', name: 'Flat Lay',
-    how: 'Lay the brand\'s product out with your props, seen from above. Meet the brand\'s three asks before the light goes, then take the photo.',
-    tips: ['Tap a piece, then a spot. Tap a placed piece to pick it up.', 'The + marks are where the eye goes first.'],
-    mount(host, o = {}) {
-      const a = clamp(o.level ?? 0, 0, 1), life = C.life(), brand = o.brand && BRAND[o.brand.id] ? o.brand : { id: 'sunny-soda', name: 'Sunny Soda' }, [shape, colour] = BRAND[brand.id], N = 2, TIME = 21 - 5 * a;
-      const view = C.canvas(W, H, 'px'), g = view.getContext('2d'), word = el('div', { className: 'word top', ariaLive: 'polite' }), flash = el('div', { className: 'flash' }), stage = el('div', { className: 'stage edit' }, view, flash, word);
-      view.setAttribute('role', 'img'); view.setAttribute('aria-label', 'The table, from above.');
-      const title = el('b', { text: brand.name + ' sent you something' }), film = el('i'), count = el('span', { className: 'lcd' }), asks = el('ul', { className: 'ct-asks' });
-      const pass = el('div', { className: 'pass' }), btn = el('button', { className: 'btn pri big', id: 'flat-shoot', text: 'Take the photo' }), tray = el('div', { className: 'tray' }, Array.from({ length: N }, (_, i) => el('div', { className: 'polaroid empty' }, el('span', { text: i + 1 }))));
-      host.replaceChildren(el('div', { className: 'game' }, el('div', { className: 'brief slim' }, el('div', {}, el('span', { className: 'cap', text: 'Gifted post · #ad' }), title, asks, el('div', { className: 'film', title: 'Daylight left' }, film)), count), stage, pass, el('div', { className: 'under' }, tray, btn)));
-
-      let n = -1, t = 0, layout = [], pieces = [], rules = [], held = null, state = 'play', wait = 0; const results = [];
-      const pic = p => ART.prop(p.shape, p.hue);
-
-      function next() {
-        n++; if (n >= N) return finish(); t = 0; held = null; state = 'play'; layout = Array(COLS * ROWS).fill(null); count.textContent = `${n + 1}/${N}`; word.className = 'word top';
-        const others = shuffle(HUE.filter(h => h !== colour)), product = { shape, hue: colour, product: true, name: brand.name };
-        const kinds = shuffle(['shades', 'notebook', 'phone', 'flower', 'latte', 'croissant', 'donut']).slice(0, 4);
-        const tinted = kinds.filter(k => !FIXED[k]); const match = tinted.length ? any(tinted) : null;
-        pieces = [product, ...kinds.map((k, i) => ({ shape: k, hue: FIXED[k] || (k === match ? colour : others[i % others.length]), name: k }))];
-        rules = [RULES.power, RULES.colour(colour), ...shuffle([RULES.room, RULES.balance, RULES.corners, RULES.all]).slice(0, 1 + (a > .5 ? 1 : 0))].slice(0, 3 + (a > .5 ? 1 : 0));
-        title.textContent = n ? 'Another angle for ' + brand.name : brand.name + ' sent you something'; tray0(); check();
-      }
-      function tray0() {
-        pass.replaceChildren(...pieces.map(p => { const b = el('button', { className: 'btn dish' + (held === p ? ' ct-held' : ''), disabled: layout.includes(p) || state !== 'play', title: p.product ? brand.name : p.name }, copy(p), el('span', { text: p.product ? brand.name : p.name })); life.on(b, 'click', () => { held = held === p ? null : p; C.sfx('tick'); tray0(); }); return b; }));
-      }
-      const copy = p => { const c = C.canvas(40, 40, 'px'); c.getContext('2d').drawImage(pic(p), 0, 0); return c; };
-      function check() { asks.replaceChildren(...rules.map(([name, why, ok]) => el('li', { className: ok(layout, pieces[0], pieces) ? 'ok' : '', title: why, text: name }))); }
-      function spotAt(e) { const r = view.getBoundingClientRect(), x = (e.clientX - r.left) / r.width * W, y = (e.clientY - r.top) / r.height * H, c = Math.floor((x - X0) / CW), w = Math.floor((y - Y0) / CH); return c >= 0 && c < COLS && w >= 0 && w < ROWS ? w * COLS + c : -1; }
-      function tapSpot(i) {
-        if (state !== 'play' || i < 0) return;
-        if (layout[i] && !held) { held = layout[i]; layout[i] = null; } else if (held) { const from = layout.indexOf(held); if (from >= 0) layout[from] = null; const there = layout[i]; layout[i] = held; held = there || null; } else return;
-        C.sfx('clue'); tray0(); check();
-      }
-      // the table from above: pale planks, a hemmed linen cloth, the window's light lying across it
-      const cloth = () => ART.keep('cloth', W, H, g => { const R = ART.r, x = X0 - 6, y = Y0 - 6, w = COLS * CW + 12, h = ROWS * CH + 12; ART.planks(g, 0, 0, W, H, ART.PALE, 24, 14); g.globalAlpha = .26; R(g, '#5e2f2a', x + 3, y + 4, w, h); g.globalAlpha = 1; R(g, '#d8bfa6', x, y, w, h); R(g, '#fdf4e6', x, y, w - 1, h - 1); g.globalAlpha = .5; for (let i = 0; i < w; i += 3) R(g, '#f3e5d2', x + i, y, 1, h); for (let j = 0; j < h; j += 3) R(g, '#f3e5d2', x, y + j, w, 1); g.globalAlpha = 1; for (let i = 3; i < w - 4; i += 5) { R(g, '#e8a58c', x + i, y + 2, 3, 1); R(g, '#e8a58c', x + i, y + h - 4, 3, 1); } for (let j = 3; j < h - 4; j += 5) { R(g, '#e8a58c', x + 2, y + j, 1, 3); R(g, '#e8a58c', x + w - 4, y + j, 1, 3); } ART.shine(g, 0, 0, W, H, [[150, 62], [226, 18]], '#fff6d8', .34); });
-      function paint() {
-        g.drawImage(cloth(), 0, 0);
-        for (let i = 0; i < COLS * ROWS; i++) { const x = X0 + (i % COLS) * CW, y = Y0 + Math.floor(i / COLS) * CH; g.fillStyle = 'rgba(120,80,70,.42)'; for (const [a, b] of [[0, 0], [CW, 0], [0, CH], [CW, CH]]) { g.fillRect(x + a - 2, y + b, 5, 1); g.fillRect(x + a, y + b - 2, 1, 5); } if (POWER.includes(i)) { g.fillStyle = 'rgba(207,23,98,.55)'; g.fillRect(x + CW / 2 - 5, y + CH / 2, 11, 1); g.fillRect(x + CW / 2, y + CH / 2 - 5, 1, 11); } }
-        layout.forEach((p, i) => { if (!p) return; const x = X0 + (i % COLS) * CW + 4, y = Y0 + Math.floor(i / COLS) * CH + 8; g.globalAlpha = .22; g.filter = 'brightness(0)'; g.drawImage(pic(p), x + 2, y + 3); g.filter = 'none'; g.globalAlpha = 1; g.drawImage(pic(p), x, y); });
-        if (held) { g.font = '700 10px Silkscreen, monospace'; g.textAlign = 'center'; g.fillStyle = INK; g.fillText('Tap a spot', W / 2, H - 4); }
-        const light = clamp(t / TIME, 0, 1); if (light > .6) { g.fillStyle = `rgba(27,20,51,${(light - .6) * .8})`; g.fillRect(0, 0, W, H); }
-      }
-      function shoot() {
-        if (state !== 'play') return; C.sfx('shutter'); flash.classList.remove('go'); void flash.offsetWidth; flash.classList.add('go');
-        const met = rules.filter(r => r[2](layout, pieces[0], pieces)).length, onTable = layout.includes(pieces[0]), score = onTable ? clamp(.85 * met / rules.length + .15 * (1 - t / TIME), 0, 1) : 0;
-        const say = !onTable ? 'Where\'s the product?' : met === rules.length ? brand.name + ' loves it' : met >= rules.length - 1 ? 'Nearly on brief' : 'Off brief';
-        paint(); const c = C.canvas(96, 72, 'px'); c.getContext('2d').drawImage(view, 0, 0, W, H, 0, 0, 96, 72);
-        results.push({ score, met, of: rules.length }); const slot = tray.children[n]; slot.className = 'polaroid' + (score >= .8 ? ' great' : ''); slot.replaceChildren(c, el('span', { text: say }));
-        word.textContent = say; word.className = 'word top show ' + (score >= .8 ? 'great' : score >= .5 ? '' : 'poor'); C.sfx(score >= .5 ? 'good' : 'bad'); state = 'after'; wait = 1.6; held = null; tray0();
-      }
-      function finish() { state = 'over'; const score = results.reduce((s, r) => s + r.score, 0) / N; life.after(.2, () => { life.stop(); if (o.onDone) o.onDone({ score, stars: C.stars(score), photos: results, brand: brand.name }); }); }
-
-      life.loop(dt => {
-        if (state === 'over') return; if (state === 'after') { if ((wait -= dt) <= 0) next(); return; }
-        t += dt; const left = 1 - t / TIME; film.style.width = Math.max(0, left * 100) + '%'; film.className = left < .3 ? 'low' : ''; if (left <= 0) { shoot(); return; } paint();
-      });
-      life.on(btn, 'click', shoot); life.on(view, 'pointerdown', e => { e.preventDefault(); tapSpot(spotAt(e)); });
-      next();
-      return { stop: () => life.stop(), shoot, place: (pieceIndex, spot) => { held = pieces[pieceIndex]; tapSpot(spot); }, peek: () => ({ state, n, t, rules: rules.map(r => [r[0], r[2](layout, pieces[0], pieces)]), layout: layout.map(p => p && (p.product ? 'product' : p.shape + ':' + p.hue)), pieces: pieces.map(p => p.shape + ':' + p.hue), colour, results }) };
+  const at = (c, r) => r * COLS + c, col = i => i % COLS, row = i => Math.floor(i / COLS), MARKS = [at(1, 0), at(3, 0), at(1, 2), at(3, 2)], CORNERS = [0, 4, 10, 14], beside = i => [col(i) ? i - 1 : -1, col(i) < 4 ? i + 1 : -1, i - COLS, i + COLS].filter(j => j >= 0 && j < 15);
+  // an ask: [name, does the table meet it? (table, the product's spot), its little picture: P product, p a prop, x keep empty, + a mark]
+  const WHERE = { mark: ['On a + mark', (L, i) => MARKS.includes(i), '.+.+.|.....|.P.+.'], centre: ['Centre stage', (L, i) => i === 7, '.....|..P..|.....'], side: ['Far left or right', (L, i) => col(i) === 0 || col(i) === 4, 'P....|.....|....+'] };
+  const NEAR = { room: ['Room to breathe', (L, i) => L.every((p, j) => !p || j === i || Math.max(Math.abs(col(j) - col(i)), Math.abs(row(j) - row(i))) > 1), 'xxx..|xPx..|xxx..'], hug: ['Two props touching it', (L, i) => beside(i).filter(j => L[j]).length >= 2, '.....|.pPp.|.....'], tone: ['Its colour next to it', (L, i, h) => beside(i).some(j => L[j] && L[j].hue === h), '.....|..Pc.|.....'] };
+  const FORM = { corners: ['Clear corners', L => CORNERS.every(i => !L[i]), 'x...x|.....|x...x'], line: ['Three in a line', L => [0, 1, 2].some(r => [0, 1, 2].some(c => L[at(c, r)] && L[at(c + 1, r)] && L[at(c + 2, r)])), '.....|.ppp.|.....'], cross: ['Opposite corners', L => (L[0] && L[14]) || (L[4] && L[10]), 'p....|.....|....p'], rows: ['Something in every row', L => [0, 1, 2].every(r => [0, 1, 2, 3, 4].some(c => L[at(c, r)])), '..p..|.p...|...p.'] };
+  K.game('flatLay', {
+    id: 'flat', name: 'Flat Lay', time: 42, cap: 'Gifted post · #ad',
+    how: 'Lay out the product and your props to match the three little pictures, then take the photo. More props, more points. Three photos before the light goes.',
+    tips: ['Tap a piece, then a spot. Tap a placed piece to pick it up.', 'Every prop on the table counts, if the asks still fit.', 'All three ticks and a full table is a perfect photo.']
+  }, s => {
+    const brand = s.o.brand && BRAND[s.o.brand.id] ? s.o.brand : { id: 'sunny-soda', name: 'Sunny Soda' }, [shape, colour] = BRAND[brand.id], N = 3; let n = -1, layout = [], pieces = [], rules = [], held = null, state = 'play', wait = 0, points = 0, since = 0, met = [], lastSet = ''; const drops = new Map(), shots = [];
+    const asks = s.el('ul', { className: 'ct-asks ct-asks3' }), pass = s.el('div', { className: 'pass ct-pieces' }); s.under.append(asks, pass); const btn = s.button('Take the photo', () => shoot(), 'pri big', ['Enter', ' ']); s.icon(ART.prop(shape, colour));
+    const little = pic => { const c = C.canvas(42, 26, 'px'), g = c.getContext('2d'); K.panel(g, 0, 0, 42, 26, '#fdf4e6', '#fff', '#c9a98c'); pic.split('|').forEach((r, j) => [...r].forEach((q, i) => { const x = 3 + i * 7.4 | 0, y = 3 + j * 7; if (q === '.') { g.fillStyle = '#e3cdb6'; g.fillRect(x + 2, y + 2, 2, 2); } else if (q === 'x') { g.fillStyle = '#e0584a'; for (let k = 0; k < 4; k++) { g.fillRect(x + 1 + k, y + 1 + k, 1, 1); g.fillRect(x + 4 - k, y + 1 + k, 1, 1); } } else if (q === '+') { g.fillStyle = '#cf1762'; g.fillRect(x + 1, y + 3, 5, 1); g.fillRect(x + 3, y + 1, 1, 5); } else { g.fillStyle = INK; g.fillRect(x, y, 6, 6); g.fillStyle = q === 'p' ? '#a98d78' : TINT[colour]; g.fillRect(x + 1, y + 1, 4, 4); if (q === 'P') { g.fillStyle = '#fff'; g.fillRect(x + 1, y + 1, 2, 2); } } })); return c; };
+    function next() {
+      n++; if (n >= N) return finish(); layout = Array(15).fill(null); held = null; state = 'play'; since = 0; drops.clear(); const others = shuffle(HUE.filter(h => h !== colour)), tinted = shuffle(['shades', 'notebook', 'phone', 'flower']), kinds = shuffle([tinted[0], ...shuffle([...tinted.slice(1), 'latte', 'croissant', 'donut']).slice(0, 3)]);
+      pieces = [{ shape, hue: colour, product: true, name: brand.name }, ...kinds.map((k, i) => ({ shape: k, hue: FIXED[k] || (k === tinted[0] ? colour : others[i]), name: k }))];
+      let w, q, f, key; do { w = any(['mark', 'mark', 'centre', 'side']); q = any(['room', 'hug', 'tone']); f = any(Object.keys(FORM)); key = [w, q, f].join(); } while (key === lastSet || (w === 'centre' && q === 'room') || (q === 'room' && f === 'line' && w === 'centre') || (w === 'side' && f === 'corners' && q === 'hug')); lastSet = key; rules = [WHERE[w], NEAR[q], FORM[f]]; met = [false, false, false];
+      asks.replaceChildren(...rules.map(r => s.el('li', { title: r[0] }, little(r[2]), s.el('span', { text: r[0] })))); s.title(['First photo', 'Another angle', 'One last look'][n] + ' for ' + brand.name); s.lcd(`${n + 1}/${N}`); draw(); check();
     }
-  };
+    const copy = p => { const c = C.canvas(40, 40, 'px'); c.getContext('2d').drawImage(ART.prop(p.shape, p.hue), 0, 0); return c; };
+    const draw = () => pass.replaceChildren(...pieces.map((p, i) => { const b = s.el('button', { type: 'button', className: 'btn dish' + (held === p ? ' ct-held' : ''), disabled: layout.includes(p) || state !== 'play', title: p.name, ariaLabel: p.product ? brand.name : p.name }, copy(p)); b.onclick = () => { held = held === p ? null : p; C.sfx('tick'); draw(); }; return b; }));
+    function check() { const i = layout.indexOf(pieces[0]); rules.forEach((r, k) => { const ok = i >= 0 && !!r[1](layout, i, colour); if (ok && !met[k]) K.note(3 + met.filter(Boolean).length * 2); met[k] = ok; asks.children[k].className = ok ? 'ok' : ''; }); btn.classList.toggle('ct-glow', met.every(Boolean)); }
+    function put(i) {
+      if (state !== 'play' || s.over || i < 0) return; if (layout[i] && !held) { held = layout[i]; layout[i] = null; C.sfx('tick'); } else if (held) { const from = layout.indexOf(held), there = layout[i]; if (from >= 0) layout[from] = null; layout[i] = held; held = there || null; drops.set(i, s.now); C.sfx('clue'); s.life.after(.12, () => { s.bump(2); s.burst(X0 + col(i) * CW + 24, Y0 + row(i) * CH + 46, ['#e8d3bb', '#fff'], 7, 60); }); } else return; draw(); check();
+    }
+    s.tap((x, y) => { const c = Math.floor((x - X0) / CW), r = Math.floor((y - Y0) / CH); if (c >= 0 && c < COLS && r >= 0 && r < ROWS) put(at(c, r)); });
+    // the table from above: pale planks, a hemmed linen cloth, the window's light lying across it
+    const cloth = () => ART.keep('cloth', W, H, g => { const R = ART.r, x = X0 - 6, y = Y0 - 6, w = COLS * CW + 12, h = ROWS * CH + 12; ART.planks(g, 0, 0, W, H, ART.PALE, 24, 14); g.globalAlpha = .26; R(g, '#5e2f2a', x + 3, y + 4, w, h); g.globalAlpha = 1; R(g, '#d8bfa6', x, y, w, h); R(g, '#fdf4e6', x, y, w - 1, h - 1); g.globalAlpha = .5; for (let i = 0; i < w; i += 3) R(g, '#f3e5d2', x + i, y, 1, h); for (let j = 0; j < h; j += 3) R(g, '#f3e5d2', x, y + j, w, 1); g.globalAlpha = 1; for (let i = 3; i < w - 4; i += 5) { R(g, '#e8a58c', x + i, y + 2, 3, 1); R(g, '#e8a58c', x + i, y + h - 4, 3, 1); } for (let j = 3; j < h - 4; j += 5) { R(g, '#e8a58c', x + 2, y + j, 1, 3); R(g, '#e8a58c', x + w - 4, y + j, 1, 3); } ART.shine(g, 0, 0, W, H, [[150, 62], [226, 18]], '#fff6d8', .34); });
+    function shoot() {
+      if (state !== 'play' || s.over) return; const on = layout.includes(pieces[0]), k = met.filter(Boolean).length, extra = layout.filter(p => p && !p.product).length, q = on ? .66 * k / 3 + .24 * extra / 4 + .1 * clamp(1.6 - since / 12, 0, 1) : 0; points += q; shots.push({ met: k, props: extra }); state = 'after'; wait = 1.25; held = null; C.sfx('shutter'); s.flash(); s.life.after(.12, () => C.sfx(q >= .6 ? 'good' : 'bad')); if (k === 3) s.burst(144, 108, [TINT[colour], '#fff', K.GOLD], 24, 150); s.say(!on ? 'Where’s the product?' : k === 3 ? extra === 4 ? 'Perfect photo!' : brand.name + ' loves it' : k === 2 ? 'Nearly on brief' : 'Off brief', q >= .8 ? 'great' : q >= .5 ? '' : 'poor', 1.1); draw();
+    }
+    const finish = () => { const k = points / N; s.end(k, k >= .85 ? 'They want you back!' : k >= .5 ? 'Posted and tagged' : 'They’ll reshoot it', { photos: shots, brand: brand.name }); };
+    next();
+    return {
+      frame(dt) { if (s.over) return; since += dt; if (state === 'after' && (wait -= dt) <= 0) next(); },
+      paint(g) {
+        g.drawImage(cloth(), 0, 0); const aim = rules[0] === WHERE.mark;
+        for (let i = 0; i < 15; i++) { const x = X0 + col(i) * CW, y = Y0 + row(i) * CH; g.fillStyle = 'rgba(120,80,70,.42)'; for (const [a, b] of [[0, 0], [CW, 0], [0, CH], [CW, CH]]) { g.fillRect(x + a - 2, y + b, 5, 1); g.fillRect(x + a, y + b - 2, 1, 5); } if (aim && MARKS.includes(i)) { g.fillStyle = '#cf1762'; g.fillRect(x + 18, y + 28, 13, 1); g.fillRect(x + 24, y + 22, 1, 13); } if (held && !layout[i]) { g.fillStyle = `rgba(255,255,255,${.28 + .16 * Math.sin(s.now * 6)})`; g.fillRect(x + 4, y + 4, CW - 8, CH - 8); } }
+        layout.forEach((p, i) => { if (!p) return; const x = X0 + col(i) * CW + 4, y = Y0 + row(i) * CH + 8, k = clamp((s.now - (drops.get(i) ?? -9)) / .13, 0, 1), up = Math.round((1 - k * k) * 16), c = ART.prop(p.shape, p.hue), sq = s.now - (drops.get(i) ?? -9) - .13, q = sq > 0 && sq < .1 ? 3 : 0; g.drawImage(s.keep('shade' + p.shape + p.hue, () => { const z = C.canvas(40, 40), a = z.getContext('2d'); a.drawImage(c, 0, 0); a.globalCompositeOperation = 'source-in'; a.fillStyle = 'rgba(80,40,40,.26)'; a.fillRect(0, 0, 40, 40); return z; }), x + 3 + up / 2, y + 4 + up / 2); g.drawImage(c, x - q / 2, y - up + q, 40 + q, 40 - q); });
+        const dark = 1 - s.left / s.limit; if (dark > .6) { g.fillStyle = `rgba(60,24,60,${(dark - .6) * .7})`; g.fillRect(0, 0, W, H); }
+        if (state === 'after' && wait < 1.1) { g.strokeStyle = '#fff'; g.lineWidth = 8; g.strokeRect(4, 4, W - 8, H - 8); }
+      },
+      timeout() { if (state === 'play' && layout.includes(pieces[0])) shoot(); finish(); }, shoot, place: (p, i) => { held = pieces[p]; put(i); },
+      peek: () => ({ state, n, since, met: [...met], rules: rules.map(r => r[0]), layout: layout.map(Boolean), pieces: pieces.map(p => p.shape + ':' + p.hue), points, test: L => { const M = L.map(k => k >= 0 ? pieces[k] : null), i = M.indexOf(pieces[0]); return i < 0 ? 0 : rules.filter(r => r[1](M, i, colour)).length; } })
+    };
+  });
 })(window);
