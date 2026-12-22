@@ -748,3 +748,11 @@ Status values: **Accepted** (team agreed), **Proposed** (awaiting team agreement
 - **Fairness fixes:** the rival in Copycat now dances on the beat you are graded on; Clip That's best score counts only moments that fit the round; Enter on a focused button presses that button; Storyboard's clock stops while the ad plays; long boards in Live Wire are drawn again; Stack Up's perfect window is the same length at every speed.
 - **Rush hour** (a shorter round) now also applies to the four rebuilt games (`GAME_TWISTS`), and Quick Change is given up to six outfits.
 - **Checks:** 300 tests, types and build; all 27 games played to the end by scripted players at three levels; text checked for leaving the picture or covering other text (only Pop-Up Panic's windows overlap, on purpose). A scripted player who does nothing scores about 0 to 0.2. Not checked by hand or on a real phone.
+
+## ADR-075: Damage Control has one rule
+- **Status:** Accepted pending review (Dec 22, 2026). Playtesters did not understand what to do in the damage-control livestream.
+- **Why it failed:** too much to learn at once (three moods, three answers with other names, feeding arrows, fuses, two bars, a "next" box). More explanation would not have fixed that.
+- **Now:** mean comments drift towards you. Tap a face and every comment with that face goes. More at once wins back far more people, so waiting pays; a comment that reaches you costs one of three hearts.
+- **Taught by playing:** the first comment, then a pair, stop and wait while the right button glows. The buttons are drawn by the same code as the comments and show how many each would clear.
+- **Replaces** the turn-based version described in ADR-074.
+- **Checks:** scripted players at two levels: a careful one wins, one that mashes the three buttons in turn does not, one that does nothing scores 0. Not yet tried by a person.

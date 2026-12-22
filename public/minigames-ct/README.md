@@ -27,7 +27,7 @@ package's `minigames.css`. **Unlike the package, these files are ours: safe to e
 - `src/on-the-grill.js`: Street food stall.
 - `src/exact-change.js`: Pop-up stall.
 - `src/outrun.js`: Hide from the haters.
-- `src/damage-control.js`: Damage-control livestream.
+- `src/damage-control.js`: Damage-control livestream. Tap a face and every comment with that face goes. More at once pays more; one that reaches you costs a heart.
 - `src/sound-alike.js`: Copyright appeal.
 - `src/sneak-in.js`: Sneak into the landmark.
 - `src/here-kitty.js`: Find the runaway pet.

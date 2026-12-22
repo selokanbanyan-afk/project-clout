@@ -57,3 +57,4 @@
 @media(max-width:560px){.ct-shots{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}}
 }
 .ct-pair{display:flex;gap:8px;width:100%}.ct-pair .btn{flex:1 1 0;min-width:0}.ct-lost{align-content:center;color:#b3261a;font-weight:700}
+.ct-game .btn.ct-face{display:flex;align-items:center;justify-content:center;gap:4px;padding:4px 2px 2px}.ct-game .ct-three .ct-face canvas{width:72px;height:68px;flex:none}.ct-game .ct-face span{font-size:20px;font-weight:800;min-width:1.4em;text-align:left}.ct-face.none canvas{opacity:.4}.ct-face.none span{visibility:hidden}.ct-face.ct-glow{animation:ct-glow .7s steps(2) infinite}@keyframes ct-glow{50%{outline-color:#fff6c4;transform:translateY(-3px)}}@media(prefers-reduced-motion:reduce){.ct-face.ct-glow{animation:none}}

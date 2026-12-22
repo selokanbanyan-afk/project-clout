@@ -82,7 +82,7 @@ export const GAMES: Record<GameId, { name: string; how: string }> = {
   onTheGrill: { name: 'On the Grill', how: 'Tap an empty spot to start cooking. When the ring turns gold, tap to flip. Gold again, tap to serve. Wait until it sparkles for crispy, but don’t let it burn.' },
   exactChange: { name: 'Exact Change', how: 'Add up the price tags, look at what they paid, and count out the difference. Then tap the customer to hand it over, before they lose patience.' },
   outrun: { name: 'Outrun', how: 'Tap to jump, hold to jump further, stay low under the birds. Jump at the last moment for a close call: a burst of speed. Reach your ride!' },
-  damageControl: { name: 'Damage Control', how: 'One answer a turn: each calms one mood. A mood you leave grows. Big ones cost trust but win back far more when you calm them. Don’t let one blow up!' },
+  damageControl: { name: 'Damage Control', how: 'Mean comments are coming! Tap a face and every comment with that face goes. Clear more at once to win more people back.' },
   soundAlike: { name: 'Sound-Alike', how: 'Drag on the screen to tune your track: across for pitch, up and down for volume. Hold it on the evidence until it locks.' },
   sneakIn: { name: 'Sneak In', how: 'Every step you take, the guards take one too. Red outlines are where their light falls next: step anywhere else and reach the door.' },
   hereKitty: { name: 'Here, Kitty', how: 'Look in a bush. A wrong one shows how many steps away your pet is (diagonals count as one). Later it creeps a step as you look, so old numbers go grey: they can be one off.' },
