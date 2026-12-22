@@ -30,11 +30,11 @@ export const TIER_WORDS: Record<string, MomentWords> = {
     say: {},
   },
   Influencer: {
-    about: 'Everything you do, the whole street does a moment later: a sip, a pose. Then a feather lands on your nose and you sneeze, and so does everybody else. So you make a heart, and they make one too.',
+    about: 'Everything you do, the whole street does a moment later: a sip of coffee, a toast. Then a feather lands on your nose and you sneeze, and so does everybody else. So you make a heart, and they make one too.',
     say: {},
   },
   Celebrity: {
-    about: 'You take the rubbish out and find a red carpet and photographers waiting at the bin. Your rubbish bag ends up in a glass case, and everybody photographs it instead of you.',
+    about: 'You take the rubbish out and find a red carpet and photographers waiting at the bin. You throw your bag in. It comes back in a glass case, and everybody photographs it instead of you.',
     say: {},
   },
   Icon: {
@@ -66,7 +66,7 @@ export const MILESTONE_WORDS: Record<number, MomentWords> = {
     say: {},
   },
   35_000: {
-    about: 'You join a very long queue to see what it is for. Everybody in it is thinking of you. At the front there is your picture and an empty chair, so you sit down and start signing.',
+    about: 'You join a very long queue to see what it is for. Everybody in it is thinking of you. At the front there is your picture and an empty chair, so you sit down, sign a photo and hand it to the first fan.',
     say: {},
   },
   50_000: {
@@ -82,15 +82,15 @@ export const MILESTONE_WORDS: Record<number, MomentWords> = {
     say: {},
   },
   2_500_000: {
-    about: '{rival} wakes up happy, and finds you on the billboard, on the milk and in the mirror. In the end, {rival.she} looks you up and likes a post.',
+    about: '{rival} wakes up happy, and finds you on the billboard, on every carton of milk and in the mirror. In the end, {rival.she} looks you up and likes a post.',
     say: {},
   },
   5_000_000: {
-    about: 'Every fan in the room has a sign with your name on it. The host still gets it wrong three times, and so does your trophy. You cross it out and write it in yourself.',
+    about: 'Every fan in the room has a sign with your name on it. The host still gets it wrong three times, and hands you a trophy with the wrong name on it. You take out a pen, cross it out and write your own.',
     say: { w1: '{wrong1}!', w2: '{wrong2}?', w3: '{wrong3}!!!' },
   },
   25_000_000: {
-    about: 'At midnight you walk past a painting of yourself that covers a whole building. A stranger loves it, and asks you to take their photo in front of it. They never recognise you. The painting winks.',
+    about: 'At midnight you walk past a painting of yourself that covers a whole building. A stranger loves it, and hands you their phone to take a photo in front of it. They never recognise you. The painting winks.',
     say: {},
   },
 };

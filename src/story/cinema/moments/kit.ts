@@ -10,7 +10,7 @@
 // ─────────────────────────────────────────────────────────────
 
 import { toNeon, type RigCharacter } from '../../../character/characterAssets';
-import { Actor, type Light } from '../actor';
+import { Actor, type Held, type Light } from '../actor';
 import type { Sfx } from '../sound';
 import { dither, hash, type Ctx, type Env, type LayerDef, type SetDef, type Shot, type Timeline } from '../engine';
 
@@ -54,9 +54,12 @@ export function actor(c: RigCharacter, x: number, y: number, light: Light, fps =
   return a;
 }
 
-/** Draws people back to front, only those the camera can see. */
-export function drawPeople(ctx: Ctx, e: Env, people: Actor[]): void {
+/** Furniture among people: `y` is where it meets the floor, so who is in front of it is never a guess. */
+export type Thing = { y: number; draw: (ctx: Ctx, e: Env) => void };
+/** Draws people and furniture back to front, by where they stand; only people the camera can see. */
+export function drawPeople(ctx: Ctx, e: Env, people: (Actor | Thing)[]): void {
   for (const a of [...people].sort((p, q) => p.y - q.y)) {
+    if (!(a instanceof Actor)) { a.draw(ctx, e); continue; }
     if (!a.visible || a.x < e.ox - 64 || a.x > e.ox + e.vw + 64) continue;
     shadow(ctx, a.x, a.y);
     a.draw(ctx);
@@ -97,13 +100,14 @@ export type Parts = {
   still: number;
 };
 export function moment(p: Parts): Moment {
+  const home = p.people.map((a) => [a.x, a.y] as const); // where everyone starts, so a second play starts there too
   return {
     beats: p.beats,
     tl: {
       set: p.set, shots: p.shots, slow: p.slow, still: p.still, end: p.end, hud: p.hud, sfx: p.sfx,
       events: (p.at ?? []).map(([at, run]) => ({ at, run })).sort((a, b) => a.at - b.at),
       step: (dt, S, T) => { for (const a of p.people) a.step(S); p.step?.(dt, S, T); },
-      reset: () => { for (const a of p.people) { a.clear(); a.visible = true; a.back = false; a.flip = false; a.wet = 0; } p.start(); },
+      reset: () => { p.people.forEach((a, i) => { a.clear(); a.place(...home[i]); a.visible = true; a.back = false; a.flip = false; a.wet = 0; }); p.start(); },
     },
   };
 }
@@ -161,8 +165,8 @@ function wrap(s: string, room: number): string[] {
 }
 export type Line = { at: number; until: number; by: Actor | (() => [number, number]); /** A number, never a sentence: the cutscenes have no dialogue. */ text?: string; /** A picture instead of words. */ icon?: keyof typeof ICONS; /** Somebody's face instead of words. */ face?: Actor; kind?: 'say' | 'shout' | 'think' };
 /** On a phone the frame is narrow: look at one thing after another, with a quick pan between. Each stop: from when, and where (or whom). */
-export function follow(...stops: [at: number, x: number | Actor][]): (T: number) => number {
-  const xOf = (s: number | Actor) => (typeof s === 'number' ? s : s.x);
+export function follow(...stops: [at: number, x: number | Actor | [Actor, Actor]][]): (T: number) => number {
+  const xOf = (s: number | Actor | [Actor, Actor]) => (typeof s === 'number' ? s : Array.isArray(s) ? (s[0].x + s[1].x) / 2 : s.x); // two people: the middle between them
   return (T) => {
     let i = 0;
     while (i + 1 < stops.length && stops[i + 1][0] <= T) i++;
@@ -173,20 +177,21 @@ export function follow(...stops: [at: number, x: number | Actor][]): (T: number)
   };
 }
 /** Small pictures for bubbles and signs: people think in pictures before they think in words. */
-export const ICONS: Record<'heart' | 'ask' | 'camera', { art: string[]; cols: Record<string, string> }> = {
+export const ICONS: Record<'heart' | 'ask' | 'camera' | 'pen', { art: string[]; cols: Record<string, string> }> = {
   heart: { art: ['.rr...rr.', 'rprr.rrrr', 'rrrrrrrrr', '.rrrrrrr.', '..rrrrr..', '...rrr...', '....r....'], cols: { r: '#e0406a', p: '#ffb0c8' } },
   ask: { art: ['.kkk.', 'k...k', '....k', '..kk.', '..k..', '.....', '..k..'], cols: { k: '#22163a' } },
+  pen: { art: ['.......kk', '......kyk', '.....kyk.', '....kyk..', '...kyk...', '..kyk....', '.kwk.....', '.kk......', 'k........'], cols: { k: '#22163a', y: '#ffb347', w: '#fff2dc' } },
   camera: { art: ['...kkk...', 'kkkkkkkkk', 'kkkwwwkkk', 'kkwbbbwkk', 'kkwbbbwkk', 'kkkwwwkkk', 'kkkkkkkkk'], cols: { k: '#3a3454', w: '#d8d4e8', b: '#5aa9e6' } },
 };
 /** Speech bubbles over people's heads, kept inside the picture on every screen size. */
 export function bubbles(ctx: Ctx, e: Env, lines: Line[]): void {
   for (const l of lines) {
     if (e.T < l.at || e.T >= l.until) continue;
-    const [hx, hy] = typeof l.by === 'function' ? l.by() : (() => { const [x] = (l.by as Actor).anchor('head'); return [x, (l.by as Actor).y + (l.by as Actor).lift - 158] as [number, number]; })();
+    const [hx, hy] = typeof l.by === 'function' ? l.by() : (() => { const [x, y] = (l.by as Actor).anchor('head'); return [x, y - 12] as [number, number]; })();
     const shout = l.kind === 'shout', think = l.kind === 'think', k = shout && e.vw > 200 ? 2 : 1;
     const room = Math.min(e.vw - 26, shout ? 190 : 124);
-    const pic = l.icon ? ICONS[l.icon] : null, rows = pic ? [] : wrap(l.text ?? '', room / k), tw = l.face ? 40 : pic ? pic.art[0].length * 2 : Math.max(...rows.map((r) => textWidth(r, k))), lh = 7 * k;
-    const w = tw + 12, h = l.face ? 48 : pic ? pic.art.length * 2 + 10 : rows.length * lh + 9;
+    const pic = l.icon ? ICONS[l.icon] : null, rows = pic ? [] : wrap(l.text ?? '', room / k), small = !!l.face && e.vw < 120, fs = small ? 28 : 40, tw = l.face ? fs : pic ? pic.art[0].length * 2 : Math.max(...rows.map((r) => textWidth(r, k))), lh = 7 * k;
+    const w = tw + 12, h = l.face ? fs + 8 : pic ? pic.art.length * 2 + 10 : rows.length * lh + 9;
     const vx = Math.round(hx - e.ox), vy = Math.round(hy - e.oy);
     if (vx < -4 || vx > e.vw + 4) continue; // the speaker is out of the picture: no bubble over somebody else's face
     const pop = e.T - l.at < 70 ? 3 : 0;
@@ -199,7 +204,7 @@ export function bubbles(ctx: Ctx, e: Env, lines: Line[]): void {
     const tx = Math.min(x + w - 10, Math.max(x + 6, vx - 2));
     if (think) { for (const [i, r] of [[0, 3], [1, 2]] as const) { ctx.fillStyle = ink; ctx.fillRect(tx - 1, y + h + 2 + i * 5, r + 2, r + 2); ctx.fillStyle = paper; ctx.fillRect(tx, y + h + 3 + i * 5, r, r); } }
     else for (let i = 0; i < 6; i++) { ctx.fillStyle = ink; ctx.fillRect(tx - 1, y + h + i, 8 - i, 1); ctx.fillStyle = paper; if (i < 5) ctx.fillRect(tx, y + h + i, 5 - i, 1); }
-    if (l.face) { ctx.fillStyle = '#ffd27a'; ctx.fillRect(x + 6, y + 4, 40, 40); portrait(ctx, l.face, x + 6, y + 4); if (pic) sprite(ctx, pic.art, x + 34, y + 32, pic.cols, 2); }
+    if (l.face) { ctx.fillStyle = '#ffd27a'; ctx.fillRect(x + 6, y + 4, fs, fs); if (small) ctx.drawImage(l.face.picture(), 50, 32, 28, 28, x + 6, y + 4, 28, 28); else portrait(ctx, l.face, x + 6, y + 4); if (pic) sprite(ctx, pic.art, x + fs - 6, y + fs - 8, pic.cols, 2); }
     else if (pic) sprite(ctx, pic.art, x + 6, y + 5, pic.cols, 2);
     rows.forEach((r, i) => text(ctx, r, x + w / 2, y + 5 + i * lh, ink, { align: 'c', scale: k }));
   }
@@ -208,8 +213,8 @@ export function bubbles(ctx: Ctx, e: Env, lines: Line[]): void {
 export function mark(ctx: Ctx, e: Env, a: Actor, s: string, since: number, until = since + 900, color = '#ffe04a'): void {
   const age = e.T - since;
   if (age < 0 || e.T > until) return;
-  const [x] = a.anchor('head');
-  text(ctx, s, x - e.ox, a.y - 172 - e.oy - (age < 80 ? 0 : 5), color, { scale: 3, align: 'c', edge: '#22163a' });
+  const [x, y] = a.anchor('head');
+  text(ctx, s, x - e.ox, y - 26 - e.oy - (age < 80 ? 0 : 5), color, { scale: 3, align: 'c', edge: '#22163a' });
 }
 
 export const iconSize = (id: keyof typeof ICONS, k = 1): [number, number] => [ICONS[id].art[0].length * k, ICONS[id].art.length * k];
@@ -228,7 +233,7 @@ export function miniFace(ctx: Ctx, c: RigCharacter, x: number, y: number): void 
 }
 /** Tears down both cheeks, or sweat flying off (drawn over the picture, so it stays on the face). */
 export function drops(ctx: Ctx, e: Env, a: Actor, kind: 'tears' | 'sweat'): void {
-  const [x0] = a.anchor('head'), y0 = a.y + a.lift - 134;
+  const [x0, hy] = a.anchor('head'), y0 = hy + 12;
   for (let i = 0; i < (kind === 'tears' ? 4 : 7); i++) {
     const t = (e.S * (kind === 'tears' ? 1.1 : 0.9) + i * 0.27) % 1, d = i % 2 ? 1 : -1;
     const x = kind === 'tears' ? x0 + d * (4 + t * 3) : x0 + d * (10 + t * (8 + hash(i, 1) * 10)), y = kind === 'tears' ? y0 + 2 + t * 22 : y0 - 14 + hash(i, 2) * 10 + t * t * 26 - t * 8;
@@ -237,13 +242,22 @@ export function drops(ctx: Ctx, e: Env, a: Actor, kind: 'tears' | 'sweat'): void
 }
 
 /** Hearts floating from one place to another in a loose stream: attention, going somewhere. In set coordinates. */
-export function heartStream(ctx: Ctx, S: number, from: [number, number], to: [number, number], o: { n?: number; arc?: number; speed?: number; scale?: number } = {}): void {
+export function heartStream(ctx: Ctx, S: number, from: [number, number], to: [number, number], o: { n?: number; arc?: number; speed?: number; scale?: number; /** Story seconds after which no new heart leaves; those on their way go on. */ until?: number } = {}): void {
   const n = o.n ?? 9;
   for (let i = 0; i < n; i++) {
-    const t = (S * (o.speed ?? 0.7) + i / n) % 1, wob = Math.sin(t * 9 + i * 2) * 6;
+    const t = (S * (o.speed ?? 0.7) + i / n) % 1; if (S - t / (o.speed ?? 0.7) > (o.until ?? 1e9)) continue;
+    const wob = Math.sin(t * 9 + i * 2) * 6;
     text(ctx, '♥', from[0] + (to[0] - from[0]) * t + wob, from[1] + (to[1] - from[1]) * t - Math.sin(t * Math.PI) * (o.arc ?? 30), i % 3 ? '#ff5f8c' : '#ffb0c8', { scale: o.scale ?? (i % 2 ? 2 : 1), align: 'c' });
   }
 }
+// ── Things people hold (Actor.held): drawn with the hand, never beside it ──
+export const heldPhone = (hand: 'l' | 'r' = 'r', glow = '#a8f0ff'): Held => ({ hand, draw: (ctx, x, y) => { box(ctx, x - 4, y - 11, 9, 15, glow, '#120a20'); } });
+export const heldHeart = (k = 2): Held => ({ hand: 'r', fingers: false, draw: (ctx, x, y) => icon(ctx, 'heart', x - 7, y - 4, k) });
+/** A takeaway cup. At the lips it tips towards the mouth. */
+export const heldCup = (tip = false): Held => ({ hand: 'r', draw: (ctx, x, y, k) => {
+  if (!tip) { box(ctx, x - 4, y - 9, 9, 14, '#fffaf0', '#22163a'); ctx.fillStyle = '#c8602c'; ctx.fillRect(x - 3, y - 4, 7, 5); ctx.fillStyle = '#22163a'; ctx.fillRect(x - 5, y - 10, 11, 2); return; }
+  for (let i = 0; i < 13; i++) { const X = x + k * (1 - Math.round(i * 0.5)), Y = y + 3 - i; ctx.fillStyle = '#22163a'; ctx.fillRect(X - 5, Y, 11, 1); ctx.fillStyle = i > 10 ? '#22163a' : i > 3 && i < 8 ? '#c8602c' : '#fffaf0'; if (i) ctx.fillRect(X - 4, Y, 9, 1); }
+} });
 /** A photo in a white border, with a face in it. */
 export function photo(ctx: Ctx, a: Actor, x: number, y: number, k = 1, bg = '#ffd27a'): void {
   box(ctx, x - 3, y - 3, 40 * k + 6, 40 * k + 6, '#fffaf0', '#22163a'); ctx.fillStyle = bg; ctx.fillRect(Math.round(x), Math.round(y), 40 * k, 40 * k); portrait(ctx, a, x, y, k);
@@ -254,8 +268,8 @@ export function counter(ctx: Ctx, e: Env, at: number): void {
   const T0 = 350, HIT = 1250, OUT = 1950;
   if (e.T < T0 || e.T > OUT + 250) return;
   const k = ramp(e.T, T0, HIT - T0), hit = e.T >= HIT, n = hit ? at : Math.min(at - 1, Math.floor(at * (0.9 + 0.1 * k)));
-  const s = n.toLocaleString('en-US'), z = Math.min(e.zoom === 2 ? 1 : 3, fitScale(at.toLocaleString('en-US'), 3, e.vw - 40)), w = textWidth(at.toLocaleString('en-US'), z) + 12 * z + 14, h = 8 * z + 10;
-  const x = Math.round(e.vw / 2 - w / 2), y = Math.round(e.vh * (e.vw > 200 ? 0.1 : 0.03) - 60 * (1 - ramp(e.T, T0, 220)) - 60 * ramp(e.T, OUT, 250)) - (hit && e.T < HIT + 90 ? 3 : 0), ink = hit ? '#ffffff' : '#22163a';
+  const s = n.toLocaleString('en-US'), z = Math.min(e.zoom === 2 ? 1 : 2, fitScale(at.toLocaleString('en-US'), 3, e.vw - 40)), w = textWidth(at.toLocaleString('en-US'), z) + 12 * z + 14, h = 8 * z + 10;
+  const x = Math.round(e.vw / 2 - w / 2), y = Math.round(e.vh * 0.03 - 60 * (1 - ramp(e.T, T0, 220)) - 60 * ramp(e.T, OUT, 250)) - (hit && e.T < HIT + 90 ? 3 : 0), ink = hit ? '#ffffff' : '#22163a';
   box(ctx, x, y, w, h, hit ? '#e0406a' : '#fffaf0', '#22163a'); sprite(ctx, PERSON, x + 7, y + 5, { '#': ink }, z); text(ctx, s, x + 7 + 10 * z, y + 5 + Math.round(1.5 * z), ink, { scale: z });
 }
 
@@ -331,7 +345,8 @@ export function audience(ctx: Ctx, S: number, x0: number, x1: number, y: number,
     disc(ctx, x, top - 1, r);
     ctx.fillStyle = o.color ?? '#160f28';
     disc(ctx, x, top, r); ctx.fillRect(x - r - 9, top + r - 1, r * 2 + 19, 120);
-    if (hash(i, seed, 3) < (o.phones ?? 0.4)) { const px = x + r, py = top - 20; ctx.fillRect(px - 1, py + 8, 5, 34); ctx.fillStyle = '#0a0716'; ctx.fillRect(px - 5, py - 5, 12, 17); ctx.fillStyle = '#a8f0ff'; ctx.fillRect(px - 4, py - 4, 10, 14); }
+    if (!thin && hash(i, seed, 3) < (o.phones ?? 0.4)) { // an arm needs somebody under it
+      const px = x + r, py = top - 20; ctx.fillRect(px - 1, py + 8, 5, 34); ctx.fillStyle = '#0a0716'; ctx.fillRect(px - 5, py - 5, 12, 17); ctx.fillStyle = '#a8f0ff'; ctx.fillRect(px - 4, py - 4, 10, 14); }
     x += r * 2 + 3 + Math.floor(hash(i, seed, 4) * 8);
   }
 }

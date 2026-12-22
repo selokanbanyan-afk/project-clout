@@ -30,4 +30,6 @@ export const EXTRAS: Record<string, PersonLook> = {
   // More nans, for the nan network.
   'nan-2': look('female', 5, 'imani', { style: 'voluminous_waves', color: 'platinum' }, ['sweater_turtleneck_rust', 'skirt_maxi_tiered', 'flats_ballet_black', 'glasses_square_black', 'necklace_pearls']),
   'nan-3': look('female', 3, 'priya', { style: 'side_part', color: 'platinum' }, ['blouse_bow_pink', 'trousers_wide_cream', 'flats_ballet_black', 'glasses_round_thick', 'earrings_gold_hoops']),
+  'nan-4': look('female', 1, 'june', { style: 'high_ponytail', color: 'platinum' }, ['polo_shirt_green', 'skirt_maxi_tiered', 'flats_ballet_black', 'glasses_square_black', 'necklace_pearls']),
+  'nan-5': look('female', 4, 'kiki', { style: 'twin_braids', color: 'platinum' }, ['cardigan_grandpa_brown', 'blouse_bow_pink', 'trousers_wide_cream', 'flats_ballet_black', 'glasses_round_gold']),
 };

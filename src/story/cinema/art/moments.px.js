@@ -131,6 +131,24 @@ scene("chapel", { w: 900, h: H, layers: true },
     (c) => { const r = c.rng(3); for (let a = 0; a <= 60; a++) { const t = Math.PI * a / 60, x = 690 + Math.cos(t) * 62, y = 150 - Math.sin(t) * 92; for (let k = 0; k < 5; k++) c.circ(Math.round(x + (r() - 0.5) * 14), Math.round(y + (r() - 0.5) * 14), 2 + Math.floor(r() * 3), ["#fff2f6", "#ff8fb8", "#ffd0e0", "#6aa878", "#e0506a"][Math.floor(r() * 5)]) } for (const s of [628, 752]) for (let y = 150; y < 246; y += 4) for (let k = 0; k < 3; k++) c.circ(Math.round(s + (r() - 0.5) * 14), y, 2 + Math.floor(r() * 3), ["#fff2f6", "#ff8fb8", "#6aa878", "#4a8a60", "#ffd0e0"][Math.floor(r() * 5)]) }))
 
 // ── MART: the corner shop at the counter ──
+/** A shelf of groceries: the same thing three to five times in a row, the way a shop stacks it. Tins, bottles, boxes, crisps, jars. */
+const stock = (c, from, to, y, P, r) => {
+  let last = -1
+  for (let i = from; ;) {
+    let kind = Math.floor(r() * 5); if (kind === last) kind = (kind + 1) % 5; last = kind
+    const w = [9, 7, 13, 12, 9][kind], h = [11, 21, 19, 16, 13][kind], n = 3 + Math.floor(r() * 3), col = P[Math.floor(r() * 7)], alt = P[Math.floor(r() * 7)]
+    for (let k = 0; k < n; k++, i += w + 1) {
+      if (i + w > to) return
+      const t = y - h
+      if (kind === 0) { for (const j of [0, 1]) { const q = t - j * h; c.rect(i, q, w, h, "#c8d4dc"); c.rect(i, q + 2, w, h - 4, col); c.rect(i + 2, q + 4, 4, 3, "#fff2dc"); c.hline(i, q + h - 1, w, "#6c8088"); c.vline(i + w - 1, q + 1, h - 2, "#2c3c50") } }
+      if (kind === 1) { c.rect(i, t + 8, w, h - 8, col); c.rect(i + 1, t + 6, w - 2, 2, col); c.rect(i + 2, t + 2, 3, 5, col); c.rect(i + 2, t, 3, 2, "#fff2dc"); c.rect(i, t + 11, w, 5, "#fff2dc"); c.vline(i + 1, t + 8, 3, "#ffffff") }
+      if (kind === 2) { c.rect(i, t, w, h, col); c.rect(i, t, w, 5, "#fff2dc"); c.circ(i + 6, t + 11, 4, alt === col ? "#fff2dc" : alt); c.vline(i + w - 1, t, h, "#2c3c50") }
+      if (kind === 3) { c.rect(i + 1, t + 2, w - 2, h - 2, col); c.rect(i, t + 1, w, 2, "#fff2dc"); c.rect(i, y - 2, w, 2, "#fff2dc"); c.circ(i + 5, t + 8, 3, "#ffd86a"); c.vline(i + w - 3, t + 4, 6, "#ffffff") }
+      if (kind === 4) { c.rect(i, t + 3, w, h - 3, col); c.rect(i + 1, t, w - 2, 3, "#fff2dc"); c.rect(i + 1, t + 6, w - 2, 4, "#fff2dc"); c.vline(i + 1, t + 3, 2, "#ffffff") }
+    }
+    i += 3
+  }
+}
 scene("mart", { w: 760, h: H, layers: true },
   layer("wall",
     rect(0, 0, 760, FLOOR, "#cfe6dc"), rect(0, 0, 760, 20, "#8fb8b4"),
@@ -138,7 +156,7 @@ scene("mart", { w: 760, h: H, layers: true },
       for (let x = 30; x < 760; x += 150) { c.rect(x, 6, 90, 6, "#f8fff8"); c.hline(x, 12, 90, "#5c8c90") }
       c.rect(0, 28, 760, 14, "#e0506a"); c.rect(0, 42, 760, 4, "#fff2dc"); c.text(150, 32, "SNACKS", "#fff2dc", { scale: 1 }); c.text(380, 32, "OPEN 24 HOURS. EVEN CHRISTMAS.", "#fff2dc", { scale: 1 })
       const P = ["#e0506a", "#ffb347", "#5aa9e6", "#7fb0a0", "#c97ab8", "#ffd86a", "#6a6ac8"], r = c.rng(14)
-      for (let u = 0; u < 5; u++) { const x = 6 + u * 152; c.rect(x, 54, 144, 160, "#5c7c88"); c.rect(x + 3, 57, 138, 154, "#40586a"); for (let s = 0; s < 5; s++) { const y = 86 + s * 30; for (let i = x + 6; i < x + 132;) { const w = 6 + Math.floor(r() * 5), h = 12 + Math.floor(r() * 11), col = P[Math.floor(r() * 7)]; c.rect(i, y - h, w, h, col); c.rect(i, y - h + 3, w, 3, "#fff2dc"); c.vline(i + w - 1, y - h, h, "#2c3c50"); i += w + 1 } c.rect(x + 3, y, 138, 4, "#8fb0b8"); for (let i = x + 10; i < x + 136; i += 24) c.rect(i, y + 1, 10, 3, "#ffd86a") } }
+      for (let u = 0; u < 5; u++) { const x = 6 + u * 152; c.rect(x, 54, 144, 160, "#5c7c88"); c.rect(x + 3, 57, 138, 154, "#40586a"); for (let s = 0; s < 5; s++) { const y = 86 + s * 30; stock(c, x + 6, x + 137, y, P, r); c.rect(x + 3, y, 138, 4, "#8fb0b8"); for (let i = x + 10; i < x + 136; i += 24) c.rect(i, y + 1, 10, 3, "#ffd86a") } }
     }),
   layer("floor", rect(0, FLOOR, 760, 96, "#d8d4e0"), (c) => { for (let y = FLOOR, k = 0; y < H; y += 14, k++) for (let x = (k % 2) * 40; x < 760; x += 80) c.rect(x, y, 40, 14, "#b8b4c8") }, hline(0, FLOOR, 760, "#40586a")),
   layer("counter", (c) => {
@@ -229,7 +247,7 @@ scene("nan", { w: 760, h: H, layers: true },
       // the window with net curtains, the clock, plates on the wall
       c.rect(70, 36, 120, 100, "#e8d8b4"); c.rect(76, 42, 108, 88, "#ffd8a0"); c.rect(76, 104, 108, 26, "#c8886c"); for (const s of [76, 150]) { c.rect(s, 42, 34, 88, "#fff6e8"); for (let i = 4; i < 34; i += 6) c.vline(s + i, 42, 88, "#e0c8b0") } c.rect(62, 32, 136, 6, "#8a5a40")
       for (const [x, y] of [[250, 60], [282, 44], [282, 80]]) { c.circ(x, y, 13, "#fff6e8"); c.ring(x, y, 11, "#5a88b8"); c.circ(x, y, 4, "#5a88b8") }
-      c.rect(676, 60, 34, 150, "#7a4430"); c.rect(672, 54, 42, 8, "#8e5840"); c.circ(693, 84, 12, "#fff6e8"); c.vline(693, 76, 9, "#3a2030"); c.hline(693, 84, 6, "#3a2030"); c.rect(682, 108, 22, 70, "#4c2828")
+      c.rect(676, 60, 34, 156, "#7a4430"); c.rect(672, 54, 42, 8, "#8e5840"); c.rect(672, 204, 42, 14, "#8e5840"); c.hline(672, 217, 42, "#3a2030"); c.circ(693, 84, 12, "#fff6e8"); c.vline(693, 76, 9, "#3a2030"); c.hline(693, 84, 6, "#3a2030"); c.rect(682, 108, 22, 70, "#4c2828")
     }),
   layer("floor", (c) => { boards(c, 760, FLOOR, "#9a6448", "#7a4a38", 100); c.ellipse(380, 268, 240, 26, "#a83c4c"); c.ellipse(380, 268, 226, 22, "#e8c890"); c.ellipse(380, 268, 218, 20, "#a83c4c")
     c.rect(560, 196, 90, 8, "#8e5840"); c.rect(568, 204, 7, 58, "#7a4430"); c.rect(636, 204, 7, 58, "#7a4430"); c.ellipse(605, 197, 40, 4, "#fff6e8"); for (let x = 566; x < 646; x += 6) c.px(x, 202, "#fff6e8")
