@@ -1,5 +1,6 @@
 // Live Wire (job: Festival crew). Turn the cable tiles until power runs from the generator to every stage light. Three
-// boards, each made fresh from a random cable tree, so there is always an answer. SAFE TO EDIT.
+// boards, each made fresh from a random cable tree, so there is always an answer. From the second board there are
+// loose cables too, that lead nowhere. SAFE TO EDIT.
 (function (root) {
   const MG = root.MiniGames, C = MG.core, K = MG.kit, ART = MG.art, { any, shuffle } = C, SZ = 38, OX = 44, OY = 14, D = [[0, -1], [1, 0], [0, 1], [-1, 0]];
   // the board: a bolted steel frame round dark plates, each with a lit edge
@@ -9,9 +10,9 @@
   K.game('liveWire', {
     id: 'wire', name: 'Live Wire', time: 42, cap: 'Festival crew',
     how: 'Tap a cable to turn it. Run power from the generator on the left to every stage light on the right, before the headliner is on.',
-    tips: ['Glowing cables have power.', 'Work back from the lights: they only take a cable from their left.']
+    tips: ['Glowing cables have power.', 'Work back from the lights: they only take a cable from their left.', 'Not every cable is needed.']
   }, s => {
-    const BOARDS = 3, CO = 5, RO = 5; let b = 0, cells = [], src = 2, lamps = [], live = new Set(), done = 0, turns = 0, wait = 0, spin = null, sel = 0, keys = false;
+    const BOARDS = 3, CO = 5, RO = 5; let tries = 0, b = 0, cells = [], src = 2, lamps = [], live = new Set(), far = new Map(), lead = 0, done = 0, turns = 0, wait = 0, spin = null, sel = 0, keys = false;
     const idx = (x, y) => y * CO + x, rot = m => ((m << 1) | (m >> 3)) & 15;
     function make() {
       // grow a tree from the generator's row until every lamp row is reached, then cut the branches that lead nowhere
@@ -19,13 +20,13 @@
       while (stack.length) { const i = Math.random() < .7 ? stack.length - 1 : Math.floor(Math.random() * stack.length), [x, y] = stack[i], open = shuffle([0, 1, 2, 3]).filter(d => { const X = x + D[d][0], Y = y + D[d][1]; return X >= 0 && Y >= 0 && X < CO && Y < RO && !seen.has(idx(X, Y)); }); if (!open.length) { stack.splice(i, 1); continue; } const d = open[0], X = x + D[d][0], Y = y + D[d][1]; m[idx(x, y)] |= 1 << d; m[idx(X, Y)] |= 1 << (d + 2) % 4; seen.add(idx(X, Y)); stack.push([X, Y]); }
       m[idx(0, src)] |= 8; for (const y of lamps) m[idx(CO - 1, y)] |= 2;
       for (let again = true; again;) { again = false; m.forEach((v, i) => { if (v && (v & (v - 1)) === 0) { const d = Math.log2(v), x = i % CO + D[d][0], y = Math.floor(i / CO) + D[d][1]; m[i] = 0; m[idx(x, y)] &= ~(1 << (d + 2) % 4); again = true; } }); }
-      cells = m.map(v => { let r = v; const k = Math.floor(Math.random() * 4); for (let i = 0; i < k; i++) r = rot(r); return { m: r, want: v }; });
-      power(); if (lit() === lamps.length) return make(); s.title(`Board ${b + 1} of ${BOARDS}: light ${lamps.length === 1 ? 'the lamp' : `all ${lamps.length} lamps`}`); s.lcd(`${done}/${BOARDS}`);
+      const tree = m.map(v => !!v); m.forEach((v, i) => { if (!v && b && Math.random() < .22 + .2 * b + .2 * s.a) m[i] = any([3, 5, 7, 6]); }); cells = m.map((v, at) => { let r = v; const k = Math.floor(Math.random() * 4); for (let i = 0; i < k; i++) r = rot(r); return { m: r, want: v, tree: tree[at] }; });
+      power(); if (lit() === lamps.length || tries++ < 60 && m.filter((v, i) => v && cells[i].tree).length > [9, 13, 17][b]) return make(); tries = 0; s.title(`Board ${b + 1} of ${BOARDS}: light ${lamps.length === 1 ? 'the lamp' : lamps.length === 2 ? 'both lamps' : `all ${lamps.length} lamps`}`); s.lcd(`${done}/${BOARDS}`);
     }
     const lit = () => lamps.filter(y => live.has(idx(CO - 1, y)) && cells[idx(CO - 1, y)].m & 2).length;
-    function power() { live = new Set(); if (!(cells[idx(0, src)].m & 8)) return; const q = [idx(0, src)]; live.add(q[0]); while (q.length) { const i = q.pop(), x = i % CO, y = Math.floor(i / CO); for (let d = 0; d < 4; d++) { if (!(cells[i].m & 1 << d)) continue; const X = x + D[d][0], Y = y + D[d][1]; if (X < 0 || Y < 0 || X >= CO || Y >= RO) continue; const j = idx(X, Y); if (cells[j].m & 1 << (d + 2) % 4 && !live.has(j)) { live.add(j); q.push(j); } } } }
+    function power() { const old = live; live = new Set(); far = new Map(); if (!(cells[idx(0, src)].m & 8)) return; const q = [idx(0, src)]; live.add(q[0]); far.set(q[0], 0); let n = 0; while (q.length) { const i = q.shift(), x = i % CO, y = Math.floor(i / CO); for (let d = 0; d < 4; d++) { if (!(cells[i].m & 1 << d)) continue; const X = x + D[d][0], Y = y + D[d][1]; if (X < 0 || Y < 0 || X >= CO || Y >= RO) continue; const j = idx(X, Y); if (cells[j].m & 1 << (d + 2) % 4 && !live.has(j)) { live.add(j); far.set(j, old.has(j) ? 0 : ++n); q.push(j); } } } }
     function turn(i) {
-      if (wait > 0 || s.over || !cells[i] || !cells[i].m) return; const before = lit(); cells[i].m = rot(cells[i].m); turns++; spin = { i, t: 0 }; power(); C.sfx(lit() > before ? 'clue' : 'tick');
+      if (wait > 0 || s.over || !cells[i] || !cells[i].m) return; const before = lit(); cells[i].m = rot(cells[i].m); turns++; spin = { i, t: 0 }; const was = live.size; power(); lead = 0; if (lit() > before) { C.sfx('clue'); for (const y of lamps) if (live.has(idx(CO - 1, y))) s.burst(OX + CO * SZ + 24, OY + y * SZ + 19, [K.GOLD, '#fffbe0'], 10, 100); } else if (live.size > was) K.note(Math.min(12, live.size >> 1), .12); else C.sfx('tick');
       if (lit() === lamps.length) { done++; s.lcd(`${done}/${BOARDS}`); C.sfx('good'); s.flash(); s.say('Lights on!', 'great', .8); wait = .9; }
     }
     s.tap((x, y) => { keys = false; const X = Math.floor((x - OX) / SZ), Y = Math.floor((y - OY) / SZ); if (X >= 0 && Y >= 0 && X < CO && Y < RO) turn(idx(X, Y)); });
@@ -33,11 +34,11 @@
     const finish = () => { const part = done >= BOARDS ? 0 : lit() / lamps.length * .5; s.end(done >= BOARDS ? .8 + .2 * Math.min(1, s.left / (s.limit * .3)) : (done + part) / BOARDS * .8, done >= BOARDS ? 'The show is on!' : `${done} of ${BOARDS} boards live`, { boards: done, turns }); };
     make();
     return {
-      frame(dt) { if (spin && (spin.t += dt) > .1) spin = null; if (wait > 0 && (wait -= dt) <= 0) { b++; if (b >= BOARDS) finish(); else make(); } },
+      frame(dt) { lead += dt * 34; if (spin && (spin.t += dt) > .1) spin = null; if (wait > 0 && (wait -= dt) <= 0) { b++; if (b >= BOARDS) finish(); else make(); } },
       paint(g) {
         s.bg(.55); g.drawImage(board(), OX - 9, OY - 9);
         cells.forEach((c, i) => {
-          const x = OX + i % CO * SZ, y = OY + Math.floor(i / CO) * SZ, on = live.has(i), cx = x + SZ / 2, cy = y + SZ / 2; 
+          const x = OX + i % CO * SZ, y = OY + Math.floor(i / CO) * SZ, on = live.has(i) && far.get(i) <= lead, cx = x + SZ / 2, cy = y + SZ / 2; 
           if (keys && i === sel) { g.strokeStyle = '#fff'; g.lineWidth = 2; g.strokeRect(x + 2, y + 2, SZ - 4, SZ - 4); } if (!c.m) return;
           g.save(); g.translate(cx, cy); if (spin && spin.i === i) g.rotate(-(1 - spin.t / .1) * Math.PI / 2);
           for (const [w, col] of [[12, '#120e24'], [8, on ? '#f7b92c' : '#63668c'], [3, on ? '#fff6c0' : '#9197ba']]) { g.fillStyle = col; for (let d = 0; d < 4; d++) if (c.m & 1 << d) { const L = SZ / 2; if (d === 0) g.fillRect(-w / 2, -L, w, L); if (d === 1) g.fillRect(0, -w / 2, L, w); if (d === 2) g.fillRect(-w / 2, 0, w, L); if (d === 3) g.fillRect(-L, -w / 2, L, w); } g.fillRect(-w / 2 - 1, -w / 2 - 1, w + 2, w + 2); }

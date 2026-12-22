@@ -1,6 +1,7 @@
 // Gotcha (content: Prank video). Bait on a string. Someone spots it: reel it along so they follow, close enough to stay
-// curious, far enough that they don't grab it, and keep it still when they look around. Lead them onto the X and the
-// prank springs. Three people. The prank (o.topic) sets the bait and the setup. SAFE TO EDIT.
+// curious, far enough that they don't grab it, and keep it still when they look around. The nearer their
+// fingers, the faster they get hooked: how close do you dare? Lead them onto the X and the prank springs. Three people,
+// each faster than the last. The prank (o.topic) sets the bait and the setup. SAFE TO EDIT.
 (function (root) {
   const MG = root.MiniGames, C = MG.core, K = MG.kit, ART = MG.art, P = MG.props, { clamp, rnd } = C, FEET = 200, MX = 176, INK = K.INK, NEAR = 27, FAR = 88;
   const PRANK = {
@@ -14,19 +15,22 @@
   const hedge = () => ART.keep('hedge', 76, 50, g => { const R = ART.r, q = ART.rng(31), F = [[22, 32, 17], [48, 26, 20], [72, 32, 17]]; for (const [x, y, r] of F) C.oval(g, x, y, r + 1, r + 1, '#1d3a22'); R(g, '#1d3a22', 5, 34, 71, 16); for (const [x, y, r] of F) C.oval(g, x, y, r, r, '#2f6e35'); R(g, '#2f6e35', 6, 34, 70, 16); for (const [x, y, r] of F) C.oval(g, x - 1, y - 2, r - 2, r - 3, '#42893b'); for (const [x, y, r] of F) for (let i = 0; i < 34; i++) { const a = q() * 6.28, m = q() * (r - 3), dy = Math.sin(a) * m, X = x + Math.cos(a) * m, up = dy < -1; if (X > 73) continue; R(g, up ? '#6fb54a' : q() < .5 ? '#2f6e35' : '#5aa044', X, y + dy, 4, 2); if (up && q() < .6) R(g, '#b4e276', X, y + dy, 2, 1); } });
   K.game('gotcha', {
     id: 'prank', name: 'Gotcha', time: 42, low: true, cap: 'Prank video · hidden camera', place: 'stores-day',
-    how: 'Bait on a string! Hold to reel it in so they follow it onto the X. Too close and they grab it, too far and they lose interest.',
-    tips: ['When a “?” shows they’re looking around: keep the bait still.', 'A “!” means they’re about to lunge: reel fast.', 'The bar is how curious they are: the fuller it is on the X, the better the video.']
+    how: 'Bait on a string! Hold to reel it in so they follow it onto the X. The closer it is, the more they want it, but if they reach it they grab it.',
+    tips: ['When a “?” shows they’re looking around: keep the bait still.', 'A “!” means they’re about to lunge: reel fast.', 'The bait sparkles when it’s daringly close: the bar fills twice as fast.']
   }, s => {
-    const topic = PRANK[s.o.topic] ? s.o.topic : 'Fake-out', PR = PRANK[topic], N = 3; let n = 0, x, b, mind, mode, clock, held = false, sprung = null, wait = 0, points = 0, streak = 0, plan = [], who, walkT = 0, spooked = false; const results = [];
+    const topic = PRANK[s.o.topic] ? s.o.topic : 'Fake-out', PR = PRANK[topic], N = 3; let n = 0, x, b, mind, mode, clock, held = false, sprung = null, wait = 0, points = 0, streak = 0, plan = [], who, walkT = 0, spooked = false, dare = false, spark = 0, lookT = 0; const results = [];
     const btn = s.button('Hold to reel', null, 'pri big hold'); s.hold(btn, v => { held = v; });
     function next() { if (n >= N) return finish(); who = s.cast[n % 5]; n++; x = -14; b = 62; mind = .5; mode = 'walk'; clock = 0; sprung = null; spooked = false; plan = C.shuffle(['look', 'lunge', Math.random() < .3 + .5 * s.a ? 'lunge' : 'look']).map((m, i) => ({ m, x: [38, 82, 126][i] + rnd(-10, 14) })); s.icon(s.head(who.look)); s.title(`Here comes ${who.name}`); s.lcd(`${n}/${N}`); }
     const settle = (q, say) => { results.push({ who: who.name, score: q }); points += q; wait = q > 0 ? 1.7 : 1.2; s.say(say, q >= .85 ? 'great' : q > 0 ? '' : 'poor', 1.1); C.sfx(q > 0 ? 'good' : 'bad'); };
     const finish = () => s.end(points / N, points / N >= .85 ? 'Going viral!' : points / N >= .5 ? 'That’s an upload' : 'Straight to drafts', { rounds: results, prank: topic });
     next();
     function setup(g, k) {   // k: seconds since it sprang, or null
-      g.fillStyle = 'rgba(255,90,74,.85)'; for (let i = -7; i <= 7; i++) { g.fillRect(MX + i - 1, FEET + 2 + Math.round(i * .5), 3, 2); g.fillRect(MX + i - 1, FEET + 2 - Math.round(i * .5), 3, 2); } const q = k ?? -1;
+      g.fillStyle = 'rgba(255,90,74,.85)'; for (let i = -7; i <= 7; i++) { g.fillRect(MX + i - 1, FEET + 2 + Math.round(i * .5), 3, 2); g.fillRect(MX + i - 1, FEET + 2 - Math.round(i * .5), 3, 2); } if (sprung == null) prank(g, null);
+    }
+    function prank(g, k) {   // in front of them, once it springs
+      const q = k ?? -1;
       if (topic === 'Wholesome' && q >= 0) for (let i = 0; i < 22; i++) { g.fillStyle = ['#ffd858', '#ff9abf', '#5bcaa9', '#7bb3f5'][i % 4]; g.fillRect(Math.round(MX + Math.cos(i * 1.7) * q * 70), Math.round(FEET - 110 - Math.sin(i * 2.3) * q * 60 + q * q * 70), 4, 4); }
-      if (topic === 'Fake-out' || topic === 'Scare') { const y = q < 0 ? 4 : Math.min(FEET - 150, 4 + q * 500); g.fillStyle = '#e6eaf6'; g.fillRect(MX, 0, 1, y); C.oval(g, MX, y + 5, 10, 8, INK); g.fillStyle = INK; for (const i of [-1, 1]) for (let j = 0; j < 3; j++) { g.fillRect(MX + (i > 0 ? 8 : -16), y + j * 4, 8, 2); g.fillRect(MX + (i > 0 ? 14 : -16), y + j * 4, 2, 5); } g.fillStyle = K.RED; g.fillRect(MX - 5, y + 5, 3, 3); g.fillRect(MX + 3, y + 5, 3, 3); }
+      if (topic === 'Fake-out' || topic === 'Scare') { const y = q < 0 ? 4 : Math.min(FEET - 176, 4 + q * 500); g.fillStyle = '#e6eaf6'; g.fillRect(MX, 0, 1, y); C.oval(g, MX, y + 5, 10, 8, INK); g.fillStyle = INK; for (const i of [-1, 1]) for (let j = 0; j < 3; j++) { g.fillRect(MX + (i > 0 ? 8 : -16), y + j * 4, 8, 2); g.fillRect(MX + (i > 0 ? 14 : -16), y + j * 4, 2, 5); } g.fillStyle = K.RED; g.fillRect(MX - 5, y + 5, 3, 3); g.fillRect(MX + 3, y + 5, 3, 3); }
       if (topic === 'Food') { const y = q < 0 ? 0 : Math.min(FEET - 172, q * 380); if (q < .4) { K.panel(g, MX - 16, y, 32, 18, '#fae3bf', '#ff9abf'); } else for (let i = 0; i < 9; i++) { g.fillStyle = i % 2 ? '#ff9abf' : '#fff6e2'; g.fillRect(Math.round(MX - 20 + i * 5), Math.round(FEET - 168 + Math.sin(i * 2) * 6 + (q - .4) * 60), 5, 5); } }
       if (topic === 'Harsh') { g.save(); g.translate(MX - 4, 16); g.rotate(q < 0 ? 0 : Math.min(1, q * 4) * 2.2); K.panel(g, -13, -11, 26, 21, '#747a9d', '#d3d8eb'); g.restore(); if (q > .15 && q < 1) { g.fillStyle = 'rgba(123,179,245,.8)'; g.fillRect(MX - 16, 26, 32, Math.min(FEET - 40, (q - .15) * 600)); } }
     }
@@ -34,23 +38,25 @@
       frame(dt) {
         if (s.over) return; if (sprung != null) sprung += dt; if (wait > 0) { if ((wait -= dt) <= 0) next(); else if (sprung == null) x -= 60 * dt; return; }
         const pull = held && b < 238; if (pull) b = Math.min(238, b + (72 + 14 * s.a) * dt); clock -= dt; const gap = b - x;
-        if (mode === 'walk') { const e = plan[0]; if (e && x >= e.x) { plan.shift(); mode = e.m; clock = e.m === 'look' ? rnd(.75, 1.15) : .5 - .14 * s.a; C.sfx(e.m === 'look' ? 'tick' : 'call'); spooked = false; } else { x += clamp(gap * .55, 22, 40 + 8 * s.a) * dt; walkT += dt; } }
-        else if (mode === 'look') { if (held && clock < .75 && !spooked) { spooked = true; mind -= .4; s.pop('It moved?!', x, 178, K.RED); C.sfx('bad'); } if (clock <= 0) mode = 'walk'; }
+        if (mode === 'walk') { const e = plan[0]; if (e && x >= e.x) { plan.shift(); mode = e.m; lookT = 0; clock = e.m === 'look' ? rnd(1, 1.35) : .5 - .14 * s.a; C.sfx(e.m === 'look' ? 'tick' : 'call'); spooked = false; } else { x += clamp(gap * .55, 22, 40 + 8 * s.a) * (.9 + .14 * n) * dt; walkT += dt; } }
+        else if (mode === 'look') { lookT += dt; if (held && lookT > .42 && !spooked) { spooked = true; mind -= .4; s.pop('It moved?!', x, 178, K.RED); C.sfx('bad'); } if (clock <= 0) mode = 'walk'; }
         else if (mode === 'lunge') { if (clock <= 0) { mode = 'dash'; clock = .36; } } else { x += (128 + 24 * s.a) * dt; walkT += dt * 2.2; if (clock <= 0) mode = 'walk'; }
-        const g2 = b - x; if (g2 >= NEAR + 6 && g2 <= FAR) { if (g2 > 36 && g2 < 74) mind = Math.min(1, mind + (.17 - .04 * s.a) * dt); else mind -= .05 * dt; } else if (g2 > FAR) mind -= (.28 + (g2 - FAR) * .012) * dt;
+        const g2 = b - x; dare = false; if (g2 >= NEAR + 6 && g2 <= FAR) { dare = g2 < 48; if (dare) { mind = Math.min(1, mind + (.3 - .05 * s.a) * dt); if ((spark -= dt) <= 0) { spark = .16; s.burst(b, FEET - 14, [K.GOLD, '#fff'], 3, 50); } } else if (g2 < 74) mind = Math.min(1, mind + (.1 - .03 * s.a) * dt); else mind -= .05 * dt; } else if (g2 > FAR) mind -= (.28 + (g2 - FAR) * .012) * dt;
         if (g2 < NEAR && x < MX - 4) return settle(0, 'They took the bait. All of it.'); if (mind <= 0) return settle(0, 'They lost interest');
-        if (x >= MX - 1) { x = MX; sprung = 0; streak++; const q = clamp(.5 + .55 * mind, 0, 1); settle(q, q >= .85 ? 'GOTCHA!' : 'Got them'); }
+        if (x >= MX - 1) { x = MX; sprung = 0; streak++; s.bump(6); s.burst(MX, FEET - 90, [K.GOLD, '#fff', '#ff9abf'], 24, 170); K.note(streak * 3, .3); const q = clamp(.5 + .55 * mind, 0, 1); settle(q, q >= .85 ? 'GOTCHA!' : 'Got them'); }
       },
       paint(g) {
-        s.bg(); setup(g, sprung); const lost = wait > 0 && sprung == null, i = Math.floor(walkT * 11) % 10;
+        s.bg(); setup(g, null); const lost = wait > 0 && sprung == null, i = Math.floor(walkT * 11) % 10;
         // the string and the bait, unless they ran off with it
-        if (sprung == null && !lost) { const y = FEET - 6 - (held ? Math.abs(Math.sin(s.now * 18)) * 3 : 0); g.fillStyle = '#fff'; for (let q = b + 10; q < 262; q += 4) g.fillRect(Math.round(q), Math.round(y - 6 - (q - b) * .22), 3, 1); if (PR.bait === 'note') { K.panel(g, b - 15, y - 10, 30, 16, '#a1d765', '#d3f2a0'); C.oval(g, b, y - 2, 4, 4, '#42893b'); } else g.drawImage(P.good(PR.bait), Math.round(b) - 20, Math.round(y) - 32); }
+        if (sprung == null && !lost) { const y = FEET - 6 - (held ? Math.abs(Math.sin(s.now * 18)) * 3 : 0); for (let q = Math.max(4, x + NEAR); q < Math.min(b, x + 74); q += 4) { g.fillStyle = q - x < 48 ? K.GOLD : '#6fdc9a'; g.fillRect(Math.round(q), FEET + 4, 3, 2); } g.fillStyle = '#fff'; for (let q = b + 10; q < 262; q += 4) g.fillRect(Math.round(q), Math.round(y - 6 - (q - b) * .22), 3, 1); if (PR.bait === 'note') { K.panel(g, b - 15, y - 10, 30, 16, '#a1d765', '#d3f2a0'); C.oval(g, b, y - 2, 4, 4, '#42893b'); } else g.drawImage(P.good(PR.bait), Math.round(b) - 20, Math.round(y) - 32); }
         C.shadow(g, x, FEET, 22);
         if (sprung != null && sprung > .12) { const h = sprung < .5 ? Math.round(-14 * Math.sin((sprung - .12) / .38 * Math.PI)) : 0; g.drawImage(s.person(who.look, sprung > .95 ? 'clap' : PR.react[1], sprung > .95 ? 'happy' : PR.react[0]), Math.round(x) - 64, FEET - 186 + h); }
         else if (lost) g.drawImage(s.walker(who.look, -1, Math.floor(s.now * 11) % 10, 'calm'), Math.round(x) - 64, FEET - 187); else if (mode === 'look') g.drawImage(s.person(who.look, 'think', 'neutral'), Math.round(x) - 64, FEET - 186); else g.drawImage(s.walker(who.look, 1, mode === 'lunge' ? 0 : i, mode === 'lunge' || mode === 'dash' ? 'happy' : 'calm'), Math.round(x) - 64, FEET - 187);
         if (!wait && (mode === 'look' || mode === 'lunge')) { const c = mode === 'look' ? '#8d69d2' : K.RED, X = clamp(Math.round(x), 18, 270); K.panel(g, X - 13, 4, 26, 26, c, '#fff'); s.text(mode === 'look' ? '?' : '!', X + 1, 24, 18); }
+        // reaching for it: the arm goes out when the bait is nearly theirs
+        if (sprung == null && !lost && mode !== 'look' && b - x < 48) { const skin = who.look.skin || '#e9a981', y = FEET - 92, L = 14 + Math.round((48 - (b - x)) * .4); K.panel(g, x + 6, y, L, 8, who.look.top?.color || '#63668c'); K.panel(g, x + 4 + L, y - 1, 8, 9, skin); }
         // you, behind the hedge
-        const up = sprung != null && sprung > .7; g.drawImage(s.person(s.me, up ? 'cheer' : 'hold', up ? 'hyped' : held ? 'silly' : 'smile'), 254 - 64, (up ? FEET : FEET + 46) - 186); g.drawImage(hedge(), 212, 166);
+        if (sprung != null) prank(g, sprung); const up = sprung != null && sprung > .7; g.drawImage(s.person(s.me, up ? 'cheer' : 'hold', up ? 'hyped' : held ? 'silly' : 'smile'), 254 - 64, (up ? FEET : FEET + 46) - 186); g.drawImage(hedge(), 234, 166);
         if (sprung == null && !lost) s.bar(12, 206, 92, 5, mind, mind > .35 ? K.GREEN : K.RED);
       },
       timeout: finish, set: v => { held = v; }, peek: () => ({ n, x, b, gap: b - x, mode, clock, mind, wait, points, results })

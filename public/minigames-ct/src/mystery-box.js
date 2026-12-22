@@ -1,10 +1,11 @@
 // Mystery Box (content: Unboxing, filmed). Our own game in the package's style: core.js helpers, the rig, the
-// package's CSS. Three steps build the suspense: shake it (tap at the end of each swing), peel the tape and lift the
-// lid (hold, let go in the gold zone). Then the find comes out of the box.
+// package's CSS. Three steps build the suspense: shake it (tap at the end of each swing, faster each time), peel the
+// tape (hold, let go in the gold zone), then lift the lid: the longer you keep them waiting the better, but at a hidden
+// point the lid flies off. It creaks just before. Then the find comes out of the box.
 // The find is given (options.find): it is the one the action opens with the same numbers, so what comes out of the
 // box here is what you get. Without one (a test page) it shows a pet. SAFE TO EDIT (it is not the package).
 (function (root) {
-  const CT = root.CTRig, MG = root.MiniGames, C = MG.core, ART = MG.art, { el, clamp, rnd, any } = C;
+  const CT = root.CTRig, MG = root.MiniGames, C = MG.core, ART = MG.art, K = MG.kit, { el, clamp, rnd, any } = C;
   const W = 288, H = 216, STRIP = 16, SX = 76, FEET = 206, MID = W / 2, TABLE = 170, INK = '#2d2438';
   const RAYS = { Common: ['#c8cfe6', '#ffffff'], Rare: ['#4686de', '#c0deff'], Epic: ['#8d69d2', '#e2d1ff'], Legendary: ['#f7b92c', '#fff1a6'] };
   const REACT = { Common: ['clap', 'smile'], Rare: ['heart_hands', 'happy'], Epic: ['cheer', 'hyped'], Legendary: ['cheer', 'shocked'] };
@@ -13,12 +14,12 @@
     peel: ['slowly…', 'the TAPE', 'peel it peel it', 'my heart'],
     lift: ['OPEN IT', 'i see light!!', 'no way', 'pls be legendary']
   };
-  const STEPS = [['shake', 'Shake it', 'Tap at the end of each swing'], ['peel', 'Peel the tape', 'Hold, let go in the gold'], ['lift', 'Lift the lid', 'Hold, let go in the gold']];
+  const STEPS = [['shake', 'Shake it', 'Tap at the end of each swing'], ['peel', 'Peel the tape', 'Hold, let go in the gold'], ['lift', 'Lift the lid', 'The longer, the better. It creaks before it flies off!']];
 
   MG.mysteryBox = {
     id: 'unbox', name: 'Mystery Box',
-    how: 'Shake it when it rattles, then hold to peel the tape and lift the lid. Let go in the gold zone: suspense is the content.',
-    tips: ['Tap at the far end of each swing for the loudest rattle.', 'Hold too long and the tape tears, or the lid flies off.'],
+    how: 'Shake it, peel the tape, then lift the lid as slowly as you dare: longer pays more, but let go when it creaks or it flies off.',
+    tips: ['Tap at the far end of each swing for the loudest rattle.', 'The lid creaks and shakes just before it flies off. A soft bump is only a bump.', 'A good shake and a clean peel make the creak come earlier.'],
     mount(host, o = {}) {
       const a = clamp(o.level ?? 0, 0, 1), me = o.character || CT.characters.remi, life = C.life(), S = CT.styles.neon;
       const find = o.find || { name: 'Capybara', rarity: 'Rare', group: 'pet', pet: { species: 'capybara', coat: 'classic' }, duplicate: false, newSkin: false, tokens: 0, box: null };
@@ -31,7 +32,7 @@
       const sign = el('span', { className: 'sign', ariaLive: 'polite' }), btn = el('button', { className: 'btn pri big hold', id: 'box-act', text: 'Shake' });
       host.replaceChildren(el('div', { className: 'game' }, el('div', { className: 'brief' }, boxPic, el('div', {}, el('span', { className: 'cap', text: find.box ? `Box ${find.box.index} · ${find.box.name}` : 'Mystery box' }), title, hint), where), stage, el('div', { className: 'under split' }, sign, btn)));
 
-      let scene = null, item = null, t = 0, step = -1, state = 'load', v = 0, held = false, zone = { c: .8, w: .16 }, swing = { P: 1, k: 0 }, taps = [], lock = 0, wait = 0, idle = 0, chat = 0, rip = false, lidOff = false, shown = 0;
+      let bumpT = 0, scene = null, item = null, t = 0, step = -1, state = 'load', v = 0, held = false, zone = { c: .8, w: .16 }, swing = { P: 1, k: 0 }, taps = [], lock = 0, wait = 0, idle = 0, chat = 0, rip = false, creaked = false, lidOff = false, shown = 0;
       const scores = [], kept = new Map();
       const person = (pose, face) => { const k = pose + face; if (!kept.has(k)) kept.set(k, C.person(me, { pose, expression: face })); return kept.get(k); };
 
@@ -39,7 +40,7 @@
         step = i; v = 0; held = false; lock = 0; idle = 0; const [id, name, how] = STEPS[i]; title.textContent = name; hint.textContent = how; where.textContent = `${i + 1}/3`;
         btn.textContent = id === 'shake' ? 'Shake' : 'Hold'; sign.textContent = 'Ready'; sign.className = 'sign warn'; state = 'play'; say(any(CHAT[id]));
         if (id === 'shake') { taps = []; swing = { P: 1.15 - .4 * a, k: 0 }; }
-        else zone = id === 'peel' ? { c: rnd(.7, .84), w: .17 - .07 * a } : { c: rnd(.55, .84), w: .15 - .08 * a };
+        else if (id === 'lift') { zone = { pop: rnd(.66, 1), creak: (.3 + .16 * a) * (1 + .15 * a) * (.32 + .22 * scores.reduce((x, y) => x + y, 0) / Math.max(1, scores.length)), fake: a > .3 ? rnd(.2, .5) : 2, c: 2, w: 0 }; creaked = false; } else zone = id === 'peel' ? { c: rnd(.7, .84), w: .17 - .07 * a } : { c: rnd(.55, .84), w: .15 - .08 * a };
       }
       const say = s => { word.textContent = s; word.className = 'word top show'; chat = 1.6; };
       const swingAt = () => Math.sin(swing.k * Math.PI * 2);
@@ -68,14 +69,16 @@
         const y = TABLE - 42 - k * 60, x = MID;
         for (let i = 0; i < 10; i++) { const s = t * .7 + i * Math.PI / 5; g.globalAlpha = .4 * k; g.fillStyle = i % 2 ? glow : ray; g.beginPath(); g.moveTo(x, y); g.lineTo(x + Math.cos(s) * 220, y + Math.sin(s) * 220); g.lineTo(x + Math.cos(s + .18) * 220, y + Math.sin(s + .18) * 220); g.fill(); }
         g.globalAlpha = 1;
-        if (find.pet) { const p = C.pet(find.pet, { view: 'front', anim: 'idle', t, mood: 'happy' }); g.drawImage(p, Math.round(x - p.width / 2), Math.round(y - p.height / 2 + 10)); }
-        else if (item) { let s = Math.min(72 / item.width, 72 / item.height); if (s >= 1) s = Math.floor(s); const iw = Math.round(item.width * s), ih = Math.round(item.height * s); g.imageSmoothingEnabled = false; g.drawImage(item, Math.round(x - iw / 2), Math.round(y - ih / 2), iw, ih); }
+        const dark = shown < .85, shade = c => { if (!dark) return c; const q = C.canvas(c.width, c.height), z = q.getContext('2d'); z.drawImage(c, 0, 0); z.globalCompositeOperation = 'source-in'; z.fillStyle = '#1b103a'; z.fillRect(0, 0, c.width, c.height); return q; };
+        if (find.pet) { const p = shade(C.pet(find.pet, { view: 'front', anim: 'idle', t, mood: 'happy' })); g.drawImage(p, Math.round(x - p.width / 2), Math.round(y - p.height / 2 + 10)); }
+        else if (item) { let s = Math.min(72 / item.width, 72 / item.height); if (s >= 1) s = Math.floor(s); const iw = Math.round(item.width * s), ih = Math.round(item.height * s); g.imageSmoothingEnabled = false; g.drawImage(shade(item), Math.round(x - iw / 2), Math.round(y - ih / 2), iw, ih); }
         if (find.pet && find.pet.shiny) for (let i = 0; i < 6; i++) { const s = t * 2 + i; g.fillStyle = '#fff1a6'; g.fillRect(Math.round(x + Math.cos(s) * 40), Math.round(y + Math.sin(s * 1.3) * 30), 2, 2); }
       }
       function strip() {
         g.fillStyle = '#1b1433'; g.fillRect(0, H, W, STRIP); g.fillStyle = '#46527a'; g.fillRect(8, H + 4, W - 16, 8);
         if (state === 'reveal') return; const L = W - 16;
         if (STEPS[step] && STEPS[step][0] === 'shake') { g.fillStyle = '#ffe14d'; g.fillRect(8, H + 4, 26, 8); g.fillRect(W - 34, H + 4, 26, 8); for (let i = 0; i < 3; i++) { g.fillStyle = i < taps.length ? (taps[i] >= .8 ? '#ffe14d' : taps[i] >= .5 ? '#3fce8c' : '#ff5a4a') : '#2e2c4d'; g.fillRect(MID - 16 + i * 12, H + 1, 8, 3); } g.fillStyle = '#fff'; g.fillRect(Math.round(MID + swingAt() * (L / 2 - 3)) - 1, H + 2, 3, 12); return; }
+        if (STEPS[step] && STEPS[step][0] === 'lift') { const n = Math.round(Math.min(1, v) * L); for (let i = 0; i < L; i += 4) { const k = i / L; g.fillStyle = i < n ? (k < .4 ? '#3fce8c' : k < .7 ? '#ffe14d' : '#ff9a3c') : '#2e2c4d'; g.fillRect(8 + i, H + 4, 3, 8); } g.fillStyle = '#fff'; g.fillRect(8 + n - 1, H + 2, 3, 12); return; }
         g.fillStyle = '#ffe14d'; g.fillRect(8 + Math.round((zone.c - zone.w / 2) * L), H + 4, Math.round(zone.w * L), 8);
         g.fillStyle = v >= 1 ? '#ff5a4a' : '#3fce8c'; g.fillRect(8, H + 7, Math.round(Math.min(1, v) * L), 2); g.fillStyle = '#fff'; g.fillRect(8 + Math.round(Math.min(1, v) * L) - 1, H + 2, 3, 12);
       }
@@ -84,11 +87,13 @@
         const reveal = state === 'reveal', [rp, rf] = find.duplicate ? ['shrug', 'pout'] : REACT[find.rarity] || REACT.Common;
         const id = STEPS[step] ? STEPS[step][0] : 'shake', face = reveal && shown > .4 ? rf : id === 'lift' && held ? 'shocked' : id === 'peel' && held ? 'hyped' : rip ? 'shocked' : 'smile';
         const pose = reveal && shown > .4 ? rp : held ? 'think' : 'hips';
-        C.shadow(g, MID, FEET, 22); g.drawImage(person(pose, face), MID - 64, FEET - 186);
+        const aside = reveal ? Math.round(74 * clamp(shown / .35, 0, 1)) : 0; C.shadow(g, MID - aside, FEET, 22); g.drawImage(person(pose, face), MID - 64 - aside, FEET - 186);
+        // the lights go down as the lid goes up: all eyes on the box
+        const dim = id === 'lift' && !reveal ? .55 * clamp(v * 1.5, 0, 1) : reveal ? .55 * clamp(1 - (shown - .9) * 2, .35, 1) : 0; if (dim > 0) { g.fillStyle = `rgba(20,12,40,${dim})`; g.fillRect(0, 0, W, H); }
         // the table, then the box on it
         g.drawImage(bench(), 52, TABLE - 2);
         const sw = id === 'shake' && state === 'play' ? swingAt() : 0, lift = reveal ? 1 : id === 'lift' ? Math.min(1, v) : 0;
-        drawBox(MID + sw * 9, TABLE, sw * .2, lift);
+        const nerves = creaked && held ? Math.sin(t * 70) * 2 : bumpT > 0 ? Math.sin(t * 30) : 0; drawBox(MID + sw * 9 + nerves, TABLE, sw * .2, lift);
         if (reveal) drawFind(clamp(shown / .8, 0, 1));
         if (reveal && shown > .8) { g.fillStyle = 'rgba(20,12,40,.7)'; g.fillRect(MID - 70, TABLE + 10, 140, 26); g.fillStyle = ray; g.fillRect(MID - 70, TABLE + 10, 140, 2); g.font = '700 10px Silkscreen, monospace'; g.textAlign = 'center'; g.fillStyle = ray; g.fillText(find.rarity.toUpperCase() + (find.pet && find.pet.shiny ? ' · SHINY' : ''), MID, TABLE + 21); g.fillStyle = '#fff'; g.fillText(find.name, MID, TABLE + 32); }
         strip();
@@ -97,13 +102,13 @@
       // ---------- input ----------
       function tap() {
         if (state !== 'play' || STEPS[step][0] !== 'shake' || lock > 0) return;
-        const s = clamp((Math.abs(swingAt()) - .55) / .4, 0, 1); taps.push(s); lock = .35; C.sfx(s >= .5 ? 'clue' : 'tick');
+        const s = clamp((Math.abs(swingAt()) - .55) / .4, 0, 1); taps.push(s); lock = .3; swing.P *= .84; K.drum(s >= .8 ? 'kick' : 'hat'); C.sfx(s >= .5 ? 'clue' : 'tick');
         sign.textContent = s >= .8 ? 'Loud rattle' : s >= .5 ? 'Rattle' : 'Thud'; sign.className = 'sign ' + (s >= .5 ? 'go' : 'stop'); if (s >= .5) say(any(CHAT.shake));
         if (taps.length >= 3) done(taps.reduce((x, y) => x + y, 0) / 3, null);
       }
       function letGo() {
         if (!held) return; held = false; btn.classList.remove('down'); if (state !== 'play' || STEPS[step][0] === 'shake') return;
-        if (v < .04) { v = 0; return; } const d = Math.abs(v - zone.c), q = d <= zone.w / 2 ? 1 : clamp(1 - (d - zone.w / 2) * 4, 0, 1);
+        if (v < .04) { v = 0; return; } if (STEPS[step][0] === 'lift') { const q = clamp(.06 + v / Math.min(1, zone.pop) * .97, 0, 1); done(q, q >= .8 ? 'The chat gasped' : q >= .5 ? 'A polite “ooh”' : 'Too soon!'); return; } const d = Math.abs(v - zone.c), q = d <= zone.w / 2 ? 1 : clamp(1 - (d - zone.w / 2) * 4, 0, 1);
         done(q, q >= .8 ? (step === 1 ? 'Clean peel' : 'The chat gasped') : q >= .5 ? 'A polite "ooh"' : v < zone.c ? 'Too soon' : 'Too slow');
       }
       function press(on) {
@@ -128,7 +133,7 @@
           const id = STEPS[step][0]; if (lock > 0) lock -= dt;
           if (!held && (idle += dt) > 10) { done(0, 'Chat got bored'); paint(); return; }   // nobody waits for ever: ten seconds a step
           if (id === 'shake') swing.k += dt / swing.P * (1 + (a > .5 ? Math.sin(t * 1.3) * .25 * a : 0));
-          else if (held) { v += dt * (id === 'peel' ? .36 + .32 * a + v * .5 : .44 + .38 * a + v * .6) * (1 + Math.sin(t * 7) * .3 * a); if (v >= 1) { v = 1; held = false; btn.classList.remove('down'); if (id === 'peel') rip = true; else lidOff = true; done(0, id === 'peel' ? 'Ripped the tape!' : 'The lid flew off'); } }
+          else if (held) { v += dt * (id === 'peel' ? .36 + .32 * a + v * .5 : .3 + .16 * a) * (1 + Math.sin(t * 7) * .3 * a); if (id === 'lift' && v > zone.fake && v < zone.pop - zone.creak - .06) { zone.fake = 2; bumpT = .3; C.sfx('tick'); K.drum('hat'); } bumpT -= dt; if (id === 'lift' && !creaked && v > zone.pop - zone.creak) { creaked = true; sign.textContent = 'Creak!'; sign.className = 'sign stop'; C.sfx('tick'); K.drum('snare'); } if (v >= (id === 'lift' ? zone.pop : 1)) { if (id !== 'lift') v = 1; held = false; btn.classList.remove('down'); if (id === 'peel') rip = true; else lidOff = true; done(id === 'peel' ? 0 : .3, id === 'peel' ? 'Ripped the tape!' : 'The lid flew off!'); } }
         } else if (state === 'pause' && (wait -= dt) <= 0) { if (step < 2) begin(step + 1); else reveal(); }
         else if (state === 'reveal') shown += dt;
         paint();

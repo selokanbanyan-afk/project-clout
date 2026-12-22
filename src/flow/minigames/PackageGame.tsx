@@ -355,7 +355,7 @@ export function packageGame(game: GameId) {
           pet: petFor(state.owned.pets[0]),
           partner: partner ? rigLook(personCharacter(partner) as RigCharacter) : undefined,
           // Quick Change: the outfits to change between, the worn one first. Mystery Box: the find in the box.
-          outfits: game === 'quickChange' ? playerOutfits(state, 4).map(rigLook) : undefined,
+          outfits: game === 'quickChange' ? playerOutfits(state, 6).map(rigLook) : undefined,
           find: ctx.find,
           topic: ctx.topic,
           brand: ctx.brandId ? { id: ctx.brandId, name: ctx.brand } : undefined,

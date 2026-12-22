@@ -1,5 +1,5 @@
-// Exact Change (weekly: Pop-up stall). Add up what is on the counter, look at what they paid, and count out the change.
-// It takes itself the moment it is exact. SAFE TO EDIT.
+// Exact Change (weekly: Pop-up stall). Add up what is on the counter, look at what they paid, count out the change and
+// hand it over before they lose patience. The fewer coins, the bigger the tip. SAFE TO EDIT.
 (function (root) {
   const MG = root.MiniGames, C = MG.core, K = MG.kit, ART = MG.art, P = MG.props, { rnd, any, clamp, shuffle } = C, GOODS = ['banana', 'boba', 'bread', 'cake', 'car', 'chips', 'croissant', 'donut', 'latte', 'milk', 'ramen', 'soap', 'soda', 'toast'], COIN = [1, 2, 5, 10];
   // the counter: a waxed plank top with the sun across it, and a felt tray for the change
@@ -8,31 +8,32 @@
   const tag = () => ART.keep('tag', 36, 20, g => { const R = ART.r; R(g, '#8c4e37', 17, 0, 1, 4); K.panel(g, 1, 2, 34, 17, K.PAPER, '#fff'); R(g, '#ff9abf', 3, 4, 2, 13); });
   K.game('exactChange', {
     id: 'change', name: 'Exact Change', time: 40, cap: 'Pop-up stall', place: 'stores-day',
-    how: 'Add up the price tags, look at what they paid, and count out the difference. Exact change is handed over by itself.',
-    tips: ['Count up from the total to what they paid.', 'Fewer coins and a quick hand score more.']
+    how: 'Add up the price tags, look at what they paid, and count out the difference. Then tap the customer to hand it over, before they lose patience.',
+    tips: ['Count up from the total to what they paid.', 'The fewest coins earn a tip.', 'Some customers add a coin late: the change goes up by as much.', 'Enter hands it over too.']
   }, s => {
-    const N = 6 + Math.round(2 * s.a); let n = 0, items = [], paid = 0, due = 0, given = 0, coins = [], since = 0, points = 0, ok = 0, wait = 0, mood = 'calm', slip = 0, look = null;
+    const N = 6 + Math.round(2 * s.a); let extra = 0, more = 0, n = 0, items = [], paid = 0, due = 0, given = 0, coins = [], fly = [], slide = 0, tips = 0, max = 1, since = 0, points = 0, ok = 0, wait = 0, mood = 'calm', slip = 0, look = null;
     const row = s.el('div', { className: 'pass' }); s.under.append(row); const face = (v, big) => s.keep('coin' + v + big, () => { const c = C.canvas(36, 36, 'px'), q = c.getContext('2d'), [d, m, l] = v < 5 ? ['#747a9d', '#d3d8eb', '#ffffff'] : v < 10 ? ['#a85a10', '#ffd858', '#fff1a6'] : ['#245c2c', '#a1d765', '#d3f2a0']; if (v < 10) { C.oval(q, 18, 18, 17, 17, K.INK); C.oval(q, 18, 18, 15, 15, d); C.oval(q, 18, 17, 14, 14, m); C.oval(q, 14, 12, 4, 3, l); } else { K.panel(q, 0, 6, 36, 24, m, l); q.strokeStyle = d; q.strokeRect(4.5, 10.5, 27, 15); } if (v < 10) { q.fillStyle = d; for (let i = 0; i < 12; i++) q.fillRect(Math.round(17 + Math.cos(i * .5236) * 12), Math.round(16 + Math.sin(i * .5236) * 12), 2, 2); } q.font = '700 14px Silkscreen, monospace'; q.textAlign = 'center'; q.fillStyle = K.INK; q.fillText(v, 18.5, 23); return c; });
     COIN.forEach((v, i) => { const c = C.canvas(36, 36, 'px'); c.getContext('2d').drawImage(face(v), 0, 0); const b = s.el('button', { className: 'btn dish ct-coin', type: 'button' }, c, s.el('span', { text: '$' + v })); b.onclick = () => give(v); row.append(b); s.key(String(i + 1), () => give(v)); });
-    const back = s.el('button', { className: 'btn', type: 'button', text: 'Take back' }); back.onclick = () => { if (wait > 0 || s.over || !coins.length) return; given -= coins.pop(); C.sfx('tick'); }; row.append(back); s.key('Backspace', () => back.click());
+    const back = s.el('button', { className: 'btn', type: 'button', text: 'Take back' }); back.onclick = () => { if (wait > 0 || s.over || !coins.length) return; given -= coins.pop(); fly.pop(); C.sfx('tick'); }; row.append(back); s.key('Backspace', () => back.click()); const go = s.button('Hand it over', () => hand(), 'pri big', ['Enter', ' ']); s.tap((x, y) => { if (y < 176) hand(); });
     const fewest = d => { let c = 0; for (const v of [10, 5, 2, 1]) { c += Math.floor(d / v); d %= v; } return c; };
-    function next() { if (n >= N) return finish(); n++; look = s.cast[n % 5]; s.icon(s.head(look.look)); const k = Math.min(3, 1 + (n > 2) + (s.a > .4 && n > 4)); items = shuffle(GOODS).slice(0, k).map(id => ({ id, p: Math.floor(rnd(2, k > 1 ? 8 : 9)) })); const sum = items.reduce((a, b) => a + b.p, 0), notes = [5, 10, 20, 50].filter(v => v > sum); paid = notes[Math.random() < .25 + .4 * s.a && notes[1] && notes[1] < 50 ? 1 : 0]; due = paid - sum; given = 0; coins = []; since = 0; mood = 'calm'; s.title(`${look.name} pays $${paid}`); s.lcd(`${ok}/${N}`); }
+    function next() { if (n >= N) return finish(); n++; look = s.cast[n % 5]; s.icon(s.head(look.look)); const k = Math.min(3, 1 + (n > 2) + (s.a > .4 && n > 4)); items = shuffle(GOODS).slice(0, k).map(id => ({ id, p: Math.floor(rnd(2, k > 1 ? 8 : 9)) })); const sum = items.reduce((a, b) => a + b.p, 0), notes = [5, 10, 20, 50].filter(v => v > sum); paid = notes[Math.random() < .25 + .4 * s.a && notes[1] && notes[1] < 50 ? 1 : 0]; due = paid - sum; extra = 0; more = n > 3 && Math.random() < .35 + .3 * s.a ? any([1, 2]) : 0; given = 0; coins = []; since = 0; mood = 'calm'; slide = 0; max = 9.5 + k * 1.6 - 3.4 * s.a - n * .2; s.title(`${look.name} pays $${paid}`); s.lcd(`${ok}/${N}`); }
     function give(v) {
-      if (wait > 0 || s.over) return; given += v; coins.push(v); C.sfx('tick');
-      if (given === due) { ok++; const extra = coins.length - fewest(due), q = clamp(1.12 - Math.max(0, since - 3.2 - items.length) * .11 - extra * .05, .5, 1); points += q; mood = 'happy'; wait = .6; C.sfx('good'); s.pop(q >= .95 ? 'Spot on!' : 'Thanks!', 222, 64); s.lcd(`${ok}/${N}`); }
-      else if (given > due) { mood = 'shocked'; slip++; points -= .2; C.sfx('bad'); s.pop('Too much', 222, 64, K.RED); given = 0; coins = []; }
+      if (wait > 0 || s.over) return; if (coins.length >= 6) { s.pop('Tray is full', 150, 166, '#fff'); return; } given += v; coins.push(v); fly.push(s.now); K.note(coins.length, .08); }
+    function hand() {
+      if (wait > 0 || s.over || !coins.length) return; slide = .001; if (given === due) { ok++; const neat = coins.length === fewest(due), q = clamp(.6 + .5 * (1 - since / max), .6, .88) + (neat ? .12 : 0); points += q; if (neat) { tips++; s.burst(222, 90, [K.GOLD, '#fff1a6'], 14, 120); } mood = 'happy'; wait = .6; C.sfx('good'); s.pop(neat ? 'Tip! +$' + (1 + tips) : 'Thanks!', 222, 64); s.lcd(`${ok}/${N}`); }
+      else { mood = 'shocked'; slip++; since += 2; points -= .15; C.sfx('bad'); s.bump(3); s.pop(given > due ? 'Too much!' : 'Too little!', 222, 64, K.RED); given = 0; coins = []; fly = []; }
     }
     const finish = () => s.end(points / N, points / N >= .85 ? 'Human calculator!' : `${ok} of ${N} served`, { served: ok, slips: slip }); next();
     return {
-      frame(dt) { since += dt; if (!s.over && wait > 0 && (wait -= dt) <= 0) next(); },
+      frame(dt) { if (s.over) return; if (slide) slide += dt * 5; if (wait > 0) { if ((wait -= dt) <= 0) next(); return; } since += dt; if (more && since > 1.3) { extra = more; due += more; more = 0; since -= 1; C.sfx('clue'); s.title(`${look.name} adds $${extra}: count again!`); s.pop(`+$${extra} more`, 222, 64); } if (mood === 'shocked' && slide > 4) { mood = 'calm'; slide = 0; } if (since > max) { mood = 'angry'; wait = .8; slip++; C.sfx('bad'); s.pop('I’m off!', 222, 64, K.RED); } },
       paint(g) {
-        s.bg(); s.draw(s.me, 'hold', mood === 'happy' ? 'happy' : 'calm', 62, 200); s.draw(look.look, mood === 'happy' ? 'clap' : mood === 'shocked' ? 'shrug' : 'stand', mood, 222, 200);
+        s.bg(); s.draw(s.me, 'hold', mood === 'happy' ? 'happy' : 'calm', 62, 200); s.draw(look.look, mood === 'happy' ? 'clap' : mood === 'shocked' ? 'shrug' : mood === 'angry' ? 'crossed' : since > max * .7 ? 'think' : 'stand', mood === 'calm' && since > max * .7 ? 'bored' : mood, 222, 200); const pk = 1 - since / max; if (mood !== 'happy') s.bar(196, 12, 52, 6, pk, pk > .5 ? K.GREEN : pk > .25 ? K.GOLD : K.RED);
         g.drawImage(counter(), 0, 112);
         items.forEach((it, i) => { const x = 14 + i * 46; g.fillStyle = 'rgba(60,20,20,.25)'; g.beginPath(); g.ellipse(x + 20, 151, 17, 4, 0, 0, 7); g.fill(); g.drawImage(P.good(it.id), x, 113); g.drawImage(tag(), x + 3, 147); g.font = '700 12px Silkscreen, monospace'; g.textAlign = 'center'; g.fillStyle = K.INK; g.fillText('$' + it.p, x + 21, 162); g.textAlign = 'left'; });
-        g.drawImage(note(), 170, 118); g.font = '700 20px Silkscreen, monospace'; g.textAlign = 'center'; g.fillStyle = '#245c2c'; g.fillText('$' + paid, 223, 145); g.textAlign = 'left';
-        s.text('Change', 14, 193, 14, '#fff', 'left'); s.text('$' + given, 272, 194, 18, given ? K.GOLD : '#fff', 'right'); const shown = coins.slice(-6); shown.forEach((v, i) => g.drawImage(face(v), 99 + i * 18, 173));
+        g.drawImage(note(), 170, 118); g.font = '700 20px Silkscreen, monospace'; g.textAlign = 'center'; g.fillStyle = '#245c2c'; g.fillText('$' + paid, 223, 145); if (extra) g.drawImage(face(extra), 252, 132); g.textAlign = 'left';
+        s.text('Change', 14, 193, 14, '#fff', 'left'); s.text('$' + given, 272, 194, 18, given ? K.GOLD : '#fff', 'right'); coins.forEach((v, i) => { const k = clamp((s.now - fly[i]) / .13, 0, 1), up = Math.sin(k * Math.PI) * 14, out = mood === 'happy' ? Math.min(1, slide) : 0; g.drawImage(face(v), Math.round(99 + i * 18 + out * (120 - i * 14)), Math.round(173 + (1 - k) * 34 - up - out * 60)); });
       },
-      timeout: finish, give, peek: () => ({ n, due, given, wait, points })
+      timeout: finish, give, hand, peek: () => ({ n, due, given, wait, points, coins: [...coins] })
     };
   });
 })(window);

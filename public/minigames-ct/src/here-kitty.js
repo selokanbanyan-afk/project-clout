@@ -1,5 +1,6 @@
 // Here, Kitty (special: Find the runaway pet). The pet hides in one of the bushes. Looking in the wrong one tells you how
-// many steps away it is, so three good looks can pin it down. It bolts to a new bush twice. SAFE TO EDIT.
+// many steps away it is, so three good looks can pin it down. From the second hide it
+// won't sit still: it creeps one step while you search, and every number changes with it. SAFE TO EDIT.
 (function (root) {
   const CT = root.CTRig, MG = root.MiniGames, C = MG.core, K = MG.kit, ART = MG.art, { any, clamp } = C, CO = 6, RO = 4, ZX = 46, ZY = 44, OX = 6, OY = 36;
   // the lawn, mown in squares, with tufts and a few daisies between the bushes
@@ -13,28 +14,28 @@
   });
   K.game('hereKitty', {
     id: 'kitty', name: 'Here, Kitty', time: 45, cap: 'Find the runaway pet',
-    how: 'Look in a bush. A wrong one shows how many steps away your pet is (across plus up or down). Find it three times.',
-    tips: ['A bush that fits every number is the one.', 'Start near the middle of one side: the number says more there.', 'Each find with three looks or fewer is perfect.']
+    how: 'Look in a bush. A wrong one shows how many steps away your pet is (diagonals count as one). Later it creeps a step as you look, so old numbers go grey: they can be one off.',
+    tips: ['A bush that fits every number is the one.', 'When it creeps, a patch of leaves rustles: it’s in there.', 'The first find in four looks is perfect, later ones in five.']
   }, s => {
-    const pet = s.o.pet || { species: 'cat', coat: Object.keys(CT.pets.cat.coats)[0] }, FINDS = 3; let at = -1, looks = [], found = 0, points = 0, wait = 0, sel = 14, keys = false, rustle = 0;
-    const sprout = Array.from({ length: CO * RO }, () => ({ f: any(['#ff9abf', '#ffd858', '#ffffff', '']), k: Math.random() })), dist = (a, b) => Math.abs(a % CO - b % CO) + Math.abs(Math.floor(a / CO) - Math.floor(b / CO));
-    const fits = i => !looks.some(l => l.i === i) && looks.every(l => dist(l.i, i) === l.d);
-    function hide() { const old = at; do { at = Math.floor(Math.random() * CO * RO); } while (old >= 0 && dist(old, at) < 3); looks = []; s.title(found ? 'It bolted! Look again' : 'It’s in here somewhere'); s.lcd(`${found}/${FINDS}`); rustle = 1.2; }
+    const pet = s.o.pet || { species: 'cat', coat: Object.keys(CT.pets.cat.coats)[0] }, FINDS = 3; let patch = null, at = -1, looks = [], creep = 0, wrong = 0, found = 0, points = 0, wait = 0, sel = 14, keys = false, rustle = 0;
+    const sprout = Array.from({ length: CO * RO }, () => ({ f: any(['#ff9abf', '#ffd858', '#ffffff', '']), k: Math.random() })), dist = (a, b) => Math.max(Math.abs(a % CO - b % CO), Math.abs(Math.floor(a / CO) - Math.floor(b / CO)));
+    const fits = i => !looks.some(l => l.i === i) && looks.every(l => Math.abs(dist(l.i, i) - l.d) <= l.old);
+    function hide() { const old = at; do { at = Math.floor(Math.random() * CO * RO); } while (old >= 0 && dist(old, at) < 3); looks = []; wrong = 0; s.title(found ? 'It bolted! Look again' : 'It’s in here somewhere'); s.lcd(`${found}/${FINDS}`); rustle = 1.2; if (found) { C.sfx('tick'); s.bump(3); } }
     function look(i) {
       if (wait > 0 || s.over || looks.some(l => l.i === i)) return;
-      if (i === at) { found++; const n = looks.length + 1, q = n <= 3 ? 1 : clamp(1 - (n - 3) * .16, .3, 1); points += q; wait = 1.1; C.sfx('good'); s.pop(n === 1 ? 'Lucky!' : n <= 3 ? 'Good nose!' : 'Found you!', OX + i % CO * ZX + 22, 36); s.lcd(`${found}/${FINDS}`); return; }
-      looks.push({ i, d: dist(i, at), t: 0 }); C.sfx('tick'); s.title(looks.length === 1 ? `${dist(i, at)} ${dist(i, at) === 1 ? 'step' : 'steps'} away` : 'Narrow it down');
+      if (i === at) { found++; const n = looks.length + 1, ok = found > 1 ? 5 : 4, q = n <= ok ? 1 : clamp(1 - (n - ok) * .17, .2, 1); points += q; wait = 1.1; C.sfx('good'); K.note(found * 3, .3); s.burst(OX + i % CO * ZX + 23, OY + Math.floor(i / CO) * ZY + 20, ['#6fb54a', '#b4e276', '#ff9abf', '#fff'], 20, 130); s.pop(n === 1 ? 'Lucky!' : n <= ok ? 'Good nose!' : 'Found you!', OX + i % CO * ZX + 22, 36); s.lcd(`${found}/${FINDS}`); return; }
+      const d = dist(i, at); looks.push({ i, d, t: 0, was: d, old: 0 }); K.note(8 - d, .16); s.burst(OX + i % CO * ZX + 23, OY + Math.floor(i / CO) * ZY + 20, ['#6fb54a', '#42893b'], 6, 70); wrong++; if (found && wrong % (s.a > .5 ? 2 : 3) === 0) creep = .55; s.title(looks.length === 1 ? `${dist(i, at)} ${dist(i, at) === 1 ? 'step' : 'steps'} away` : 'Narrow it down');
     }
     s.tap((x, y) => { keys = false; const X = Math.floor((x - OX) / ZX), Y = Math.floor((y - OY) / ZY); if (X >= 0 && Y >= 0 && X < CO && Y < RO) look(Y * CO + X); }); s.key(['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown'], k => { keys = true; const x = clamp(sel % CO + (k === 'ArrowRight') - (k === 'ArrowLeft'), 0, CO - 1), y = clamp(Math.floor(sel / CO) + (k === 'ArrowDown') - (k === 'ArrowUp'), 0, RO - 1); sel = y * CO + x; }); s.key([' ', 'Enter'], () => { keys = true; look(sel); });
-    s.under.append(s.el('span', { className: 'cap', text: 'The number is how many steps away it is' })); s.icon(C.pet(pet, { view: 'front', mood: 'happy' }));
+    s.under.append(s.el('span', { className: 'cap', text: 'How many steps away it is. Diagonals count as one' })); s.icon(C.pet(pet, { view: 'front', mood: 'happy' }));
     const finish = () => s.end(points / FINDS, found >= FINDS ? points / FINDS >= .85 ? 'Home in no time!' : 'Safe and sound' : 'Still out there…', { found }); hide();
-    const bush = (g, x, y, i, open) => { const z = sprout[i], w = rustle > 0 ? Math.round(Math.sin(s.now * 30 + i)) : 0; g.drawImage(leafy(open ? 3 : i % 3, open ? '' : z.f), Math.round(x) - 24 + w, Math.round(y) - 22); };
+    const bush = (g, x, y, i, open) => { const z = sprout[i], w = rustle > 0 || patch && Math.abs(i % CO - patch.x) < 2 && Math.abs(Math.floor(i / CO) - patch.y) < 2 ? Math.round(Math.sin(s.now * 30 + i)) : 0; g.drawImage(leafy(open ? 3 : i % 3, open ? '' : z.f), Math.round(x) - 24 + w, Math.round(y) - 22); };
     return {
-      frame(dt) { rustle -= dt; if (s.over) return; for (const l of looks) l.t += dt; if (wait > 0 && (wait -= dt) <= 0) { if (found >= FINDS) finish(); else hide(); } },
+      frame(dt) { rustle -= dt; if (patch && (patch.t -= dt) <= 0) patch = null; if (s.over) return; for (const l of looks) l.t += dt; if (creep > 0 && wait <= 0 && (creep -= dt) <= 0) { const x = at % CO, y = Math.floor(at / CO), to = [[1, 0], [-1, 0], [0, 1], [0, -1]].map(([a, b]) => [x + a, y + b]).filter(([a, b]) => a >= 0 && b >= 0 && a < CO && b < RO).map(([a, b]) => b * CO + a).filter(j => !looks.some(l => l.i === j)); if (to.length) { at = any(to); C.sfx('clue'); s.title('It crept one step! See the leaves?'); for (const l of looks) { l.old++; l.t = 0; } const px = clamp(at % CO + any([-1, 0, 1]), 1, CO - 2), py = clamp(Math.floor(at / CO) + any([-1, 0, 1]), 1, RO - 2); patch = { x: px, y: py, t: .9 }; } } if (wait > 0 && (wait -= dt) <= 0) { if (found >= FINDS) finish(); else hide(); } },
       paint(g) {
         s.bg(); g.drawImage(lawn(), 0, 28);
-        for (let i = 0; i < CO * RO; i++) { const x = OX + i % CO * ZX + ZX / 2, y = OY + Math.floor(i / CO) * ZY + 23, l = looks.find(l => l.i === i); if (wait > 0 && i === at) continue; bush(g, x, y, i, !!l); if (l) s.text(l.d, x, y + 8, 20, l.d <= 2 ? K.GOLD : '#fff'); if (keys && i === sel) { g.strokeStyle = '#fff'; g.lineWidth = 2; g.strokeRect(x - 22, y - 21, 44, 42); } }
-        if (wait > 0) { const p = C.pet(pet, { view: 'front', mood: 'happy' }), x = OX + at % CO * ZX + ZX / 2, y = OY + Math.floor(at / CO) * ZY + 40; bush(g, x, y - 17, at, true); g.drawImage(p, Math.round(clamp(x - p.width / 2, 0, 288 - p.width)), Math.round(clamp(y - p.height + 6 - Math.abs(Math.sin(s.now * 9)) * 6, 0, 216 - p.height))); }
+        for (let i = 0; i < CO * RO; i++) { const x = OX + i % CO * ZX + ZX / 2, y = OY + Math.floor(i / CO) * ZY + 23, l = looks.find(l => l.i === i); if ((wait > 0 || s.over) && i === at) continue; bush(g, x, y, i, !!l); if (l) { const up = l.d - l.was, k = Math.max(0, 1 - l.t * 1.2); s.text(l.d, x, y + 8 - Math.round(k * 4 * Math.sign(up)), 20, l.old ? ['#c3c8dc', '#8f95b3'][Math.min(1, l.old - 1)] : l.d <= 1 ? K.GOLD : '#fff'); } if (keys && i === sel) { g.strokeStyle = '#fff'; g.lineWidth = 2; g.strokeRect(x - 22, y - 21, 44, 42); } }
+        if (wait > 0 || s.over) { const p = C.pet(pet, { view: 'front', mood: 'happy' }), x = OX + at % CO * ZX + ZX / 2, y = OY + Math.floor(at / CO) * ZY + 40; bush(g, x, y - 17, at, true); g.drawImage(p, Math.round(clamp(x - p.width / 2, 0, 288 - p.width)), Math.round(clamp(y - p.height + 6 - Math.abs(Math.sin(s.now * 9)) * 6, 0, 216 - p.height))); }
       },
       timeout: finish, look, peek: () => ({ at, looks: looks.map(l => ({ ...l })), fit: Array.from({ length: CO * RO }, (_, i) => i).filter(fits), found, wait })
     };

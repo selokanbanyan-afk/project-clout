@@ -1,75 +1,49 @@
-// Last Rep (content: Workout challenge). Our own game in the package's style. Hold to push, let go to breathe. Reps
-// come fast while you're fresh and slow down as you tire; run out completely and you burn out (a forced rest, and the
-// camera sees it). Hit the challenge's number before the clock runs out. The workout (o.topic) sets the moves and the
-// number. SAFE TO EDIT (it is not the package).
+// Last Rep (content: Workout challenge). Hold to do reps, let go to bank the set and breathe. The longer you hold, the
+// faster you go; in the red zone every rep counts double. But run out completely and you drop: the whole set is lost.
+// One more, or let go? The workout (o.topic) sets the moves. SAFE TO EDIT.
 (function (root) {
-  const CT = root.CTRig, MG = root.MiniGames, C = MG.core, { el, clamp, any } = C;
-  const W = 288, H = 216, STRIP = 16, SX = 76, FEET = 206, MID = W / 2;
+  const MG = root.MiniGames, C = MG.core, K = MG.kit, ART = MG.art, { clamp, any, rnd } = C;
   const WORK = {
-    HIIT: { name: 'Jumping jacks', unit: 'reps', poses: ['cheer', 'stand'], goal: 26, hop: 6 },
-    Yoga: { name: 'Sun salutations', unit: 'flows', poses: ['stretch', 'power'], goal: 14, hop: 0 },
-    Running: { name: 'High knees', unit: 'steps', poses: ['runA', 'runB'], goal: 30, hop: 3 },
-    Lifting: { name: 'Curls', unit: 'reps', poses: ['curlA', 'curlB'], goal: 22, hop: 0 },
-    'Dance cardio': { name: 'Dance cardio', unit: 'moves', poses: ['bopA', 'bopB'], goal: 28, hop: 4 }
+    HIIT: ['jumping jacks', 'cheer', 'stand', 7], Yoga: ['sun salutations', 'stretch', 'power', 2], Running: ['high knees', 'runA', 'runB', 4],
+    Lifting: ['curls', 'curlA', 'curlB', 1], 'Dance cardio': ['dance moves', 'bopA', 'bopB', 5]
   };
-  const CHAT = { push: ['LETS GOOO', 'beast mode', 'form check ✅', 'you got this'], rest: ['breathe…', 'shake it out', 'water break?'], burn: ['she\'s done 💀', 'ambulance emoji', 'that\'s the video'] };
-
-  MG.lastRep = {
-    id: 'rep', name: 'Last Rep',
-    how: 'Hold to push, let go to breathe. Reps come faster while you\'re fresh. Run out completely and you burn out. Hit the number before the clock runs out.',
-    tips: ['Rest before you\'re empty: fresh reps are faster reps.', 'A burnout costs time and looks bad on camera.'],
-    mount(host, o = {}) {
-      const a = clamp(o.level ?? 0, 0, 1), me = o.character || CT.characters.remi, life = C.life(), topic = WORK[o.topic] ? o.topic : 'HIIT', K = WORK[topic];
-      // Every workout is as hard as the others: the rate follows its number. Harder levels tire you faster.
-      const GOAL = K.goal, TIME = 20, RATE = 2.6 * K.goal / 25, DRAIN = .3 + .06 * a, RECOVER = .34;
-      const view = C.canvas(W, H + STRIP, 'px'), g = view.getContext('2d'), word = el('div', { className: 'word top', ariaLive: 'polite' }), stage = el('div', { className: 'stage edit' }, view, word);
-      view.setAttribute('role', 'img'); view.setAttribute('aria-label', 'Your workout, filming.');
-      const title = el('b', { text: `${GOAL} ${K.name.toLowerCase()} in ${TIME} seconds` }), film = el('i'), count = el('span', { className: 'lcd' });
-      const sign = el('span', { className: 'sign', ariaLive: 'polite' }), btn = el('button', { className: 'btn pri big hold', id: 'rep-push', text: 'Hold to push' });
-      host.replaceChildren(el('div', { className: 'game' }, el('div', { className: 'brief slim' }, el('div', {}, el('span', { className: 'cap', text: 'Workout challenge · ' + topic }), title, el('div', { className: 'film', title: 'Time left' }, film)), count), stage, el('div', { className: 'under split' }, sign, btn)));
-
-      let scene = null, t = 0, held = false, stamina = 1, reps = 0, phase = 0, burnt = 0, burns = 0, chat = 0, over = false, drawn = -1, said = '';
-      const kept = new Map(), person = (pose, face) => { const k = pose + face; if (!kept.has(k)) kept.set(k, C.person(me, { pose, expression: face })); return kept.get(k); };
-      const say = (list, cls = '') => { const s = any(list); word.textContent = s; word.className = 'word top show ' + cls; chat = 1.4; };
-
-      function paint() {
-        g.drawImage(scene, -SX, 0);
-        const pushing = held && burnt <= 0, tired = stamina < .3, pose = burnt > 0 ? 'sit' : pushing ? K.poses[Math.floor(phase * 2) % 2] : 'hips', face = burnt > 0 ? 'asleep' : pushing ? (tired ? 'angry' : 'hyped') : tired ? 'sad' : 'smile';
-        const dy = pushing && K.hop ? -Math.round(Math.abs(Math.sin(phase * Math.PI)) * K.hop) : 0;
-        C.shadow(g, MID, FEET, 22); g.drawImage(person(pose, face), MID - 64, FEET - 186 + dy);
-        if (tired && pushing) for (let i = 0; i < 3; i++) { const y = (t * 34 + i * 11) % 26; g.fillStyle = '#7bd3ff'; g.fillRect(MID + (i - 1) * 15, FEET - 168 + y, 2, 3); }
-        // stamina, with the burnout line
-        g.fillStyle = '#1b1433'; g.fillRect(0, H, W, STRIP); const L = W - 16; g.fillStyle = '#46527a'; g.fillRect(8, H + 4, L, 8);
-        const sx = Math.round(stamina * L); g.fillStyle = stamina > .55 ? '#3fce8c' : stamina > .25 ? '#ffe14d' : '#ff5a4a'; g.fillRect(8, H + 4, sx, 8); g.fillStyle = '#fff'; g.fillRect(8 + sx - 1, H + 2, 3, 12);
-      }
-      function finish(won) {
-        if (over) return; over = true; held = false; btn.classList.remove('down'); btn.disabled = true;
-        const score = clamp(.8 * Math.min(1, reps / GOAL) + (won ? .2 * (1 - t / TIME) / .35 : 0) - .12 * burns, 0, 1);
-        word.textContent = won ? (burns ? 'Done. Barely.' : 'Challenge complete!') : 'Out of time'; word.className = 'word top show ' + (score >= .85 ? 'great' : score >= .5 ? '' : 'poor'); C.sfx(won ? 'win' : 'bad');
-        life.after(1.2, () => { life.stop(); if (o.onDone) o.onDone({ score, stars: C.stars(score), reps, goal: GOAL, burns, topic }); });
-      }
-
-      life.loop(dt => {
-        if (!scene || over) return; t += dt; if (chat > 0 && (chat -= dt) <= 0) word.className = 'word top';
-        if (burnt > 0) { burnt -= dt; stamina = Math.min(1, stamina + RECOVER * .6 * dt); if (burnt <= 0) { sign.textContent = 'Breathe'; sign.className = 'sign warn'; } }
-        else if (held) {
-          const before = Math.floor(phase); phase += dt * RATE * (.35 + .85 * stamina); if (Math.floor(phase) > before) { reps++; C.sfx('tick'); if (reps % 6 === 0) say(CHAT.push, 'great'); }
-          stamina -= DRAIN * dt; sign.textContent = stamina < .25 ? 'Burning' : 'Pushing'; sign.className = 'sign ' + (stamina < .25 ? 'stop' : 'go');
-          if (stamina <= 0) { stamina = 0; burnt = 2; burns++; held = false; btn.classList.remove('down'); sign.textContent = 'Burnt out'; sign.className = 'sign stop'; say(CHAT.burn, 'poor'); C.sfx('bad'); }
-        } else { stamina = Math.min(1, stamina + RECOVER * dt); if (said !== 'rest' && t > .5) { said = 'rest'; } sign.textContent = 'Breathe'; sign.className = 'sign warn'; }
-        if (held) said = '';
-        count.textContent = `${reps}/${GOAL}`; const left = 1 - t / TIME; film.style.width = Math.max(0, left * 100) + '%'; film.className = left < .3 ? 'low' : '';
-        if (reps >= GOAL) finish(true); else if (left <= 0) finish(false);
-        const f = Math.floor(t * 24); if (f !== drawn) { drawn = f; paint(); }
-      });
-      const hold = on => { if (over) return; if (on && burnt > 0) return; held = on; btn.classList.toggle('down', on); if (!on && t > 1 && stamina < .5) say(CHAT.rest); };
-      for (const target of [btn, view]) { life.on(target, 'pointerdown', e => { e.preventDefault(); if (e.button) return; btn.focus({ preventScroll: true }); hold(true); }); life.on(target, 'contextmenu', e => e.preventDefault()); }
-      for (const ev of ['pointerup', 'pointercancel', 'blur']) life.on(root, ev, () => { if (held) hold(false); });
-      life.on(root, 'keydown', e => { if ((e.key === ' ' || e.key === 'Enter') && !e.repeat && (e.target === document.body || host.contains(e.target))) { e.preventDefault(); hold(true); } });
-      life.on(root, 'keyup', e => { if (e.key === ' ' || e.key === 'Enter') hold(false); });
-      count.textContent = `0/${GOAL}`; sign.textContent = 'Ready'; sign.className = 'sign warn';
-      C.pic(o.place || 'public-park-day').then(i => { scene = i; paint(); }).catch(e => { word.textContent = e.message; word.className = 'word top show poor'; });
-      return { stop: () => life.stop(), hold, peek: () => ({ t, reps, goal: GOAL, stamina, burns, burnt, over }) };
-    }
-  };
+  K.game('lastRep', {
+    id: 'rep', name: 'Last Rep', time: 24, cap: 'Workout challenge',
+    how: 'Hold to do reps, let go to bank them and breathe. In the red zone reps count double, but run out and you lose the whole set.',
+    tips: ['Let go with almost nothing left and you get a second wind.', 'The red zone changes size after every set.', 'Only banked reps count. Let go in time!']
+  }, s => {
+    const g = s.g, topic = WORK[s.o.topic] ? s.o.topic : 'HIIT', [name, up, down, hop] = WORK[topic], RED0 = .3 - .06 * s.a, GOAL = 64 - Math.round(4 * s.a), DRAIN = .2 + .05 * s.a, REST = .42;
+    let keen = false, RED = RED0, held = false, air = 1, banked = 0, set = 0, reps = 0, phase = 0, down0 = 0, burns = 0, hit = 0, bank = 0, best = 0;
+    const btn = s.button('Hold to push', null, 'pri big hold'), lcd = () => s.lcd(`${banked}/${GOAL}`);
+    s.cap('Workout challenge · ' + topic); s.title(`Bank ${GOAL} ${name}`); lcd();
+    function letGo() { if (!set) return; const c = set, brave = air < .09; if (brave) { air += .35; K.note(9, .4); s.burst(144, 90, ['#7bd3ff', '#fff', K.GOLD], 20, 150); s.pop('Second wind!', 144, 62, '#7bd3ff'); } RED = RED0 + rnd(-.09, .1); banked += c; best = Math.max(best, c); set = 0; reps = 0; bank = 1; lcd(); C.sfx(c >= 16 ? 'win' : 'good'); s.pop('+' + c, 200, 92, c >= 16 ? K.GOLD : '#fff'); if (c >= 24) s.say('Monster set!', 'great', .9); else if (c >= 16) s.say('Big set!', 'great', .8); if (banked >= GOAL) done(); }
+    const done = () => s.end(clamp(banked / GOAL * .85 + (banked >= GOAL ? .15 : 0) - .03 * burns, 0, 1), banked >= GOAL ? 'Challenge complete!' : banked > GOAL * .6 ? 'So close!' : 'Out of time', { reps: banked, burns, topic });
+    s.hold(btn, on => { keen = on; if (on === held || down0 > 0) { if (!on) held = false; return; } held = on; if (!on && !s.over) letGo(); });
+    return {
+      frame(dt) {
+        hit = Math.max(0, hit - dt * 7); bank = Math.max(0, bank - dt * 1.6); if (s.over) return;
+        if (down0 > 0) { down0 -= dt; air = Math.min(1, air + .3 * dt); if (down0 <= 0 && keen) held = true; return; }
+        if (!held) { air = Math.min(1, air + REST * dt); return; }
+        const before = Math.floor(phase); phase += dt * (1.9 + Math.min(4.2, reps * .3)); air -= DRAIN * (1 + Math.min(.9, reps * .035)) * dt;
+        if (Math.floor(phase) > before) { const red = air < RED; reps++; set += red ? 2 : 1; hit = 1; C.sfx(red ? 'clue' : 'tick'); if (red) s.pop('x2', 74, reps % 2 ? 96 : 84, '#ff9d92'); }
+        if (air <= 0) { air = 0; down0 = 1.5; held = false; burns++; btn.classList.remove('down'); s.say(set ? `Dropped ${set} reps!` : 'Burnt out', 'poor', 1.3); C.sfx('bad'); set = 0; reps = 0; }
+      },
+      paint() {
+        const red = held && air < RED, heat = Math.min(1, reps / 14), sh = red ? Math.round(Math.sin(s.now * 70) * 2) : 0; g.save(); g.translate(sh, 0); s.bg(held ? .1 + heat * .3 : 0);
+        // the camera's spotlight and speed lines grow with the set
+        if (held && reps > 3) { g.globalAlpha = .12 + .2 * heat; g.fillStyle = red ? '#ff5a4a' : K.GOLD; for (let i = 0; i < 12; i++) { const q = i * .524 + s.now * .8; g.beginPath(); g.moveTo(144, 120); g.lineTo(144 + Math.cos(q) * 260, 120 + Math.sin(q) * 260); g.lineTo(144 + Math.cos(q + .2) * 260, 120 + Math.sin(q + .2) * 260); g.fill(); } g.globalAlpha = 1; }
+        const top = held && Math.floor(phase * 2) % 2 === 0, pose = down0 > 0 ? 'sit' : s.over ? (banked >= GOAL ? 'flex' : 'hips') : held ? (top ? up : down) : bank > 0 ? 'fist_pump' : 'hips', face = down0 > 0 ? 'sad' : s.over ? 'happy' : red ? 'angry' : held ? 'hyped' : air < .4 ? 'shocked' : 'smile';
+        const dy = held ? -Math.round(Math.abs(Math.sin(phase * Math.PI)) * hop) : 0, k = held ? hit * .05 : 0, img = s.person(s.me, pose, face); C.shadow(g, 144, 196, 22);
+        g.drawImage(img, Math.round(144 - 64 * (1 + k)), Math.round(196 + dy - 186 * (1 - k)), Math.round(128 * (1 + k)), Math.round(192 * (1 - k)));
+        if (red || down0 > 0) for (let i = 0; i < 5; i++) { const q = (s.now * 1.4 + i / 5) % 1, x = 144 + (i - 2) * 13 * (1 + q), y = 40 + q * 34; g.fillStyle = K.INK; g.fillRect(x - 1, y - 1, 4, 6); g.fillStyle = '#7bd3ff'; g.fillRect(x, y, 2, 4); }
+        g.restore();
+        if (set) s.text(String(set), 224, 84 - Math.round(hit * 5), 32, red ? '#ff9d92' : reps > 9 ? K.GOLD : '#fff');
+        // breath: the red end is where reps count double
+        const x = 14, w = 260, y = 201, rz = Math.round(w * RED); K.panel(g, x - 5, y - 5, w + 10, 18, '#2a2550', '#5a5494'); g.fillStyle = '#17132e'; g.fillRect(x, y, w, 8); g.fillStyle = '#7a1f35'; g.fillRect(x, y, rz, 8); for (let i = 0; i < rz; i += 6) { g.fillStyle = '#a12b41'; g.fillRect(x + i, y, 3, 8); }
+        const v = Math.round(w * air); g.fillStyle = air < RED ? '#ff5a4a' : '#3fce8c'; g.fillRect(x, y, v, 8); g.fillStyle = 'rgba(255,255,255,.4)'; g.fillRect(x, y, v, 2); g.fillStyle = K.GOLD; g.fillRect(x + rz - 1, y - 3, 2, 14); g.fillStyle = '#fff'; g.fillRect(x + v - 1, y - 2, 3, 12); s.text('x2', x + 6, 192, 12, '#ff9d92', 'left');
+      },
+      timeout() { if (set) letGo(); if (!s.over) done(); },
+      hold: on => { if (on !== held && down0 <= 0) { held = on; if (!on) letGo(); } }, peek: () => ({ air, red: RED, set, banked, goal: GOAL, down: down0, held, burns })
+    };
+  });
 })(window);

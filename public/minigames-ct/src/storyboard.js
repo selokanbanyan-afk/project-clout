@@ -11,9 +11,9 @@
   const CX = 144, HX = 178, HY = 98, T = { x: 88, y: 34, w: 112, h: 88 }; // you, your open hand, and the part a small picture shows
 
   K.game('storyboard', {
-    id: 'story', name: 'Storyboard', time: 40, cap: 'Brand deal',
+    id: 'story', name: 'Storyboard', time: 36, cap: 'Brand deal',
     how: 'The pictures of the brand’s ad got mixed up. Tap them in the order the story goes, then watch your ad play.',
-    tips: ['Find how it starts: who has a problem?', 'Tapped the wrong one? Tap it again to take it back.', 'Any picture with another product stays out.']
+    tips: ['Find how it starts: who has a problem?', 'Tapped the wrong one? Tap it again to take it back.', 'Any picture with another product stays out.', 'One of the three ads runs backwards: start with how it ends.']
   }, s => {
     const id = s.o.brand && BRAND[s.o.brand.id] ? s.o.brand.id : any(Object.keys(BRAND)), [shape, hue, own, brandName] = BRAND[id], pal = s.cast[0].look, pals = s.cast.map(c => c.look), rival = (() => { const [a, b] = any(Object.entries(BRAND).filter(([k, v]) => v[0] !== shape)).slice(1)[0]; return [a, b]; })();
     let item = [shape, hue], g = s.g; s.now = s.now || .7; // the small pictures are drawn before the clock starts
@@ -87,14 +87,14 @@
     };
 
     // ---------- the rules ----------
-    const ADS = 3, LEN = [3, 4, 4 + (s.a > .45 ? 1 : 0)], order = [own, ...shuffle(['parcel', 'crowd', 'allday'])]; let ad = 0, cards = [], picks = [], take = 1, state = 'pick', k = 0, points = 0, show = null, showT = 0, badges = [], fixed = 0;
+    const ADS = 3, LEN = [3, 4, 4 + (s.a > .45 ? 1 : 0)], order = (() => { const o = shuffle(['parcel', 'crowd', 'allday']).slice(0, 2); o.splice(Math.floor(Math.random() * 3), 0, own); return o; })(), BACK = 1 + Math.floor(Math.random() * 2); let ad = 0, back = false, cards = [], picks = [], take = 1, state = 'pick', k = 0, points = 0, show = null, showT = 0, badges = [], fixed = 0;
     const row = s.el('div', { className: 'ct-shots' }); s.under.append(row); s.icon(ART.prop(shape, hue)); s.cap('Brand deal · ' + brandName);
     /** A shot at full size; `other` puts another brand's product in it. */
     const paintShot = (c, to) => { const was = g; if (to) g = to; item = c.fake ? rival : [shape, hue]; c.draw(); g = was; };
-    const need = () => cards.filter(c => !c.fake).length, title = () => s.title(cards.some(c => c.fake) ? `Put the story in order. One isn’t ${brandName}!` : 'Tap the pictures in story order');
+    const need = () => cards.filter(c => !c.fake).length, title = () => s.title(back ? 'This ad runs backwards: the end comes first!' : cards.some(c => c.fake) ? `Put the story in order. One isn’t ${brandName}!` : 'Tap the pictures in story order');
     function make() {
       const all = STORY[order[ad]].map(([name, draw, has], i) => ({ name, draw, has, i })), n = Math.min(LEN[ad], all.length), beats = shuffle(all.slice(1, -1)).slice(0, n - 2); // the first and the last beat always stay
-      const list = [all[0], ...beats, all[all.length - 1]].sort((a, b) => a.i - b.i); list.forEach((c, i) => { c.at = i; });
+      const list = [all[0], ...beats, all[all.length - 1]].sort((a, b) => a.i - b.i); back = ad === BACK; list.forEach((c, i) => { c.at = back ? list.length - 1 - i : i; });
       if (ad > 0) { const c = any(list.filter(c => c.has)); list.push({ ...c, fake: true, at: -1 }); }
       do cards = shuffle(list); while (cards.every((c, i) => c.at === i)); picks = []; fixed = 0; take = 1; state = 'pick'; show = null; title(); s.lcd(`${ad + 1}/${ADS}`);
       row.style.setProperty('--n', cards.length); badges = []; row.replaceChildren(...cards.map((c, i) => { const big = C.canvas(288, 216, 'px'), b = big.getContext('2d'), t = C.canvas(T.w, T.h, 'px'); b.imageSmoothingEnabled = false; paintShot(c, b); t.getContext('2d').drawImage(big, -T.x, -T.y); const n = s.el('span', { className: 'ct-num' }), e = s.el('button', { className: 'btn ct-shot', type: 'button', ariaLabel: `Picture ${i + 1}: ${c.name}${c.fake ? ', with another product' : ''}` }, t, n); e.onclick = () => tap(i); badges.push([e, n]); return e; })); face();
@@ -104,14 +104,14 @@
       const c = cards[i]; if (!c || state !== 'pick' || s.over || c.out || c.lock) return; const p = picks.indexOf(c); show = c; showT = 0;
       if (p >= 0) { picks[p] = undefined; while (picks.length && !picks[picks.length - 1]) picks.pop(); show = null; C.sfx('tick'); return face(); }
       if (c.fake) { c.out = true; points -= .12; C.sfx('bad'); s.say('Wrong product!', 'poor', 1); return face(); }
-      let q = 0; while (picks[q]) q++; picks[q] = c; C.sfx('shutter'); if (picks.filter(Boolean).length === need()) { state = 'roll'; k = 0; s.say(take > 1 ? 'Take ' + take + '!' : 'Action!', '', .5); } face();
+      let q = 0; while (picks[q]) q++; picks[q] = c; C.sfx('shutter'); if (picks.filter(Boolean).length === need()) { state = 'roll'; k = 0; s.run(false); s.say(take > 1 ? 'Take ' + take + '!' : 'Action!', '', .5); } face();
     }
     cards.length = 0; s.key(['1', '2', '3', '4', '5', '6'], q => tap(+q - 1)); s.tap(() => { if (state === 'pick' && show) show = null; });
     const STEP = .55, right = () => picks.every((c, i) => c && c.at === i);
     function cut() {
-      if (right()) { points += take === 1 ? 1 : take === 2 ? .7 : .45; state = 'wrap'; k = 0; s.run(false); C.sfx('good'); s.say(take === 1 ? 'One take! They love it' : 'That’s the one', 'great', 1.1); show = null; return; }
+      if (right()) { points += take === 1 ? 1 : take === 2 ? .7 : .45; state = 'wrap'; k = 0; s.run(false); C.sfx('good'); s.burst(144, 110, [K.GOLD, '#fff', '#ff9abf'], 24, 160); s.say(take === 1 ? 'One take! They love it' : 'That’s the one', 'great', 1.1); show = null; return; }
       // the right ones stay; the rest go back
-      take++; C.sfx('bad'); s.say('Cut! Fix the order', 'poor', 1); picks = picks.map((c, i) => { if (c.at === i) { c.lock = true; return c; } return undefined; }); while (picks.length && !picks[picks.length - 1]) picks.pop(); state = 'pick'; show = null; face();
+      take++; C.sfx('bad'); s.say('Cut! Fix the order', 'poor', 1); picks = picks.map((c, i) => { if (c.at === i) { c.lock = true; return c; } return undefined; }); while (picks.length && !picks[picks.length - 1]) picks.pop(); state = 'pick'; s.run(true); show = null; face();
     }
     const finish = () => { const n = clamp(points / ADS, 0, 1); s.end(ad >= ADS ? n * (.85 + .15 * Math.min(1, s.left / (s.limit * .4))) : n * .85, ad >= ADS ? n > .9 ? 'Signed, sealed, sponsored!' : 'The client is happy' : `${ad} of ${ADS} ads made`, { ads: ad }); };
     const setUp = () => { // between pictures: you, the client and the star of the ad
@@ -120,11 +120,12 @@
     };
     make();
     return {
-      frame(dt) { showT += dt; if (s.over) return; if (state === 'roll') { k += dt; const i = Math.floor((k - .35) / STEP); if (i >= picks.length) cut(); else if (i >= 0 && show !== picks[i]) { show = picks[i]; showT = 0; C.sfx(picks[i].at === i ? 'clue' : 'tick'); } } else if (state === 'wrap' && (k += dt) > 1.1) { ad++; if (ad >= ADS) finish(); else { s.run(true); make(); } } },
+      frame(dt) { showT += dt; if (s.over) return; if (state === 'roll') { k += dt; const i = Math.floor((k - .35) / STEP); if (i >= picks.length) cut(); else if (i >= 0 && show !== picks[i]) { show = picks[i]; showT = 0; if (picks[i].at === i) K.note(i * 2 + (back ? 0 : 2), .3); else { C.sfx('bad'); s.bump(4); } K.drum('kick'); } } else if (state === 'wrap' && (k += dt) > 1.1) { ad++; if (ad >= ADS) finish(); else { s.run(true); make(); } } },
       paint(g0) {
         g = g0; if (!show) setUp(); else { paintShot(show); // the picture, in a viewfinder
           g.fillStyle = 'rgba(255,255,255,.85)'; for (const [x, y, a, b] of [[8, 8, 1, 1], [280, 8, -1, 1], [8, 194, 1, -1], [280, 194, -1, -1]]) { g.fillRect(x - (a < 0 ? 14 : 0), y - (b < 0 ? 2 : 0), 14, 2); g.fillRect(x - (a < 0 ? 2 : 0), y - (b < 0 ? 14 : 0), 2, 14); } if (Math.floor(s.now * 2) % 2 && state === 'roll') C.oval(g, 22, 22, 4, 4, '#ff5a4a');
           if (show.fake) { for (let i = 0; i < 44; i++) for (const q of [i, 43 - i]) { R(g, K.INK, HX - 24 + q, HY - 23 + i, 7, 3); } for (let i = 0; i < 44; i++) for (const q of [i, 43 - i]) R(g, '#ff5a4a', HX - 23 + q, HY - 23 + i, 5, 2); } }
+        if (back && state !== 'wrap') { K.panel(g, 8, 8, 40, 20, '#cf1762', '#ff9abf'); for (const q of [14, 28]) { for (let i = 0; i < 6; i++) R(g, '#fff', q + i * 2, 18 - i, 2, i * 2 + 1); } }
         const n = need(), w = n * 22 + 6, x = Math.round(144 - w / 2); K.panel(g, x, 199, w, 15, '#1d1a33', '#454569'); for (let i = 0; i < n; i++) { const c = picks[i], at = state === 'roll' ? Math.floor((k - .35) / STEP) : -1, ok = c && (c.lock || state === 'wrap' || (state === 'roll' && i <= at && c.at === i)), no = c && state === 'roll' && i <= at && c.at !== i; R(g, ok ? K.GREEN : no ? K.RED : c ? K.GOLD : '#454569', x + 6 + i * 22, 203, 16, 7); if (c) R(g, 'rgba(255,255,255,.5)', x + 6 + i * 22, 203, 16, 1); }
       },
       /** Every picture of this brand's stories, for a test sheet. */
