@@ -34,11 +34,11 @@ export function ActionPanel({ request, onOpen }: PanelProps) {
     <>
       <Tabs
         tabs={[
-          { key: 'content', label: 'Content' },
-          { key: 'jobs', label: 'Jobs' },
-          { key: 'moderation', label: 'Moderation' },
-          { key: 'special', label: `Special${state.specials.length ? ` (${state.specials.length})` : ''}` },
-          { key: 'hangouts', label: 'Hangouts' },
+          { key: 'content', label: 'Content', icon: 'camera' },
+          { key: 'jobs', label: 'Jobs', icon: 'job' },
+          { key: 'moderation', label: 'Moderate', icon: 'comment' },
+          { key: 'special', label: 'Special', icon: 'star', count: state.specials.length },
+          { key: 'hangouts', label: 'Hangouts', icon: 'duo' },
         ]}
         active={group}
         onChange={(g) => { setGroup(g); if (g === 'hangouts') tutorialSignal('open:hangouts'); }}

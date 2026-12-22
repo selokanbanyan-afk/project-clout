@@ -84,7 +84,32 @@ export type IconName =
   | 'insights'
   | 'pinned'
   // Drawn only as a smooth icon (smoothIcons.ts): the creator's random handle
-  | 'dice';
+  | 'dice'
+  // v0.9 visual pickers: smooth icons only (SMOOTH_ONLY)
+  | 'camera'
+  | 'save'
+  | 'pose'
+  | 'face'
+  | 'vibe'
+  | 'sound'
+  | 'clip'
+  | 'live'
+  | 'deal'
+  | 'gift'
+  | 'swap'
+  | 'game'
+  | 'laugh'
+  | 'food'
+  | 'muscle'
+  | 'job'
+  | 'chill'
+  | 'sweet'
+  | 'spicy'
+  | 'outdoors'
+  | 'town'
+  | 'shops'
+  | 'indoors'
+  | 'duo';
 
 type Cell = { x: number; y: number; w: number; h: number };
 type Sheet = { url: string; cells: Record<string, Cell>; step: number; width: number; height: number };
@@ -99,10 +124,13 @@ const SHEETS: Record<'icons16' | 'nav32', Sheet> = {
 
 const MAP = ICON_MAP as unknown as Record<string, string> & { _inline: Record<string, string> };
 
+/** Icons that exist only in smoothIcons.ts (no sprite on the old sheets). */
+const SMOOTH_ONLY: readonly string[] = ['pose', 'face', 'vibe', 'sound', 'clip', 'live', 'deal', 'gift', 'swap', 'game', 'laugh', 'food', 'muscle', 'job', 'chill', 'sweet', 'spicy', 'outdoors', 'town', 'shops', 'indoors', 'duo'];
+
 /** Which sheet and cell an icon name draws, at a given requested size. */
 export function resolveIcon(name: IconName, size: number): { sheet: keyof typeof SHEETS; sprite: string } {
   // A name not in the map is taken as a sprite name on the 16 px sheet.
-  let ref = MAP[name] ?? (SHEETS.icons16.cells[name] || E2_ICONS.includes(name) ? `icons16:${name}` : 'icons16:info');
+  let ref = MAP[name] ?? (SHEETS.icons16.cells[name] || E2_ICONS.includes(name) || SMOOTH_ONLY.includes(name) ? `icons16:${name}` : 'icons16:info');
   if (ref.startsWith('nav32:') && size < 32) ref = MAP._inline[name] ?? 'icons16:info';
   const [sheet, sprite] = ref.split(':') as [keyof typeof SHEETS, string];
   return { sheet, sprite };

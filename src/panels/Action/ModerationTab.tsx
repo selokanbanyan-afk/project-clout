@@ -7,6 +7,7 @@
 // ─────────────────────────────────────────────────────────────
 
 import { useGameState } from '../../app/useGameState';
+import './shoot.css';
 import { ActionButtons } from '../../components/ActionButtons';
 import { Stat } from '../../components/Bits';
 import { MODERATION } from '../../data/actions';
@@ -29,24 +30,24 @@ export function ModerationTab({ onCommitted }: { onCommitted: () => void }) {
         </span>
       </div>
       {beforeNight && state.day.moderation === 'scheduled' && (
-        <button type="button" className="text-button small" onClick={skipTonightsModeration} title="Frees the Night slot. Risk: an event at the end of the day that can cost money or fans.">
+        <button type="button" className="pill" onClick={skipTonightsModeration} title="Frees the Night slot. Risk: an event at the end of the day that can cost money or fans.">
           Skip tonight
         </button>
       )}
       {beforeNight && state.day.moderation === 'skipped' && (
-        <button type="button" className="text-button small" onClick={restoreTonightsModeration}>Restore tonight</button>
+        <button type="button" className="pill" onClick={restoreTonightsModeration}>Restore tonight</button>
       )}
 
       {comments.length > 0 && (
-        <ul className="list">
+        <ul className="bubbles">
           {comments.map((c, i) => (
-            <li key={i} className="small"><strong>{c.author}</strong> {c.text}</li>
+            <li key={i}><strong>{c.author}</strong> {c.text}</li>
           ))}
         </ul>
       )}
 
       <div className="stack" style={{ gap: 'var(--space-2)' }}>
-        <span className="section-title">Moderate now · <Stat icon="slot" value={1} label="Slots" tone="muted" /></span>
+        <span className="row" style={{ justifyContent: 'space-between' }}><strong>Moderate now</strong><Stat icon="slot" value={1} label="Slots" tone="muted" /></span>
         <ActionButtons
           miniGame={comments.length ? MODERATION.miniGame : null}
           disabled={slotsLeft(state) < 1}

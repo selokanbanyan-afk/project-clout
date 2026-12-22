@@ -31,6 +31,17 @@ export function locationScene(id: LocationId): string {
   return OLD_SCENE[id] ?? id;
 }
 
+/**
+ * Where each job happens, for its card's picture (public/places/). A job with no place drawn yet (the factory)
+ * is left out: its card shows an icon instead.
+ */
+export const JOB_SCENE: Record<string, string> = {
+  'convenience-store': 'convenience-store', 'waiting-tables': 'restaurant', 'boutique-shift': 'boutique',
+  'paid-photoshoot': 'landmark', 'lookbook-shoot': 'waterfront', 'charity-drive': 'public-park', 'festival-crew': 'city-park',
+  'flyer-promo': 'city-street', 'open-mic': 'cinema', 'internet-cafe': 'electronics-store', 'street-food-stall': 'night-market',
+  'gym-front-desk': 'gym', 'casino-promo': 'hotel-lobby',
+};
+
 /** The engine's place for each Map store (M12-3: stores show their scene). */
 export const STORE_SCENE = {
   furniture: 'furniture-store',

@@ -13,8 +13,10 @@ import { useGameState } from '../../app/useGameState';
 import { Chip } from '../../components/Bits';
 import { TabBody, Tabs } from '../../components/Tabs';
 import { PART_NAMES, WARDROBE_SLOTS, findClothing, fitsBody, wearKey, type WardrobeSlot } from '../../data/clothing';
-import { kitWardrobe } from '../../data/character';
+import { kitWardrobe, rigCharacter } from '../../data/character';
 import { CharacterView } from '../../character/CharacterView';
+import { LookThumb } from '../../character/LookThumb';
+import type { RigCharacter } from '../../character/characterAssets';
 import { ItemPic, bodyFor } from '../../character/ItemPic';
 import { FaceFields, HairFields } from '../Creator/LookFields';
 import '../Creator/CharacterCreator.css';
@@ -37,6 +39,9 @@ export function StylePanel({ onOpen }: PanelProps) {
   const style = outfitStyle(state);
   const trending = wearsTrend(state);
   const ownedInSlot = wardrobe.owned.map(findClothing).filter((c) => c && c.slot === slot);
+
+  /** What is worn in a slot (the first of several accessories), for the slot's picture. */
+  const wornIn = (s: WardrobeSlot) => findClothing(Object.entries(wardrobe.equipped).find(([k, id]) => id && (k === s || k.startsWith(`${s}:`)))?.[1] ?? '');
 
   return (
     <div className="style">
@@ -61,7 +66,7 @@ export function StylePanel({ onOpen }: PanelProps) {
       </div>
 
       <Tabs
-        tabs={[{ key: 'outfit', label: 'Outfit' }, { key: 'looks', label: 'Looks' }, { key: 'saved', label: 'Saved outfits' }]}
+        tabs={[{ key: 'outfit', label: 'Outfit', icon: 'swap' }, { key: 'looks', label: 'Looks', icon: 'face' }, { key: 'saved', label: 'Saved', icon: 'save' }]}
         active={tab}
         onChange={(k) => setTab(k as Tab)}
       />
@@ -72,6 +77,7 @@ export function StylePanel({ onOpen }: PanelProps) {
           <div className="style__slots" role="tablist" aria-label="Wardrobe slots" data-tut="style.wardrobe">
             {WARDROBE_SLOTS.map((s) => (
               <button key={s} type="button" role="tab" aria-selected={s === slot} data-tut={s === findClothing(giftId)?.slot ? 'style.gift.slot' : undefined} className={`style__slot ${s === slot ? 'is-active' : ''} ${Object.keys(wardrobe.equipped).some((k) => k === s || k.startsWith(`${s}:`)) ? 'is-filled' : ''}`} onClick={() => setSlot(s)}>
+                <span className="style__slot-pic" aria-hidden="true">{wornIn(s) ? <ItemPic item={wornIn(s)!} body={bodyFor(wornIn(s)!, look.body)} /> : <Icon name="style" size={16} />}</span>
                 {s}
               </button>
             ))}
@@ -103,15 +109,14 @@ export function StylePanel({ onOpen }: PanelProps) {
       )}
 
       {tab === 'saved' && (
-        <div className="stack">
+        <div className="style__outfits">
           {wardrobe.outfits.map((o, i) => (
-            <div key={i} className="style__saved">
-              <strong>Outfit {i + 1}</strong>
-              <span className="small muted" title={o ? Object.values(o).map((id) => findClothing(id!)?.name).join(', ') : ''}>{o ? `${Object.keys(o).length} pieces` : 'Empty'}</span>
-              <div className="pills">
-                <button type="button" className="pill" disabled={!o} onClick={() => wearOutfit(i)}>Wear</button>
-                <button type="button" className="pill" onClick={() => saveOutfit(i)}>Save current</button>
-              </div>
+            <div key={i} className="style__outfit">
+              <button type="button" className="style__outfit-pic" disabled={!o} onClick={() => wearOutfit(i)} title={o ? `Wear: ${Object.values(o).map((id) => findClothing(id!)?.name).filter(Boolean).join(', ')}` : 'Empty'}>
+                {o ? <LookThumb character={rigCharacter(look, kitWardrobe(o)) as RigCharacter} /> : <Icon name="style" size={32} />}
+                <strong>{o ? `Wear ${i + 1}` : 'Empty'}</strong>
+              </button>
+              <button type="button" className="pill" onClick={() => saveOutfit(i)} title="Save what you wear now here"><Icon name="save" size={16} /> Save here</button>
             </div>
           ))}
         </div>

@@ -11,6 +11,8 @@ import { useGameState } from '../../app/useGameState';
 import { PersonPic } from '../../character/PersonPic';
 import { Chip, LockOverlay, Stat } from '../../components/Bits';
 import { askConfirm } from '../../components/ConfirmDialog';
+import { PlacePic } from '../../components/PlacePic';
+import './shoot.css';
 import { findCreator } from '../../data/creators';
 import { HANGOUT_SPOTS } from '../../data/hangouts';
 import { ROMANCE } from '../../config/socialConfig';
@@ -83,8 +85,8 @@ export function HangoutsTab({ onCommitted, initialPerson }: { onCommitted: () =>
               }}
               title={can.ok ? `${date ? 'Date' : 'Hang out'}: ${spot.name}${usesNight ? ' · uses your Night: no moderation tonight' : ''}` : can.why}
             >
+              <span className="card-pic"><PlacePic scene={spot.scene} night={spot.night} /><span className="card-pic__tag">{spot.cost ? formatMoney(spot.cost) : 'Free'}</span></span>
               <strong>{spot.name}</strong>
-              <span className="job-card__pay">{spot.cost ? formatMoney(spot.cost) : 'Free'}</span>
               <span className="job-card__meta">
                 <Stat icon="slot" value={spot.slots} label="Slots" tone="muted" />
                 <Stat icon="bond" value={`+${Math.round(spot.bond * (date ? ROMANCE.dateBond : 1))}`} label="Bond" tone="good" />

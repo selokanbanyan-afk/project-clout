@@ -9,6 +9,10 @@ import { useState } from 'react';
 import { useGameState } from '../../app/useGameState';
 import { ActionButtons } from '../../components/ActionButtons';
 import { Chip, LockOverlay, Stat } from '../../components/Bits';
+import { Icon } from '../../components/Icon';
+import { PlacePic } from '../../components/PlacePic';
+import { JOB_SCENE } from '../../data/sceneMap';
+import './shoot.css';
 import { JOBS, type JobDef } from '../../data/actions';
 import { startAction } from '../../game/commands';
 import { describeRequirements, jobPay, meetsRequirements, slotsLeft } from '../../game/selectors';
@@ -38,8 +42,8 @@ export function JobsTab({ onCommitted }: { onCommitted: () => void }) {
             onClick={() => setSelectedId(job.id)}
             title={locked ? `Needs ${describeRequirements(job.requires)}` : job.description}
           >
+            <JobPic job={job} pay={formatMoney(jobPay(state, job))} />
             <strong>{job.name}</strong>
-            <span className="job-card__pay">{formatMoney(jobPay(state, job))}</span>
             <span className="job-card__meta">
               <Stat icon="slot" value={job.slots} label="Slots" tone="muted" />
               {job.fans ? <Stat icon="fan" value={`+${job.fans}`} label="Fans" tone="good" /> : null}
@@ -50,6 +54,12 @@ export function JobsTab({ onCommitted }: { onCommitted: () => void }) {
       })}
     </div>
   );
+}
+
+/** Where the job happens, with its pay on the picture. */
+function JobPic({ job, pay }: { job: JobDef; pay: string }) {
+  const scene = JOB_SCENE[job.id];
+  return <span className="card-pic">{scene ? <PlacePic scene={scene} /> : <Icon name="job" size={48} />}<span className="card-pic__tag">{pay}</span></span>;
 }
 
 function JobDetail({ job, onBack, onCommitted }: { job: JobDef; onBack: () => void; onCommitted: () => void }) {
@@ -66,8 +76,8 @@ function JobDetail({ job, onBack, onCommitted }: { job: JobDef; onBack: () => vo
     <>
       <BackButton to="Jobs" onBack={onBack} />
       <div className="job-detail">
+        <JobPic job={job} pay={formatMoney(jobPay(state, job))} />
         <h3>{job.name}</h3>
-        <span className="job-card__pay">{formatMoney(jobPay(state, job))}</span>
         <span className="job-card__meta">
           <Stat icon="slot" value={job.slots} label="Slots" />
           {job.fans ? <Stat icon="fan" value={`+${job.fans}`} label="Fans" tone="good" /> : null}

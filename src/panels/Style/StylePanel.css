@@ -128,3 +128,17 @@
 
 /* v0.8: the swatch shows the item's picture (character/ItemPic). */
 .style__swatch { display: flex; align-items: center; justify-content: center; overflow: hidden; border-radius: var(--radius); }
+
+/* v0.9: wardrobe slots as tiles with the worn piece, and saved outfits as pictures. */
+.style__slots { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--space-2); }
+.e2 .style__slot { display: flex; flex-direction: column; align-items: center; gap: 3px; min-width: 0; padding: 5px 2px; border: 0; border-radius: 14px; background: var(--card); box-shadow: 0 0 0 1.5px var(--line); color: var(--ink); font: 700 12px/1.2 var(--fb); overflow-wrap: anywhere; }
+.e2 .style__slot.is-active { background: var(--gel); color: var(--color-action-text); box-shadow: 0 0 0 2px var(--color-action-dark); }
+.style__slot-pic { display: grid; place-items: center; width: 100%; max-width: 64px; height: 44px; border-radius: 10px; overflow: hidden; background: var(--surface2); }
+.style__slot-pic > * { max-width: 100%; max-height: 44px; }
+.style__slot:not(.is-filled) .style__slot-pic .icon { opacity: .45; }
+.style__outfits { display: grid; grid-template-columns: repeat(auto-fill, minmax(100px, 1fr)); gap: var(--space-2); padding: 2px; }
+.style__outfit { display: flex; flex-direction: column; gap: var(--space-2); }
+.style__outfit .pill { justify-content: center; min-height: 36px; }
+.style__outfit-pic { display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 6px; height: 172px; padding: 6px; border: 0; border-radius: 14px; background: linear-gradient(var(--stage, var(--surface2)) 0 138px, var(--card) 0); box-shadow: 0 0 0 1.5px var(--line); color: var(--ink); font: inherit; cursor: pointer; }
+.style__outfit-pic:hover:not(:disabled) { box-shadow: 0 0 0 2px var(--color-action); }
+.style__outfit-pic:disabled { justify-content: center; background: var(--surface2); cursor: default; opacity: .7; }

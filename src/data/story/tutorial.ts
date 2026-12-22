@@ -72,7 +72,7 @@ export const TUTORIAL_STEPS: TutorialStep[] = [
     lines: [],
     tips: [
       { at: 'composer.place', text: 'Where you shoot changes who sees it. Home\'s fine. The bakery smell is free branding.' },
-      { at: 'composer.pose', text: 'Click again for another pose from the same family. Find your angle.' },
+      { at: 'composer.pose', text: 'Every card is a pose, and that\'s you doing it. Find your angle.' },
       { at: 'composer.face', text: 'Pick a face. Not the drowning one.' },
       { at: 'composer.tone', text: 'Wholesome, neutral or spicy. Spicy goes further… and brings the haters.' },
       { at: 'composer.create', text: 'Happy? Smash Create.' },

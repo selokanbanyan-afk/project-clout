@@ -9,10 +9,9 @@
 // item on the dock is tapped again.
 // ─────────────────────────────────────────────────────────────
 
-import type { LocationGroup } from '../../data/locations';
 import type { ComposerOptions } from '../../game/types';
 
-export type ComposerDraft = { contentId: string; options: ComposerOptions; group: LocationGroup; day: number; slot: number };
+export type ComposerDraft = { contentId: string; options: ComposerOptions; /** The tool that was open (ShootTools.tsx). */ tool?: string; day: number; slot: number };
 
 let draft: ComposerDraft | null = null;
 

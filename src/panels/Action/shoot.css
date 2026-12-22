@@ -1,0 +1,190 @@
+/* ═══ v0.9 · visual pickers: the composer as a camera app (ShootTools.tsx), and the picture cards of the
+   other Action tabs. Motion for these is in styles/motion-nav.css. ═══ */
+
+/* ── Trend meter ── */
+.trend-meter { display: flex; align-items: center; gap: var(--space-2); min-height: 28px; padding: 2px 12px; border-radius: var(--radius-pill); background: var(--surface2); font-size: var(--font-size-small); }
+.trend-meter.is-none { background: none; padding-inline: 0; }
+.trend-meter__bar { flex: 1 1 60px; display: flex; gap: 3px; min-width: 60px; height: 10px; }
+.trend-meter__bar i { flex: 1 1 0; border-radius: 5px; background: var(--line); }
+.trend-meter__bar i.is-on { background: var(--color-green-text); }
+.trend-meter__pct { min-width: 38px; text-align: right; }
+.trend-meter.is-full { background: var(--color-green-tint); color: var(--color-green-text); box-shadow: inset 0 0 0 1.5px var(--color-green-outline); }
+
+/* ── The dice ── */
+.e2 .composer--shoot { gap: 8px; }
+.composer--shoot .composer__head { align-items: center; gap: var(--space-2); }
+.shoot-dice { flex: none; display: grid; place-items: center; width: 44px; height: 44px; margin-left: auto; padding: 0; border: 0; border-radius: 14px; background: var(--card); box-shadow: inset 0 0 0 1.5px var(--line); cursor: pointer; }
+.shoot-dice:hover { box-shadow: inset 0 0 0 2px var(--color-action); }
+.shoot-dice span { display: grid; }
+
+/* ── Tools ── */
+.shoot-dock { display: flex; gap: 6px; padding: 5px; border-radius: 18px; background: var(--surface2); box-shadow: inset 0 1px 4px var(--drop); overflow-x: auto; scrollbar-width: none; }
+.shoot-tool { position: relative; flex: 1 0 58px; min-width: 0; display: flex; flex-direction: column; align-items: center; gap: 1px; padding: 6px 2px 5px; border: 0; border-radius: 14px; background: none; color: var(--ink); font: 700 12px/1.2 var(--fb); cursor: pointer; }
+.shoot-tool:hover { background: color-mix(in srgb, var(--card) 70%, transparent); }
+.shoot-tool.is-on { background: var(--gel); color: var(--color-action-text); box-shadow: inset 0 0 0 1.5px var(--color-action-dark); }
+.shoot-tool__value { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 11px; font-weight: 400; opacity: .85; }
+.shoot-tool__fit { position: absolute; top: 2px; right: 4px; display: grid; place-items: center; width: 18px; height: 18px; border-radius: 50%; background: var(--card); color: var(--color-green-text); box-shadow: 0 0 0 1.5px var(--color-green-outline); font: 700 11px/1 var(--fb); }
+.shoot-tool__fit.is-yes { background: var(--color-green-text); color: var(--card); }
+.shoot-tool__fit .icon { width: 11px !important; height: 11px !important; }
+
+/* ── Filters over a tray ── */
+.shoot-tray { display: flex; flex-direction: column; gap: var(--space-2); min-width: 0; min-height: 36cqh; } /* CREATE stays put while the tools change */
+.shoot-filters { position: relative; display: flex; flex-wrap: wrap; gap: 6px; }
+.shoot-filter { position: relative; flex: none; display: inline-flex; align-items: center; gap: 5px; min-height: 32px; padding: 0 11px; border: 0; border-radius: var(--radius-pill); background: var(--card); box-shadow: inset 0 0 0 1.5px var(--line); color: var(--ink); font: 700 12px/1 var(--fb); cursor: pointer; }
+.shoot-filter.is-on { background: var(--color-action); color: var(--color-action-text); box-shadow: inset 0 0 0 1.5px var(--color-action-dark); }
+.shoot-filter__hot { color: var(--color-green-text); }
+.shoot-filter.is-on .shoot-filter__hot { color: inherit; }
+.shoot-filter__here { position: absolute; top: -1px; right: 3px; width: 9px; height: 9px; border-radius: 50%; background: var(--color-action); box-shadow: 0 0 0 2px var(--surface); }
+
+/* ── Picture cards ── */
+.shoot-cards { position: relative; display: grid; gap: var(--space-2); grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); padding: 3px; margin: -3px; }
+.shoot-cards--face { grid-template-columns: repeat(auto-fill, minmax(78px, 1fr)); }
+.shoot-card { position: relative; min-width: 0; display: flex; flex-direction: column; padding: 0; border: 0; border-radius: 14px; background: var(--card); box-shadow: 0 0 0 1.5px var(--line); color: var(--ink); font: 700 12px/1.2 var(--fb); text-align: center; cursor: pointer; }
+.shoot-card:hover { box-shadow: 0 0 0 2px color-mix(in srgb, var(--color-action) 60%, var(--line)); }
+.shoot-card.is-on { box-shadow: 0 0 0 3px var(--color-action-dark), 0 0 0 5px color-mix(in srgb, var(--color-action) 40%, transparent); }
+.shoot-card__pic { display: grid; place-items: center; overflow: hidden; border-radius: 14px 14px 0 0; background: var(--stage, var(--surface2)); }
+.shoot-cards--place .shoot-card__pic { aspect-ratio: 3 / 2; }
+.shoot-cards--pose .shoot-card__pic { height: 132px; align-items: end; }
+.shoot-cards--face .shoot-card__pic { height: 68px; }
+.shoot-cards--tile .shoot-card__pic { height: 64px; gap: 2px; padding: 6px; background: var(--surface2); }
+.shoot-card__name { flex: 1; display: grid; place-items: center; min-height: 30px; padding: 3px 5px; }
+.shoot-card__emoji { font-size: 32px; line-height: 1; }
+.shoot-card__hot, .shoot-card__note, .shoot-card__tick { position: absolute; top: 5px; display: inline-flex; align-items: center; gap: 1px; min-height: 20px; padding: 0 6px; border-radius: 10px; background: var(--card); font: 700 11px/1 var(--fb); box-shadow: 0 1px 3px var(--drop); }
+.shoot-card__hot { left: 5px; background: var(--color-green-text); color: var(--card); font-size: 13px; }
+.shoot-card__note { right: 5px; padding-inline: 4px; }
+.shoot-card__note .is-reach { color: var(--color-green-text); }
+.shoot-card__tick { top: auto; bottom: 34px; right: 5px; width: 20px; justify-content: center; padding: 0; background: var(--color-action); color: var(--color-action-text); }
+.shoot-card__tick .icon { width: 12px !important; height: 12px !important; }
+.shoot-card--more { background: var(--surface2); box-shadow: inset 0 0 0 1.5px var(--line); }
+.shoot-card--more .shoot-card__pic { background: none; align-items: center; }
+.shoot-cards .shoot-card--more .shoot-card__pic { flex: 1; height: auto; }
+.look-thumb { display: block; flex: none; image-rendering: pixelated; }
+
+/* ── Vibes ── */
+.vibes { display: grid; gap: var(--space-2); padding: 3px; margin: -3px; }
+.vibe { min-width: 0; display: flex; align-items: center; gap: var(--space-3); padding: 9px 12px; border: 0; border-radius: 16px; background: var(--card); box-shadow: 0 0 0 1.5px var(--line); color: var(--ink); font: inherit; text-align: left; cursor: pointer; }
+.vibe:hover { box-shadow: 0 0 0 2px color-mix(in srgb, var(--color-action) 60%, var(--line)); }
+.vibe.is-on { box-shadow: 0 0 0 3px var(--color-action-dark), 0 0 0 5px color-mix(in srgb, var(--color-action) 40%, transparent); }
+.vibe__text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; font-size: var(--font-size-small); }
+.vibe__head { display: flex; align-items: center; justify-content: space-between; gap: var(--space-2); font-size: 14px; }
+.vibe__fx, .vibe__fx > span { display: inline-flex; align-items: center; gap: 2px; }
+.vibe__fx { gap: 8px; font-size: 12px; font-weight: 700; }
+.vibe__fx .is-good { color: var(--color-green-text); }
+.vibe__fx .is-bad { color: var(--color-hater, var(--ink)); }
+.vibe__own { margin: 0; }
+
+/* ── Phones and tablet portrait: one row to swipe under the preview ── */
+@container app (max-width: 839px) {
+  .shoot-filters { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin-inline: calc(-1 * var(--space-3)); padding: 2px var(--space-3); }
+  .shoot-filter { min-height: 38px; padding-inline: 14px; }
+  .shoot-cards { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: 128px; justify-content: start; overflow-x: auto; scroll-snap-type: x proximity; scrollbar-width: none; margin-inline: calc(-1 * var(--space-3)); padding: 5px var(--space-3); }
+  .shoot-cards--pose { grid-auto-columns: 104px; }
+  .shoot-cards--face { grid-auto-columns: 82px; grid-template-rows: repeat(2, auto); }
+  .shoot-cards--tile { grid-auto-columns: 108px; }
+  .shoot-card { scroll-snap-align: center; }
+}
+@container app (max-width: 599px) {
+  .e2 .wb .composer--shoot .composer__stage { flex: none; height: clamp(104px, 20cqh, 260px); }
+  /* The trend meter lies on the picture's bottom edge, clear of the face. */
+  .composer--shoot > .trend-meter:not(.is-none) { position: relative; z-index: 3; margin: -36px 8px 2px; box-shadow: 0 1px 4px var(--drop); }
+  .shoot-cards--pose .shoot-card:not(.shoot-card--more) .shoot-card__pic { height: 108px; align-items: start; }
+  .shoot-cards--face .shoot-card__pic { height: 62px; align-items: start; }
+  .e2.e2 .arow .nm::after { display: none; }
+  .shoot-cards--place .shoot-card__pic { aspect-ratio: auto; height: 82px; }
+  .shoot-card__name { min-height: 26px; }
+  .e2 .composer--shoot { gap: 6px; }
+  .shoot-tray { gap: 4px; min-height: 184px; }
+  .composer--shoot .estimate__row { gap: 2px 9px; padding-right: 22px; font-size: 12px; }
+  .composer--shoot .composer__foot { padding-bottom: var(--space-2); }
+  .e2 .arow .meta .likes { display: none; }
+  .shoot-tool__value { display: none; }
+  .shoot-tool { flex-basis: 52px; }
+  .vibe { padding-block: 7px; }
+}
+/* Short phones: smaller picture, smaller cards, one line of numbers (it swipes), so a whole row of choices shows. */
+@container app (max-width: 599px) and (max-height: 740px) {
+  .e2 .wb .composer--shoot .composer__stage { height: 112px; }
+  .composer--shoot .shoot-dice { height: 36px; }
+  .composer--shoot .composer__head { min-height: 0; height: 36px; }
+  .shoot-tray { min-height: 132px; }
+  .shoot-dock { padding-block: 3px; }
+  .shoot-tool { padding-block: 3px; }
+  .composer--shoot .estimate { padding-block: 0; }
+  .composer--shoot .estimate__row { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin-right: 24px; padding-right: 0; }
+  .composer--shoot .estimate__row > * { flex: none; }
+  .composer--shoot .estimate__why summary { height: 26px; }
+  .e2.e2 .composer--shoot .create-btn { min-height: 44px; height: 44px; padding-block: 0; }
+  .shoot-tool > .icon { width: 26px !important; height: 26px !important; }
+  .shoot-filter { min-height: 32px; }
+  .shoot-cards--place .shoot-card__pic { height: 56px; }
+  .shoot-cards--pose .shoot-card:not(.shoot-card--more) .shoot-card__pic { height: 62px; }
+  .shoot-cards--face { grid-template-rows: auto; }
+  .vibe { padding-block: 4px; }
+}
+/* Phones held sideways: the picture on the left, the tools on the right. */
+@container app (max-height: 479px) {
+  .e2 .composer--shoot { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); grid-template-rows: auto auto auto 1fr auto; gap: 6px 12px; align-items: start; }
+  .e2 .composer--shoot > * { grid-column: 2; min-width: 0; }
+  .e2 .wb .composer--shoot > .composer__stage { grid-column: 1; grid-row: 2 / span 2; position: relative; height: 100%; min-height: 150px; }
+  .e2 .composer--shoot > .composer__head { grid-column: 1; grid-row: 1; }
+  .e2 .composer--shoot > .trend-meter { grid-column: 1; grid-row: 4; }
+  .e2 .composer--shoot > .shoot-dock { grid-row: 1; }
+  .e2 .composer--shoot > .shoot-tray { grid-row: 2 / span 3; min-height: 0; }
+  .e2 .composer--shoot > .composer__foot { grid-column: 1 / -1; grid-row: 5; display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); gap: 6px 12px; align-items: center; }
+  .e2.e2 .composer--shoot .create-btn { grid-column: 2; min-height: 44px; }
+  .shoot-tool { padding-block: 3px; }
+  .shoot-tool__value { display: none; }
+  .shoot-filters { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
+  .shoot-cards { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: 112px; overflow-x: auto; scrollbar-width: none; margin-inline: 0; }
+  .shoot-cards--face { grid-auto-columns: 82px; grid-template-rows: auto; }
+  .shoot-cards--place .shoot-card__pic { aspect-ratio: auto; height: 74px; }
+  .shoot-cards--pose .shoot-card:not(.shoot-card--more) .shoot-card__pic { height: 84px; align-items: start; }
+  .composer--shoot .estimate__row { font-size: 12px; gap: 2px 8px; }
+  .vibe { padding-block: 3px; }
+  .vibe q { display: none; }
+}
+
+/* While setting up a post, Back leads out: the tabs make room for the choices. */
+.e2 .wb:has(.composer--shoot) > .tabs, .e2 .wb > .tabs:has(+ .tab-body .composer--shoot) { display: none; }
+
+/* ── The foot: one line of numbers and CREATE ── */
+.composer--shoot > * { flex-shrink: 0; }
+.composer--shoot .composer__foot { gap: 6px; margin-top: auto; padding-top: 6px; }
+.composer--shoot .estimate { position: relative; padding: 6px 10px; gap: 0; border-radius: 12px; }
+.composer--shoot .estimate > .section-title { display: none; }
+.composer--shoot .estimate__row { gap: 4px 12px; padding-right: 26px; font-size: 13px; }
+.composer--shoot .estimate__why { margin: 0; }
+.composer--shoot .estimate__why summary { position: absolute; top: 0; right: 0; display: grid; place-items: center; width: 34px; height: 32px; list-style: none; }
+.composer--shoot .estimate__why summary::-webkit-details-marker { display: none; }
+.composer--shoot .estimate__why ul { margin-top: 6px; }
+.e2.e2 .composer--shoot .create-btn { display: flex; flex-direction: row; align-items: center; justify-content: center; gap: 10px; width: 100%; min-height: 52px; margin: 0; text-align: center; }
+
+/* ═══ Content rows, job and hangout cards, special actions ═══ */
+.e2 .arow__pic { grid-area: pic; display: grid; place-items: center; width: 48px; height: 48px; border-radius: 14px; background: var(--surface2); }
+.e2.e2 .arow__open { display: grid; grid-template: "pic nm" auto "pic meta" auto / 48px minmax(0, 1fr); gap: 3px 11px; align-items: center; justify-items: start; text-align: left; }
+.e2.e2 .arow.lock { grid-template: "pic nm" auto "pic meta" auto / 48px minmax(0, 1fr); gap: 3px 11px; }
+/* The numbers fit one line: the words are in the tooltips. */
+.e2.e2 .arow .meta { flex-wrap: nowrap; gap: 0 9px; white-space: nowrap; }
+.e2 .arow .meta .w-word { display: none; }
+.e2 .arow .nm { white-space: nowrap; }
+.e2 .arow.lock .arow__pic .icon { opacity: .4; filter: grayscale(1); }
+
+.card-pic { position: relative; display: grid; place-items: center; height: 78px; margin: calc(-1 * var(--space-3)) calc(-1 * var(--space-3)) var(--space-1); overflow: hidden; border-radius: 12px 12px 0 0; background: var(--surface2); }
+.card-pic__tag { position: absolute; right: 6px; bottom: 6px; padding: 3px 9px; border-radius: var(--radius-pill); background: var(--card); color: var(--ink); font: 700 15px/1.1 var(--fb); box-shadow: 0 1px 3px var(--drop); }
+/* A locked card: the lock lies on its picture, so every card keeps the same height. */
+.job-card.lockable > .lock-overlay { position: absolute; top: 39px; left: 50%; right: auto; bottom: auto; inset-block-end: auto; margin: 0; translate: -50% -50%; width: max-content; max-width: calc(100% - 16px); }
+.job-card { position: relative; }
+.job-card > .job-card__meta { margin-top: auto; }
+.lockable:has(> .lock-overlay) .card-pic__tag { bottom: auto; top: 6px; display: none; }
+.job-detail .card-pic { height: 130px; margin: 0; border-radius: 14px; }
+
+.pick-tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(78px, 1fr)); gap: var(--space-2); }
+.pick-tile { display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 8px 4px; border: 0; border-radius: 14px; background: var(--card); box-shadow: 0 0 0 1.5px var(--line); color: var(--ink); font: 700 12px/1.2 var(--fb); cursor: pointer; }
+.pick-tile.is-on { box-shadow: 0 0 0 3px var(--color-action-dark), 0 0 0 5px color-mix(in srgb, var(--color-action) 40%, transparent); }
+.special-name { display: inline-flex; align-items: center; gap: var(--space-2); }
+
+/* Comments waiting for tonight: speech bubbles */
+.bubbles { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--space-2); }
+.bubbles li { align-self: flex-start; max-width: 92%; padding: 7px 12px; border-radius: 14px 14px 14px 4px; background: var(--card); box-shadow: 0 0 0 1.5px var(--line); font-size: var(--font-size-small); }
+.bubbles li:nth-child(even) { align-self: flex-end; border-radius: 14px 14px 4px 14px; }
+.bubbles strong { display: block; font-size: 11px; color: var(--mu); }

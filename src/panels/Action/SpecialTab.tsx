@@ -10,6 +10,9 @@ import { NICHES } from '../../data/niches';
 import { DEFAULT_OPTIONS } from '../../game/commands';
 import { rivalFor } from '../../game/feed';
 import type { GameState } from '../../game/types';
+import { Icon } from '../../components/Icon';
+import { NICHE_ICON, SPECIAL_ICON } from './actionIcons';
+import './shoot.css';
 import { ActionButtons } from '../../components/ActionButtons';
 import { LockOverlay, Stat } from '../../components/Bits';
 import { SPECIALS } from '../../data/actions';
@@ -36,18 +39,19 @@ export function SpecialTab({ onCommitted }: { onCommitted: () => void }) {
       {open.map((s) => (
         <div key={s.id} className="reward">
           <span className="row" style={{ justifyContent: 'space-between' }}>
-            <strong>{s.name}</strong>
+            <strong className="special-name"><Icon name={SPECIAL_ICON[s.id] ?? 'star'} size={32} />{s.name}</strong>
             <Stat icon="slot" value={slotsOf(s.slots)} label="Slots" tone="muted" />
           </span>
           {s.id === 'duel' && state.weekly.duel && <span className="small muted">This week: beat {state.weekly.duel.target} against {rivalFor(state).handle}.</span>}
           {nicheOptions(state, s.id).length > 0 && (
-            <label className="small">
-              {s.id === 'expansion' ? 'Secondary niche ' : 'Rebrand to '}
-              <select className="text-input" value={choice[s.id] ?? ''} onChange={(e) => setChoice({ ...choice, [s.id]: e.target.value })}>
-                <option value="" disabled>Choose…</option>
-                {nicheOptions(state, s.id).map((n) => <option key={n} value={n}>{n}{n === state.player.niche2 ? ' (swap: costs less)' : ''}</option>)}
-              </select>
-            </label>
+            <div className="pick-tiles" role="radiogroup" aria-label={s.id === 'expansion' ? 'Secondary niche' : 'Rebrand to'}>
+              {nicheOptions(state, s.id).map((n) => (
+                <button key={n} type="button" role="radio" aria-checked={choice[s.id] === n} className={`pick-tile ${choice[s.id] === n ? 'is-on' : ''}`} onClick={() => setChoice({ ...choice, [s.id]: n })}>
+                  <Icon name={NICHE_ICON[n] ?? 'star'} size={32} />{n}
+                  {n === state.player.niche2 && <span className="small muted">Swap: costs less</span>}
+                </button>
+              ))}
+            </div>
           )}
           <ActionButtons
             miniGame={s.miniGame}
@@ -75,7 +79,7 @@ export function SpecialTab({ onCommitted }: { onCommitted: () => void }) {
       <ul className="special-list">
         {locked.map((s) => (
           <li key={s.id} className="special-row lockable">
-            <span>{s.name}</span>
+            <span className="special-name"><Icon name={SPECIAL_ICON[s.id] ?? 'star'} size={16} />{s.name}</span>
             <Stat icon="slot" value={slotsOf(s.slots)} label="Slots" tone="muted" />
             <LockOverlay compact why={s.openedBy} />
           </li>

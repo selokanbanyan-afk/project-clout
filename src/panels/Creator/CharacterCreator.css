@@ -125,3 +125,9 @@
   .creator__thumbs, .creator__thumbs--wide, .creator__thumbs--body { gap: var(--space-3); }
   .creator__swatches { gap: var(--space-3); }
 }
+
+/* v0.9: face parts as pictures (LookFields.tsx). */
+.creator .creator__thumbs--parts { grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); }
+.creator__thumb .look-thumb { border-radius: 8px; background: var(--stage); }
+@container app (max-width: 839px) { .creator .creator__thumbs--parts { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+.creator .creator__thumb--part .look-thumb { max-width: 100%; height: auto; }

@@ -62,7 +62,7 @@ html[data-motion='reduced'] .e2 .well.hit, html[data-motion='off'] .e2 .well.hit
 
 /* ── 5 · Panels ───────────────────────────────────────────── */
 .e2 .panel .wb { overflow-y: auto; }
-.e2 .panel .wh h2 { font-size: 12px; }
+.e2 .panel .wh h2 { font-size: 12px; line-height: 1.5; } /* room for g, y and p: the title was cut at the bottom */
 .e2 .x { cursor: pointer; color: inherit; }
 /* Focus (Team, Home) and the Map take the whole middle band; the Flaunt app is a phone-wide window */
 .e2 .panel--focus, .e2 .panel--map { left: 8px; right: 8px; width: auto; transform: none; }

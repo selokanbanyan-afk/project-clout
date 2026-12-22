@@ -87,3 +87,14 @@ html[data-motion="off"] .e2 :is(.pop, .menu-scrim, .menu-sheet, .modal-win, .scr
 @media (prefers-reduced-motion: reduce) {
   .e2 :is(.pop, .menu-scrim, .menu-sheet, .modal-win, .scrim--modal, .back-btn, .tab-body, .fz-body, .map-shop) { animation: none !important; transition: none !important; }
 }
+
+/* ═══ v0.9 · visual pickers (panels/Action/shoot.css) ═══ */
+@keyframes pick-pop { 0% { scale: .94; } 55% { scale: 1.05; } 100% { scale: 1; } }
+@keyframes dice-roll { from { rotate: -200deg; scale: .7; } 70% { rotate: 12deg; scale: 1.1; } to { rotate: 0deg; scale: 1; } }
+@keyframes tray-in { from { opacity: 0; } to { opacity: 1; } }
+.e2 .shoot-tray { animation: tray-in var(--motion-tab) ease backwards; }
+html:not([data-motion="reduced"]):not([data-motion="off"]) .e2 :is(.shoot-card, .vibe, .shoot-tool, .pick-tile):is(.is-on) { animation: pick-pop var(--motion-screen) var(--motion-ease-out); }
+html:not([data-motion="reduced"]):not([data-motion="off"]) .e2 .trend-meter__pct { animation: pick-pop var(--motion-screen) var(--motion-ease-out); }
+html:not([data-motion="reduced"]):not([data-motion="off"]) .e2 .shoot-dice .is-rolling { animation: dice-roll 420ms var(--motion-ease-out); }
+.e2 .trend-meter__bar i { transition: background-color var(--motion-screen) ease; }
+html[data-motion="off"] .e2 :is(.shoot-tray, .trend-meter__bar i) { animation: none; transition: none; }

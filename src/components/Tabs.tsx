@@ -1,10 +1,12 @@
 import './Tabs.css';
 
 import { useRef, type ReactNode } from 'react';
+import { Icon, type IconName } from './Icon';
 import { useScrollTopOn } from '../utils/scrollTop';
 
 type TabsProps<T extends string> = {
-  tabs: { key: T; label: string }[];
+  /** v0.9: with an icon, the tab stacks icon over label (easier to hit on a phone). */
+  tabs: { key: T; label: string; icon?: IconName; count?: number }[];
   active: T;
   onChange: (key: T) => void;
   /** M13: each tab gets data-tut="<prefix>.<key>" so Brian's pointer can find it. */
@@ -20,7 +22,7 @@ export function Tabs<T extends string>({ tabs, active, onChange, tutPrefix }: Ta
   const bar = useRef<HTMLDivElement>(null);
   useScrollTopOn(bar, active);
   return (
-    <div ref={bar} className="tabs" role="tablist" style={{ ['--tab-i' as string]: Math.max(0, tabs.findIndex((t) => t.key === active)), ['--tab-n' as string]: tabs.length }}>
+    <div ref={bar} className={`tabs ${tabs.some((t) => t.icon) ? 'tabs--icons' : ''}`} role="tablist" style={{ ['--tab-i' as string]: Math.max(0, tabs.findIndex((t) => t.key === active)), ['--tab-n' as string]: tabs.length }}>
       {tabs.map((tab) => (
         <button
           key={tab.key}
@@ -31,7 +33,9 @@ export function Tabs<T extends string>({ tabs, active, onChange, tutPrefix }: Ta
           data-tut={tutPrefix ? `${tutPrefix}.${tab.key}` : undefined}
           onClick={() => onChange(tab.key)}
         >
-          {tab.label}
+          {tab.icon && <Icon name={tab.icon} size={16} />}
+          {tab.icon ? <span>{tab.label}</span> : tab.label}
+          {tab.count ? <b className="tab__count">{tab.count}</b> : null}
         </button>
       ))}
     </div>
