@@ -187,7 +187,7 @@ export function VanStore({ onBack }: { onBack: () => void }) {
     const kept = van.boxes[boxId] ?? 0;
     const line = van.tokens % 2 ? TWINS.yang : TWINS.yin;
     const slot = Math.min(3, Math.max(0, state.day.slotIndex));
-    const last = [...van.collection].reverse().slice(0, 5);
+    const last = [...van.collection].reverse().slice(opening?.phase === 'shake' ? 1 : 0).slice(0, 5);
     body = (
       <>
         <div className={`cs-win cs-left ${open ? '' : 'cs-shut'}`}>

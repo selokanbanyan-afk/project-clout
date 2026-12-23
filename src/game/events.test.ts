@@ -426,5 +426,8 @@ describe('integration with the day (M1–M3)', () => {
     expect(getState().player.day).toBeGreaterThan(28);
     expect(seenAll.length).toBeGreaterThan(5);
     expect(seenAll).toContain('valentines');
+    // The Flaunties run from the nomination to exactly one ceremony (ADR-078).
+    expect(seenAll).toContain('flaunties-nominated');
+    expect(seenAll.filter((id) => ['flaunties-won', 'flaunties-lost', 'flaunties-bought'].includes(id))).toHaveLength(1);
   });
 });

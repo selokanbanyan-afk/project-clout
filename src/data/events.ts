@@ -24,11 +24,13 @@ import type { StatChange } from './actions';
 import { EVENT_LIBRARY } from './eventLibrary';
 import { JOB_EVENTS } from './jobEvents';
 import { CONTENT_EVENTS } from './contentEvents';
+import { CALLBACK_EVENTS } from './callbacks';
+import { FLAUNTIES_EVENTS } from './flaunties';
 
 export type EventCategory = 'scheduled' | 'stat' | 'chance';
 
 export const EVENT_PRIORITY: Record<EventCategory, number> = { scheduled: 1, stat: 2, chance: 3 };
-export const EVENT_CATEGORY_LABEL: Record<EventCategory, string> = { scheduled: 'Scheduled', stat: 'Stat-triggered', chance: 'Chance' };
+export const EVENT_CATEGORY_LABEL: Record<EventCategory, string> = { scheduled: 'On the calendar', stat: 'Because of you', chance: 'Out of the blue' };
 
 /** Fans and haters as sizes: 1 small, 2 medium, 3 large; negative is a loss (▼). */
 export type OutcomeSize = { fans?: number; haters?: number };
@@ -80,6 +82,8 @@ export type GameEvent = {
   cast: string;
   /** The player's face on the card. */
   expression: string;
+  /** Why it is here: the past choice that brought it back, shown on the card (data/callbacks.ts). */
+  because?: string;
   sticky?: boolean;
   /** Choices the player can't take are hidden instead of shown locked (SD 8.4: the lifeline's choices are "shown to" some players). */
   hideLocked?: boolean;
@@ -94,6 +98,8 @@ export type GameEvent = {
   niche?: string;
   needsFlag?: string;
   notFlag?: string;
+  /** The Flaunties (data/flaunties.ts): how many "vote:" flags the player has. */
+  needsVotes?: { atLeast?: number; below?: number };
   /** 'once' ever, once a 'season', or a cooldown in days. Chance events default to the chance cooldown. */
   repeat?: 'once' | 'season' | number;
   /** Content events: the content type id. These play only after posting that type (contentCheck). */
@@ -199,15 +205,15 @@ const CORE_EVENTS: GameEvent[] = [
     choices: [{ label: 'Read the warning', outcome: 'From day 3 in debt, followers start to leave.', change: {} }],
   },
   {
-    id: 'lifeline', category: 'stat', title: 'A last-ditch lifeline', cast: 'Depends on who you are',
-    expression: 'Upset', story: 'Five days in debt. One way out appears; who offers it depends on your reputation and Heat.', sticky: true, hideLocked: true,
+    id: 'lifeline', category: 'stat', title: 'A last-ditch lifeline', cast: 'Whoever still picks up',
+    expression: 'Upset', story: 'Five days in debt. Your phone has stopped ringing. Then, for once, it rings.', sticky: true, hideLocked: true,
     choices: [
       { label: 'Call friends and family', outcome: 'Debt cleared. They will want a favour later.', change: {}, clearDebt: true, flag: 'favour:family', requires: ['Beloved', 'Relatable'] },
       { label: 'Start a fan fundraiser', outcome: 'Fans chip in. A small drift towards Controversial.', change: {}, size: { haters: 1 }, clearDebt: true, requires: ['Beloved', 'Relatable'], heatMax: 74 },
       { label: "Take Yin's shady deal", outcome: 'Yin clears the debt. He will ask for something dodgy in return.', change: {}, clearDebt: true, flag: 'favour:yin', requires: ['Controversial', 'Infamous'] },
       { label: 'Call a loan shark', outcome: 'Cash now, with interest. They will come to collect.', change: { heat: DEBT.loanSharkLegalHeat, trouble: 'Legal' }, clearDebt: true, flag: 'loan:shark', requires: ['Controversial', 'Infamous'], heatMin: 50 },
       { label: 'Sell your story', outcome: 'A tabloid tell-all. Money now, and the internet is furious.', change: { heat: DEBT.sellStoryOutrage, trouble: 'Outrage' }, clearDebt: true, requires: ['Infamous'], heatMin: 50 },
-      { label: 'Refuse help', outcome: 'A refused lifeline counts as used.', change: {} },
+      { label: 'Refuse help', outcome: 'You put the phone down. Nobody calls twice.', change: {} },
     ],
   },
   {
@@ -258,7 +264,7 @@ const CORE_EVENTS: GameEvent[] = [
   },
 ];
 
-export const EVENTS: GameEvent[] = [...CORE_EVENTS, ...EVENT_LIBRARY, ...JOB_EVENTS, ...CONTENT_EVENTS];
+export const EVENTS: GameEvent[] = [...CORE_EVENTS, ...EVENT_LIBRARY, ...JOB_EVENTS, ...CONTENT_EVENTS, ...CALLBACK_EVENTS, ...FLAUNTIES_EVENTS];
 
 export function findEvent(id: string): GameEvent | undefined {
   return EVENTS.find((e) => e.id === id);
@@ -276,7 +282,19 @@ export type ScheduleEntry = { id: string; season: 'Spring' | 'Summer' | 'Autumn'
 export const SCHEDULE: ScheduleEntry[] = [
   { id: 'welcome', season: 'Spring', day: 1, fromYear: 1, toYear: 1 },
   { id: 'new-year', season: 'Spring', day: 1, fromYear: 2 },
+  // The Flaunties (v0.9, ADR-078): something planned every day from 12 to 20, in the first year only.
+  { id: 'flaunties-nominated', season: 'Spring', day: 12, fromYear: 1, toYear: 1 },
+  { id: 'flaunties-posters', season: 'Spring', day: 13, fromYear: 1, toYear: 1 },
   { id: 'valentines', season: 'Spring', day: 14, fromYear: 1 },
+  { id: 'flaunties-cupcakes', season: 'Spring', day: 15, fromYear: 1, toYear: 1 },
+  { id: 'flaunties-radio', season: 'Spring', day: 16, fromYear: 1, toYear: 1 },
+  { id: 'flaunties-outfit', season: 'Spring', day: 17, fromYear: 1, toYear: 1 },
+  { id: 'flaunties-poll', season: 'Spring', day: 18, fromYear: 1, toYear: 1 },
+  { id: 'flaunties-won', season: 'Spring', day: 19, fromYear: 1, toYear: 1 },
+  { id: 'flaunties-lost', season: 'Spring', day: 19, fromYear: 1, toYear: 1 },
+  { id: 'flaunties-bought', season: 'Spring', day: 19, fromYear: 1, toYear: 1 },
+  // Fashion has its Fashion Week on Day 20.
+  ...['Comedy', 'Gaming', 'Travel', 'Sport'].map((niche): ScheduleEntry => ({ id: 'flaunties-after', season: 'Spring', day: 20, fromYear: 1, toYear: 1, niche })),
   { id: 'spring-fashion-week', season: 'Spring', day: 20, fromYear: 1, niche: 'Fashion' },
   { id: 'halloween', season: 'Autumn', day: 28, fromYear: 1 },
   { id: 'mega-sale', season: 'Winter', day: 7, fromYear: 1 },

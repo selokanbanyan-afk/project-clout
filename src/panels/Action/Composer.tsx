@@ -137,7 +137,7 @@ function ContentPicker({ onPick, onCommitted }: { onPick: (id: string) => void; 
                 <span className="arow__pic"><Icon name={CONTENT_ICON[c.id] ?? 'star'} size={32} /></span>
                 <span className={`nm ${autoOnly ? 'nm--plain' : ''}`}>
                   {c.name}
-                  {auto?.trend.content && <span className="chip go" title="Fits today's trend">#Trend</span>}
+                  {auto?.trend.tag && auto.trend.content && <span className="chip go" title="Fits today's trend">#Trend</span>}
                 </span>
                 <span className="meta">
                   <span className="stat" title={`Niche affinity: ${fit} of 3`}><span className="fit">{[1, 2, 3].map((n) => <i key={n} className={n <= fit ? 'on' : ''} />)}</span></span>
@@ -240,7 +240,8 @@ function Customise({ content, onBack, onCommitted, onOpen }: CustomiseProps) {
   }
 
   function create() {
-    clearComposerDraft();
+    // The draft stays until the post is made: "Back out" of the mini-game returns to it. It belongs to this day and
+    // slot, so making the post (which spends the slot) ends it by itself.
     tutorialSignal('create');
     onCommitted();
     startAction(content.id, 'manual', options);

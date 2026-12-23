@@ -17,6 +17,7 @@
 //   money $ · lock · views 👁 · star ★
 // ─────────────────────────────────────────────────────────────
 
+import { DEV_TOOLS } from '../app/devTools';
 import type { ReactNode } from 'react';
 import type { CommentKind } from '../data/comments';
 import { AFFINITY_LABEL } from '../data/niches';
@@ -90,6 +91,8 @@ export function Chip({ children, tone = 'plain' }: { children: ReactNode; tone?:
 
 /** An undecided design question. Shown as a small OPEN tag; clicking it reveals the question. */
 export function Open({ children }: { children: ReactNode }) {
+  // A note for the team, not the player (app/devTools.ts).
+  if (!DEV_TOOLS) return null;
   return (
     <details className="open-note">
       <summary>OPEN</summary>

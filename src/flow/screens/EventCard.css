@@ -145,3 +145,5 @@
 
 /* Event choices: the hint arrows readable at a glance (still arrows and ?, never numbers) */
 .e2.e2 .choice .hints { font-size: var(--font-size-body); color: var(--ink); font-weight: 600; }
+/* What happened reads in plain ink: green is for gains only, and many outcomes are bad news. */
+.reward .event__outcome { color: var(--ink); }

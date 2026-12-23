@@ -42,11 +42,11 @@ export const JOB_SCENE: Record<string, string> = {
   'charity-drive': 'public-park',
   'festival-crew': 'night-market',
   'flyer-promo': 'city-street',
-  'open-mic': 'bar',
-  'internet-cafe': 'arcade',
+  'open-mic': 'cinema',
+  'internet-cafe': 'electronics-store',
   'street-food-stall': 'night-market',
   'gym-front-desk': 'gym',
-  'casino-promo': 'bar',
+  'casino-promo': 'hotel-lobby',
 };
 
 /** What you are doing on shift as the card opens: [pose, face] before the card's own face shows. */
@@ -100,9 +100,9 @@ export const EVENT_STAGING: Record<string, EventStageOverride> = {
 // ── Reading the cast line ────────────────────────────────────
 
 /** Words that mean it's happening on a screen: no one walks in; you are on your phone. */
-const ONLINE = /comment|internet|feed|account|\bapp\b|\bbot\b|algorithm|calendar|clip|\bpost|video|chat|thread|counter|quote-post|\bdm\b|verdict|swarm|stitch|duet|follower count|accounts|progress bar|carousel|filter|claim|official account|whole feed|everyone's|creators and|giveaway|discount code|resolutions|label's robot|cloud/i;
+const ONLINE = /comment|internet|feed|account|\bapp\b|\bbot\b|algorithm|calendar|\bclips?\b|\bpost|video|chat|thread|counter|quote-post|\bdm\b|verdict|swarm|stitch|duet|follower count|accounts|progress bar|carousel|filter|claim|official account|whole feed|everyone's|creators and|giveaway|discount code|resolutions|label's robot|cloud/i;
 /** Words that mean someone is there. */
-const PERSON = /customer|fan|friend|\bman\b|\bmen\b|woman|\brep\b|sponsor|cashier|creator|courier|student|aunties|tailor|interviewer|tourist|podcaster|intern|guard|officer|watchdog|artist|postman|grandma|grandmother|manager|critic|supervisor|operator|inspector|photographer|editor|\bmodel\b|mayor|child|\bkid\b|singer|police|follower|marketer|comic|player|regular|member|gym-goer|\bmum\b|viewer|streamer|partner|collector|stranger|designer|teen|tony|gerald|darren|marco|psychologist|owner|trainer|crowd|people|\bmob\b|couple|headliner|\bboss\b|suits|anon|team|parents|someone|you are|\bsasha\b|\bsimon\b/i;
+const PERSON = /customer|fan|friend|\bman\b|\bmen\b|woman|\brep\b|sponsor|cashier|creator|courier|student|aunties|tailor|interviewer|tourist|podcaster|intern|guard|officer|watchdog|artist|postman|grandma|grandmother|manager|critic|supervisor|operator|inspector|photographer|editor|\bmodel\b|mayor|child|\bkid\b|singer|police|follower|marketer|comic|player|regular|member|gym-goer|\bmum\b|viewer|streamer|partner|collector|stranger|designer|teen|tony|gerald|darren|marco|psychologist|owner|trainer|crowd|people|\bmob\b|couple|headliner|\bboss\b|suits|anon|team|parents|someone|you are|organiser|presenter|\bshark\b|\bsasha\b|\bsimon\b/i;
 /** Words for more than one person: two walk in. */
 const GROUP = /\btwo\b|\bthree\b|\bfour\b|forty|sixty|hundred|thousand|twelve|twenty|thirty|eight|eleven|\bmen\b|aunties|friends|suits|fans\b|strangers|people|crowd|couple|officers|tourists|regulars|players|team|parents|\bmob\b|superfans/i;
 

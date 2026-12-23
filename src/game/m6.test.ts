@@ -110,7 +110,7 @@ describe('niches (M6: Comedy, Gaming, Travel, Fitness)', () => {
     expect(productionCost(make({}, 'new', { niche: 'Fashion' }))).toBe(0);
     const gamer = make({ fans: 20_000, haters: 0 }, 'new', { niche: GAMING_DONATIONS.niche });
     expect(streamDonations(gamer, 10_000)).toBe(GAMING_DONATIONS.perThousandLikes * 10);
-    expect(streamDonations(make({ fans: 20_000 }, 'new', { niche: 'Fashion' }), 10_000)).toBe(0);
+    expect(streamDonations(make({ fans: 20_000 }, 'new', { niche: 'Fashion' }), 10_000)).toBe(GAMING_DONATIONS.otherPerThousandLikes * 10);
   });
   it('Fitness: a second post in a day adds Burnout Heat', () => {
     vi.spyOn(Math, 'random').mockReturnValue(0.97);

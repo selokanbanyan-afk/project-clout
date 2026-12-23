@@ -21,6 +21,7 @@ import { ConfirmHost } from '../components/ConfirmDialog';
 import { DayPanel } from '../daytrack/DayPanel';
 import { MorningNews } from '../daytrack/MorningNews';
 import { Dock, type DockItem } from '../dock/Dock';
+import { findAction } from '../data/actions';
 import { findHome } from '../data/homes';
 import { FlowLayer } from '../flow/FlowLayer';
 import { DAY_SLOTS } from '../config/gameConfig';
@@ -199,6 +200,17 @@ export function App() {
     shownPanel.current = id;
   }, [request?.id]);
 
+  // "Back out" of a mini-game: the Action window comes back as it was (the post's setup is still in its draft).
+  const lastFlow = useRef(state.flow);
+  useEffect(() => {
+    const was = lastFlow.current;
+    lastFlow.current = state.flow;
+    if (state.flow.phase !== 'idle' || was.phase !== 'minigame' || was.started || request) return;
+    const kindOfAction = findAction(was.actionId)?.kind;
+    const tab = kindOfAction === 'job' ? 'jobs' : kindOfAction === 'special' ? 'special' : 'content';
+    if (state.tutorial.step === 'done') open({ id: 'action', tab });
+  }, [state.flow]); // eslint-disable-line react-hooks/exhaustive-deps
+
   const dockItems: DockItem[] = [
     { key: STUDIO_KEY, label: 'Studio', icon: 'studio' },
     ...PANELS.filter((p) => p.placement === 'dock').map((p) => ({
@@ -241,7 +253,8 @@ export function App() {
       <div className="scene" aria-hidden="true">{SCENE_LAYERS.map((i) => <i key={i} className="scene__layer" />)}</div>
       <div className="bg" aria-hidden="true"><i className="bg-c" /><i className="bg-a" /><i className="bg-b" /><i className="bg-d" /><i className="bg-g" /><i className="bg-e" /></div>
 
-      <div className="app">
+      {/* While a card of the day flow is up, nothing behind it can be reached (Tab, screen readers). */}
+      <div className="app" inert={front === null && state.flow.phase !== 'idle'}>
         <BrowserBar request={request} onOpen={open} />
         {front === null && <MorningNews studio={request === null} onOpen={open} />}
         <Hud request={request} onOpen={open} onOpenDetail={openFrom} menuOpen={menu} onMenu={() => setMenu(!menu)} />

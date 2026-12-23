@@ -7,6 +7,8 @@
 import { useState } from 'react';
 import { useGameState } from '../../app/useGameState';
 import { NICHES } from '../../data/niches';
+import { REBRAND } from '../../config/contentConfig';
+import { formatCompact } from '../../utils/format';
 import { DEFAULT_OPTIONS } from '../../game/commands';
 import { rivalFor } from '../../game/feed';
 import type { GameState } from '../../game/types';
@@ -61,10 +63,11 @@ export function SpecialTab({ onCommitted }: { onCommitted: () => void }) {
               const go = () => { onCommitted(); startAction(s.id, 'manual', { ...DEFAULT_OPTIONS, nicheChoice: choice[s.id] }); };
               // V3 (M9): a rebrand is confirmed, naming the old and the new niche.
               if (s.id !== 'rebrand-reveal') return go();
+              const cost = choice[s.id] === state.player.niche2 ? REBRAND.swap : REBRAND.full;
               const to = NICHES.find((n) => n.id === choice[s.id])?.name ?? choice[s.id];
               askConfirm({
                 title: `Rebrand to ${to}?`,
-                body: <>You leave {state.player.niche} behind. The rebrand plays now and uses {slotsOf(s.slots)} slot{s.slots === 1 ? '' : 's'}.</>,
+                body: <>You leave {state.player.niche} behind. About <b>{formatCompact(Math.round(state.player.fans * cost.fansLeave))} fans</b> will leave, and growth is slower for {cost.rebuildDays} days. It plays now and takes the {s.slots === 4 ? 'whole day' : `${s.slots} slots`}.</>,
                 confirm: `Rebrand to ${to}`,
                 keep: `Keep ${state.player.niche}`,
                 onConfirm: go,

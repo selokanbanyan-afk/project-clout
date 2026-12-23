@@ -33,5 +33,17 @@ export const COMMENT_TEMPLATES: Record<CommentKind, { author: string; text: stri
   ],
 };
 
+/** The kinds Comment Check sorts (public/minigames/src/comment-check.js): two kinds of fan, two kinds of hater, bots. */
+export type DutyKind = 'fan' | 'ask' | 'critic' | 'troll' | 'bot';
+const ASKS = /^(where|what|how|which|when)\b/i;
+const ONLY_INSULTS = /who asked|ratio|\bmid\b|nobody:|embarrassing|audacity|idiot|unfollow/i;
+
+/** Which kind a real comment is in Comment Check: a fan with a question, a critic to win over, or a troll to block. */
+export function dutyKind(c: { kind: CommentKind; text: string }): DutyKind {
+  if (c.kind === 'fan') return ASKS.test(c.text) ? 'ask' : 'fan';
+  if (c.kind === 'hater') return ONLY_INSULTS.test(c.text) ? 'troll' : 'critic';
+  return 'bot';
+}
+
 /** The right moderation move for each kind (placeholder scoring for the mini-game). */
 export const BEST_MOVE: Record<CommentKind, 'Block' | 'Reply' | 'Like'> = { fan: 'Like', hater: 'Reply', bot: 'Block' };

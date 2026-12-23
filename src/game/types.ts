@@ -119,6 +119,8 @@ export type Owned = {
   pets: OwnedPet[];
   /** v0.8 (save v16): the skins found for each species (`*id` for a shiny). Finding a pet again unlocks another. */
   petSkins: Record<string, string[]>;
+  /** The pet that ran away while in debt, until it is found (special "find-pet"). */
+  lostPet?: OwnedPet;
   /** v0.8 (save v16): pet accessories found in the Van (the rig's accessory ids). */
   petAccessories: string[];
   /** Studio sets owned (Milestone 7). */
@@ -294,6 +296,10 @@ export type DayState = {
   settledCosts: { fixed: number; weekly: number; tax: number } | null;
   /** Brand contract fees paid tonight (Milestone 5). */
   contractPay?: number;
+  /** Money from goals, briefs, requests and milestone gifts today (v0.9: its own line in the tally). */
+  goalMoney?: number;
+  /** Money gained or lost in today's events. */
+  eventMoney?: number;
 };
 
 /**
@@ -361,7 +367,11 @@ export type DayTally = {
   weeklyCosts: number;
   /** Household tax tonight (Milestone 5). */
   tax: number;
+  /** Money when the day began and when it ended: the difference is "Net today". */
+  moneyStart: number;
   moneyEnd: number;
+  goalMoney: number;
+  eventMoney: number;
   heatStart: number;
   heatEnd: number;
   reputation: ReputationBand;

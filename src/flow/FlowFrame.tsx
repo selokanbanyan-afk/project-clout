@@ -27,7 +27,7 @@ export function FlowFrame({ kicker, title, size = 'card', badge, children }: Flo
   useScrollTopOn(card, `${kicker}|${title}`);
   // E flow card (styles/e2.css): a window with the pink-to-aqua dialog bar, over FlowLayer's scrim.
   return (
-    <section ref={card} className={`flow win flow--${size}`} role="dialog" aria-label={title}>
+    <section ref={card} className={`flow win flow--${size}`} role="dialog" aria-modal="true" aria-label={title}>
       <header className={`wh dlg ${badge ? 'wh--badge' : ''}`}>
         <span className="tag">{kicker}</span>
         <h2>{title}</h2>

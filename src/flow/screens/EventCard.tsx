@@ -39,9 +39,9 @@ export function EventCard({ eventId, chosen, result, onOpen }: Props) {
   const picked = chosen !== null ? event.choices[chosen] : null;
 
   return (
-    <FlowFrame kicker={`${EVENT_CATEGORY_LABEL[event.category]} event`} title={t(event.title)}>
+    <FlowFrame kicker={EVENT_CATEGORY_LABEL[event.category]} title={t(event.title)}>
       <div className="event__tags">
-        <Chip tone="dark">{EVENT_CATEGORY_LABEL[event.category]}</Chip>
+        {event.because && <Chip tone="dark">↩ {t(event.because)}</Chip>}
         {event.trouble && <Chip tone="warn">{event.trouble}</Chip>}
         <span className="small muted">{player.niche} · {getTier(player)}</span>
       </div>
@@ -73,7 +73,7 @@ export function EventCard({ eventId, chosen, result, onOpen }: Props) {
           <div className="reward hero-panel">
             <span className="section-title">{t(picked.label)}</span>
             {picked.rolled && result && <Chip tone={result.variant === 'bad' ? 'warn' : 'dark'}>? {VARIANT_LABEL[result.variant]}</Chip>}
-            <p>{result?.outcome ?? t(picked.outcome)}</p>
+            <p className="event__outcome">{result?.outcome ?? t(picked.outcome)}</p>
             <ChangeList change={result?.change ?? picked.change} hero />
             {picked.clearDebt && <p className="small">Balance back to $0.</p>}
             {(result?.followUp || result?.feedPost) && (

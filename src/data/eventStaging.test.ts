@@ -13,7 +13,7 @@ describe('event staging', () => {
   it('sends every job to a place the scene engine draws', () => {
     for (const [job, place] of Object.entries(JOB_SCENE)) {
       expect(JOBS.some((a) => a.id === job), job).toBe(true);
-      expect(engine.includes(`'${place}'`), place).toBe(true);
+      expect(engine.includes(`P.set('${place}'`) || engine.includes(`L('${place}'`), place).toBe(true);
     }
     for (const o of Object.values(EVENT_STAGING)) if (o.place && o.place !== 'home') expect(engine.includes(`'${o.place}'`), o.place).toBe(true);
   });

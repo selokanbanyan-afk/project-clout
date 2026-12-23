@@ -3,7 +3,8 @@
 //   Save and load · New game · Appearance · Background motion · Sound (v0.9)
 // then, below a divider, PROTOTYPE TOOLS: shortcuts
 // to moments that are slow to reach by playing (events, tier-ups,
-// Summer 1 for pets, debt, Heat bands). Not game features.
+// Summer 1 for pets, debt, Heat bands). Not game features: players
+// never see them (app/devTools.ts says when they show).
 // ─────────────────────────────────────────────────────────────
 
 import type { PanelProps } from '../../app/panelTypes';
@@ -12,6 +13,7 @@ import { Button } from '../../components/Button';
 import { REPUTATION_BANDS } from '../../config/gameConfig';
 import { EVENTS } from '../../data/events';
 import { addMoney, jumpToDay, setHeat, setReputation, sparkWithJune, triggerEvent, triggerNextTier } from '../../game/tools';
+import { DEV_TOOLS } from '../../app/devTools';
 import { useGameState } from '../../app/useGameState';
 import { SavesSection } from './SavesSection';
 import { MotionControl } from './MotionControl';
@@ -43,6 +45,7 @@ export function SettingsPanel({ onOpen }: PanelProps) {
         <AudioControl />
       </section>
 
+      {DEV_TOOLS && <>
       <div className="settings-divider" role="separator">Prototype tools · not part of the game</div>
       <div className="stack" style={{ gap: 'var(--space-3)' }}>
         <p className="small muted">
@@ -85,6 +88,7 @@ export function SettingsPanel({ onOpen }: PanelProps) {
         </div>
 
       </div>
+      </>}
     </>
   );
 }

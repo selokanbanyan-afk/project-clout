@@ -6,6 +6,7 @@
 // Settings, and restarting the prototype.
 // ─────────────────────────────────────────────────────────────
 
+import { DEV_TOOLS } from '../../app/devTools';
 import { useState } from 'react';
 import type { PanelProps } from '../../app/panelTypes';
 import { useGameState } from '../../app/useGameState';
@@ -74,7 +75,7 @@ export function ProfilePanel({ onOpen }: PanelProps) {
             <Icon name="settings" size={16} /> Settings
           </span>
         </Button>
-        <Button variant="secondary" onClick={() => askReset('demo', () => onOpen(null))} title="Maya, Day 6">Restart demo</Button>
+        {DEV_TOOLS && <Button variant="secondary" onClick={() => askReset('demo', () => onOpen(null))} title="Maya, Day 6">Restart demo</Button>}
         <Button variant="secondary" onClick={() => askReset('new', () => onOpen(null))} title="Day 1">New creator</Button>
       </div>
     </>

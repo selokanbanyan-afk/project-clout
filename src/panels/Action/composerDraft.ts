@@ -5,8 +5,9 @@
 // to step 2 with every choice as it was. Nothing is saved to the game.
 //
 // The draft belongs to one day slot: a new slot starts from the list.
-// It ends when the post is created, on "‹ Content", or when the Action
-// item on the dock is tapped again.
+// It ends when the post is made (the slot is spent; backing out of the
+// mini-game keeps it), on "‹ Content", or when the Action item on the
+// dock is tapped again.
 // ─────────────────────────────────────────────────────────────
 
 import type { ComposerOptions } from '../../game/types';

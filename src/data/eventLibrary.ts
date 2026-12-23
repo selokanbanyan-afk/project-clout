@@ -311,6 +311,7 @@ const TROUBLE: GameEvent[] = [
     choices: [
       ch("Pay the fine", "Gerald thanks you. Gerald is the only one who thanks you today.", { change: { money: -60 } }),
       ch("Argue with Gerald", "Do not argue with Gerald.", { change: heat(10, "Legal"), size: { fans: 1, haters: 1 }, rolled: { bad: { outcome: "Gerald's bodycam footage is now public. It's not your best angle.", change: heat(14, "Legal"), size: { fans: -2, haters: 2 } } } }),
+      ch("Come back at night", "You nod, you leave, you learn when Gerald has his tea. Sneaking in is open in Action → Special.", { opensSpecial: "sneak-landmark" }),
     ],
   },
   {
@@ -334,7 +335,7 @@ const TROUBLE: GameEvent[] = [
     story: "A council officer asks for your filming permit. You show them your phone, which is not a permit.",
     choices: [
       ch("Buy a permit", "Legal, boring, expensive.", { change: { money: -30 } }),
-      ch("Film anyway", "The video is great. The letter that arrives next week is less great.", { change: heat(8, "Legal"), size: { fans: 2 } }),
+      ch("Film anyway", "The video is great. The letter that arrives next week is less great.", { followUp: "permit-letter", followUpDays: 7, change: heat(8, "Legal"), size: { fans: 2 } }),
     ],
   },
   {
@@ -575,7 +576,7 @@ const STAT: GameEvent[] = [
 
 const meltdown = (id: string, trouble: TroubleType, title: string, story: string, share: { followers?: number; haters?: number; money?: number }, loss: string): GameEvent => ({
   id, category: "stat", trouble, title, cast: "The whole internet", expression: "Shocked", sticky: true, story,
-  choices: [ch("Ride it out", `Heat drops by 40 (not reset). ${loss}`, { change: { heat: -40 }, share })],
+  choices: [ch("Ride it out", `The storm passes, and Heat drops by 40. ${loss}`, { change: { heat: -40 }, share })],
 });
 
 const MELTDOWNS: GameEvent[] = [

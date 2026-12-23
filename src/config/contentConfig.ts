@@ -177,8 +177,11 @@ export const ENGAGEMENT = {
 export const STILL_TRENDING = { days: 2, likesShare: 0.15, followersShare: 0.1 };
 
 // ── Milestone 6 (v0.5): the four new niches' rules (SD 4.4) ──
-/** Gaming strength: livestreams earn donations, from 5K followers, by the stream's hearts. OPEN rate. */
-export const GAMING_DONATIONS = { niche: 'Gaming', perThousandLikes: 10 };
+/**
+ * Livestreams earn donations, from 5K followers, by the stream's hearts. Gaming's strength is a much better rate; the
+ * others earn a little, so two slots never pay nothing (ADR-078). OPEN rates.
+ */
+export const GAMING_DONATIONS = { niche: 'Gaming', perThousandLikes: 10, otherPerThousandLikes: 4 };
 /** Travel: brand pay ×1.25 and Brand deals open one tier early (strength); every post costs this much to make, by tier (weakness). OPEN amounts. */
 export const TRAVEL_RULES = {
   niche: 'Travel',
@@ -216,11 +219,11 @@ export const TREND_ROTATION = { ownNiche: 1, otherNiche: 0.12 };
 export const FIRST_DAYS = { newsFrom: 3, trendFrom: 5 };
 
 /**
- * When trends run (lead, Dec 16, M10 expansion): about twice a month, for a few days each. The first starts on
- * FIRST_DAYS.trendFrom, the next every `everyDays` after it (days 5 and 19 of a month), each for `lastsDays` days; the days
- * between are quiet, with no trend. Before this, a new trend came every three days. SAFE TO EXPERIMENT.
+ * When trends run: once a week, for three days each (v0.9, ADR-078). The first starts on FIRST_DAYS.trendFrom, the next
+ * every `everyDays` after it (days 5, 12, 19 and 26 of a month), each for `lastsDays` days; the days between are quiet.
+ * History: every three days at first; about twice a month from Dec 16, which left Days 9 to 18 empty. SAFE TO EXPERIMENT.
  */
-export const TREND_TIMING = { everyDays: 14, lastsDays: 4 };
+export const TREND_TIMING = { everyDays: 7, lastsDays: 3 };
 
 // ── Milestone 7: clothing (M7-07, M7-08, decided Dec 15) ──
 /** The Trendy "New in" rail (SD 6.5): this many Trendy pieces each week, rotating. Brand pieces are always stocked. */

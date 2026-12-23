@@ -30,6 +30,7 @@
 //   newer package changes those lines, the game loads unchanged.
 // ─────────────────────────────────────────────────────────────
 
+import { dutyKind } from '../../data/comments';
 import { sfxAudible } from '../../audio/audioSettings';
 import { useEffect, useRef, useState } from 'react';
 import { useGameState } from '../../app/useGameState';
@@ -248,26 +249,30 @@ function fitStage(outer: HTMLElement, host: HTMLElement): () => void {
 }
 
 /**
- * Small edits that make a package game quiet at home (no one and no animal crossing the shot), each as
- * [the package's exact code, the same code with a check on options.ctQuiet]. All must be found, or the game
- * runs as the package wrote it.
+ * Small edits to a package game's script as it loads, each as [the package's exact code, the same code with a check
+ * on an option of ours]. All must be found, or the game runs as the package wrote it.
+ * - `ctQuiet`: at home no one and no animal crosses the shot.
+ * - `ctComments`: Comment Check shows tonight's own comments first; the package's fill the rest of the round.
  */
-const QUIET_EDITS: Partial<Record<GameId, [string, string][]>> = {
+const LOAD_EDITS: Partial<Record<GameId, [string, string][]>> = {
   perfectShot: [['function visitor(n, wanted) {', 'function visitor(n, wanted) { if (o.ctQuiet) return;']],
   editBay: [
     ['const bads = shuffle(Object.keys(BAD))', "const bads = shuffle(Object.keys(BAD).filter(k => !o.ctQuiet || (k !== 'passer' && k !== 'pet')))"],
     ['treat = n > 0 ?', 'treat = o.ctQuiet ? -1 : n > 0 ?'],
   ],
+  commentCheck: [
+    ["look: kind === 'bot' ? null : crowd[i % crowd.length] }));", "look: kind === 'bot' ? null : crowd[i % crowd.length] })); (o.ctComments || []).slice(0, N).forEach(c => { const q = queue.find(x => !x.own && x.kind === c.kind) || queue.find(x => !x.own && x.kind !== 'bot' && c.kind !== 'bot'); if (q) Object.assign(q, { own: true, kind: c.kind, text: c.text, handle: c.handle }); });"],
+  ],
 };
-const quietGames = new Map<GameId, Promise<PackageGameApi | null>>();
+const editedGames = new Map<GameId, Promise<PackageGameApi | null>>();
 
-/** The quiet copy of a package game (its script with QUIET_EDITS), or null when the edits no longer fit. */
-function quietGame(game: GameId): Promise<PackageGameApi | null> {
-  let hit = quietGames.get(game);
+/** Our edited copy of a package game (its script with LOAD_EDITS), or null when the edits no longer fit. */
+function editedGame(game: GameId): Promise<PackageGameApi | null> {
+  let hit = editedGames.get(game);
   if (!hit) {
     hit = (async () => {
       const entry = PACKAGE_GAMES[game];
-      const edits = QUIET_EDITS[game];
+      const edits = LOAD_EDITS[game];
       const mg = win.MiniGames;
       if (!entry || !edits || !mg) return null;
       let code = await (await fetch(`${BASE}src/${entry.file}.js`)).text();
@@ -291,7 +296,7 @@ function quietGame(game: GameId): Promise<PackageGameApi | null> {
       mg[entry.global] = own;
       return quiet && quiet !== own ? quiet : null;
     })().catch(() => null);
-    quietGames.set(game, hit);
+    editedGames.set(game, hit);
   }
   return hit;
 }
@@ -339,7 +344,8 @@ export function packageGame(game: GameId) {
       let alive = true;
       let unfit = () => {};
       const quiet = ctx.location === 'home' && QUIET_AT_HOME.includes(game);
-      const load = loadPackageGame(game).then(async (api) => (quiet ? (await quietGame(game)) ?? api : api));
+      const comments = game === 'commentCheck' && ctx.comments?.length ? ctx.comments.map((c) => ({ kind: dutyKind(c), text: c.text, handle: c.author })) : undefined;
+      const load = loadPackageGame(game).then(async (api) => (quiet || comments ? (await editedGame(game)) ?? api : api));
       Promise.all([load, drawBackdrop(game, state, ctx).catch(() => null)]).then(([api, backdrop]) => {
         if (!alive || !host.current) return;
         const target = isolate(host.current);
@@ -363,6 +369,7 @@ export function packageGame(game: GameId) {
           // (job games ask for their own picture names and ignore this).
           place: backdrop?.pic ?? (ctx.location ? PACKAGE_PLACE[ctx.location] : undefined),
           ctQuiet: quiet,
+          ctComments: comments,
           onDone: (result: PackageResult) => {
             if (finished.current) return;
             finished.current = true;

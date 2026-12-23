@@ -8,6 +8,7 @@
 // already saved after every change); every switch fades through (app/front.ts).
 // ─────────────────────────────────────────────────────────────
 
+import { DEV_TOOLS } from '../../app/devTools';
 import { useState } from 'react';
 import { Button } from '../../components/Button';
 import type { PanelProps } from '../../app/panelTypes';
@@ -108,7 +109,7 @@ export function SavesSection({ close, onOpen }: { close: () => void; onOpen: Pan
       <p className="settings-row__note">Create your character, choose a niche and a trait, and start on Day 1. A new game replaces the autosave; this morning’s backup is kept until tomorrow.</p>
       <div className="row" style={{ gap: 'var(--space-2)', flexWrap: 'wrap' }}>
         <Button onClick={() => newGame()}>New game</Button>
-        <Button variant="secondary" onClick={() => startNew('demo')}>Test creator (day 6)</Button>
+        {DEV_TOOLS && <Button variant="secondary" onClick={() => startNew('demo')}>Test creator (day 6)</Button>}
       </div>
     </section>
     </>

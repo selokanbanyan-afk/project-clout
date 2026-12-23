@@ -104,6 +104,15 @@ export function specialOutcome(state: GameState, id: string, score: number, opti
       if (win) next = addRapport(next, 'lena', r.danceOffRapport, 'You won the dance-off together');
       return { state: next, change: win ? sized(state, 3) : sized(state, 1), text: win ? 'The crowd chants your handle. Lena wants a rematch.' : 'You invented a new step. It was a fall.' };
     }
+    case 'find-pet': {
+      // The pet that ran away in debt comes home. Not found: the search stays open for another try.
+      const pet = state.owned.lostPet;
+      if (!pet) return null;
+      if (!win) return { state: open(next, 'find-pet'), change: {}, text: 'Only paw prints. Look again when you have a free slot.' };
+      const { lostPet: _, ...owned } = state.owned;
+      const back = owned.pets.some((p) => p.species === pet.species) ? owned.pets : [...owned.pets, pet];
+      return { state: { ...next, owned: { ...owned, pets: back } }, change: {}, text: 'Your pet is home. It acts like nothing happened.' };
+    }
     case 'expansion': {
       const pick = options.nicheChoice && options.nicheChoice !== state.player.niche ? options.nicheChoice : null;
       if (!pick || !NICHES.some((n) => n.id === pick)) return null;

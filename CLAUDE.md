@@ -30,9 +30,10 @@ The look is **Netspace Smooth** (ADR-048): `src/styles/netspace.css`, loaded las
 ## Rewards and actions
 
 - Content shows ESTIMATES only (`game/performance.ts`); results are rolled. Jobs show FIXED pay.
-- The composer has two steps: type (row click = customise; Auto-post on the right) → customise, ending in one CREATE button. The Studio shows the post preview. v0.9: customise works like a camera app (`panels/Action/ShootTools.tsx`, `shoot.css`): a row of tools (Place, Pose, Face, Vibe, Outfit, and Topic, Sound, Offer or Niche when used) opens one tray of pictures at a time, a meter shows the trend match, and the dice picks for you. No drop-downs or cycling words: new choices are pictures (`PlacePic` for places, `LookThumb` for the character; a new place needs its picture from `scripts/scene/gen_place_pics.cjs`). The expression is per post; the place gives three captions, one per tone, and picking one picks the tone (`data/captions.ts`, ADR-050). Trends are never a setting: `trendCompat` reads the outfit's styles (or topic), place and pose, and anything that fits today's trend shows its #tag. Trends run about twice a month (`TREND_TIMING`), the first on Day 5; Days 1–2 show only Brian's tutorial (`FIRST_DAYS`, ADR-076).
+- The composer has two steps: type (row click = customise; Auto-post on the right) → customise, ending in one CREATE button. The Studio shows the post preview. v0.9: customise works like a camera app (`panels/Action/ShootTools.tsx`, `shoot.css`): a row of tools (Place, Pose, Face, Vibe, Outfit, and Topic, Sound, Offer or Niche when used) opens one tray of pictures at a time, a meter shows the trend match, and the dice picks for you. No drop-downs or cycling words: new choices are pictures (`PlacePic` for places, `LookThumb` for the character; a new place needs its picture from `scripts/scene/gen_place_pics.cjs`). The expression is per post; the place gives three captions, one per tone, and picking one picks the tone (`data/captions.ts`, ADR-050). Trends are never a setting: `trendCompat` reads the outfit's styles (or topic), place and pose, and anything that fits today's trend shows its #tag. Trends run once a week for three days (`TREND_TIMING`, ADR-078), the first on Day 5; Days 1–2 show only Brian's tutorial (`FIRST_DAYS`, ADR-076).
 - Locked items use `<LockOverlay why="…" />` on a `lockable` parent: greyed layer, centred lock, short requirement; never shift the layout.
 - Every action uses `components/ActionButtons`: Manual (primary) with Automatic directly below, labelled only "Reduced rewards".
+- Past choices come back: a choice leaves a `flag`, and `data/callbacks.ts` says which card it brings and when (the card's `because` line says why). Days 12 to 20 follow one planned story, the Flaunties (`data/flaunties.ts`; ADR-078).
 - Event choices show hint arrows (▲/▼, `?`, `↻`), never exact numbers except fixed money.
 - The profile picture (`player.avatar`) is separate from the character.
 - Mark undecided things with `<Open>` from `components/Bits.tsx`. Fictional names only.
@@ -44,7 +45,7 @@ Testers play on Cloudflare (the Worker `project-clout-playtest`, static files fr
 
 ## Stack
 
-React 19 + TypeScript + Vite. Plain CSS with design tokens. No router, no state library, no CSS framework, no Phaser (the character uses the package runtime on a canvas). Vitest for tests. Decisions are in `docs/ARCHITECTURE_DECISIONS.md` (ADR-001 to ADR-077).
+React 19 + TypeScript + Vite. Plain CSS with design tokens. No router, no state library, no CSS framework, no Phaser (the character uses the package runtime on a canvas). Vitest for tests. Decisions are in `docs/ARCHITECTURE_DECISIONS.md` (ADR-001 to ADR-078).
 
 ## Rules
 
@@ -68,4 +69,4 @@ React 19 + TypeScript + Vite. Plain CSS with design tokens. No router, no state 
 
 ## Not built yet (on purpose)
 
-Animations beyond walking, poses, phone use and video clips, what pets do, the Product Reviewer niche, the Settings › Guide list, the lead's cutscenes, backend. `game/tools.ts` (Prototype tools) is for testing only and will be removed.
+Animations beyond walking, poses, phone use and video clips, what pets do, the Product Reviewer niche, the Settings › Guide list, the lead's cutscenes, backend. `game/tools.ts` (Prototype tools) is for testing only. Players never see it, nor `<Open>` notes: they show in development, or on a built site opened once with `?tools=1` (`app/devTools.ts`).

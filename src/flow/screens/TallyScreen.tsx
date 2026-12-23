@@ -15,11 +15,22 @@ import { FlowFrame } from '../FlowFrame';
 import './EventCard.css';
 import { MoneyStat } from '../../components/ChangeList';
 
+/** Money with its sign: "−$40" or "$40". */
+const signed = (n: number) => (n < 0 ? `−${formatMoney(-n)}` : formatMoney(n));
+
 export function TallyScreen({ tally }: { tally: DayTally }) {
-  const net = tally.income - tally.livingCosts - tally.fixedCosts - tally.weeklyCosts - tally.tax;
+  // What the day really did to your money. Anything no line below explains (shops, a post's making, a fine) is "Other".
+  // (A save made on this screen before v0.9's fix has no start, goal or event money: then only the lines count.)
+  const { goalMoney = 0, eventMoney = 0 } = tally;
+  const lines = tally.income + goalMoney + eventMoney - tally.livingCosts - tally.fixedCosts - tally.weeklyCosts - tally.tax;
+  const net = tally.moneyStart === undefined ? lines : tally.moneyEnd - tally.moneyStart;
+  const other = net - lines;
   const rows: [string, string][][] = [
     [
       ['Earned', formatMoney(tally.income)],
+      ...(goalMoney ? [['Goals and gifts', formatMoney(goalMoney)] as [string, string]] : []),
+      ...(eventMoney ? [['Events', signed(eventMoney)] as [string, string]] : []),
+      ...(other ? [[other < 0 ? 'Shopping and other' : 'Other', signed(other)] as [string, string]] : []),
       ['Living costs', `−${formatMoney(tally.livingCosts)}`],
       ['Home and gear', `−${formatMoney(tally.fixedCosts)}`],
       ...(tally.tax ? [['Household tax', `−${formatMoney(tally.tax)}`] as [string, string]] : []),

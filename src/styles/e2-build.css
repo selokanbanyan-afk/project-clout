@@ -126,7 +126,7 @@ html[data-motion='reduced'] .e2 .well.hit, html[data-motion='off'] .e2 .well.hit
 .e2 .mrow { text-align: left; }
 @container app (min-width: 600px) and (min-height: 480px) { .e2 .menu-sheet { display: none; } }
 /* Narrow sideways phones: the wells keep their icons and values; the handle shows in the Menu. */
-@container app (max-height: 479px) and (max-width: 799px) { .e2 .badge .who, .e2 .well .cap { display: none; } }
+@container app (max-height: 479px) and (max-width: 919px) { .e2 .badge .who, .e2 .well .cap { display: none; } }
 /* Phones held sideways have no browser bar either, so the Menu sits at the right end of the status row (M13-D24, ADR-028). */
 @container app (max-height: 479px) {
   .e2 .menu { display: inline-flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; width: 48px; flex: none; position: relative; border-radius: 12px; background: var(--plate); box-shadow: var(--moulded); color: var(--color-plate-text); font-size: 11px; font-weight: 700; }

@@ -52,7 +52,7 @@ export function buyClothing(id: string): void {
     if (!fitsBody(item, state.look.body)) return withToast(state, `${item.name} isn't made for your body.`);
     const paid = pay(state, storePrice(state, 'clothing', item.price));
     if (!paid) return withToast(state, 'Not enough money.');
-    return withToast(bumpStat({ ...paid, wardrobe: { ...paid.wardrobe, owned: [...paid.wardrobe.owned, id] } }, 'clothes'), `${item.name} is in your wardrobe. Click your character to wear it.`);
+    return withToast(bumpStat({ ...paid, wardrobe: { ...paid.wardrobe, owned: [...paid.wardrobe.owned, id] } }, 'clothes'), `${item.name} is in your wardrobe. Open Style to wear it.`);
   });
 }
 

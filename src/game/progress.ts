@@ -51,7 +51,7 @@ export function addRapport(state: GameState, creatorId: string, points: number, 
 export function giveReward(state: GameState, reward: Reward): { state: GameState; text: string } {
   let next = state;
   const parts: string[] = [];
-  if (reward.money) { next = { ...next, player: { ...next.player, money: next.player.money + reward.money } }; parts.push(`+${formatMoney(reward.money)}`); }
+  if (reward.money) { next = { ...next, player: { ...next.player, money: next.player.money + reward.money }, day: { ...next.day, goalMoney: (next.day.goalMoney ?? 0) + reward.money } }; parts.push(`+${formatMoney(reward.money)}`); }
   if (reward.tokens) { next = { ...next, van: { ...next.van, tokens: next.van.tokens + reward.tokens } }; parts.push(`+${reward.tokens} tokens`); }
   if (reward.fans) {
     const followers = getFollowers(next.player);

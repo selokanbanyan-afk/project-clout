@@ -1,3 +1,4 @@
+import { callbackFor } from '../data/callbacks';
 import { UNDRESSED_HEAT } from '../config/contentConfig';
 // ─────────────────────────────────────────────────────────────
 // SELECTORS: values worked out from the state, not stored in it.
@@ -264,10 +265,10 @@ export function adRevenue(state: GameState, views: number | undefined): number {
   return Math.round((views / 1000) * AD_REVENUE.perThousandViews);
 }
 
-/** Gaming's strength (Milestone 6): donations on every stream, from 5K followers, by the stream's hearts. */
+/** Donations on every stream, from 5K followers, by the stream's hearts. Gaming's strength (Milestone 6) is its better rate. */
 export function streamDonations(state: GameState, likes: number): number {
-  if (state.player.niche !== GAMING_DONATIONS.niche || !isMonetised(state.player)) return 0;
-  return Math.round((likes / 1000) * GAMING_DONATIONS.perThousandLikes);
+  if (!isMonetised(state.player)) return 0;
+  return Math.round((likes / 1000) * (state.player.niche === GAMING_DONATIONS.niche ? GAMING_DONATIONS.perThousandLikes : GAMING_DONATIONS.otherPerThousandLikes));
 }
 
 /** Travel's weakness (Milestone 6): every post costs this much to make. */
@@ -429,15 +430,19 @@ export function choiceHints(choice: EventChoice): string[] {
   if (choice.fanLossShare) hints.push('Fans ▼');
   if (choice.share?.followers) hints.push('Followers ▼▼');
   if (choice.share?.haters) hints.push('Haters ▲▲');
-  if (choice.share?.money) hints.push('Money ▼▼');
-  if (c.money) hints.push(c.money < 0 ? `Money −$${(-c.money).toLocaleString('en-US')}` : `Money +$${c.money.toLocaleString('en-US')}`);
+  if (choice.share?.money && c.money) hints.push(`Money −$${(-c.money).toLocaleString('en-US')} or more`);
+  else if (choice.share?.money) hints.push('Money ▼▼');
+  else if (c.money) hints.push(c.money < 0 ? `Money −$${(-c.money).toLocaleString('en-US')}` : `Money +$${c.money.toLocaleString('en-US')}`);
   if (choice.moneyRange) {
     const fmt = (v: number) => (v < 0 ? `−$${(-v).toLocaleString('en-US')}` : `$${v.toLocaleString('en-US')}`);
     hints.push(`Money ${fmt(choice.moneyRange[0])} to ${fmt(choice.moneyRange[1])}`);
   }
   if (c.heat) hints.push(`Heat ${dir(c.heat, sizeOfHeat(c.heat))}${c.heat > 0 && c.trouble ? ` ${c.trouble}` : ''}`);
+  // The Flaunties (data/flaunties.ts): this choice wins votes.
+  if (choice.flag?.startsWith('vote:') || choice.flag === 'flaunties:bought') hints.push('Votes ▲');
   if (choice.rolled) hints.push('?');
-  if (choice.followUp) hints.push('↻');
+  // Something follows: booked by the choice, or by the flag it leaves (data/callbacks.ts).
+  if (choice.followUp || callbackFor(choice.flag)) hints.push('↻');
   if (choice.opensSpecial) hints.push('Opens a special action');
   return hints;
 }

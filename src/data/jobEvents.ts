@@ -42,7 +42,7 @@ const STORE: GameEvent[] = [
   }),
   job('convenience-store', {
     id: 'store-fan-shoplifter', mood: 'trouble', trouble: 'Obsession', title: 'Your Fan Is Shoplifting', cast: 'A teen in your merch (you have no merch)', expression: 'Upset',
-    story: 'A teen stuffing crisps into a hoodie freezes. "wait. WAIT. you\'re @handle??" Their homemade shirt has your face on it.',
+    story: 'A teen stuffing crisps into a hoodie freezes. "wait. WAIT. you\'re {player.handle}??" Their homemade shirt has your face on it.',
     choices: [
       ch('Report it properly', 'Fair and correct. Their group chat renames you "the narc".', { size: { haters: 1 } }),
       ch('Let them go', 'They post "my fave is literally SO nice irl". Your manager pulls the cameras.', { change: { money: -20 }, size: { fans: 1 }, rolled: { bad: { outcome: 'Your manager posts the footage in the staff chat: "thoughts?" Someone leaks it.', change: { money: -35, ...heat(6, 'Legal') }, size: { haters: 1 } } } }),

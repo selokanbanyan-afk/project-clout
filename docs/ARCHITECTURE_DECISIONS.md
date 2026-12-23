@@ -777,3 +777,19 @@ Status values: **Accepted** (team agreed), **Proposed** (awaiting team agreement
 - **Cutscene sounds never hold back a tap** (`playCue(..., ambient)`), so clicking through a scene always clicks.
 - **Checks:** unit tests for the voice, the star cues and the sheets (every named cue exists); played in the browser: the cold open sounds and stays quiet on skips, Brian blips on each new line.
 - **Later:** sheets for each moment beyond the automatic hits; event scenes (`flow/screens/EventScene.tsx`) are the scene engine, not cinema, and get only their event sting.
+
+## ADR-078: Audit fixes, planned Days 12 to 20, and choices that come back (v0.9)
+- **Status:** Accepted pending review (Dec 23, 2026). The lead asked for the first three items of the v0.9 audit ("fun for about ten days, then boring").
+- **Trends once a week.** `TREND_TIMING` goes from every 14 days for 4 days to every 7 days for 3 (Days 5, 12, 19, 26). This changes the lead's Dec 16 choice of "about twice a month", which left Days 9 to 18 with no trend. To go back, change the two numbers.
+- **The Flaunties** (`data/flaunties.ts`): one planned card a day from 12 to 20 in the first year (Valentine's Day keeps the 14th; Fashion Week keeps the 20th for Fashion). Five days can win votes, each at a price; three votes win the award on Day 19, fewer lose it, and votes bought from Yin win it but come back as a recount. Scheduled events now respect `needsFlag` and `notFlag`, plus `needsVotes`. A save already past Day 12 skips the story.
+- **Callbacks** (`data/callbacks.ts`): a table from flag to card to days. `bookCallbacks` books each once, after every event choice and each morning, so choices made in older saves come back too. 17 flags bring a card back, most of which nothing read before; two more cards are follow-ups of their own. `because` on a card shows the past choice, and a choice that will return shows the "something follows" sign.
+- **Card labels** say "On the calendar", "Because of you" and "Out of the blue" instead of "Scheduled", "Stat-triggered" and "Chance".
+- **The tally** shows what the day really did to your money (end minus start), with lines for goals, events and everything else. A result card's big number no longer includes goal rewards, which have their own chips.
+- **Tier celebrations** play only on the way up and the first time, and also when an event or a night's growth crosses the line.
+- **Developer tools** are hidden from players (`app/devTools.ts`): shown in development, or after opening a built site once with `?tools=1`.
+- **Back out** of a mini-game returns to the post with its setup.
+- **Comment Check** uses tonight's own comments first. The package file is unchanged; `PackageGame.tsx` edits its script as it loads, as it already did for quiet homes.
+- **Livestreams** pay a small donation in every niche (`GAMING_DONATIONS.otherPerThousandLikes`); Gaming's rate stays two and a half times higher.
+- **Runaway pets** can be found again (`owned.lostPet`, optional, so the save version stays 17). Gerald's fine opens the landmark sneak-in.
+- **Smaller:** jobs at the right places in event scenes; the Van's last finds wait for the reveal; four milestones no longer promise unlocks that don't exist; the rebrand question says how many fans leave; the game behind a card can't be reached with Tab; the status row fits phones held sideways; bad outcomes are no longer green.
+- **Balance:** in the economy simulation most play styles reach each tier within a couple of weeks of before (home-first and early-team move by up to about three weeks); most still miss Celebrity in four years, which is the audit's next item.
