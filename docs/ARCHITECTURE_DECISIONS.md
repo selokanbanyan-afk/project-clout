@@ -786,7 +786,7 @@ Status values: **Accepted** (team agreed), **Proposed** (awaiting team agreement
 - **Card labels** say "On the calendar", "Because of you" and "Out of the blue" instead of "Scheduled", "Stat-triggered" and "Chance".
 - **The tally** shows what the day really did to your money (end minus start), with lines for goals, events and everything else. A result card's big number no longer includes goal rewards, which have their own chips.
 - **Tier celebrations** play only on the way up and the first time, and also when an event or a night's growth crosses the line.
-- **Developer tools** are hidden from players (`app/devTools.ts`): shown in development, or after opening a built site once with `?tools=1`.
+- **Developer tools** (`app/devTools.ts`) were hidden on the built site unless opened with `?tools=1`. Changed the same day by the lead: "NEVER need to hide in play test". They always show, and only a public release hides them, by building with `VITE_PUBLIC_RELEASE=1`.
 - **Back out** of a mini-game returns to the post with its setup.
 - **Comment Check** uses tonight's own comments first. The package file is unchanged; `PackageGame.tsx` edits its script as it loads, as it already did for quiet homes.
 - **Livestreams** pay a small donation in every niche (`GAMING_DONATIONS.otherPerThousandLikes`); Gaming's rate stays two and a half times higher.

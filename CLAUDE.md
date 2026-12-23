@@ -43,7 +43,7 @@ The look is **Netspace Smooth** (ADR-048): `src/styles/netspace.css`, loaded las
 
 ## Playtest build
 
-Testers play on Cloudflare (the Worker `project-clout-playtest`, static files from `wrangler.jsonc`) behind Cloudflare Access, built from the `playtest` branch (`docs/PLAYTEST_HOSTING.md`, ADR-060). Never put keys or private data in the project: everything in `public/` and `src/` ends up on the web.
+Testers play on Cloudflare (the Worker `project-clout-playtest`, static files from `wrangler.jsonc`) behind Cloudflare Access, built from the `playtest` branch (`docs/PLAYTEST_HOSTING.md`, ADR-060). Never put keys or private data in the project: everything in `public/` and `src/` ends up on the web. The developer tools always show there; never hide them on playtest (only a build with `VITE_PUBLIC_RELEASE=1` does, `app/devTools.ts`).
 
 ## Stack
 
@@ -71,4 +71,4 @@ React 19 + TypeScript + Vite. Plain CSS with design tokens. No router, no state 
 
 ## Not built yet (on purpose)
 
-Animations beyond walking, poses, phone use and video clips, what pets do, the Product Reviewer niche, the Settings › Guide list, the lead's cutscenes, backend. `game/tools.ts` (Prototype tools) is for testing only. Players never see it, nor `<Open>` notes: they show in development, or on a built site opened once with `?tools=1` (`app/devTools.ts`).
+Animations beyond walking, poses, phone use and video clips, what pets do, the Product Reviewer niche, the Settings › Guide list, the lead's cutscenes, backend. `game/tools.ts` (Prototype tools) is for testing only. It and the `<Open>` notes always show, except in a public release (`app/devTools.ts`).

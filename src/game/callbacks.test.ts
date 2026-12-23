@@ -5,7 +5,6 @@ import { dutyKind } from '../data/comments';
 import { EVENTS, findEvent } from '../data/events';
 import { castOf } from '../data/eventStaging';
 import { VOTES_TO_WIN } from '../data/flaunties';
-import { toolsInAddress } from '../app/devTools';
 import { applyEventChoice, cancelMiniGame, celebrateTierUp, continueAfterEvent, continueAfterResult, continueAfterCelebration, goToSleep, loseAsset, moderateAutomatically, morningOf, startAction } from './commands';
 import { bookCallbacks, scheduledFor } from './events';
 import { specialOutcome } from './specials';
@@ -135,6 +134,5 @@ describe('audit fixes', () => {
     expect(dutyKind({ kind: 'hater', text: 'who asked' })).toBe('troll');
     expect(dutyKind({ kind: 'hater', text: 'pink AGAIN? be so fr' })).toBe('critic');
     expect(dutyKind({ kind: 'fan', text: 'WHERE is the skirt from i need it yesterday' })).toBe('ask');
-    expect([toolsInAddress('?tools=1'), toolsInAddress('?tools=0'), toolsInAddress('')]).toEqual([true, false, null]);
   });
 });
