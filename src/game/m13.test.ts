@@ -154,9 +154,9 @@ describe('v0.8 · our own games in the package style', () => {
     const { filmedFind, filmRng, openFindState } = await import('./shopping');
     for (const box of ['glovebox', 'trunk', 'velvet-case', 'under-the-tarp']) {
       const base = createInitialState('demo');
-      const s = { ...base, van: { ...base.van, toFilm: box } };
+      const s = { ...base, van: { ...base.van, boxes: { [box]: 1 } } };
       const shown = filmedFind(s)!;
-      const opened = openFindState({ ...s, van: { ...s.van, toFilm: null } }, box, filmRng(s, box)).van.lastPull!;
+      const opened = openFindState(s, box, filmRng(s, box)).van.lastPull!;
       expect([opened.id, opened.rarity, opened.pet?.coat, opened.pet?.shiny]).toEqual([shown.item.id, shown.rarity, shown.pet?.coat, shown.pet?.shiny]);
       expect(filmedFind(s)!.item.id, 'read only: the same every time').toBe(shown.item.id);
     }

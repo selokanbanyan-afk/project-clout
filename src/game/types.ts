@@ -139,8 +139,6 @@ export type Van = {
   collection: { id?: string; name: string; rarity: Rarity; tier: string }[];
   /** Boxes opened since the last Epic+ / Legendary, per tier. */
   counters: Record<string, { sinceEpic: number; sinceLegendary: number }>;
-  /** A box set aside to film as Unboxing content. */
-  toFilm: string | null;
   /** The last box opened. v0.8: `id` is the pool find; `pet` a pet or skin found (`newSkin`: a species you had). */
   lastPull: { id?: string; name: string; rarity: Rarity; tier: string; duplicate: boolean; tokens: number; pet?: OwnedPet; newSkin?: boolean } | null;
 };
@@ -326,6 +324,8 @@ export type ComposerOptions = {
   rigPose?: string;
   /** M10 expansion: the face in this post (one of the 13 expressions). Cosmetic. */
   expression?: string;
+  /** Unboxing: which box from storage to open on camera (data/van.ts tier id). */
+  boxId?: string;
   /** M11 S4: a hangout's person, and whether it is a date. */
   withPerson?: string;
   date?: boolean;

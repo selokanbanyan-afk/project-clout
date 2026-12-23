@@ -27,10 +27,13 @@ import { findBrand } from '../../data/creators';
 import { LOCATIONS, LOCATION_GROUPS, findLocation, reachArrows, type LocationDef, type LocationGroup } from '../../data/locations';
 import { POSE_FAMILIES, poseFamily, poseName } from '../../data/look';
 import { locationScene } from '../../data/sceneMap';
+import { findBoxTier } from '../../data/van';
+import { VAN_POOL } from '../../data/vanPool.js';
 import { TOPIC_HEAT, findTrend, topicsFor } from '../../data/trends';
 import type { TrendCompat } from '../../game/performance';
 import { newsOpen } from '../../game/morningNews';
 import { heatArrows, locationFitsTrend, nextTrendDay, outfitStyle, poseFitsTrend, trendTopic, type acceptedOffers } from '../../game/selectors';
+import { keptBoxes } from '../../game/shopping';
 import { wearOutfit } from '../../game/style';
 import type { ComposerOptions, GameState } from '../../game/types';
 import { capture, persist, type Picture } from '../../world/capture';
@@ -39,7 +42,7 @@ import { useSceneApi } from '../../world/scene';
 import { NICHE_ICON, TOPIC_PICTURE } from './actionIcons';
 import './shoot.css';
 
-export type ToolId = 'place' | 'pose' | 'face' | 'vibe' | 'outfit' | 'topic' | 'sound' | 'offer' | 'niche';
+export type ToolId = 'place' | 'pose' | 'face' | 'vibe' | 'outfit' | 'topic' | 'sound' | 'offer' | 'niche' | 'box';
 /** `fit`: 'yes' this choice fits today's trend, 'could' another one here would, undefined = no trend to fit. */
 type Tool = { id: ToolId; name: string; icon: IconName; tut?: string; value: string; fit?: 'yes' | 'could' };
 
@@ -59,6 +62,7 @@ export function shootTools(state: GameState, content: ContentDef, options: Compo
   const tone = CAPTION_TONES.find((t) => t.id === options.tone)!;
   const list: (Tool | false)[] = [
     has('topic') && { id: 'topic', name: 'Topic', icon: NICHE_ICON[content.niche ?? state.player.niche] ?? 'star', value: options.topic ?? '', fit: trendTopic(state) ? fit(match.main) : undefined },
+    content.id === 'unboxing' && { id: 'box', name: 'Box', icon: 'box', value: findBoxTier(options.boxId ?? '').name },
     has('offer') && { id: 'offer', name: 'Offer', icon: 'deal', value: '' },
     placesFor(content).length > 1 && { id: 'place', name: 'Place', icon: 'map', tut: 'composer.place', value: findLocation(options.location).name, fit: fit(match.location) },
     has('pose') && { id: 'pose', name: 'Pose', icon: 'pose', tut: 'composer.pose', value: poseName(options.rigPose ?? 'stand'), fit: fit(match.pose) },
@@ -72,7 +76,7 @@ export function shootTools(state: GameState, content: ContentDef, options: Compo
 }
 
 /** Today's trend and how much of it this post rides: outfit (or topic) 60%, place 20%, pose 20%. */
-export function TrendMeter({ state, content, match }: { state: GameState; content: ContentDef; match: TrendCompat }) {
+export function TrendMeter({ state, match }: { state: GameState; match: TrendCompat }) {
   if (!state.trend.tag && !newsOpen(state)) return null;
   if (!state.trend.tag) return <div className="trend-meter is-none small muted"><Icon name="trend" size={16} /> No trend right now · next on Day {nextTrendDay(state)}</div>;
   const pct = Math.round(match.score * 100);
@@ -93,7 +97,7 @@ export function TrendMeter({ state, content, match }: { state: GameState; conten
           <b key={pct} className="trend-meter__pct">{pct >= 100 ? 'Perfect!' : `${pct}%`}</b>
           {match.repeat && match.rides && <span className="small muted" title="Riding the same trend again within a week pays less">again</span>}
         </>
-      ) : <span className="small muted">not for a {content.name.toLowerCase()}</span>}
+      ) : <span className="small muted">not for this post</span>}
     </div>
   );
 }
@@ -131,6 +135,7 @@ export function Tray(p: TrayProps) {
     case 'topic': return <TopicTray {...p} />;
     case 'sound': return <SoundTray {...p} />;
     case 'offer': return <OfferTray {...p} />;
+    case 'box': return <BoxTray {...p} />;
     case 'niche': return <NicheTray {...p} />;
   }
 }
@@ -343,6 +348,22 @@ function OfferTray({ state, content, options, set, offers }: TrayProps) {
         return (
           <Card key={o.id} name={findBrand(o.brandId)?.name ?? 'Brand'} on={options.offerId === o.id} onPick={() => set({ offerId: o.id })} title={o.requirement} className="shoot-card--wide">
             <Icon name={o.contract ? 'deal' : 'gift'} size={32} /><span className="small">{when}</span>
+          </Card>
+        );
+      })}
+    </Cards>
+  );
+}
+
+/** Unboxing: the boxes in storage; the picked one is opened on camera. */
+function BoxTray({ state, options, set }: TrayProps) {
+  return (
+    <Cards label="Box" kind="tile" show="box">
+      {keptBoxes(state).map((id) => {
+        const box = VAN_POOL.boxes.find((b) => b.id === id)!;
+        return (
+          <Card key={id} name={box.name} on={options.boxId === id} onPick={() => set({ boxId: id })} title={`${box.name}: ${state.van.boxes[id]} in storage`} note={<b>×{state.van.boxes[id]}</b>}>
+            <img className="shoot-card__box" src={`${import.meta.env.BASE_URL}shops/${box.picture}`} alt="" draggable={false} />
           </Card>
         );
       })}

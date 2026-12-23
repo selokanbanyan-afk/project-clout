@@ -3,9 +3,9 @@
 // by twin cats. Four tabs:
 //   Boxes          the van with the twins on the left and the chosen
 //                  box: its odds (always visible), the guarantees
-//                  counted for this box, the last finds; Open now, or
-//                  Buy and keep (to open later or film as Unboxing
-//                  content: lead, Dec 19, "a button for both"). On the
+//                  counted for this box, the last finds. Buy puts the box in
+//                  storage; there it can be opened now, or filmed as
+//                  Unboxing content (lead, Dec 23, ADR-079). On the
 //                  right the seven boxes, shiny odds and the four groups.
 //   Van Specials   three fixed-price oddities a week.
 //   Collection     everything there is to find, by group; tokens swap
@@ -27,7 +27,7 @@ import { kitWardrobe } from '../../data/character';
 import { TWINS, VAN_SPECIALS } from '../../data/van';
 import { VAN_POOL, type VanGroup, type VanPoolItem, type VanRarity } from '../../data/vanPool.js';
 import { SHOP_PICTURES } from '../../data/shopPictures.js';
-import { buyAndOpenBox, buyBox, buyVanSpecial, clearLastPull, filmBox, openBox, PET_ACCESSORIES_MAX, swapForFind, togglePetAccessory, vanOpen, wearPetSkin } from '../../game/shopping';
+import { buyBox, buyVanSpecial, clearLastPull, keptBoxes, openBox, PET_ACCESSORIES_MAX, swapForFind, togglePetAccessory, vanOpen, wearPetSkin } from '../../game/shopping';
 import { VAN_GUARANTEE, VAN_SWAP_COST, shinyOneIn } from '../../game/vanRules.js';
 import { formatMoney } from '../../utils/format';
 import { SHOP_STAGES } from '../../data/shopStages';
@@ -46,7 +46,7 @@ export function VanStore({ onBack }: { onBack: () => void }) {
   const state = useGameState();
   const { van, owned } = state;
   const [tab, setTab] = useState<Tab>('Boxes');
-  const [boxId, setBoxId] = useState('trunk');
+  const [boxId, setBoxId] = useState(() => keptBoxes(state)[0] ?? 'trunk'); // one of yours first
   const [group, setGroup] = useState<VanGroup>('furn');
   const [petId, setPetId] = useState(PETS[0].id);
   const [opening, setOpening] = useState<{ box: string; phase: 'shake' | 'open' } | null>(null);
@@ -55,10 +55,10 @@ export function VanStore({ onBack }: { onBack: () => void }) {
 
   const has = (it: VanPoolItem) => (it.group === 'pet' ? owned.pets.some((p) => p.species === it.species) || !!owned.petSkins[it.species!]?.length : it.group === 'acc' ? owned.petAccessories.includes(it.accessory!) : van.collection.some((c) => c.id === it.id));
 
-  /** Open: buy now, or take one from the unopened. The box shakes first, then the find shows. */
-  const openNow = (id: string, fromKept = false) => {
+  /** Open one from storage. The box shakes first, then the find shows. */
+  const openNow = (id: string) => {
     if (opening?.phase === 'shake') return;
-    if (fromKept) openBox(id); else buyAndOpenBox(id);
+    openBox(id);
     setOpening({ box: id, phase: 'shake' });
   };
   useEffect(() => {
@@ -196,6 +196,12 @@ export function VanStore({ onBack }: { onBack: () => void }) {
           </ShopStage>
           <div className="cs-body" style={{ gap: 8 }}>
             <div className="cs-row"><h2>{t.name}</h2><span className="cs-sp" /><span className="cs-num" style={{ fontSize: 18 }}>{money(t.price)}</span></div>
+            {kept > 0 && (
+              <div className="cs-row cs-kept">
+                <span className="cs-sm"><b>{kept}</b> in storage</span><span className="cs-sp" />
+                <Pill onClick={() => openNow(boxId)}>Open now</Pill>
+              </div>
+            )}
             <div className="cs-row" style={{ gap: 6 }}>{RARITIES.filter((r) => t.odds[r] > 0).map((r) => <div key={r} className={`cs-odd cs-r-${r}`}><span>{r}</span><b>{t.odds[r]}%</b></div>)}</div>
             {meters.map(([n, a, m, cls]) => (
               <div key={n}>
@@ -209,17 +215,9 @@ export function VanStore({ onBack }: { onBack: () => void }) {
               </div>
             )}
             <div className="cs-sm cs-mu">A pet you already have unlocks a new skin. Anything else you already have becomes tokens.</div>
-            {kept > 0 && (
-              <div className="cs-row cs-kept">
-                <span className="cs-sm"><b>{kept}</b> unopened</span><span className="cs-sp" />
-                <Pill onClick={() => openNow(boxId, true)}>Open one</Pill>
-                <Pill onClick={() => filmBox(boxId)} disabled={!!van.toFilm}>{van.toFilm ? 'One is set to film' : 'Save to film'}</Pill>
-              </div>
-            )}
             {open ? (
               <div className="cs-row cs-actions">
-                <Pill big onClick={() => buyBox(boxId)} disabled={t.price > state.player.money}>Buy and keep</Pill>
-                <Gel onClick={() => openNow(boxId)} disabled={t.price > state.player.money} price={t.price}>Open {t.name}</Gel>
+                <Gel onClick={() => buyBox(boxId)} disabled={t.price > state.player.money} price={t.price}>Buy {t.name}</Gel>
               </div>
             ) : (
               <div className="cs-row cs-actions"><div className="cs-closedbar"><Icon name="night" size={20} />Closed · opens at night</div></div>
@@ -230,7 +228,7 @@ export function VanStore({ onBack }: { onBack: () => void }) {
           <div className="cs-grid cs-auto" style={{ ['--cell' as string]: '150px', gap: 9 }}>
             {VAN_POOL.boxes.map((b) => (
               <button key={b.id} type="button" className={`cs-it cs-vbox ${b.id === boxId ? 'cs-sel' : ''}`} aria-pressed={b.id === boxId} onClick={() => setBoxId(b.id)}>
-                <div className="cs-pic cs-dark" style={{ ['--pic' as string]: '120px' }}><ShopPic path={b.picture} w={170} h={110} size={[36, 28]} cap={6} />{(van.boxes[b.id] ?? 0) > 0 && <span className="cs-corner"><Glass>{van.boxes[b.id]} kept</Glass></span>}</div>
+                <div className="cs-pic cs-dark" style={{ ['--pic' as string]: '120px' }}><ShopPic path={b.picture} w={170} h={110} size={[36, 28]} cap={6} />{(van.boxes[b.id] ?? 0) > 0 && <span className="cs-corner"><Glass>{van.boxes[b.id]} yours</Glass></span>}</div>
                 <div className="cs-row cs-vname" style={{ padding: '7px 10px 0', gap: 4 }}><span title={b.name}>{b.name}</span><span className="cs-num">{formatMoney(b.price)}</span></div>
                 <div className="cs-row cs-vtags" style={{ padding: '5px 10px 9px', gap: 4 }}>{RARITIES.filter((r) => b.odds[r] > 0).map((r) => <span key={r} className={`cs-rar cs-r-${r}`} style={{ fontSize: 10.5, padding: '3px 7px' }}>{r}</span>)}</div>
               </button>
@@ -263,7 +261,7 @@ export function VanStore({ onBack }: { onBack: () => void }) {
     <>
       {header}
       <div className="cs-main">{body}</div>
-      {opening && <Reveal box={opening.box} phase={opening.phase} onClose={closeReveal} onAgain={() => openNow(opening.box)} canAgain={open && boxOf(opening.box).price <= state.player.money} />}
+      {opening && <Reveal box={opening.box} phase={opening.phase} onClose={closeReveal} onAgain={() => openNow(opening.box)} canAgain={(van.boxes[opening.box] ?? 0) > 0} />}
     </>
   );
 }
@@ -319,7 +317,7 @@ function Reveal({ box, phase, onClose, onAgain, canAgain }: { box: string; phase
         <div className={f.duplicate ? 'cs-mu' : 'cs-gain'}>{where}</div>
         <div className="cs-row" style={{ justifyContent: 'center', marginTop: 8 }}>
           <Pill big onClick={onClose}>Done</Pill>
-          <Gel onClick={onAgain} disabled={!canAgain} price={t.price}>Open another</Gel>
+          {canAgain && <Gel onClick={onAgain}>Open another</Gel>}
         </div>
       </div>
     </div>

@@ -793,3 +793,11 @@ Status values: **Accepted** (team agreed), **Proposed** (awaiting team agreement
 - **Runaway pets** can be found again (`owned.lostPet`, optional, so the save version stays 17). Gerald's fine opens the landmark sneak-in.
 - **Smaller:** jobs at the right places in event scenes; the Van's last finds wait for the reveal; four milestones no longer promise unlocks that don't exist; the rebrand question says how many fans leave; the game behind a card can't be reached with Tab; the status row fits phones held sideways; bad outcomes are no longer green.
 - **Balance:** in the economy simulation most play styles reach each tier within a couple of weeks of before (home-first and early-team move by up to about three weeks); most still miss Celebrity in four years, which is the audit's next item.
+
+## ADR-079: Van boxes go to storage, and locked actions stay in sight (v0.9)
+- **Status:** Accepted (lead, Dec 23, 2026: "remove the need to set to film and allow you to just buy it"; "if action is locked and requirements not met, do not remove said action just keep it darkened with lock").
+- **The Van has one button, Buy.** The box goes to storage. A box you own shows Open now under its description, at any hour. This replaces Dec 19's "open now" and "buy and keep" pair, and "Save to film" is gone.
+- **Unboxing opens as soon as a box is in storage.** The composer has a Box tool to pick which one; it starts on the cheapest, and Auto-post opens the cheapest too. The box leaves storage when the post is made, so backing out keeps it.
+- **Locked actions stay in the list**, darkened, with a lock and the reason: Unboxing, Gifted post, Collab, Brand deal, the other niches' own content and jobs (last in the list), and date-only hangout spots. This replaces the v0.5 rule that hid the other niches' content. Those the player can sort out now are buttons to the right place (the Van, Discover, Offers), and Back returns. Running out of slots is not a lock.
+- **One rule:** `contentLock` (game/selectors.ts) decides, for the list and for `startAction` alike.
+- **Save v18:** a box that was set aside to film goes back to storage.

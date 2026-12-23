@@ -81,7 +81,7 @@ import {
   tierFor,
   undressedHeat,
 } from './selectors';
-import { filmRng, openFindState } from './shopping';
+import { boxToFilm, filmRng, openFindState } from './shopping';
 import { refitRoom } from './home';
 import { createDay, createInitialState, getState, updateState, type NewGameOptions, type StartPoint } from './store';
 import type { ActionResult, ComposerOptions, EventResult, GameState, OfferEntry } from './types';
@@ -240,13 +240,14 @@ function resolveAction(state: GameState, actionId: string, mode: ActionMode, opt
     // Collab: the partner who accepted in Flaunt is tagged (SD 2.9, 2.15).
     const partner = content.id === 'collab' && state.flaunt.collab && state.flaunt.collab.untilDay >= state.player.day ? findCreator(state.flaunt.collab.creatorId) : undefined;
     if (partner) caption = `Collab with ${partner.handle} · ${location.name.toLowerCase()}`;
-    if (content.id === 'unboxing' && next.van.toFilm) {
+    const boxId = content.id === 'unboxing' ? boxToFilm(state, options.boxId) : null;
+    if (boxId) {
       // v0.8 (shops package): filmed boxes open with the Van's new rules too.
       // The same numbers the mini-game used to show the find (shopping.filmRng), so the find matches what was filmed.
-      next = openFindState({ ...next, van: { ...next.van, toFilm: null } }, next.van.toFilm, filmRng(next, next.van.toFilm));
+      next = openFindState({ ...next, van: { ...next.van, boxes: { ...next.van.boxes, [boxId]: next.van.boxes[boxId] - 1 } } }, boxId, filmRng(next, boxId));
       const found = next.van.lastPull!;
       pull = found;
-      caption = `Unboxing a ${findBoxTier(state.van.toFilm ?? '').name} box: ${found.rarity}!`;
+      caption = `Unboxing a ${findBoxTier(boxId).name} box: ${found.rarity}!`;
       tags.push(`box:${found.rarity.toLowerCase()}`);
     }
     const likesShown = Math.round(roll.likesFinal * LIKES_SHOWN_AT_RESULT);

@@ -15,6 +15,8 @@
    ───────────────────────────────────────────────────────────── */
 
 :root {
+  /* Mixed into a locked action's row to darken it, in bright and dark themes alike (ADR-079). */
+  --lock-shade: #0A1230;
   /* ── Surfaces and text (existing names) ─────────────────────── */
   --color-background: #8FAAFF;          /* flat fallback for the ground */
   --color-surface: #F8FAFF;             /* windows and panels */

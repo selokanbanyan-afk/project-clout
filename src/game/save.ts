@@ -31,7 +31,7 @@ import { STAFF_ROSTER } from '../data/staffRoster';
 import type { StaffMember } from '../data/team';
 
 /** Bump this when the shape of the saved state changes, and add a step to `migrate`. */
-export const SAVE_VERSION = 17;
+export const SAVE_VERSION = 18;
 export const SAVE_KEY = 'clout-tycoon/save';
 export const BACKUP_KEY = 'clout-tycoon/backup';
 const CODE_PREFIX = 'CT';
@@ -263,6 +263,14 @@ function migrate(file: SaveFile): SaveFile {
     });
     next.state = { ...s, owned: { ...s.owned, team } };
     next.v = 17;
+  }
+  if (next.v < 18) {
+    // v18 (Dec 23, ADR-079): no more setting a box aside to film; any box in storage can be filmed. One set aside goes back.
+    const s = next.state as any;
+    const { toFilm, ...van } = s.van ?? {};
+    if (toFilm) van.boxes = { ...van.boxes, [toFilm]: (van.boxes?.[toFilm] ?? 0) + 1 };
+    next.state = { ...s, van };
+    next.v = 18;
   }
   return next;
 }

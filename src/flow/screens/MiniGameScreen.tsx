@@ -23,7 +23,7 @@ import type { GameState } from '../../game/types';
 import { GAME_COMPONENTS } from '../minigames';
 import { usePackageTips } from '../minigames/PackageGame';
 import type { FilmedFind, GameContext } from '../minigames/kit';
-import { filmedFind } from '../../game/shopping';
+import { boxToFilm, filmedFind } from '../../game/shopping';
 import { VAN_POOL } from '../../data/vanPool.js';
 import { FlowFrame } from '../FlowFrame';
 import '../minigames/minigames.css';
@@ -31,9 +31,9 @@ import '../minigames/minigames.css';
 const shopUrl = (path: string) => `${import.meta.env.BASE_URL}shops/${path}`;
 
 /** The find in the box being filmed, as the Mystery Box shows it (the same roll the action then makes). */
-function findFor(state: GameState): FilmedFind | undefined {
-  const find = filmedFind(state);
-  const box = VAN_POOL.boxes.find((b) => b.id === state.van.toFilm);
+function findFor(state: GameState, boxId?: string): FilmedFind | undefined {
+  const find = filmedFind(state, boxId);
+  const box = VAN_POOL.boxes.find((b) => b.id === boxToFilm(state, boxId));
   if (!find || !box) return undefined;
   const { item } = find;
   return {
@@ -61,7 +61,7 @@ function contextFor(state: GameState, actionId: string): GameContext {
     location: options?.location,
     slot: state.day.slotIndex,
     partnerId: actionId === 'collab' ? state.flaunt.collab?.creatorId : undefined,
-    find: actionId === 'unboxing' ? findFor(state) : undefined,
+    find: actionId === 'unboxing' ? findFor(state, options?.boxId) : undefined,
     topic: options?.topic,
     brandId: offer?.brandId,
   };

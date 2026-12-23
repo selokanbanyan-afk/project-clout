@@ -161,7 +161,7 @@ export function createInitialState(start: StartPoint = 'demo', options: NewGameO
       setUp: null,
       homeLook: {},
     },
-    van: { boxes: {}, tokens: 0, collection: [], counters, toFilm: null, lastPull: null },
+    van: { boxes: {}, tokens: 0, collection: [], counters, lastPull: null },
     flaunt: {
       feed: isDemo ? DEMO_FEED.map((p) => ({ ...p, comments: [...p.comments] })) : [],
       liked: [],

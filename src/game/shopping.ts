@@ -11,7 +11,7 @@
 import { findClothing, fitsBody } from '../data/clothing';
 import { equipmentTier, type EquipmentLineId } from '../data/equipment';
 import { findFurniture } from '../data/furniture';
-import { VAN_OPEN_SLOTS, VAN_SPECIALS, findBoxTier } from '../data/van';
+import { BOX_TIERS, VAN_OPEN_SLOTS, VAN_SPECIALS, findBoxTier } from '../data/van';
 import { MEGA_SALE } from '../config/economyConfig';
 import { findHome } from '../data/homes';
 import { STUDIO_SET_MIN_HOME_TIER, findStudioSet } from '../data/studioSets';
@@ -104,7 +104,7 @@ export function buyBox(tierId: string): void {
     const paid = pay(state, tier.price);
     if (!paid) return withToast(state, 'Not enough money.');
     const boxes = { ...paid.van.boxes, [tierId]: (paid.van.boxes[tierId] ?? 0) + 1 };
-    return withToast({ ...paid, van: { ...paid.van, boxes } }, `A ${tier.name} box. Open it here, or film it as Unboxing content.`);
+    return withToast({ ...paid, van: { ...paid.van, boxes } }, `${tier.name} in storage. Open it or film it.`);
   });
 }
 
@@ -187,7 +187,7 @@ export function openFindState(state: GameState, tierId: string, rng: () => numbe
 }
 
 /**
- * The random numbers for filming the box set aside (v0.8, Mystery Box): fixed by the day, the slot, the box and
+ * The random numbers for filming a box from storage (v0.8, Mystery Box): fixed by the day, the slot, the box and
  * what the Van has counted so far, so the mini-game can show the find before the action opens the box, and the
  * find it shows is the one you get. Nothing new is saved.
  */
@@ -199,9 +199,20 @@ export function filmRng(state: GameState, tierId: string): Rng {
   return seededRng(h >>> 0);
 }
 
-/** What filming the box set aside will find (read only: the action opens it with the same numbers). */
-export function filmedFind(state: GameState): VanFind | null {
-  const tierId = state.van.toFilm;
+/** The boxes in storage, cheapest first. */
+export function keptBoxes(state: GameState): string[] {
+  return BOX_TIERS.filter((t) => (state.van.boxes[t.id] ?? 0) > 0).map((t) => t.id);
+}
+
+/** The box an Unboxing opens: the one picked if it is in storage, else the cheapest there (null = none). */
+export function boxToFilm(state: GameState, boxId?: string): string | null {
+  const kept = keptBoxes(state);
+  return boxId && kept.includes(boxId) ? boxId : kept[0] ?? null;
+}
+
+/** What filming a box will find (read only: the action opens it with the same numbers). */
+export function filmedFind(state: GameState, boxId?: string): VanFind | null {
+  const tierId = boxToFilm(state, boxId);
   if (!tierId) return null;
   const counter = state.van.counters[tierId] ?? { sinceEpic: 0, sinceLegendary: 0 };
   return rollVanBox(tierId, counter, vanOwned(state), filmRng(state, tierId));
@@ -212,16 +223,6 @@ export function openBox(tierId: string): void {
   updateState((state) => {
     if (!state.van.boxes[tierId]) return state;
     return openFindState({ ...state, van: { ...state.van, boxes: { ...state.van.boxes, [tierId]: state.van.boxes[tierId] - 1 } } }, tierId);
-  });
-}
-
-/** Buy a box and open it at once (the lead, Dec 19: the page has both, open now or keep to film). */
-export function buyAndOpenBox(tierId: string): void {
-  updateState((state) => {
-    if (!vanOpen(state)) return withToast(state, SHUT);
-    const paid = pay(state, findBoxTier(tierId).price);
-    if (!paid) return withToast(state, 'Not enough money.');
-    return openFindState(paid, tierId);
   });
 }
 
@@ -268,15 +269,6 @@ export function togglePetAccessory(species: string, accessory: string): void {
 
 /** How many accessories one pet can wear. */
 export const PET_ACCESSORIES_MAX = 2;
-
-/** Set a box aside to film as Unboxing content (one slot, in the Action tab). */
-export function filmBox(tierId: string): void {
-  updateState((state) => {
-    if (!state.van.boxes[tierId] || state.van.toFilm) return state;
-    const boxes = { ...state.van.boxes, [tierId]: state.van.boxes[tierId] - 1 };
-    return withToast({ ...state, van: { ...state.van, boxes, toFilm: tierId } }, 'Ready to film: Action → Content → Unboxing.');
-  });
-}
 
 export function clearLastPull(): void {
   updateState((state) => ({ ...state, van: { ...state.van, lastPull: null } }));

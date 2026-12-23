@@ -15,7 +15,7 @@ import { JOB_SCENE } from '../../data/sceneMap';
 import './shoot.css';
 import { JOBS, type JobDef } from '../../data/actions';
 import { startAction } from '../../game/commands';
-import { describeRequirements, jobPay, meetsRequirements, slotsLeft } from '../../game/selectors';
+import { actionBlockedReason, jobPay, slotsLeft } from '../../game/selectors';
 import { formatMoney } from '../../utils/format';
 import { BackButton, useBackKey } from '../../components/BackButton';
 
@@ -25,14 +25,16 @@ export function JobsTab({ onCommitted }: { onCommitted: () => void }) {
   const selected = JOBS.find((j) => j.id === selectedId);
   // v0.9: Escape goes back to the jobs, like "‹ Jobs".
   useBackKey(Boolean(selected), () => setSelectedId(null));
-  const jobs = JOBS.filter((j) => !j.niche || j.niche === state.player.niche || j.niche === state.player.niche2);
+  // Every job, always; the other niches' own come last, locked (ADR-079).
+  const other = (j: JobDef) => Number(Boolean(j.niche) && j.niche !== state.player.niche && j.niche !== state.player.niche2);
+  const jobs = [...JOBS].sort((a, b) => other(a) - other(b));
 
   if (selected) return <JobDetail job={selected} onBack={() => setSelectedId(null)} onCommitted={onCommitted} />;
 
   return (
     <div className="job-grid">
       {jobs.map((job, i) => {
-        const locked = !meetsRequirements(state.player, job.requires);
+        const locked = actionBlockedReason(state, job.id);
         return (
           <button
             key={job.id}
@@ -40,7 +42,7 @@ export function JobsTab({ onCommitted }: { onCommitted: () => void }) {
             className="job-card lockable"
             data-tut={i === 0 ? 'action.job.first' : undefined}
             onClick={() => setSelectedId(job.id)}
-            title={locked ? `Needs ${describeRequirements(job.requires)}` : job.description}
+            title={locked ? `Locked · ${locked}` : job.description}
           >
             <JobPic job={job} pay={formatMoney(jobPay(state, job))} />
             <strong>{job.name}</strong>
@@ -48,7 +50,7 @@ export function JobsTab({ onCommitted }: { onCommitted: () => void }) {
               <Stat icon="slot" value={job.slots} label="Slots" tone="muted" />
               {job.fans ? <Stat icon="fan" value={`+${job.fans}`} label="Fans" tone="good" /> : null}
             </span>
-            {locked && <LockOverlay why={describeRequirements(job.requires)} />}
+            {locked && <LockOverlay why={locked} />}
           </button>
         );
       })}
@@ -64,7 +66,7 @@ function JobPic({ job, pay }: { job: JobDef; pay: string }) {
 
 function JobDetail({ job, onBack, onCommitted }: { job: JobDef; onBack: () => void; onCommitted: () => void }) {
   const state = useGameState();
-  const locked = !meetsRequirements(state.player, job.requires);
+  const locked = actionBlockedReason(state, job.id);
   const noSlots = job.slots > slotsLeft(state);
 
   function commit(mode: 'manual' | 'auto') {
@@ -87,12 +89,12 @@ function JobDetail({ job, onBack, onCommitted }: { job: JobDef; onBack: () => vo
         <p className="small muted">{job.description}</p>
         {locked && (
           <p className="action-notice small">
-            <strong>Locked.</strong> Needs {describeRequirements(job.requires)}
+            <strong>Locked.</strong> {locked}
           </p>
         )}
         {noSlots && !locked && <p className="action-notice small">Not enough slots left today.</p>}
       </div>
-      <ActionButtons miniGame={job.miniGame} disabled={locked || noSlots} onManual={() => commit('manual')} onAuto={() => commit('auto')} />
+      <ActionButtons miniGame={job.miniGame} disabled={Boolean(locked) || noSlots} onManual={() => commit('manual')} onAuto={() => commit('auto')} />
     </>
   );
 }

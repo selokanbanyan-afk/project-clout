@@ -45,8 +45,9 @@ import { findNiche } from '../../data/niches';
 import { topicsFor } from '../../data/trends';
 import { findBoxTier } from '../../data/van';
 import { DEFAULT_OPTIONS, startAction, tutorialSignal } from '../../game/commands';
+import { boxToFilm } from '../../game/shopping';
 import { assessPost, type Assessment } from '../../game/performance';
-import { acceptedOffers, activeContracts, describeRequirements, heatArrows, contentRequirements, meetsRequirements, slotsLeft } from '../../game/selectors';
+import { acceptedOffers, activeContracts, heatArrows, contentLock, slotsLeft, type ContentLock } from '../../game/selectors';
 import type { ComposerOptions, GameState } from '../../game/types';
 import { BackButton, useBackKey } from '../../components/BackButton';
 import { clearComposerDraft, composerDraft, saveComposerDraft } from './composerDraft';
@@ -59,23 +60,22 @@ type ComposerProps = {
   onOpen: (request: PanelRequest | null) => void;
 };
 
-/** Content types the player can see right now (gifted posts and unboxing appear when available). */
-function visibleContent(state: GameState): ContentDef[] {
-  return CONTENT.filter((c) => {
-    if (c.conditional === 'gifted') return acceptedOffers(state).length > 0;
-    if (c.conditional === 'unboxing') return Boolean(state.van.toFilm);
-    // v0.5: a niche's own content action shows only to that niche (or a secondary niche).
-    if (c.niche) return c.niche === state.player.niche || c.niche === state.player.niche2;
-    return true;
-  });
+/** Every content type, always (ADR-079: locked ones stay, greyed). The other niches' own come last. */
+function contentList(state: GameState): ContentDef[] {
+  const other = (c: ContentDef) => Number(Boolean(c.niche) && c.niche !== state.player.niche && c.niche !== state.player.niche2);
+  return [...CONTENT].sort((a, b) => other(a) - other(b));
 }
+
+/** Where a locked content type can be sorted out. */
+const LOCK_FIX: Record<NonNullable<ContentLock['fix']>, PanelRequest> = {
+  van: { id: 'map', store: 'van' }, creators: { id: 'flaunt', tab: 'discover' }, offers: { id: 'flaunt', tab: 'offers' },
+};
 
 /** Why a content type can't be posted right now (null = it can). */
 function blockedReason(state: GameState, content: ContentDef, offerId?: string): string | null {
-  if (!meetsRequirements(state.player, contentRequirements(state.player, content))) return describeRequirements(contentRequirements(state.player, content));
+  const lock = contentLock(state, content);
+  if (lock) return lock.why;
   if (content.slots > slotsLeft(state)) return 'Not enough slots';
-  if (content.id === 'collab' && !(state.flaunt.collab && state.flaunt.collab.untilDay >= state.player.day)) return 'Ask a creator in Flaunt first (Acquainted or Friend)';
-  if (content.id === 'brand-deal' && !activeContracts(state).some((o) => o.id === offerId)) return 'Sign a brand contract in Flaunt → Inbox → Offers first';
   if (content.id === 'gifted') {
     const offer = acceptedOffers(state).find((o) => o.id === offerId);
     if (offer?.giftItemId && !Object.values(state.wardrobe.equipped).includes(offer.giftItemId)) return `Wear the ${findClothing(offer.giftItemId)?.name}`;
@@ -87,18 +87,19 @@ export function Composer({ onCommitted, onOpen }: ComposerProps) {
   const state = useGameState();
   // v0.9: a draft left for Style (Change outfit) reopens on step 2 (composerDraft.ts).
   const [contentId, setContentId] = useState<string | null>(() => composerDraft(state.player.day, state.day.slotIndex)?.contentId ?? null);
-  const content = visibleContent(state).find((c) => c.id === contentId);
+  const picked = CONTENT.find((c) => c.id === contentId);
+  const content = picked && !contentLock(state, picked) ? picked : undefined;
   // Step 2 (and back to step 1) starts at the top.
   const mark = useRef<HTMLSpanElement>(null);
   useScrollTopOn(mark, contentId);
 
-  if (!content) return <><span ref={mark} hidden /><ContentPicker onPick={setContentId} onCommitted={onCommitted} /></>;
+  if (!content) return <><span ref={mark} hidden /><ContentPicker onPick={setContentId} onCommitted={onCommitted} onOpen={onOpen} /></>;
   return <><span ref={mark} hidden /><Customise key={content.id} content={content} onBack={() => { clearComposerDraft(); setContentId(null); }} onCommitted={onCommitted} onOpen={onOpen} /></>;
 }
 
 // ── Step 1: content type ──
 
-function ContentPicker({ onPick, onCommitted }: { onPick: (id: string) => void; onCommitted: () => void }) {
+function ContentPicker({ onPick, onCommitted, onOpen }: { onPick: (id: string) => void; onCommitted: () => void; onOpen: (r: PanelRequest | null) => void }) {
   const state = useGameState();
   const niche = findNiche(state.player.niche);
   const firstOffer = acceptedOffers(state)[0]?.id;
@@ -108,20 +109,26 @@ function ContentPicker({ onPick, onCommitted }: { onPick: (id: string) => void; 
     <>
       {/* The Action list as on the design boards: a row opens the composer; Auto-post is the row's secondary. */}
       <ul className="rows" aria-label="Content type">
-        {visibleContent(state).map((c) => {
-          const requires = contentRequirements(state.player, c);
-          const locked = !meetsRequirements(state.player, requires);
+        {contentList(state).map((c) => {
+          const lock = contentLock(state, c);
           const offerFor = c.id === 'brand-deal' ? firstContract : firstOffer;
           const blocked = blockedReason(state, c, offerFor);
           const autoOnly = c.manual === false;
-          const auto = locked ? null : assessPost(state, c.id, { ...DEFAULT_OPTIONS, offerId: offerFor }, { kind: 'auto' });
+          const auto = lock ? null : assessPost(state, c.id, { ...DEFAULT_OPTIONS, offerId: offerFor }, { kind: 'auto' });
           const fit = niche.affinity[c.affinityKind];
-          if (locked) {
-            return (
-              <li key={c.id} className="arow lock" data-tut={`action.content.${c.id}`} title={`Needs ${describeRequirements(requires)}`}>
+          if (lock) {
+            const face = (
+              <>
                 <span className="arow__pic"><Icon name={CONTENT_ICON[c.id] ?? 'star'} size={32} /></span>
                 <span className="nm"><Icon name="lock" size={16} />{c.name}</span>
-                <span className="meta"><span className="stat">Unlocks at {describeRequirements(requires)}</span></span>
+                <span className="meta"><span className="stat">{lock.why}{lock.fix && ' ›'}</span></span>
+              </>
+            );
+            // One the player can sort out now opens the place to do it; Back returns here.
+            const fix = lock.fix && LOCK_FIX[lock.fix];
+            return (
+              <li key={c.id} className={`arow lock ${fix ? 'lock--go' : ''}`} data-tut={`action.content.${c.id}`} title={`${c.description} ${lock.why}.`}>
+                {fix ? <button type="button" className="arow__open" onClick={() => onOpen({ ...fix, from: { id: 'action', tab: 'content' } })}>{face}</button> : face}
               </li>
             );
           }
@@ -145,7 +152,7 @@ function ContentPicker({ onPick, onCommitted }: { onPick: (id: string) => void; 
                   {auto && <span className="stat fans" title="Fans (Auto-post estimate)"><Icon name="fan" size={16} /><span className="w-word">Fans </span><b className="up">+{formatRange(auto.range.fans)}</b></span>}
                   {auto && <span className="stat likes" title="Likes (Auto-post estimate)"><Icon name="heart" size={16} /><b>{formatRange(auto.range.likes)}</b></span>}
                   {autoOnly && <span className="stat">Auto-post only</span>}
-                  {c.conditional === 'unboxing' && state.van.toFilm && <span className="stat">{findBoxTier(state.van.toFilm).name}</span>}
+                  {c.id === 'unboxing' && <span className="stat">{findBoxTier(boxToFilm(state) ?? '').name}</span>}
                 </span>
               </button>
               <span className="go">
@@ -181,7 +188,7 @@ function Customise({ content, onBack, onCommitted, onOpen }: CustomiseProps) {
   const offers = content.id === 'brand-deal' ? activeContracts(state) : acceptedOffers(state);
   const kept = composerDraft(state.player.day, state.day.slotIndex);
   const resume = kept?.contentId === content.id ? kept : null;
-  const [options, setOptions] = useState<ComposerOptions>(() => resume?.options ?? { ...DEFAULT_OPTIONS, offerId: offers[0]?.id, topic: content.options.includes('topic') ? topicsFor(content.niche ?? state.player.niche)[0] : undefined });
+  const [options, setOptions] = useState<ComposerOptions>(() => resume?.options ?? { ...DEFAULT_OPTIONS, offerId: offers[0]?.id, boxId: content.id === 'unboxing' ? boxToFilm(state) ?? undefined : undefined, topic: content.options.includes('topic') ? topicsFor(content.niche ?? state.player.niche)[0] : undefined });
   const [spins, setSpins] = useState(0);
   const set = (change: Partial<ComposerOptions>) => setOptions((o) => ({ ...o, ...change }));
 
@@ -191,7 +198,7 @@ function Customise({ content, onBack, onCommitted, onOpen }: CustomiseProps) {
 
   const location = findLocation(options.location);
   const tools = shootTools(state, content, options, match);
-  const [toolId, setTool] = useState<ToolId>((resume?.tool as ToolId | undefined) ?? 'place');
+  const [toolId, setTool] = useState<ToolId>((resume?.tool as ToolId | undefined) ?? (content.id === 'unboxing' ? 'box' : 'place'));
   const tool = tools.find((t) => t.id === toolId) ?? tools[0];
   // v0.9: the draft follows every choice, so leaving for Style (or closing) and coming back keeps it.
   useEffect(() => {
@@ -264,7 +271,7 @@ function Customise({ content, onBack, onCommitted, onOpen }: CustomiseProps) {
         <ComposerScene location={options.location} label={`${location.name}: your character, ${poseName(rigPose)}, ${expression}`} pose={rigPose} expression={expression} video={draft} />
       </div>
 
-      <TrendMeter state={state} content={content} match={match} />
+      <TrendMeter state={state} match={match} />
 
       {/* v0.9: like a camera app: one row of tools, and the open tool's tray of pictures (ShootTools.tsx). */}
       <ToolDock tools={tools} active={tool.id} onPick={setTool} />

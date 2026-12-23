@@ -53,8 +53,6 @@ export type ContentDef = {
   postLabel: string;
   /** Options this content type offers in the composer. */
   options: ('pose' | 'partner' | 'offer' | 'location' | 'music' | 'landmark' | 'topic')[];
-  /** Only shown when something makes it available (a box to film, an accepted offer). */
-  conditional?: 'unboxing' | 'gifted';
   /** false = Automatic only for now (D-07: Short video until its mini-game is designed). */
   manual?: false;
   /** v0.5 (Dec 15): a niche's own content action, shown only to that niche (or a secondary niche). */
@@ -67,14 +65,14 @@ export const CONTENT: ContentDef[] = [
   { id: 'livestream', affinityKind: 'livestream', name: 'Livestream', description: 'Takes more of the day; huge engagement, and drama spreads fastest here.', slots: 2, miniGame: 'Going Live', requires: { tier: 'Rising' }, fans: 3, haters: 2.5, likes: 2, postLabel: 'Stream recap: peak viewers, ♥ hearts, comments', options: ['pose', 'music'] },
   { id: 'collab', affinityKind: 'collab', name: 'Collab', description: "Borrow a partner's audience, along with their baggage.", slots: 1, miniGame: 'In Sync', requires: { tier: 'Rising' }, fans: 2.5, haters: 1.5, likes: 1.8, postLabel: 'A post on both profiles, partner tagged', options: ['partner', 'pose'] },
   { id: 'brand-deal', affinityKind: 'brand-deal', name: 'Brand deal', description: 'Content made for a sponsor. Money first, credibility at stake.', slots: 1, miniGame: 'Storyboard', requires: { tier: 'Influencer' }, fans: 0.4, haters: 1.2, likes: 0.9, postLabel: 'Sponsored post with #ad', options: ['offer', 'pose'] },
-  { id: 'gifted', affinityKind: 'brand-deal', name: 'Gifted post', description: 'An accepted brand offer, due by its day.', slots: 1, miniGame: 'Flat Lay', fans: 0.8, haters: 0.8, likes: 1, postLabel: 'Sponsored post with #ad, brand tagged', options: ['offer', 'pose'], conditional: 'gifted' },
+  { id: 'gifted', affinityKind: 'brand-deal', name: 'Gifted post', description: 'An accepted brand offer, due by its day.', slots: 1, miniGame: 'Flat Lay', fans: 0.8, haters: 0.8, likes: 1, postLabel: 'Sponsored post with #ad, brand tagged', options: ['offer', 'pose'] },
   // v0.5 (decided Dec 15): each niche's own content action. Its "topic" option is what the niche's trends are about.
   { id: 'outfit-transition', affinityKind: 'short-video', niche: 'Fashion', name: 'Outfit transition', description: 'One clap, a new outfit. The style you wear is the topic.', slots: 1, miniGame: 'Quick Change', fans: 1.4, haters: 1.1, likes: 1.15, views: true, postLabel: 'Video post: ▶ views, ♥ likes, comments', options: ['pose', 'location', 'music'] },
   { id: 'game-clip', affinityKind: 'short-video', niche: 'Gaming', name: 'Funny game clip', description: 'Your best (worst) moment, clipped. The genre is the topic.', slots: 1, miniGame: 'Clip That', fans: 1.4, haters: 1.1, likes: 1.15, views: true, postLabel: 'Video post: ▶ views, ♥ likes, comments', options: ['topic', 'pose', 'music'] },
   { id: 'prank-video', affinityKind: 'short-video', niche: 'Comedy', name: 'Prank video', description: 'Pick a prank. Harsh ones trend, and burn.', slots: 1, miniGame: 'Gotcha', fans: 1.5, haters: 1.4, likes: 1.2, views: true, postLabel: 'Video post: ▶ views, ♥ likes, comments', options: ['topic', 'pose', 'location', 'landmark'] },
   { id: 'taste-test', affinityKind: 'short-video', niche: 'Travel', name: 'Taste test', description: 'Eat it, rate it, film it. The dish or place is the topic.', slots: 1, miniGame: 'Too Hot to Handle', fans: 1.4, haters: 1.1, likes: 1.15, views: true, postLabel: 'Video post: ▶ views, ♥ likes, comments', options: ['topic', 'pose', 'location', 'landmark'] },
   { id: 'workout-challenge', affinityKind: 'short-video', niche: 'Sport', name: 'Workout challenge', description: 'Set a challenge, survive it on camera. The workout is the topic.', slots: 1, miniGame: 'Last Rep', fans: 1.4, haters: 1.1, likes: 1.15, views: true, postLabel: 'Video post: ▶ views, ♥ likes, comments', options: ['topic', 'pose', 'location'] },
-  { id: 'unboxing', affinityKind: 'short-video', name: 'Unboxing (filmed)', description: 'Open a mystery box on camera. The rarer the pull, the bigger the reaction.', slots: 1, miniGame: 'Mystery Box', fans: 1.2, haters: 0.8, likes: 1.2, views: true, postLabel: "Video post: ▶ views, ♥ likes, the pull's rarity", options: ['pose'], conditional: 'unboxing' },
+  { id: 'unboxing', affinityKind: 'short-video', name: 'Unboxing', description: 'Open a mystery box on camera. The rarer the pull, the bigger the reaction.', slots: 1, miniGame: 'Mystery Box', fans: 1.2, haters: 0.8, likes: 1.2, views: true, postLabel: "Video post: ▶ views, ♥ likes, the pull's rarity", options: ['pose'] },
 ];
 
 export type ToneId = 'wholesome' | 'neutral' | 'spicy';

@@ -168,6 +168,13 @@
 .e2 .arow .meta .w-word { display: none; }
 .e2 .arow .nm { white-space: nowrap; }
 .e2 .arow.lock .arow__pic .icon { opacity: .4; filter: grayscale(1); }
+/* Locked: darker than the open rows. One the player can sort out now is a button to the place for it. */
+.e2.e2 .rows .arow.lock { background: color-mix(in srgb, var(--surface2) 84%, var(--lock-shade)); }
+.e2.e2 .arow.lock .arow__pic { background: color-mix(in srgb, var(--surface2) 72%, var(--lock-shade)); }
+.e2.e2 .arow.lock :is(.nm, .meta) { color: var(--ink); }
+.e2.e2 .arow.lock.lock--go { display: block; }
+.e2.e2 .arow.lock--go .arow__open { width: 100%; }
+.shoot-card__box { width: 60px; height: 46px; object-fit: contain; image-rendering: pixelated; }
 
 .card-pic { position: relative; display: grid; place-items: center; height: 78px; margin: calc(-1 * var(--space-3)) calc(-1 * var(--space-3)) var(--space-1); overflow: hidden; border-radius: 12px 12px 0 0; background: var(--surface2); }
 .card-pic__tag { position: absolute; right: 6px; bottom: 6px; padding: 3px 9px; border-radius: var(--radius-pill); background: var(--card); color: var(--ink); font: 700 15px/1.1 var(--fb); box-shadow: 0 1px 3px var(--drop); }

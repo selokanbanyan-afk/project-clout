@@ -61,7 +61,7 @@ export function HangoutsTab({ onCommitted, initialPerson }: { onCommitted: () =>
       </div>
 
       <div className="job-grid">
-        {HANGOUT_SPOTS.filter((s) => (date ? s.date : !s.dateOnly)).map((spot) => {
+        {HANGOUT_SPOTS.filter((s) => !date || s.date).map((spot) => {
           const can = spotState(state, who, spot, date);
           // A long hangout can run into the Night that tonight's moderation needs: allowed, but warned.
           const usesNight = can.ok && spot.slots > slotsLeft(state);

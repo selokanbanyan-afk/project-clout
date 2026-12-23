@@ -24,7 +24,7 @@ import {
   type TierName,
   type TroubleType,
 } from '../config/gameConfig';
-import { findAction, type JobDef, type Requirements, type StatChange } from '../data/actions';
+import { findAction, type JobDef, type Requirements, type StatChange, type ContentDef } from '../data/actions';
 import { trendPlaces, type LocationId } from '../data/locations';
 import { brandPiece, findClothing, itemStyles } from '../data/clothing';
 import { OFFERS, findOffer, type OfferDef } from '../data/creators';
@@ -174,6 +174,24 @@ export function describeRequirements(requires?: Requirements): string {
   return parts.join(' · ');
 }
 
+/** Why a content type is locked (null = open), and where the player can sort it out. */
+export type ContentLock = { why: string; fix?: 'van' | 'creators' | 'offers' };
+
+/**
+ * A locked content type stays in the list, greyed, with this reason (ADR-079). Running out of slots is not a
+ * lock: that is about today, not the action.
+ */
+export function contentLock(state: GameState, content: ContentDef): ContentLock | null {
+  if (content.niche && content.niche !== state.player.niche && content.niche !== state.player.niche2) return { why: `${content.niche} niche only` };
+  const requires = contentRequirements(state.player, content);
+  if (!meetsRequirements(state.player, requires)) return { why: `Unlocks at ${describeRequirements(requires)}` };
+  if (content.id === 'unboxing' && !Object.values(state.van.boxes).some((n) => n > 0)) return { why: 'Needs a box from the Van', fix: 'van' };
+  if (content.id === 'collab' && !(state.flaunt.collab && state.flaunt.collab.untilDay >= state.player.day)) return { why: 'Needs a creator who said yes', fix: 'creators' };
+  if (content.id === 'brand-deal' && !activeContracts(state).length) return { why: 'Needs a brand contract', fix: 'offers' };
+  if (content.id === 'gifted' && !acceptedOffers(state).length) return { why: 'Needs a gift offer', fix: 'offers' };
+  return null;
+}
+
 /**
  * Why the game itself refuses to start an action (null = allowed). The interface greys these out too,
  * but the rule lives here so no screen or shortcut can skip it: tier and reputation requirements,
@@ -184,11 +202,9 @@ export function actionBlockedReason(state: GameState, actionId: string): string 
   if (!action) return 'Unknown action';
   const ownNiche = (niche?: string) => !niche || niche === state.player.niche || niche === state.player.niche2;
   if (action.kind === 'content') {
-    if (!ownNiche(action.def.niche)) return `${action.def.niche} only`;
-    const requires = contentRequirements(state.player, action.def);
-    if (!meetsRequirements(state.player, requires)) return describeRequirements(requires);
+    return contentLock(state, action.def)?.why ?? null;
   } else if (action.kind === 'job') {
-    if (!ownNiche(action.def.niche)) return `${action.def.niche} only`;
+    if (!ownNiche(action.def.niche)) return `${action.def.niche} niche only`;
     if (!meetsRequirements(state.player, action.def.requires)) return describeRequirements(action.def.requires);
   } else if (action.kind === 'special') {
     if (!state.specials.includes(actionId)) return 'Not open';
