@@ -20,7 +20,7 @@ import { heatArrows } from '../../game/selectors';
 import type { ActionResult } from '../../game/types';
 import { formatCompact, formatMoneyChange } from '../../utils/format';
 import { FlowFrame } from '../FlowFrame';
-import { HangoutScene, hangoutTitle } from './HangoutScene';
+import { HangoutBond, HangoutScene, hangoutTitle, hangoutWaits } from './HangoutScene';
 import { PostPicture, hasPicture, placeTags, postPlace } from '../../world/PostPicture';
 import { VideoPlayer, playable } from '../../world/VideoPlayer';
 
@@ -72,6 +72,7 @@ export function ResultCard({ result, onOpen }: { result: ActionResult; onOpen: (
 
       {/* What changed, large on a tinted panel: net cash first, then fans, haters and Heat; rewards as chips. */}
       <div className="hero-panel">
+        {result.hangout && !hangoutWaits(result.hangout) && <HangoutBond scene={result.hangout} />}
         {/* v0.9: the numbers count up once the stars have popped (rstar-pop: .15 s + .18 s a star, .45 s each). */}
         <ChangeList change={{ ...result.change, money: net }} moneyLabel={moneyLabel} hero countDelay={result.mode === 'auto' || result.hangout ? 200 : STAR_POP_MS.first + STAR_POP_MS.step * Math.max(0, (result.stars ?? 0) - 1) + STAR_POP_MS.finish} />
         {result.heat && result.heat.length > 0 && (
@@ -91,8 +92,8 @@ export function ResultCard({ result, onOpen }: { result: ActionResult; onOpen: (
       </div>
 
       <div className="row" style={{ gap: 'var(--space-2)', flexWrap: 'wrap' }}>
-        {/* A date with the partner waits for its ending before moving on. */}
-        <Button variant="primary" onClick={continueAfterResult} disabled={Boolean(result.hangout?.endings && !result.hangout.ending)}>Continue</Button>
+        {/* A hangout waits for the player's reaction, a date with the partner for its ending. */}
+        <Button variant="primary" onClick={continueAfterResult} disabled={Boolean(result.hangout && hangoutWaits(result.hangout))}>Continue</Button>
         {post && (
           <Button variant="secondary" onClick={() => { continueAfterResult(); onOpen({ id: 'flaunt', tab: 'mine' }); }}>
             Open in Flaunt

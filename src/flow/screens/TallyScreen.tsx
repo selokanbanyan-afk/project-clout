@@ -1,9 +1,14 @@
 // ─────────────────────────────────────────────────────────────
 // DAILY TALLY (SD 9.5): the end-of-day summary. Likes today, the
 // audience, money in and out (weekly costs on day 7), Heat from the
-// start of the day to now, reputation and archetype. Then sleep.
+// start of the day to now, reputation and archetype, and what tomorrow
+// already holds. Then sleep.
 // ─────────────────────────────────────────────────────────────
 
+import { useGameState } from '../../app/useGameState';
+import { PersonPic } from '../../character/PersonPic';
+import { Icon } from '../../components/Icon';
+import { tomorrowHooks } from '../../game/tomorrow';
 import { Stat } from '../../components/Bits';
 import { Button } from '../../components/Button';
 import { HeatMeter } from '../../components/HeatMeter';
@@ -37,6 +42,8 @@ export function TallyScreen({ tally }: { tally: DayTally }) {
       ...(tally.weeklyCosts ? [['Weekly bills', `−${formatMoney(tally.weeklyCosts)}`] as [string, string]] : []),
     ],
   ];
+  // v0.9 (ADR-080): what tomorrow already holds (game/tomorrow.ts).
+  const hooks = tomorrowHooks(useGameState());
   const heatFrom = heatBandFor(tally.heatStart);
   const heatTo = heatBandFor(tally.heatEnd);
 
@@ -87,6 +94,20 @@ export function TallyScreen({ tally }: { tally: DayTally }) {
           {tally.reputationDrift === 'up' ? '↑ towards Beloved' : tally.reputationDrift === 'down' ? '↓ towards Notorious' : '→ steady'}
         </span>
       </p>
+      {hooks.length > 0 && (
+        <section className="tomorrow" aria-label="Tomorrow">
+          <strong className="tomorrow__cap">Tomorrow</strong>
+          <ul>
+            {hooks.map((h) => (
+              <li key={h.id} className={h.own ? 'is-own' : ''}>
+                <span className="tomorrow__pic">{h.person ? <PersonPic id={h.person} /> : <Icon name={h.icon ?? 'calendar'} size={32} />}</span>
+                <b>{h.title}</b>
+                <span>{h.sub}</span>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
       <div>
         <Button variant="primary" onClick={startNextDay}>Sleep · Start Day {tally.day + 1}</Button>
       </div>

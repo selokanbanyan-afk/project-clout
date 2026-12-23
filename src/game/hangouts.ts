@@ -22,6 +22,7 @@ import { FIRST_DAYS } from '../config/contentConfig';
 import { DAY_SLOTS, REPUTATION_BANDS } from '../config/gameConfig';
 import { BFF_FIRST_POST, BFF_POST_EVERY, BOND_LEVELS, HANGOUT, ROMANCE, type BondLevel } from '../config/socialConfig';
 import { findCreator } from '../data/creators';
+import { HANGOUT_MOMENTS, REACTIONS, findMoment, landing, type HangoutMomentDef } from '../data/hangoutMoments';
 import { HANGOUT_SPOTS, findSpot, type HangoutSpot } from '../data/hangouts';
 import {
   BFF_CHECK_IN, BFF_STORY, BFF_STORY_GAP, BFF_STORY_START, BREAKUP_SENT, HANGOUT_NO, HANGOUT_NO_DANGER, INVITE, MISSED,
@@ -38,7 +39,7 @@ import { seededRng } from './rng';
 import { getFollowers, getHeatBand, getTier } from './selectors';
 import { addBond, bestFriendPerson, bondLevel, bondScore, knowsYou, rivalPerson, roleOf, stanceOf } from './social';
 import { updateState } from './store';
-import type { ComposerOptions, GameState, Romance } from './types';
+import type { ActionResult, ComposerOptions, GameState, Romance } from './types';
 
 const EVENING = DAY_SLOTS.indexOf('Evening');
 
@@ -106,11 +107,12 @@ export function hangoutRefused(state: GameState, id: string): GameState {
  * The hangout happened (called from the one action path in commands.ts): bond, the cost and Burnout cooling,
  * a date counted, a booked invite kept, and maybe a spark.
  */
-export function hangoutOutcome(state: GameState, spot: HangoutSpot, options: ComposerOptions): { state: GameState; change: { money: number; heat: number; trouble: 'Burnout' }; scene: { with: string; spot: string; date: boolean; endings?: boolean; slot: number } } {
+export function hangoutOutcome(state: GameState, spot: HangoutSpot, options: ComposerOptions): { state: GameState; change: { money: number; heat: number; trouble: 'Burnout' }; scene: NonNullable<ActionResult['hangout']> } {
   const who = options.withPerson ?? bestFriendPerson(state).id;
   const day = state.player.day;
   const date = Boolean(options.date && canDate(state, who) && spot.date);
   const booked = bookedWith(state, who);
+  const bondFrom = bondScore(state, who);
   let next = addBond(state, who, spot.bond * (date ? ROMANCE.dateBond : 1) + (booked ? HANGOUT.inviteBond : 0), date ? `Date: ${spot.name}` : `Hung out: ${spot.name}`);
   next = {
     ...next,
@@ -121,14 +123,48 @@ export function hangoutOutcome(state: GameState, spot: HangoutSpot, options: Com
     },
   };
   const r = romanceOf(next);
+  // v0.9: something happens on the way (a date with the partner has its ending instead).
+  const endings = date && r.partner === who ? true : undefined;
+  const moment = endings ? undefined : pickMoment(state, who, spot.id);
+  if (moment) next = { ...next, social: { ...next.social, shared: { ...(next.social.shared ?? {}), [moment.id]: day } } };
   if (date) next = withRomance(next, { dates: { ...r.dates, [who]: (r.dates[who] ?? 0) + 1 } });
   // A spark (seeded): after a hangout that wasn't already a date, with someone who can spark.
   if (!date && canSpark(next, who) && rollFor(day, who, 21) < ROMANCE.sparkChance) next = sendMessage(next, who, 'spark', SPARK);
   return {
     state: next,
     change: { money: -spot.cost, heat: spot.burnout + (date ? ROMANCE.dateBurnout : 0), trouble: 'Burnout' },
-    scene: { with: who, spot: spot.id, date, slot: state.day.slotIndex, endings: date && romanceOf(next).partner === who ? true : undefined },
+    scene: { with: who, spot: spot.id, date, slot: state.day.slotIndex, endings, moment: moment?.id, bondFrom, bondTo: bondScore(next, who) },
   };
+}
+
+/**
+ * The moment this hangout has (v0.9, ADR-080): one of theirs that fits the place and hasn't played lately; new ones
+ * first, in the order they are written. A bad day (`low`) is only shared with a Friend. None left = a plain hangout.
+ */
+export function pickMoment(state: GameState, who: string, spotId: string): HangoutMomentDef | undefined {
+  const seen = state.social.shared ?? {};
+  const fits = HANGOUT_MOMENTS.filter((m) => m.who === who && (!m.spots || m.spots.includes(spotId)) && (!m.low || levelAtLeast(bondScore(state, who), 'Friend')));
+  return fits.find((m) => seen[m.id] === undefined)
+    ?? fits.filter((m) => state.player.day - seen[m.id] >= HANGOUT.momentAgainDays).sort((a, b) => seen[a.id] - seen[b.id])[0];
+}
+
+/** The player reacts to the moment: the bond moves by how it lands, and the player learns something about them. */
+export function reactToMoment(index: number): void {
+  updateState((state) => {
+    if (state.flow.phase !== 'result') return state;
+    const h = state.flow.result.hangout;
+    const moment = findMoment(h?.moment);
+    const choice = moment?.choices[index];
+    if (!h || !moment || !choice || h.pick !== undefined) return state;
+    const how = landing(moment, choice.react);
+    let next = addBond(state, h.with, HANGOUT.moment[how], REACTIONS[choice.react].memory);
+    // A bad day says nothing about what they usually like.
+    if (!moment.low && how !== 'ok') {
+      const known = next.social.learned ?? {};
+      next = { ...next, social: { ...next.social, learned: { ...known, [h.with]: { ...known[h.with], [how === 'love' ? 'loves' : 'hates']: true } } } };
+    }
+    return { ...next, flow: { phase: 'result', result: { ...state.flow.result, hangout: { ...h, pick: index, bondTo: bondScore(next, h.with) } } } };
+  });
 }
 
 // ── Romance ──
@@ -242,7 +278,7 @@ export function chooseDateEnding(ending: 'kiss' | 'hug' | 'goodnight'): void {
     const h = state.flow.result.hangout;
     if (!h?.endings || h.ending) return state;
     const next = addBond(state, h.with, ROMANCE.endings[ending], ending === 'kiss' ? 'A kiss goodnight' : ending === 'hug' ? 'A hug goodnight' : undefined);
-    return { ...next, flow: { phase: 'result', result: { ...state.flow.result, hangout: { ...h, ending } } } };
+    return { ...next, flow: { phase: 'result', result: { ...state.flow.result, hangout: { ...h, ending, bondTo: bondScore(next, h.with) } } } };
   });
 }
 

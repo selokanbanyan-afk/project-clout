@@ -147,3 +147,13 @@
 .e2.e2 .choice .hints { font-size: var(--font-size-body); color: var(--ink); font-weight: 600; }
 /* What happened reads in plain ink: green is for gains only, and many outcomes are bad news. */
 .reward .event__outcome { color: var(--ink); }
+
+/* Tomorrow (v0.9, ADR-080): up to three pictures at the end of the tally. */
+.tomorrow { display: grid; gap: var(--space-2); }
+.tomorrow__cap { font-size: var(--font-size-small); color: var(--mu); }
+.tomorrow ul { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-2); margin: 0; padding: 0; list-style: none; }
+.tomorrow li { display: grid; justify-items: center; align-content: start; gap: 2px; min-width: 0; padding: var(--space-2); border-radius: 14px; background: var(--surface2); text-align: center; font-size: var(--font-size-small); line-height: 1.2; }
+.tomorrow li.is-own { box-shadow: inset 0 0 0 1.5px var(--link); }
+.tomorrow li b { max-width: 100%; overflow-wrap: anywhere; color: var(--ink); }
+.tomorrow li > span:last-child { color: var(--mu); }
+.tomorrow__pic { display: grid; place-items: center; width: 44px; height: 44px; }

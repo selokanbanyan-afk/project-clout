@@ -9,6 +9,8 @@
 import { useState } from 'react';
 import { useGameState } from '../../app/useGameState';
 import { PersonPic } from '../../character/PersonPic';
+import { PERSON_TEMPERAMENT, REACTIONS, TEMPERAMENTS } from '../../data/hangoutMoments';
+import { Icon } from '../../components/Icon';
 import { Chip, LockOverlay, Stat } from '../../components/Bits';
 import { askConfirm } from '../../components/ConfirmDialog';
 import { PlacePic } from '../../components/PlacePic';
@@ -32,6 +34,9 @@ export function HangoutsTab({ onCommitted, initialPerson }: { onCommitted: () =>
   const date = asDate && dating;
   const decline = hangoutDecline(state, who);
   const odds = decline <= ODDS_LINES.yes ? 'yes' : decline >= ODDS_LINES.no ? 'no' : 'maybe';
+  // v0.9: what they love and can't stand, once found out (data/hangoutMoments.ts).
+  const temper = PERSON_TEMPERAMENT[who] ? TEMPERAMENTS[PERSON_TEMPERAMENT[who]] : undefined;
+  const known = state.social.learned?.[who];
   const oddsWords = `${ODDS_WORDS[odds]}${odds === 'no' && getHeatBand(state.player) === 'Danger' ? ': your Heat' : ''}`;
 
   return (
@@ -57,6 +62,12 @@ export function HangoutsTab({ onCommitted, initialPerson }: { onCommitted: () =>
             <button type="button" role="tab" aria-selected={date} className={date ? 'is-on' : ''} onClick={() => setAsDate(true)}>Date 💞</button>
           </div>
         ) : <span />}
+        {temper && (
+          <span className="hang-knows">
+            <span title={known?.loves ? `Loves it when you ${REACTIONS[temper.loves].name.toLowerCase()}` : 'Hang out to find out what they love'}><Icon name="heart" size={16} />{known?.loves ? <><Icon name={REACTIONS[temper.loves].icon} size={16} />{REACTIONS[temper.loves].name}</> : '?'}</span>
+            <span title={known?.hates ? `Can't stand it when you ${REACTIONS[temper.hates].name.toLowerCase()}` : 'Hang out to find out what they can\'t stand'}><Icon name="hater" size={16} />{known?.hates ? <><Icon name={REACTIONS[temper.hates].icon} size={16} />{REACTIONS[temper.hates].name}</> : '?'}</span>
+          </span>
+        )}
         <Chip tone={odds === 'no' ? 'warn' : 'plain'}>{oddsWords}</Chip>
       </div>
 

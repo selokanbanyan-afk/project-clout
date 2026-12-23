@@ -36,6 +36,8 @@ import { useMorning } from './morningState';
 import { newsOpen } from '../game/morningNews';
 import { tutorialActive } from '../game/tutorial';
 import { findCreator } from '../data/creators';
+import { findPerson } from '../data/people';
+import { findSpot } from '../data/hangouts';
 import { NIGHT_INDEX, hasReachedTier, slotsLeft, tierProgress, nextTrendDay } from '../game/selectors';
 import type { GameState } from '../game/types';
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
@@ -141,6 +143,7 @@ export function DayPanel({ onNextAction, onOpen }: { onNextAction: () => void; o
   const openSpecials = SPECIALS.filter((sp) => specials.includes(sp.id));
   const deals = dealsToDeliver(state);
   const offers = offersOpen(state);
+  const plans = left > 0 && !tutorialActive(state) ? (state.social.booked ?? []).filter((b) => b.day === player.day) : [];
   const news = newsOpen(state);
   // While the morning news is up, what it announces waits here and slides in afterwards.
   const { news: newsUp } = useMorning();
@@ -211,6 +214,12 @@ export function DayPanel({ onNextAction, onOpen }: { onNextAction: () => void; o
             <span className="mu">{openSpecials.length > 1 ? `and ${openSpecials.length - 1} more · ` : ''}Action → Special</span>
           </Note>
         )}
+        {/* v0.9 (ADR-080): what last night's Tomorrow strip promised. */}
+        {!newsUp && plans.map((b) => (
+          <Note key={b.who} late={late} index={n++} tone="alert" icon="duo" cap="Hangout today" title={`${findPerson(b.who)?.name ?? b.who} · ${findSpot(b.spot)?.name ?? ''}`} onClick={() => onOpen({ id: 'action', tab: 'hangouts', person: b.who })}>
+            <span className="mu">Action → Hangouts</span>
+          </Note>
+        ))}
         {deals.length > 0 && (
           <Note late={late} index={n++} tone="alert" icon="mail" cap="Brand deal to deliver" title={findBrand(deals[0].brandId)?.name ?? 'Brand deal'} onClick={() => onOpen({ id: 'flaunt', tab: 'offers' })}>
             <span className="mu">{(() => { const e = state.flaunt.offers[deals[0].id]; return e?.dueDay ? `Due by Day ${e.dueDay}` : deals[0].type; })()}{deals.length > 1 ? ` · and ${deals.length - 1} more` : ''}</span>

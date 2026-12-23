@@ -801,3 +801,13 @@ Status values: **Accepted** (team agreed), **Proposed** (awaiting team agreement
 - **Locked actions stay in the list**, darkened, with a lock and the reason: Unboxing, Gifted post, Collab, Brand deal, the other niches' own content and jobs (last in the list), and date-only hangout spots. This replaces the v0.5 rule that hid the other niches' content. Those the player can sort out now are buttons to the right place (the Van, Discover, Offers), and Back returns. Running out of slots is not a lock.
 - **One rule:** `contentLock` (game/selectors.ts) decides, for the list and for `startAction` alike.
 - **Save v18:** a box that was set aside to film goes back to storage.
+
+## ADR-080: Hangouts have a moment, and the tally looks ahead (v0.9)
+- **Status:** Accepted pending review (Dec 23, 2026). The lead: "socializing has no current benefits", "npcs are practically cardboard cutouts with no personality", and the days need more to carry them than sudden events. This is step 1 of the plan; favours and slots that matter are later steps.
+- **Moments** (`data/hangoutMoments.ts`): in a hangout the other person says something and the player picks one of three picture reactions (of six: laugh, argue, cheer, listen, tease, join in). Six people have moments so far: Brian, Sasha, Rio, June, Hugo and Nova. The rest have a plain hangout. The text is placeholder.
+- **Temperaments** decide how a reaction lands, not the choice itself: each of the six people loves one reaction and can't stand another. The Hangouts tab shows what the player has found out. On a bad day (`low`, shared only with a Friend or closer) listening helps and jokes hurt, whoever it is; it teaches nothing about them.
+- **Which one plays** (`pickMoment`): new ones first in the order written, then a repeat only after `HANGOUT.momentAgainDays`. Dates with the partner keep their ending instead.
+- **Bond:** +3, +1 or −2 (`HANGOUT.moment`) on top of the hangout's own. The result shows the change, the level and the way to the next one. Continue waits for the pick.
+- **Tomorrow** (`game/tomorrow.ts`): the tally ends with up to three pictures of what the next day really holds. It is hidden when there is nothing. If the player set something up, at least one picture is theirs. Choices coming back say why, not what; the awards' result is never given away.
+- **Hangout today:** a booked hangout has a card in the day panel.
+- **Save:** `social.shared` and `social.learned` are optional, so the save version stays 18.

@@ -9,3 +9,26 @@
 [data-motion="off"] .hscene__heart, [data-motion="off"] .hscene--kiss::after { animation: none; }
 [data-motion="off"] .hscene--kiss::after { opacity: .85; }
 @container app (max-width: 599px) { .hscene { height: 210px; } }
+
+/* v0.9 (ADR-080): the moment: their line, then three reactions; and what it did for the bond. */
+.hmoment { display: grid; gap: var(--space-3); }
+.hmoment__line { display: flex; align-items: center; gap: var(--space-3); margin: 0; padding: var(--space-2) var(--space-3); border-radius: 14px; background: var(--surface2); color: var(--ink); line-height: 1.35; }
+.hmoment__line .pic { flex: none; }
+.hmoment__picks { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-2); }
+.hmoment__pick { display: grid; justify-items: center; align-content: start; gap: 3px; min-height: 92px; padding: var(--space-2); border: 0; border-radius: 14px; background: var(--card); box-shadow: 0 0 0 1.5px var(--edge); color: var(--ink); font: inherit; line-height: 1.2; text-align: center; cursor: pointer; }
+.hmoment__pick span { font-size: var(--font-size-small); }
+.hmoment__pick:hover { box-shadow: 0 0 0 2px var(--link); }
+.hbond { display: flex; align-items: center; gap: var(--space-3); flex-wrap: wrap; }
+.hbond__meter { flex: 1 1 90px; height: 10px; overflow: hidden; border-radius: 5px; background: var(--line); }
+.hbond__meter i { display: block; height: 100%; border-radius: inherit; background: var(--gain); }
+.hbond.is-up strong { color: var(--gain); }
+.hbox { display: grid; flex: none; gap: var(--space-3); }
+/* A phone on its side: the picture beside the words. */
+@container app (max-height: 479px) {
+  .hbox { grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); align-items: center; }
+  .hscene { height: 126px; }
+  .hscene:only-child { grid-column: 1 / -1; }
+  .hmoment { gap: var(--space-2); }
+  .hmoment__line { padding: var(--space-1) var(--space-2); font-size: var(--font-size-small); }
+  .hmoment__pick { min-height: 76px; padding: var(--space-1); }
+}

@@ -1,0 +1,74 @@
+// ─────────────────────────────────────────────────────────────
+// TOMORROW (v0.9, ADR-080): what the next day already holds, for the
+// strip at the end of the tally. Three pictures at most, and only true
+// things: an empty night shows no strip. Read only.
+//
+// `own` marks what the player set up (a booked hangout, a choice coming
+// back, a post still climbing). If there is one, it always makes the cut.
+// ─────────────────────────────────────────────────────────────
+
+import { STILL_TRENDING, TREND_TIMING } from '../config/contentConfig';
+import { findBrand, findOffer } from '../data/creators';
+import { findEvent } from '../data/events';
+import { findSpot } from '../data/hangouts';
+import { findPerson } from '../data/people';
+import { formatCompact } from '../utils/format';
+import { scheduledFor } from './events';
+import { nextTrendDay, tierProgress } from './selectors';
+import type { GameState } from './types';
+
+export type TomorrowHook = {
+  id: string;
+  /** Someone's face, or a picture. */
+  person?: string;
+  icon?: 'mail' | 'trophy' | 'star' | 'trend' | 'viral' | 'deal' | 'followers' | 'box' | 'calendar';
+  title: string;
+  sub: string;
+  own?: boolean;
+};
+
+export const TOMORROW_MAX = 3;
+/** "Almost there" shows once this share of the way to the next tier is done. */
+const NEAR_TIER = 0.9;
+
+export function tomorrowHooks(state: GameState): TomorrowHook[] {
+  const day = state.player.day + 1;
+  const list: TomorrowHook[] = [];
+  const name = (id: string) => findPerson(id)?.name ?? id;
+
+  for (const b of (state.social.booked ?? []).filter((x) => x.day === day)) {
+    list.push({ id: `hangout-${b.who}`, person: b.who, title: name(b.who), sub: findSpot(b.spot)?.name ?? 'Hangout', own: true });
+  }
+  // A past choice coming back: why, never what.
+  for (const b of state.booked.filter((x) => x.day <= day).slice(0, 1)) {
+    list.push({ id: `back-${b.id}`, icon: 'mail', title: '?', sub: findEvent(b.id)?.because ?? 'Something you started', own: true });
+  }
+  for (const id of scheduledFor(state, day).slice(0, 1)) {
+    // The Flaunties keep their secrets: no card title, only that it is awards time.
+    const award = id.startsWith('flaunties');
+    const night = ['flaunties-won', 'flaunties-lost', 'flaunties-bought'].includes(id);
+    list.push({ id: `date-${id}`, icon: award ? 'trophy' : 'calendar', title: award ? (night ? 'Awards night' : id === 'flaunties-nominated' ? '?' : 'The Flaunties') : findEvent(id)?.title ?? '?', sub: id === 'flaunties-nominated' ? 'A gold envelope' : 'On the calendar' });
+  }
+  const applied = Object.entries(state.flaunt.offers).find(([, e]) => e.status === 'applied');
+  if (applied) list.push({ id: 'brand', icon: 'mail', title: findBrand(findOffer(applied[0])?.brandId ?? '')?.name ?? 'A brand', sub: 'Will answer', own: true });
+  for (const [id, r] of Object.entries(state.social.requests ?? {})) {
+    if ('answerDay' in r && r.answerDay <= day) { list.push({ id: `follow-${id}`, person: id, title: name(id), sub: 'Will answer', own: true }); break; }
+  }
+  const due = Object.entries(state.flaunt.offers).find(([, e]) => (e.status === 'accepted' || e.status === 'active') && e.dueDay === day);
+  if (due) list.push({ id: 'due', icon: 'deal', title: findBrand(findOffer(due[0])?.brandId ?? '')?.name ?? 'Brand deal', sub: 'Last day to deliver' });
+  const collab = state.flaunt.collab;
+  if (collab && collab.untilDay >= day) list.push({ id: 'collab', person: collab.creatorId, title: name(collab.creatorId), sub: 'Ready to collab', own: true });
+  if (state.flaunt.feed.some((p) => p.author === 'player' && p.stillTrending && day - p.day >= 1 && day - p.day <= STILL_TRENDING.days)) {
+    list.push({ id: 'climbing', icon: 'viral', title: 'Your post', sub: 'Still climbing', own: true });
+  }
+  if (!state.trend.tag && nextTrendDay(state) === day) list.push({ id: 'trend', icon: 'trend', title: 'New trend', sub: 'Starts' });
+  else if (state.trend.tag && state.trend.dayOfTrend === TREND_TIMING.lastsDays - 1) list.push({ id: 'trend', icon: 'trend', title: `#${state.trend.tag}`, sub: 'Last day' });
+  const tier = tierProgress(state.player);
+  if (tier.next && tier.fraction >= NEAR_TIER) list.push({ id: 'tier', icon: 'followers', title: tier.next, sub: `${formatCompact(tier.needed)} to go`, own: true });
+  if (Object.values(state.van.boxes).some((n) => n > 0)) list.push({ id: 'box', icon: 'box', title: 'Your box', sub: 'Still shut', own: true });
+
+  const top = list.slice(0, TOMORROW_MAX);
+  const mine = list.find((h) => h.own);
+  if (mine && !top.some((h) => h.own)) top[top.length - 1] = mine;
+  return top;
+}

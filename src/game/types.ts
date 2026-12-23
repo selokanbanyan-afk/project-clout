@@ -207,6 +207,10 @@ export type Social = {
   inbox?: InboxMessage[];
   /** S4: the day the player last spent time with each person (once a day). */
   hungOut?: Record<string, number>;
+  /** v0.9 (ADR-080): the day each hangout moment last played, by moment id (data/hangoutMoments.ts). */
+  shared?: Record<string, number>;
+  /** v0.9: what the player has found out about people: the reaction they love, the one they can't stand. */
+  learned?: Record<string, { loves?: boolean; hates?: boolean }>;
   /** S4: hangouts booked through invites (for one day each). */
   booked?: { who: string; day: number; spot: string }[];
   /** S4: dating. */
@@ -352,7 +356,7 @@ export type ActionResult = {
   pull?: Van['lastPull'];
   tierReached?: string;
   /** M11 S4: a hangout or date, for the scene; `ending` is picked on a date with the partner (Kiss, Hug, Goodnight). */
-  hangout?: { with: string; spot: string; date: boolean; endings?: boolean; ending?: string; /** v0.8: the day slot it happened in (the result shows after the slot moves on). */ slot?: number };
+  hangout?: { with: string; spot: string; date: boolean; endings?: boolean; ending?: string; /** v0.8: the day slot it happened in (the result shows after the slot moves on). */ slot?: number; /** v0.9: the moment that plays (data/hangoutMoments.ts) and the choice picked. */ moment?: string; pick?: number; /** v0.9: the bond before and after. */ bondFrom?: number; bondTo?: number };
 };
 
 export type DayTally = {

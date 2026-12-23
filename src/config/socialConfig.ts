@@ -129,6 +129,10 @@ export const HANGOUT = {
   /** Accepting an invite and then going: +1 bond; missing a booked hangout: −3. */
   inviteBond: 1,
   missedBond: -3,
+  /** v0.9 (ADR-080): what the reaction picked in a hangout's moment does to the bond, by how it lands. */
+  moment: { love: 3, ok: 1, hate: -2 },
+  /** A moment already seen can come back after this many days. */
+  momentAgainDays: 14,
   /** Each Morning, a Friend or closer may invite you at this chance (one invite a day at most). */
   inviteChance: 0.12,
 };

@@ -35,6 +35,7 @@ The look is **Netspace Smooth** (ADR-048): `src/styles/netspace.css`, loaded las
 - Locked items use `<LockOverlay why="…" />` on a `lockable` parent: greyed layer, centred lock, short requirement; never shift the layout.
 - Every action uses `components/ActionButtons`: Manual (primary) with Automatic directly below, labelled only "Reduced rewards".
 - Past choices come back: a choice leaves a `flag`, and `data/callbacks.ts` says which card it brings and when (the card's `because` line says why). Days 12 to 20 follow one planned story, the Flaunties (`data/flaunties.ts`; ADR-078).
+- Hangout moments are in `data/hangoutMoments.ts`: a person's temperament decides how a reaction lands, never the single choice. The tally's Tomorrow strip (`game/tomorrow.ts`) shows only things that are really coming (ADR-080).
 - Event choices show hint arrows (▲/▼, `?`, `↻`), never exact numbers except fixed money.
 - The profile picture (`player.avatar`) is separate from the character.
 - Mark undecided things with `<Open>` from `components/Bits.tsx`. Fictional names only.
@@ -46,7 +47,7 @@ Testers play on Cloudflare (the Worker `project-clout-playtest`, static files fr
 
 ## Stack
 
-React 19 + TypeScript + Vite. Plain CSS with design tokens. No router, no state library, no CSS framework, no Phaser (the character uses the package runtime on a canvas). Vitest for tests. Decisions are in `docs/ARCHITECTURE_DECISIONS.md` (ADR-001 to ADR-079).
+React 19 + TypeScript + Vite. Plain CSS with design tokens. No router, no state library, no CSS framework, no Phaser (the character uses the package runtime on a canvas). Vitest for tests. Decisions are in `docs/ARCHITECTURE_DECISIONS.md` (ADR-001 to ADR-080).
 
 ## Rules
 

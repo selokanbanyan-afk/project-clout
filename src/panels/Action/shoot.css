@@ -195,3 +195,8 @@
 .bubbles li { align-self: flex-start; max-width: 92%; padding: 7px 12px; border-radius: 14px 14px 14px 4px; background: var(--card); box-shadow: 0 0 0 1.5px var(--line); font-size: var(--font-size-small); }
 .bubbles li:nth-child(even) { align-self: flex-end; border-radius: 14px 14px 4px 14px; }
 .bubbles strong { display: block; font-size: 11px; color: var(--mu); }
+
+/* Hangouts: what you know about them (v0.9, ADR-080). */
+.hang-bar { flex-wrap: wrap; }
+.hang-knows { display: inline-flex; flex-wrap: wrap; gap: var(--space-1) var(--space-3); margin-right: auto; font-size: var(--font-size-small); }
+.hang-knows > span { display: inline-flex; align-items: center; gap: 4px; }
