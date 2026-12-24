@@ -206,7 +206,7 @@ html[data-motion='reduced'] .e2 .well.hit, html[data-motion='off'] .e2 .well.hit
 @container app (min-width: 600px) { .e2[data-presentation="app"] .hud { opacity: 0; transition: opacity var(--motion-screen) ease, visibility 0s linear var(--motion-screen); } }
 html[data-motion="reduced"] .e2.e2[data-presentation] :is(.side, .stage, .hud) { transition-duration: 120ms, 0s; transition-delay: 0s, 120ms; }
 /* Tablet portrait has no left column: a sheet takes the Studio and day rows; the status rows stay */
-@container app (min-width: 600px) and (max-width: 839px) {
+@container app (min-width: 600px) and (max-width: 839px) and (min-height: 480px) {
   .e2 .app > .panel--sheet { grid-row: 3 / -2; grid-column: 1 / -1; }
   .e2[data-presentation="sheet"] :is(.side, .stage) { visibility: hidden; transition: visibility 0s linear var(--motion-sheet); }
 }
@@ -282,8 +282,9 @@ html[data-motion="reduced"] .e2.e2[data-presentation] :is(.side, .stage, .hud) {
   .e2 .app { grid-template-columns: minmax(0, 1fr) 460px; }
   .e2[data-presentation="sheet"] .app { grid-template-columns: minmax(0, 1fr) 460px; }
 }
-/* Tablet portrait: the day strip, then the notifications side by side when the screen is tall enough */
-@container app (min-width: 600px) and (max-width: 839px) {
+/* Tablet portrait: the day strip, then the notifications side by side when the screen is tall enough.
+   v0.9 mobile: not on short screens, where these rows overrode the landscape grid (phones held sideways). */
+@container app (min-width: 600px) and (max-width: 839px) and (min-height: 480px) {
   .e2 .app { grid-template-rows: auto auto minmax(260px, 1fr) auto auto; }
   .e2 .side { overflow: visible; }
   .e2 .notes { display: none; }

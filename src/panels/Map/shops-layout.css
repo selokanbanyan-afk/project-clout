@@ -39,7 +39,7 @@
 .ct-shops .cs-actions { margin-top: auto; flex-wrap: wrap; }
 
 /* Narrow or short screens (phones): the two windows stack and the page scrolls. */
-@media (max-width: 760px) or (max-height: 480px) {
+@container app (max-width: 760px) or (max-height: 480px) {
   .ct-shops.cs-page { overflow-y: auto; }
   .ct-shops .cs-main { flex-direction: column; flex: none; }
   .ct-shops .cs-left { width: auto; }
@@ -85,7 +85,7 @@
 .ct-shops .cs-perk { padding: 2px 8px; font-size: 11.5px; gap: 4px; border-radius: 9px; }
 .ct-shops .cs-legacy { display: flex; flex-direction: column; gap: var(--space-3); }
 
-@media (max-width: 760px) or (max-height: 480px) {
+@container app (max-width: 760px) or (max-height: 480px) {
   .ct-shops .cs-left.cs-wide { width: auto; }
   .ct-shops .cs-gearrow { flex: none; overflow-x: auto; }
   .ct-shops .cs-gearrow > .cs-it { flex: 0 0 92px; }
@@ -139,7 +139,7 @@
 .ct-shops .cs-shutlock__badge { display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 18px 26px; border-radius: 20px; background: var(--pd); color: var(--ontext); box-shadow: var(--moulded); }
 .ct-shops .cs-shutlock__badge b { font-family: var(--num); font-size: 18px; white-space: nowrap; }
 /* On a phone the page scrolls, not the window: the lock rides along in the middle of the screen. */
-@media (max-width: 760px) or (max-height: 480px) {
+@container app (max-width: 760px) or (max-height: 480px) {
   .ct-shops .cs-shutlock { display: block; padding-top: 18vh; }
   .ct-shops .cs-shutlock__badge { position: sticky; top: 38vh; width: max-content; margin: 0 auto; }
 }
@@ -179,11 +179,11 @@
 .ct-shops .cs-tabs { grid-auto-rows: 1fr; }
 .ct-shops .cs-fval > .cs-sm { font-size: 12px; }
 /* The buy button never scrolls out of sight: it stays at the foot of the details window. */
-@media (min-width: 761px) and (min-height: 481px) {
+@container app (min-width: 761px) and (min-height: 481px) {
   .ct-shops .cs-left .cs-body > .cs-actions { position: sticky; bottom: 0; z-index: 2; margin-inline: -14px; margin-bottom: -14px; padding: 10px 14px 14px; background: var(--card); box-shadow: 0 -8px 12px -10px var(--ink); }
 }
 /* Phone: "Others in this tier" cards stack under their label, picture left, name and price right. */
-@media (max-width: 760px) or (max-height: 480px) {
+@container app (max-width: 760px) or (max-height: 480px) {
   .ct-shops .cs-row:has(> .cs-samecard) { flex-wrap: wrap; }
   .ct-shops .cs-row:has(> .cs-samecard) > .cs-sm { width: 100% !important; }
   .ct-shops .cs-samecard { flex: 1 1 100%; min-width: 0; }
@@ -198,7 +198,7 @@
 @keyframes cs-cashpop { 0% { opacity: 0; transform: translateY(-6px) scale(.9); } 10% { opacity: 1; transform: none; } 80% { opacity: 1; } 100% { opacity: 0; transform: translateY(4px); } }
 [data-motion-paused] .ct-shops .cs-cashdelta, .ct-shops.cs-calm .cs-cashdelta { animation: none; }
 /* On a phone the status row already shows Cash. */
-@media (max-width: 760px) or (max-height: 480px) { .ct-shops .cs-cash { display: none; } }
+@container app (max-width: 760px) or (max-height: 480px) { .ct-shops .cs-cash { display: none; } }
 
 /* A buy button the player cannot afford says how much is missing, on a tag at its edge (no layout shift). */
 .ct-shops .cs-gel { position: relative; }
@@ -211,7 +211,7 @@
 .ct-shops .cs-gearrow .cs-it { overflow: hidden; }
 /* In a crowded equipment row the picture gives way first, so name and price always fit. */
 .ct-shops .cs-gearrow .cs-it .cs-pic { flex: 0 1 var(--pic, 56px); height: auto; min-height: 30px; }
-@media (max-width: 760px) or (max-height: 480px) {
+@container app (max-width: 760px) or (max-height: 480px) {
   /* Phone: every equipment card the same height, whatever its name. */
   .ct-shops .cs-gearrow > .cs-it { height: 116px; }
 }
@@ -238,6 +238,6 @@
 .ct-shops .cs-hd { background: none; box-shadow: none; height: 44px; padding: 0 var(--space-1); }
 @container app (max-width: 599px) { .ct-shops .cs-hd { height: 40px; } }
 /* Phones hide the header's glass labels and cash (the status row shows it): an empty header row goes too. */
-@media (max-width: 760px) or (max-height: 480px) {
+@container app (max-width: 760px) or (max-height: 480px) {
   .ct-shops .cs-hd:not(:has(.cs-seg, .cs-lcd, .cs-shutchip, .small)) { display: none; }
 }

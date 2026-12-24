@@ -24,6 +24,7 @@
 import { speak } from '../audio/engine';
 import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode, type RefObject } from 'react';
 import { useGameState } from '../app/useGameState';
+import { rootZoom } from '../app/viewportFix';
 import { askConfirm } from '../components/ConfirmDialog';
 import { PersonFace } from '../character/PersonPic';
 import { CHAPTER_1 } from '../data/story/chapterCards';
@@ -64,11 +65,21 @@ function findTarget(id: string): Element | null {
   return null;
 }
 
+/** A box in CSS pixels. Under the Desktop-site fix's page zoom (app/viewportFix.ts) measured boxes are in
+ *  screen pixels, and the pop-ups' left/top would be multiplied by the zoom again. */
+function cssBox(r: DOMRect): DOMRect {
+  const z = rootZoom();
+  return z === 1 ? r : new DOMRect(r.x / z, r.y / z, r.width / z, r.height / z);
+}
+/** The window's size in CSS pixels (see cssBox). */
+const viewW = () => window.innerWidth / rootZoom();
+const viewH = () => window.innerHeight / rootZoom();
+
 /** A target's box on screen, or null when it isn't showing (a wrapper's first child stands in for it). */
 function boxOf(el: Element): DOMRect | null {
   let r = el.getBoundingClientRect();
   if ((!r.width || !r.height) && el.firstElementChild) r = el.firstElementChild.getBoundingClientRect();
-  return r.width && r.height ? r : null;
+  return r.width && r.height ? cssBox(r) : null;
 }
 
 /** The deepest target of a step that is on screen (the pointer moves on as the player goes in). */
@@ -103,7 +114,7 @@ function visibleBox(el: Element): DOMRect | null {
   for (let a = el.parentElement; a && a !== document.body; a = a.parentElement) {
     const o = getComputedStyle(a);
     if (!/(auto|scroll|hidden)/.test(o.overflowY + o.overflowX)) continue;
-    const c = a.getBoundingClientRect();
+    const c = cssBox(a.getBoundingClientRect());
     left = Math.max(left, c.left); top = Math.max(top, c.top); right = Math.min(right, c.right); bottom = Math.min(bottom, c.bottom);
   }
   return right - left > 2 && bottom - top > 2 ? new DOMRect(left, top, right - left, bottom - top) : null;
@@ -163,19 +174,22 @@ export function TutorialLayer() {
 /** Inside the Studio window when it shows; otherwise along the bottom, above the navigation. */
 function cardPlace(): CSSProperties {
   const stage = document.querySelector('.e2 .app > .stage');
-  const r = stage?.getBoundingClientRect();
+  const screenBox = stage?.getBoundingClientRect();
   // What is on top there, leaving out the tutorial's own layer (the card itself sits on that spot).
-  const hit = r && document.elementsFromPoint(r.left + r.width / 2, r.bottom - 40).find((el) => !el.closest('.tl-card, .tl-tip'));
+  // elementsFromPoint takes screen pixels; the card's place below is in CSS pixels (cssBox).
+  const hit = screenBox && document.elementsFromPoint(screenBox.left + screenBox.width / 2, screenBox.bottom - 40 * rootZoom()).find((el) => !el.closest('.tl-card, .tl-tip'));
+  const r = screenBox && cssBox(screenBox);
   const open = r && r.width > 300 && hit && stage!.contains(hit);
   if (open) {
     const width = Math.min(560, r.width - 24);
     // Above the Studio's corner shortcuts (Style, Home, Equipment), which stay usable.
-    return { left: r.left + (r.width - width) / 2, width, bottom: window.innerHeight - r.bottom + 50 };
+    return { left: r.left + (r.width - width) / 2, width, bottom: viewH() - r.bottom + 50 };
   }
-  const nav = document.querySelector('.e2 .nav')?.getBoundingClientRect();
-  const above = nav && nav.width > nav.height && nav.top > window.innerHeight * 0.6 ? window.innerHeight - nav.top + 12 : 16;
-  const width = Math.min(560, window.innerWidth - 16);
-  return { left: (window.innerWidth - width) / 2, width, bottom: above };
+  const navBox = document.querySelector('.e2 .nav')?.getBoundingClientRect();
+  const nav = navBox && cssBox(navBox);
+  const above = nav && nav.width > nav.height && nav.top > viewH() * 0.6 ? viewH() - nav.top + 12 : 16;
+  const width = Math.min(560, viewW() - 16);
+  return { left: (viewW() - width) / 2, width, bottom: above };
 }
 
 // ── The talk card ──
@@ -310,20 +324,21 @@ function TalkCard({ state, stepId, after }: { state: GameState; stepId: Tutorial
 
 /** The bubble sits above its target (below when there is no room, beside a tall rail), with its tail on that side. */
 function calloutPlace(r: DOMRect | null): { style: CSSProperties; side: 'above' | 'below' | 'right' | 'free'; tail: number } {
-  const width = Math.min(360, window.innerWidth - 16);
+  const width = Math.min(360, viewW() - 16);
   if (!r) {
-    const nav = document.querySelector('.e2 .nav')?.getBoundingClientRect();
-    const bottom = nav && nav.width > nav.height ? window.innerHeight - nav.top + 14 : 16;
-    return { style: { left: (window.innerWidth - width) / 2, bottom, width }, side: 'free', tail: 0 };
+    const navBox = document.querySelector('.e2 .nav')?.getBoundingClientRect();
+    const nav = navBox && cssBox(navBox);
+    const bottom = nav && nav.width > nav.height ? viewH() - nav.top + 14 : 16;
+    return { style: { left: (viewW() - width) / 2, bottom, width }, side: 'free', tail: 0 };
   }
   const cx = r.left + r.width / 2;
-  if (r.height > r.width * 0.8 && r.left < 120 && r.right + width + 24 < window.innerWidth) {
+  if (r.height > r.width * 0.8 && r.left < 120 && r.right + width + 24 < viewW()) {
     return { style: { left: r.right + 18, top: Math.max(8, r.top + r.height / 2 - 30), width }, side: 'right', tail: 30 };
   }
-  const left = Math.max(8, Math.min(window.innerWidth - width - 8, cx - width / 2));
+  const left = Math.max(8, Math.min(viewW() - width - 8, cx - width / 2));
   const tail = Math.max(18, Math.min(width - 18, cx - left));
   return r.top > 110
-    ? { style: { left, bottom: window.innerHeight - r.top + 26, width }, side: 'above', tail }
+    ? { style: { left, bottom: viewH() - r.top + 26, width }, side: 'above', tail }
     : { style: { left, top: r.bottom + 26, width }, side: 'below', tail };
 }
 

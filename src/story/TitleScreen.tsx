@@ -12,12 +12,13 @@
 //   opens the game's Settings sheet over the title. Enter presses the
 //   primary button. In dev builds a small button opens the Day 6 demo.
 // - Continue: the menu lifts away and the game comes in part by part
-//   (v0.9: the fade-through in app/front.ts; times from motion.json).
+//   (v0.9: the fade-through in app/front.ts; times from motion.json),
+//   after the game loader if anything is still loading (ADR-081).
 // ─────────────────────────────────────────────────────────────
 
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { confirmNewGame } from '../app/newGame';
-import { hideTitle, showColdOpen } from '../app/front';
+import { enterGame } from '../app/preload';
 import { useGameState } from '../app/useGameState';
 import { THEMES, applyTheme, useUiSettings } from '../app/uiSettings';
 import type { PanelRequest } from '../app/panelTypes';
@@ -26,6 +27,7 @@ import { Avatar } from '../components/Avatar';
 import { Icon } from '../components/Icon';
 import { kitWardrobe } from '../data/character';
 import { resetGame } from '../game/commands';
+import { createInitialState } from '../game/store';
 import { beginSaving, hasSave } from '../game/save';
 import MOTION from '../assets/ui/motion.json';
 import { calendar, getTier } from '../game/selectors';
@@ -79,14 +81,16 @@ export function TitleScreen({ onOpen }: { onOpen: (r: PanelRequest | null) => vo
   };
 
   // v0.9: each one fades through (app/front.ts); what changes the game happens at the switch, out of sight.
-  const newGame = () => confirmNewGame(() => showColdOpen(() => onOpen(null)));
-  const resume = () => hideTitle(() => onOpen(null));
-  const demo = () => hideTitle(() => { resetGame('demo'); beginSaving(); onOpen(null); });
+  // ADR-081: through the game loader first, unless everything it needs is already there (app/preload.ts).
+  const newGame = () => confirmNewGame(() => enterGame('new', () => onOpen(null)));
+  const resume = () => enterGame('continue', () => onOpen(null));
+  const demo = () => enterGame('continue', () => { resetGame('demo'); beginSaving(); onOpen(null); }, createInitialState('demo'));
   const primary = saved ? resume : newGame;
 
   // Enter presses the primary button; Escape closes the theme list.
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
+      if (e.repeat) return; // a key held down from the loader's "Tap to start" doesn't press Continue too
       if (e.key === 'Escape' && themes) { e.preventDefault(); setThemes(false); }
       if (e.key === 'Enter' && !themes && !(e.target instanceof HTMLButtonElement) && !document.querySelector('.app > .panel, [role="alertdialog"]')) { e.preventDefault(); primary(); }
     };

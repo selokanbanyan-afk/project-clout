@@ -209,6 +209,9 @@ export const MUSIC: Record<MusicId, TrackDef> = {
   celebration: { file: 'celebration.mp3', gain: 1 },
 }
 
+/** Once the game is in, the other tracks' files start downloading this long after (ms; ADR-081). */
+export const REST_OF_MUSIC_AFTER_MS = 5000;
+
 /** Cross-fade between two tracks (ms). */
 export const MUSIC_FADE_MS = 1500;
 /** How quickly the music dips and comes back for ducking (seconds, a time constant). */

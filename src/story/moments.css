@@ -19,4 +19,4 @@
 .mo-go { min-width: 200px; min-height: 52px; font-size: 17px; animation: st-up .35s .55s both; }
 @keyframes mo-slam { from { opacity: 0; transform: scale(2.4) rotate(-3deg); } }
 .st--moment.is-still :is(.mo-title span, .mo-kicker, .mo-body, .mo-go) { animation: none; }
-@media (max-width: 520px) { .mo-card { gap: 12px; } .mo-body { padding: 14px 16px; } }
+@container app (max-width: 520px) { .mo-card { gap: 12px; } .mo-body { padding: 14px 16px; } }

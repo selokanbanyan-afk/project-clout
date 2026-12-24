@@ -150,15 +150,16 @@
 .st.is-still .st-bar { animation: none; }
 
 /* ── Phones ── */
-@media (max-width: 560px) {
+@container app (max-width: 560px) {
   .st-bar { height: 4vh; }
   .st-top { top: calc(4vh + 10px); }
   .st-panel { bottom: calc(4vh + 10px); grid-template-columns: 1fr; padding: 14px; }
   .st-next { justify-self: end; }
-  .st-live { top: calc(4vh + 10px); }
+  /* v0.9 mobile: under the Title and Skip buttons, which share the top edge on a narrow screen */
+  .st-live { top: calc(4vh + 54px); }
   .st-hearts { bottom: 260px; }
 }
-@media (max-height: 480px) {
+@container app (max-height: 480px) {
   .st-bar { height: 0; }
   .st-top { top: 10px; }
   .st-panel { bottom: 10px; width: min(680px, calc(100% - 24px)); padding: 10px 14px; gap: 6px 14px; }

@@ -15,6 +15,11 @@ describe('musicFor', () => {
     expect(musicFor(null, 'creator', s).track).toBe('title');
   });
 
+  it('loaders: silent before the first tap, the title carries on quietly while the game loads', () => {
+    expect(musicFor('boot', null, s).track).toBeNull();
+    expect(musicFor('loading', null, s)).toEqual({ track: 'title', duck: true });
+  });
+
   it('the Studio by day and night; panels keep the Studio music', () => {
     expect(musicFor(null, null, at(0)).track).toBe('studio-day');
     expect(musicFor(null, 'flaunt', at(2)).track).toBe('studio-day');

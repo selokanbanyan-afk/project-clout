@@ -15,6 +15,8 @@
 //   moment always looks the same (a frozen frame, a still for Reduced
 //   motion, the contact sheet). Slow motion slows the "story time" that
 //   people and effects use; the camera keeps real time.
+// - v0.9 (mobile): a frozen frame (motion Off, a held still) is drawn again when the page shows
+//   again (iOS can throw a canvas's pixels away while it is hidden) or its canvas comes back.
 // ─────────────────────────────────────────────────────────────
 
 import { playCue } from '../../audio/engine';
@@ -92,6 +94,22 @@ const EASE = {
 };
 const DT = 1000 / 60;
 
+/** v0.9 (mobile): the stages made so far (weakly held: a stage nobody keeps goes away as before). */
+const stages = new Set<WeakRef<Stage>>();
+let listening = false;
+function redrawStages(): void {
+  if (document.visibilityState === 'hidden') return;
+  for (const ref of stages) { const st = ref.deref(); if (st) st.redraw(); else stages.delete(ref); }
+}
+function remember(st: Stage, canvas: HTMLCanvasElement): void {
+  stages.add(new WeakRef(st));
+  canvas.addEventListener('contextrestored', redrawStages);
+  if (listening || typeof window === 'undefined') return;
+  listening = true;
+  document.addEventListener('visibilitychange', redrawStages);
+  window.addEventListener('pageshow', redrawStages);
+}
+
 export class Stage {
   /** The frame's size in its own pixels, and how many screen pixels each one takes. */
   W = 480; H = 270; scale = 1;
@@ -114,6 +132,12 @@ export class Stage {
   constructor(private canvas: HTMLCanvasElement) {
     this.ctx = canvas.getContext('2d')!;
     this.half = makeCanvas(1, 1);
+    remember(this, canvas);
+  }
+
+  /** v0.9 (mobile): a frozen frame on screen is drawn again (a playing card draws on its next frame anyway). */
+  redraw(): void {
+    if (this.frozen !== null && this.tl && this.canvas.isConnected) this.draw();
   }
 
   /** Fits the frame to a box (CSS pixels): the largest whole-number enlargement whose frame is at most 270 tall. */

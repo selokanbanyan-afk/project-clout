@@ -1,7 +1,12 @@
 // ─────────────────────────────────────────────────────────────
 // THE FRONT (M13): what is shown in front of the game screen.
 //
+//   'boot'     – the main-menu loader (ADR-081): only the first time the page opens, before the
+//                title. It ends on "Tap to start" (the gesture browsers need for sound); that tap
+//                goes straight to the title (bootToTitle: the loader fades itself out over it).
 //   'title'    – the title screen: Continue, New Game, Settings. Shown every time the game opens.
+//   'loading'  – the game loader (ADR-081): after New Game or Continue, until the music, the
+//                scenes, the story's pictures and the room are ready (app/preload.ts).
 //   'coldOpen' – the story before the creator ("Overboard"); then the creator opens.
 //   'bridge'   – after the creator's Start Day 1: "You wake up in Brian's spare room…"
 //   null       – the game itself.
@@ -27,7 +32,7 @@
 import { useSyncExternalStore } from 'react';
 import MOTION from '../assets/ui/motion.json';
 
-export type Front = 'title' | 'coldOpen' | 'bridge' | null;
+export type Front = 'boot' | 'title' | 'loading' | 'coldOpen' | 'bridge' | null;
 export type CurtainTone = 'night' | 'dawn' | 'clear';
 export type Curtain = { tone: CurtainTone; phase: 'cover' | 'reveal' } | null;
 
@@ -35,7 +40,11 @@ const T = MOTION.transitions_v09;
 /** How long the game's staggered entrance runs (five parts, 50 ms apart, then one scene fade). */
 const ENTER_MS = T.scene_ms + 5 * 50 + 200;
 
-let front: Front = 'title';
+let front: Front = 'boot';
+/** The main-menu loader fading out over the title after its tap (it is no longer the front by then). */
+let bootLeaving = false;
+/** Where the game loader goes when it is done, and what runs at that switch. */
+let afterLoading: { to: 'coldOpen' | null; then?: () => void } | null = null;
 let curtain: Curtain = null;
 /** How the last cold open ended, for the creator's Start Day 1 (Brian recaps if it was skipped). */
 let coldOpen: 'seen' | 'skipped' = 'seen';
@@ -73,6 +82,9 @@ function setNow(next: Front): void {
 
 function toneFor(from: Front, to: Front): CurtainTone {
   if (from === 'bridge' && to === null) return 'dawn';
+  // The game loader is dark: a dip to night into it, and a plain fade from it into the game.
+  if (from === 'loading' && to === null) return 'clear';
+  if (to === 'loading') return 'night';
   if (from === 'coldOpen' || from === 'bridge' || to === 'coldOpen' || to === 'bridge') return 'night';
   return 'clear';
 }
@@ -102,6 +114,33 @@ function goTo(next: Front, then?: () => void): void {
 }
 
 export const showTitle = (then?: () => void): void => goTo('title', then);
+
+/**
+ * The main-menu loader's tap: the title is the front at once (so its music starts with this very tap),
+ * and the loader fades itself out over it (--motion-scene-out; at once with motion Off).
+ */
+export function bootToTitle(): void {
+  if (front !== 'boot') return;
+  bootLeaving = !motionOff();
+  setNow('title');
+  if (bootLeaving) window.setTimeout(() => { bootLeaving = false; emit(); }, T.scene_out_ms + 40);
+}
+
+/** Show the game loader; when it is done (finishLoading) go to `to` (the cold open or the game), running `then` at that switch. */
+export function showLoading(to: 'coldOpen' | null, then?: () => void): void {
+  if (busy || front === 'loading') return;
+  afterLoading = { to, then };
+  goTo('loading');
+}
+
+/** The game loader is done (or gave up waiting): on to where it was going. */
+export function finishLoading(): void {
+  const next = afterLoading;
+  if (front !== 'loading' || !next) return;
+  if (busy) { window.setTimeout(finishLoading, 60); return; } // still fading in: go once it has
+  afterLoading = null;
+  goTo(next.to, next.then);
+}
 export const hideTitle = (then?: () => void): void => goTo(null, then);
 export const showColdOpen = (then?: () => void): void => goTo('coldOpen', then);
 export const showBridge = (then?: () => void): void => goTo('bridge', then);
@@ -123,6 +162,11 @@ export const subscribeFront = subscribe;
 
 export function useFront(): Front {
   return useSyncExternalStore(subscribe, () => front);
+}
+
+/** The main-menu loader is still on screen (as the front, or fading out over the title). */
+export function useBootShown(): boolean {
+  return useSyncExternalStore(subscribe, () => front === 'boot' || bootLeaving);
 }
 
 /** The fade-through curtain in progress, or null (story/FrontCurtain.tsx draws it). */

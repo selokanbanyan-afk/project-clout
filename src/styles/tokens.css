@@ -816,6 +816,9 @@
 @media (min-width: 3841px) or (min-height: 2161px) { :root { --scene-scale: 5; --scene-drop: calc((2700px - 100vh) / 3); } }
 @media (min-width: 4801px) or (min-height: 2701px) { :root { --scene-scale: 6; --scene-drop: calc((3240px - 100vh) / 3); } }
 @media (min-width: 5761px) or (min-height: 3241px) { :root { --scene-scale: 8; --scene-drop: calc((4320px - 100vh) / 3); } }
+/* A phone in Desktop site mode, zoomed back to phone width (app/viewportFix.ts): the media queries above
+   still see the ~980 px desktop page, so keep the phone's own scale. */
+html[data-vp-zoom] { --scene-scale: 2; --scene-drop: 0px; }
 
 /* ── Gradients built from the colour roles ──────────────────────
    Declared on :root AND on every [data-theme] element, so they are

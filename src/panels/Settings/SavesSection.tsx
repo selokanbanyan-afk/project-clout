@@ -15,7 +15,8 @@ import type { PanelProps } from '../../app/panelTypes';
 import { loadGame, resetGame } from '../../game/commands';
 import { beginSaving, canSave, describeSave, exportCode, importCode, loadBackup } from '../../game/save';
 import { confirmNewGame } from '../../app/newGame';
-import { hideTitle, showColdOpen, showTitle, useFront } from '../../app/front';
+import { hideTitle, showTitle, useFront } from '../../app/front';
+import { enterGame } from '../../app/preload';
 import { useGameState } from '../../app/useGameState';
 import { askConfirm } from '../../components/ConfirmDialog';
 
@@ -43,7 +44,8 @@ export function SavesSection({ close, onOpen }: { close: () => void; onOpen: Pan
       body: <>It replaces the current game ({state.player.handle}, day {state.player.day}) with {loaded.player.handle}, day {loaded.player.day}. This morning’s backup is kept.</>,
       confirm: 'Load the code',
       keep: 'Cancel',
-      onConfirm: () => hideTitle(() => { loadGame(loaded); beginSaving(); close(); }),
+      // ADR-081: from the title, the game loader first (for the loaded game's room and music).
+      onConfirm: () => enterGame('continue', () => { loadGame(loaded); beginSaving(); close(); }, loaded),
     });
   };
 
@@ -58,7 +60,7 @@ export function SavesSection({ close, onOpen }: { close: () => void; onOpen: Pan
 
   // M10: New game opens the character creator; the game is replaced only when the creator starts Day 1.
   // M13: the same confirmation as the title screen's New Game.
-  const newGame = () => confirmNewGame(() => showColdOpen(() => onOpen(null)));
+  const newGame = () => confirmNewGame(() => enterGame('new', () => onOpen(null)));
 
   return (
     <>

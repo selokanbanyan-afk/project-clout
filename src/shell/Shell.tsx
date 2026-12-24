@@ -22,6 +22,7 @@ import { findPanel } from '../app/panels';
 import { STORE_SHORT } from '../panels/Map/MapPanel';
 import { MOTION_OPTIONS, THEMES, useUiSettings } from '../app/uiSettings';
 import { useGameState } from '../app/useGameState';
+import { rootZoom } from '../app/viewportFix';
 import { Avatar } from '../components/Avatar';
 import { Icon, type IconName } from '../components/Icon';
 import { DAYS_PER_SEASON, HEAT_BANDS, HEAT_MAX, TROUBLE_TYPES } from '../config/gameConfig';
@@ -238,8 +239,11 @@ function Popover({ id, hud, onOpen, close, leaving }: { id: WellId; hud: HTMLEle
     const well = hud?.querySelector<HTMLElement>(`[data-well="${id}"]`);
     const app = hud?.parentElement;
     if (!well || !app) return;
-    const w = well.getBoundingClientRect();
-    const a = app.getBoundingClientRect();
+    // In CSS pixels: under the Desktop-site fix's page zoom, measured boxes are in screen pixels (app/viewportFix.ts).
+    const z = rootZoom();
+    const scale = (r: DOMRect) => ({ left: r.left / z, top: r.top / z, bottom: r.bottom / z, width: r.width / z });
+    const w = scale(well.getBoundingClientRect());
+    const a = scale(app.getBoundingClientRect());
     const width = 280;
     const left = Math.max(8, Math.min(w.left - a.left, a.width - width - 8));
     setPlace({ ['--pop-left' as string]: `${left}px`, ['--pop-top' as string]: `${w.bottom - a.top + 10}px`, ['--pop-arrow' as string]: `${Math.max(14, Math.min(width - 28, w.left - a.left - left + 30))}px` });

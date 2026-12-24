@@ -383,8 +383,9 @@ html[data-theme="night-terminal"] .e2,.thscope.th-term{
   .e2 .cap .lg{display:none}.e2 .cap .sh{display:inline}
   .e2 .well .sub .t{display:none}
 }
-/* medium width (tablet portrait): one column; the day becomes a strip under the Studio */
-@container app (max-width:839px){
+/* medium width (tablet portrait): one column; the day becomes a strip under the Studio.
+   v0.9 mobile: not on short screens (phones held sideways get the landscape layout below) */
+@container app (max-width:839px) and (min-height:480px){
   .e2 .app{grid-template:"bar" auto "hud" auto "stage" minmax(0,1fr) "day" auto "nav" auto/minmax(0,1fr)}
   .e2 .hud{display:grid;grid-template:"badge goals" auto "res res" auto/1fr auto}
   .e2 .badge{grid-area:badge}.e2 .goals{grid-area:goals}.e2 .res{grid-area:res}

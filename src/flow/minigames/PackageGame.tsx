@@ -209,12 +209,25 @@ function isolate(outer: HTMLElement): HTMLElement {
  * Our additions to the package's styles, inside the same shadow root (layout only, no colours):
  * - its sheet means to make every box border-box, but a missing semicolon before that rule drops it,
  *   so stages were 12px wider than the card on phones and cut off at the right;
- * - the stage is capped so the game fits the flow card's height (fitStage sets --mg-room and --mg-ar).
+ * - the stage is capped so the game fits the flow card's height (fitStage sets --mg-room and --mg-ar);
+ * - v0.9 mobile: on a short screen (a phone held sideways) the game's picture goes on the left and the
+ *   brief and controls on the right, so buttons like Take the photo are on screen without scrolling.
  */
 const HOST_CSS = `
 .mg-host { text-align: left; }
 .mg-host *, .mg-host *::before, .mg-host *::after { box-sizing: border-box; min-width: 0; }
 .mg-host .game .stage { max-width: min(100%, calc((var(--mg-room, 100vh) - 12px) * var(--mg-ar, 2) + 12px)); }
+@container app (max-height: 479px) {
+  .mg-host .game:has(> .stage) { grid-template-columns: minmax(0, 1fr) minmax(180px, 36%); align-items: start; align-content: start; gap: 8px 12px; }
+  .mg-host .game:has(> .stage) > .stage { grid-column: 1; grid-row: 1 / span 6; }
+  .mg-host .game:has(> .stage) > :not(.stage) { grid-column: 2; }
+  .mg-host .game:has(> .stage) .brief { flex-wrap: wrap; gap: 6px 8px; padding: 6px 8px; }
+  .mg-host .game:has(> .stage) .brief > canvas { width: 48px; height: 48px; }
+  .mg-host .game:has(> .stage) .brief b { font-size: 16px; }
+  .mg-host .game:has(> .stage) .under { flex-direction: column; align-items: stretch; gap: 8px; }
+  .mg-host .game:has(> .stage) .tray { justify-content: center; gap: 6px; }
+  .mg-host .game:has(> .stage) .tray .polaroid { width: 52px; }
+}
 `;
 
 /** How tall the stage may be so that the flow card fits on screen, kept up to date as the card or screen changes. */
@@ -234,8 +247,11 @@ function fitStage(outer: HTMLElement, host: HTMLElement): () => void {
     stage.style.setProperty('--mg-ar', String(canvas.width / canvas.height));
     // Room for the card: the space it is drawn in, less a small edge (the card's max-height is 100% - 24px).
     const avail = parent.clientHeight - 24;
-    // Everything in the card but the stage, including what is scrolled out of sight.
-    const rest = flow.offsetHeight - body.clientHeight + body.scrollHeight - stage.offsetHeight;
+    // Everything in the card but the stage, including what is scrolled out of sight. With the controls
+    // beside the picture (a short screen, HOST_CSS) the whole game box is left out: the picture has its own column.
+    const game = stage.parentElement;
+    const beside = !!game && getComputedStyle(game).gridTemplateColumns.trim().split(/\s+/).length > 1;
+    const rest = flow.offsetHeight - body.clientHeight + body.scrollHeight - (beside ? game.offsetHeight : stage.offsetHeight);
     const room = Math.max(140, Math.floor(avail - rest - 4));
     const old = parseFloat(host.style.getPropertyValue('--mg-room')) || 0;
     if (Math.abs(old - room) > 1) host.style.setProperty('--mg-room', `${room}px`);

@@ -16,6 +16,37 @@ body,
   height: 100%;
 }
 
+/* v0.9 mobile: the themes decide how dark the game is, so the browser's forced dark mode (Samsung
+   Internet, Chrome Auto-dark) must not repaint it; phones keep the text size we set when turned;
+   pulling down never refreshes or rubber-bands the page out of the game. */
+:root {
+  color-scheme: only light;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+html,
+body {
+  overscroll-behavior: none;
+}
+
+/* No double-tap zoom on controls (taps register at once on phones). */
+a,
+button,
+input,
+select,
+textarea,
+label,
+summary,
+[role='button'],
+[role='tab'],
+canvas {
+  touch-action: manipulation;
+}
+
 body {
   margin: 0;
   overflow: hidden;

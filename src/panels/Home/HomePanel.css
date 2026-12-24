@@ -62,7 +62,7 @@
 
 /* M12-3: the home scene, then the slots as tiles. */
 .furnish__scene { flex: none; height: 216px; --stage: transparent; }
-@media (min-height: 860px) and (min-width: 900px) { .furnish__scene { height: 432px; } }
+@container app (min-height: 860px) and (min-width: 900px) { .furnish__scene { height: 432px; } }
 
 .slot-grid {
   display: grid;

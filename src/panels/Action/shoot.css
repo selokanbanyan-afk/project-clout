@@ -110,7 +110,8 @@
   .shoot-dock { padding-block: 3px; }
   .shoot-tool { padding-block: 3px; }
   .composer--shoot .estimate { padding-block: 0; }
-  .composer--shoot .estimate__row { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin-right: 24px; padding-right: 0; }
+  /* v0.9 mobile: one line when it fits, a second line rather than numbers cut off ("3.0%–4.!") when it doesn't. */
+  .composer--shoot .estimate__row { flex-wrap: wrap; row-gap: 0; column-gap: 7px; overflow: visible; margin-right: 24px; padding-right: 0; }
   .composer--shoot .estimate__row > * { flex: none; }
   .composer--shoot .estimate__why summary { height: 26px; }
   .e2.e2 .composer--shoot .create-btn { min-height: 44px; height: 44px; padding-block: 0; }

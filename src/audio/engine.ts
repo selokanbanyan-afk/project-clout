@@ -11,6 +11,11 @@
 // Browsers keep audio locked until the player first taps or presses
 // a key: unlockAudio() runs on that first gesture (audio/director.ts).
 // Before that, cues are silently skipped; nothing queues up.
+// prepareAudio() may make the context earlier (it stays suspended and
+// silent): the loading screen decodes the title music into it, so the
+// first tap only has to wake it (ADR-081). On iPhones the page asks to
+// be a "playback" app (navigator.audioSession, iOS 17+), so the music
+// plays even with the ringer switch on silent, like a video would.
 //
 // Sound is never required: if the browser has no Web Audio, or it
 // fails, every function here quietly does nothing.
@@ -36,9 +41,16 @@ function levels(s: AudioSettings): { sfx: number; music: number } {
   return s.muted ? { sfx: 0, music: 0 } : { sfx: loudness(s.sfx), music: loudness(s.music) };
 }
 
+/** iOS 17+ (Safari's Audio Session API): play like media, not like a ringtone that the silent switch mutes. */
+function askForPlayback(): void {
+  const nav = (typeof navigator === 'undefined' ? undefined : navigator) as (Navigator & { audioSession?: { type: string } }) | undefined;
+  try { if (nav?.audioSession && nav.audioSession.type !== 'playback') nav.audioSession.type = 'playback'; } catch { /* not allowed here: the default */ }
+}
+
 function build(): Graph | null {
   if (graph || failed) return graph;
   try {
+    askForPlayback();
     const AC = globalThis.AudioContext ?? (globalThis as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
     if (!AC) { failed = true; return null; }
     const ctx = new AC();
@@ -81,6 +93,14 @@ function applyLevels(s: AudioSettings, instant = false): void {
   }
 }
 subscribeAudioSettings(() => applyLevels(getAudioSettings()));
+
+/**
+ * Make the AudioContext now, before any gesture (it starts suspended: silent, but it can decode music).
+ * Returns whether there is one. The first tap's unlockAudio() wakes it.
+ */
+export function prepareAudio(): boolean {
+  return build() !== null;
+}
 
 /** Make (or wake) the AudioContext. Call from inside a tap or key press. */
 export function unlockAudio(): void {

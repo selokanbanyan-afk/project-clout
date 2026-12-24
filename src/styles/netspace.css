@@ -133,3 +133,44 @@
 }
 @container app (max-width: 379px) { .e2.e2 .well .val, .e2.e2 .well.big .val { font-size: 11px; letter-spacing: -0.02em; } .e2.e2 .well.mid .val { font-size: 10px; } .e2.e2 .well { padding: 5px 6px; } }
 @container app (max-width: 339px) { .e2.e2 .well .val, .e2.e2 .well.big .val { font-size: 10px; } .e2.e2 .well.mid .val { font-size: 9px; } }
+
+/* ═══ v0.9 mobile fixes (layout audit) ═══ */
+
+/* Phones held sideways: the notch and the home indicator are kept clear (viewport-fit=cover in index.html
+   makes env() real; on a desktop every inset is 0, so nothing changes there). */
+@container app (max-height: 479px) {
+  .e2.e2 .app { padding: max(6px, env(safe-area-inset-top)) max(6px, env(safe-area-inset-right)) max(6px, env(safe-area-inset-bottom)) max(6px, env(safe-area-inset-left)); }
+  .e2.e2 :is(.panel, .panel--focus, .panel--map, .panel--app) { left: calc(max(6px, env(safe-area-inset-left)) + 90px); right: max(6px, env(safe-area-inset-right)); top: max(6px, env(safe-area-inset-top)); bottom: max(6px, env(safe-area-inset-bottom)); }
+}
+/* Phones upright: the sides too (0 on most phones in portrait). */
+@container app (max-width: 599px) {
+  .e2.e2 .app { padding-left: max(6px, env(safe-area-inset-left)); padding-right: max(6px, env(safe-area-inset-right)); }
+}
+
+/* Flow cards on a short screen: a slimmer title bar, and the main button stays in sight at the bottom
+   of the card while the rest scrolls (the button row is the card body's last row). */
+@container app (max-height: 599px) {
+  .e2.e2 .flow .wb > .row:last-child:has(> .btn) { position: sticky; bottom: -14px; z-index: 2; margin-top: auto; margin-bottom: -14px; padding: 8px 0 14px; background: var(--surface); box-shadow: 0 -10px 10px -10px var(--drop); }
+}
+@container app (max-height: 479px) {
+  .e2.e2 .flow .wh { padding: 8px 14px; gap: 2px; }
+  .e2.e2 .flow .wh h2 { font-size: 15px; }
+  .e2.e2 .flow .wb { padding: 10px 12px; gap: 8px; }
+  .e2.e2 .flow .wb > .row:last-child:has(> .btn) { bottom: -10px; margin-bottom: -10px; padding-bottom: 10px; }
+}
+
+/* Touch targets (44 px) without changing how things look: an invisible larger hit area, or a little
+   padding where the box itself is the target. Only on touch screens (.touch, App.tsx). */
+.e2.e2.touch .slink { position: relative; }
+.e2.e2.touch .slink::before { content: ""; position: absolute; inset: -6px -2px; }
+.e2.touch .wh .back-btn--bar { position: relative; }
+.e2.touch .wh .back-btn--bar::before { content: ""; position: absolute; inset: -4px -2px; }
+.e2.touch .hud .badge { min-height: 44px; min-width: 44px; justify-content: center; }
+.e2.touch .sx .search { align-items: stretch; }
+.e2.touch .sx .search > :not(.search__input) { align-self: center; }
+.e2.touch .sx .search__input { align-self: stretch; min-height: var(--size-touch); }
+.e2.touch .shoot-filters { padding-block: 6px; margin-block: -4px; }
+.e2.touch .shoot-filter::before { content: ""; position: absolute; inset: -6px -3px; }
+
+/* iPhone zooms the page into any text field under 16 px when it is focused, and stays zoomed. */
+.e2.touch :is(input:not([type="checkbox"], [type="radio"], [type="range"], [type="color"]), select, textarea) { font-size: 16px; }

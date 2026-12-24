@@ -133,8 +133,26 @@ export function CharacterView({ look, wardrobe, activity = { kind: 'idle' }, vie
       raf = s.activity.kind === 'still' && s.drawnStill ? 0 : requestAnimationFrame(tick);
     };
     live.current.wake = () => { if (!raf) raf = requestAnimationFrame(tick); };
+    // A new view is a new canvas size (which clears it): a still draws again.
+    live.current.drawnStill = false;
     raf = requestAnimationFrame(tick);
-    return () => { cancelAnimationFrame(raf); raf = 0; live.current.wake = () => {}; };
+    // v0.9 (mobile): iOS can throw a canvas's pixels away while the page is away (another app, the lock screen):
+    // a still draws again when the page shows again (a moving character draws again on its next frame anyway).
+    const again = () => {
+      if (document.visibilityState === 'hidden') return;
+      const s = live.current;
+      s.drawnStill = false; s.lastDraw = 0; s.wake();
+    };
+    const el = canvas.current;
+    document.addEventListener('visibilitychange', again);
+    window.addEventListener('pageshow', again);
+    el?.addEventListener('contextrestored', again);
+    return () => {
+      cancelAnimationFrame(raf); raf = 0; live.current.wake = () => {};
+      document.removeEventListener('visibilitychange', again);
+      window.removeEventListener('pageshow', again);
+      el?.removeEventListener('contextrestored', again);
+    };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [view]);
 

@@ -15,13 +15,18 @@
 //   calls onActorClick; a click on the floor walks the player there
 //   (when it is wandering).
 // - Until the engine has loaded, the view is a plain stage.
+// - v0.9 (mobile): every view keeps its own last picture (its layers' pixels). iOS can throw a
+//   canvas's pixels away (another app, the lock screen, low memory) and a canvas loses them
+//   whenever its size changes, so a view paints that picture again when the page shows again
+//   or its canvases change size, even while a newer view covers it (an event card). The view
+//   on top also draws afresh then, with Background motion Off too (a still, as before).
 // ─────────────────────────────────────────────────────────────
 
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import type { RigCharacter } from '../character/characterAssets';
 import MOTION from '../assets/ui/motion.json';
 import { Actor, type ActorMode } from './actor';
-import { CAMERA_X, HEADROOM, SCENE_H, SCENE_W, bounce, claim, enterPlace, isTop, loadScene, placeKey, release, sceneGeneration, stepPets, tintForLight, type Live, type PlaceSpec, type SceneApi } from './scene';
+import { CAMERA_X, HEADROOM, SCENE_H, SCENE_W, bounce, claim, enterPlace, isTop, onScene, placeKey, release, sceneGeneration, stepPets, tintForLight, type Live, type PlaceSpec, type SceneApi } from './scene';
 import './SceneView.css';
 
 export type ActorSpec = {
@@ -66,6 +71,8 @@ const SHADOW: [number, number][] = [[17, -2], [23, -1], [25, 0], [23, 1], [17, 2
 const ACTOR_MS = 40;
 /** From this box width (px: ultrawide and very large screens) a scene zooms in to fill the box instead of leaving margins. */
 const FILL_FROM = 1500;
+/** v0.9 (mobile): how far past a whole number the scale must go before the canvas resolution follows. */
+const RES_SLACK = 0.1;
 
 /** Where one may walk to on the right: 36 from the picture's edge (440's WALK_AREA in a wider room). */
 const walkMax = (width: number) => width - 36;
@@ -121,6 +128,13 @@ export function SceneView({ place, actors, motion, label, onActorClick, walkOnCl
     light: -1,
     /** v0.9: the view has followed its character at least once in this place (later big moves glide). */
     panReady: false,
+    /** v0.9 (mobile): the page showed again or a canvas came back: paint the last picture again (any view) and look again. */
+    wake: true,
+    /** v0.9 (mobile): the canvases' size when last painted (a change clears them). */
+    painted: '',
+    /** v0.9 (mobile): the canvas resolution in use (it changes only when the scale is clearly past a whole number). */
+    res: 0,
+    resSet: false,
   });
   const s = live.current;
   s.specs = actors;
@@ -128,9 +142,8 @@ export function SceneView({ place, actors, motion, label, onActorClick, walkOnCl
 
   // Load the engine (once for the whole game).
   useEffect(() => {
-    let on = true;
-    loadScene().then((a) => { if (on) { s.api = a; setApi(a); } }).catch(() => {});
-    return () => { on = false; };
+    // v0.9 (mobile): however many tries the download takes (scene.ts keeps trying), the view gets it.
+    return onScene((a) => { s.api = a; setApi(a); });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
@@ -266,6 +279,14 @@ export function SceneView({ place, actors, motion, label, onActorClick, walkOnCl
     let checkedAt = 0, visible = true, paused = false;
     const frame = (now: number) => {
       raf = requestAnimationFrame(frame);
+      // v0.9 (mobile): pixels lost (the page was away, a canvas changed size): every view, covered or not, paints its
+      // own last picture again at once; the view on top then also draws afresh (below). Two cheap reads otherwise.
+      const cv = back.current;
+      if (cv && (s.wake || s.painted !== `${cv.width}x${cv.height}`)) {
+        if (s.wake) { s.wake = false; s.dirty = true; checkedAt = 0; }
+        s.painted = `${cv.width}x${cv.height}`;
+        repaint();
+      }
       const a = s.api, scene = s.scene;
       if (!a || !scene || !s.owner || !isTop(s.owner)) return;
       // Nothing to do while the scene is covered (a full screen hides the Studio) or the tab is hidden.
@@ -356,22 +377,32 @@ export function SceneView({ place, actors, motion, label, onActorClick, walkOnCl
       } else if (el && s.pan) { s.pan = 0; s.panReady = false; el.style.transform = ''; }
       else s.panReady = false;
       // The camera stays in the screen's corner while the view pans (preview 17).
+      if (s.camDrawn !== s.pan) drawCorner();
+    };
+    const drawCorner = () => {
       const cc = corner.current;
-      if (cc && s.camDrawn !== s.pan) {
-        s.camDrawn = s.pan;
-        const k = Number(el?.dataset.scale) || 1, g = cc.getContext('2d')!;
-        if (layer.width !== s.sw) layer.width = s.sw;
-        const lg = layer.getContext('2d')!;
-        lg.clearRect(0, 0, s.sw, SCENE_H);
-        if (s.cam) {
-          buffer.width = s.cam.width; buffer.height = s.cam.height;
-          buffer.getContext('2d')!.putImageData(s.cam, 0, 0);
-          lg.drawImage(buffer, Math.round(-s.pan / k) + CAMERA_X, s.camY);
-        }
-        g.imageSmoothingEnabled = false;
-        g.clearRect(0, 0, cc.width, cc.height);
-        g.drawImage(layer, 0, 0, cc.width, cc.height);
+      if (!cc) return;
+      s.camDrawn = s.pan;
+      const k = Number(frameEl.current?.dataset.scale) || 1, g = cc.getContext('2d')!;
+      if (layer.width !== s.sw) layer.width = s.sw;
+      const lg = layer.getContext('2d')!;
+      lg.clearRect(0, 0, s.sw, SCENE_H);
+      if (s.cam) {
+        buffer.width = s.cam.width; buffer.height = s.cam.height;
+        buffer.getContext('2d')!.putImageData(s.cam, 0, 0);
+        lg.drawImage(buffer, Math.round(-s.pan / k) + CAMERA_X, s.camY);
       }
+      g.imageSmoothingEnabled = false;
+      g.clearRect(0, 0, cc.width, cc.height);
+      g.drawImage(layer, 0, 0, cc.width, cc.height);
+    };
+    /** This view's last picture again: its own layers, its characters' last frame and the camera (no engine needed). */
+    const repaint = () => {
+      if (!frameEl.current?.dataset.drawn) return; // nothing drawn yet: the first draw comes anyway
+      blit(back.current, s.o0);
+      blit(front.current, s.o2);
+      if (midSmall.width === s.sw) blit(mid.current, null);
+      drawCorner();
     };
     const buffer = document.createElement('canvas');
     // Each layer is drawn at 440 × 216, then copied to its on-screen canvas enlarged by a whole number (crisp).
@@ -387,7 +418,23 @@ export function SceneView({ place, actors, motion, label, onActorClick, walkOnCl
       g.drawImage(from, 0, 0, to.width, to.height);
     };
     raf = requestAnimationFrame(frame);
-    return () => cancelAnimationFrame(raf);
+    // v0.9 (mobile): iOS may have thrown the pixels away while the page was away (another app, the lock screen,
+    // the back-forward cache), or a canvas lost its context: paint again on the next frame.
+    const wake = () => { if (document.visibilityState !== 'hidden') s.wake = true; };
+    const canvases = [back.current, mid.current, front.current, corner.current];
+    document.addEventListener('visibilitychange', wake);
+    window.addEventListener('pageshow', wake);
+    window.addEventListener('focus', wake);
+    for (const c of canvases) c?.addEventListener('contextrestored', wake);
+    return () => {
+      cancelAnimationFrame(raf);
+      document.removeEventListener('visibilitychange', wake);
+      window.removeEventListener('pageshow', wake);
+      window.removeEventListener('focus', wake);
+      for (const c of canvases) c?.removeEventListener('contextrestored', wake);
+      // Give the off-screen canvases' memory back now (iOS counts it until they are collected).
+      buffer.width = midSmall.width = layer.width = 0;
+    };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
@@ -420,8 +467,15 @@ export function SceneView({ place, actors, motion, label, onActorClick, walkOnCl
 
   const w = Math.round(sw * scale), h = Math.round(SCENE_H * scale);
   // The canvases' own size: the scene × the whole number at or above the scale (at most ×4).
-  const res = Math.min(4, Math.max(1, Math.ceil(scale - 0.001)));
+  // v0.9 (mobile): it changes only when the scale is clearly past the line (RES_SLACK), so a box at about
+  // 2 × 216 px (a phone's toolbar showing and hiding) doesn't clear and re-make the canvases each time.
+  const want = Math.min(4, Math.max(1, Math.ceil(scale - 0.001)));
   const whole = Math.abs(scale - Math.round(scale)) < 0.001;
+  // A whole-number scale always gets its own resolution (crisp pixels); so does the box's first measured size.
+  if (whole || !s.resSet) s.res = want;
+  else if ((want > s.res && scale > s.res + RES_SLACK) || (want < s.res && scale < s.res - 1 - RES_SLACK)) s.res = want;
+  if (s.boxW) s.resSet = true;
+  const res = s.res;
   useEffect(() => { s.dirty = true; }, [res, sw, s]);
   return (
     <div ref={box} className={`scene-view ${className}`} role="img" aria-label={label}>
@@ -449,20 +503,29 @@ export function SceneView({ place, actors, motion, label, onActorClick, walkOnCl
  */
 function fadeFrom(frame: HTMLElement | null, layers: (HTMLCanvasElement | null)[]): void {
   if (!frame || document.documentElement.getAttribute('data-motion') === 'off') return;
-  frame.querySelectorAll('.scene-view__fade').forEach((old) => old.remove());
   const ms = MOTION.transitions_v09.light_change_ms;
-  for (const layer of layers) {
-    if (!layer || !layer.width) continue;
-    const copy = document.createElement('canvas');
-    copy.width = layer.width;
-    copy.height = layer.height;
+  // v0.9 (mobile): the copies are kept with their view and used again (they used to be made new each time).
+  const kept = fadeCopies.get(frame) ?? [];
+  fadeCopies.set(frame, kept);
+  layers.forEach((layer, i) => {
+    const old = kept[i];
+    if (old) { old.getAnimations().forEach((a) => a.cancel()); old.remove(); }
+    if (!layer || !layer.width) return;
+    const copy = old ?? document.createElement('canvas');
+    kept[i] = copy;
+    if (copy.width !== layer.width) copy.width = layer.width;
+    if (copy.height !== layer.height) copy.height = layer.height;
     copy.className = `${layer.className} scene-view__fade`;
     copy.setAttribute('aria-hidden', 'true');
     const g = copy.getContext('2d');
-    if (!g) continue;
+    if (!g) return;
+    g.clearRect(0, 0, copy.width, copy.height);
     g.drawImage(layer, 0, 0);
     layer.after(copy);
-    copy.animate([{ opacity: 1 }, { opacity: 0 }], { duration: ms, easing: 'ease-in-out', fill: 'forwards' });
-    window.setTimeout(() => copy.remove(), ms + 50);
-  }
+    const run = copy.animate([{ opacity: 1 }, { opacity: 0 }], { duration: ms, easing: 'ease-in-out', fill: 'forwards' });
+    run.onfinish = () => copy.remove();
+  });
 }
+
+/** The fade copies of each view's frame (WeakMap: they go with the view). */
+const fadeCopies = new WeakMap<HTMLElement, (HTMLCanvasElement | undefined)[]>();

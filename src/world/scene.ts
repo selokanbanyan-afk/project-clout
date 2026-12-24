@@ -18,6 +18,20 @@
 //   in locations move about 20 times a second.
 // - The script (about 6.7 MB, 4.7 MB compressed, mostly the home rooms) loads after the
 //   first screen; until then a SceneView shows its plain stage.
+// - v0.9 (mobile): a failed download never leaves the session blank. After its five quick
+//   tries it tries again whenever the browser comes back online or the page shows again,
+//   and every view waiting on `onScene` gets the engine when it finally arrives.
+//
+// For loading screens (all safe to call any number of times, from anywhere):
+// - `sceneReady(): Promise<SceneApi>`: starts the download (if it has not started) and
+//   resolves when the engine is ready. It rejects only when the five quick tries all
+//   failed; the engine still keeps trying in the background after that.
+// - `preparePlace(placeId: string, time: number): Promise<void>`: builds a location's set
+//   for a time of day (0 Morning … 3 Night) ahead of time, so the first draw there is quick.
+// - `prepareHome(home: number, time: number, look?: HomeLook): Promise<void>`: unpacks a
+//   home's room (and its window view) ahead of time. `home` is the engine's drawing,
+//   `homeDrawing(tier)` (what `homePlace` in StudioScene.tsx puts in `home`).
+// Both prepare helpers wait for the engine, never throw, and do nothing a second time.
 // ─────────────────────────────────────────────────────────────
 
 import { useEffect, useState } from 'react';
@@ -44,6 +58,10 @@ export const SCENE_H = 216;
 export const HEADROOM = 42;
 
 let loading: Promise<SceneApi> | null = null;
+/** The engine once it has started (null before). */
+let ready: SceneApi | null = null;
+/** Views (and hooks) waiting for the engine: told once, when it arrives. */
+const waiting = new Set<(api: SceneApi) => void>();
 
 /** Waits (ms) between tries when the engine's download fails: it is a large file, and one dropped connection
  *  used to leave every scene and post picture empty until the page was reloaded. */
@@ -51,14 +69,49 @@ const RETRY_MS = [800, 2000, 5000, 10000, 20000];
 
 /** Loads the engine once (a classic script; it reads globalThis.CTRig, which the game has already loaded). */
 export function loadScene(): Promise<SceneApi> {
+  if (ready) return Promise.resolve(ready);
   if (loading) return loading;
   // The rig must be on globalThis before the engine runs.
   (globalThis as any).CTRig ??= CT;
   const attempt = (n: number): Promise<SceneApi> => fetchScene().catch((e) => {
-    if (n >= RETRY_MS.length) { loading = null; throw e; } // the next view to ask starts again
+    if (n >= RETRY_MS.length) { loading = null; retryLater(); throw e; } // the next view to ask starts again
     return new Promise((r) => setTimeout(r, RETRY_MS[n])).then(() => attempt(n + 1));
   });
-  return (loading = attempt(0));
+  loading = attempt(0).then((api) => {
+    ready = api;
+    for (const tell of [...waiting]) tell(api);
+    waiting.clear();
+    return api;
+  });
+  return loading;
+}
+
+/** For loading screens: the engine, loaded with its retries (see the header). */
+export const sceneReady = (): Promise<SceneApi> => loadScene();
+
+/**
+ * Calls `then` once with the engine: now if it is there, else when it arrives (however many tries that takes).
+ * Starts the download. Returns a function that stops waiting (a view that unmounts).
+ */
+export function onScene(then: (api: SceneApi) => void): () => void {
+  if (ready) { then(ready); return () => {}; }
+  waiting.add(then);
+  loadScene().catch(() => {});
+  return () => { waiting.delete(then); };
+}
+
+/** After the quick tries failed: try again when the connection comes back or the page shows again. */
+let retryArmed = false;
+function retryLater(): void {
+  if (retryArmed || typeof window === 'undefined') return;
+  retryArmed = true;
+  const again = () => {
+    if (document.visibilityState === 'hidden' || ready || loading) return;
+    loadScene().catch(() => {});
+  };
+  window.addEventListener('online', again);
+  window.addEventListener('pageshow', again);
+  document.addEventListener('visibilitychange', again);
 }
 
 function fetchScene(): Promise<SceneApi> {
@@ -409,7 +462,48 @@ export function lightFor(_api: SceneApi | null, _place: { kind: 'home' } | { kin
 
 /** The engine once it has loaded (null before): for components that need its lists. */
 export function useSceneApi(): SceneApi | null {
-  const [api, setApi] = useState<SceneApi | null>(null);
-  useEffect(() => { let on = true; loadScene().then((a) => on && setApi(a)).catch(() => {}); return () => { on = false; }; }, []);
+  const [api, setApi] = useState<SceneApi | null>(ready);
+  useEffect(() => onScene(setApi), []);
   return api;
+}
+
+// ── Getting places ready ahead of time (loading screens; see the header) ──
+
+const preparing = new Map<string, Promise<void>>();
+const once = (key: string, job: () => Promise<void>): Promise<void> => {
+  let p = preparing.get(key);
+  if (!p) { p = job().catch(() => { preparing.delete(key); }); preparing.set(key, p); }
+  return p;
+};
+const asTime = (time: number): SceneTime => Math.min(3, Math.max(0, Math.floor(time) || 0)) as SceneTime;
+
+/**
+ * Builds a location's set for a time of day now, so the first view there does not build it in the middle of a
+ * frame. The engine builds a set in its current room, so this switches, builds and puts back what is on screen
+ * in one synchronous turn (as a post capture does).
+ */
+export function preparePlace(placeId: string, time: number): Promise<void> {
+  const light = asTime(time);
+  return once(`loc|${placeId}|${light}`, async () => {
+    const api = await loadScene();
+    const def = api.LOCATIONS.find((l) => l.id === placeId);
+    if (!def || locationCache.has(`${def.id}|${light}`)) return;
+    const { RE } = api;
+    const was = onScreen();
+    try { useLocation(api, def.id, light); }
+    finally {
+      if (was) { RE.use(was.room); if (was.tint) RE.mood(was.tint); RE.set(was.live, was.skin ? was.deco ?? {} : undefined, was.skin); }
+      afterCapture(); // views on screen draw their people and pets again
+    }
+  });
+}
+
+/** Unpacks a home's room for a time of day (and the window view of `look`), so entering it is quick. Never switches the engine. */
+export function prepareHome(home: number, time: number, look?: HomeLook): Promise<void> {
+  const light = asTime(time);
+  return once(`home|${home}|${light}|${look?.layout ? 1 : 0}|${look?.view ?? ''}`, async () => {
+    const api = await loadScene();
+    if (!api.ROOMS[`${home + 1}-${light}`]) return;
+    await loadHome(api, { kind: 'home', home, light, furniture: {}, look });
+  });
 }

@@ -24,13 +24,13 @@
 // Interface code only: src/game never imports this.
 // ─────────────────────────────────────────────────────────────
 
-import { SFX, TAP_YIELD_MS, type CueId } from '../config/audioConfig';
+import { REST_OF_MUSIC_AFTER_MS, SFX, TAP_YIELD_MS, type CueId } from '../config/audioConfig';
 import { getFront, subscribeFront } from '../app/front';
 import { getUiSettings } from '../app/uiSettings';
 import { getState, subscribe } from '../game/store';
 import { cuesFor } from './cues';
 import { cuePlayedWithin, playCue, setAudioHidden, unlockAudio } from './engine';
-import { playSting, preloadMusic, setMusic, setMusicDuck } from './music';
+import { playSting, prefetchRestOfMusic, preloadMusic, setMusic, setMusicDuck } from './music';
 import { musicFor } from './musicContext';
 
 let started = false;
@@ -107,8 +107,12 @@ export function startAudio(): void {
   });
   subscribeFront(() => {
     updateMusic();
-    // In the game: fetch the sting now, so it's ready the moment a tier is reached.
-    if (getFront() === null) preloadMusic('celebration');
+    // In the game: fetch the sting now, so it's ready the moment a tier is reached; a little later the
+    // other tracks' files, in the background (ADR-081: not up front, the loaders' own files go first).
+    if (getFront() === null) {
+      preloadMusic('celebration');
+      window.setTimeout(prefetchRestOfMusic, REST_OF_MUSIC_AFTER_MS);
+    }
   });
   document.addEventListener('visibilitychange', () => setAudioHidden(document.hidden));
   updateMusic();

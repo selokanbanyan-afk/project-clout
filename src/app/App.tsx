@@ -50,6 +50,7 @@ import { TitleScreen } from '../story/TitleScreen';
 import { Bridge, ColdOpen } from '../story/ColdOpen';
 import { TutorialLayer } from '../story/TutorialLayer';
 import { FrontCurtain } from '../story/FrontCurtain';
+import { GameLoader, MenuLoader } from '../story/LoadingScreen';
 import { BRIDGE } from '../data/story/coldOpen';
 import { hideTitle } from './front';
 import { playCue } from '../audio/engine';
@@ -284,6 +285,9 @@ export function App() {
 
       {menuShown.value && <MenuSheet onOpen={open} close={() => setMenu(false)} leaving={menuShown.leaving} />}
 
+      {/* v0.9 (ADR-081): the main-menu loader (once, before the title) and the game loader (New Game, Continue). */}
+      <MenuLoader />
+      {front === 'loading' && <GameLoader />}
       {/* M13: the title screen, in front of everything but Settings and confirmations. */}
       {front === 'title' && <TitleScreen onOpen={open} />}
       {front === 'coldOpen' && <ColdOpen onOpen={open} />}

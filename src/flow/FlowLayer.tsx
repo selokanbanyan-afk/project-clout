@@ -98,6 +98,16 @@ function copyPictures(from: Element | ShadowRoot, to: Element | ShadowRoot): voi
   });
 }
 
+/** v0.9 (mobile): a leaving copy goes, and its canvases give their memory back now (iOS counts it until they are collected). */
+function dropCopy(copy: Element): void {
+  const free = (root: Element | ShadowRoot) => root.querySelectorAll('*').forEach((el) => {
+    if (el instanceof HTMLCanvasElement) el.width = el.height = 0;
+    if (el.shadowRoot) free(el.shadowRoot);
+  });
+  copy.remove();
+  free(copy);
+}
+
 export function FlowLayer({ onOpen }: { onOpen: (request: PanelRequest | null) => void }) {
   const { flow, player } = useGameState();
   const { motion } = useUiSettings();
@@ -142,7 +152,7 @@ export function FlowLayer({ onOpen }: { onOpen: (request: PanelRequest | null) =
   }, [closing]);
 
   // Off: drop any leaving copies at once.
-  useEffect(() => { if (motion === 'off') ghosts.current?.replaceChildren(); }, [motion]);
+  useEffect(() => { if (motion === 'off') [...(ghosts.current?.children ?? [])].forEach(dropCopy); }, [motion]);
 
   /** A card left: a still copy of it fades out where it was (pictures included), then goes. */
   const leave = (card: HTMLElement) => {
@@ -159,8 +169,8 @@ export function FlowLayer({ onOpen }: { onOpen: (request: PanelRequest | null) =
     copy.scrollTop = card.scrollTop;
     host.append(copy);
     // StrictMode (development) runs this cleanup once on a card that stays: then there is nothing to fade.
-    queueMicrotask(() => { if (card.isConnected) copy.remove(); });
-    window.setTimeout(() => copy.remove(), T.flow_close_ms + 40);
+    queueMicrotask(() => { if (card.isConnected) dropCopy(copy); });
+    window.setTimeout(() => dropCopy(copy), T.flow_close_ms + 40);
   };
 
   const key = open ? flowKey(flow) : null;

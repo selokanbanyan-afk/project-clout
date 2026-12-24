@@ -1,6 +1,8 @@
 // The starting point. Loads the styles and puts <App /> on the page.
 // You rarely need to touch this file.
 
+// v0.9 mobile: a phone in "Desktop site" mode gets the phone layout back (runs before anything draws).
+import './app/viewportFix';
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { App } from './app/App';
