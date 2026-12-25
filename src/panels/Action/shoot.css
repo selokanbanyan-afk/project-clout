@@ -125,7 +125,7 @@
   .vibe { padding-block: 4px; }
 }
 /* Phones held sideways: the picture on the left, the tools on the right. */
-@container app (max-height: 479px) {
+@container app (max-height: 479px) and (orientation: landscape) {
   .e2 .composer--shoot { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); grid-template-rows: auto auto auto 1fr auto; gap: 6px 12px; align-items: start; }
   .e2 .composer--shoot > * { grid-column: 2; min-width: 0; }
   .e2 .wb .composer--shoot > .composer__stage { grid-column: 1; grid-row: 2 / span 2; position: relative; height: 100%; min-height: 150px; }
@@ -203,3 +203,90 @@
 .hang-bar { flex-wrap: wrap; }
 .hang-knows { display: inline-flex; flex-wrap: wrap; gap: var(--space-1) var(--space-3); margin-right: auto; font-size: var(--font-size-small); }
 .hang-knows > span { display: inline-flex; align-items: center; gap: 4px; }
+
+/* ═══ ADR-088 · The composer fits its window on phones and upright tablets ═══
+   Nothing hides under CREATE: the tools, the open tray and CREATE keep their size, and the picture takes
+   what is left (SceneView zooms in to fill it). What the slot is good at lies on the picture. */
+.composer__stage > .slot-strip { display: none; }
+@container app (max-width: 839px) or ((max-height: 479px) and (orientation: landscape)) {
+  .e2 .wb:has(.composer--shoot) > .slot-strip { display: none; }
+  .composer__stage > .slot-strip { position: absolute; z-index: 3; top: 6px; left: 6px; display: flex; flex-wrap: nowrap; gap: 4px; max-width: calc(100% - 12px); margin: 0; }
+  .composer__stage > .slot-strip > .slot-chip { flex: 0 1 auto; gap: 4px; padding: 2px 9px 2px 3px; border-radius: 10px; background: var(--card); }
+  .composer__stage > .slot-strip .slot-chip__icon { width: 20px; height: 20px; background: none; }
+  .composer__stage > .slot-strip .slot-chip__text { font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .composer__stage > .slot-strip small { display: none; }
+}
+@container app (max-width: 839px) and (orientation: portrait) {
+  .e2 .wb:has(.composer--shoot) { display: flex; flex-direction: column; }
+  .e2 .wb > .tab-body:has(.composer--shoot) { flex: 1 0 auto; display: flex; flex-direction: column; }
+  .e2 .wb .composer--shoot { flex: 1 0 auto; }
+  .e2 .wb .composer--shoot .composer__stage { position: relative; flex: 1 1 88px; height: auto; min-height: 88px; max-height: 400px; }
+}
+/* Under 800 px tall: smaller cards, and the numbers (two by two) beside CREATE. */
+@container app (max-width: 839px) and (orientation: portrait) {
+  .composer--shoot .shoot-tray { min-height: 150px; }
+}
+@container app (max-width: 839px) and (orientation: portrait) and (max-height: 799px) {
+  .e2 .wb:has(.composer--shoot) { padding-block: 8px; }
+  .e2 .composer--shoot { gap: 5px; }
+  .composer--shoot .composer__head { height: 36px; }
+  .composer--shoot .shoot-dice { height: 36px; }
+  .composer--shoot .composer__stage + .trend-meter:not(.is-none) { position: relative; z-index: 3; margin: -36px 8px 2px; box-shadow: 0 1px 4px var(--drop); }
+  .composer--shoot .shoot-tray { min-height: 128px; gap: 2px; }
+  .e2.touch .composer--shoot .shoot-filters { padding-block: 4px; margin-block: -3px; }
+  .composer--shoot .shoot-tool { padding-block: 3px; }
+  .composer--shoot .shoot-tool__value { display: none; }
+  .composer--shoot .shoot-cards--place .shoot-card__pic { aspect-ratio: auto; height: 56px; }
+  .composer--shoot .shoot-cards--pose .shoot-card:not(.shoot-card--more) .shoot-card__pic { height: 60px; align-items: start; }
+  .composer--shoot .shoot-cards--face { grid-template-rows: auto; }
+  .composer--shoot .vibes { gap: 6px; }
+  .composer--shoot .vibe { padding-block: 2px; }
+  .composer--shoot .vibe .icon { max-height: 28px; }
+  .composer--shoot .composer__foot { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 5px 8px; align-items: center; bottom: -8px; padding: 5px var(--space-3) 8px; }
+  .composer--shoot .composer__foot > .action-notice { grid-column: 1 / -1; margin: 0; }
+  .composer--shoot .composer__foot .estimate { padding: 3px 6px; }
+  .composer--shoot .estimate__row { display: grid; grid-template-columns: auto auto; justify-content: start; gap: 2px 8px; margin-right: 18px; padding: 0; font-size: 11.5px; overflow: visible; }
+  .composer--shoot .estimate__why summary { width: 24px; height: 40px; }
+  .composer--shoot .composer__foot .estimate:has(details[open]) { grid-column: 1 / -1; }
+  .e2.e2 .composer--shoot .create-btn { min-height: 46px; height: 46px; gap: 6px; padding: 0 8px; }
+}
+/* Back in the composer's own bar replaces the title bar where height is short. */
+@container app (max-width: 839px) and (orientation: portrait) and (max-height: 640px) { .e2 .panel:has(.composer--shoot) > .wh { display: none; } }
+@container app (max-width: 839px) and (orientation: portrait) and (max-height: 519px) {
+  .e2 .wb .composer--shoot .composer__stage { flex-basis: 48px; min-height: 48px; }
+  .composer--shoot > .trend-meter { display: none; }
+  .composer--shoot .shoot-tray { min-height: 116px; }
+  .composer--shoot .estimate__row { font-size: 11px; gap: 2px 4px; margin-right: 14px; }
+  .composer--shoot .composer__foot .estimate { padding-inline: 2px; }
+  .composer--shoot > .open-note { top: 0; right: 56px; }
+  .e2.e2 .composer--shoot .create-btn > .icon { display: none; }
+}
+@container app (max-height: 479px) and (orientation: landscape) {
+  .e2 .panel:has(.composer--shoot) > .wh { display: none; }
+  .e2 .wb:has(.composer--shoot) { padding-block: 8px; }
+  .e2.touch .composer--shoot .shoot-filters { padding-block: 4px; margin-block: -3px; }
+  .composer--shoot .composer__foot { bottom: -8px; padding-block: 5px 8px; }
+  .composer--shoot .shoot-cards--place .shoot-card__pic, .composer--shoot .shoot-cards--pose .shoot-card:not(.shoot-card--more) .shoot-card__pic { height: 60px; }
+}
+/* The team's OPEN tag sits in the composer's bar, so it doesn't add a line under CREATE. */
+@container app (max-width: 839px) or ((max-height: 479px) and (orientation: landscape)) {
+  .e2 .composer--shoot { position: relative; }
+  .composer--shoot > .open-note { position: absolute; z-index: 4; top: 10px; right: 50px; max-width: 70%; }
+}
+@container app (max-height: 479px) and (orientation: landscape) {
+  .composer--shoot > .open-note { grid-column: 1; grid-row: 1; top: 30px; right: auto; left: 4px; }
+  .e2 .composer--shoot > .composer__head { gap: 5px; height: 44px; }
+  .e2 .composer--shoot > .composer__head > .icon { display: none; }
+  .composer--shoot .composer__head strong { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 15px; }
+  .composer--shoot .composer__head .back-btn { flex: none; padding-inline: 4px; }
+  .e2 .wb .composer--shoot > .composer__stage { grid-row: 2 / span 2; align-self: stretch; height: auto; min-height: 96px; }
+  .e2 .composer--shoot { min-height: 100%; }
+  .e2 .composer--shoot > .trend-meter:not(.is-none) { margin: 0; }
+}
+
+/* A job on a phone on its side: the picture beside the words, so the two ways to do it are in sight. */
+@container app (max-height: 479px) and (orientation: landscape) {
+  .job-detail { display: grid; grid-template-columns: minmax(0, 38%) minmax(0, 1fr); gap: 4px 12px; align-items: start; }
+  .job-detail > * { grid-column: 2; margin: 0; }
+  .job-detail > .card-pic { grid-column: 1; grid-row: 1 / span 5; height: 100%; min-height: 96px; max-height: 130px; }
+}

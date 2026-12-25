@@ -21,5 +21,5 @@ export function HomeScene({ home, className = '', placed }: { home: HomeDef; cla
   const motion = useUiSettings().motion !== 'off';
   const character = useMemo(() => rigCharacter(state.look, kitWardrobe(state.wardrobe.equipped)) as RigCharacter, [state.look, state.wardrobe.equipped]);
   const actors: ActorSpec[] = useMemo(() => [{ key: 'me', character, mode: { kind: 'wander' } }], [character]);
-  return <SceneView place={place} actors={actors} motion={motion} label={`${home.name}, furnished`} walkOnClick className={className} />;
+  return <SceneView place={place} actors={actors} motion={motion} label={`${home.name}, furnished`} fit="fill" walkOnClick className={className} />;
 }

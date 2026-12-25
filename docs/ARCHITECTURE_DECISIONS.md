@@ -875,3 +875,16 @@ Status values: **Accepted** (team agreed), **Proposed** (awaiting team agreement
 - **First days:** off until `FIRST_DAYS.newsFrom` and while Brian's tutorial runs, like favours.
 - **Where:** the Today card (free slots say what they are good at, and a card for what is left), a strip and marks on the Action tabs, the estimates, and chips on the result. Tutorial and mini-games are unchanged.
 - **Save:** `day.carry`, `progress.carryUsed` and `post.withFriend` are optional, so the save version stays 18.
+
+## ADR-088: Phones: everything fits, or it scrolls (v0.9)
+- **Status:** Accepted pending review (Dec 25, 2026). The lead's phone audit: "some pop-ups selections, and paddings are not adapted well in mobile, and some screens cant be finger scrolled", "all assets should be able to be ratio zoomed".
+- **The rule:** what you choose and the button that confirms it are always in sight; the picture gives way first. Pictures fill their box and are cropped (heads are kept, feet go), never stretched or left with empty sides.
+- **"Sideways" means sideways:** every `max-height: 479px/480px` rule for a phone on its side now also asks for `orientation: landscape`. A short upright phone (iPhone SE 1) used to get those layouts.
+- **Pictures:** `SceneView` has `fit="fill"` (composer, events, hangouts, Home). The Studio keeps its own fit.
+- **Composer** (`shoot.css`): the tools, the choices and CREATE keep their size and the picture takes what is left (48 px at the least).
+- **Pop-ups** (`Modal.css`): the button row sticks to the bottom. A result's Continue sticks only once it can be pressed, so it never covers a hangout's choices.
+- **Shops:** sideways, the two windows stand side by side as on a computer. Upright, `ShopPin` (`shopKit.tsx`) keeps the picked piece's name and its buy row at the top while the shelves scroll.
+- **Map, upright:** a row with all five shops under the town, which is wider than the screen.
+- **Mini-games** (`fitStage` in `PackageGame.tsx`): the picture shrinks to 140 px, then the whole game is scaled down (to 0.55 at the least) so its buttons are on screen. The package's files are not edited: its games read touches from the picture's size on screen, so scaling is safe.
+- **Fingers:** 44 px swatches and tabs, no text selection on a long press, "Tap" in place of "Click", no keyboard hints (`utils/touch.ts`).
+- **Not tested on real phones:** checked in Chromium at phone sizes with touch. iPhone Safari needs a look by hand.

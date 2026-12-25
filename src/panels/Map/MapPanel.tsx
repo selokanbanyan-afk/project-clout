@@ -30,6 +30,7 @@
 
 import { useEffect, useRef, useState } from 'react';
 import { NAV_MS, usePresence } from '../../components/navMotion';
+import { Icon, type IconName } from '../../components/Icon';
 import { tutorialSignal } from '../../game/commands';
 import type { PanelProps, StoreId } from '../../app/panelTypes';
 import { useGameState } from '../../app/useGameState';
@@ -40,20 +41,21 @@ import { ClothingStore } from './ClothingStore';
 import { ElectronicStore } from './ElectronicStore';
 import { FurnitureStore } from './FurnitureStore';
 import { RealEstateOffice } from './RealEstateOffice';
+import { ShopPin } from './shopKit';
 import { VanStore } from './VanStore';
 import { TownMap } from './town-map/TownMap';
 import type { TownMapOptions, TownPlaceId, TownSeason, TownTime } from './town-map/town-map';
 import './Map.css';
 
 /** `short` is the town's label: the module's own short names, which fit a phone. */
-type Destination = { id: StoreId; name: string; short: string; sells: string; town: TownPlaceId };
+type Destination = { id: StoreId; name: string; short: string; sells: string; town: TownPlaceId; /** On the phone's row of shops (ADR-088). */ icon: IconName; chip: string };
 
 const DESTINATIONS: Destination[] = [
-  { id: 'furniture', name: 'Home furniture store', short: 'Furniture store', sells: 'Furniture, niche items, signature pieces', town: 'furniture-store' },
-  { id: 'equipment', name: 'Equipment electronic store', short: 'Equipment store', sells: 'Camera, lighting, audio, editing', town: 'electronics-store' },
-  { id: 'van', name: 'Yin and Yang Van', short: 'Yin and Yang Van', sells: 'Mystery boxes, Van Specials', town: 'van' },
-  { id: 'clothing', name: 'Clothing Stores', short: 'Clothing store', sells: 'Basic, Trendy, Designer, Couture', town: 'boutique' },
-  { id: 'realestate', name: 'Real-Estate Office', short: 'Real-Estate Office', sells: 'Homes: move up, or down', town: 'real-estate-office' },
+  { id: 'furniture', name: 'Home furniture store', short: 'Furniture store', sells: 'Furniture, niche items, signature pieces', town: 'furniture-store', icon: 'chill', chip: 'Furniture' },
+  { id: 'equipment', name: 'Equipment electronic store', short: 'Equipment store', sells: 'Camera, lighting, audio, editing', town: 'electronics-store', icon: 'equipment', chip: 'Equipment' },
+  { id: 'van', name: 'Yin and Yang Van', short: 'Yin and Yang Van', sells: 'Mystery boxes, Van Specials', town: 'van', icon: 'box', chip: 'Van' },
+  { id: 'clothing', name: 'Clothing Stores', short: 'Clothing store', sells: 'Basic, Trendy, Designer, Couture', town: 'boutique', icon: 'style', chip: 'Clothes' },
+  { id: 'realestate', name: 'Real-Estate Office', short: 'Real-Estate Office', sells: 'Homes: move up, or down', town: 'real-estate-office', icon: 'home', chip: 'Homes' },
 ];
 
 export const STORE_NAMES: Record<StoreId, string> = Object.fromEntries(DESTINATIONS.map((d) => [d.id, d.name])) as Record<StoreId, string>;
@@ -135,10 +137,17 @@ export function MapPanel({ request, onOpen }: PanelProps) {
             }}
           />
         </div>
+        {/* Phones, upright (ADR-088): the town is wider than the screen, so every shop is also one tap away here. */}
+        <nav className="town__shops" aria-label="Shops">
+          {DESTINATIONS.map((d) => (
+            <button key={d.id} type="button" onClick={() => { setAt(d.town); setStore(d.id); }}><Icon name={d.icon} size={24} /><span>{d.chip}</span></button>
+          ))}
+        </nav>
       </div>
       {/* v0.8 (shops package, ADR-064): each shop page brings its own header and two windows. */}
       {open && (
         <div key={open} className="ct-shops cs-page map-shop" data-leaving={shop.leaving || undefined} inert={shop.leaving || undefined}>
+          <ShopPin />
           {open === 'clothing' && <ClothingStore onBack={back} />}
           {open === 'furniture' && <FurnitureStore onBack={back} />}
           {open === 'equipment' && <ElectronicStore onBack={back} />}

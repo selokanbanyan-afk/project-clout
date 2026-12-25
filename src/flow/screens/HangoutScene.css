@@ -22,7 +22,7 @@
 .hbond.is-up strong { color: var(--gain); }
 .hbox { display: grid; flex: none; gap: var(--space-3); }
 /* A phone on its side: the picture beside the words. */
-@container app (max-height: 479px) {
+@container app (max-height: 479px) and (orientation: landscape) {
   .hbox { grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); align-items: center; }
   .hscene { height: 126px; }
   .hscene:only-child { grid-column: 1 / -1; }

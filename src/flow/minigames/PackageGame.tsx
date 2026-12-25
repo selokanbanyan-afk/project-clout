@@ -46,6 +46,7 @@ import { capture } from '../../world/capture';
 import { playerPlace } from '../../world/PostPicture';
 import { playerOutfits } from '../../world/VideoPlayer';
 import { lightFor, loadScene, type PlaceSpec } from '../../world/scene';
+import { isTouch } from '../../utils/touch';
 import type { GameContext, GameProps } from './kit';
 
 type PackageResult = { score: number; stars: number; [key: string]: unknown };
@@ -221,7 +222,7 @@ const HOST_CSS = `
 .mg-host { text-align: left; }
 .mg-host *, .mg-host *::before, .mg-host *::after { box-sizing: border-box; min-width: 0; }
 .mg-host .game .stage { max-width: min(100%, calc((var(--mg-room, 100vh) - 12px) * var(--mg-ar, 2) + 12px)); }
-@container app (max-height: 479px) {
+@container app (max-height: 479px) and (orientation: landscape) {
   .mg-host .game:has(> .stage) { grid-template-columns: minmax(0, 1fr) minmax(180px, 36%); align-items: start; align-content: start; gap: 8px 12px; }
   .mg-host .game:has(> .stage) > .stage { grid-column: 1; grid-row: 1 / span 6; }
   .mg-host .game:has(> .stage) > :not(.stage) { grid-column: 2; }
@@ -231,8 +232,14 @@ const HOST_CSS = `
   .mg-host .game:has(> .stage) .under { flex-direction: column; align-items: stretch; gap: 8px; }
   .mg-host .game:has(> .stage) .tray { justify-content: center; gap: 6px; }
   .mg-host .game:has(> .stage) .tray .polaroid { width: 52px; }
+  .mg-host .live .stage.shot { width: 236px; align-self: start; }
 }
 `;
+
+/** The smallest the game's picture gets before the whole game is scaled down (px), and the smallest scale. */
+const MIN_PICTURE = 140;
+const MIN_SCALE = 0.55;
+const GROW_TIMES = 6;
 
 /** How tall the stage may be so that the flow card fits on screen, kept up to date as the card or screen changes. */
 function fitStage(outer: HTMLElement, host: HTMLElement): () => void {
@@ -243,27 +250,65 @@ function fitStage(outer: HTMLElement, host: HTMLElement): () => void {
   while (parent && getComputedStyle(parent).display === 'contents') parent = parent.parentElement;
   if (!flow || !body || !parent) return () => undefined;
   let frame = 0;
+  let scale = 1;
+  let box = '';
+  let grows = 0;
   const measure = () => {
     frame = 0;
+    const game = host.querySelector<HTMLElement>('.game') ?? (host.firstElementChild as HTMLElement | null);
+    if (!game) return;
     const stage = host.querySelector<HTMLElement>('.stage');
     const canvas = stage?.querySelector('canvas');
-    if (!stage || !canvas || !canvas.height) return;
-    stage.style.setProperty('--mg-ar', String(canvas.width / canvas.height));
-    // Room for the card: the space it is drawn in, less a small edge (the card's max-height is 100% - 24px).
-    const avail = parent.clientHeight - 24;
-    // Everything in the card but the stage, including what is scrolled out of sight. With the controls
-    // beside the picture (a short screen, HOST_CSS) the whole game box is left out: the picture has its own column.
-    const game = stage.parentElement;
-    const beside = !!game && getComputedStyle(game).gridTemplateColumns.trim().split(/\s+/).length > 1;
-    const rest = flow.offsetHeight - body.clientHeight + body.scrollHeight - (beside ? game.offsetHeight : stage.offsetHeight);
-    const room = Math.max(140, Math.floor(avail - rest - 4));
-    const old = parseFloat(host.style.getPropertyValue('--mg-room')) || 0;
-    if (Math.abs(old - room) > 1) host.style.setProperty('--mg-room', `${room}px`);
+    // A new screen size starts again at full size. After that the game may grow back only a few times (its styles
+    // and pictures arrive one by one), so it never jumps back and forth.
+    const now = `${parent.clientWidth}x${parent.clientHeight}`;
+    if (now !== box) {
+      box = now;
+      scale = 1;
+      grows = GROW_TIMES;
+    }
+    // Room for the game: the space the card is drawn in, less a small edge (the card's max-height is 100% - 24px)
+    // and everything else in the card: its title bar, its padding and any rows beside the game. (Not read from the
+    // card's own height: that is still growing while the card opens.)
+    const pad = getComputedStyle(body);
+    const rows = [...body.children].filter((c) => c !== outer) as HTMLElement[];
+    const others = flow.offsetHeight - body.clientHeight + parseFloat(pad.paddingTop) + parseFloat(pad.paddingBottom)
+      + rows.reduce((sum, r) => sum + r.offsetHeight + (parseFloat(pad.rowGap) || 0), 0);
+    const avail = Math.max(120, parent.clientHeight - 24 - others - 2);
+    let picture = 0;
+    let rest = game.offsetHeight;
+    if (stage && canvas?.height) {
+      stage.style.setProperty('--mg-ar', String(canvas.width / canvas.height));
+      // With the controls beside the picture (a short screen, HOST_CSS) the picture has its own column.
+      const beside = getComputedStyle(game).gridTemplateColumns.trim().split(/\s+/).length > 1;
+      const top = game.offsetTop;
+      rest = beside
+        ? Math.max(0, ...[...game.children].filter((c) => c !== stage).map((c) => (c as HTMLElement).offsetTop + (c as HTMLElement).offsetHeight - top))
+        : game.offsetHeight - stage.offsetHeight;
+      picture = beside ? 0 : MIN_PICTURE;
+      // The game box's own edges (padding, gaps) count too.
+      const edges = beside ? Math.min(40, Math.max(0, host.offsetHeight - Math.max(rest, stage.offsetHeight))) : 0;
+      rest += edges;
+      const room = Math.max(MIN_PICTURE, Math.floor(avail / scale - (beside ? edges : rest) - 4));
+      const old = parseFloat(host.style.getPropertyValue('--mg-room')) || 0;
+      if (Math.abs(old - room) > 1) host.style.setProperty('--mg-room', `${room}px`);
+    }
+    // ADR-088: still too tall (a phone on its side, a small phone): the whole game is drawn smaller, never cut off.
+    const fits = Math.max(MIN_SCALE, Math.min(1, avail / (rest + picture)));
+    if (fits < scale - 0.01) { scale = fits; soon(); }
+    else if (fits > scale + 0.04 && grows > 0) { grows -= 1; scale = fits; soon(); }
+    host.style.transformOrigin = '0 0';
+    host.style.transform = scale < 1 ? `scale(${scale})` : '';
+    host.style.width = scale < 1 ? `${100 / scale}%` : '';
+    outer.style.height = scale < 1 ? `${Math.ceil(host.offsetHeight * scale)}px` : '';
   };
   const soon = () => { if (!frame) frame = requestAnimationFrame(measure); };
   const watch = new ResizeObserver(soon);
   watch.observe(parent);
   watch.observe(host);
+  // The package's stylesheets arrive after the game is drawn: measure again from full size then.
+  const styled = () => { box = ''; soon(); };
+  host.parentNode?.querySelectorAll('link').forEach((l) => l.addEventListener('load', styled, { once: true }));
   soon();
   return () => { watch.disconnect(); cancelAnimationFrame(frame); };
 }
@@ -424,7 +469,7 @@ export function usePackageTips(game: GameId): string[] {
   useEffect(() => {
     if (!PACKAGE_GAMES[game]) { setTips([]); return; }
     let alive = true;
-    loadPackageGame(game).then((api) => { if (alive) setTips(api.tips ?? []); }).catch(() => undefined);
+    loadPackageGame(game).then((api) => { if (alive) setTips((api.tips ?? []).filter((t) => !isTouch() || !/\bkeys?\b/i.test(t))); }).catch(() => undefined);
     return () => { alive = false; };
   }, [game]);
   return tips;

@@ -36,6 +36,7 @@ import { bestFriendPerson, castText } from '../game/social';
 import { currentStep, firstPostLock, stepLines, tutorialActive } from '../game/tutorial';
 import type { GameState } from '../game/types';
 import { formatNumber } from '../utils/format';
+import { isTouch } from '../utils/touch';
 import { chapterMoment } from './moments';
 import { StoryCard } from './StoryCard';
 import './story.css';
@@ -314,7 +315,7 @@ function TalkCard({ state, stepId, after }: { state: GameState; stepId: Tutorial
         <footer className="tl-card__foot">
           {/* No Next or Got it (lead, Dec 18): a click anywhere on the card, or Enter, moves on. The only
               buttons in his dialogue are replies to him. */}
-          <span className="tl-hint">{!typed ? 'Click to skip ahead' : closing ? 'Click to close' : 'Click to continue'}</span>
+          <span className="tl-hint">{`${isTouch() ? 'Tap' : 'Click'} to ${!typed ? 'skip ahead' : closing ? 'close' : 'continue'}`}</span>
         </footer>
       )}
     </section>

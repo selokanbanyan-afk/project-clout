@@ -21,12 +21,13 @@
 .favour__what.is-got :is(.favour__icon, .favour__item) { animation: favour-in 320ms ease both; }
 .favour__item { flex: none; width: 72px; height: 72px; display: grid; place-items: center; border-radius: 12px; background: var(--card); overflow: hidden; }
 .favour__item > * { max-width: 100%; max-height: 100%; }
+@container app (max-width: 599px) and (max-height: 700px) { .favour__pic { height: 150px; } .favour__pic .pic--figure { bottom: -40px; } }
 /* A phone on its side: the buttons stay in sight. */
-@media (max-height: 479px) {
+@media (max-height: 479px) and (orientation: landscape) {
   .favour { gap: var(--space-2); }
-  .favour__pic { height: 128px; }
-  .favour__pic .pic--figure { bottom: -60px; }
-  .favour p.favour__say.favour__say { top: 10px; }
+  .favour__pic { height: 92px; }
+  .favour__pic .pic--figure { bottom: -86px; }
+  .favour p.favour__say.favour__say { top: 10px; padding: 6px 12px; }
 }
 @keyframes favour-in { from { opacity: 0; transform: scale(0.8); } to { opacity: 1; transform: none; } }
 html[data-motion='off'] :is(.favour__say, .favour__icon, .favour__item) { animation: none !important; }

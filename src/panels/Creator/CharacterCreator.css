@@ -58,7 +58,7 @@
   .creator__thumbs { grid-template-columns: repeat(auto-fill, minmax(76px, 1fr)); }
   .creator__review { grid-template-columns: 1fr; justify-items: start; }
 }
-@container app (max-height: 479px) {
+@container app (max-height: 479px) and (orientation: landscape) {
   .creator { grid-template-columns: minmax(150px, 0.6fr) minmax(0, 1.6fr); grid-template-rows: none; }
 }
 
@@ -131,3 +131,31 @@
 .creator__thumb .look-thumb { border-radius: 8px; background: var(--stage); }
 @container app (max-width: 839px) { .creator .creator__thumbs--parts { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
 .creator .creator__thumb--part .look-thumb { max-width: 100%; height: auto; }
+
+/* ADR-088 · Phones: every choice is big enough for a finger. */
+.e2.touch .creator__swatch { width: 44px; height: 44px; }
+/* A phone on its side: the steps, the choices and Next share the right side; the character keeps the left. */
+@container app (max-height: 479px) and (orientation: landscape) {
+  .creator { grid-template-columns: minmax(170px, 34%) minmax(0, 1fr); gap: 8px; }
+  .creator__stage { gap: 4px; }
+  .creator__set { padding-bottom: 4px; }
+  .creator__tools { flex-direction: row; }
+  .e2 .creator .creator__tools .seg { padding-right: var(--space-4); }
+  .creator__panel { padding: 4px 8px; }
+  .csteps { margin: 0; padding: 0 0 3px; }
+  .cstep { min-width: 0; }
+  .cstep + .cstep::before { display: none; }
+  .cstep button { flex-direction: row; justify-content: center; gap: 4px; padding: 0; min-height: 32px; }
+  .cstep__n { width: 22px; height: 22px; font-size: 12px; }
+  .cstep:not(.cstep--now) .cstep__l { display: none; }
+  .cstep--now { flex-grow: 2; }
+  .creator__body { padding-block: 6px; gap: 10px; }
+  .creator__row + .creator__row { padding-top: 10px; }
+  .creator__foot { padding-top: 4px; flex-wrap: nowrap; }
+}
+/* Review on phones: the facts beside a smaller portrait, so what you chose is in sight. */
+@container app (max-width: 839px) {
+  .creator__review { grid-template-columns: 88px minmax(0, 1fr); gap: 12px; justify-items: stretch; }
+  .creator__portrait canvas { width: 88px !important; height: auto !important; }
+  .creator__fact { grid-template-columns: 62px minmax(0, 1fr) auto; }
+}

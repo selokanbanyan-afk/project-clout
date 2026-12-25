@@ -39,7 +39,7 @@
 .ct-shops .cs-actions { margin-top: auto; flex-wrap: wrap; }
 
 /* Narrow or short screens (phones): the two windows stack and the page scrolls. */
-@container app (max-width: 760px) or (max-height: 480px) {
+@container app (max-width: 760px) and (orientation: portrait) {
   .ct-shops.cs-page { overflow-y: auto; }
   .ct-shops .cs-main { flex-direction: column; flex: none; }
   .ct-shops .cs-left { width: auto; }
@@ -85,11 +85,8 @@
 .ct-shops .cs-perk { padding: 2px 8px; font-size: 11.5px; gap: 4px; border-radius: 9px; }
 .ct-shops .cs-legacy { display: flex; flex-direction: column; gap: var(--space-3); }
 
-@container app (max-width: 760px) or (max-height: 480px) {
+@container app (max-width: 760px) and (orientation: portrait) {
   .ct-shops .cs-left.cs-wide { width: auto; }
-  .ct-shops .cs-gearrow { flex: none; overflow-x: auto; }
-  .ct-shops .cs-gearrow > .cs-it { flex: 0 0 92px; }
-  .ct-shops .cs-gearrow .cs-lh { width: 76px; }
 }
 /* Real-Estate facts: a 12-column grid (slot counts span 3, money facts span 4), so every box lines up. */
 .ct-shops .cs-facts { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); grid-auto-rows: 1fr; gap: 6px; }
@@ -139,7 +136,7 @@
 .ct-shops .cs-shutlock__badge { display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 18px 26px; border-radius: 20px; background: var(--pd); color: var(--ontext); box-shadow: var(--moulded); }
 .ct-shops .cs-shutlock__badge b { font-family: var(--num); font-size: 18px; white-space: nowrap; }
 /* On a phone the page scrolls, not the window: the lock rides along in the middle of the screen. */
-@container app (max-width: 760px) or (max-height: 480px) {
+@container app (max-width: 760px) and (orientation: portrait) {
   .ct-shops .cs-shutlock { display: block; padding-top: 18vh; }
   .ct-shops .cs-shutlock__badge { position: sticky; top: 38vh; width: max-content; margin: 0 auto; }
 }
@@ -179,11 +176,11 @@
 .ct-shops .cs-tabs { grid-auto-rows: 1fr; }
 .ct-shops .cs-fval > .cs-sm { font-size: 12px; }
 /* The buy button never scrolls out of sight: it stays at the foot of the details window. */
-@container app (min-width: 761px) and (min-height: 481px) {
+@container app (min-width: 761px) or (orientation: landscape) {
   .ct-shops .cs-left .cs-body > .cs-actions { position: sticky; bottom: 0; z-index: 2; margin-inline: -14px; margin-bottom: -14px; padding: 10px 14px 14px; background: var(--card); box-shadow: 0 -8px 12px -10px var(--ink); }
 }
 /* Phone: "Others in this tier" cards stack under their label, picture left, name and price right. */
-@container app (max-width: 760px) or (max-height: 480px) {
+@container app (max-width: 760px) and (orientation: portrait) {
   .ct-shops .cs-row:has(> .cs-samecard) { flex-wrap: wrap; }
   .ct-shops .cs-row:has(> .cs-samecard) > .cs-sm { width: 100% !important; }
   .ct-shops .cs-samecard { flex: 1 1 100%; min-width: 0; }
@@ -198,7 +195,7 @@
 @keyframes cs-cashpop { 0% { opacity: 0; transform: translateY(-6px) scale(.9); } 10% { opacity: 1; transform: none; } 80% { opacity: 1; } 100% { opacity: 0; transform: translateY(4px); } }
 [data-motion-paused] .ct-shops .cs-cashdelta, .ct-shops.cs-calm .cs-cashdelta { animation: none; }
 /* On a phone the status row already shows Cash. */
-@container app (max-width: 760px) or (max-height: 480px) { .ct-shops .cs-cash { display: none; } }
+@container app (max-width: 760px) and (orientation: portrait) { .ct-shops .cs-cash { display: none; } }
 
 /* A buy button the player cannot afford says how much is missing, on a tag at its edge (no layout shift). */
 .ct-shops .cs-gel { position: relative; }
@@ -212,8 +209,13 @@
 /* In a crowded equipment row the picture gives way first, so name and price always fit. */
 .ct-shops .cs-gearrow .cs-it .cs-pic { flex: 0 1 var(--pic, 56px); height: auto; min-height: 30px; }
 @container app (max-width: 760px) or (max-height: 480px) {
-  /* Phone: every equipment card the same height, whatever its name. */
-  .ct-shops .cs-gearrow > .cs-it { height: 116px; }
+  /* Phone: every equipment card the same height, whatever its name; the rows swipe sideways. */
+  .ct-shops .cs-gearrow { flex: none; overflow-x: auto; }
+  .ct-shops .cs-gearrow > .cs-it { flex: 0 0 92px; height: 116px; }
+  .ct-shops .cs-gearrow .cs-lh { width: 76px; }
+  /* Studio sets (ADR-088): the picture on top, so the name and the price have the card's width. */
+  .ct-shops .cs-gearrow > .cs-setcard { flex-basis: 108px; flex-direction: column !important; justify-content: space-between; text-align: center; }
+  .ct-shops .cs-setcard > span:last-child { display: flex; flex-direction: column; align-items: center; gap: 3px; width: 100%; }
 }
 
 /* ── Live store scenes (playtest Dec 21) ───────────────────────
@@ -238,6 +240,49 @@
 .ct-shops .cs-hd { background: none; box-shadow: none; height: 44px; padding: 0 var(--space-1); }
 @container app (max-width: 599px) { .ct-shops .cs-hd { height: 40px; } }
 /* Phones hide the header's glass labels and cash (the status row shows it): an empty header row goes too. */
-@container app (max-width: 760px) or (max-height: 480px) {
+@container app (max-width: 760px) and (orientation: portrait) {
   .ct-shops .cs-hd:not(:has(.cs-seg, .cs-lcd, .cs-shutchip, .small)) { display: none; }
 }
+
+/* ═══ ADR-088 · Shops on phones ═══ */
+/* A phone on its side: two windows side by side, as on a computer: the shelves scroll, the piece and Buy stay. */
+@container app (max-height: 480px) and (orientation: landscape) {
+  .ct-shops .cs-main { gap: 6px; }
+  .ct-shops.cs-page { padding: 4px; gap: 4px; }
+  .ct-shops :is(.cs-left, .cs-left.cs-wide) { width: 44%; }
+  .ct-shops .cs-left .cs-stage { max-height: 46%; aspect-ratio: auto; height: 46%; }
+  .ct-shops .cs-left .cs-body { padding: 6px 10px; gap: 6px; }
+  .ct-shops .cs-left .cs-body > .cs-actions { bottom: -6px; margin: auto -10px -6px; padding: 6px 10px; }
+  .ct-shops .cs-actions > .cs-sum { display: none; } /* the button says what you pay */
+  .ct-shops .cs-over { left: 8px !important; top: 8px !important; }
+  /* Back to the store: its icon only, so it never covers the label beside it. */
+  .ct-shops .cs-over:has(.cs-storeview) { left: auto !important; right: 8px !important; }
+  .ct-shops .cs-storeview { font-size: 0; gap: 0; width: 40px; height: 40px; padding: 0; justify-content: center; }
+  .ct-shops .cs-left h2 ~ .cs-glassp { display: none; } /* the home's card says it too */
+  .ct-shops .cs-left h2 { font-size: 15px; }
+  .ct-shops .cs-gel, .ct-shops .cs-pill.cs-big { height: 44px; padding-inline: 10px; font-size: 13px; gap: 6px; }
+  .ct-shops .cs-right > .cs-body:not(.cs-scr) { overflow-y: auto; padding: 8px 10px; }
+  .ct-shops .cs-right .cs-scr { overflow: visible; flex: none; }
+  .ct-shops .cs-auto { --cell: 96px !important; }
+  .ct-shops .cs-cash { display: none; }
+  .ct-shops .cs-hd:not(:has(.cs-seg, .cs-lcd, .cs-shutchip)) { display: none; }
+  .ct-shops .cs-hd .cs-glassp { display: none; }
+  .ct-shops .cs-homepic { height: 60px; }
+  .ct-shops .cs-shutlock__badge { padding: 8px 14px; flex-direction: row; }
+  .ct-shops .cs-shutlock__badge b { font-size: 14px; }
+}
+/* A phone upright: once the shelves are scrolled to, the picked piece's name and its buy row wait at the top
+   (ShopPin in shopKit.tsx moves the first window up by exactly the rest of its height). */
+.ct-shops .cs-pinned { display: none; }
+@container app (max-width: 760px) and (orientation: portrait) {
+  .ct-shops .cs-left:has(.cs-actions) { position: sticky; top: var(--cs-pin, auto); z-index: 4; }
+  .ct-shops .cs-pinwrap { position: sticky; top: calc(-1 * var(--space-2)); z-index: 5; flex: none; height: 0; margin-bottom: calc(-1 * var(--space-2)); }
+  .ct-shops.is-pinned .cs-pinned { display: flex; align-items: center; gap: 8px; width: 100%; height: 38px; padding: 4px 14px 0; border: 0; background: var(--card); color: var(--ink); box-shadow: inset 2px 0 0 var(--rim), inset -2px 0 0 var(--rim); font: 700 14px/1.2 var(--fb); text-align: left; cursor: pointer; }
+  .ct-shops .cs-pinned > span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .ct-shops .cs-pinned > em { flex: none; font-style: normal; color: var(--link); }
+  .ct-shops .cs-actions > .cs-sum { flex: 1 1 100%; }
+  /* Real estate: price above, cost per day under it, so neither is clipped. */
+  .ct-shops .cs-ft:has(> .cs-sp) { flex-wrap: wrap; row-gap: 1px; }
+  .ct-shops .cs-ft > .cs-sp { display: none; }
+}
+@container app (max-height: 480px) and (orientation: landscape) { .ct-shops .cs-ft:has(> .cs-sp) { flex-wrap: wrap; row-gap: 1px; } .ct-shops .cs-ft > .cs-sp { display: none; } }

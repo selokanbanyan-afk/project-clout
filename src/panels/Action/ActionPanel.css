@@ -333,7 +333,7 @@
   
 }
 /* A phone held sideways: a short preview so the choices stay in view */
-@container app (max-height: 479px) {
+@container app (max-height: 479px) and (orientation: landscape) {
   .composer__stage { height: 184px; }
   
 }

@@ -26,5 +26,6 @@ html[data-motion="reduced"] .e2 .mnews[data-leaving] { translate: none; animatio
 html[data-motion="off"] .e2 :is(.mnews, .mnews *) { animation: none !important; }
 @media (prefers-reduced-motion: reduce) { .e2 :is(.mnews, .mnews *) { animation: none !important; } }
 @container app (max-width: 599px) { .e2 .mnews { justify-self: center; margin-inline: 12px; } }
-@container app (max-height: 479px) { .e2 .mnews { width: min(280px, calc(100% - 24px)); } .e2 .mnews__card { min-height: 48px; padding-block: 4px; } .e2 .mnews__txt b { -webkit-line-clamp: 1; } }
+@container app (max-height: 479px) and (orientation: landscape) { .e2 .mnews { width: min(280px, calc(100% - 24px)); } .e2 .mnews__card { min-height: 48px; padding-block: 4px; } .e2 .mnews__txt b { -webkit-line-clamp: 1; } }
 @container app (max-width: 599px) or (max-height: 479px) { .e2 .mnews__head span { display: none; } } /* the Today card says the day */
+@container app (max-width: 599px) { .e2 .mnews { margin-top: 56px; max-height: calc(100% - 64px); } } /* below the reputation sign */

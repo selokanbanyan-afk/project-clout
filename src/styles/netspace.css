@@ -113,7 +113,7 @@
   .e2.e2 .well .val, .e2.e2 .well.big .val { font-size: 12px; } .e2.e2 .well.mid .val { font-size: 10px; }
   .e2.e2 .nav { padding: 6px; gap: 4px; } .e2.e2 .navi { min-height: 60px; gap: 1px; font-size: 12px; } .e2.e2 .navi .cnt { top: 3px; right: 5px; min-width: 18px; height: 18px; font-size: 11px; } .e2.e2 .slot.done { background: var(--go); } .e2.e2 .ncard { padding: 10px; }
 }
-@container app (max-height: 479px) { .e2.e2 .bar { height: 36px; } .e2.e2 .badge { padding: 4px 12px 4px 8px; } .e2.e2 .badge .av { width: 28px; height: 28px; } .e2.e2 .nav { padding: 5px; gap: 3px; } .e2.e2 .navi { min-height: 0; gap: 0; font-size: 11px; } .e2.e2 .navi .icon { transform: scale(.75); margin: -5px; } .e2.e2 .day .wb { padding-top: 8px; } .e2.e2 .navi .cnt { top: 2px; right: 3px; } }
+@container app (max-height: 479px) and (orientation: landscape) { .e2.e2 .bar { height: 36px; } .e2.e2 .badge { padding: 4px 12px 4px 8px; } .e2.e2 .badge .av { width: 28px; height: 28px; } .e2.e2 .nav { padding: 5px; gap: 3px; } .e2.e2 .navi { min-height: 0; gap: 0; font-size: 11px; } .e2.e2 .navi .icon { transform: scale(.75); margin: -5px; } .e2.e2 .day .wb { padding-top: 8px; } .e2.e2 .navi .cnt { top: 2px; right: 3px; } }
 
 /* The drifting hearts stay faint, so Sugar Gloss's dancer reads clean. */
 [data-theme='sugar-gloss'] .game::before { opacity: .3; }
@@ -138,7 +138,7 @@
 
 /* Phones held sideways: the notch and the home indicator are kept clear (viewport-fit=cover in index.html
    makes env() real; on a desktop every inset is 0, so nothing changes there). */
-@container app (max-height: 479px) {
+@container app (max-height: 479px) and (orientation: landscape) {
   .e2.e2 .app { padding: max(6px, env(safe-area-inset-top)) max(6px, env(safe-area-inset-right)) max(6px, env(safe-area-inset-bottom)) max(6px, env(safe-area-inset-left)); }
   .e2.e2 :is(.panel, .panel--focus, .panel--map, .panel--app) { left: calc(max(6px, env(safe-area-inset-left)) + 90px); right: max(6px, env(safe-area-inset-right)); top: max(6px, env(safe-area-inset-top)); bottom: max(6px, env(safe-area-inset-bottom)); }
 }
@@ -150,13 +150,13 @@
 /* Flow cards on a short screen: a slimmer title bar, and the main button stays in sight at the bottom
    of the card while the rest scrolls (the button row is the card body's last row). */
 @container app (max-height: 599px) {
-  .e2.e2 .flow .wb > .row:last-child:has(> .btn) { position: sticky; bottom: -14px; z-index: 2; margin-top: auto; margin-bottom: -14px; padding: 8px 0 14px; background: var(--surface); box-shadow: 0 -10px 10px -10px var(--drop); }
+  .e2.e2 .flow .wb > .row:last-child:has(> .btn:not(:disabled)) { position: sticky; bottom: -14px; z-index: 2; margin-top: auto; margin-bottom: -14px; padding: 8px 0 14px; background: var(--surface); box-shadow: 0 -10px 10px -10px var(--drop); }
 }
-@container app (max-height: 479px) {
+@container app (max-height: 479px) and (orientation: landscape) {
   .e2.e2 .flow .wh { padding: 8px 14px; gap: 2px; }
   .e2.e2 .flow .wh h2 { font-size: 15px; }
   .e2.e2 .flow .wb { padding: 10px 12px; gap: 8px; }
-  .e2.e2 .flow .wb > .row:last-child:has(> .btn) { bottom: -10px; margin-bottom: -10px; padding-bottom: 10px; }
+  .e2.e2 .flow .wb > .row:last-child:has(> .btn:not(:disabled)) { bottom: -10px; margin-bottom: -10px; padding-bottom: 10px; }
 }
 
 /* Touch targets (44 px) without changing how things look: an invisible larger hit area, or a little
@@ -174,3 +174,11 @@
 
 /* iPhone zooms the page into any text field under 16 px when it is focused, and stays zoomed. */
 .e2.touch :is(input:not([type="checkbox"], [type="radio"], [type="range"], [type="color"]), select, textarea) { font-size: 16px; }
+
+/* A phone on its side: the numbers in the status row fit their boxes. */
+@container app (max-height: 479px) and (orientation: landscape) {
+  .e2.e2 .well .val, .e2.e2 .well.big .val { font-size: 13px; letter-spacing: -.01em; }
+  .e2.e2 .well.mid .val { font-size: 12px; }
+  .e2.e2 .well { padding-inline: 8px; }
+  .e2 .side { padding: 2px 2px 4px; }
+}

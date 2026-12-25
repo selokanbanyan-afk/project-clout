@@ -210,6 +210,46 @@ export function ShopScene({ place: id, label, pose, offset, wardrobe, className 
   );
 }
 
+/** How tall the pinned name is (px, .cs-pinned in shops-layout.css). */
+const PIN_ROW = 38;
+
+/**
+ * Phones, upright (ADR-088): the shelves are below the picked piece, so picking one far down used to show nothing.
+ * While the shelves are scrolled to, the piece's name and its buy row stay at the top of the page (the first window
+ * is sticky, moved up by the rest of its height: --cs-pin). Tapping the name goes back up to its picture.
+ */
+export function ShopPin() {
+  const ref = useRef<HTMLDivElement>(null);
+  const [name, setName] = useState('');
+  useEffect(() => {
+    const page = ref.current?.parentElement;
+    if (!page) return;
+    let frame = 0;
+    const measure = () => {
+      frame = 0;
+      const left = page.querySelector<HTMLElement>('.cs-left');
+      const row = left?.querySelector<HTMLElement>('.cs-actions');
+      if (!left || !row) { page.classList.remove('is-pinned'); return; }
+      // Layout distances (not affected by how far the window is stuck): the buy row's top inside the window.
+      const above = row.getBoundingClientRect().top - left.getBoundingClientRect().top - PIN_ROW + 6;
+      const top = -Math.max(0, Math.round(above));
+      if (page.style.getPropertyValue('--cs-pin') !== `${top}px`) page.style.setProperty('--cs-pin', `${top}px`);
+      page.classList.toggle('is-pinned', page.scrollTop > -top);
+      setName(left.querySelector('h2')?.textContent ?? 'Your outfit');
+    };
+    const soon = () => { if (!frame) frame = requestAnimationFrame(measure); };
+    const size = new ResizeObserver(soon);
+    size.observe(page);
+    const change = new MutationObserver(soon);
+    change.observe(page, { subtree: true, childList: true, characterData: true });
+    page.addEventListener('scroll', soon, { passive: true });
+    soon();
+    return () => { size.disconnect(); change.disconnect(); page.removeEventListener('scroll', soon); cancelAnimationFrame(frame); };
+  }, []);
+  const up = () => ref.current?.parentElement?.scrollTo({ top: 0, behavior: 'smooth' });
+  return <div ref={ref} className="cs-pinwrap"><button type="button" className="cs-pinned" onClick={up}><span>{name}</span><em>See it ↑</em></button></div>;
+}
+
 /** Back from an item's preview to the store's own scene (top right of a stage). */
 export function StoreViewButton({ onClick }: { onClick: () => void }) {
   return (

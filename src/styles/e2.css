@@ -469,7 +469,7 @@ html[data-theme="night-terminal"] .e2,.thscope.th-term{
   .e2 .wh .mini{display:none}
 }
 /* compact height (phones held sideways): navigation becomes a rail; the whole wide room fits at 1x */
-@container app (max-height:479px){
+@container app (max-height:479px) and (orientation: landscape){
   .e2 .app{padding:6px;gap:6px;grid-template:"nav hud hud" auto "nav stage day" minmax(0,1fr)/84px auto minmax(0,1fr)}
   .e2 .bar{display:none}
   .e2 .hud{display:flex}
@@ -539,7 +539,7 @@ html[data-theme="night-terminal"] .e2,.thscope.th-term{
   .e2 .flow{bottom:34px}
   .e2 .panel.half{bottom:98px}
 }
-@container app (max-height:479px){
+@container app (max-height:479px) and (orientation: landscape){
   .e2 .room{width:calc(var(--aw)*1px*var(--z));height:calc(240px*var(--z))}
   .e2 .stage{align-self:stretch}
   .e2 .stage .wb{padding:0;justify-content:center}

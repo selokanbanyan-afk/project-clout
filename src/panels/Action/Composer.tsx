@@ -30,6 +30,7 @@ import { useScrollTopOn } from '../../utils/scrollTop';
 import type { PanelRequest } from '../../app/panelTypes';
 import { useGameState } from '../../app/useGameState';
 import { Open, Stat } from '../../components/Bits';
+import { SlotStrip } from '../../components/SlotChips';
 import { Icon } from '../../components/Icon';
 import { contentCaption, playerClipSeed } from '../../data/videoClips';
 import { CONTENT, type ContentDef, type ToneId } from '../../data/actions';
@@ -268,6 +269,8 @@ function Customise({ content, onBack, onCommitted, onOpen }: CustomiseProps) {
 
       {/* Phones: the Studio is covered by this sheet, so the preview sits here (decision B10). */}
       <div className="composer__stage" aria-label="Post preview">
+        {/* ADR-088: what this slot is good at lies on the picture here, so the choices keep the room. */}
+        <SlotStrip state={state} />
         <ComposerScene location={options.location} label={`${location.name}: your character, ${poseName(rigPose)}, ${expression}`} pose={rigPose} expression={expression} video={draft} />
       </div>
 

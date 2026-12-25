@@ -242,11 +242,11 @@ function Popover({ id, hud, onOpen, close, leaving }: { id: WellId; hud: HTMLEle
     if (!well || !app) return;
     // In CSS pixels: under the Desktop-site fix's page zoom, measured boxes are in screen pixels (app/viewportFix.ts).
     const z = rootZoom();
-    const scale = (r: DOMRect) => ({ left: r.left / z, top: r.top / z, bottom: r.bottom / z, width: r.width / z });
+    const scale = (r: DOMRect) => ({ left: r.left / z, right: r.right / z, top: r.top / z, bottom: r.bottom / z, width: r.width / z });
     const w = scale(well.getBoundingClientRect());
     const a = scale(app.getBoundingClientRect());
     const width = 280;
-    const left = Math.max(8, Math.min(w.left - a.left, a.width - width - 8));
+    const left = Math.max(8, Math.min(w.left - a.left, scale(hud.getBoundingClientRect()).right - a.left - width));
     setPlace({ ['--pop-left' as string]: `${left}px`, ['--pop-top' as string]: `${w.bottom - a.top + 10}px`, ['--pop-arrow' as string]: `${Math.max(14, Math.min(width - 28, w.left - a.left - left + 30))}px` });
   }, [id, hud]);
   useEffect(() => {

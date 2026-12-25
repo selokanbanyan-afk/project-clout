@@ -4,6 +4,7 @@
 // scoring from the two-shot build; wireframe look.
 // ─────────────────────────────────────────────────────────────
 
+import { isTouch } from '../../utils/touch';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { QUIET_AT_HOME } from '../../data/minigames';
 import { Bar, clamp01, pick, rand, randInt, shuffle, useClock, useFrame, useKeys, useLoop, type GameProps } from './kit';
@@ -277,7 +278,7 @@ export function Duet({ level, twist, done, ctx }: GameProps) {
       <div className="mg-lane-keys">{['←', '↓', '↑', '→'].map((a, i) => <button type="button" key={a} onPointerDown={() => hit(i)}>{a}</button>)}</div>
       <div className="row" style={{ justifyContent: 'space-between' }}>
         <strong>{combo > 2 ? `${combo} in a row` : 'Find the beat'}</strong>
-        <span className="small muted">Arrow keys, D F J K, or tap.{twist === 'mirror' ? ' Lanes are mirrored!' : ''}{ctx.partner ? ` ${ctx.partner} counts you in.` : ''}</span>
+        <span className="small muted">{isTouch() ? 'Tap the lanes.' : 'Arrow keys, D F J K, or tap.'}{twist === 'mirror' ? ' Lanes are mirrored!' : ''}{ctx.partner ? ` ${ctx.partner} counts you in.` : ''}</span>
       </div>
     </div>
   );

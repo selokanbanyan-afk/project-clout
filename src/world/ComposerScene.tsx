@@ -26,5 +26,5 @@ export function ComposerScene({ location, label, pose, expression, video }: { lo
   const actors: ActorSpec[] = useMemo(() => [{ key: 'me', character, mode: { kind: 'pose', pose, expression } }], [character, pose, expression]);
   // v0.8: a video plays its clip instead (world/VideoPlayer.tsx).
   if (video) return <span className="composer__video"><VideoPlayer post={video} running={motion} /></span>;
-  return <SceneView place={place} actors={actors} motion={motion} label={label} fit="height" />;
+  return <SceneView place={place} actors={actors} motion={motion} label={label} fit="fill" />;
 }

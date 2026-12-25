@@ -152,7 +152,7 @@
   .st-live { top: calc(4vh + 54px); }
   .st-hearts { bottom: 260px; }
 }
-@container app (max-height: 480px) {
+@container app (max-height: 480px) and (orientation: landscape) {
   .st-bar { height: 0; }
   .st-top { top: 10px; }
   .st-panel { bottom: 10px; width: min(680px, calc(100% - 24px)); padding: 10px 14px; gap: 6px 14px; }

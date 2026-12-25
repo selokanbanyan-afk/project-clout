@@ -87,7 +87,7 @@ export function HangoutScene({ scene }: { scene: Scene }) {
   return (
     <div className="hbox">
       <div className={`hscene hscene--${moment}`}>
-        <SceneView place={place} actors={actors} motion fit="height" label={`${spot?.name ?? 'Hangout'}: you and ${who}`}>
+        <SceneView place={place} actors={actors} motion fit="fill" label={`${spot?.name ?? 'Hangout'}: you and ${who}`}>
           {scene.ending === 'kiss' && <span className="hscene__heart" aria-hidden="true">♥</span>}
         </SceneView>
       </div>

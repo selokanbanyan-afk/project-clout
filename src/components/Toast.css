@@ -24,3 +24,11 @@ html[data-motion="reduced"] .toast.is-leaving { animation-name: toast-fade-out; 
 @keyframes toast-fade-out { from { opacity: 1; } to { opacity: 0; } }
 html[data-motion="off"] .toast { animation: none; }
 @media (prefers-reduced-motion: reduce) { .toast { animation-name: toast-fade-in; } .toast.is-leaving { animation-name: toast-fade-out; } }
+
+/* ADR-088: on phones a message shows under the status row, never over Next action or the navigation. */
+@container app (max-width: 599px) {
+  .e2 .toast { bottom: auto; top: calc(var(--sat, 6px) + 72px); max-width: calc(100% - 150px); width: max-content; }
+}
+@container app (max-height: 479px) and (orientation: landscape) {
+  .e2 .toast { bottom: auto; top: 8px; max-width: calc(100% - 300px); width: max-content; }
+}

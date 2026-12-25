@@ -103,7 +103,7 @@
   .sx.rel-host.is-closing .rel { animation: rel-sheet-down 220ms cubic-bezier(.4, 0, .8, .4) forwards; }
   .sx.rel-host.is-open .stage__scrim { animation: fx-fade 220ms ease-out backwards; }
 }
-@container app (max-height: 479px) {
+@container app (max-height: 479px) and (orientation: landscape) {
   .sx.rel-host.is-open .rel { animation: rel-sheet-in 260ms cubic-bezier(.2, .8, .3, 1) backwards; }
   .sx.rel-host.is-closing .rel { animation: rel-sheet-out 220ms cubic-bezier(.4, 0, .8, .4) forwards; }
 }

@@ -114,7 +114,7 @@ export function EventScene({ event, chosen, variant, label }: Props) {
 
   return (
     <div className={`escene escene--${kind}`}>
-      <SceneView place={place} actors={actors} motion fit="height" zoom={{ ...EVENT_ZOOM, dx: alone ? 0 : apart + (people.length - 1) * second / 2 }} label={label}>
+      <SceneView place={place} actors={actors} motion fit="fill" zoom={{ ...EVENT_ZOOM, dx: alone ? 0 : apart + (people.length - 1) * second / 2 }} label={label}>
         <span className="escene__cast">{label}</span>
       </SceneView>
     </div>

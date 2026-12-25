@@ -112,7 +112,7 @@ html[data-theme="night-terminal"][data-motion="full"] .e2 .bg-d { animation: bg-
   .e2 .nav { --nav-pad: 4px; --nav-gap: 2px; }
   .e2 .navi::after { left: 30%; right: 30%; bottom: 2px; }
 }
-@container app (max-height: 479px) {
+@container app (max-height: 479px) and (orientation: landscape) {
   .e2 .nav { --nav-pad: 4px; --nav-gap: 3px; }
   .e2 .nav .ind { right: var(--nav-pad); bottom: auto; width: auto; height: calc((100% - 2 * var(--nav-pad) - 4 * var(--nav-gap)) / 5); transform: translate3d(0, calc(var(--i) * (100% + var(--nav-gap))), 0); }
   .e2 .navi::after { left: 3px; right: auto; top: 22%; bottom: 22%; width: 3px; height: auto; transform: scaleY(0); }

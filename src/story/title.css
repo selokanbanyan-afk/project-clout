@@ -115,7 +115,7 @@ html[data-motion='reduced'][data-curtain='cover'] .tt :is(.tt-col, .tt-foot) { a
   .tt-row { flex-direction: column; }
 }
 /* Phone landscape: short; the wordmark and the menu side by side. */
-@container app (max-height: 480px) {
+@container app (max-height: 480px) and (orientation: landscape) {
   .tt-main { grid-template-columns: 1fr 1fr; gap: 24px; }
   .tt-col { grid-column: 1 / -1; display: grid; grid-template-columns: 1fr minmax(280px, 380px); gap: 4px 28px; align-items: center; justify-items: center; }
   .tt-mark { grid-row: 1; } .tt-tag { grid-row: 2; align-self: start; } .tt-card { grid-column: 2; grid-row: 1 / 3; }

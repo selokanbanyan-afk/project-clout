@@ -192,11 +192,13 @@ function PersonDetail({ person, hired, onClose }: { person: Person; hired: boole
           ...(hired ? [] : ([['Hiring fee', formatMoney(hiringFee(person))]] as [string, string][])),
         ]}
       />
-      {hired ? (
-        <Button variant="secondary" onClick={() => { letGo(person.id); onClose(); }}>Let go</Button>
-      ) : (
-        <Button variant="primary" onClick={() => { onClose(); confirmHire(person); }}>{hireText(person)}</Button>
-      )}
+      <div className="sheet-actions">
+        {hired ? (
+          <Button variant="secondary" onClick={() => { letGo(person.id); onClose(); }}>Let go</Button>
+        ) : (
+          <Button variant="primary" onClick={() => { onClose(); confirmHire(person); }}>{hireText(person)}</Button>
+        )}
+      </div>
     </Modal>
   );
 }

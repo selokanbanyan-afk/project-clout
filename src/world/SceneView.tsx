@@ -57,8 +57,9 @@ type Props = {
    * 'height' (lead, Dec 17): the full height always shows; a box wider than the scene leaves margins at
    * the sides, a narrower one crops the sides and follows the first character. On very wide screens
    * (FILL_FROM) it zooms in instead of leaving margins: the ceiling goes first, then the floor.
+   * 'fill' (ADR-088): 'height', but it always zooms in instead of leaving margins, at any width.
    */
-  fit?: 'whole' | 'cover' | 'height';
+  fit?: 'whole' | 'cover' | 'height' | 'fill';
   /**
    * v0.8 (event cards): with fit 'height', enlarge past the box's height by this much and crop: the scene
    * height `y` (scene px) is kept in the middle, and sideways the view follows `dx` px right of the first
@@ -160,13 +161,17 @@ export function SceneView({ place, actors, motion, label, onActorClick, walkOnCl
     if (!el) return;
     const ro = new ResizeObserver(([e]) => {
       const { width, height } = e.contentRect;
-      if (fit === 'cover' || fit === 'height') {
+      if (fit !== 'whole') {
         const tall = height / SCENE_H, wide = width / sw;
-        const fills = fit === 'height' && !zoom && width >= FILL_FROM && wide > tall;
-        const k = fills ? wide : fit === 'height' ? tall * (zoom?.k ?? 1) : Math.max(width / SCENE_W, tall);
+        const full = tall * (zoom?.k ?? 1);
+        const fills = (fit === 'fill' || (fit === 'height' && !zoom && width >= FILL_FROM)) && wide > full;
+        const k = fills ? wide : fit === 'cover' ? Math.max(width / SCENE_W, tall) : full;
         setFill(fills);
         setScale(k); setFollow(sw * k > width + 1);
-        setLift(zoom ? Math.round(Math.min(0, Math.max(height - SCENE_H * k, height / 2 - zoom.y * k))) : fills ? -Math.round(Math.min(SCENE_H * k - height, HEADROOM * k)) : 0);
+        const heads = -Math.min(SCENE_H * k - height, HEADROOM * k);
+        const centred = zoom ? Math.min(0, Math.max(height - SCENE_H * k, height / 2 - zoom.y * k)) : 0;
+        // Filled by width in a low box: people's heads are kept, their feet go (never the other way round).
+        setLift(Math.round(!fills ? centred : zoom ? Math.max(centred, heads) : heads));
       } else {
         const fitK = Math.min(width / SCENE_W, height / SCENE_H);
         const tall = Math.floor(height / SCENE_H);
