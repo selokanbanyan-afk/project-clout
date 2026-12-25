@@ -65,6 +65,8 @@ export type ReplyDef = {
 
 /** Reply choices by message kind: two or three each. */
 export const REPLIES: Record<MessageKind, ReplyDef[]> = {
+  // A favour (ADR-086) needs no answer.
+  favour: [],
   collabYes: [
     { id: 'go', label: "Let's go!", bond: 1, answers: ['see u there!!'] },
     { id: 'ok', label: 'Cool, thanks', bond: 0, answers: ['👍'] },

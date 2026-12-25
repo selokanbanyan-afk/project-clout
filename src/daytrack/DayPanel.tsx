@@ -22,6 +22,7 @@
 import { useGameState } from '../app/useGameState';
 import { Button } from '../components/Button';
 import { askConfirm } from '../components/ConfirmDialog';
+import { FavourWindow } from '../components/FavourCard';
 import { Icon, type IconName } from '../components/Icon';
 import { DAY_SLOTS } from '../config/gameConfig';
 import type { PanelRequest } from '../app/panelTypes';
@@ -39,7 +40,10 @@ import { tutorialActive } from '../game/tutorial';
 import { findCreator } from '../data/creators';
 import { findPerson } from '../data/people';
 import { findSpot } from '../data/hangouts';
-import { NIGHT_INDEX, getTier, hasReachedTier, slotsLeft, tierProgress, nextTrendDay } from '../game/selectors';
+import { FAVOURS } from '../data/favours';
+import { coverFriend, favourGot } from '../game/favours';
+import { liveFavour } from '../game/social';
+import { NIGHT_INDEX, comingTrendDay, getTier, hasReachedTier, slotsLeft, tierProgress, nextTrendDay } from '../game/selectors';
 import type { GameState } from '../game/types';
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { formatNumber } from '../utils/format';
@@ -58,17 +62,17 @@ function slotView(state: GameState, index: number, nightModeration: boolean): { 
     if (state.day.moderation === 'done') return { tx: 'Moderated', status: 'done' };
     if (current) return { tx: nightModeration ? '' : '', status: 'now' };
     if (past) return { tx: 'Unused', status: 'done' };
-    return { tx: state.day.moderation === 'scheduled' ? 'Moderation' : state.day.moderation === 'staff' ? 'Moderator' : 'Free', status: '' };
+    return { tx: state.day.moderation === 'scheduled' ? 'Moderation' : state.day.moderation === 'staff' ? 'Moderator' : state.day.moderation === 'friend' ? coverFriend(state).name : 'Free', status: '' };
   }
   if (current) return { tx: '', status: 'now' };
   return past ? { tx: 'Unused', status: 'done' } : { tx: 'Free', status: '' };
 }
 
 /** "Fashion posts with a Y2K outfit fit best" (a style trend) or "Posts about … fit best" (a topic). */
-function trendLine(state: GameState): string {
-  const def = findTrend(state.player.niche, state.trend.tag);
+function trendLine(state: GameState, tag = state.trend.tag): string {
+  const def = findTrend(state.player.niche, tag);
   if (!def) return 'Posts that match it reach further';
-  return def.kind === 'style' ? `${def.niche} posts with ${/^[aeiou]/i.test(state.trend.tag) ? 'an' : 'a'} ${state.trend.tag} outfit fit best` : `${def.niche} posts about ${def.main} fit best`;
+  return def.kind === 'style' ? `${def.niche} posts with ${/^[aeiou]/i.test(tag) ? 'an' : 'a'} ${tag} outfit fit best` : `${def.niche} posts about ${def.main} fit best`;
 }
 
 type NoteProps = { index: number; tone?: 'alert'; icon: IconName; cap: string; title: ReactNode; children?: ReactNode; onClick?: () => void; /** v0.9: shown after the column's first showing: arrives at once, without the stagger. */ late?: boolean };
@@ -137,6 +141,9 @@ export function DayPanel({ onNextAction, onOpen }: { onNextAction: () => void; o
   const left = slotsLeft(state);
   // The night slot with moderation still to do (slotsLeft does not count it as a free slot).
   const nightModeration = day.slotIndex === NIGHT_INDEX && day.moderation === 'scheduled';
+  const tonight = coverFriend(state);
+  const [asking, setAsking] = useState(false);
+  const favours = (['raid', 'pass', 'pep'] as const).flatMap((kind) => { const f = liveFavour(state, kind); return f && left > 0 ? [{ kind, ...f }] : []; });
   const dayDone = left === 0 && !nightModeration;
   const current = DAY_SLOTS[day.slotIndex];
   const goal = openGoals(state)[0];
@@ -162,6 +169,8 @@ export function DayPanel({ onNextAction, onOpen }: { onNextAction: () => void; o
   const late = shownOnce.current;
 
   return (
+    <>
+    {asking && <FavourWindow id={tonight.id} onClose={() => setAsking(false)} />}
     <aside className="side" aria-label="Today and notifications">
       <section className={`day win ${nightModeration ? 'n2' : ''}`} aria-label="Today">
         <div className="wb">
@@ -192,7 +201,7 @@ export function DayPanel({ onNextAction, onOpen }: { onNextAction: () => void; o
               <>
                 <Button tut="day.moderate" onClick={commentsToModerate(state).length ? moderateManually : moderateAutomatically} sub="Night slot · cools Heat">Moderate comments</Button>
                 <span className="sec2"><Button variant="secondary" onClick={moderateAutomatically} sub="Reduced rewards">Auto-moderate</Button></span>
-                <span className="row2"><Button variant="tertiary" onClick={skipTonightsModeration} title="Frees the Night slot for one more action. Risk: an event at the end of the day that can cost money or fans.">Skip tonight</Button></span>
+                <span className="row2"><Button variant="tertiary" onClick={skipTonightsModeration} title="Frees the Night slot for one more action. Risk: an event at the end of the day that can cost money or fans.">Skip tonight</Button>{(tonight.favour.ready || state.tutorial.step === 'done') && <Button variant="tertiary" disabled={!tonight.favour.ready} onClick={() => setAsking(true)} title={tonight.favour.why ?? 'Frees the Night. They will do it badly.'}>{tonight.favour.ready ? `Ask ${tonight.name}` : <><Icon name="lock" size={16} /> {tonight.name} · {tonight.favour.why}</>}</Button>}</span>
               </>
             ) : (
               <>
@@ -221,6 +230,12 @@ export function DayPanel({ onNextAction, onOpen }: { onNextAction: () => void; o
             <span className="mu">Action → Hangouts</span>
           </Note>
         ))}
+        {/* v0.9 (ADR-086): a favour done and not used yet. */}
+        {favours.map((f) => (
+          <Note key={f.kind} late={late} index={n++} tone="alert" icon={FAVOURS[f.kind].icon} cap={`${findPerson(f.who)?.name ?? ''} · ${FAVOURS[f.kind].name}`} title={favourGot(state, f.kind)} onClick={() => onOpen({ id: 'action', tab: 'content' })}>
+            <span className="mu">Action → Content</span>
+          </Note>
+        ))}
         {deals.length > 0 && (
           <Note late={late} index={n++} tone="alert" icon="mail" cap="Brand deal to deliver" title={findBrand(deals[0].brandId)?.name ?? 'Brand deal'} onClick={() => onOpen({ id: 'flaunt', tab: 'offers' })}>
             <span className="mu">{(() => { const e = state.flaunt.offers[deals[0].id]; return e?.dueDay ? `Due by Day ${e.dueDay}` : deals[0].type; })()}{deals.length > 1 ? ` · and ${deals.length - 1} more` : ''}</span>
@@ -233,10 +248,14 @@ export function DayPanel({ onNextAction, onOpen }: { onNextAction: () => void; o
         )}
         {!news || (newsUp && trend.dayOfTrend === 1) ? null : trend.tag ? (
           <Note late={late} index={n++} icon="trend" cap="Trending today" title={`#${trend.tag}${trend.dayOfTrend > 1 ? ` · day ${trend.dayOfTrend}` : ''}`} onClick={() => onOpen({ id: 'action', tab: 'content' })}>
-            <span className="mu">{trendLine(state)}</span>
+            <span className="mu">{trendLine(state)}{trend.next ? ` · then #${trend.next}, Day ${comingTrendDay(state)}` : ''}</span>
           </Note>
         ) : (
-          <Note late={late} index={n++} icon="trend" cap="Trending" title="No trend right now">
+          trend.next ? (
+          <Note late={late} index={n++} icon="trend" cap={`Next trend · Day ${nextTrendDay(state)}`} title={`#${trend.next}`}>
+            <span className="mu">{trendLine(state, trend.next)}</span>
+          </Note>
+          ) : <Note late={late} index={n++} icon="trend" cap="Trending" title="No trend right now">
             <span className="mu">{player.day < FIRST_DAYS.trendFrom ? 'The first' : 'The next'} one starts on Day {nextTrendDay(state)}</span>
           </Note>
         )}
@@ -260,5 +279,6 @@ export function DayPanel({ onNextAction, onOpen }: { onNextAction: () => void; o
         )}
       </div>
     </aside>
+    </>
   );
 }

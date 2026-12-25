@@ -10,6 +10,7 @@ import { useState } from 'react';
 import { useGameState } from '../../app/useGameState';
 import { PersonPic } from '../../character/PersonPic';
 import { PERSON_TEMPERAMENT, REACTIONS, TEMPERAMENTS } from '../../data/hangoutMoments';
+import { FavourCard } from '../../components/FavourCard';
 import { Icon } from '../../components/Icon';
 import { Chip, LockOverlay, Stat } from '../../components/Bits';
 import { askConfirm } from '../../components/ConfirmDialog';
@@ -21,6 +22,7 @@ import { ROMANCE } from '../../config/socialConfig';
 import { ODDS_LINES, ODDS_WORDS } from '../../data/socialLines';
 import { askHangout } from '../../game/commands';
 import { bookedWith, canDate, hangoutDecline, hangoutPeople, isPartner, spotState } from '../../game/hangouts';
+import { favourOf } from '../../game/favours';
 import { getHeatBand, slotsLeft } from '../../game/selectors';
 import { bondLevel, bondScore, roleOf } from '../../game/social';
 import { formatMoney } from '../../utils/format';
@@ -48,6 +50,7 @@ export function HangoutsTab({ onCommitted, initialPerson }: { onCommitted: () =>
           return (
             <button key={id} type="button" role="option" aria-selected={who === id} className={`hang-person ${who === id ? 'is-on' : ''}`} data-tut={bookedWith(state, id) ? 'action.hangout.booked' : undefined} onClick={() => { setWho(id); setAsDate(false); }}>
               <PersonPic id={id} />
+              {favourOf(state, id)?.ready && <span className="hang-person__favour" title="Can do you a favour"><Icon name="gift" size={16} /></span>}
               <span className="hang-person__name">{c?.handle ?? id}</span>
               <span className="small muted">{bookedWith(state, id) ? 'Booked today' : tag}</span>
             </button>
@@ -70,6 +73,8 @@ export function HangoutsTab({ onCommitted, initialPerson }: { onCommitted: () =>
         )}
         <Chip tone={odds === 'no' ? 'warn' : 'plain'}>{oddsWords}</Chip>
       </div>
+
+      <FavourCard key={who} id={who} />
 
       <div className="job-grid">
         {HANGOUT_SPOTS.filter((s) => !date || s.date).map((spot) => {

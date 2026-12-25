@@ -496,7 +496,11 @@ export function heatArrows(points: number): string {
 
 /** The day the next trend starts (TREND_TIMING, Dec 16): today when one is running. */
 export function nextTrendDay(state: GameState): number {
-  if (state.trend.tag) return state.player.day;
+  return state.trend.tag ? state.player.day : comingTrendDay(state);
+}
+
+/** The day the trend after this one starts, whether or not one is running. */
+export function comingTrendDay(state: GameState): number {
   const { day } = state.player;
   if (day < FIRST_DAYS.trendFrom) return FIRST_DAYS.trendFrom;
   const every = TREND_TIMING.everyDays;

@@ -98,6 +98,12 @@ export function setFollow(state: GameState, from: string, to: string, on: boolea
   return { ...state, social: { ...state.social, follows: list } };
 }
 
+/** v0.9 (ADR-086): a favour waiting to be used today, and who did it (game/favours.ts). */
+export function liveFavour(state: GameState, kind: 'raid' | 'pass' | 'pep') {
+  const f = state.social.favours?.live?.[kind];
+  return f && f.until >= state.player.day ? f : undefined;
+}
+
 // ── Roles and stances ──
 
 /** The player's rival: Sasha for every player (lead, Dec 17). */

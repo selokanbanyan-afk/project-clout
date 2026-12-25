@@ -138,6 +138,22 @@ export const HANGOUT = {
 };
 
 /**
+ * Favours (v0.9, ADR-086; data/favours.ts): a Friend's favour comes back after a week, a Close friend's
+ * sooner. One favour a day, whoever does it. PLACEHOLDER.
+ */
+export const FAVOUR = {
+  minBond: 15,
+  everyDays: 7,
+  closeEveryDays: 5,
+  /** A raid: discovery ×(1 + weight × their followers ÷ yours), at most ×max, on the next livestream within `days`. */
+  raid: { weight: 0.5, max: 1.6, days: 5 },
+  /** A friend covering the Night: a little Heat cooled, this share of fans blocked by accident (at least one). */
+  cover: { cooling: 2, blockedFanShare: 0.002 },
+  /** A dance-off or runway from a friend is a small one: this size of win, not the event's 3. */
+  smallShowSize: 2,
+};
+
+/**
  * Romance (S4; kissing is the limit). `need` is the bond a spark needs and the dates before
  * "Ask to be official"; the Best Friend and the rival take more effort (R2). PLACEHOLDER.
  */

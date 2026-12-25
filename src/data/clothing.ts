@@ -71,6 +71,17 @@ export type ClothingItem = {
 /** An item as written in the lists, before it is filed in its category. */
 export type ClothingSource = Omit<ClothingItem, 'slot'> & { slot: WardrobeSlot | OldSlot };
 
+/** ADR-086: a friend's painted tee for each style a trend can ask for: [style, tee, paint, pattern]. SAFE TO EDIT. */
+const PAINTED: ClothingSource[] = ([
+  ['casual', '#f4efe8', '#3f6fd8', 'stripes'], ['vintage', '#e8c98a', '#a5613f', 'dots'], ['streetwear', '#2b2433', '#9ad04a', 'star'],
+  ['cottagecore', '#dfeccb', '#d6334a', 'floral'], ['grunge', '#4a4552', '#c0392b', 'plaid'], ['sporty', '#3f6fd8', '#f4efe8', 'stripes'],
+  ['Y2K', '#f7a8cf', '#b48ae0', 'heart'], ['minimalist', '#f4efe8', '#c9c3bb', 'dots'], ['preppy', '#2f3a6b', '#f2d27a', 'gingham'],
+  ['artsy', '#f4efe8', '#ff8a3d', 'tiedye'], ['edgy', '#2b2433', '#f2487a', 'leopard'], ['formal', '#2b2433', '#f4efe8', 'checker'],
+] as const).map(([style, tee, paint, pattern]) => ({
+  id: `painted-${style.toLowerCase()}`, name: `Painted ${style} tee`, slot: 'Tops', grade: 'Trendy', style, price: 0, notForSale: true, neon: ['top', 'tee', tee, paint, pattern],
+}));
+export const paintedShirt = (style: string): ClothingItem | undefined => findClothing(`painted-${style.toLowerCase()}`);
+
 const BASE_CLOTHING: ClothingSource[] = [
   // Basic
   { id: 'white-tee', name: 'White tee', slot: 'Tops', grade: 'Basic', style: 'minimalist', price: 15 },
@@ -114,6 +125,8 @@ const BASE_CLOTHING: ClothingSource[] = [
   { id: 'tb-butterfly-top', name: 'ThreadBare butterfly top', slot: 'Tops', grade: 'Trendy', style: 'Y2K', price: 0, notForSale: true },
   // Yin and Yang Van finds (v0.5): real wearable pulls, graded by rarity.
   ...VAN_CLOTHING,
+  // Painted by a friend to fit a trend (v0.9, ADR-086): one per style.
+  ...PAINTED,
   // Brand pieces (Milestone 7, M7-08): one accessory per brand. PLACEHOLDER names and prices.
   { id: 'sunny-soda-cap', name: 'Sunny Soda cap', slot: 'Headwear', grade: 'Trendy', style: 'casual', price: 40, brandId: 'sunny-soda' },
   { id: 'edgewave-shades', name: 'Edgewave shades', slot: 'Eyewear', grade: 'Trendy', style: 'streetwear', price: 70, brandId: 'edgewave' },

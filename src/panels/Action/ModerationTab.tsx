@@ -10,15 +10,17 @@ import { useGameState } from '../../app/useGameState';
 import './shoot.css';
 import { ActionButtons } from '../../components/ActionButtons';
 import { Stat } from '../../components/Bits';
+import { FavourCard } from '../../components/FavourCard';
 import { MODERATION } from '../../data/actions';
 import { commentsToModerate, moderateManually, restoreTonightsModeration, skipTonightsModeration, startAction } from '../../game/commands';
+import { coverFriend } from '../../game/favours';
 import { NIGHT_INDEX, slotsLeft } from '../../game/selectors';
 
 export function ModerationTab({ onCommitted }: { onCommitted: () => void }) {
   const state = useGameState();
   const beforeNight = state.day.slotIndex < NIGHT_INDEX;
   const comments = commentsToModerate(state);
-  const status = { scheduled: 'Tonight · scheduled', skipped: 'Tonight · skipped', done: 'Tonight · done', staff: 'Tonight · your moderator has it' }[state.day.moderation];
+  const status = { scheduled: 'Tonight · scheduled', skipped: 'Tonight · skipped', done: 'Tonight · done', staff: 'Tonight · your moderator has it', friend: `Tonight · ${coverFriend(state).name} has it` }[state.day.moderation];
 
   return (
     <>
@@ -37,6 +39,8 @@ export function ModerationTab({ onCommitted }: { onCommitted: () => void }) {
       {beforeNight && state.day.moderation === 'skipped' && (
         <button type="button" className="pill" onClick={restoreTonightsModeration}>Restore tonight</button>
       )}
+
+      {beforeNight && state.tutorial.step === 'done' && (state.day.moderation === 'scheduled' || state.day.moderation === 'skipped') && <FavourCard id={coverFriend(state).id} />}
 
       {comments.length > 0 && (
         <ul className="bubbles">

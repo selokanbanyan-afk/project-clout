@@ -1,0 +1,36 @@
+/* Favours (ADR-086): the card in Action › Hangouts and the window where you ask. */
+.e2.e2 .favour-card { position: relative; display: flex; align-items: center; gap: var(--space-3); width: 100%; min-height: 60px; padding: var(--space-2) var(--space-3); border: 0; border-radius: 14px; background: var(--card); box-shadow: 0 0 0 1.5px var(--line); color: var(--ink); text-align: left; cursor: pointer; }
+.e2.e2 .favour-card:hover:not(:disabled) { box-shadow: 0 0 0 2px var(--color-action-dark); }
+.e2.e2 .favour-card:disabled { cursor: default; background: color-mix(in srgb, var(--surface2) 72%, var(--lock-shade)); }
+.favour-card__icon, .favour__icon { flex: none; display: grid; place-items: center; width: 44px; height: 44px; border-radius: 12px; background: color-mix(in srgb, var(--color-action) 24%, var(--card)); }
+.favour-card__text { display: flex; flex-direction: column; gap: 2px; min-width: 0; margin-right: auto; }
+.favour-card__go { flex: none; padding: 8px 16px; border-radius: var(--radius-pill); background: var(--color-action); color: var(--color-action-text); font-weight: 700; }
+.e2.e2 .favour-card.lockable:has(> .lock-overlay) > .favour-card__text { opacity: 0.85; }
+.e2.e2 .favour-card > .lock-overlay { position: static; align-self: center; margin: 0; translate: none; flex: none; width: max-content; max-width: 45%; }
+
+/* Opened from Flaunt too, whose own styles take the padding off windows and paragraphs. */
+.modal__body:has(> .favour) { padding: var(--space-4) !important; }
+.favour { display: flex; flex-direction: column; gap: var(--space-3); }
+.favour__pic { position: relative; height: 210px; overflow: hidden; border-radius: 14px; background: var(--surface2); }
+.favour__pic .place-pic { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.favour__pic .pic--figure { position: absolute; left: 8%; bottom: -14px; }
+.favour p.favour__say.favour__say { position: absolute; top: 18px; right: 12px; left: calc(8% + 112px); margin: 0; padding: 10px 14px; border-radius: 14px 14px 14px 4px; background: var(--card); color: var(--ink); font-size: var(--font-size-body); line-height: 1.35; box-shadow: 0 2px 6px var(--drop); animation: favour-in 260ms ease both; }
+.favour__what { display: flex; align-items: center; gap: var(--space-3); padding: var(--space-2) var(--space-3); border-radius: 14px; background: var(--surface2); }
+.favour__what > span:last-child { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.favour__what.is-got { box-shadow: inset 0 0 0 2px var(--color-action); }
+.favour__what.is-got :is(.favour__icon, .favour__item) { animation: favour-in 320ms ease both; }
+.favour__item { flex: none; width: 72px; height: 72px; display: grid; place-items: center; border-radius: 12px; background: var(--card); overflow: hidden; }
+.favour__item > * { max-width: 100%; max-height: 100%; }
+/* A phone on its side: the buttons stay in sight. */
+@media (max-height: 479px) {
+  .favour { gap: var(--space-2); }
+  .favour__pic { height: 128px; }
+  .favour__pic .pic--figure { bottom: -60px; }
+  .favour p.favour__say.favour__say { top: 10px; }
+}
+@keyframes favour-in { from { opacity: 0; transform: scale(0.8); } to { opacity: 1; transform: none; } }
+html[data-motion='off'] :is(.favour__say, .favour__icon, .favour__item) { animation: none !important; }
+
+/* A person with a favour ready (Hangouts' row of people). */
+.hang-person { position: relative; }
+.hang-person__favour { position: absolute; top: 4px; right: 4px; display: grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; background: var(--color-action); color: var(--color-action-text); }

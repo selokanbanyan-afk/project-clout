@@ -1,3 +1,4 @@
+import type { FavourKind } from '../data/favours';
 import type { HomeLook } from '../data/homes';
 import type { TutorialStepId } from '../data/story/tutorial';
 // ─────────────────────────────────────────────────────────────
@@ -170,7 +171,9 @@ export type MessageKind =
   // S4
   | 'hangoutNo' | 'invite' | 'missed' | 'spark' | 'officialYes' | 'officialNo' | 'breakup' | 'theyEnded' | 'rivalCouple' | 'bffCheckIn' | 'bffStory'
   // M13: Brian's tutorial runs (copied so they can be reread) and his day-2 invite.
-  | 'tutorial' | 'tutorialInvite';
+  | 'tutorial' | 'tutorialInvite'
+  // v0.9 (ADR-086): what they said when they did you a favour.
+  | 'favour';
 
 /** M11 S3: one message in the Inbox. A thread is every message from one person. */
 export type InboxMessage = {
@@ -211,6 +214,13 @@ export type Social = {
   shared?: Record<string, number>;
   /** v0.9: what the player has found out about people: the reaction they love, the one they can't stand. */
   learned?: Record<string, { loves?: boolean; hates?: boolean }>;
+  /** v0.9 (ADR-086): favours (data/favours.ts). `used`: when each kind was last done, and by whom.
+   *  `live`: ones waiting to be used, with the last day they count. `small`: specials a friend opened. */
+  favours?: {
+    used?: Partial<Record<FavourKind, { who: string; day: number }>>;
+    live?: Partial<Record<'raid' | 'pass' | 'pep', { who: string; until: number }>>;
+    small?: string[];
+  };
   /** S4: hangouts booked through invites (for one day each). */
   booked?: { who: string; day: number; spot: string }[];
   /** S4: dating. */
@@ -275,7 +285,8 @@ export type DayState = {
   slotIndex: number;
   log: DayLogEntry[];
   /** 'staff' = a Moderator handles tonight; the Night slot is free for an action (Milestone 5). */
-  moderation: 'scheduled' | 'skipped' | 'done' | 'staff';
+  /** 'friend' = a friend covers tonight as a favour (ADR-086). */
+  moderation: 'scheduled' | 'skipped' | 'done' | 'staff' | 'friend';
   start: { fans: number; haters: number; heat: number; money: number };
   income: number;
   livingCosts: number;
@@ -430,7 +441,8 @@ export type BookedEvent = { id: string; day: number };
 export type QueuedEvent = { id: string; category: 'scheduled' | 'stat' | 'chance' };
 
 /** Today's trend. `tag` is '' on quiet days between trends (TREND_TIMING, Dec 16); `last` remembers the previous trend so the next differs. */
-export type TrendState = { tag: string; dayOfTrend: number; last?: string };
+/** `next`: the coming trend, once a friend has tipped it off (ADR-086). */
+export type TrendState = { tag: string; dayOfTrend: number; last?: string; next?: string };
 
 /** Everything the game needs to remember. One object, one place. */
 /** M13: Brian's tutorial (days 1–3). `step` is the step in progress; 'done' once Chapter 1's card closes (or for old saves). */

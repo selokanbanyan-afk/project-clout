@@ -62,7 +62,7 @@ export function tomorrowHooks(state: GameState): TomorrowHook[] {
   if (state.flaunt.feed.some((p) => p.author === 'player' && p.stillTrending && day - p.day >= 1 && day - p.day <= STILL_TRENDING.days)) {
     list.push({ id: 'climbing', icon: 'viral', title: 'Your post', sub: 'Still climbing', own: true });
   }
-  if (!state.trend.tag && nextTrendDay(state) === day) list.push({ id: 'trend', icon: 'trend', title: 'New trend', sub: 'Starts' });
+  if (!state.trend.tag && nextTrendDay(state) === day) list.push({ id: 'trend', icon: 'trend', title: state.trend.next ? `#${state.trend.next}` : 'New trend', sub: 'Starts', ...(state.trend.next ? { own: true } : {}) });
   else if (state.trend.tag && state.trend.dayOfTrend === TREND_TIMING.lastsDays - 1) list.push({ id: 'trend', icon: 'trend', title: `#${state.trend.tag}`, sub: 'Last day' });
   const tier = tierProgress(state.player);
   if (tier.next && tier.fraction >= NEAR_TIER) list.push({ id: 'tier', icon: 'followers', title: tier.next, sub: `${formatCompact(tier.needed)} to go`, own: true });

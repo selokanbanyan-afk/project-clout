@@ -40,6 +40,7 @@ The look is **Netspace Smooth** (ADR-048): `src/styles/netspace.css`, loaded las
 - Cutscene backgrounds are the game's own places: build them with `backdrop()` (`story/cinema/moments/backdrops.ts`) from a location id or a home number, never a newly painted copy of a place the game already has. Draw anything that walks inside `gliding()`, and anything pinned to the world in a card's overlay inside `near()`, or it shakes against the camera (ADR-083).
 - Gaming topics have a pixel game screen each in `panels/Action/topicArt.ts`; a new gaming topic needs one (a test checks).
 - Hangout moments are in `data/hangoutMoments.ts`: a person's temperament decides how a reaction lands, never the single choice. The tally's Tomorrow strip (`game/tomorrow.ts`) shows only things that are really coming (ADR-080).
+- Favours are in `data/favours.ts` (who offers what, the words) and `game/favours.ts` (the rules): a favour opens an option, never a permanent bonus, and every new person needs one in `PERSON_FAVOUR` (ADR-086).
 - Event choices show hint arrows (▲/▼, `?`, `↻`), never exact numbers except fixed money.
 - The profile picture (`player.avatar`) is separate from the character.
 - Mark undecided things with `<Open>` from `components/Bits.tsx`. Fictional names only.
@@ -51,7 +52,7 @@ Testers play on Cloudflare (the Worker `project-clout-playtest`, static files fr
 
 ## Stack
 
-React 19 + TypeScript + Vite. Plain CSS with design tokens. No router, no state library, no CSS framework, no Phaser (the character uses the package runtime on a canvas). Vitest for tests. Decisions are in `docs/ARCHITECTURE_DECISIONS.md` (ADR-001 to ADR-085).
+React 19 + TypeScript + Vite. Plain CSS with design tokens. No router, no state library, no CSS framework, no Phaser (the character uses the package runtime on a canvas). Vitest for tests. Decisions are in `docs/ARCHITECTURE_DECISIONS.md` (ADR-001 to ADR-086).
 
 ## Rules
 

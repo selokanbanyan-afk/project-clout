@@ -9,6 +9,7 @@ import { isVideoKind } from '../../data/videoClips';
 import { Avatar } from '../../components/Avatar';
 import { askConfirm } from '../../components/ConfirmDialog';
 import { Gender } from '../../components/GenderIcon';
+import { FavourWindow } from '../../components/FavourCard';
 import { Icon, type IconName } from '../../components/Icon';
 import { PersonPic, PersonShot, PlayerShot } from '../../character/PersonPic';
 import { PostPicture, hasPicture } from '../../world/PostPicture';
@@ -16,6 +17,7 @@ import { PINNED_POSTS } from '../../config/flauntConfig';
 import { NICHES } from '../../data/niches';
 import { personBody } from '../../data/people';
 import { ODDS_LINES, ODDS_WORDS } from '../../data/socialLines';
+import { favourOf } from '../../game/favours';
 import { requestCollab } from '../../game/flaunt';
 import { askOfficial, breakUp, goPublic, hangoutDecline, officialOdds, romanceOf } from '../../game/hangouts';
 import { requestFollowBack } from '../../game/network';
@@ -120,6 +122,8 @@ function Theirs({ id, view, onView, onOpenPost, onOpenList, onOpenThread, onHang
   const posts = state.flaunt.feed.filter((x) => x.author === id && x.kind !== 'trend').reverse();
   const body = personBody(id);
   const thread = (state.social.inbox ?? []).some((m) => m.from === id);
+  const favour = favourOf(state, id);
+  const [asking, setAsking] = useState(false);
   const hang = oddsOf(hangoutDecline(state, id));
   const tie = [p.mutual ? 'Mutual' : p.followsMe ? 'Follows you' : null, p.followedBy.length ? `Followed by ${p.followedBy[0].handle}${p.followedBy.length > 1 ? ` +${p.followedBy.length - 1}` : ''}` : null].filter(Boolean).join(' · ');
   return (
@@ -135,9 +139,11 @@ function Theirs({ id, view, onView, onOpenPost, onOpenList, onOpenThread, onHang
       <div className="fz-dos">
         <Do icon="message" name="Message" sub={thread ? 'Open chat' : 'None yet'} onClick={thread ? () => onOpenThread(id) : undefined} tip={thread ? undefined : 'They write first'} />
         <Do icon="bond" name="Hang out" sub={ODDS_WORDS[hang]} tone={hang} onClick={() => onHangout(id)} />
+        {favour && <Do icon={favour.def.icon} name={favour.def.name} sub={favour.why ?? 'Ask a favour'} tone={favour.ready ? 'yes' : undefined} tip={favour.ready ? favour.def.does : `${favour.def.does} · ${favour.why}`} onClick={favour.ready ? () => setAsking(true) : undefined} />}
         {r.readyToCollab ? <Do icon="star" name="Collab" sub={`Agreed · by Day ${state.flaunt.collab!.untilDay}`} tone="yes" onClick={onMake} />
           : r.collab && <Do icon="star" name="Collab" sub={r.collab.words} tone={r.collab.kind} tip={r.collab.reason} onClick={r.collab.kind === 'locked' ? undefined : () => requestCollab(id)} />}
       </div>
+      {asking && <FavourWindow id={id} onClose={() => setAsking(false)} />}
       {p.request.kind !== 'none' && (
         <div className="fz-list"><Row pic={<Badge icon="follow_request" />} title="Follow-back request" sub={p.request.kind === 'available' ? 'You can ask once' : p.request.kind === 'sent' ? `Sent Day ${p.request.day}` : 'Not now'}
           end={p.request.kind === 'available' ? <Act onClick={() => requestFollowBack(id)}>Ask</Act> : <span className="fz-state">{p.request.kind === 'sent' ? 'Waiting' : `Day ${p.request.retryDay}`}</span>} /></div>

@@ -71,7 +71,8 @@ import { findLocation, trendPlaces } from '../data/locations';
 import { findNiche, hybridTag } from '../data/niches';
 import { findTrait, traitValue } from '../data/traits';
 import { findCreator } from '../data/creators';
-import { PARTNER_EFFECT } from '../config/socialConfig';
+import { FAVOUR, PARTNER_EFFECT } from '../config/socialConfig';
+import { liveFavour } from './social';
 import { TOPIC_HEAT, findTrend } from '../data/trends';
 import type { Rng } from './rng';
 import { calendar, getFollowers, getTier, getHeatBand, outfitStyles, tierProgress, undressedHeat } from './selectors';
@@ -364,6 +365,15 @@ export function partnerEffect(state: GameState, contentId: string) {
   return { partner, reach, band: PARTNER_EFFECT.byBand[partner.repBand] };
 }
 
+/** v0.9 (ADR-086): a friend's raid on this livestream: their viewers find you, by their size against yours. */
+export function raidEffect(state: GameState, contentId: string): { name: string; reach: number } | null {
+  const raid = contentId === 'livestream' ? liveFavour(state, 'raid') : undefined;
+  const who = raid && findCreator(raid.who);
+  if (!who) return null;
+  const theirs = state.flaunt.creators[who.id]?.followers ?? 0;
+  return { name: who.handle, reach: Math.min(FAVOUR.raid.max, 1 + (FAVOUR.raid.weight * theirs) / Math.max(1, getFollowers(state.player))) };
+}
+
 export function assessPost(state: GameState, contentId: string, options: ComposerOptions, mode: PostMode): Assessment {
   const content = findContent(contentId) ?? CONTENT[0];
   const player = state.player;
@@ -402,7 +412,8 @@ export function assessPost(state: GameState, contentId: string, options: Compose
   const fLocation = location.reach !== 1 ? add({ id: 'location', label: location.name, value: location.reach, acts: 'discovery' }) : 1;
   // Post fatigue (v0.5, decided Dec 15): each post after the first today reaches fewer new people.
   const postsToday = playerPosts(state).filter((p) => p.day === player.day && p.kind !== 'headline' && p.kind !== 'work').length;
-  const fFatigue = postsToday ? add({ id: 'fatigue', label: `Audience fatigue (post ${postsToday + 1} today)`, value: POST_FATIGUE[Math.min(POST_FATIGUE.length - 1, postsToday)], acts: 'discovery' }) : 1;
+  // ADR-086: a friend's second wind: this post counts as the day's first.
+  const fFatigue = postsToday && !liveFavour(state, 'pep') ? add({ id: 'fatigue', label: `Audience fatigue (post ${postsToday + 1} today)`, value: POST_FATIGUE[Math.min(POST_FATIGUE.length - 1, postsToday)], acts: 'discovery' }) : 1;
   // Milestone 5: the home (placed furniture, niche items, signature pieces, the listing's perk) and an Editor lift quality.
   const homeLift = homeFactor(state, content.id);
   const fHome = homeLift !== 1 ? add({ id: 'home', label: 'Your home (furniture, niche pieces, perk)', value: homeLift, acts: 'discovery' }) : 1;
@@ -410,6 +421,8 @@ export function assessPost(state: GameState, contentId: string, options: Compose
   const fEditor = editorLift !== 1 ? add({ id: 'editor', label: 'Your editor', value: editorLift, acts: 'discovery' }) : 1;
   const partner = partnerEffect(state, content.id);
   const fPartner = partner && partner.reach !== 1 ? add({ id: 'partner', label: `Collab with ${partner.partner.handle}`, value: partner.reach, acts: 'discovery' }) : 1;
+  const raid = raidEffect(state, content.id);
+  const fRaid = raid ? add({ id: 'raid', label: `${raid.name}'s raid`, value: raid.reach, acts: 'discovery' }) : 1;
 
   // Content, tone and sound act on the whole post.
   const fContent = content.likes !== 1 ? add({ id: 'content', label: content.name, value: content.likes, acts: 'all' }) : content.likes;
@@ -427,7 +440,7 @@ export function assessPost(state: GameState, contentId: string, options: Compose
 
   const fans = player.fans;
   const followerPart = fans * followerReach(followers) * FAN_LIKE_RATE;
-  const discoveryPart = discoveryBaseLikes(followers) * fAffinity * fEquipment * fGrade * fRepeat * fTrend * fLocation * fHome * fEditor * fHybrid * fTrait * fFatigue * fPartner;
+  const discoveryPart = discoveryBaseLikes(followers) * fAffinity * fEquipment * fGrade * fRepeat * fTrend * fLocation * fHome * fEditor * fHybrid * fTrait * fFatigue * fPartner * fRaid;
   const whole = fContent * fTone * fSound * fEngagement * fBuzz;
   const likes = (followerPart + discoveryPart) * whole;
   const newFollowers = discoveryPart * followerConversion(followers) * content.fans * followerBonus * rebuilding * fTone * fEngagement * fBuzz;
@@ -465,7 +478,9 @@ export function assessPost(state: GameState, contentId: string, options: Compose
   const heat: HeatEntry[] = [];
   const heatMult = (t: TroubleType) => (NICHE_HEAT_MULT[primary.name]?.all ?? 1) * (NICHE_HEAT_MULT[primary.name]?.[t] ?? 1);
   if (options.tone === 'spicy') heat.push({ points: Math.round(TONE.spicy.heat * heatMult(TONE.spicy.trouble)), trouble: TONE.spicy.trouble, label: 'Spicy caption' });
-  if (location.heat) heat.push({ points: Math.round(location.heat.points * heatMult(location.heat.trouble)), trouble: location.heat.trouble, label: location.name });
+  // ADR-086: with a friend's pass, the landmark's guard looks the other way.
+  const passed = location.id === 'landmark' && Boolean(liveFavour(state, 'pass'));
+  if (location.heat && !passed) heat.push({ points: Math.round(location.heat.points * heatMult(location.heat.trouble)), trouble: location.heat.trouble, label: location.name });
   if (music) heat.push({ points: Math.round(SOUND.heat * heatMult(SOUND.trouble)), trouble: SOUND.trouble, label: 'Trending sound' });
   // v0.5: some topics carry Heat (a harsh prank burns).
   const topicHeat = options.topic && content.options.includes('topic') ? TOPIC_HEAT[options.topic] : undefined;
@@ -478,7 +493,7 @@ export function assessPost(state: GameState, contentId: string, options: Compose
   const bare = undressedHeat(state);
   if (bare) heat.push(bare);
 
-  const tags = [`content:${content.id}`, ...(location.tag ? [location.tag] : []), ...(music ? [SOUND.tag] : []), ...(repeated ? ['outfit:repeated'] : [])];
+  const tags = [`content:${content.id}`, ...(location.tag && !passed ? [location.tag] : []), ...(music ? [SOUND.tag] : []), ...(repeated ? ['outfit:repeated'] : [])];
 
   return {
     content,

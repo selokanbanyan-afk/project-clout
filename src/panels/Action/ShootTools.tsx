@@ -29,6 +29,7 @@ import { POSE_FAMILIES, poseFamily, poseName } from '../../data/look';
 import { locationScene } from '../../data/sceneMap';
 import { findBoxTier } from '../../data/van';
 import { VAN_POOL } from '../../data/vanPool.js';
+import { liveFavour } from '../../game/social';
 import { TOPIC_HEAT, findTrend, topicsFor } from '../../data/trends';
 import type { TrendCompat } from '../../game/performance';
 import { newsOpen } from '../../game/morningNews';
@@ -79,7 +80,7 @@ export function shootTools(state: GameState, content: ContentDef, options: Compo
 /** Today's trend and how much of it this post rides: outfit (or topic) 60%, place 20%, pose 20%. */
 export function TrendMeter({ state, match }: { state: GameState; match: TrendCompat }) {
   if (!state.trend.tag && !newsOpen(state)) return null;
-  if (!state.trend.tag) return <div className="trend-meter is-none small muted"><Icon name="trend" size={16} /> No trend right now · next on Day {nextTrendDay(state)}</div>;
+  if (!state.trend.tag) return <div className="trend-meter is-none small muted"><Icon name="trend" size={16} /> {state.trend.next ? <><strong>#{state.trend.next}</strong> starts Day {nextTrendDay(state)}</> : <>No trend right now · next on Day {nextTrendDay(state)}</>}</div>;
   const pct = Math.round(match.score * 100);
   const parts: [string, number, boolean][] = [
     [trendTopic(state) ? `Topic: ${trendTopic(state)}` : 'Outfit', TREND_WEIGHTS.main, match.main],
@@ -213,6 +214,7 @@ function PlaceTray({ state, content, options, set }: TrayProps) {
         <Filters label="Kind of place" active={group} onPick={setGroup}
           list={groups.map((g) => ({ ...g, icon: GROUP_ICON[g.id], here: at.group === g.id, hot: places.some((l) => l.group === g.id && locationFitsTrend(state, l.id)) }))} />
       )}
+      {liveFavour(state, 'pass') && <p className="small muted"><Icon name="pin" size={16} /> Landmark: no Heat today</p>}
       <Cards label="Place" kind="place" show={group}>
         {places.filter((l) => l.group === group).map((l) => {
           const arrows = reachArrows(l.reach);

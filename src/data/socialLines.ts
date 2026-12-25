@@ -12,9 +12,9 @@ export const NEXT_LEVEL: Record<BondLevel, string> = {
   Enemy: 'Disliked at −29. Right now they work against you when they can.',
   Disliked: 'Stranger at −4. Enemy at −30: another clash could push it there.',
   Stranger: 'Acquainted at +5. Like their posts on different days.',
-  Acquainted: 'Friend at +15. A collab, a request done for them, or siding with them gets you there.',
-  Friend: 'Close friend at +30. Collabs stay likely yes while your Heat is below Danger.',
-  'Close friend': 'As close as it gets. They have your back.',
+  Acquainted: 'Friend at +15, and then they do you favours. A collab, a request done for them, or siding with them gets you there.',
+  Friend: 'Close friend at +30: their favour comes back sooner. Collabs stay likely yes while your Heat is below Danger.',
+  'Close friend': 'As close as it gets. Their favour comes back sooner.',
 };
 
 /** One line per stance. */

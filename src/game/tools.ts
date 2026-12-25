@@ -4,6 +4,9 @@
 // NOT game features and will be removed.
 // ─────────────────────────────────────────────────────────────
 
+import { findCreator } from '../data/creators';
+import { PERSON_FAVOUR } from '../data/favours';
+import { isActive } from './feed';
 import { FOLLOWER_TIERS, type ReputationBand } from '../config/gameConfig';
 import { findEvent } from '../data/events';
 import { HOMES } from '../data/homes';
@@ -67,6 +70,16 @@ export function sparkWithJune(): void {
       },
       toast: 'June sparked. Ask her to be official from her profile.',
     };
+  });
+}
+
+/** ADR-086: a friend for each favour (data/favours.ts), and every favour ready again. */
+export function befriendAll(): void {
+  updateState((state) => {
+    const ids = Object.keys(PERSON_FAVOUR).filter((id) => findCreator(id) && isActive(state, findCreator(id)!));
+    const bonds = { ...state.social.bonds };
+    for (const id of ids) bonds[id] = { ...(bonds[id] ?? { history: [] }), score: Math.max(20, bonds[id]?.score ?? 0) };
+    return { ...state, social: { ...state.social, bonds, favours: undefined }, toast: 'Everyone is a friend. See Action › Hangouts.' };
   });
 }
 

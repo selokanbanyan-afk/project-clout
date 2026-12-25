@@ -96,6 +96,8 @@ import { traitValue } from '../data/traits';
 import { FIRST_DAYS, FITNESS_RULES, TREND_ROTATION, TREND_TIMING } from '../config/contentConfig';
 import { bumpStat, checkProgress, morningProgress, trackAction } from './progress';
 import { specialOutcome, weeklySpecials } from './specials';
+import { findPerson } from '../data/people';
+import { closeSmallShow, doFavour, friendNight, spendFavours } from './favours';
 import { CONTRACTS, VAN_SPECIAL_EFFECTS } from '../config/economyConfig';
 import { formatMoney } from '../utils/format';
 
@@ -252,6 +254,8 @@ function resolveAction(state: GameState, actionId: string, mode: ActionMode, opt
       caption = `Unboxing a ${findBoxTier(boxId).name} box: ${found.rarity}!`;
       tags.push(`box:${found.rarity.toLowerCase()}`);
     }
+    // ADR-086: a raid, a landmark pass or a second wind is used up by the post it helped.
+    next = spendFavours(next, content.id, location.id);
     const likesShown = Math.round(roll.likesFinal * LIKES_SHOWN_AT_RESULT);
     post = {
       id: newId('p'),
@@ -321,6 +325,7 @@ function resolveAction(state: GameState, actionId: string, mode: ActionMode, opt
       change = sumChanges(change, outcome.change);
       specialText = outcome.text;
     }
+    next = closeSmallShow(next, actionId);
   }
 
   // The gain cap (Milestone 6): one action never adds more than a third of the gap to the next tier.
@@ -605,6 +610,16 @@ export function restoreTonightsModeration(): void {
   updateState((state) => (state.day.slotIndex < NIGHT_INDEX ? { ...state, day: { ...state.day, moderation: staffInRole(state, 'Moderator') ? 'staff' : 'scheduled' } } : state));
 }
 
+/** Ask a friend for their favour (ADR-086). Covering the Night frees it, so the turn is worked out again. */
+export function askFavour(id: string): void {
+  updateState((state) => {
+    const next = doFavour(state, id);
+    if (next === state || state.flow.phase !== 'moderation') return next;
+    // Asked from the Night's card, which closes: their words come as a message on screen.
+    return afterTurn({ ...next, toast: `${findPerson(id)?.name}: “${next.social.inbox?.[0].text}”` });
+  });
+}
+
 /** Go to sleep now, leaving free slots unused. Moderation still runs if scheduled. */
 export function goToSleep(): void {
   updateState((state) => {
@@ -637,6 +652,8 @@ function endOfDay(state: GameState): GameState {
     const staffConverted = staffNight ? Math.round(staffNight.converted * (next.player.niche === FITNESS_RULES.niche ? FITNESS_RULES.conversionMult : 1)) : 0;
     // Their night counts for the weekly brief too (ADR-083).
     if (staffNight) next = { ...next, progress: { ...next.progress, stats: { ...next.progress.stats, mods: (next.progress.stats.mods ?? 0) + 1 } }, player: applyChange(next.player, { heat: -staffNight.cooling, fans: staffConverted - staffNight.misblocked, haters: staffNight.misblocked - staffConverted }) };
+    // ADR-086: a friend covered tonight. Badly.
+    if (next.day.moderation === 'friend') next = friendNight(next);
     // TM-04: a botched night is reported.
     if (staffNight?.mistake) next = { ...next, toast: `${staffInRole(next, 'Moderator')?.name ?? 'Your moderator'} botched tonight's moderation: blocked the wrong people (${staffNight.misblocked} fans annoyed).` };
     // Brand contracts pay every night they run; the goal is checked on the last night (Milestone 5).
@@ -833,8 +850,9 @@ export function morningOf(state: GameState, day: number): GameState {
   const phase = (day - FIRST_DAYS.trendFrom) % TREND_TIMING.everyDays;
   const running = day >= FIRST_DAYS.trendFrom && phase < TREND_TIMING.lastsDays;
   const starts = phase === 0 || (running && !state.trend.tag);
-  const tag = !running ? '' : starts ? pickTrend(player, state.trend.tag || state.trend.last || '') : state.trend.tag;
-  next = { ...next, trend: { tag, dayOfTrend: !running ? 0 : starts ? 1 : state.trend.dayOfTrend + 1, last: tag || state.trend.tag || state.trend.last } };
+  const tag = !running ? '' : starts ? state.trend.next ?? pickTrend(player, state.trend.tag || state.trend.last || '') : state.trend.tag;
+  // ADR-086: a trend a friend tipped off is the one that comes.
+  next = { ...next, trend: { tag, dayOfTrend: !running ? 0 : starts ? 1 : state.trend.dayOfTrend + 1, last: tag || state.trend.tag || state.trend.last, ...(state.trend.next && !starts ? { next: state.trend.next } : {}) } };
 
   // Brand answers arrive in the Morning: great and good fit accepted, low declined (SD 2.10).
   const offers = { ...next.flaunt.offers };

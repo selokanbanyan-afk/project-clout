@@ -852,3 +852,15 @@ Status values: **Accepted** (team agreed), **Proposed** (awaiting team agreement
 - **Cause:** the room, its front layer and the camera went through one shared off-screen canvas, one after the other. WebKit on iPhones may copy a canvas later than `drawImage` was called, so the room arrived with what was drawn last. Making a test browser copy late gives the same picture as the lead's photo.
 - **Now:** `world/scratch.ts` holds one canvas per picture (each layer, the camera, each character). Used by the Studio and every other place view, post pictures and videos.
 - **Rule:** never draw a second picture into the same off-screen canvas in one frame.
+
+## ADR-086: Friends do you favours (v0.9)
+- **Status:** Accepted pending review (Dec 25, 2026). Step 2 of the lead's plan after hangout moments (ADR-080): "each friend offers one thing only they can do, about once a week", so that friendship is worth a slot. All text and numbers are placeholder.
+- **Ten favours** (`data/favours.ts`), and everyone in the network has one: trend tip (Theo), painted shirt (Priya), stream raid (Nova), night cover (Brian or Beth), half a stall (June), dance-off (Rio), runway spot (Imani), rematch (Sasha), landmark pass (Hugo), second wind (Lena). The rest share these.
+- **They open options:** know the next trend, own a shirt for it, a special action open early, a landmark post with no Heat, the Night free. The raid is the one that lifts a number, for one livestream, at most x1.6.
+- **When** (`FAVOUR` in `config/socialConfig.ts`): from Friend, after the first days, one a day. The week belongs to the kind, not the person: two streamers share one raid a week, so different friends are worth more than many alike. A Close friend's comes back after 5 days in place of 7, which makes "they have your back" true.
+- **Never wasted:** a favour that would do nothing is locked with the reason (no outfit trend, already open, your moderator has it).
+- **Brian covers the Night badly:** it cools 2 Heat (automatic moderation cools 4) and blocks 0.2% of the fans, at least one. The skipped-moderation event can't happen.
+- **Small shows:** a dance-off or runway from a friend wins size 2, not the event's 3; every week at full size would be most of a week's growth for a small account.
+- **Where:** a card in Action > Hangouts for the picked person (a gift on those who are ready), their Flaunt profile, Moderate, and the Night's choices. A favour waiting to be used has a card in the day panel.
+- **Developer tools:** "Favours: befriend everyone".
+- **Save:** `social.favours` and `trend.next` are optional, so the save version stays 18.
