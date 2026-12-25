@@ -6,8 +6,6 @@
 .hscene__endings { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; }
 @keyframes hscene-heart { from { transform: translate(-50%, 8px) scale(.6); opacity: 0; } to { transform: translateX(-50%); opacity: 1; } }
 @keyframes hscene-fade { to { opacity: .85; } }
-[data-motion="off"] .hscene__heart, [data-motion="off"] .hscene--kiss::after { animation: none; }
-[data-motion="off"] .hscene--kiss::after { opacity: .85; }
 @container app (max-width: 599px) { .hscene { height: 210px; } }
 
 /* v0.9 (ADR-080): the moment: their line, then three reactions; and what it did for the bond. */

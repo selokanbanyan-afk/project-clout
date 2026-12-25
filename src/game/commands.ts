@@ -45,6 +45,7 @@ import { bandwagonFor, measureEngagement, rollPost, rollSidePost, type HeatEntry
 import { defaultRng, seededRng } from './rng';
 import { addToFeed, applyChange, makeComments, newId, queueEvent, sortQueue, sumChanges } from './helpers';
 import { bondAtLeast, castText, rivalPerson } from './social';
+import { jobTitle } from '../data/jobGrades';
 import { bandShiftNetwork, morningNetwork } from './network';
 import { beginTutorial, tutorialSignal as applyTutorialSignal } from './tutorial';
 import { bffPost, hangoutDecline, hangoutOutcome, hangoutRefused, morningSocial, nightSocial, spotState } from './hangouts';
@@ -80,6 +81,7 @@ import {
   streamDonations,
   tierFor,
   undressedHeat,
+  royalties,
 } from './selectors';
 import { boxToFilm, filmRng, openFindState } from './shopping';
 import { refitRoom } from './home';
@@ -286,11 +288,11 @@ function resolveAction(state: GameState, actionId: string, mode: ActionMode, opt
   } else if (action.kind === 'job') {
     const job = action.def;
     change = { money: Math.round(jobPay(state, job) * multiplier), fans: job.fans ? Math.round(job.fans * multiplier) : undefined };
-    if (job.heat) heatEntries = [{ points: job.heat.points, trouble: job.heat.trouble, label: job.name }];
+    if (job.heat) heatEntries = [{ points: job.heat.points, trouble: job.heat.trouble, label: jobTitle(job.id, getTier(state.player)) }];
     tags = job.tags;
     if (job.postsWork) {
       post = {
-        id: newId('p'), author: 'player', kind: 'work', day: state.player.day, slot: slotName, caption: `${job.name} today 📸`, tags: ['work'],
+        id: newId('p'), author: 'player', kind: 'work', day: state.player.day, slot: slotName, caption: `${jobTitle(job.id, getTier(state.player))} today 📸`, tags: ['work'],
         likes: 40, likesFinal: 100, reach: 'ordinary', comments: makeComments('neutral', 2), earned: { fans: change.fans ?? 0, haters: 0, money: change.money }, actionId: job.id,
       };
     }
@@ -638,6 +640,9 @@ function endOfDay(state: GameState): GameState {
     if (staffNight?.mistake) next = { ...next, toast: `${staffInRole(next, 'Moderator')?.name ?? 'Your moderator'} botched tonight's moderation: blocked the wrong people (${staffNight.misblocked} fans annoyed).` };
     // Brand contracts pay every night they run; the goal is checked on the last night (Milestone 5).
     next = settleContracts(next);
+    // v0.9 (ADR-082): old posts keep earning a little, from 5K followers.
+    const earned = royalties(next);
+    if (earned) next = { ...next, player: { ...next.player, money: next.player.money + earned }, day: { ...next.day, royalties: earned } };
     // Van Special (Milestone 7): the cursed hamster wheel, now and then a noise complaint.
     const noisy = Object.values(next.owned.placed).includes('cursed-wheel') && seededRng(next.player.day * 977 + 3)() < VAN_SPECIAL_EFFECTS.wheelChance;
     const fine = noisy ? VAN_SPECIAL_EFFECTS.wheelFine : 0;
@@ -690,6 +695,7 @@ function endOfDay(state: GameState): GameState {
         moneyStart: next.day.start.money,
         moneyEnd: p.money,
         goalMoney: next.day.goalMoney ?? 0,
+        royalties: next.day.royalties ?? 0,
         eventMoney: next.day.eventMoney ?? 0,
         heatStart: next.day.start.heat,
         heatEnd: getHeat(p),

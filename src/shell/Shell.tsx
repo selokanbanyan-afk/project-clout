@@ -27,7 +27,7 @@ import { Avatar } from '../components/Avatar';
 import { Icon, type IconName } from '../components/Icon';
 import { DAYS_PER_SEASON, HEAT_BANDS, HEAT_MAX, TROUBLE_TYPES } from '../config/gameConfig';
 import { findHome } from '../data/homes';
-import { calendar, getFollowers, getHeat, getHeatBand, getTier, haterShare, tierFor, tierProgress } from '../game/selectors';
+import { calendar, getFollowers, getHeat, getHeatBand, getTier, haterShare, royalties, tierFor, tierProgress } from '../game/selectors';
 import type { GameState } from '../game/types';
 import { formatCompact, formatMoney, formatMoneyChange, formatNumber, formatPercent } from '../utils/format';
 import { dueTonight, livingCostsToday } from './cashLedger';
@@ -216,6 +216,7 @@ function PopoverBody({ id, go }: { id: WellId; go: (r: PanelRequest) => void }) 
         <PopRow label="Today so far" value={formatMoneyChange(player.money - day.start.money)} />
         <PopRow label="Living costs" value={`${formatMoney(living.paid)} of ${formatMoney(living.total)}`} />
         <PopRow label="Still due tonight" value={formatMoney(due.total)} />
+        {!day.settledCosts && royalties(state) > 0 && <PopRow label="Royalties tonight" value={formatMoneyChange(royalties(state))} />}
         <button type="button" className="link" onClick={() => go({ id: 'cash' })}>See the breakdown</button>
       </>
     );

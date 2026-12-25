@@ -10,6 +10,8 @@
 import { useMemo } from 'react';
 import { Button } from '../../components/Button';
 import { findAction } from '../../data/actions';
+import { jobTitle } from '../../data/jobGrades';
+import { getTier } from '../../game/selectors';
 import { findBrand, findCreator, findOffer } from '../../data/creators';
 import { contestOf, GAMES, PACKAGE_GAMES, TWISTS, type GameId } from '../../data/minigames';
 import { findNiche } from '../../data/niches';
@@ -108,7 +110,7 @@ export function MiniGameScreen({ actionId }: { actionId: string }) {
   const action = findAction(actionId);
   const game = gameFor(actionId) ?? 'shot';
   const started = state.flow.phase === 'minigame' && Boolean(state.flow.started);
-  return <GameRunner game={game} title={action?.def.name ?? actionId} started={started} onStart={beginMiniGame} onDone={finishMiniGame} onBack={cancelMiniGame} />;
+  return <GameRunner game={game} title={jobTitle(actionId, getTier(state.player), action?.def.name)} started={started} onStart={beginMiniGame} onDone={finishMiniGame} onBack={cancelMiniGame} />;
 }
 
 /** Night moderation: Comment Duty on tonight's comments. */

@@ -77,7 +77,7 @@ html[data-motion="reduced"] .e2 .night-wipe__moon { animation-name: night-moon-f
 html[data-motion="reduced"] .e2 .night-wipe__sun { animation-name: night-sun-fade; }
 html[data-motion="reduced"] .e2 :is(.slot.just-done .dot, .day .acts.is-pulse > :first-child) { animation: none; }
 /* ── Off: instant; nothing here may hold anything up ── */
-html[data-motion="off"] .e2 :is(.flow-card > *, .flow-ghosts *, .flow-scrim, .flow .reward, .flow .mg-tips, .flow .mg-package, .flow .escene .scene-view__frame, .night-wipe, .night-wipe *, .flash-shot, .well .lcd, .slot, .slot .dot, .day .acts *) { animation: none !important; transition: none !important; }
+html[data-motion="off"] .e2 :is(.flow-card > *, .flow-ghosts *, .flow-scrim, .flow .reward, .flow .mg-tips, .flow .mg-package, .night-wipe, .night-wipe *, .flash-shot, .well .lcd, .slot, .slot .dot, .day .acts *) { animation: none !important; transition: none !important; }
 html[data-motion="off"] .e2 .flash-shot { display: none; }
 @media (prefers-reduced-motion: reduce) {
   .e2 :is(.flow-card > .flow, .flow .reward, .well .lcd.is-new) { animation-name: flow-fade-in; }
@@ -87,7 +87,6 @@ html[data-motion="off"] .e2 .flash-shot { display: none; }
 .e2 .scrim.flow-scrim[data-flow="minigame"], .e2 .flow-card[data-flow="minigame"] > .flow { animation-delay: 90ms; }
 html[data-motion="reduced"] .e2 .flash-shot { display: none; }
 .e2:has(> .flow-card:empty) > .flow-scrim { display: none; } /* a screen with nothing to show never leaves an empty dim layer */
-html[data-motion="off"] .e2 .flow .escene .scene-view__frame { opacity: 1; }
 .e2 .ncard.late { animation-delay: 0ms; } /* DayPanel: a card arriving later (a trend starting, a deal accepted) comes in at once */
 
 .e2 .ncard__line { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 1; overflow: hidden; }

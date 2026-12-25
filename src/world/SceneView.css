@@ -31,4 +31,3 @@
 
 @keyframes scene-say-in { from { opacity: 0; transform: translate(-50%, -90%); } }
 
-@media (prefers-reduced-motion: reduce) { .scene-say { animation: none; } }

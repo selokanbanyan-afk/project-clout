@@ -71,6 +71,8 @@ function requestFor(target: StudioTarget): PanelRequest {
       return { id: 'style' };
     case 'equipment':
       return { id: 'map', store: 'equipment' };
+    case 'reputation':
+      return { id: 'flaunt', tab: 'stats' };
     case 'slot':
       return { id: 'home', tab: 'furnish', slot: target.slot };
     case 'pet':

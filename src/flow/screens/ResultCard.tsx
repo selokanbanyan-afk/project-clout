@@ -14,9 +14,10 @@ import { Button } from '../../components/Button';
 import { Chip, Stat } from '../../components/Bits';
 import { ChangeList, RewardChip } from '../../components/ChangeList';
 import { actionName } from '../../data/actions';
+import { jobTitle } from '../../data/jobGrades';
 import { postPose } from '../../data/look';
 import { continueAfterResult } from '../../game/commands';
-import { heatArrows } from '../../game/selectors';
+import { getTier, heatArrows } from '../../game/selectors';
 import type { ActionResult } from '../../game/types';
 import { formatCompact, formatMoneyChange } from '../../utils/format';
 import { FlowFrame } from '../FlowFrame';
@@ -41,7 +42,7 @@ export function ResultCard({ result, onOpen }: { result: ActionResult; onOpen: (
   return (
     <FlowFrame
       kicker={result.hangout ? `${result.hangout.date ? 'Date' : 'Hangout'} · ${result.slots.join(' + ')}` : `Result · ${result.slots.join(' + ')} · ${result.mode === 'auto' ? 'Automatic · reduced rewards' : `Manual${result.twist ? ` · ${result.twist}` : ''}`}`}
-      title={result.hangout ? hangoutTitle(result.hangout) : actionName(result.actionId)}
+      title={result.hangout ? hangoutTitle(result.hangout) : jobTitle(result.actionId, getTier(state.player), actionName(result.actionId))}
       badge={result.mode === 'auto' || result.hangout ? undefined : <ResultStars stars={result.stars ?? 0} />}
     >
       {/* M11 S4: a hangout or date shows the two of you at the spot. */}

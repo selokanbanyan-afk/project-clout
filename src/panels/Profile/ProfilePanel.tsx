@@ -20,14 +20,15 @@ import { findTrait } from '../../data/traits';
 import { hybridTag } from '../../data/niches';
 import { getArchetype, getDailyFixedCosts, getHouseholdTax, getTier, getWeeklyCosts, livingCostPerSlot, tierProgress } from '../../game/selectors';
 import { formatCompact, formatMoney } from '../../utils/format';
+import { confirmNewGame } from '../../app/newGame';
+import { enterGame } from '../../app/preload';
 import { ProfileEditor } from './ProfileEditor';
 
-/** Both replace the game being played, so they ask first. */
-function askReset(kind: 'demo' | 'new', done: () => void) {
-  const demo = kind === 'demo';
+/** It replaces the game being played, so it asks first. */
+function askRestartDemo(done: () => void) {
   askConfirm({
-    title: demo ? 'Restart the demo?' : 'Start a new creator?', body: 'This replaces the game you are playing.',
-    confirm: demo ? 'Restart' : 'Start over', keep: 'Keep playing', onConfirm: () => { resetGame(kind); done(); },
+    title: 'Restart the demo?', body: 'This replaces the game you are playing.',
+    confirm: 'Restart', keep: 'Keep playing', onConfirm: () => { resetGame('demo'); done(); },
   });
 }
 
@@ -75,8 +76,9 @@ export function ProfilePanel({ onOpen }: PanelProps) {
             <Icon name="settings" size={16} /> Settings
           </span>
         </Button>
-        {DEV_TOOLS && <Button variant="secondary" onClick={() => askReset('demo', () => onOpen(null))} title="Maya, Day 6">Restart demo</Button>}
-        <Button variant="secondary" onClick={() => askReset('new', () => onOpen(null))} title="Day 1">New creator</Button>
+        {DEV_TOOLS && <Button variant="secondary" onClick={() => askRestartDemo(() => onOpen(null))} title="Maya, Day 6">Restart demo</Button>}
+        {/* v0.9: through the character creator, like the title's New Game (it used to skip it, so everyone got the default body). */}
+        <Button variant="secondary" onClick={() => confirmNewGame(() => enterGame('new', () => onOpen(null)))} title="Day 1">New creator</Button>
       </div>
     </>
   );

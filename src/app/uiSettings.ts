@@ -12,8 +12,9 @@
 //   - Motion: full · reduced · off. Until the player picks one, every
 //     player starts on Full, whatever the device (lead, Dec 18; it used
 //     to follow the device: reduced-motion or a phone → Reduced).
-//     Reduced still plays the story's cutscenes in full; only Off
-//     stills them (story/ColdOpen.tsx).
+//     Cutscenes (the story, tier and milestone moments, event and
+//     hangout scenes) always play in full, on every setting and
+//     device (ADR-082). This setting is for the background and the UI.
 //
 // Both are applied as attributes on <html> (data-theme, data-motion);
 // tokens.css and theme-e.css do the rest. A theme can be PREVIEWED
@@ -43,8 +44,8 @@ export const DEFAULT_THEME: ThemeId = 'nostalgic';
 
 export const MOTION_OPTIONS = [
   { id: 'full', name: 'Full', note: 'The whole background moves, and screens slide and unroll' },
-  { id: 'reduced', name: 'Reduced', note: 'Only the clouds and the light move, slowly; numbers swap without counting; cutscenes still play in full' },
-  { id: 'off', name: 'Off', note: 'A still background and no screen transitions' },
+  { id: 'reduced', name: 'Reduced', note: 'Only the clouds and the light move, slowly; numbers swap without counting' },
+  { id: 'off', name: 'Off', note: 'A still background and no screen transitions. Cutscenes still play' },
 ] as const;
 export type MotionSetting = (typeof MOTION_OPTIONS)[number]['id'];
 

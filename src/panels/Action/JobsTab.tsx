@@ -11,16 +11,17 @@ import { ActionButtons } from '../../components/ActionButtons';
 import { Chip, LockOverlay, Stat } from '../../components/Bits';
 import { Icon } from '../../components/Icon';
 import { PlacePic } from '../../components/PlacePic';
-import { JOB_SCENE } from '../../data/sceneMap';
+import { jobGrade, jobPlace, jobTitle } from '../../data/jobGrades';
 import './shoot.css';
 import { JOBS, type JobDef } from '../../data/actions';
 import { startAction } from '../../game/commands';
-import { actionBlockedReason, jobPay, slotsLeft } from '../../game/selectors';
+import { actionBlockedReason, getTier, jobPay, slotsLeft } from '../../game/selectors';
 import { formatMoney } from '../../utils/format';
 import { BackButton, useBackKey } from '../../components/BackButton';
 
 export function JobsTab({ onCommitted }: { onCommitted: () => void }) {
   const state = useGameState();
+  const tier = getTier(state.player);
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const selected = JOBS.find((j) => j.id === selectedId);
   // v0.9: Escape goes back to the jobs, like "‹ Jobs".
@@ -42,10 +43,10 @@ export function JobsTab({ onCommitted }: { onCommitted: () => void }) {
             className="job-card lockable"
             data-tut={i === 0 ? 'action.job.first' : undefined}
             onClick={() => setSelectedId(job.id)}
-            title={locked ? `Locked · ${locked}` : job.description}
+            title={locked ? `Locked · ${locked}` : jobGrade(job.id, tier)?.description ?? job.description}
           >
             <JobPic job={job} pay={formatMoney(jobPay(state, job))} />
-            <strong>{job.name}</strong>
+            <strong>{jobTitle(job.id, tier)}</strong>
             <span className="job-card__meta">
               <Stat icon="slot" value={job.slots} label="Slots" tone="muted" />
               {job.fans ? <Stat icon="fan" value={`+${job.fans}`} label="Fans" tone="good" /> : null}
@@ -60,12 +61,13 @@ export function JobsTab({ onCommitted }: { onCommitted: () => void }) {
 
 /** Where the job happens, with its pay on the picture. */
 function JobPic({ job, pay }: { job: JobDef; pay: string }) {
-  const scene = JOB_SCENE[job.id];
+  const scene = jobPlace(job.id, getTier(useGameState().player));
   return <span className="card-pic">{scene ? <PlacePic scene={scene} /> : <Icon name="job" size={48} />}<span className="card-pic__tag">{pay}</span></span>;
 }
 
 function JobDetail({ job, onBack, onCommitted }: { job: JobDef; onBack: () => void; onCommitted: () => void }) {
   const state = useGameState();
+  const tier = getTier(state.player);
   const locked = actionBlockedReason(state, job.id);
   const noSlots = job.slots > slotsLeft(state);
 
@@ -79,14 +81,14 @@ function JobDetail({ job, onBack, onCommitted }: { job: JobDef; onBack: () => vo
       <BackButton to="Jobs" onBack={onBack} />
       <div className="job-detail">
         <JobPic job={job} pay={formatMoney(jobPay(state, job))} />
-        <h3>{job.name}</h3>
+        <h3>{jobTitle(job.id, tier)}</h3>
         <span className="job-card__meta">
           <Stat icon="slot" value={job.slots} label="Slots" />
           {job.fans ? <Stat icon="fan" value={`+${job.fans}`} label="Fans" tone="good" /> : null}
           {job.niche && <Chip>{job.niche}</Chip>}
           {job.postsWork && <Chip>#work post</Chip>}
         </span>
-        <p className="small muted">{job.description}</p>
+        <p className="small muted">{jobGrade(job.id, tier)?.description ?? job.description}</p>
         {locked && (
           <p className="action-notice small">
             <strong>Locked.</strong> {locked}

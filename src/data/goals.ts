@@ -149,7 +149,7 @@ export const MILESTONES: Milestone[] = [
   { at: 100, name: 'First hundred', unlocks: ['Weekly briefs (optional challenges)'], who: 'june', say: 'A hundred people! That is a whole wedding.', gift: { money: 40 } },
   { at: 500, name: 'Local face', unlocks: ['More creator requests'], who: 'priya', say: 'Someone at the shop asked if I know you. I said yes!', gift: { tokens: 10 } },
   { at: 2_500, name: 'Regular on the feed', unlocks: [], who: 'theo', say: 'You were on my feed twice and I did not mute you. Growth.', gift: { money: 120 } },
-  { at: 5_000, name: 'Paid attention', unlocks: ['Fame pay: some jobs pay by audience', 'Ad revenue on videos'], who: 'lena', say: 'Five thousand! Drink water, then send an invoice.', gift: { money: 200 } },
+  { at: 5_000, name: 'Paid attention', unlocks: ['Fame pay: some jobs pay by audience', 'Ad revenue on videos', 'Nightly royalties from old posts'], who: 'lena', say: 'Five thousand! Drink water, then send an invoice.', gift: { money: 200 } },
   { at: 25_000, name: 'Worth competing with', unlocks: ['The weekly Flaunt Duel against your rival'], who: 'rival', say: 'Cute numbers. Duel me. I am very free.', gift: { tokens: 30 } },
   { at: 35_000, name: 'Queue material', unlocks: ['The weekly pop-up stall'], who: 'rio', say: 'People queue for you now. I queued once. For bread.', gift: { money: 900 } },
   { at: 50_000, name: 'Above the crowd', unlocks: [], who: 'nova', say: 'Fifty K. You are now officially annoying to compete with.', gift: { money: 1_500, tokens: 10 } },

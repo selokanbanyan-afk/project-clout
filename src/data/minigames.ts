@@ -89,7 +89,7 @@ export const GAMES: Record<GameId, { name: string; how: string }> = {
   doubleAct: { name: 'Double Act', how: 'You post for two audiences now. Tap the left or right side to change that side’s lane. Catch the hearts, dodge the storm clouds.' },
   freshCoat: { name: 'Fresh Coat', how: 'Your patch starts in the top-left corner. Pick a colour and it takes every neighbour of that colour. Reach a white plus for extra paint. Cover the whole billboard before it runs out.' },
   copycat: { name: 'Copycat', how: 'Watch the routine, dance it back in the same rhythm, then add a move of your own. It keeps growing, so keep the beat.' },
-  merchDrop: { name: 'Merch Drop', how: 'Tap a switch to turn it. Send every parcel to the van with its colour and shape. Sparkling ones are express: fast, and worth three.' },
+  merchDrop: { name: 'Merch Drop', how: 'Tap a switch to turn it. Send every parcel to the van with its colour and shape. The NEXT sign shows what drops next. Sparkling ones are express: a bit faster, and worth three.' },
 };
 
 /** Which game each action plays. Find the pet searches the streets (OPEN: no game was designed for it). */

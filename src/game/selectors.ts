@@ -37,7 +37,8 @@ import { findTrend } from '../data/trends';
 import { BRAND_PIECE, FIRST_DAYS, GAMING_DONATIONS, TRAVEL_RULES, TREND_TIMING } from '../config/contentConfig';
 import { findPet } from '../data/pets';
 import { staffInRole, managerPay, staffWage } from './staff';
-import { AD_REVENUE, CONTRACTS, FAME_PAY, LIVING_COST_PER_SLOT, MONETISATION_FROM, SHOUTOUT_PAY_PER_FOLLOWER, TAX_RATE_BY_HOME_TIER } from '../config/economyConfig';
+import { JOB_GRADES } from '../data/jobGrades';
+import { AD_REVENUE, CONTRACTS, FAME_PAY, JOB_PAY_BY_TIER, JOB_PAY_FLOOR, LIVING_COST_PER_SLOT, MONETISATION_FROM, ROYALTIES, SHOUTOUT_PAY_PER_FOLLOWER, TAX_RATE_BY_HOME_TIER } from '../config/economyConfig';
 import type { EventChoice } from '../data/events';
 
 /** Does a band meet a requirement list? Notorious counts as Infamous (Milestone 4, decided Dec 14). */
@@ -270,9 +271,21 @@ export function fameMultiplier(player: PlayerStats): number {
   return f < MONETISATION_FROM ? 1 : (f / MONETISATION_FROM) ** FAME_PAY.exponent;
 }
 
-/** A job's pay at 3 stars for this creator: fixed for everyday jobs, rising with followers for fame jobs. */
+/** A job's pay at 2 stars for this creator: by tier for everyday jobs, by followers for fame jobs. */
 export function jobPay(state: GameState, job: JobDef): number {
-  return Math.round((job.fame ? job.pay * fameMultiplier(state.player) : job.pay) * traitValue('jobPay', state.player.trait, 1));
+  const byTier = job.id in JOB_GRADES ? JOB_PAY_BY_TIER[getTier(state.player)] : 1;
+  const pay = job.pay * Math.max(byTier, job.fame ? fameMultiplier(state.player) : 1);
+  // v0.9 (ADR-082): a job always beats the living costs of the slots it takes.
+  const floor = job.slots * livingCostPerSlot(state) * JOB_PAY_FLOOR;
+  return Math.round(Math.max(pay, floor) * traitValue('jobPay', state.player.trait, 1));
+}
+
+/** Royalties (v0.9, ADR-082): what old posts earn tonight, a share of the day's living costs. 0 below 5K followers. */
+export function royalties(state: GameState): number {
+  if (!isMonetised(state.player)) return 0;
+  const { next, fraction } = tierProgress(state.player);
+  const share = ROYALTIES.from + (ROYALTIES.to - ROYALTIES.from) * (next ? Math.min(1, Math.max(0, fraction)) : 1);
+  return Math.round(DAY_SLOTS.length * livingCostPerSlot(state) * share);
 }
 
 /** Ad revenue for a video's views (decided Dec 14: video posts only, from 5K followers). */

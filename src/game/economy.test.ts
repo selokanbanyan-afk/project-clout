@@ -77,7 +77,10 @@ describe('income follows followers from 5K (decided Dec 14)', () => {
     expect(jobPay(at(3_000), job('paid-photoshoot'))).toBe(220);
     expect(jobPay(at(80_000, 20_000), job('paid-photoshoot'))).toBeGreaterThan(220 * 2.5);
     expect(jobPay(at(800_000, 200_000), job('lookbook-shoot'))).toBeGreaterThan(jobPay(at(80_000, 20_000), job('lookbook-shoot')));
-    expect(jobPay(at(800_000, 200_000), job('factory'))).toBe(75);
+    expect(jobPay(at(3_000), job('factory'))).toBe(75);
+    // v0.9 (ADR-082): everyday jobs grow with the tier, but creator work still pays more.
+    expect(jobPay(at(800_000, 200_000), job('factory'))).toBeGreaterThan(75);
+    expect(jobPay(at(800_000, 200_000), job('factory'))).toBeLessThan(jobPay(at(800_000, 200_000), job('lookbook-shoot')));
   });
 
   it('ad revenue only from 5K followers, and only from views (video posts)', () => {

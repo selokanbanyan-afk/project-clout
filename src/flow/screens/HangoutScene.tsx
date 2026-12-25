@@ -12,13 +12,12 @@
 // from the spot each, a character is ~40 wide). The spacing and a few
 // small beats (wave, wave back, settle; lean in; kiss face) now come
 // from data/hangoutStaging.ts: the other person walks in from their side,
-// and the two glance at each other while they talk. Background motion
-// Off shows the last beat, with no walking.
+// and the two glance at each other while they talk. It plays in
+// full on every motion setting (ADR-082).
 // ─────────────────────────────────────────────────────────────
 
 import { useEffect, useMemo, useState } from 'react';
 import { useGameState } from '../../app/useGameState';
-import { useUiSettings } from '../../app/uiSettings';
 import { PersonPic } from '../../character/PersonPic';
 import { Stat } from '../../components/Bits';
 import { Icon } from '../../components/Icon';
@@ -43,7 +42,6 @@ export function HangoutScene({ scene }: { scene: Scene }) {
   const state = useGameState();
   const api = useSceneApi();
   const spot = findSpot(scene.spot);
-  const motion = useUiSettings().motion !== 'off';
   const moment = (scene.ending ?? (scene.date ? 'date' : 'hangout')) as HangoutMoment;
   const stage = HANGOUT_STAGING[moment] ?? HANGOUT_STAGING.hangout;
   // A plain hangout ends on the spot's own pose for them (a coffee at the café, dancing on a night out).
@@ -67,11 +65,10 @@ export function HangoutScene({ scene }: { scene: Scene }) {
   // (The time is kept with the beats it belongs to, so a new ending starts from its first beat at once.)
   const [clock, setClock] = useState<{ of: StageBeat[]; t: number }>({ of: beats, t: 0 });
   useEffect(() => {
-    if (!motion) return;
     const timers = beats.filter((b) => b.at > 0).map((b) => window.setTimeout(() => setClock({ of: beats, t: b.at }), b.at * 1000));
     return () => timers.forEach((id) => window.clearTimeout(id));
-  }, [beats, motion]);
-  const now = stageAt(beats, !motion ? Infinity : clock.of === beats ? clock.t : 0);
+  }, [beats]);
+  const now = stageAt(beats, clock.of === beats ? clock.t : 0);
   const [pPose, pFace] = now.me, [tPose, tFace] = now.them, look = now.look;
   const me = useMemo(() => rigCharacter(state.look, kitWardrobe(state.wardrobe.equipped)) as RigCharacter, [state.look, state.wardrobe.equipped]);
   const person = findPerson(scene.with);
@@ -90,7 +87,7 @@ export function HangoutScene({ scene }: { scene: Scene }) {
   return (
     <div className="hbox">
       <div className={`hscene hscene--${moment}`}>
-        <SceneView place={place} actors={actors} motion={motion} fit="height" label={`${spot?.name ?? 'Hangout'}: you and ${who}`}>
+        <SceneView place={place} actors={actors} motion fit="height" label={`${spot?.name ?? 'Hangout'}: you and ${who}`}>
           {scene.ending === 'kiss' && <span className="hscene__heart" aria-hidden="true">♥</span>}
         </SceneView>
       </div>

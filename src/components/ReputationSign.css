@@ -1,0 +1,21 @@
+/* The reputation sign in the Studio's top right corner (ReputationSign.tsx). Theme tokens only. */
+.rep-sign {
+  --rep: var(--color-gain);
+  position: absolute; right: 12px; top: 10px; z-index: 2;
+  display: flex; align-items: center; gap: 7px; min-height: 36px; padding: 5px 12px 5px 9px;
+  border: 0; border-radius: 999px; font: inherit; cursor: pointer;
+  background: var(--card); color: var(--ink);
+  box-shadow: 0 0 0 2px var(--rep), 0 2px 6px var(--drop, transparent);
+  animation: rep-sign-in 420ms var(--motion-ease-out);
+}
+.rep-sign[data-band='controversial'] { --rep: var(--color-warning); }
+.rep-sign:is([data-band='infamous'], [data-band='notorious']) { --rep: var(--color-loss); }
+.rep-sign:hover { filter: brightness(1.05); }
+.rep-sign__text { display: grid; gap: 4px; justify-items: start; }
+.rep-sign b { font-size: 13px; line-height: 1; }
+.rep-sign__lamps { display: flex; gap: 3px; }
+.rep-sign__lamps i { width: 10px; height: 4px; border-radius: 2px; background: var(--line); }
+.rep-sign__lamps i.on { background: var(--rep); }
+.e2.touch .rep-sign { min-height: 40px; }
+@keyframes rep-sign-in { from { opacity: 0; scale: .8; } 60% { scale: 1.08; } to { opacity: 1; scale: 1; } }
+html[data-motion='off'] .rep-sign { animation: none; }

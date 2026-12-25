@@ -23,6 +23,8 @@ import { Icon } from '../../components/Icon';
 import { SHOP_SCENE, type ShopStageSpec } from '../../data/shopStages';
 import type { IconName } from '../../components/Icon';
 import { formatMoney } from '../../utils/format';
+import { findFurniture } from '../../data/furniture';
+import { SHOP_PICTURES } from '../../data/shopPictures.js';
 import './shops.css';
 import './shops-layout.css';
 
@@ -39,6 +41,13 @@ export function ShopPic({ path, w, h, cap = 4, size, className = '' }: { path?: 
   let s = Math.min(w / size[0], h / size[1]);
   s = s >= 1 ? Math.min(cap, Math.floor(s)) : s;
   return <img className={className} alt="" src={shopUrl(path)} width={Math.round(size[0] * s)} height={Math.round(size[1] * s)} draggable={false} />;
+}
+
+/** A piece of furniture's picture: by its id, or by the engine piece it draws (older ids such as bean-bag draw seat.bean). */
+const FURNITURE_PICS = SHOP_PICTURES.furniture as Record<string, string>;
+export function furniturePic(id: string): string | undefined {
+  const f = findFurniture(id);
+  return FURNITURE_PICS[id] ?? (f ? FURNITURE_PICS[`${f.fits}.${f.piece}`] : undefined);
 }
 
 /** The character's canvas (FULL_VIEW, 112 × 170): the feet sit on row 165. */

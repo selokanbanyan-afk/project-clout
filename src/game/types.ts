@@ -298,6 +298,8 @@ export type DayState = {
   settledCosts: { fixed: number; weekly: number; tax: number } | null;
   /** Brand contract fees paid tonight (Milestone 5). */
   contractPay?: number;
+  /** What old posts earned tonight (v0.9, ADR-082). */
+  royalties?: number;
   /** Money from goals, briefs, requests and milestone gifts today (v0.9: its own line in the tally). */
   goalMoney?: number;
   /** Money gained or lost in today's events. */
@@ -374,6 +376,8 @@ export type DayTally = {
   /** Money when the day began and when it ended: the difference is "Net today". */
   moneyStart: number;
   moneyEnd: number;
+  /** Optional: a tally saved before v0.9's royalties has none. */
+  royalties?: number;
   goalMoney: number;
   eventMoney: number;
   heatStart: number;

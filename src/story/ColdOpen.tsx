@@ -16,16 +16,13 @@
 //   the card (the text appears in full, the picture jumps to the end of
 //   its action and keeps moving from there); the next click goes on.
 //   A short pause after each click, so a double tap never skips a card.
-// - Background motion Off: each card holds one still frame, and the text
-//   and overlays only fade. Reduced plays the cutscenes in full, like Full
-//   (lead, Dec 18).
+// - It plays in full on every motion setting and every device (ADR-082).
 // ─────────────────────────────────────────────────────────────
 
 import { Children, cloneElement, isValidElement, useEffect, useMemo, useRef, useState, type ReactElement, type ReactNode } from 'react';
 import { COLD_OPEN, WHO_ARE_YOU, type StoryCardDef } from '../data/story/coldOpen';
 import { setColdOpenResult, showTitle, hideTitle } from '../app/front';
 import type { PanelRequest } from '../app/panelTypes';
-import { useUiSettings } from '../app/uiSettings';
 import { PersonPic } from '../character/PersonPic';
 import { castText, rivalPerson } from '../game/social';
 import { getState } from '../game/store';
@@ -85,14 +82,14 @@ export function typed(text: ReactNode, start: number, holdShoutAt?: number): { n
 // ── Over the picture ──
 
 /** The livestream: LIVE badge, viewers and floating hearts. After the spill it goes quiet, then explodes at "Content!". */
-function LiveHud({ spilled, still, done }: { spilled: boolean; still: boolean; done: boolean }) {
+function LiveHud({ spilled, done }: { spilled: boolean; done: boolean }) {
   const [phase, setPhase] = useState<'on' | 'quiet' | 'boom'>(spilled ? 'quiet' : 'on');
   useEffect(() => {
     if (!spilled) { setPhase('on'); return; }
     setPhase('quiet');
-    const t = window.setTimeout(() => setPhase('boom'), still || done ? 0 : CONTENT_AT);
+    const t = window.setTimeout(() => setPhase('boom'), done ? 0 : CONTENT_AT);
     return () => window.clearTimeout(t);
-  }, [spilled, still, done]);
+  }, [spilled, done]);
   const hearts = phase === 'boom' ? 18 : phase === 'on' ? 7 : 0;
   return (
     <div className={`st-live is-${phase}`} aria-hidden="true">
@@ -152,7 +149,6 @@ export function ColdOpen({ onOpen, replay = false, onDone }: { onOpen: (r: Panel
   const [step, setStep] = useState(0); // 0–6 the cards, 7 "who are you?"
   const [shot, setShot] = useState<string | null>(null);
   const [done, setDone] = useState(false);
-  const still = useUiSettings().motion === 'off';
   const def = step < STORY_LEN ? COLD_OPEN[step] : null;
   const rootRef = useRef<HTMLDivElement>(null);
   const shownAt = useRef(performance.now());
@@ -185,8 +181,8 @@ export function ColdOpen({ onOpen, replay = false, onDone }: { onOpen: (r: Panel
   useEffect(() => {
     const st = stage.current;
     if (!st || !loaded) return;
-    if (step < STORY_LEN) { const tl = cards.current[step]; st.play(tl, still ? tl.still : null); } else st.stop();
-  }, [step, still, loaded]);
+    if (step < STORY_LEN) { const tl = cards.current[step]; st.play(tl); } else st.stop();
+  }, [step, loaded]);
 
   const finish = (result: 'seen' | 'skipped') => {
     // Settings › Guide replays the story and changes nothing.
@@ -207,8 +203,8 @@ export function ColdOpen({ onOpen, replay = false, onDone }: { onOpen: (r: Panel
     if (now - shownAt.current < CLICK_GAP_MS || now - lastClick.current < CLICK_GAP_MS) return;
     lastClick.current = now;
     const st = stage.current, tl = cards.current[step];
-    const textGoing = !still && text !== null && now - shownAt.current < text.end;
-    const picGoing = !still && !!st && !!tl && st.time < endOf(tl);
+    const textGoing = text !== null && now - shownAt.current < text.end;
+    const picGoing = !!st && !!tl && st.time < endOf(tl);
     if (!done && (textGoing || picGoing)) { st?.finish(); setDone(true); }
     else go(step + 1);
   };
@@ -225,14 +221,14 @@ export function ColdOpen({ onOpen, replay = false, onDone }: { onOpen: (r: Panel
   const fx = new Set(def?.screen ?? []);
 
   return (
-    <div className={`st ${still ? 'is-still' : ''} ${def ? 'is-tap' : ''}`} data-step={step} ref={rootRef} role="dialog" aria-label="Story"
+    <div className={`st ${def ? 'is-tap' : ''}`} data-step={step} ref={rootRef} role="dialog" aria-label="Story"
       onClick={(e) => { if (def && !(e.target as HTMLElement).closest('button')) advance(); }}>
       <div className={`st-back ${def ? '' : 'is-off'}`}>
         <canvas ref={canvasRef} className="st-cine" aria-label="The story's pictures" role="img" />
         <div className="st-vignette" />
       </div>
 
-      {fx.has('live') && <LiveHud spilled={fx.has('boom')} still={still} done={done} />}
+      {fx.has('live') && <LiveHud spilled={fx.has('boom')} done={done} />}
       {fx.has('phone') && def?.post && <PhonePost shot={shot} done={done} author={rival} post={{ ...def.post, handle: fill(def.post.handle) }} />}
 
       {/* Cinema bars: the story is a different mode from the game screen. */}
@@ -249,7 +245,7 @@ export function ColdOpen({ onOpen, replay = false, onDone }: { onOpen: (r: Panel
           {/* The letters are for the eye; a screen reader gets the whole sentence at once. */}
           <p className="st-text" aria-hidden="true">{text.node}</p>
           <p className="st-sr">{fill(def.text).replace(/[*^]/g, '')}</p>
-          <span className="st-more" aria-hidden="true" style={{ animationDelay: `${done || still ? 0 : text.end}ms` }}>▸</span>
+          <span className="st-more" aria-hidden="true" style={{ animationDelay: `${done ? 0 : text.end}ms` }}>▸</span>
         </section>
       )}
 
@@ -279,9 +275,8 @@ function Buzz() {
 
 /** "Spring 1, year 1. You wake up in Brian's spare room…": dawn light, the phone buzzing, Check phone. */
 export function Bridge({ card, onNext }: { card: StoryCardDef; onNext: () => void }) {
-  const still = useUiSettings().motion === 'off';
   return (
-    <div className={`st st--bridge ${still ? 'is-still' : ''}`} role="dialog" aria-label="Story">
+    <div className="st st--bridge" role="dialog" aria-label="Story">
       <div className="st-full st-full--dawn">
         <div className="st-sunbeam" aria-hidden="true" />
         <Buzz />

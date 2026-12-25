@@ -4,15 +4,14 @@
 // The pictures tell the story: there is no text under them (lead, Dec 21).
 // It plays by itself; a click (or Enter / Space / →) jumps to the next
 // part; after the last one the title slams in with what is now open and
-// the gift. "Skip" goes straight to the title. Background motion Off:
-// one still per part, moved on by clicks. Screen readers hear one
+// the gift. "Skip" goes straight to the title. It plays
+// in full on every motion setting (ADR-082). Screen readers hear one
 // sentence about it. The look is the cold open's (coldopen.css) plus moments.css.
 // v0.9: it fades in over the game (the picture fades up once it is drawn)
 // and fades out again before the game goes on (motion-front.css).
 // ─────────────────────────────────────────────────────────────
 
 import { useEffect, useRef, useState, type ReactNode } from 'react';
-import { useUiSettings } from '../app/uiSettings';
 import MOTION from '../assets/ui/motion.json';
 import { allSets } from './cinema/cards';
 import { Stage } from './cinema/engine';
@@ -33,7 +32,6 @@ export function MomentPlayer({ moment, kicker, title, children, button = 'Keep g
   button?: string; onDone: () => void;
 }) {
   const { tl, beats, about } = moment;
-  const still = useUiSettings().motion === 'off';
   const part = useRef(0);
   const [card, setCard] = useState(false);
   const [loaded, setLoaded] = useState(false);
@@ -51,10 +49,10 @@ export function MomentPlayer({ moment, kicker, title, children, button = 'Keep g
     let alive = true, timer = 0;
     st.load(...allSets([tl])).then(() => {
       if (!alive) return;
-      st.play(tl, still ? stillAt(moment, 0) : null);
+      st.play(tl);
       setLoaded(true);
       // The picture leads: the parts and the title follow its clock.
-      if (!still) timer = window.setInterval(() => {
+      timer = window.setInterval(() => {
         const t = st.time;
         let i = 0;
         while (i + 1 < beats.length && beats[i + 1] <= t) i++;
@@ -63,23 +61,22 @@ export function MomentPlayer({ moment, kicker, title, children, button = 'Keep g
       }, 60);
     });
     return () => { alive = false; window.clearInterval(timer); ro.disconnect(); st.stop(); stage.current = null; };
-  }, [tl, beats, still]);
+  }, [tl, beats]);
 
   const jump = (to: number) => stage.current?.play(tl, null, to);
   const advance = () => {
     const now = performance.now();
     if (card || now - lastClick.current < CLICK_GAP_MS) return;
     lastClick.current = now;
-    if (part.current + 1 < beats.length) { part.current++; if (still) stage.current?.play(tl, stillAt(moment, part.current)); else jump(beats[part.current]); }
-    else { if (!still) jump(tl.end!); setCard(true); }
+    if (part.current + 1 < beats.length) { part.current++; jump(beats[part.current]); }
+    else { jump(tl.end!); setCard(true); }
   };
-  const skip = () => { if (!still) jump(tl.end!); setCard(true); };
-  // Keep going: fade out, then the game goes on (at once with motion off: no animation to wait for).
+  const skip = () => { jump(tl.end!); setCard(true); };
+  // Keep going: fade out, then the game goes on.
   const leaveTimer = useRef(0);
   useEffect(() => () => window.clearTimeout(leaveTimer.current), []);
   const finish = () => {
     if (leaving) return;
-    if (still) { onDone(); return; }
     setLeaving(true);
     leaveTimer.current = window.setTimeout(onDone, LEAVE_MS);
   };
@@ -94,7 +91,7 @@ export function MomentPlayer({ moment, kicker, title, children, button = 'Keep g
   });
 
   return (
-    <div className={`st st--moment ${still ? 'is-still' : ''} ${card ? 'is-card' : 'is-tap'} ${leaving ? 'is-leaving' : ''}`} ref={root} role="dialog" aria-modal="true" aria-label={title}
+    <div className={`st st--moment ${card ? 'is-card' : 'is-tap'} ${leaving ? 'is-leaving' : ''}`} ref={root} role="dialog" aria-modal="true" aria-label={title}
       onClick={(e) => { if (!(e.target as HTMLElement).closest('button')) advance(); }}>
       <div className={`st-back ${loaded ? '' : 'is-off'}`}>
         <canvas ref={canvas} className="st-cine" role="img" aria-label={about} />
@@ -114,5 +111,3 @@ export function MomentPlayer({ moment, kicker, title, children, button = 'Keep g
   );
 }
 
-/** With motion off, the picture for a part: a moment into it, so the parts stay in story order. */
-const stillAt = (m: ReadyMoment, i: number) => Math.min(m.beats[i] + 1600, m.tl.end!);

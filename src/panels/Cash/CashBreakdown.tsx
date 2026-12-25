@@ -6,6 +6,7 @@
 import type { PanelProps } from '../../app/panelTypes';
 import { useGameState } from '../../app/useGameState';
 import { cashLedger, dueTonight, nextWeeklyCost } from '../../shell/cashLedger';
+import { royalties } from '../../game/selectors';
 import { formatMoney, formatMoneyChange } from '../../utils/format';
 
 export function CashBreakdown(_props: PanelProps) {
@@ -27,6 +28,12 @@ export function CashBreakdown(_props: PanelProps) {
             <td>Still due tonight{due.weekly ? ' (with the weekly costs)' : ''}</td>
             <td className={due.total ? 'is-loss' : ''}>{formatMoneyChange(-due.total)}</td>
           </tr>
+          {!state.day.settledCosts && royalties(state) > 0 && (
+            <tr>
+              <td>Royalties tonight</td>
+              <td className="is-gain">{formatMoneyChange(royalties(state))}</td>
+            </tr>
+          )}
           {weekly && !due.weekly && (
             <tr>
               <td>Weekly costs (day {weekly.day})</td>

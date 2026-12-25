@@ -31,10 +31,11 @@ import type { StudioPreview } from '../app/studioPreview';
 import { VideoPlayer } from './VideoPlayer';
 import { useUiSettings } from '../app/uiSettings';
 import { kitWardrobe, rigCharacter } from '../data/character';
+import { ReputationSign } from '../components/ReputationSign';
 import { SceneView, type ActorSpec } from './SceneView';
 import { homeFurniture, lightFor, useSceneApi, type PlaceSpec, type SceneApi } from './scene';
 
-export type StudioTarget = { kind: 'character' } | { kind: 'equipment' } | { kind: 'slot'; slot: string } | { kind: 'pet' };
+export type StudioTarget = { kind: 'character' } | { kind: 'equipment' } | { kind: 'reputation' } | { kind: 'slot'; slot: string } | { kind: 'pet' };
 
 type StudioSceneProps = {
   state: GameState;
@@ -110,6 +111,7 @@ export function StudioScene({ state, home, onSelect, activity = { kind: 'idle' }
           label={preview ? `${preview.label}: your character, ${preview.pose}` : `${home.name}: your character walking around`}
           onActorClick={() => onSelect({ kind: 'character' })}>
           <span className="set__where">{preview ? preview.label : home.name}</span>
+          {!preview && <ReputationSign band={state.player.reputationBand} onClick={() => onSelect({ kind: 'reputation' })} />}
         </SceneView>
         {/* v0.8: composing a video, the Studio plays it (its place, its clip). */}
         {preview?.video && <VideoPlayer post={preview.video} running={motion} className="set__video" />}

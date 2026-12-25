@@ -14,6 +14,7 @@ import { findSpot } from '../data/hangouts';
 import { findPerson } from '../data/people';
 import { formatCompact } from '../utils/format';
 import { scheduledFor } from './events';
+import { castText } from './social';
 import { nextTrendDay, tierProgress } from './selectors';
 import type { GameState } from './types';
 
@@ -41,7 +42,7 @@ export function tomorrowHooks(state: GameState): TomorrowHook[] {
   }
   // A past choice coming back: why, never what.
   for (const b of state.booked.filter((x) => x.day <= day).slice(0, 1)) {
-    list.push({ id: `back-${b.id}`, icon: 'mail', title: '?', sub: findEvent(b.id)?.because ?? 'Something you started', own: true });
+    list.push({ id: `back-${b.id}`, icon: 'mail', title: '?', sub: castText(state, findEvent(b.id)?.because ?? 'Something you started'), own: true });
   }
   for (const id of scheduledFor(state, day).slice(0, 1)) {
     // The Flaunties keep their secrets: no card title, only that it is awards time.

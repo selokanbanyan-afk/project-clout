@@ -4,12 +4,11 @@
 // the people in it. They walk in and react (the opening); after a
 // choice, the choice's beats play (you film, sign, dance, shrug; they
 // cheer or storm off). Where, who and what they do all come from
-// data/eventStaging.ts. Background motion Off shows the last beat.
+// data/eventStaging.ts. It plays in full on every motion setting (ADR-082).
 // ─────────────────────────────────────────────────────────────
 
 import { useEffect, useMemo, useState } from 'react';
 import { useGameState } from '../../app/useGameState';
-import { useUiSettings } from '../../app/uiSettings';
 import MOTION from '../../assets/ui/motion.json';
 import type { RigCharacter } from '../../character/characterAssets';
 import { kitWardrobe, rigCharacter } from '../../data/character';
@@ -19,6 +18,8 @@ import { stageAt, type StageBeat } from '../../data/hangoutStaging';
 import { findHome } from '../../data/homes';
 import { PEOPLE, personCharacter } from '../../data/people';
 import { locationScene } from '../../data/sceneMap';
+import { jobGrade } from '../../data/jobGrades';
+import { getTier } from '../../game/selectors';
 import { bestFriendPerson, rivalPerson } from '../../game/social';
 import type { GameState } from '../../game/types';
 import { SceneView, type ActorSpec } from '../../world/SceneView';
@@ -33,7 +34,7 @@ type Props = { event: GameEvent; chosen: number | null; variant?: 'good' | 'bad'
 function placeOf(state: GameState, event: GameEvent, kind: CastKind): string {
   const own = EVENT_STAGING[event.id]?.place;
   if (own) return own;
-  if (event.job && JOB_SCENE[event.job]) return JOB_SCENE[event.job];
+  if (event.job) { const at = jobGrade(event.job, getTier(state.player))?.scene ?? JOB_SCENE[event.job]; if (at) return at; }
   if (kind === 'online') return 'home';
   const mine = state.flaunt.feed.filter((p) => p.author === 'player' && p.shot);
   const post = (event.content ? mine.find((p) => p.actionId === event.content) : undefined) ?? mine.find((p) => p.day === state.player.day);
@@ -58,7 +59,6 @@ function castCharacters(state: GameState, event: GameEvent, count: number): RigC
 export function EventScene({ event, chosen, variant, label }: Props) {
   const state = useGameState();
   const api = useSceneApi();
-  const motion = useUiSettings().motion !== 'off';
   const { kind, count } = castOf(event);
   const where = placeOf(state, event, kind);
   // Job and post cards follow the action that just used the slot; anything else is now.
@@ -72,8 +72,8 @@ export function EventScene({ event, chosen, variant, label }: Props) {
 
   // v0.9: the card rises in first (--motion-flow) and the place fades up once the engine has drawn it
   // (motion-flow.css); the opening's beats count from the end of the card's entrance, so they aren't
-  // over before the card can be seen. Off: no wait.
-  const [ready, setReady] = useState(!motion);
+  // over before the card can be seen. ADR-082: it plays in full whatever the motion setting or the device.
+  const [ready, setReady] = useState(false);
   useEffect(() => {
     if (ready) return;
     const timer = window.setTimeout(() => setReady(true), MOTION.transitions_v09.flow_ms);
@@ -83,11 +83,11 @@ export function EventScene({ event, chosen, variant, label }: Props) {
   const beats: Beat[] = useMemo(() => chosen === null ? openingBeats(event, kind) : choiceBeats(event, chosen, variant, kind), [event, chosen, variant, kind]);
   const [clock, setClock] = useState<{ of: Beat[]; t: number }>({ of: beats, t: 0 });
   useEffect(() => {
-    if (!motion || !ready) return;
+    if (!ready) return;
     const timers = beats.filter((b) => b.at > 0).map((b) => window.setTimeout(() => setClock({ of: beats, t: b.at }), b.at * 1000));
     return () => timers.forEach((id) => window.clearTimeout(id));
-  }, [beats, motion, ready]);
-  const t = !motion ? Infinity : clock.of === beats ? clock.t : 0;
+  }, [beats, ready]);
+  const t = clock.of === beats ? clock.t : 0;
   const now = stageAt(beats, t);
   const gone = beats.some((b) => b.leave && b.at <= t);
 
@@ -100,7 +100,7 @@ export function EventScene({ event, chosen, variant, label }: Props) {
   const alone = people.length === 0;
   const actors: ActorSpec[] = useMemo(() => [
     { key: 'me', character: me, mode: { kind: 'pose', pose: now.me[0], expression: now.me[1] }, dir: 1, offset: alone ? 0 : -apart, look: now.look },
-    ...(gone && !motion ? [] : people.map((character, i): ActorSpec => {
+    ...people.map((character, i): ActorSpec => {
       const spot = apart + i * second;
       return {
         key: `them${i}`, character, dir: -1, look: now.look, walk: true,
@@ -109,12 +109,12 @@ export function EventScene({ event, chosen, variant, label }: Props) {
         offset: gone ? spot + 260 : spot,
         enter: spot + walkIn + i * 24,
       };
-    })),
-  ], [me, people, now, gone, alone, apart, second, walkIn, motion]);
+    }),
+  ], [me, people, now, gone, alone, apart, second, walkIn]);
 
   return (
     <div className={`escene escene--${kind}`}>
-      <SceneView place={place} actors={actors} motion={motion} fit="height" zoom={{ ...EVENT_ZOOM, dx: alone ? 0 : apart + (people.length - 1) * second / 2 }} label={label}>
+      <SceneView place={place} actors={actors} motion fit="height" zoom={{ ...EVENT_ZOOM, dx: alone ? 0 : apart + (people.length - 1) * second / 2 }} label={label}>
         <span className="escene__cast">{label}</span>
       </SceneView>
     </div>

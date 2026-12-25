@@ -26,6 +26,7 @@ import { Icon, type IconName } from '../components/Icon';
 import { DAY_SLOTS } from '../config/gameConfig';
 import type { PanelRequest } from '../app/panelTypes';
 import { SPECIALS, actionName } from '../data/actions';
+import { jobTitle } from '../data/jobGrades';
 import { OFFERS, findBrand } from '../data/creators';
 import { findTrend } from '../data/trends';
 import { commentsToModerate, goToSleep, moderateAutomatically, moderateManually, skipTonightsModeration } from '../game/commands';
@@ -38,7 +39,7 @@ import { tutorialActive } from '../game/tutorial';
 import { findCreator } from '../data/creators';
 import { findPerson } from '../data/people';
 import { findSpot } from '../data/hangouts';
-import { NIGHT_INDEX, hasReachedTier, slotsLeft, tierProgress, nextTrendDay } from '../game/selectors';
+import { NIGHT_INDEX, getTier, hasReachedTier, slotsLeft, tierProgress, nextTrendDay } from '../game/selectors';
 import type { GameState } from '../game/types';
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { formatNumber } from '../utils/format';
@@ -50,7 +51,7 @@ const SLOT_ICON: IconName[] = ['morning', 'afternoon', 'evening', 'night'];
 function slotView(state: GameState, index: number, nightModeration: boolean): { tx: string; status: Status } {
   const slot = DAY_SLOTS[index];
   const entry = state.day.log.find((e) => e.slots.includes(slot));
-  if (entry) return { tx: `${actionName(entry.actionId)}`, status: 'done' };
+  if (entry) return { tx: jobTitle(entry.actionId, getTier(state.player), actionName(entry.actionId)), status: 'done' };
   const current = index === state.day.slotIndex;
   const past = index < state.day.slotIndex;
   if (index === NIGHT_INDEX) {

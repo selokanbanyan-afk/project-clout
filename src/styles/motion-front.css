@@ -56,9 +56,6 @@ html[data-enter='front'] .tl-card { animation-delay: var(--motion-scene); animat
 /* The cutscene has faded itself out: the day flow's leaving copy of a card (motion-flow.css) would show it again. */
 .e2 .flow-ghosts > .st--moment { display: none; }
 
-/* ── 5 · The bridge in Reduced: calm, fades only (the phone stops buzzing, the light stops moving) ── */
-html[data-motion='reduced'] .st--bridge :is(.st-buzz__phone, .st-sunbeam) { animation: none; }
-html[data-motion='reduced'] .st--bridge .st-panel { animation-name: st-fade; }
 
 /* ── 6 · The creator's steps: each step's choices fade in (a small rise in Full) ── */
 .creator__body > * { animation: fe-fade var(--motion-tab) var(--motion-ease-out) backwards; }
@@ -68,5 +65,4 @@ html[data-motion='full'] .creator__body > * { animation-name: fe-rise; }
 .tt-pop.is-leaving { animation: fe-out var(--motion-popover-close) var(--motion-ease-in) both; pointer-events: none; }
 
 /* ── Off: everything here is instant ── */
-html[data-motion='off'] :is(.tt-bar, .st--moment, .st--moment.is-leaving, .creator__body > *, .tt-pop.is-leaving) { animation: none; }
-html[data-motion='off'] .st--moment .st-back { transition: none; }
+html[data-motion='off'] :is(.tt-bar, .creator__body > *, .tt-pop.is-leaving) { animation: none; }

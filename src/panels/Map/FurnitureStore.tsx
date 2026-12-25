@@ -14,7 +14,6 @@ import { Icon } from '../../components/Icon';
 import { kitWardrobe, rigCharacter } from '../../data/character';
 import { FURNITURE, FURNITURE_CATEGORIES, furnitureBonus, type FurnitureCategory, type FurnitureItem } from '../../data/furniture';
 import { findHome, type HomeSlot } from '../../data/homes';
-import { SHOP_PICTURES } from '../../data/shopPictures.js';
 import { homeBonusCap } from '../../config/economyConfig';
 import { fitsSlot } from '../../game/home';
 import { placeItem } from '../../game/home';
@@ -24,12 +23,9 @@ import { homeFurniture, useSceneApi } from '../../world/scene';
 import { SceneView, type ActorSpec } from '../../world/SceneView';
 import { homePlace, scenePiece } from '../../world/StudioScene';
 import { SaleNote } from './SaleNote';
-import { Fact, Gel, Glass, Pill, Seg, ShopHeader, ShopPic, money, Price, ShopScene, StoreViewButton } from './shopKit';
+import { Fact, Gel, Glass, Pill, Seg, ShopHeader, ShopPic, money, Price, ShopScene, StoreViewButton, furniturePic } from './shopKit';
 import { STORE_SCENE } from '../../data/sceneMap';
 
-/** A piece's picture: by its id, or by the engine piece it draws (older ids such as bean-bag draw seat.bean). */
-const PICS = SHOP_PICTURES.furniture as Record<string, string>;
-const furniturePic = (id: string): string | undefined => { const f = FURNITURE.find((x) => x.id === id); return PICS[id] ?? (f ? PICS[`${f.fits}.${f.piece}`] : undefined); };
 /** The picture on each category tab. */
 const TAB_PIC: Record<string, string> = { Beds: 'bed.bed', Seating: 'lounge.modern', Desks: 'desk.drawers', Tables: 'table.marble', Statement: 'shelf.arcade', Tech: 'setup.single', Decor: 'decor.record', 'Niche items': 'niche.mannequin', 'Signature pieces': 'signature.vanity' };
 const pct = (b: number) => Math.round(b * 100);

@@ -36,7 +36,9 @@ import { useEffect, useRef, useState } from 'react';
 import { useGameState } from '../../app/useGameState';
 import { CT, toNeon, type RigCharacter } from '../../character/characterAssets';
 import { kitWardrobe, rigCharacter } from '../../data/character';
+import { jobGrade } from '../../data/jobGrades';
 import type { LocationId } from '../../data/locations';
+import { getTier } from '../../game/selectors';
 import { PACKAGE_ART, PACKAGE_BACKDROP, PACKAGE_GAMES, PACKAGE_LEVEL_MAX, PACKAGE_PLACE, QUIET_AT_HOME, type BackdropPattern, type GameId } from '../../data/minigames';
 import { findPerson, personCharacter } from '../../data/people';
 import type { GameState, OwnedPet } from '../../game/types';
@@ -88,7 +90,9 @@ async function drawBackdrop(game: GameId, state: GameState, ctx: GameContext): P
     return c ? { pic: b.pic, url: c.toDataURL() } : null;
   }
   if (b.backdrop === 'pattern') return patternBackdrop(b.pic, b.pattern ?? 'dots');
-  const at = b.at === 'post' ? ctx.location : b.at;
+  // v0.9 (ADR-082): a job's bigger version has a place of its own.
+  const jobId = state.flow.phase === 'minigame' ? state.flow.actionId : '';
+  const at = b.at === 'post' ? ctx.location : jobGrade(jobId, getTier(state.player))?.scene ?? b.at;
   if (!at) return null;
   const api = await loadScene();
   const slot = b.slot ?? ctx.slot ?? state.day.slotIndex;
@@ -332,7 +336,7 @@ export async function loadPackageGame(game: GameId): Promise<PackageGameApi> {
   if (entry.own) await script('kit', OWN); // the shared frame of our own games
   await script(entry.file, entry.own ? OWN : BASE);
   // Silkscreen is drawn inside some canvases: wait for it (the game already self-hosts it).
-  await document.fonts?.load('700 10px Silkscreen').catch(() => undefined);
+  await Promise.all(['400', '700'].map((w) => document.fonts?.load(`${w} 10px Silkscreen`).catch(() => undefined)));
   const api = win.MiniGames?.[entry.global];
   if (!api) throw new Error(`MiniGames.${entry.global} is missing`);
   return api;
