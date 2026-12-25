@@ -21,6 +21,7 @@
 // - v0.9 (mobile): a failed download never leaves the session blank. After its five quick
 //   tries it tries again whenever the browser comes back online or the page shows again,
 //   and every view waiting on `onScene` gets the engine when it finally arrives.
+// - v0.9: places of our own (the factory, `places/`) are added to the engine's list as it loads.
 //
 // For loading screens (all safe to call any number of times, from anywhere):
 // - `sceneReady(): Promise<SceneApi>`: starts the download (if it has not started) and
@@ -37,6 +38,7 @@
 import { useEffect, useState } from 'react';
 import { CT } from '../character/characterAssets';
 import { HOME_MOODS, type HomeLook } from '../data/homes';
+import { registerOwnPlaces } from './places';
 
 /* The engine's own objects: kept loose on purpose (they belong to the package). */
 /* eslint-disable @typescript-eslint/no-explicit-any */
@@ -123,6 +125,7 @@ function fetchScene(): Promise<SceneApi> {
       const api = (globalThis as any).CTScene as SceneApi | undefined;
       if (!api) { reject(new Error('Scene engine did not start')); return; }
       api.RE.ramps((api as any).RAMPS);
+      registerOwnPlaces(api as any); // our places (the factory) join the engine's list: places/index.ts
       resolve(api);
     };
     tag.onerror = () => { tag.remove(); reject(new Error('Scene engine failed to load')); };

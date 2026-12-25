@@ -3,6 +3,7 @@ import { EVENTS } from './events';
 import { CARD_FACE, CHOICE_VERBS, EVENT_STAGING, EXTRA_ROLES, JOB_POSE, JOB_SCENE, castOf, choiceBeats, extraFor, openingBeats } from './eventStaging';
 import { KIT_NEON } from './neonLook';
 import { JOBS } from './actions';
+import { OWN_PLACES } from './sceneMap';
 
 import catalogText from '../character/neon/catalog.json?raw';
 import engine from '../../public/scene/ct-scene.js?raw';
@@ -11,11 +12,13 @@ const catalog = JSON.parse(catalogText) as { poses: string[]; expressions: strin
 
 describe('event staging', () => {
   it('sends every job to a place the scene engine draws', () => {
+    // the engine's own places, or one of ours that is added to it as it loads (world/places/)
+    const drawn = (place: string) => engine.includes(`P.set('${place}'`) || engine.includes(`L('${place}'`) || OWN_PLACES.includes(place);
     for (const [job, place] of Object.entries(JOB_SCENE)) {
       expect(JOBS.some((a) => a.id === job), job).toBe(true);
-      expect(engine.includes(`P.set('${place}'`) || engine.includes(`L('${place}'`), place).toBe(true);
+      expect(drawn(place), place).toBe(true);
     }
-    for (const o of Object.values(EVENT_STAGING)) if (o.place && o.place !== 'home') expect(engine.includes(`'${o.place}'`), o.place).toBe(true);
+    for (const o of Object.values(EVENT_STAGING)) if (o.place && o.place !== 'home') expect(engine.includes(`'${o.place}'`) || OWN_PLACES.includes(o.place), o.place).toBe(true);
   });
 
   it('dresses extras only in pieces the rig has', () => {
