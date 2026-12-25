@@ -3,7 +3,8 @@
 // the Neon Editorial scene engine (public/scene/ct-scene.js).
 //
 // - Locations: the game's shooting locations and hangout spots → the
-//   engine's 32 places (ids from the package's backdrops.json).
+//   engine's 32 places (ids from the package's backdrops.json), plus
+//   places of our own for jobs (OWN_PLACES: the factory).
 // - Homes: a listing's tier → one of the engine's 8 homes (variants
 //   use their tier's home until they get art of their own).
 // - Furniture: a game item → the kind of slot and the piece that draws
@@ -32,11 +33,17 @@ export function locationScene(id: LocationId): string {
 }
 
 /**
- * Where each job happens, for its card's picture (public/places/). A job with no place drawn yet (the factory)
- * is left out: its card shows an icon instead.
+ * Places the game draws itself for the scene engine (v0.9, world/places/): added to the engine's list when it
+ * loads, so they work like its own. Not shooting locations: only jobs and events go there.
+ */
+export const OWN_PLACES = ['factory'];
+
+/**
+ * Where each job happens, for its card's picture (public/places/). A job with no place drawn yet would be left
+ * out, and its card would show an icon instead (v0.9: every job has one; the factory is one of OWN_PLACES).
  */
 export const JOB_SCENE: Record<string, string> = {
-  'convenience-store': 'convenience-store', 'waiting-tables': 'restaurant', 'boutique-shift': 'boutique',
+  'convenience-store': 'convenience-store', 'waiting-tables': 'restaurant', factory: 'factory', 'boutique-shift': 'boutique',
   'paid-photoshoot': 'landmark', 'lookbook-shoot': 'waterfront', 'charity-drive': 'public-park', 'festival-crew': 'city-park',
   'flyer-promo': 'city-street', 'open-mic': 'cinema', 'internet-cafe': 'electronics-store', 'street-food-stall': 'night-market',
   'gym-front-desk': 'gym', 'casino-promo': 'hotel-lobby',

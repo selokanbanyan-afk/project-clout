@@ -31,11 +31,11 @@ import type { StageBeat, StagePose } from './hangoutStaging';
 import { HAIR_COLOURS, SKIN_TONES, type CharacterLook } from './character';
 import { NEON_OPTIONS } from './neonLook';
 
-/** The scene engine's place for each job (ids from public/scene's places). */
+/** The scene engine's place for each job (ids from public/scene's places, or one of our own: OWN_PLACES in sceneMap.ts). */
 export const JOB_SCENE: Record<string, string> = {
   'convenience-store': 'convenience-store',
   'waiting-tables': 'restaurant',
-  factory: 'office',
+  factory: 'factory',
   'boutique-shift': 'boutique',
   'paid-photoshoot': 'landmark',
   'lookbook-shoot': 'boutique',
