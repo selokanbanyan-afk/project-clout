@@ -35,6 +35,9 @@ import { capture, characterKey, persist, pictureFor, type Picture, type Shot } f
 import { homeFurniture, lightFor, useSceneApi, type PlaceSpec, type SceneApi } from './scene';
 import { scenePiece } from './StudioScene';
 
+/** Half the distance between the player and a friend in a picture, in scene pixels. */
+const FRIEND_GAP = 26;
+
 function hash(s: string): number {
   let h = 0;
   for (const ch of s) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
@@ -110,6 +113,15 @@ export function shotFor(state: GameState, post: FeedPost, api: SceneApi | null):
     }
   }
   const dir: 1 | -1 = hash(post.id) % 3 === 0 ? -1 : 1;
+  // ADR-087: a friend who came along after a hangout stands next to the player.
+  const friend = post.withFriend ? findPerson(post.withFriend) : undefined;
+  if (friend) {
+    const them = personCharacter(friend) as RigCharacter;
+    return {
+      key: [post.id, placeKey, pose, expression, characterKey(character), friend.id].join('|'),
+      shot: { place, actors: [{ character, pose, expression, dir: 1, x: -FRIEND_GAP }, { character: them, pose: SHOT_POSES.photo[hash(post.id) % SHOT_POSES.photo.length], expression: 'happy', dir: -1, x: FRIEND_GAP }] },
+    };
+  }
   return {
     key: [post.id, placeKey, pose, expression, characterKey(character)].join('|'),
     shot: { place, actors: [{ character, pose, expression, dir }] },

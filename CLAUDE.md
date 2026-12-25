@@ -41,6 +41,7 @@ The look is **Netspace Smooth** (ADR-048): `src/styles/netspace.css`, loaded las
 - Gaming topics have a pixel game screen each in `panels/Action/topicArt.ts`; a new gaming topic needs one (a test checks).
 - Hangout moments are in `data/hangoutMoments.ts`: a person's temperament decides how a reaction lands, never the single choice. The tally's Tomorrow strip (`game/tomorrow.ts`) shows only things that are really coming (ADR-080).
 - Favours are in `data/favours.ts` (who offers what, the words) and `game/favours.ts` (the rules): a favour opens an option, never a permanent bonus, and every new person needs one in `PERSON_FAVOUR` (ADR-086).
+- What each time of day is good at, and what an action leaves for the next slot, are in `data/slots.ts` (words), `config/slotConfig.ts` (numbers) and `game/slots.ts` (rules). Every new job needs an item in `JOB_ITEM` (ADR-087).
 - Event choices show hint arrows (▲/▼, `?`, `↻`), never exact numbers except fixed money.
 - The profile picture (`player.avatar`) is separate from the character.
 - Mark undecided things with `<Open>` from `components/Bits.tsx`. Fictional names only.
@@ -52,7 +53,7 @@ Testers play on Cloudflare (the Worker `project-clout-playtest`, static files fr
 
 ## Stack
 
-React 19 + TypeScript + Vite. Plain CSS with design tokens. No router, no state library, no CSS framework, no Phaser (the character uses the package runtime on a canvas). Vitest for tests. Decisions are in `docs/ARCHITECTURE_DECISIONS.md` (ADR-001 to ADR-086).
+React 19 + TypeScript + Vite. Plain CSS with design tokens. No router, no state library, no CSS framework, no Phaser (the character uses the package runtime on a canvas). Vitest for tests. Decisions are in `docs/ARCHITECTURE_DECISIONS.md` (ADR-001 to ADR-087).
 
 ## Rules
 

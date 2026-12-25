@@ -10,6 +10,10 @@ import { tutorialSignal } from '../../game/commands';
 import type { PanelProps } from '../../app/panelTypes';
 import { useGameState } from '../../app/useGameState';
 import { TabBody, Tabs } from '../../components/Tabs';
+import { SlotStrip } from '../../components/SlotChips';
+import { CARRIES, SLOT_MOODS, type SlotUse } from '../../data/slots';
+import { slotsLeft } from '../../game/selectors';
+import { carryName, carryNow, moodNow } from '../../game/slots';
 import { clearComposerDraft } from './composerDraft';
 import { Composer } from './Composer';
 import { HangoutsTab } from './HangoutsTab';
@@ -26,6 +30,11 @@ export function ActionPanel({ request, onOpen }: PanelProps) {
   const [group, setGroup] = useState<Group>((request.tab as Group) ?? 'content');
   useEffect(() => { if (group === 'hangouts') tutorialSignal('open:hangouts'); }, []); // eslint-disable-line react-hooks/exhaustive-deps
   const close = () => onOpen(null);
+  // ADR-087: a mark on the tabs this slot, or what the last action left, helps.
+  const mood = moodNow(state), carry = carryNow(state);
+  const mark = (use: SlotUse) => (slotsLeft(state) < 1 ? undefined
+    : carry && CARRIES[carry.kind].helps.includes(use) ? carryName(carry)
+    : mood && SLOT_MOODS[mood].helps === use ? SLOT_MOODS[mood].name : undefined);
   // v0.9: tapping Action on the dock again goes back to the tab's first screen (the composer's list, the jobs).
   const [reset, setReset] = useState(request.reset ?? 0);
   if ((request.reset ?? 0) !== reset) { clearComposerDraft(); setReset(request.reset ?? 0); }
@@ -34,16 +43,17 @@ export function ActionPanel({ request, onOpen }: PanelProps) {
     <>
       <Tabs
         tabs={[
-          { key: 'content', label: 'Content', icon: 'camera' },
-          { key: 'jobs', label: 'Jobs', icon: 'job' },
+          { key: 'content', label: 'Content', icon: 'camera', mark: mark('content') },
+          { key: 'jobs', label: 'Jobs', icon: 'job', mark: mark('jobs') },
           { key: 'moderation', label: 'Moderate', icon: 'comment' },
           { key: 'special', label: 'Special', icon: 'star', count: state.specials.length },
-          { key: 'hangouts', label: 'Hangouts', icon: 'duo' },
+          { key: 'hangouts', label: 'Hangouts', icon: 'duo', mark: mark('hangouts') },
         ]}
         active={group}
         onChange={(g) => { setGroup(g); if (g === 'hangouts') tutorialSignal('open:hangouts'); }}
         tutPrefix="action.tab"
       />
+      <SlotStrip state={state} />
       <TabBody key={reset} tab={group} order={ORDER}>
         {group === 'content' && <Composer onCommitted={close} onOpen={onOpen} />}
         {group === 'jobs' && <JobsTab onCommitted={close} />}

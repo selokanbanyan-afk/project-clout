@@ -72,7 +72,10 @@ import { findNiche, hybridTag } from '../data/niches';
 import { findTrait, traitValue } from '../data/traits';
 import { findCreator } from '../data/creators';
 import { FAVOUR, PARTNER_EFFECT } from '../config/socialConfig';
+import { CARRY, SLOT_MOOD } from '../config/slotConfig';
+import { NIGHT_WORDS, SLOT_MOODS } from '../data/slots';
 import { liveFavour } from './social';
+import { carryFor, carryName, moodFor } from './slots';
 import { TOPIC_HEAT, findTrend } from '../data/trends';
 import type { Rng } from './rng';
 import { calendar, getFollowers, getTier, getHeatBand, outfitStyles, tierProgress, undressedHeat } from './selectors';
@@ -134,6 +137,8 @@ export type Assessment = {
 
 export type PostOutcome = {
   reach: Reach;
+  /** ADR-087: posted at Night: it flopped or flew. */
+  night?: 'fly' | 'flop';
   likesFinal: number;
   views?: number;
   fans: number;
@@ -424,6 +429,13 @@ export function assessPost(state: GameState, contentId: string, options: Compose
   const raid = raidEffect(state, content.id);
   const fRaid = raid ? add({ id: 'raid', label: `${raid.name}'s raid`, value: raid.reach, acts: 'discovery' }) : 1;
 
+  // ADR-087: Prime time, and what the last action left (still in work clothes, a friend in the picture).
+  const mood = moodFor(state, 'content');
+  const fSlot = mood === 'Evening' ? add({ id: 'slot', label: `Evening: ${SLOT_MOODS.Evening.name}`, value: SLOT_MOOD.reach, acts: 'discovery' }) : 1;
+  const carry = carryFor(state, 'content', mode.kind === 'manual');
+  const carryReach = carry?.kind === 'uniform' ? CARRY.uniform.reach : carry?.kind === 'friend' ? CARRY.friend.reach : 1;
+  const fCarry = carry && carryReach !== 1 ? add({ id: 'carry', label: carryName(carry), value: carryReach, acts: 'discovery' }) : 1;
+
   // Content, tone and sound act on the whole post.
   const fContent = content.likes !== 1 ? add({ id: 'content', label: content.name, value: content.likes, acts: 'all' }) : content.likes;
   const fTone = tone.likes !== 1 ? add({ id: 'tone', label: `${options.tone[0].toUpperCase()}${options.tone.slice(1)} caption`, value: tone.likes, acts: 'all' }) : 1;
@@ -440,7 +452,7 @@ export function assessPost(state: GameState, contentId: string, options: Compose
 
   const fans = player.fans;
   const followerPart = fans * followerReach(followers) * FAN_LIKE_RATE;
-  const discoveryPart = discoveryBaseLikes(followers) * fAffinity * fEquipment * fGrade * fRepeat * fTrend * fLocation * fHome * fEditor * fHybrid * fTrait * fFatigue * fPartner * fRaid;
+  const discoveryPart = discoveryBaseLikes(followers) * fAffinity * fEquipment * fGrade * fRepeat * fTrend * fLocation * fHome * fEditor * fHybrid * fTrait * fFatigue * fPartner * fRaid * fSlot * fCarry;
   const whole = fContent * fTone * fSound * fEngagement * fBuzz;
   const likes = (followerPart + discoveryPart) * whole;
   const newFollowers = discoveryPart * followerConversion(followers) * content.fans * followerBonus * rebuilding * fTone * fEngagement * fBuzz;
@@ -448,10 +460,13 @@ export function assessPost(state: GameState, contentId: string, options: Compose
 
   let haterShare = BASE_HATER_SHARE + tone.haterShift + (repeated ? OUTFIT_REPEAT.haterShift : 0);
   haterShare = clamp(haterShare * (content.haters / Math.max(0.1, content.fans)) ** 0.25 + (partner?.band?.haterShift ?? 0), HATER_SHARE_LIMITS);
+  if (carry?.kind === 'notes') haterShare = clamp(haterShare * CARRY.notes.haters, HATER_SHARE_LIMITS);
 
   const share = shareRange(mode);
-  const lo = share[0] * LUCK[0];
-  const hi = share[1] * LUCK[1];
+  // ADR-087: at Night a post flops or flies, so its range is wide.
+  const wild = mood === 'Night' ? SLOT_MOOD.night : undefined;
+  const lo = share[0] * (wild ? wild.flop[0] : LUCK[0]);
+  const hi = share[1] * (wild ? wild.fly[1] : LUCK[1]);
   const range = {
     likes: [Math.round(likes * lo), Math.round(likes * hi)] as [number, number],
     fans: [Math.round(newFollowers * lo * (1 - haterShare)), Math.round(newFollowers * hi * (1 - haterShare))] as [number, number],
@@ -468,8 +483,9 @@ export function assessPost(state: GameState, contentId: string, options: Compose
   const starLow = mode.kind === 'manual' && mode.stars === 3 ? REACH_MODIFIERS.threeStar : 1;
   const starHigh = mode.kind === 'manual' && (mode.stars === 3 || mode.stars === undefined) ? REACH_MODIFIERS.threeStar : 1;
   const chance = (base: number, cap: number, s: number) => Math.min(cap, base * mult * s);
+  const crowd = carry?.kind === 'high' ? CARRY.high.popular : 1;
   const chances = {
-    popular: [chance(REACH_CHANCES.popular, REACH_CAPS.popular, starLow), chance(REACH_CHANCES.popular, REACH_CAPS.popular, starHigh)] as [number, number],
+    popular: [chance(REACH_CHANCES.popular, REACH_CAPS.popular, starLow * crowd), chance(REACH_CHANCES.popular, REACH_CAPS.popular, starHigh * crowd)] as [number, number],
     viral: [chance(REACH_CHANCES.viral, REACH_CAPS.viral, starLow), chance(REACH_CHANCES.viral, REACH_CAPS.viral, starHigh)] as [number, number],
     mega: [chance(REACH_CHANCES.mega, REACH_CAPS.mega, starLow), chance(REACH_CHANCES.mega, REACH_CAPS.mega, starHigh)] as [number, number],
   };
@@ -528,11 +544,16 @@ export function rollPost(state: GameState, contentId: string, options: ComposerO
   const reach: Reach = r < c.mega[0] ? 'mega' : r < c.mega[0] + c.viral[0] ? 'viral' : r < c.mega[0] + c.viral[0] + c.popular[0] ? 'popular' : 'ordinary';
 
   // Luck inside the range.
-  const luck = LUCK[0] + rng() * (LUCK[1] - LUCK[0]);
+  const roll = rng();
+  // ADR-087: at Night, the lower half of the roll flops and the upper half flies.
+  const night = moodFor(state, 'content') === 'Night' ? (roll < 0.5 ? 'flop' : 'fly') : undefined;
+  const [from, to] = night ? SLOT_MOOD.night[night] : LUCK;
+  const luck = from + (night ? (roll * 2) % 1 : roll) * (to - from);
+  if (night) factors.push({ id: 'slot', label: NIGHT_WORDS[night], value: round2(luck), acts: 'all' });
   const ordinaryLikes = a.expected.likes * share * luck;
   let newFollowers = a.expected.newFollowers * share * luck;
   let likesFinal = ordinaryLikes;
-  let haterShare = a.expected.haterShare;
+  let haterShare = night === 'flop' ? clamp(a.expected.haterShare + SLOT_MOOD.night.flopHaters, HATER_SHARE_LIMITS) : a.expected.haterShare;
 
   if (reach === 'popular') {
     likesFinal = ordinaryLikes * POPULAR_LIKES_MULT;
@@ -568,6 +589,7 @@ export function rollPost(state: GameState, contentId: string, options: ComposerO
     fans,
     haters,
     comments,
+    night,
     heat: a.heat,
     tags: [...a.tags, ...(a.trend.rides ? [`trend:${a.trend.tag.toLowerCase()}`] : [])],
     share,

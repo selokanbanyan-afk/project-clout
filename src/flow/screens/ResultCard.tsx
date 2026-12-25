@@ -13,6 +13,7 @@ import { PlayerShot } from '../../character/PersonPic';
 import { Button } from '../../components/Button';
 import { Chip, Stat } from '../../components/Bits';
 import { ChangeList, RewardChip } from '../../components/ChangeList';
+import { SlotNews } from '../../components/SlotChips';
 import { actionName } from '../../data/actions';
 import { jobTitle } from '../../data/jobGrades';
 import { postPose } from '../../data/look';
@@ -83,6 +84,8 @@ export function ResultCard({ result, onOpen }: { result: ActionResult; onOpen: (
             ))}
           </div>
         )}
+        {/* ADR-087: what the time of day and the last action did, and what is left for the next slot. */}
+        {result.slotNews && <SlotNews news={result.slotNews} big={Boolean(post && post.reach !== 'ordinary')} />}
         {/* Milestone 6: special outcomes, goals, briefs and requests this action finished. */}
         {(result.tierReached || result.news) && (
           <div className="reward-chips">

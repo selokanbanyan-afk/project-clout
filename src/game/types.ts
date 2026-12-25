@@ -1,4 +1,5 @@
 import type { FavourKind } from '../data/favours';
+import type { CarryKind } from '../data/slots';
 import type { HomeLook } from '../data/homes';
 import type { TutorialStepId } from '../data/story/tutorial';
 // ─────────────────────────────────────────────────────────────
@@ -80,6 +81,8 @@ export type Progress = {
   peak: number;
   /** Lines to show the player (a goal done, a brief done). Shown on the result and tally screens. */
   news: string[];
+  /** v0.9 (ADR-087): the day each kind of carry-over last helped. */
+  carryUsed?: Partial<Record<CarryKind, number>>;
 };
 
 /** Weekly specials (Milestone 6): the rival duel, the pop-up stall and the merch drop. */
@@ -280,10 +283,15 @@ export type DayLogEntry = {
   money?: number;
 };
 
+/** v0.9 (ADR-087): what the last action left for the next slot (data/slots.ts): a job's item, or the friend who came along. */
+export type Carry = { kind: CarryKind; job?: string; who?: string };
+
 export type DayState = {
   /** Index into DAY_SLOTS of the next free slot; = DAY_SLOTS.length when the day is used up. */
   slotIndex: number;
   log: DayLogEntry[];
+  /** v0.9 (ADR-087): only the next action can use it. Optional: older saves have none. */
+  carry?: Carry;
   /** 'staff' = a Moderator handles tonight; the Night slot is free for an action (Milestone 5). */
   /** 'friend' = a friend covers tonight as a favour (ADR-086). */
   moderation: 'scheduled' | 'skipped' | 'done' | 'staff' | 'friend';
@@ -364,6 +372,8 @@ export type ActionResult = {
   cash?: number;
   slots: DaySlot[];
   post?: { id: string; likesShown: number; likesFinal: number; views?: number; reach: Reach; comments: FeedComment[]; commentCount?: number; trendTag?: string };
+  /** v0.9 (ADR-087): the slot's mood and the carry-over that helped, what the night did, and what is left for the next slot. */
+  slotNews?: { mood?: DaySlot; night?: 'fly' | 'flop'; used?: Carry; left?: Carry & { again?: number } };
   /** Heat the action added, one entry per source and trouble type (SD 3.7). */
   heat?: { points: number; trouble: TroubleType; label: string }[];
   pull?: Van['lastPull'];

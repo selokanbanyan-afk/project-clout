@@ -98,6 +98,8 @@ import { bumpStat, checkProgress, morningProgress, trackAction } from './progres
 import { specialOutcome, weeklySpecials } from './specials';
 import { findPerson } from '../data/people';
 import { closeSmallShow, doFavour, friendNight, spendFavours } from './favours';
+import { DAY_IN_LIFE } from '../data/slots';
+import { carryFor, carryName, jobPayFactor, leftBy, moodFor } from './slots';
 import { CONTRACTS, VAN_SPECIAL_EFFECTS } from '../config/economyConfig';
 import { formatMoney } from '../utils/format';
 
@@ -192,6 +194,11 @@ function resolveAction(state: GameState, actionId: string, mode: ActionMode, opt
   let specialText: string | undefined;
   let bandwagonChance = 0;
   let hangoutScene: ActionResult['hangout'];
+  // ADR-087: what the last action left, if this one uses it, and the slot's mood.
+  const usedCarry = carryFor(state, action.kind, mode === 'manual');
+  const mood = moodFor(state, action.kind);
+  let withFriend: string | undefined;
+  let night: 'fly' | 'flop' | undefined;
   if (action.kind === 'content') {
     const content = action.def;
     const postMode: PostMode = mode === 'auto' ? { kind: 'auto' } : { kind: 'manual', stars: (stars ?? 2) as 0 | 1 | 2 | 3, bonus: extra };
@@ -254,6 +261,12 @@ function resolveAction(state: GameState, actionId: string, mode: ActionMode, opt
       caption = `Unboxing a ${findBoxTier(boxId).name} box: ${found.rarity}!`;
       tags.push(`box:${found.rarity.toLowerCase()}`);
     }
+    // ADR-087: straight from a job it is a "day in the life"; after a hangout, the friend is in it.
+    if (usedCarry && !postTags && !partner && content.id !== 'unboxing') {
+      if (usedCarry.kind === 'uniform') caption = DAY_IN_LIFE.replace('{item}', carryName(usedCarry).toLowerCase());
+      if (usedCarry.kind === 'friend') { withFriend = usedCarry.who; caption = `${caption} (with ${findCreator(withFriend ?? '')?.handle ?? 'a friend'})`; }
+    }
+    night = roll.night;
     // ADR-086: a raid, a landmark pass or a second wind is used up by the post it helped.
     next = spendFavours(next, content.id, location.id);
     const likesShown = Math.round(roll.likesFinal * LIKES_SHOWN_AT_RESULT);
@@ -287,11 +300,12 @@ function resolveAction(state: GameState, actionId: string, mode: ActionMode, opt
       breakdown: roll.factors.map((f) => ({ label: f.label, value: f.value, acts: f.acts })),
       heat: roll.heat,
       partner: partner?.id,
+      withFriend,
       shot: { at: location.id, ...(location.id === 'home' ? { home: findHome(state.owned.homeId).tier } : {}) },
     };
   } else if (action.kind === 'job') {
     const job = action.def;
-    change = { money: Math.round(jobPay(state, job) * multiplier), fans: job.fans ? Math.round(job.fans * multiplier) : undefined };
+    change = { money: Math.round(jobPay(state, job) * multiplier * jobPayFactor(state)), fans: job.fans ? Math.round(job.fans * multiplier) : undefined };
     if (job.heat) heatEntries = [{ points: job.heat.points, trouble: job.heat.trouble, label: jobTitle(job.id, getTier(state.player)) }];
     tags = job.tags;
     if (job.postsWork) {
@@ -360,6 +374,10 @@ function resolveAction(state: GameState, actionId: string, mode: ActionMode, opt
       tags: [...next.day.tags, ...tags],
     },
   };
+  // ADR-087: what was left is used up or gone; this action leaves its own for the next slot.
+  if (usedCarry) next = { ...next, progress: { ...next.progress, carryUsed: { ...next.progress.carryUsed, [usedCarry.kind]: state.player.day } } };
+  const left = leftBy(next, action, hangoutScene?.with);
+  next = { ...next, day: { ...next.day, carry: left && !left.again ? left : undefined } };
   next = rememberTags(next, tags);
 
   // Earlier posts today keep climbing (SD 2.3).
@@ -407,6 +425,7 @@ function resolveAction(state: GameState, actionId: string, mode: ActionMode, opt
     tierReached,
     pull,
     hangout: hangoutScene,
+    slotNews: { mood, night, used: usedCarry, left },
     post: post ? { id: post.id, likesShown: post.likes, likesFinal: post.likesFinal ?? post.likes, views: post.views, reach: post.reach, comments: post.comments, commentCount: post.commentCount, trendTag: post.trendTag } : undefined,
   };
   return { ...next, flow: { phase: 'result', result } };

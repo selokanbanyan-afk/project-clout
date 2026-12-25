@@ -16,6 +16,7 @@ import './shoot.css';
 import { JOBS, type JobDef } from '../../data/actions';
 import { startAction } from '../../game/commands';
 import { actionBlockedReason, getTier, jobPay, slotsLeft } from '../../game/selectors';
+import { jobPayFactor } from '../../game/slots';
 import { formatMoney } from '../../utils/format';
 import { BackButton, useBackKey } from '../../components/BackButton';
 
@@ -45,7 +46,7 @@ export function JobsTab({ onCommitted }: { onCommitted: () => void }) {
             onClick={() => setSelectedId(job.id)}
             title={locked ? `Locked · ${locked}` : jobGrade(job.id, tier)?.description ?? job.description}
           >
-            <JobPic job={job} pay={formatMoney(jobPay(state, job))} />
+            <JobPic job={job} pay={formatMoney(Math.round(jobPay(state, job) * jobPayFactor(state)))} />
             <strong>{jobTitle(job.id, tier)}</strong>
             <span className="job-card__meta">
               <Stat icon="slot" value={job.slots} label="Slots" tone="muted" />
@@ -80,7 +81,7 @@ function JobDetail({ job, onBack, onCommitted }: { job: JobDef; onBack: () => vo
     <>
       <BackButton to="Jobs" onBack={onBack} />
       <div className="job-detail">
-        <JobPic job={job} pay={formatMoney(jobPay(state, job))} />
+        <JobPic job={job} pay={formatMoney(Math.round(jobPay(state, job) * jobPayFactor(state)))} />
         <h3>{jobTitle(job.id, tier)}</h3>
         <span className="job-card__meta">
           <Stat icon="slot" value={job.slots} label="Slots" />

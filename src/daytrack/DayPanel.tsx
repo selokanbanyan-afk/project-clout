@@ -42,6 +42,9 @@ import { findPerson } from '../data/people';
 import { findSpot } from '../data/hangouts';
 import { FAVOURS } from '../data/favours';
 import { coverFriend, favourGot } from '../game/favours';
+import '../components/SlotChips.css';
+import { CARRIES, SLOT_MOODS } from '../data/slots';
+import { carryName, carryNow, slotsMatter } from '../game/slots';
 import { liveFavour } from '../game/social';
 import { NIGHT_INDEX, comingTrendDay, getTier, hasReachedTier, slotsLeft, tierProgress, nextTrendDay } from '../game/selectors';
 import type { GameState } from '../game/types';
@@ -144,6 +147,7 @@ export function DayPanel({ onNextAction, onOpen }: { onNextAction: () => void; o
   const tonight = coverFriend(state);
   const [asking, setAsking] = useState(false);
   const favours = (['raid', 'pass', 'pep'] as const).flatMap((kind) => { const f = liveFavour(state, kind); return f && left > 0 ? [{ kind, ...f }] : []; });
+  const carry = carryNow(state);
   const dayDone = left === 0 && !nightModeration;
   const current = DAY_SLOTS[day.slotIndex];
   const goal = openGoals(state)[0];
@@ -157,7 +161,7 @@ export function DayPanel({ onNextAction, onOpen }: { onNextAction: () => void; o
   const { news: newsUp } = useMorning();
   // On a phone the cards are one sideways row: back to its start, where the new ones arrive.
   const row = useRef<HTMLDivElement>(null);
-  useEffect(() => { if (!newsUp) row.current?.scrollTo({ left: 0 }); }, [newsUp]);
+  useEffect(() => { if (!newsUp) row.current?.scrollTo({ left: 0 }); }, [newsUp, carry?.kind]);
   const mail = news && !newsUp ? threads(state).filter((t) => t.unread) : [];
   // The first days (ADR-076): Brian shows the way, so the column stays quiet; without his tips the next goal is the guide.
   const guided = !news && state.tutorial.tips && tutorialActive(state);
@@ -183,12 +187,14 @@ export function DayPanel({ onNextAction, onOpen }: { onNextAction: () => void; o
           <ol className="slots" aria-label="Today's slots">
             {DAY_SLOTS.map((slot, index) => {
               const { tx, status } = slotView(state, index, nightModeration);
+              // ADR-087: a free slot shows what it is good at.
+              const mood = slotsMatter(state) && status !== 'done' && !(index === NIGHT_INDEX && day.moderation === 'scheduled') ? SLOT_MOODS[slot] : undefined;
               return (
-                <li key={slot} className={`slot ${status} ${just.done.has(index) ? 'just-done' : ''}`} aria-current={status === 'now' ? 'step' : undefined} title={`${slot}${tx ? `: ${tx}` : ''}`}>
+                <li key={slot} className={`slot ${status} ${just.done.has(index) ? 'just-done' : ''}`} aria-current={status === 'now' ? 'step' : undefined} title={`${slot}${mood ? `: ${mood.does}${tx && tx !== 'Free' ? ` · ${tx}` : ''}` : tx ? `: ${tx}` : ''}`}>
                   <span className="dot" />
                   <Icon name={SLOT_ICON[index]} size={16} />
                   <span className="nm">{slot}</span>
-                  <span className="tx">{tx}</span>
+                  <span className="tx">{mood ? <span className="slot__mood"><Icon name={mood.icon} size={16} />{mood.name}</span> : tx}</span>
                 </li>
               );
             })}
@@ -230,6 +236,12 @@ export function DayPanel({ onNextAction, onOpen }: { onNextAction: () => void; o
             <span className="mu">Action → Hangouts</span>
           </Note>
         ))}
+        {/* v0.9 (ADR-087): what the last action left, for this slot only. */}
+        {carry && left > 0 && (
+          <Note key={carry.kind} late={late} index={n++} icon={CARRIES[carry.kind].icon} cap="This slot only" title={carryName(carry)} onClick={() => onOpen({ id: 'action', tab: CARRIES[carry.kind].helps[0] })}>
+            <span className="mu">{CARRIES[carry.kind].next}</span>
+          </Note>
+        )}
         {/* v0.9 (ADR-086): a favour done and not used yet. */}
         {favours.map((f) => (
           <Note key={f.kind} late={late} index={n++} tone="alert" icon={FAVOURS[f.kind].icon} cap={`${findPerson(f.who)?.name ?? ''} · ${FAVOURS[f.kind].name}`} title={favourGot(state, f.kind)} onClick={() => onOpen({ id: 'action', tab: 'content' })}>

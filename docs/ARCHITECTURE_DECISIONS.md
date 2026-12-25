@@ -864,3 +864,14 @@ Status values: **Accepted** (team agreed), **Proposed** (awaiting team agreement
 - **Where:** a card in Action > Hangouts for the picked person (a gift on those who are ready), their Flaunt profile, Moderate, and the Night's choices. A favour waiting to be used has a card in the day panel.
 - **Developer tools:** "Favours: befriend everyone".
 - **Save:** `social.favours` and `trend.next` are optional, so the save version stays 18.
+
+## ADR-087: Slots that matter (v0.9)
+- **Status:** Accepted pending review (Dec 25, 2026). Step 3 of the lead's plan after favours (ADR-086): "each time of day is good at something" and "each action also leaves something for the next slot". All text and numbers are placeholder.
+- **Not the old "plan-ahead slots"** (removed in v0.3): nothing is planned or locked in. The player still picks one action at a time.
+- **Slot moods** (`data/slots.ts` SLOT_MOODS): Morning, hangouts give +2 bond; Afternoon, jobs pay x1.15; Evening, posts reach x1.2 new people; Night, half the posts flop (and draw more haters) and half fly. An action gets the mood of the slot it starts in.
+- **What an action leaves** (CARRIES): a job its item ("day in the life" post, or a laugh in a hangout), a post recognition (better tips at a job), a hangout the friend (drawn in the next photo), coffee an easier mini-game, moderation fewer haters, a special action better odds of Popular. Only the very next action can use it.
+- **No single best order:** each kind rests for `CARRY.againDays` (3) after it helped. A resting one shows darkened with its day on the result.
+- **Checked with a strategy simulation** (12 careers each, 224 days, one niche): the three orders of two posts and a job end within about 15% of each other. Mixed days end about 5 to 25% bigger than without this, content-only days about 5%, days with a hangout 25 to 45%.
+- **First days:** off until `FIRST_DAYS.newsFrom` and while Brian's tutorial runs, like favours.
+- **Where:** the Today card (free slots say what they are good at, and a card for what is left), a strip and marks on the Action tabs, the estimates, and chips on the result. Tutorial and mini-games are unchanged.
+- **Save:** `day.carry`, `progress.carryUsed` and `post.withFriend` are optional, so the save version stays 18.

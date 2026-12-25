@@ -24,6 +24,7 @@ import { askHangout } from '../../game/commands';
 import { bookedWith, canDate, hangoutDecline, hangoutPeople, isPartner, spotState } from '../../game/hangouts';
 import { favourOf } from '../../game/favours';
 import { getHeatBand, slotsLeft } from '../../game/selectors';
+import { hangoutBondExtra } from '../../game/slots';
 import { bondLevel, bondScore, roleOf } from '../../game/social';
 import { formatMoney } from '../../utils/format';
 
@@ -105,7 +106,7 @@ export function HangoutsTab({ onCommitted, initialPerson }: { onCommitted: () =>
               <strong>{spot.name}</strong>
               <span className="job-card__meta">
                 <Stat icon="slot" value={spot.slots} label="Slots" tone="muted" />
-                <Stat icon="bond" value={`+${Math.round(spot.bond * (date ? ROMANCE.dateBond : 1))}`} label="Bond" tone="good" />
+                <Stat icon="bond" value={`+${Math.round(spot.bond * (date ? ROMANCE.dateBond : 1) + hangoutBondExtra(state))}`} label="Bond" tone="good" />
                 <Stat icon="heat" value={`▼${-spot.burnout}`} label="Burnout Heat cooled" tone="good" />
               </span>
               {usesNight && <Chip tone="warn">Uses Night · no moderation</Chip>}

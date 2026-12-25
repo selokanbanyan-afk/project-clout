@@ -39,6 +39,7 @@ import { seededRng } from './rng';
 import { getFollowers, getHeatBand, getTier } from './selectors';
 import { addBond, bestFriendPerson, bondLevel, bondScore, knowsYou, rivalPerson, roleOf, stanceOf } from './social';
 import { updateState } from './store';
+import { hangoutBondExtra } from './slots';
 import type { ActionResult, ComposerOptions, GameState, Romance } from './types';
 
 const EVENING = DAY_SLOTS.indexOf('Evening');
@@ -113,7 +114,7 @@ export function hangoutOutcome(state: GameState, spot: HangoutSpot, options: Com
   const date = Boolean(options.date && canDate(state, who) && spot.date);
   const booked = bookedWith(state, who);
   const bondFrom = bondScore(state, who);
-  let next = addBond(state, who, spot.bond * (date ? ROMANCE.dateBond : 1) + (booked ? HANGOUT.inviteBond : 0), date ? `Date: ${spot.name}` : `Hung out: ${spot.name}`);
+  let next = addBond(state, who, spot.bond * (date ? ROMANCE.dateBond : 1) + (booked ? HANGOUT.inviteBond : 0) + hangoutBondExtra(state), date ? `Date: ${spot.name}` : `Hung out: ${spot.name}`);
   next = {
     ...next,
     social: {

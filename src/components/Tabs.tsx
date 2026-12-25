@@ -6,7 +6,7 @@ import { useScrollTopOn } from '../utils/scrollTop';
 
 type TabsProps<T extends string> = {
   /** v0.9: with an icon, the tab stacks icon over label (easier to hit on a phone). */
-  tabs: { key: T; label: string; icon?: IconName; count?: number }[];
+  tabs: { key: T; label: string; icon?: IconName; count?: number; /** v0.9 (ADR-087): this time of day helps what is in here. */ mark?: string }[];
   active: T;
   onChange: (key: T) => void;
   /** M13: each tab gets data-tut="<prefix>.<key>" so Brian's pointer can find it. */
@@ -35,7 +35,7 @@ export function Tabs<T extends string>({ tabs, active, onChange, tutPrefix }: Ta
         >
           {tab.icon && <Icon name={tab.icon} size={16} />}
           {tab.icon ? <span>{tab.label}</span> : tab.label}
-          {tab.count ? <b className="tab__count">{tab.count}</b> : null}
+          {tab.count ? <b className="tab__count">{tab.count}</b> : tab.mark ? <b className="tab__mark" title={tab.mark} aria-label={tab.mark}>▲</b> : null}
         </button>
       ))}
     </div>
