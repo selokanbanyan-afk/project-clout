@@ -29,6 +29,8 @@ import { findClothing, wearKey } from '../data/clothing';
 import { fitPieces } from './home';
 import { STAFF_ROSTER } from '../data/staffRoster';
 import type { StaffMember } from '../data/team';
+import { staffTonight } from './team';
+import { staffInRole } from './staff';
 
 /** Bump this when the shape of the saved state changes, and add a step to `migrate`. */
 export const SAVE_VERSION = 18;
@@ -275,6 +277,11 @@ function migrate(file: SaveFile): SaveFile {
   return next;
 }
 
+/** v0.9 (ADR-083): a Moderator covers tonight from the moment they are hired; saves from before that get tonight covered too. */
+function withTonightStaffed(state: GameState): GameState {
+  return staffInRole(state, 'Moderator') && state.flow.phase === 'idle' ? { ...state, day: staffTonight(state.day) } : state;
+}
+
 /** Read a save file's text back into a game, or null if it isn't one. */
 export function deserialize(text: string): GameState | null {
   try {
@@ -283,7 +290,7 @@ export function deserialize(text: string): GameState | null {
     if (file.v > SAVE_VERSION) return null;
     const state = migrate(file).state;
     if (!state.player || typeof state.player.day !== 'number') return null;
-    return withDefaults(state);
+    return withTonightStaffed(withDefaults(state));
   } catch {
     return null;
   }

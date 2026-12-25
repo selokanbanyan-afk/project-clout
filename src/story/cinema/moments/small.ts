@@ -6,7 +6,9 @@
 // ─────────────────────────────────────────────────────────────
 
 import { drawGlow, hash, dither, type Ctx, type Env, type SetDef } from '../engine';
-import { CYAN, GOLD, LIGHT, ORANGE, PIGEON, PIGEON_COLS, PINK, WHITE, actor, art, audience, beam, box, bubbles, confetti, disc, drawPeople, drops, follow, flashes, heartStream, mark, moment, heldHeart, heldPhone, photo, portrait, ramp, setOf, shadow, skinOf, tone, youLight, slam, speedLines, sprite, street, sunburst, text, textWidth, type Cast, type Moment, type Thing } from './kit';
+import { backdrop } from './backdrops';
+import { drawThumb } from './thumb';
+import { CYAN, GOLD, LIGHT, ORANGE, PIGEON, PIGEON_COLS, PINK, WHITE, actor, art, audience, beam, box, bubbles, confetti, disc, drawPeople, drops, follow, flashes, heartStream, mark, near, moment, heldHeart, heldPhone, photo, portrait, ramp, setOf, shadow, skinOf, tone, youLight, slam, speedLines, sprite, street, sunburst, text, textWidth, type Cast, type Moment, type Thing } from './kit';
 
 const PHONE_BLUE = '#a8f0ff';
 
@@ -18,12 +20,14 @@ export function hundred(c: Cast): Moment {
   const guests = ([['grandma', 286, 262, 'clap'], ['fan', 344, 264, 'clap'], ['mum', 402, 262, 'heart'], ['fan-2', 460, 264, 'double_peace'], ['kid', 315, 244, 'cheer'], ['grandpa', 518, 262, 'clap'], ['customer', 431, 244, 'cheer'], ['stranger', 373, 244, 'cheer']] as [string, number, number, string][])
     .map(([id, x, y, pose], i) => ({ a: actor(c.who(id), x, y, LIGHT.indoor, 12), pose, at: FULL + 500 + i * 260 }));
   const full = (e: Env) => e.T >= FULL && e.T < ALONE;
-  const attic = setOf('attic', 700, 310, '#0b0818', [
-    { id: 'room', p: 0.9, src: art('attic', 'room'), draw: (ctx, e) => {
+  // Your first room (the game's own), and the mattress on its floor.
+  const room = backdrop('first room', 700, 310, 3, [{ at: 34, place: 0 }], { ground: 58, run: 30 }), spare = room.make!.key;
+  const attic = setOf('attic', 700, 310, '#0b0818', [room,
+    { id: 'room', p: 1, src: art('attic', 'room'), spare, draw: (ctx, e) => {
       // coloured bulbs across the room: dark until everybody is here
       for (let i = 0; i < 30; i++) { const x = 10 + i * 24, wire = (q: number) => 62 + Math.abs(Math.sin((q / 10) * Math.PI)) * 16, y = wire(i), on = full(e); ctx.fillStyle = '#120c26'; for (let q = 0; q < 24; q++) ctx.fillRect(x + q, Math.round(wire(i + q / 24)) - 3, 1, 1); ctx.fillStyle = on ? ['#ff5fb2', '#ffd27a', '#62e6ff', '#c6ff6b'][i % 4] : '#2a2450'; disc(ctx, x, y, 3); if (on) drawGlow(ctx, x, y, 14, ['#ff5fb2', '#ffd27a', '#62e6ff', '#c6ff6b'][i % 4], 0.7); }
     } },
-    { id: 'floor', p: 1, src: art('attic', 'floor'), draw: (ctx, e) => { if (full(e)) { ctx.globalAlpha = 0.3; ctx.fillStyle = '#ffa860'; ctx.fillRect(-100, -100, 1000, 600); ctx.globalAlpha = 1; } } },
+    { id: 'floor', p: 1, src: art('attic', 'floor'), spare, draw: (ctx, e) => { if (full(e)) { ctx.globalAlpha = 0.3; ctx.fillStyle = '#ffa860'; ctx.fillRect(-100, -100, 1000, 600); ctx.globalAlpha = 1; } } },
     { id: 'you', p: 1, draw: (ctx, e) => {
       const [hx, hy] = you.anchor('handR');
       if (full(e)) {
@@ -47,9 +51,8 @@ export function hundred(c: Cast): Moment {
     for (let i = 0; i < 3; i++) { ctx.fillStyle = hit ? '#f0d890' : '#b8d8ea'; ctx.fillRect(x + 16, y + 92 + i * 14, 88 - i * 18, 6); }
     // The thumb comes down in slow motion, from the bottom right.
     const k = ramp(e.T, 4400, FLIP - 4400), up = ramp(e.T, FLIP + 80, 500), tx = 306 - 48 * k + 40 * up, ty = 214 - 62 * k + 50 * up;
-    for (const [col, w, dx] of [[tone(skinOf(c.you), 0.45), 16, 0], [tone(skinOf(c.you), 0.78), 15, 0], [skinOf(c.you), 11, -3]] as const) { ctx.fillStyle = col; disc(ctx, tx + dx, ty, w, w + 4); for (let i = 0; i < 120; i++) ctx.fillRect(Math.round(tx - w + dx + i * 0.55), Math.round(ty + i), w * 2 + 1, 1); }
-    ctx.fillStyle = tone(skinOf(c.you), 1.25); disc(ctx, tx - 3, ty - 7, 7, 8); // the nail
-    ctx.fillStyle = hit ? '#ffd27a' : '#7fd8f0'; for (let a = 0; a < 26; a++) { const t = Math.PI * (1 + a / 26); ctx.fillRect(Math.round(tx + Math.cos(t) * 15), Math.round(ty + Math.sin(t) * 19), 1, 1); }
+    const skin = skinOf(c.you);
+    drawThumb(ctx, tx, ty - 20, { edge: tone(skin, 0.45), shade: tone(skin, 0.76), skin, light: tone(skin, 1.12), nail: tone(skin, 1.3), tip: hit ? '#ffe9b8' : '#d8f4ff' }, { block: 2, size: 0.72, lean: 0.4, rows: 70 });
     if (hit) for (let r = 0; r < 3; r++) { const q = (e.T - FLIP) / 5 - r * 22; if (q > 0 && q < 150) { ctx.fillStyle = '#ffffff'; for (let a = 0; a < 80; a++) ctx.fillRect(Math.round(258 + Math.cos(a / 80 * 6.283) * q), Math.round(150 + Math.sin(a / 80 * 6.283) * q), 2, 1); } }
   } }]);
   return moment({
@@ -99,8 +102,9 @@ export function localFace(c: Cast): Moment {
     ctx.fillStyle = tone(skin, 0.7); ctx.fillRect(sx + 8, sy + 8, 7, 7); ctx.fillStyle = skin; for (const j of [8, 10, 12]) ctx.fillRect(sx + 8, sy + j, 6, 1); // the fingers round the handle
     if (e.T > 1900 && e.T < 2400) { const sweep = 152 + ((Math.sin(e.S * 14) + 1) / 2) * 24; ctx.fillStyle = '#ff3b5c'; const n = Math.abs(sx - 388); for (let i = 0; i < n; i++) { const y = Math.round(sy + 3 + ((sweep - sy - 3) * i) / n); if (dither(sx - i, y, 0.7)) ctx.fillRect(sx - i, y, 1, 1); } ctx.fillRect(374, Math.round(sweep), 16, 2); }
   };
-  const set = setOf('mart', 760, 310, '#40586a', [
-    { id: 'wall', p: 0.9, src: art('mart', 'wall') }, { id: 'floor', p: 1, src: art('mart', 'floor') },
+  const shop = backdrop('corner shop', 760, 310, 1, [{ at: 20, place: 'convenience-store', part: [0, 366] }, { at: 386, place: 'convenience-store', part: [96, 440], join: true }], { run: 36 }), spare = shop.make!.key;
+  const set = setOf('mart', 760, 310, '#40586a', [shop,
+    { id: 'wall', p: 1, src: art('mart', 'wall'), spare }, { id: 'floor', p: 1, src: art('mart', 'floor'), spare },
     { id: 'behind', p: 1, draw: (ctx, e) => { board(ctx, e); if (e.T >= HANG && e.T < PROUD) clerk.y = 247 + photoY(e.T) - 59 + 15 * ramp(e.T, HUNG + 300, 260); clerk.draw(ctx); } }, { id: 'counter', p: 1, src: art('mart', 'counter'), draw: counterTop },
     { id: 'people', p: 1, draw: (ctx, e) => drawPeople(ctx, e, e.T >= PROUD ? [you, ...customers] : [you]) },
   ]);
@@ -123,7 +127,7 @@ export function localFace(c: Cast): Moment {
     start: () => { you.set('pockets', 'calm'); clerk.set('scanrest', 'bored'); mine.set('stand', 'smile'); locals.forEach((a) => a.set('stand', 'happy')); clerk.look = -1; customers[0].set('clap', 'happy'); customers[1].set('heart', 'happy'); customers[1].held = heldHeart(); customers[0].look = 1; },
     at: [[1600, () => clerk.set('scan', 'bored')], [2600, () => clerk.set('scanrest', 'neutral')], [KNOWS, () => { clerk.look = 0; clerk.place(517); clerk.set('phone', 'neutral'); }], [KNOWS + 1500, () => clerk.set('phone', 'shocked')], [SNAP, () => { you.set('stand', 'shocked'); clerk.look = -1; clerk.flip = true; clerk.set('selfie', 'hyped'); }], [SNAP + 700, () => you.set('vsign', 'smile')], [HANG, () => { clerk.flip = false; clerk.look = 1; clerk.place(475, 281); clerk.set('raise', 'smile'); }], [HUNG + 300, () => { clerk.set('hips', 'happy'); }], [HUNG + 1100, () => { clerk.look = 0; }], [PROUD, () => { you.set('neck', 'happy'); clerk.place(470, 262); clerk.look = -1; clerk.set('clap', 'happy'); }], [PROUD + 1500, () => you.set('peace', 'smile')]],
     hud: (ctx, e) => {
-      if (e.T > 1900 && e.T < 2500) text(ctx, c.say.beep, Math.max(textWidth(c.say.beep, 2) / 2 + 4, 380 - e.ox), 134 - e.oy, '#ffffff', { align: 'c', scale: 2, edge: '#22163a' });
+      if (e.T > 1900 && e.T < 2500) near(ctx, e, () => text(ctx, c.say.beep, Math.max(textWidth(c.say.beep, 2) / 2 + 4, 380 - e.ox), 134 - e.oy, '#ffffff', { align: 'c', scale: 2, edge: '#22163a' }));
       bubbles(ctx, e, [{ at: KNOWS + 500, until: KNOWS + 1500, by: clerk, icon: 'ask' }, { at: KNOWS + 1500, until: SNAP, by: clerk, face: mine, icon: 'heart' }, { at: PROUD + 700, until: 99999, by: customers[1], icon: 'heart' }]);
       if (e.T > PROUD) confetti(ctx, e, PROUD, 50);
     },
@@ -211,13 +215,7 @@ export function theThumb(c: Cast): Moment {
   };
   /** The Thumb: enormous, coming up from below, where your own would. (x, y) is its tip; the nail is towards us. */
   const thumb = (ctx: Ctx, x: number, y: number) => {
-    x = Math.round(x); y = Math.round(y);
-    for (const [r, col] of [[53, '#3a1c28'], [51, '#a8664c'], [47, '#c98a62']] as const) { ctx.fillStyle = col; disc(ctx, x, y + 50, r); ctx.fillRect(x - r, y + 50, r * 2 + 1, 370); }
-    ctx.fillStyle = '#e0a87c'; ctx.fillRect(x - 40, y + 66, 9, 330);
-    // the nail: a dark edge, the pale tip, a shine; then the creases of the knuckle
-    for (const [r, h, col] of [[31, 36, '#a8664c'], [29, 34, '#f4c8b0']] as const) { ctx.fillStyle = col; disc(ctx, x, y + 40, r, h - 4); ctx.fillRect(x - r, y + 40, r * 2 + 1, 22); disc(ctx, x, y + 62, r, 12); }
-    ctx.save(); ctx.beginPath(); ctx.rect(x - 32, y, 64, 20); ctx.clip(); ctx.fillStyle = '#fff2e4'; disc(ctx, x, y + 40, 29, 30); ctx.restore(); ctx.fillStyle = '#ffe4d4'; ctx.fillRect(x - 20, y + 28, 6, 30); ctx.fillStyle = '#fff2e4'; disc(ctx, x, y + 68, 14, 5);
-    ctx.fillStyle = '#a8664c'; for (const j of [118, 125, 133]) for (let a = -34; a <= 34; a++) ctx.fillRect(x + a, Math.round(y + j - (a * a) / 160), 1, 2);
+    drawThumb(ctx, x, y, { edge: '#3a1c28', shade: '#a8664c', skin: '#c98a62', light: '#e0a87c', nail: '#f4c8b0', tip: '#fff2e4' }, { block: 4 });
   };
   const thumbAt = (T: number): [number, number] => {
     if (T < STOP) { const k = ((T / 900) % 1); return [300, k < 0.45 ? 210 - k * 300 : 75 + 135 * ramp(k, 0.45, 0.55)]; }
@@ -314,8 +312,10 @@ export function rising(c: Cast): Moment {
   };
   /** The work table is in the picture already; drawn once more, it can stand in front of somebody. */
   const table: Thing = { y: 284, draw: (ctx) => { ctx.fillStyle = '#e0b080'; ctx.fillRect(60, 214, 180, 10); ctx.fillStyle = '#8a5a40'; ctx.fillRect(60, 224, 180, 1); ctx.fillStyle = '#a87050'; ctx.fillRect(70, 225, 10, 59); ctx.fillRect(220, 225, 10, 59); ctx.fillStyle = '#fff6e8'; ctx.fillRect(94, 215, 92, 4); } };
-  const kitchen = setOf('kitchen', 760, 310, '#2c1a24', [
-    { id: 'wall', p: 1, src: art('kitchen', 'wall'), draw: (ctx, e) => {
+  // The town's bakery, with Brian's oven in the middle of it.
+  const bakery = backdrop('bakery', 760, 310, 2, [{ at: 110, place: 'bakery', part: [0, 330] }, { at: 440, place: 'bakery', part: [150, 440], join: true }], { ground: 52, run: 36, props: [{ src: art('kitchen', 'wall'), box: [264, 0, 232, 214], trim: (y) => (y < 30 ? 36 : y < 60 ? Math.round(((60 - y) * 36) / 30) : 0) }] }), spare = bakery.make!.key;
+  const kitchen = setOf('kitchen', 760, 310, '#2c1a24', [bakery,
+    { id: 'wall', p: 1, src: art('kitchen', 'wall'), spare, draw: (ctx, e) => {
       // the fire inside, the dial over the oven, the phone buzzing on the shelf
       const heat = size(e.T);
       for (let i = 0; i < 13; i++) { const h = 8 + hash(i, Math.floor(e.S * 9)) * 16 * Math.min(2, heat + 0.6); for (const [q, col] of [[1, '#e0502c'], [0.6, '#ffb347'], [0.3, '#fff0a0']] as const) { ctx.fillStyle = col; ctx.fillRect(331 + i * 8, Math.round(189 - h * q), 7, Math.round(h * q)); } }
@@ -324,7 +324,7 @@ export function rising(c: Cast): Moment {
       if (e.T > 2250 && e.T < OUT + 300 && e.zoom !== 2) { const full = Math.min(1, ramp(e.T, 2600, 3400)); box(ctx, 336, 34, 88, 20, '#2c1a24', '#d8d4e8'); text(ctx, '♥', 346, 39, '#ff5f8c', { scale: 2, align: 'c' }); ctx.fillStyle = '#5a3a48'; ctx.fillRect(356, 40, 62, 8); ctx.fillStyle = full > 0.8 ? '#ff5f8c' : '#ffb347'; ctx.fillRect(356, 40, Math.round(62 * full), 8); }
       if (e.T >= IN && e.T < OUT) loaf(ctx, 380, 191, Math.min(0.86, size(e.T)), 1);
     } },
-    { id: 'floor', p: 1, src: art('kitchen', 'floor'), draw: (ctx, e) => { // too big for the oven: it drops out and sits on the floor, still growing
+    { id: 'floor', p: 1, src: art('kitchen', 'floor'), spare, draw: (ctx, e) => { // too big for the oven: it drops out and sits on the floor, still growing
       if (e.T >= OUT && e.T < BURST + 200) { const k = ramp(e.T, OUT + 150, 480) ** 2; if (k > 0.5) shadow(ctx, 392, 264 + 6 * size(e.T), 58 * size(e.T)); loaf(ctx, 380 + 12 * k, 191 + 73 * k, size(e.T), 1); }
       drawPeople(ctx, e, [brian, table]);
       // you, beside the oven; then up on the loaf

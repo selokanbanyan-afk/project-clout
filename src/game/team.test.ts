@@ -7,17 +7,17 @@ import { OFFER_RETURN_DAYS } from '../config/flauntConfig';
 import { MODERATION_WIN_OVER } from '../config/gameConfig';
 import { OFFERS } from '../data/creators';
 import { MOD_BOT_NAMES } from '../data/team';
-import { loseAsset, morningOf } from './commands';
+import { goToSleep, loseAsset, morningOf } from './commands';
 import { assessPost } from './performance';
 import { contractFee, contractSlots, getWeeklyCosts, offerPay, slotsLeft } from './selectors';
 import { growStaff, hiringFee, moderatorMistakeChance, moderatorNight, staffWage } from './staff';
 import { candidatesFor, hireStaff, openStaffTier, removeStaffState } from './team';
-import { createDay, createInitialState } from './store';
+import { createDay, createInitialState, getState, updateState } from './store';
 import type { GameState } from './types';
 import type { StaffMember } from '../data/team';
 import { DEFAULT_OPTIONS } from './commands';
 import { findRosterPerson } from '../data/staffRoster';
-import { deserialize } from './save';
+import { deserialize, serialize } from './save';
 
 function at(fans: number, haters = Math.round(fans / 4), change: (s: GameState) => GameState = (s) => s): GameState {
   const s = createInitialState('new');
@@ -80,14 +80,39 @@ describe('Team pass: what staff do (E-13, TM-01, TM-04)', () => {
     expect(good.mistake).toBe(false);
   });
 
-  it('a Moderator hired today starts tomorrow; then the Night slot is free', () => {
+  it('a Moderator hired today starts tonight: the Night slot is free at once (ADR-083)', () => {
     let s = at(20_000, 0, (x) => ({ ...x, player: { ...x.player, money: 5_000 } }));
     s = hireStaff(s, candidatesFor(s, 'Moderator')[0]);
-    expect(s.day.moderation).toBe('scheduled');
-    expect(slotsLeft(s)).toBe(3);
+    expect(s.day.moderation).toBe('staff');
+    expect(slotsLeft(s)).toBe(4);
     s = morningOf(s, s.player.day + 1);
     expect(s.day.moderation).toBe('staff');
     expect(slotsLeft(s)).toBe(4);
+  });
+
+  it('a Moderator hired after a skipped night covers it; one already moderated, or over, stays as it was', () => {
+    const rich = at(20_000, 0, (x) => ({ ...x, player: { ...x.player, money: 5_000 } }));
+    const hiredOn = (day: Partial<typeof rich.day>) => { const s = { ...rich, day: { ...rich.day, ...day } }; return hireStaff(s, candidatesFor(s, 'Moderator')[0]).day.moderation; };
+    expect(hiredOn({ moderation: 'skipped' })).toBe('staff');
+    expect(hiredOn({ moderation: 'scheduled', slotIndex: 3 })).toBe('staff');
+    expect(hiredOn({ moderation: 'done', slotIndex: 4 })).toBe('done');
+    expect(hiredOn({ moderation: 'skipped', slotIndex: 4 })).toBe('skipped');
+  });
+
+  it('an older save with a Moderator on the team is put right when it opens', () => {
+    const s = at(20_000, 0, (x) => ({ ...x, owned: { ...x.owned, team: [member('Moderator', 2, 40)] } }));
+    const old = { ...s, day: { ...s.day, moderation: 'scheduled' as const } };
+    expect(deserialize(serialize(old))?.day.moderation).toBe('staff');
+    expect(deserialize(serialize({ ...old, owned: { ...old.owned, team: [] } }))?.day.moderation).toBe('scheduled');
+  });
+
+  it('a night the Moderator works counts for the "nights moderated" goal', () => {
+    let s = at(20_000, 0, (x) => ({ ...x, player: { ...x.player, money: 5_000 } }));
+    s = hireStaff(s, candidatesFor(s, 'Moderator')[0]);
+    const before = s.progress.stats.mods ?? 0;
+    updateState(() => s);
+    goToSleep();
+    expect(getState().progress.stats.mods).toBe(before + 1);
   });
 
   it('an Editor lifts post quality by 0.25% per skill point, from the moment they are hired', () => {

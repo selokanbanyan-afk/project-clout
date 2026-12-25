@@ -107,6 +107,15 @@ export function candidatesFor(state: GameState, role: TeamRole): StaffMember[] {
   return list;
 }
 
+/**
+ * A Moderator takes over tonight's comments, so the Night slot is free (ADR-083: from the moment they are hired).
+ * A night already moderated, or already over, stays as it is.
+ */
+export function staffTonight(day: GameState['day']): GameState['day'] {
+  const open = day.slotIndex <= NIGHT_INDEX && (day.moderation === 'scheduled' || day.moderation === 'skipped');
+  return open ? { ...day, moderation: 'staff' } : day;
+}
+
 /** Hire a candidate: pays the fee; one person per role (let the current one go first). */
 export function hireStaff(state: GameState, candidate: StaffMember): GameState {
   if (state.owned.team.some((m) => m.id === candidate.id)) return state;
@@ -118,6 +127,7 @@ export function hireStaff(state: GameState, candidate: StaffMember): GameState {
   const member = { ...candidate, hiredDay: state.player.day };
   return {
     ...state,
+    day: member.role === 'Moderator' ? staffTonight(state.day) : state.day,
     player: { ...state.player, money: state.player.money - fee },
     owned: { ...state.owned, team: [...state.owned.team, member] },
     toast: `${member.name} joined as ${member.role} (tier ${member.tier}). Fee paid; wages are weekly.`,

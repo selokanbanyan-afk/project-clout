@@ -5,8 +5,9 @@
 // ─────────────────────────────────────────────────────────────
 
 import type { Actor, Held } from '../actor';
+import { backdrop } from './backdrops';
 import { drawGlow, hash, type Ctx, type Env, type SetDef } from '../engine';
-import { CYAN, GOLD, LIGHT, ORANGE, PIGEON, PIGEON_COLS, PINK, WARM, WHITE, actor, art, audience, box, bubbles, confetti, disc, drawPeople, flashes, follow, hairOf, heartStream, heldCup, heldHeart, heldPhone, icon, mark, miniFace, moment, peopleLayer, photo, portrait, ramp, setOf, skinOf, textWidth, youLight, speedLines, sprite, street, sunburst, text, tri, type Cast, type Moment } from './kit';
+import { CYAN, GOLD, LIGHT, ORANGE, PIGEON, PIGEON_COLS, PINK, WARM, WHITE, actor, art, audience, box, bubbles, confetti, disc, drawPeople, flashes, follow, hairOf, heartStream, heldCup, heldHeart, heldPhone, icon, mark, near, gliding, miniFace, moment, peopleLayer, photo, portrait, ramp, setOf, skinOf, textWidth, youLight, speedLines, sprite, street, sunburst, text, tri, type Cast, type Moment } from './kit';
 
 // ── 25,000 · WORTH COMPETING WITH: a duel, with phones ──
 export function duel(c: Cast): Moment {
@@ -73,7 +74,7 @@ export function duel(c: Cast): Moment {
       if (e.T > AFTER + 500 && (e.T < DEAD || e.T >= WON)) {
         // The score: hearts for each photo. Yours runs away; the other one never starts.
         const run = Math.round(25000 * ramp(e.T, AFTER + 700, 1500));
-        for (const [a, n] of [[you, run], [rival, 0]] as const) { const t = `♥ ${n.toLocaleString('en-US')}`, k = 2, w = textWidth('♥ 25,000', k) + 12, x = Math.round(a.x - e.ox - w / 2), y = Math.round(72 - e.oy); if (x + w < 0 || x > e.vw) continue; box(ctx, x, y, w, 20, n ? '#e0406a' : '#5a4a68', '#22163a'); text(ctx, t, x + w / 2, y + 5, '#ffffff', { align: 'c', scale: k }); }
+        near(ctx, e, () => { for (const [a, n] of [[you, run], [rival, 0]] as const) { const t = `♥ ${n.toLocaleString('en-US')}`, k = 2, w = textWidth('♥ 25,000', k) + 12, x = Math.round(a.x - e.ox - w / 2), y = Math.round(72 - e.oy); if (x + w < 0 || x > e.vw) continue; box(ctx, x, y, w, 20, n ? '#e0406a' : '#5a4a68', '#22163a'); text(ctx, t, x + w / 2, y + 5, '#ffffff', { align: 'c', scale: k }); } });
       }
       if (e.T >= DEAD && e.T < WON) {
         // Why: the battery beside the other phone blinks red, then it is empty.
@@ -179,8 +180,11 @@ export function fifty(c: Cast): Moment {
   const drawSurf = (ctx: Ctx, w: number, h: number, e: Env) => { sunburst(ctx, e, w / 2, h * 0.42, '#e0607a', '#ffb07a', 0.12, 14); const cx = w / 2 + 6 + Math.sin(e.S * 0.8) * 10, cy = h * 0.5; ascension(ctx, e.S, 0, w, cx, cy);
     audience(ctx, e.S, 0, w, h * 0.8, { color: '#160f28', rim: '#ff9f7a', phones: 0.3, bob: 3 }); };
   const FX = 290, FY = 34, FW = 196, FH = 112;
-  const museum = setOf('museum', 760, 310, '#4c2030', [
-    { id: 'wall', p: 1, src: art('museum', 'wall'), draw: (ctx, e) => {
+  // The town's museum, its own pictures taken down.
+  const bare = [{ x: [124, 344] as [number, number], y: [24, 88] as [number, number], from: 122 }];
+  const hall = backdrop('museum', 760, 310, 1, [{ at: 150, place: 'museum', part: [0, 400], wipe: bare }, { at: 550, place: 'museum', part: [106, 316], wipe: bare, join: true }], { run: 30 }), spare = hall.make!.key;
+  const museum = setOf('museum', 760, 310, '#4c2030', [hall,
+    { id: 'wall', p: 1, src: art('museum', 'wall'), spare, draw: (ctx, e) => {
       for (const [d, col] of [[13, '#54281c'], [12, '#d8a04c'], [8, '#ffe08a'], [6, '#a86a20'], [2, '#54281c']] as const) { ctx.fillStyle = col; ctx.fillRect(FX - d, FY - d, FW + d * 2, FH + d * 2); }
       for (const [x, y] of [[FX - 11, FY - 11], [FX + FW + 3, FY - 11], [FX - 11, FY + FH + 3], [FX + FW + 3, FY + FH + 3]]) { ctx.fillStyle = '#ffe08a'; disc(ctx, x + 4, y + 4, 6); ctx.fillStyle = '#a86a20'; disc(ctx, x + 4, y + 4, 2); }
       ctx.save(); ctx.beginPath(); ctx.rect(FX, FY, FW, FH); ctx.clip();
@@ -191,7 +195,7 @@ export function fifty(c: Cast): Moment {
       box(ctx, 556, 42, 48, 48, '#c89a3c', '#54281c'); ctx.fillStyle = '#8fd0d8'; ctx.fillRect(560, 46, 40, 40); portrait(ctx, small, 560, 46);
       if (e.T > CROWD) flashes(ctx, e, [[300, 226], [360, 232], [430, 228], [470, 234]], CROWD, 0.22);
     } },
-    { id: 'floor', p: 1, src: art('museum', 'floor'), draw: (ctx) => { for (const x of [214, 330, 446, 562]) { ctx.fillStyle = '#c89a3c'; ctx.fillRect(x, 214, 3, 32); ctx.fillStyle = '#ffe08a'; disc(ctx, x + 1, 212, 3); if (x < 560) { ctx.fillStyle = '#e0506a'; for (let i = 0; i < 116; i++) ctx.fillRect(x + i, Math.round(218 + Math.sin((i / 116) * Math.PI) * 10), 1, 3); } } } },
+    { id: 'floor', p: 1, src: art('museum', 'floor'), spare },
     peopleLayer([nova, guard]),
     // everybody who came to look, phones up: the painting again, in front of the painting
     { id: 'visitors', p: 1.1, draw: (ctx, e) => { if (e.T > CROWD) audience(ctx, e.S, 200, 500, Math.round(400 - 120 * ramp(e.T, CROWD, 700)), { color: '#1c1028', rim: '#ffb04c', phones: 0.75, bob: 3, taper: 60 }); } },
@@ -258,7 +262,7 @@ export function influencer(c: Cast): Moment {
       [CHOO - 10, () => crowd.forEach((a) => { a.held = null; a.set('stand', 'shocked'); })], [FEATHER + 1300, () => you.set('tickle', 'shocked')], [FEATHER + 1900, () => you.set('tickle', 'kiss')]],
     hud: (ctx, e) => {
       mark(ctx, e, you, '!', NOTICE + 200, NOTICE + 1500);
-      if (e.T > HEART + 300) for (const a of [you, ...crowd]) { const t = e.T - HEART - (a === you ? 0 : later(a)); if (t > 300) text(ctx, '♥', a.x - e.ox, a.anchor('head')[1] - 34 - e.oy - Math.sin(t / 260) * 3, '#ff5f8c', { scale: a === you ? 4 : 3, align: 'c', edge: '#22163a' }); }
+      if (e.T > HEART + 300) for (const a of [you, ...crowd]) { const t = e.T - HEART - (a === you ? 0 : later(a)); if (t > 300) near(ctx, e, () => text(ctx, '♥', a.x - e.ox, a.anchor('head')[1] - 34 - e.oy - Math.sin(t / 260) * 3, '#ff5f8c', { scale: a === you ? 4 : 3, align: 'c', edge: '#22163a' })); }
     },
   });
 }
@@ -281,8 +285,10 @@ export function nans(c: Cast): Moment {
   const handset = (ctx: Ctx, x: number, y: number, col: string) => { x = Math.round(x); y = Math.round(y); ctx.fillStyle = '#2c1020'; ctx.fillRect(x - 5, y - 14, 10, 9); ctx.fillRect(x - 5, y + 5, 10, 9); ctx.fillRect(x + 0, y - 9, 6, 20); ctx.fillStyle = col; ctx.fillRect(x - 4, y - 13, 8, 7); ctx.fillRect(x - 4, y + 6, 8, 7); ctx.fillRect(x + 1, y - 8, 4, 18); };
   /** The jumper: your initials would have been subtle. It has your whole face. */
   const JUMPER_ART = ['.aa....aaa....aa.', 'aaaa..a...a..aaaa', 'aabaaaaaaaaaaabaa', 'abaaabaaabaaabaab', 'aaabaaakkkaaabaaa', 'aa.aaakfffkaaa.aa', 'aa.baakfkfkaab.aa', 'aa.aaakfffkaaa.aa', 'ab.aabakkkabaa.ba', '...abaaabaaaba...', '...aabaaaabaaa...', '...bbbbbbbbbbb...'];
-  const set = setOf('nan', 760, 310, '#6a7c5c', [
-    { id: 'wall', p: 1, src: art('nan', 'wall'), draw: (ctx, e) => {
+  // An attic flat from the game, with her clock and her telephone table.
+  const flat = backdrop('nan', 760, 310, 1, [{ at: 150, place: 1 }], { ground: 40, run: 30, props: [{ src: art('nan', 'wall'), box: [672, 54, 42, 164], trim: (y) => (y < 62 || y > 203 ? 0 : 4) }, ...([[560, 193, 90, 11], [568, 203, 7, 59], [636, 203, 7, 59]] as [number, number, number, number][]).map((box) => ({ src: art('nan', 'floor'), box }))] }), spare = flat.make!.key;
+  const set = setOf('nan', 760, 310, '#6a7c5c', [flat,
+    { id: 'wall', p: 1, src: art('nan', 'wall'), spare, draw: (ctx, e) => {
       // a map, always there; once the news is out, wool from pin to pin
       {
         box(ctx, 300, 20, 190, 122, '#e8d8b4', '#7a4430'); ctx.fillStyle = '#8fb898'; for (const [x, y, r, ry] of [[340, 60, 26, 18], [396, 96, 30, 22], [446, 52, 24, 16], [360, 112, 14, 9]]) disc(ctx, x, y, r, ry);
@@ -291,7 +297,7 @@ export function nans(c: Cast): Moment {
         P.slice(0, n).forEach(([x, y]) => { ctx.fillStyle = '#22163a'; ctx.fillRect(x, y, 1, 5); ctx.fillStyle = '#ff5f7a'; disc(ctx, x, y - 1, 2); });
       }
     } },
-    { id: 'floor', p: 1, src: art('nan', 'floor'), draw: phone },
+    { id: 'floor', p: 1, src: art('nan', 'floor'), spare, draw: phone },
     { id: 'people', p: 1, draw: (ctx, e) => {
       drawPeople(ctx, e, e.T >= JUMPER ? [you, nan, ...squad] : [nan]);
       if (e.T >= JUMPER) { const [hx, hy] = nan.anchor('handL'), x = Math.round(nan.x - 34), y = Math.round(hy - 3); void hx; sprite(ctx, JUMPER_ART, x, y + 1, { a: '#e0506a', b: '#fff2dc', k: hairOf(c.you), f: skinOf(c.you) }, 4); ctx.fillStyle = '#1a1030'; ctx.fillRect(x + 30, y + 23, 3, 4); ctx.fillRect(x + 36, y + 23, 3, 4); for (const s of ['l', 'r'] as const) nan.fingers(ctx, ...nan.grip(s)); }
@@ -362,9 +368,10 @@ export function laces(c: Cast): Moment {
     ctx.fillStyle = '#22163a'; for (const [px, py] of dots) ctx.fillRect(px - 1, py - 1, 3, 3);
     for (const [px, py, col] of dots) { ctx.fillStyle = col; ctx.fillRect(px, py, 1, 1); }
   };
+  const laceOf = (s: 'l' | 'r'): [number, number] => { const [x, y] = you.lace(s); return [x - (you.x - Math.round(you.x)), y]; };
   const set = street('day', [you, ...watch], undefined, (ctx, e) => {
-    const pulled = e.T > PIT + 200 && e.T < DONE; if (e.T > 900 && e.T < DONE && !pulled) lace(ctx, ...you.lace('r'), e.S);
-    if (e.T > AGAIN - 400) lace(ctx, ...you.lace('l'), e.S);
+    const pulled = e.T > PIT + 200 && e.T < DONE; if (e.T > 900 && e.T < DONE && !pulled) gliding(ctx, you, () => lace(ctx, ...laceOf('r'), e.S));
+    if (e.T > AGAIN - 400) gliding(ctx, you, () => lace(ctx, ...laceOf('l'), e.S));
     if ((e.T >= PIT && e.T < DONE + 1100) || e.T > AGAIN + 1000) {
       drawPeople(ctx, e, crew);
       // each end of the lace pulled tight, from the shoe up to a pair of hands
@@ -382,8 +389,8 @@ export function laces(c: Cast): Moment {
     set, people: [you, ...crew, ...watch], beats: [0, LACE, PIT, DONE + 400], end: 14000, still: PIT + 1200,
     slow: [[LACE, LACE + 1700, 0.35]],
     shots: [
-      { id: 'unstoppable', at: 0, dur: LACE, cut: 'dip', from: { x: 330, y: 158 }, to: { x: 330, y: 158 }, track: () => ({ x: Math.round(you.x + 50), y: 158 }), focus: () => you.x + 10 },
-      { id: 'the lace', at: LACE, dur: 1700, zoom: 2, from: { x: 0, y: 0 }, to: { x: 0, y: 0 }, track: () => ({ x: Math.round(you.x + 6), y: 226 }), focus: () => you.x + 6, overlay: (ctx, _w, _h, e) => speedLines(ctx, e, '#ffffff', 0.5, 0.42, 0.6) },
+      { id: 'unstoppable', at: 0, dur: LACE, cut: 'dip', from: { x: 330, y: 158 }, to: { x: 330, y: 158 }, track: () => ({ x: you.x + 50, y: 158 }), focus: () => you.x + 10 },
+      { id: 'the lace', at: LACE, dur: 1700, zoom: 2, from: { x: 0, y: 0 }, to: { x: 0, y: 0 }, track: () => ({ x: you.x + 6, y: 226 }), focus: () => you.x + 6, overlay: (ctx, _w, _h, e) => speedLines(ctx, e, '#ffffff', 0.5, 0.42, 0.6) },
       { id: 'the gasp', at: LACE + 1700, dur: PIT - LACE - 1700, zoom: 2, from: { x: 484, y: 104 }, to: { x: 476, y: 104 }, focus: follow([0, watch[2]], [LACE + 2400, watch[0]]) },
       { id: 'pit stop', at: PIT, dur: DONE - PIT + 700, cut: 'flash', from: { x: X, y: 160 }, to: { x: X, y: 160 }, focus: X, shake: 4, shakeMs: 2000 },
       { id: 'world record', at: DONE + 700, dur: 6000, from: { x: X, y: 158 }, to: { x: X + 70, y: 158 }, focus: () => you.x },

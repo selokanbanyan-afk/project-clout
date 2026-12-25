@@ -11,7 +11,7 @@ import { CT, type RigCharacter } from '../../character/characterAssets';
 import { kitWardrobe, rigCharacter } from '../../data/character';
 import { findClothing, wearKey } from '../../data/clothing';
 import { STORY_CAST, findPerson, personCharacter } from '../../data/people';
-import { Actor, type Light } from './actor';
+import { Actor, gliding, type Light } from './actor';
 import { dither, drawGlow, hash, makeCanvas, rng, type Ctx, type Env, type SetDef } from './engine';
 import { Champagne } from './fx';
 
@@ -205,8 +205,10 @@ export function makeDeck(): Deck {
     let from = -Infinity;
     for (const a of people) {
       fx.drawDeck(ctx, from, a.y);
-      a.draw(ctx);
-      if (a === waiter && deck.holding) { const [hx, hy] = waiter.anchor('handR'); Champagne.drawTower(ctx, hx + Math.round(Math.sin(e.S * 7) * deck.wobble), hy - 2); }
+      gliding(ctx, a, () => {
+        a.draw(ctx);
+        if (a === waiter && deck.holding) { const [hx, hy] = waiter.anchor('handR'); Champagne.drawTower(ctx, hx - (a.x - Math.round(a.x)) + Math.round(Math.sin(e.S * 7) * deck.wobble), hy - 2); }
+      });
       from = a.y;
     }
     fx.drawDeck(ctx, from, Infinity);

@@ -7,6 +7,7 @@
 import { Champagne } from '../fx';
 import { dither, drawGlow, hash, makeCanvas, type Ctx, type Env } from '../engine';
 import type { Held } from '../actor';
+import { backdrop, kept, type Slab } from './backdrops';
 import { DAWN } from '../places';
 import { BLUE, CYAN, LIGHT, ORANGE, PINK, WARM, WHITE, actor, art, audience, beam, box, bubbles, confetti, disc, drawPeople, drops, fitScale, follow, flashes, heldPhone, mark, miniFace, moment, photo, portrait, ramp, setOf, shadow, youLight, speedLines, sprite, street, text, textWidth, type Cast, type Moment } from './kit';
 
@@ -98,9 +99,12 @@ export function everywhere(c: Cast): Moment {
     for (const s of [0, 1]) for (let i = 0; i < w; i++) { ctx.fillStyle = Math.floor(i / 6) % 2 ? '#e8789c' : '#f0a0b8'; ctx.fillRect(s ? 471 - i : 306 + i, 30, 1, 126); }
     void e;
   };
-  const set = setOf('flat', 760, 310, '#e8a0c0', [
-    { id: 'view', p: 1, draw: window_ }, { id: 'wall', p: 1, src: art('flat', 'wall'), draw: (ctx, e) => { photo(ctx, own, 524, 60, 1, '#c6a0ff'); void e; } }, // the only famous face in the room, so far
-    { id: 'floor', p: 1, src: art('flat', 'floor') },
+  // A loft from the game, painted pink, with the window, the fridge and the mirror the story needs.
+  const wall = art('flat', 'wall'), plain: Slab['wipe'] = [{ x: [90, 330], y: [24, 150], from: 475 }];
+  const loft = backdrop('loft', 860, 310, 1, [0, 190, 380, 570, 760].map((at, i) => ({ at, place: 3, part: [100, 290], wipe: plain, join: i > 0, paint: '#ffb4d2' })), { run: 30, props: [{ src: wall, box: [70, 60, 96, 154] }, { src: wall, box: [590, 56, 100, 90] }, { src: wall, box: [576, 168, 128, 46], trim: (y) => (y < 176 ? 0 : 8) }, { src: art('flat', 'floor'), box: [210, 241, 341, 48], trim: (y) => Math.ceil(170.5 * (1 - Math.sqrt(Math.max(0, 1 - ((y - 264.5) / 23) ** 2)))) }] }), spare = loft.make!.key;
+  const set = setOf('flat', 760, 310, '#e8a0c0', [loft,
+    { id: 'view', p: 1, draw: window_ }, kept('loft window', 760, 310, [{ src: wall, box: [290, 26, 196, 142] }]), { id: 'wall', p: 1, src: wall, spare, draw: (ctx, e) => { photo(ctx, own, 524, 60, 1, '#c6a0ff'); void e; } }, // the only famous face in the room, so far
+    { id: 'floor', p: 1, src: art('flat', 'floor'), spare },
     { id: 'fridge', p: 1, draw: (ctx, e) => {
       if (door > 0) {
         ctx.fillStyle = '#22405a'; ctx.fillRect(74, 114, 88, 98); ctx.fillStyle = '#f4fbff'; ctx.fillRect(78, 118, 80, 90); drawGlow(ctx, 118, 160, 60, '#ffffff', 0.5); ctx.fillStyle = '#a8c8d8'; ctx.fillRect(78, 172, 80, 2);
@@ -250,10 +254,12 @@ export function icon(c: Cast): Moment {
   };
   let pulledAt = 1e9;
   const GULL = ['...ww....', '..wkwoo..', '..www....', 'gwwwwww..', '.ggwwwwgg', '..wwwww..', '...o.o...'];
+  // The town's waterfront at sunset, with the plinth on it.
+  const front = backdrop('waterfront', 900, 310, 2, [{ at: 10, place: 'waterfront', part: [200, 440] }, { at: 250, place: 'waterfront', join: true }, { at: 690, place: 'waterfront', part: [200, 410], join: true }], { sky: 2, run: 30, props: ([[380, 188, 140, 9], [388, 197, 124, 71], [380, 268, 140, 10]] as [number, number, number, number][]).map((box) => ({ src: art('quay', 'quay'), box })) }), spare = front.make!.key;
   const set = {
-    ...DAWN, id: 'quay', bg: '#241c44', layers: [
+    ...DAWN, id: 'quay', bg: '#241c44', layers: [front,
       // the sun is half down: below the horizon there is only the dark shore
-      DAWN.layers[0], { id: 'shore', p: 0.05, draw: (ctx: Ctx) => { ctx.fillStyle = '#241c44'; ctx.fillRect(0, 200, 900, 110); } }, ...DAWN.layers.slice(1), { id: 'quay', p: 1, src: art('quay', 'quay'), draw: (ctx: Ctx, e: Env) => {
+      ...DAWN.layers.filter((l) => l.src).map((l) => ({ id: l.id, p: l.p, src: l.src, spare })), { id: 'quay', p: 1, src: art('quay', 'quay'), spare, draw: (ctx: Ctx, e: Env) => {
         const s = c.say.plaque; text(ctx, s, 450, 225, '#5a2a10', { align: 'c', scale: fitScale(s, 2, 70) });
         drawGlow(ctx, 450, 90, 120, '#ffe08a', e.S > pulledAt ? 0.4 : 0.1); if (e.S > pulledAt) statueDraw(ctx, e); cloth(ctx, e);
         // the mayor has the cord

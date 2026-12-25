@@ -24,7 +24,7 @@
 
 /* Read-outs, keys and cards take the theme's own surfaces (--card, --surface2, --ink): light in the bright themes,
    dark in the dark ones. Nothing here is a fixed dark colour. */
-:is(html[data-theme='nostalgic'], html[data-theme='aero'], html[data-theme='sugar-gloss'], html:not([data-theme])) .e2.e2 {
+:is(html[data-theme='light'], html[data-theme='nostalgic'], html[data-theme='aero'], html[data-theme='sugar-gloss'], html:not([data-theme])) .e2.e2 {
   --rim: var(--color-plate-dark); --inset: rgba(20, 30, 80, .16); --drop: rgba(20, 30, 80, .22);
   --stage: linear-gradient(180deg, color-mix(in srgb, var(--color-plate-light) 45%, white), color-mix(in srgb, var(--color-plate-light) 85%, white));
 }

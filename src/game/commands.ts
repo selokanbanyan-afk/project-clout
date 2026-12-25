@@ -602,7 +602,7 @@ export function skipTonightsModeration(): void {
 }
 
 export function restoreTonightsModeration(): void {
-  updateState((state) => (state.day.slotIndex < NIGHT_INDEX ? { ...state, day: { ...state.day, moderation: 'scheduled' } } : state));
+  updateState((state) => (state.day.slotIndex < NIGHT_INDEX ? { ...state, day: { ...state.day, moderation: staffInRole(state, 'Moderator') ? 'staff' : 'scheduled' } } : state));
 }
 
 /** Go to sleep now, leaving free slots unused. Moderation still runs if scheduled. */
@@ -635,7 +635,8 @@ function endOfDay(state: GameState): GameState {
     // A Moderator handles tonight's comments (Milestone 5): Heat cooled and haters won over by skill.
     const staffNight = next.day.moderation === 'staff' ? moderatorNight(next, seededRng(next.player.day * 7_919 + 13)()) : null;
     const staffConverted = staffNight ? Math.round(staffNight.converted * (next.player.niche === FITNESS_RULES.niche ? FITNESS_RULES.conversionMult : 1)) : 0;
-    if (staffNight) next = { ...next, player: applyChange(next.player, { heat: -staffNight.cooling, fans: staffConverted - staffNight.misblocked, haters: staffNight.misblocked - staffConverted }) };
+    // Their night counts for the weekly brief too (ADR-083).
+    if (staffNight) next = { ...next, progress: { ...next.progress, stats: { ...next.progress.stats, mods: (next.progress.stats.mods ?? 0) + 1 } }, player: applyChange(next.player, { heat: -staffNight.cooling, fans: staffConverted - staffNight.misblocked, haters: staffNight.misblocked - staffConverted }) };
     // TM-04: a botched night is reported.
     if (staffNight?.mistake) next = { ...next, toast: `${staffInRole(next, 'Moderator')?.name ?? 'Your moderator'} botched tonight's moderation: blocked the wrong people (${staffNight.misblocked} fans annoyed).` };
     // Brand contracts pay every night they run; the goal is checked on the last night (Milestone 5).

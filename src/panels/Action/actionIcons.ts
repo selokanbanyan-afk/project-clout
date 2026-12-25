@@ -22,7 +22,7 @@ export const NICHE_ICON: Record<string, IconName> = { Fashion: 'swap', Comedy: '
 export const TOPIC_PICTURE: Record<string, string> = {
   // Comedy
   Harsh: '😈', Scare: '👻', 'Fake-out': '🎭', Wholesome: '🥰',
-  // Gaming
+  // Gaming (their cards show the pixel screens in topicArt.ts; these are the stand-ins)
   Cozy: '🌱', Horror: '🧟', 'Rage game': '🤬', Retro: '👾', Shooter: '🎯', Speedrun: '⏱️',
   // Travel
   Food: '🍝', 'Hidden gem': '💎', 'Home cooking': '🍳', 'Landmark tour': '🗿', 'Night market': '🏮', 'Spicy challenge': '🌶️', 'Street food': '🌮',

@@ -40,6 +40,7 @@ import { capture, persist, type Picture } from '../../world/capture';
 import { playerPlace } from '../../world/PostPicture';
 import { useSceneApi } from '../../world/scene';
 import { NICHE_ICON, TOPIC_PICTURE } from './actionIcons';
+import { TOPIC_ART } from './topicArt';
 import './shoot.css';
 
 export type ToolId = 'place' | 'pose' | 'face' | 'vibe' | 'outfit' | 'topic' | 'sound' | 'offer' | 'niche' | 'box';
@@ -313,6 +314,18 @@ function OutfitTray({ state, onOpen }: TrayProps) {
   );
 }
 
+/** A topic's own pixel picture (topicArt.ts), or its emoji. */
+function TopicPicture({ topic }: { topic: string }) {
+  const art = TOPIC_ART[topic];
+  if (!art) return <span className="shoot-card__emoji">{TOPIC_PICTURE[topic] ?? '⭐'}</span>;
+  return (
+    <svg className="shoot-card__art" viewBox={`0 0 ${art.rows[0].length} ${art.rows.length}`} aria-hidden="true" shapeRendering="crispEdges">
+      {art.rows.flatMap((row, y) => [-30, row.length].map((x) => <rect key={`${y}:${x}`} x={x} y={y} width={30} height={1} fill={art.colors[art.side ?? row.at(x < 0 ? 0 : -1)!]} />))}
+      {art.rows.flatMap((row, y) => [...row.matchAll(/(.)\1*/g)].map((m) => <rect key={`${y}-${m.index}`} x={m.index} y={y} width={m[0].length} height={1} fill={art.colors[m[1]]} />))}
+    </svg>
+  );
+}
+
 function TopicTray({ state, content, options, set }: TrayProps) {
   return (
     <Cards label="Topic" kind="tile" show="topic">
@@ -321,7 +334,7 @@ function TopicTray({ state, content, options, set }: TrayProps) {
         return (
           <Card key={t} name={t} on={options.topic === t} onPick={() => set({ topic: t })} hot={trendTopic(state) === t ? `#${state.trend.tag}` : undefined}
             title={heat ? `${t} · Heat ${heatArrows(heat.points)} ${heat.trouble}` : t} note={heat && <Icon name="heat" size={16} />}>
-            <span className="shoot-card__emoji">{TOPIC_PICTURE[t] ?? '⭐'}</span>
+            <TopicPicture topic={t} />
           </Card>
         );
       })}

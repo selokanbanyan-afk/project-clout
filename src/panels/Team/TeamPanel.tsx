@@ -172,10 +172,7 @@ function PersonCard({ person, onOpen, action, showRole = false }: { person: Pers
 }
 
 function PersonDetail({ person, hired, onClose }: { person: Person; hired: boolean; onClose: () => void }) {
-  const state = useGameState();
   const role = ROLES.find((r) => r.role === person.role);
-  // A Moderator hired today starts tomorrow night (M5); Editors and Managers help at once.
-  const startsTomorrow = hired && person.role === 'Moderator' && person.hiredDay === state.player.day && state.day.moderation !== 'staff';
   return (
     <Modal title={person.name} onClose={onClose}>
       <div className="row" style={{ gap: 'var(--space-3)', alignItems: 'center' }}>
@@ -189,7 +186,6 @@ function PersonDetail({ person, hired, onClose }: { person: Person; hired: boole
         rows={[
           ['Does', role?.benefit ?? '—'],
           ['At this skill', staffEffectText(person)],
-          ...(startsTomorrow ? ([['Starts', 'Tomorrow (tonight you still moderate)']] as [string, string][]) : []),
           ['Staff tier', `${person.tier} of 4`],
           ['Skill', `${person.skill} now, can grow to ${person.potential}`],
           ['Weekly wage', `${formatMoney(staffWage(person))} (rises with skill)`],

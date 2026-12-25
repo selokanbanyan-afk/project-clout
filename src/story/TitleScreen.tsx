@@ -37,7 +37,7 @@ import './title.css';
 const GAME_NAME = 'Clout Tycoon';
 const VERSION = 'v0.9 prototype';
 /** Swatch colours: each theme's own plate and action tokens (as the Appearance cards do). */
-const TH_CLASS: Record<string, string> = { nebula: 'th-nebula', 'netspace-classic': 'th-net', 'sugar-gloss-classic': 'th-sugar', 'cyber-sigil': 'th-sigil', 'sugar-gloss': 'th-sugar', 'night-terminal': 'th-term', nostalgic: 'th-nostalgic', aero: 'th-aero', metro: 'th-metro', crimson: 'th-crimson' };
+const TH_CLASS: Record<string, string> = { light: 'th-light', dark: 'th-dark', nebula: 'th-nebula', 'netspace-classic': 'th-net', 'sugar-gloss-classic': 'th-sugar', 'cyber-sigil': 'th-sigil', 'sugar-gloss': 'th-sugar', 'night-terminal': 'th-term', nostalgic: 'th-nostalgic', aero: 'th-aero', metro: 'th-metro', crimson: 'th-crimson' };
 
 /** The wordmark: the first word big in chrome, the rest letter-spaced to the same width. */
 function Wordmark({ name }: { name: string }) {

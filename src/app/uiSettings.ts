@@ -5,7 +5,7 @@
 // their own browser key, OUTSIDE the save (save format v4 is
 // unchanged), so every save opens in the player's theme.
 //
-//   - Theme: ten (Nebula replaced Netspace, Dec 17), all available from the start (theme acquisition is
+//   - Theme: twelve (Light and Dark are plain, v0.9; Nebula replaced Netspace, Dec 17), all available from the start (theme acquisition is
 //     deferred, S4). Nostalgic is the default (Dec 16). Netspace Classic
 //     and Sugar Gloss Classic are the calmer original looks: the same
 //     colours with the boards' drifting patterns and no scene.
@@ -24,6 +24,9 @@
 import { useSyncExternalStore } from 'react';
 
 export const THEMES = [
+  // v0.9: the two plain ones, one colour behind the game.
+  { id: 'light', name: 'Light', note: 'Plain light grey, no picture. Blue buttons.' },
+  { id: 'dark', name: 'Dark', note: 'Plain dark grey, no picture. Easy on the eyes.' },
   // Dec 17: Nebula replaces Netspace (dark theme candidates). Netspace's colours stay as Netspace Classic.
   { id: 'nebula', name: 'Nebula', note: 'Deep space, a ringed planet and a passing comet. Violet, lime and pink.' },
   { id: 'netspace-classic', name: 'Netspace Classic', note: 'The original: sky blue patterns, no scene. Calmer.' },

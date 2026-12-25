@@ -89,7 +89,7 @@ export function capture(key: string, shot: () => Shot, urgent = false): Promise<
 type Drawn = { back: ImageData; front: ImageData; mode: number; entry: number };
 
 /** Draws a place into our own buffers in one synchronous turn: the engine switches, draws, and is put back. */
-async function drawPlace(place: PlaceSpec): Promise<Drawn> {
+async function drawPlace(place: PlaceSpec, whole = false): Promise<Drawn> {
   const api = await loadScene();
   const { RE } = api;
   // Everything slow first.
@@ -124,6 +124,7 @@ async function drawPlace(place: PlaceSpec): Promise<Drawn> {
     RE.folk([]);
     afterCapture();
   }
+  if (whole) return { back: wide, front: wideFront, mode, entry };
   // The 440 the screen would show, with the one entering in the middle (never past the room's edges).
   const left = Math.round(Math.min(wide.width - SCENE_W, Math.max(0, entry - SCENE_W / 2)));
   return { back: crop(wide, left), front: crop(wideFront, left), mode, entry: entry - left };
@@ -157,6 +158,20 @@ export function placeLayers(place: PlaceSpec, urgent = false): Promise<Layers | 
   if (layerCache.size >= 12) layerCache.delete(layerCache.keys().next().value!);
   layerCache.set(key, job);
   return job;
+}
+
+/**
+ * A whole place as one picture (a home up to 660 wide), with what stands in front flattened into it: the
+ * backdrops of the tier and milestone cutscenes (story/cinema/moments/backdrops.ts, ADR-083). Not kept here.
+ */
+export function placePlate(place: PlaceSpec): Promise<HTMLCanvasElement> {
+  return enqueue(`plate ${JSON.stringify(place)}`, async () => {
+    const { back, front } = await drawPlace(place, true);
+    const make = (img: ImageData) => { const c = Object.assign(document.createElement('canvas'), { width: img.width, height: img.height }); c.getContext('2d')!.putImageData(img, 0, 0); return c; };
+    const out = make(back);
+    out.getContext('2d')!.drawImage(make(front), 0, 0);
+    return out;
+  }, true);
 }
 
 async function shoot(shot: Shot): Promise<Picture | null> {

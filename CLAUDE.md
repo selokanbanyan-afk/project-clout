@@ -36,6 +36,8 @@ The look is **Netspace Smooth** (ADR-048): `src/styles/netspace.css`, loaded las
 - Every action uses `components/ActionButtons`: Manual (primary) with Automatic directly below, labelled only "Reduced rewards".
 - Past choices come back: a choice leaves a `flag`, and `data/callbacks.ts` says which card it brings and when (the card's `because` line says why). Days 12 to 20 follow one planned story, the Flaunties (`data/flaunties.ts`; ADR-078).
 - Everyday jobs grow with the tier (`data/jobGrades.ts`); show a job's name with `jobTitle` and its place with `jobPlace`, never `job.name` alone. A job must always pay more than its slots' living costs (a test checks). Cutscenes never read the Motion setting: they always play in full (ADR-082).
+- Cutscene backgrounds are the game's own places: build them with `backdrop()` (`story/cinema/moments/backdrops.ts`) from a location id or a home number, never a newly painted copy of a place the game already has. Draw anything that walks inside `gliding()`, and anything pinned to the world in a card's overlay inside `near()`, or it shakes against the camera (ADR-083).
+- Gaming topics have a pixel game screen each in `panels/Action/topicArt.ts`; a new gaming topic needs one (a test checks).
 - Hangout moments are in `data/hangoutMoments.ts`: a person's temperament decides how a reaction lands, never the single choice. The tally's Tomorrow strip (`game/tomorrow.ts`) shows only things that are really coming (ADR-080).
 - Event choices show hint arrows (▲/▼, `?`, `↻`), never exact numbers except fixed money.
 - The profile picture (`player.avatar`) is separate from the character.
@@ -48,7 +50,7 @@ Testers play on Cloudflare (the Worker `project-clout-playtest`, static files fr
 
 ## Stack
 
-React 19 + TypeScript + Vite. Plain CSS with design tokens. No router, no state library, no CSS framework, no Phaser (the character uses the package runtime on a canvas). Vitest for tests. Decisions are in `docs/ARCHITECTURE_DECISIONS.md` (ADR-001 to ADR-081).
+React 19 + TypeScript + Vite. Plain CSS with design tokens. No router, no state library, no CSS framework, no Phaser (the character uses the package runtime on a canvas). Vitest for tests. Decisions are in `docs/ARCHITECTURE_DECISIONS.md` (ADR-001 to ADR-083).
 
 ## Rules
 

@@ -31,7 +31,7 @@ export function SettingsPanel({ onOpen }: PanelProps) {
 
       <section className="settings-row" aria-label="Appearance">
         <h3 className="settings-row__title">Appearance</h3>
-        <p className="settings-row__note">Theme: {THEMES.find((t) => t.id === ui.theme)?.name}. All ten themes are open.</p>
+        <p className="settings-row__note">Theme: {THEMES.find((t) => t.id === ui.theme)?.name}. All themes are open.</p>
         <div><Button variant="secondary" onClick={() => onOpen({ id: 'appearance' })}>Open Appearance</Button></div>
       </section>
 

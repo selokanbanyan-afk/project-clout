@@ -24,7 +24,7 @@ export function AppearancePanel({ onOpen, onClose }: PanelProps) {
   useEffect(() => () => cancelPreview(), []);
   const previewName = THEMES.find((t) => t.id === preview)?.name;
 
-  const TH_CLASS: Record<string, string> = { nebula: 'th-nebula', 'netspace-classic': 'th-net th-classic', 'sugar-gloss-classic': 'th-sugar th-classic', 'cyber-sigil': 'th-sigil', 'sugar-gloss': 'th-sugar', 'night-terminal': 'th-term', nostalgic: 'th-nostalgic', aero: 'th-aero', metro: 'th-metro', crimson: 'th-crimson' };
+  const TH_CLASS: Record<string, string> = { light: 'th-light', dark: 'th-dark', nebula: 'th-nebula', 'netspace-classic': 'th-net th-classic', 'sugar-gloss-classic': 'th-sugar th-classic', 'cyber-sigil': 'th-sigil', 'sugar-gloss': 'th-sugar', 'night-terminal': 'th-term', nostalgic: 'th-nostalgic', aero: 'th-aero', metro: 'th-metro', crimson: 'th-crimson' };
 
   // Markup and classes are the design boards' Appearance panel (styles/e2.css).
   return (

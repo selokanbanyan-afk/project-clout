@@ -73,7 +73,7 @@ function card2(): Timeline {
     set: d.set,
     shots: [
       { id: '2a wide: through the dancing', at: 0, dur: 4200, cut: 'dip', from: { x: 250, y: 160 }, to: { x: 350, y: 160 }, focus: () => waiter.x },
-      { id: '2b close: over your shoulder', at: 4200, dur: 6000, zoom: 2, from: { x: 0, y: 0 }, to: { x: 0, y: 0 }, track: () => ({ x: Math.round(waiter.x + 100), y: 150 }), focus: () => waiter.x + 30 },
+      { id: '2b close: over your shoulder', at: 4200, dur: 6000, zoom: 2, from: { x: 0, y: 0 }, to: { x: 0, y: 0 }, track: () => ({ x: waiter.x + 100, y: 150 }), focus: () => waiter.x + 30 },
     ],
     events: [
       { at: 0, run: () => { target = 330; } },

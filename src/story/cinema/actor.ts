@@ -240,7 +240,7 @@ export class Actor {
       return;
     }
     const dx = this.target - this.x;
-    if (Math.abs(dx) < 1) { this.target = null; return; }
+    if (Math.abs(dx) < 0.01) { this.x = this.target; this.target = null; return; } // whole pixels at rest
     this.dir = dx > 0 ? 1 : -1;
     this.turn = Math.min(1, this.turn + dt / 0.35);
     if (this.turn < 1) return;
@@ -312,6 +312,13 @@ export class Actor {
     return [this.x + this.dir * (fx + 6), this.y + this.lift + fy + 5];
   }
 
+  /** v0.9: the rig draws a closed hand as a ball. A hand with nothing in it shows its fingers instead. */
+  private fingersOut(c: NeonCharacter, g: Sk): Sk {
+    const full = (Array.isArray(this.held) ? this.held : this.held ? [this.held] : []).map((h) => h.hand);
+    const shape = (side: 'l' | 'r') => (g.hands?.[side] !== 'fist' || full.includes(side) ? g.hands?.[side] : side === 'r' && (c as unknown as { hand?: { id: string } }).hand?.id !== 'none' ? 'flat' : 'relax');
+    return { ...g, hands: { ...g.hands, l: shape('l'), r: shape('r') } };
+  }
+
   private render(): void {
     const frame = [Math.floor(this.S * this.fps), this.side, this.walking, this.look, this.dir, this.flip, this.back, this.pose, this.face].join();
     if (frame === this.drawnFrame) return;
@@ -320,7 +327,7 @@ export class Actor {
     const blink = !this.back && this.S % 3.7 < 0.13;
     const r = this.side
       ? CT.renderSide(n.character, { dir: this.dir, phase: this.dist / CT.stride, gait: this.gait, expression: n.expression, blink })
-      : CT.render(n.character, { style: 'neon', pose: n.pose, expression: n.expression, skeleton: g, back: this.back, blink,
+      : CT.render(n.character, { style: 'neon', pose: n.pose, expression: n.expression, skeleton: this.fingersOut(n.character, g), back: this.back, blink,
         ...(this.turn > 0.32 || this.look ? { turn: 'head', dir: ((this.turn > 0.32 ? this.dir : this.look) * (this.flip ? -1 : 1)) as 1 | -1 } : {}) });
     const img = new ImageData(new Uint8ClampedArray(r.data), r.width, r.height);
     const mirror = this.flip && !this.side; // the side view already faces the way it goes
@@ -356,6 +363,14 @@ export class Actor {
     ctx.fillStyle = `rgb(${skin.map((v) => Math.round(v * 0.72)).join(',')})`; ctx.fillRect(x - 2, y - 2, 5, 5);
     ctx.fillStyle = `rgb(${skin.map(Math.round).join(',')})`; for (const j of [-2, 0, 2]) ctx.fillRect(x - 2, y + j, 4, 1);
   }
+}
+
+/** v0.9: someone walking glides with the camera that follows them, instead of hopping from pixel to pixel. Draw what they carry inside it too. */
+export function gliding(ctx: Ctx, a: Actor, draw: () => void): void {
+  const f = a.x - Math.round(a.x);
+  if (!f) { draw(); return; }
+  const px = ctx.getTransform().a || 1;
+  ctx.save(); ctx.translate(Math.round(f * px) / px, 0); draw(); ctx.restore();
 }
 
 /** The lighting pass: tint, coloured rims, and wet glints. */

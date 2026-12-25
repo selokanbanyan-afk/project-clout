@@ -831,3 +831,12 @@ Status values: **Accepted** (team agreed), **Proposed** (awaiting team agreement
 - **Reputation sign** (`components/ReputationSign.tsx`): in the Studio's top right corner, at every size. A click opens the Stats.
 - **Merch Drop:** about half the speed, 8 or 9 parcels in place of 16 to 20, at most two on the belt, and a NEXT sign with the coming parcel. **Exact Change:** bigger amounts, at the pixel font's sharp sizes (16 and 24).
 - **"Yacht Girl" for everyone:** Profile's New creator skipped the character creator, so everyone got the default (feminine) body. It opens the creator now.
+
+## ADR-083: Moderator from tonight, game places in cutscenes, plain themes (v0.9)
+- **Status:** Accepted pending review (Dec 25, 2026). The lead's playtest list, items 10 to 13.
+- **Moderator:** a hired Moderator takes the Night the same day (`team.staffTonight`), not from the next morning; a skipped night is covered too. Older saves with a Moderator are put right when they open. The weekly goal is "Get 3 nights moderated" and a night the Moderator works counts for it.
+- **Cutscene backgrounds:** the tier and milestone cutscenes use the game's own streets, shops, museum, waterfront and homes (`moments/backdrops.ts`): the place's picture, made longer and taller to fill the shot, plus the few props the story needs. The old painted layers are only a stand-in when a picture can't be made in time. Still their own art, because the game has no such place: the clouds, the duel field, the award stage, the tower, and the cold open.
+- **Smooth camera:** the cutscene canvas has the screen's own resolution and the camera moves by screen pixels, not by art pixels (one art pixel is 3 to 4 on screen, which was the shaking). One step per 60 Hz frame.
+- **Hands:** the two close-up thumbs are square pixel art (`moments/thumb.ts`), and an empty closed hand shows its fingers instead of the rig's ball.
+- **Light and Dark:** two plain themes, one colour behind the game. Same tokens as the others.
+- **Gaming topics:** a tiny game screen per genre in place of an emoji.

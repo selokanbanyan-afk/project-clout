@@ -10,8 +10,10 @@
 // ─────────────────────────────────────────────────────────────
 
 import { toNeon, type RigCharacter } from '../../../character/characterAssets';
-import { Actor, type Held, type Light } from '../actor';
+import { Actor, gliding, type Held, type Light } from '../actor';
+export { gliding };
 import type { Sfx } from '../sound';
+import { backdrop, type Slab } from './backdrops';
 import { dither, hash, type Ctx, type Env, type LayerDef, type SetDef, type Shot, type Timeline } from '../engine';
 
 export type RGB = [number, number, number];
@@ -61,10 +63,11 @@ export function drawPeople(ctx: Ctx, e: Env, people: (Actor | Thing)[]): void {
   for (const a of [...people].sort((p, q) => p.y - q.y)) {
     if (!(a instanceof Actor)) { a.draw(ctx, e); continue; }
     if (!a.visible || a.x < e.ox - 64 || a.x > e.ox + e.vw + 64) continue;
-    shadow(ctx, a.x, a.y);
-    a.draw(ctx);
+    gliding(ctx, a, () => { shadow(ctx, a.x, a.y); a.draw(ctx); });
   }
 }
+/** Something in the view's pixels that belongs to a place in the set (a bubble, sweat): it glides with the camera. */
+export function near(ctx: Ctx, e: Env, draw: () => void): void { ctx.save(); ctx.translate(-e.fx, -e.fy); draw(); ctx.restore(); }
 /** A soft dithered shadow at someone's feet. */
 export function shadow(ctx: Ctx, x: number, y: number, r = 24): void {
   ctx.fillStyle = '#1a1030'; x = Math.round(x); y = Math.round(y);
@@ -75,14 +78,16 @@ export const peopleLayer = (people: Actor[], id = 'people', p = 1): LayerDef => 
 export function setOf(id: string, w: number, h: number, bg: string, layers: LayerDef[]): SetDef {
   return { id, w, h, bg, ref: { x: w / 2, y: 155 }, layers };
 }
+/** The shopping street: the town's own shops, side by side. */
+const STREET: Slab[] = [{ at: 0, place: 'cafe-terrace' }, { at: 414, place: 'stores' }, { at: 828, place: 'city-street' }];
 export type Hour = 'day' | 'dusk' | 'night';
 /** The shopping street, with people on the pavement. `ground` is drawn under them. */
 export function street(hour: Hour, people: Actor[], ground?: LayerDef['draw'], air?: LayerDef['draw']): SetDef {
-  const s = `street_${hour}`;
+  const s = `street_${hour}`, place = backdrop('street', 1240, 310, hour === 'day' ? 1 : hour === 'dusk' ? 2 : 3, STREET, { ground: 38 }), spare = place.make!.key;
   return setOf(s, 1240, 310, '#15122a', [
-    { id: 'sky', p: 0.05, src: art(s, 'sky') }, { id: 'far', p: 0.5, src: art(s, 'far') },
-    { id: 'shops', p: 1, src: art(s, 'shops') }, { id: 'floor', p: 1, src: art(s, 'floor'), draw: ground },
-    { id: 'lamps', p: 1, src: art(s, 'lamps') }, peopleLayer(people), { id: 'air', p: 1, draw: air },
+    { id: 'sky', p: 0.05, src: art(s, 'sky'), spare }, { id: 'far', p: 0.5, src: art(s, 'far'), spare }, place,
+    { id: 'shops', p: 1, src: art(s, 'shops'), spare }, { id: 'floor', p: 1, src: art(s, 'floor'), draw: ground, spare },
+    { id: 'lamps', p: 1, src: art(s, 'lamps'), spare }, peopleLayer(people), { id: 'air', p: 1, draw: air },
   ]);
 }
 
@@ -185,6 +190,9 @@ export const ICONS: Record<'heart' | 'ask' | 'camera' | 'pen', { art: string[]; 
 };
 /** Speech bubbles over people's heads, kept inside the picture on every screen size. */
 export function bubbles(ctx: Ctx, e: Env, lines: Line[]): void {
+  near(ctx, e, () => bubblesIn(ctx, e, lines));
+}
+function bubblesIn(ctx: Ctx, e: Env, lines: Line[]): void {
   for (const l of lines) {
     if (e.T < l.at || e.T >= l.until) continue;
     const [hx, hy] = typeof l.by === 'function' ? l.by() : (() => { const [x, y] = (l.by as Actor).anchor('head'); return [x, y - 12] as [number, number]; })();
@@ -214,7 +222,7 @@ export function mark(ctx: Ctx, e: Env, a: Actor, s: string, since: number, until
   const age = e.T - since;
   if (age < 0 || e.T > until) return;
   const [x, y] = a.anchor('head');
-  text(ctx, s, x - e.ox, y - 26 - e.oy - (age < 80 ? 0 : 5), color, { scale: 3, align: 'c', edge: '#22163a' });
+  near(ctx, e, () => text(ctx, s, x - e.ox, y - 26 - e.oy - (age < 80 ? 0 : 5), color, { scale: 3, align: 'c', edge: '#22163a' }));
 }
 
 export const iconSize = (id: keyof typeof ICONS, k = 1): [number, number] => [ICONS[id].art[0].length * k, ICONS[id].art.length * k];
@@ -237,7 +245,7 @@ export function drops(ctx: Ctx, e: Env, a: Actor, kind: 'tears' | 'sweat'): void
   for (let i = 0; i < (kind === 'tears' ? 4 : 7); i++) {
     const t = (e.S * (kind === 'tears' ? 1.1 : 0.9) + i * 0.27) % 1, d = i % 2 ? 1 : -1;
     const x = kind === 'tears' ? x0 + d * (4 + t * 3) : x0 + d * (10 + t * (8 + hash(i, 1) * 10)), y = kind === 'tears' ? y0 + 2 + t * 22 : y0 - 14 + hash(i, 2) * 10 + t * t * 26 - t * 8;
-    ctx.fillStyle = '#7fd8ff'; ctx.fillRect(Math.round(x - e.ox), Math.round(y - e.oy), 2, 3); ctx.fillStyle = '#ffffff'; ctx.fillRect(Math.round(x - e.ox), Math.round(y - e.oy), 1, 1);
+    near(ctx, e, () => { ctx.fillStyle = '#7fd8ff'; ctx.fillRect(Math.round(x - e.ox), Math.round(y - e.oy), 2, 3); ctx.fillStyle = '#ffffff'; ctx.fillRect(Math.round(x - e.ox), Math.round(y - e.oy), 1, 1); });
   }
 }
 

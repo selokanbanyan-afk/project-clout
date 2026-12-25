@@ -87,7 +87,7 @@ export const BRIEFS: Brief[] = [
   { id: 'w-thrift', text: 'Post twice from the thrift shop', stat: 'l_thrift', target: 2, from: 100 },
   { id: 'w-wholesome', text: 'Publish 4 wholesome posts', stat: 't_wholesome', target: 4, from: 100 },
   { id: 'w-spicy', text: 'Publish 3 spicy posts', stat: 't_spicy', target: 3, from: 500 },
-  { id: 'w-mods', text: 'Moderate 3 nights yourself', stat: 'mods', target: 3, from: 100 },
+  { id: 'w-mods', text: 'Get 3 nights moderated', stat: 'mods', target: 3, from: 100 },
   { id: 'w-street', text: 'Post twice from the city street', stat: 'l_street', target: 2, from: 500 },
   { id: 'w-video', text: 'Publish 3 short videos', stat: 'c_short-video', target: 3, from: 1_000 },
   { id: 'w-popular', text: 'Have 2 posts go Popular', stat: 'pops', target: 2, from: 1_000 },
