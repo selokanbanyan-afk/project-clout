@@ -22,7 +22,7 @@
 // ─────────────────────────────────────────────────────────────
 
 import { speak } from '../audio/engine';
-import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode, type RefObject } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode, type RefObject } from 'react';
 import { useGameState } from '../app/useGameState';
 import { rootZoom } from '../app/viewportFix';
 import { askConfirm } from '../components/ConfirmDialog';
@@ -36,6 +36,7 @@ import { bestFriendPerson, castText } from '../game/social';
 import { currentStep, firstPostLock, stepLines, tutorialActive } from '../game/tutorial';
 import type { GameState } from '../game/types';
 import { formatNumber } from '../utils/format';
+import { chapterMoment } from './moments';
 import { StoryCard } from './StoryCard';
 import './story.css';
 
@@ -450,8 +451,10 @@ function useLock(state: GameState): boolean {
 function ChapterCard({ state }: { state: GameState }) {
   const memory = state.story.flags.includes('ownedTheMeme') ? CHAPTER_1.memory.ownedTheMeme : state.story.flags.includes('saidNo') ? CHAPTER_1.memory.saidNo : '';
   const line = CHAPTER_1.line.replace('{followers}', formatNumber(getFollowers(state.player)));
+  const scene = useMemo(() => chapterMoment(state), []); // eslint-disable-line react-hooks/exhaustive-deps -- one picture for as long as the card is open
   return (
     <StoryCard
+      scene={scene}
       card={{ id: 'chapter-1', backdrop: 'dark', text: '', button: CHAPTER_1.button }}
       step={CHAPTER_1.title}
       text={[memory, line].filter(Boolean).join(' ')}

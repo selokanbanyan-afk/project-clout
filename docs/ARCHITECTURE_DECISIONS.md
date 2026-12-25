@@ -840,3 +840,9 @@ Status values: **Accepted** (team agreed), **Proposed** (awaiting team agreement
 - **Hands:** the two close-up thumbs are square pixel art (`moments/thumb.ts`), and an empty closed hand shows its fingers instead of the rig's ball.
 - **Light and Dark:** two plain themes, one colour behind the game. Same tokens as the others.
 - **Gaming topics:** a tiny game screen per genre in place of an emoji.
+
+## ADR-084: Chapter 1's card has a picture (v0.9)
+- **Status:** Accepted pending review (Dec 25, 2026). The lead saw a plain blue screen with only the text card, on a phone.
+- **Cause:** not a loading fault. The card between day 3 and day 4 was still the v0.8 placeholder, a plain theme colour on every device. It looked broken once every other cutscene had pictures.
+- **Now:** the morning of day 4 in Brian's spare room plays behind the text (`cinema/moments/chapter.ts`), drawn by the same engine as the other cutscenes, with the player's own character. The text and its button never wait for the picture.
+- **Rule:** `StoryCard` requires a `scene`, so a new chapter card can't be added without one.

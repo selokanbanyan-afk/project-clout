@@ -3,7 +3,7 @@
    Colours only through tokens; works in all ten themes.
    ───────────────────────────────────────────────────────────── */
 
-/* ── Story cards (cold open, bridge, chapter): PLACEHOLDER backdrops until the lead's cutscenes ── */
+/* ── Story cards (chapter): a colour, with a cutscene picture over it (.story-card__scene) ── */
 .story-card { position: fixed; inset: 0; z-index: 8; display: grid; grid-template-rows: minmax(0, 1fr) auto; color: var(--ink); }
 .story-card--night { background: linear-gradient(180deg, var(--color-plate-dark), color-mix(in srgb, var(--color-plate-dark) 80%, var(--color-plate)) 70%, var(--color-plate)); }
 .story-card--dark, .story-card--post { background: var(--color-plate-dark); }
@@ -12,6 +12,9 @@
 .story-card--flash::after { content: ''; position: absolute; inset: 0; background: var(--card); pointer-events: none; animation: story-flash .6s ease-out forwards; }
 @keyframes story-flash { from { opacity: .9; } to { opacity: 0; } }
 html[data-motion='off'] .story-card--flash::after { animation: none; opacity: 0; }
+.story-card__scene { position: absolute; inset: 0; overflow: hidden; opacity: 0; transition: opacity .5s ease; }
+.story-card__scene.is-drawn { opacity: 1; }
+.story-card__scene canvas { position: absolute; left: 50%; top: 50%; translate: -50% -50%; display: block; image-rendering: pixelated; }
 .story-card__stage { position: relative; display: grid; place-items: end center; min-height: 0; overflow: hidden; }
 .story-card__person { height: min(70%, 420px); width: auto; image-rendering: pixelated; }
 .story-card__post { align-self: center; display: grid; gap: var(--space-2); width: min(300px, 80%); padding: var(--space-3); border-radius: 16px; background: var(--card); color: var(--ink); box-shadow: 0 10px 30px var(--drop); }
@@ -19,7 +22,7 @@ html[data-motion='off'] .story-card--flash::after { animation: none; opacity: 0;
 .story-card__shot { aspect-ratio: 4 / 3; border-radius: 10px; background: linear-gradient(160deg, var(--color-plate-dark), var(--color-plate)); }
 .story-card__views { font-size: var(--font-size-small); opacity: .8; }
 .story-card__skip { position: absolute; top: var(--space-3); right: var(--space-3); z-index: 1; padding: 6px 12px; border-radius: 999px; background: var(--card); color: var(--ink); font-size: var(--font-size-small); font-weight: 700; }
-.story-card__panel { margin: 0 auto var(--space-4); width: min(720px, calc(100% - 24px)); display: grid; gap: var(--space-3); padding: var(--space-4); border-radius: 20px; background: var(--card); color: var(--ink); box-shadow: 0 10px 30px var(--drop); }
+.story-card__panel { position: relative; margin: 0 auto var(--space-4); width: min(720px, calc(100% - 24px)); display: grid; gap: var(--space-3); padding: var(--space-4); border-radius: 20px; background: var(--card); color: var(--ink); box-shadow: 0 10px 30px var(--drop); }
 .story-card__step { font-size: var(--font-size-small); opacity: .7; }
 .story-card__text { margin: 0; font-size: 16px; line-height: 1.45; }
 .story-card__actions { display: flex; align-items: center; gap: var(--space-2); }

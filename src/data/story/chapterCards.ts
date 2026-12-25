@@ -7,4 +7,6 @@ export const CHAPTER_1 = {
   memory: { ownedTheMeme: 'You signed the receipt.', saidNo: 'You said no. Fair.' },
   line: '40 million people know your face. {followers} know your name.',
   button: 'Day 4',
+  /** What the picture shows, for screen readers (story/cinema/moments/chapter.ts). */
+  about: 'Morning in Brian\'s spare room. You sit on the mattress, looking at your phone.',
 };

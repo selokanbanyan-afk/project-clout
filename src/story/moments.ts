@@ -10,6 +10,7 @@ import { kitWardrobe, lookFromV06, rigCharacter } from '../data/character';
 import { findClothing, wearKey } from '../data/clothing';
 import { STORY_CAST, findPerson, personCharacter } from '../data/people';
 import { EXTRAS } from '../data/story/extras';
+import { CHAPTER_1 } from '../data/story/chapterCards';
 import { MILESTONE_WORDS, TIER_WORDS, type MomentWords } from '../data/story/moments';
 import { castText, rivalPerson } from '../game/social';
 import type { GameState } from '../game/types';
@@ -17,6 +18,7 @@ import { FOLLOWER_TIERS } from '../config/gameConfig';
 import { counter, type Cast, type Moment } from './cinema/moments/kit';
 import { fifty, duel, influencer, laces, nans, queue } from './cinema/moments/middle';
 import { celebrity, everywhere, icon, mural, wrongName } from './cinema/moments/big';
+import { chapterOne } from './cinema/moments/chapter';
 import { hundred, localFace, micro, rising, theThumb, threeCents } from './cinema/moments/small';
 
 type Make = (c: Cast) => Moment;
@@ -69,5 +71,7 @@ function ready(state: GameState, make: Make | undefined, words: MomentWords | un
   }
   return { ...m, about: fill(words.about) };
 }
+/** The picture behind Chapter 1's card. */
+export const chapterMoment = (state: GameState): ReadyMoment => ({ ...chapterOne(castOf(state, { about: CHAPTER_1.about, say: {} }).cast), about: CHAPTER_1.about });
 export const tierMoment = (state: GameState, tier: string) => ready(state, TIER_MOMENTS[tier], TIER_WORDS[tier], FOLLOWER_TIERS.find((t) => t.name === tier)?.minFollowers ?? 0);
 export const milestoneMoment = (state: GameState, at: number) => ready(state, MILESTONE_MOMENTS[at], MILESTONE_WORDS[at], at);

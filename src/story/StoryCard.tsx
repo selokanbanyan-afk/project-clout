@@ -4,17 +4,21 @@
 // text in a panel at the bottom third, Next on the right, Skip story at
 // the top right.
 //
-// PLACEHOLDER: the backdrops are token gradients for now. The lead is
-// making the cutscenes (Dec 18); they replace this look, not the flow.
+// `scene` is a cutscene picture that plays behind the text (Chapter 1's
+// card, ADR-084). It is required: with only a colour behind the text the
+// card looked broken.
 // ─────────────────────────────────────────────────────────────
 
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { CharacterView } from '../character/CharacterView';
 import { Button } from '../components/Button';
 import { kitWardrobe } from '../data/character';
 import { findClothing, wearKey } from '../data/clothing';
 import { STORY_CAST, findPerson, personCharacter } from '../data/people';
 import type { StoryCardDef } from '../data/story/coldOpen';
+import { allSets } from './cinema/cards';
+import { Stage } from './cinema/engine';
+import type { ReadyMoment } from './moments';
 import './story.css';
 
 /** Next is ready after this long, so a double-tap never skips a card unread (plan: 0.4 s). */
@@ -44,9 +48,32 @@ type Props = {
   /** Over the Studio (the bridge card) instead of a full screen. */
   overlay?: boolean;
   step?: string;
+  /** The picture that plays behind the card. Required, so a card can never be a bare colour. Keep it the same object while the card is open. */
+  scene: ReadyMoment;
 };
 
-export function StoryCard({ card, text, onNext, onSkip, onBack, overlay = false, step }: Props) {
+/** The moving picture behind a card. It fades in once it is drawn; the text never waits for it. */
+function Scene({ scene }: { scene: ReadyMoment }) {
+  const box = useRef<HTMLDivElement>(null), canvas = useRef<HTMLCanvasElement>(null);
+  const [drawn, setDrawn] = useState(false);
+  useEffect(() => {
+    const st = new Stage(canvas.current!), el = box.current!;
+    const fit = () => st.fit(el.clientWidth, el.clientHeight);
+    fit();
+    const ro = new ResizeObserver(fit);
+    ro.observe(el);
+    let alive = true;
+    void st.load(...allSets([scene.tl])).then(() => { if (alive) { st.play(scene.tl); setDrawn(true); } });
+    return () => { alive = false; ro.disconnect(); st.stop(); };
+  }, [scene]);
+  return (
+    <div className={`story-card__scene ${drawn ? 'is-drawn' : ''}`} ref={box}>
+      <canvas ref={canvas} role="img" aria-label={scene.about} />
+    </div>
+  );
+}
+
+export function StoryCard({ card, text, onNext, onSkip, onBack, overlay = false, step, scene }: Props) {
   const [ready, setReady] = useState(false);
   const drawn = useDrawn(card.person?.id);
   const backdrop = card.backdrop === 'post' ? 'post' : card.backdrop === 'dark' ? 'dark' : card.backdrop.night ? 'night' : 'day';
@@ -68,6 +95,7 @@ export function StoryCard({ card, text, onNext, onSkip, onBack, overlay = false,
 
   return (
     <div className={`story-card story-card--${backdrop} ${overlay ? 'story-card--overlay' : ''} ${flash ? 'story-card--flash' : ''}`} role="dialog" aria-label="Story">
+      <Scene scene={scene} />
       <div className="story-card__stage" aria-hidden="true">
         {card.post && (
           <div className="story-card__post">
