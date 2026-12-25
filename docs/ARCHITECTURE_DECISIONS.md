@@ -846,3 +846,9 @@ Status values: **Accepted** (team agreed), **Proposed** (awaiting team agreement
 - **Cause:** not a loading fault. The card between day 3 and day 4 was still the v0.8 placeholder, a plain theme colour on every device. It looked broken once every other cutscene had pictures.
 - **Now:** the morning of day 4 in Brian's spare room plays behind the text (`cinema/moments/chapter.ts`), drawn by the same engine as the other cutscenes, with the player's own character. The text and its button never wait for the picture.
 - **Rule:** `StoryCard` requires a `scene`, so a new chapter card can't be added without one.
+
+## ADR-085: One canvas for each picture (v0.9)
+- **Status:** Accepted pending review (Dec 25, 2026). The lead's iPhone Air showed the Studio without its room: only the character and the camera.
+- **Cause:** the room, its front layer and the camera went through one shared off-screen canvas, one after the other. WebKit on iPhones may copy a canvas later than `drawImage` was called, so the room arrived with what was drawn last. Making a test browser copy late gives the same picture as the lead's photo.
+- **Now:** `world/scratch.ts` holds one canvas per picture (each layer, the camera, each character). Used by the Studio and every other place view, post pictures and videos.
+- **Rule:** never draw a second picture into the same off-screen canvas in one frame.

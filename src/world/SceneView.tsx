@@ -27,6 +27,7 @@ import type { RigCharacter } from '../character/characterAssets';
 import MOTION from '../assets/ui/motion.json';
 import { Actor, type ActorMode } from './actor';
 import { CAMERA_X, HEADROOM, SCENE_H, SCENE_W, bounce, claim, enterPlace, isTop, onScene, placeKey, release, sceneGeneration, stepPets, tintForLight, type Live, type PlaceSpec, type SceneApi } from './scene';
+import { Scratch } from './scratch';
 import './SceneView.css';
 
 export type ActorSpec = {
@@ -358,11 +359,12 @@ export function SceneView({ place, actors, motion, label, onActorClick, walkOnCl
         c.fillStyle = 'rgba(22,10,48,.38)';
         for (const [w, j] of SHADOW) c.fillRect(x - w + 3, y + j, 2 * w - 6, 1);
         const img = new ImageData(r.data as Uint8ClampedArray<ArrayBuffer>, r.width, r.height);
-        // putImageData ignores transparency, so go through a small canvas.
-        buffer.width = r.width; buffer.height = r.height;
-        buffer.getContext('2d')!.putImageData(img, 0, 0);
-        c.drawImage(buffer, x - 64, y - 186);
+        // putImageData ignores transparency, so go through a small canvas: each character's own (scratch.ts).
+        let own = people.get(actor);
+        if (!own) people.set(actor, own = new Scratch());
+        c.drawImage(own.put(img), x - 64, y - 186);
       }
+      for (const [actor, own] of people) if (!list.includes(actor)) { own.free(); people.delete(actor); }
       blit(mid.current, null);
       // Following: keep the first character in the middle of a narrow box, never past the scene's edges.
       const el = frameEl.current, first = list.length ? s.actors.get(s.specs[0]?.key ?? '') : undefined;
@@ -384,17 +386,12 @@ export function SceneView({ place, actors, motion, label, onActorClick, walkOnCl
       if (!cc) return;
       s.camDrawn = s.pan;
       const k = Number(frameEl.current?.dataset.scale) || 1, g = cc.getContext('2d')!;
-      if (layer.width !== s.sw) layer.width = s.sw;
-      const lg = layer.getContext('2d')!;
-      lg.clearRect(0, 0, s.sw, SCENE_H);
-      if (s.cam) {
-        buffer.width = s.cam.width; buffer.height = s.cam.height;
-        buffer.getContext('2d')!.putImageData(s.cam, 0, 0);
-        lg.drawImage(buffer, Math.round(-s.pan / k) + CAMERA_X, s.camY);
-      }
       g.imageSmoothingEnabled = false;
       g.clearRect(0, 0, cc.width, cc.height);
-      g.drawImage(layer, 0, 0, cc.width, cc.height);
+      if (s.cam) {
+        const n = cc.height / SCENE_H; // canvas pixels per scene pixel (a whole number)
+        g.drawImage(camera.put(s.cam), (Math.round(-s.pan / k) + CAMERA_X) * n, s.camY * n, s.cam.width * n, s.cam.height * n);
+      }
     };
     /** This view's last picture again: its own layers, its characters' last frame and the camera (no engine needed). */
     const repaint = () => {
@@ -404,14 +401,13 @@ export function SceneView({ place, actors, motion, label, onActorClick, walkOnCl
       if (midSmall.width === s.sw) blit(mid.current, null);
       drawCorner();
     };
-    const buffer = document.createElement('canvas');
+    // One canvas for each picture (scratch.ts says why: a shared one showed iPhones an empty room).
+    const behind = new Scratch(), before = new Scratch(), camera = new Scratch(), people = new Map<Actor, Scratch>();
     // Each layer is drawn at 440 × 216, then copied to its on-screen canvas enlarged by a whole number (crisp).
     const midSmall = Object.assign(document.createElement('canvas'), { width: SCENE_W, height: SCENE_H });
-    const layer = Object.assign(document.createElement('canvas'), { width: SCENE_W, height: SCENE_H });
     const blit = (to: HTMLCanvasElement | null, img: ImageData | null) => {
       if (!to) return;
-      let from: HTMLCanvasElement = midSmall;
-      if (img) { if (layer.width !== img.width) layer.width = img.width; layer.getContext('2d')!.putImageData(img, 0, 0); from = layer; }
+      const from = img ? (img === s.o0 ? behind : before).put(img) : midSmall;
       const g = to.getContext('2d')!;
       g.imageSmoothingEnabled = false;
       g.clearRect(0, 0, to.width, to.height);
@@ -433,7 +429,8 @@ export function SceneView({ place, actors, motion, label, onActorClick, walkOnCl
       window.removeEventListener('focus', wake);
       for (const c of canvases) c?.removeEventListener('contextrestored', wake);
       // Give the off-screen canvases' memory back now (iOS counts it until they are collected).
-      buffer.width = midSmall.width = layer.width = 0;
+      midSmall.width = 0;
+      for (const c of [behind, before, camera, ...people.values()]) c.free();
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);

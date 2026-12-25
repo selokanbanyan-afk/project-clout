@@ -18,6 +18,7 @@
 
 import type { RigCharacter } from '../character/characterAssets';
 import { Actor } from './actor';
+import { Scratch } from './scratch';
 import { SCENE_H, SCENE_W, afterCapture, buildHome, homeEntry, loadHome, loadScene, onScreen, stepPets, tintForLight, useLocation, type PlaceSpec } from './scene';
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
@@ -180,7 +181,6 @@ async function shoot(shot: Shot): Promise<Picture | null> {
   const out = Object.assign(document.createElement('canvas'), { width: SCENE_W, height: SCENE_H });
   const g = out.getContext('2d')!;
   g.putImageData(back, 0, 0);
-  const tmp = document.createElement('canvas');
   const list = shot.actors.map((a, i) => ({ a, x: Math.round(entry + (a.x ?? 0)), i }));
   for (const { a, x } of list) {
     const actor = new Actor(a.character, { kind: 'pose', pose: a.pose, expression: a.expression }, x, undefined, a.dir ?? 1);
@@ -189,13 +189,10 @@ async function shoot(shot: Shot): Promise<Picture | null> {
     const y = Math.round(actor.y);
     g.fillStyle = 'rgba(22,10,48,.38)';
     for (const [w, j] of SHADOW) g.fillRect(x - w + 3, y + j, 2 * w - 6, 1);
-    tmp.width = r.width; tmp.height = r.height;
-    tmp.getContext('2d')!.putImageData(new ImageData(r.data as Uint8ClampedArray<ArrayBuffer>, r.width, r.height), 0, 0);
-    g.drawImage(tmp, x - 64, y - 186);
+    // A new canvas for each picture, never one for all (scratch.ts).
+    g.drawImage(new Scratch().put(new ImageData(r.data as Uint8ClampedArray<ArrayBuffer>, r.width, r.height)), x - 64, y - 186);
   }
-  tmp.width = SCENE_W; tmp.height = SCENE_H;
-  tmp.getContext('2d')!.putImageData(front, 0, 0);
-  g.drawImage(tmp, 0, 0);
+  g.drawImage(new Scratch().put(front), 0, 0);
   const mid = list.length ? list.reduce((s, q) => s + q.x, 0) / list.length : entry;
   return { url: out.toDataURL('image/png'), focus: Math.min(1, Math.max(0, mid / SCENE_W)) };
 }

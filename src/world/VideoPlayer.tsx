@@ -13,6 +13,7 @@
 // ─────────────────────────────────────────────────────────────
 
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore, type ReactNode } from 'react';
+import { Scratch } from './scratch';
 import './video.css';
 import { useGameState } from '../app/useGameState';
 import { toNeon, type RigCharacter } from '../character/characterAssets';
@@ -164,7 +165,7 @@ export function ClipCanvas({ spec, running = true, className = '', urgent = fals
     // entry), kept to the middle band so the camera can centre them.
     const [lo, hi] = VIDEO_CAMERA.startBand;
     const startX = Math.round(clip.from !== undefined ? clip.from * SCENE_W : Math.min(hi * SCENE_W, Math.max(lo * SCENE_W, layers.entry)));
-    const tmp = document.createElement('canvas');
+    const mine = new Scratch(), theirs = new Scratch(); // one canvas each (scratch.ts)
     const me = new Actor(spec.character, { kind: 'pose', pose: 'stand', expression: 'calm' }, startX);
     const mate = spec.partner && clip.beats.some((b) => b.partner) ? new Actor(spec.partner, { kind: 'pose', pose: 'stand', expression: 'happy' }, Math.min(SCENE_W - 40, startX + 92), undefined, -1) : null;
     let t = 0, beat = -1, raf = 0, last = performance.now(), acc = 0;
@@ -182,9 +183,8 @@ export function ClipCanvas({ spec, running = true, className = '', urgent = fals
       const x = Math.round(who.x), y = Math.round(who.y);
       g.fillStyle = 'rgba(22,10,48,.38)';
       for (const [w, j] of SHADOW) g.fillRect(x - w + 3, y + j, 2 * w - 6, 1);
-      tmp.width = r.width; tmp.height = r.height;
-      tmp.getContext('2d')!.putImageData(new ImageData(r.data as Uint8ClampedArray<ArrayBuffer>, r.width, r.height), 0, 0);
-      g.drawImage(tmp, x - 64, y - 186 - lift);
+      const img = new ImageData(r.data as Uint8ClampedArray<ArrayBuffer>, r.width, r.height);
+      g.drawImage((who === me ? mine : theirs).put(img), x - 64, y - 186 - lift);
     };
 
     const frame = (dt: number) => {
