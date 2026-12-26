@@ -8,7 +8,6 @@
 @keyframes nav-in { from { opacity: 0; } to { opacity: 1; } }
 @keyframes nav-out { from { opacity: 1; } to { opacity: 0; } }
 @keyframes nav-roll-up { from { opacity: 1; } to { opacity: 0; transform: translate3d(0, -10px, 0); clip-path: inset(-6px -6px 30% -6px); } }
-@keyframes nav-rise { from { opacity: 0; translate: 0 8px; scale: .97; } to { opacity: 1; translate: 0 0; scale: 1; } }
 @keyframes nav-drop { from { opacity: 0; translate: 0 -4px; } to { opacity: 1; translate: 0 0; } }
 @keyframes tab-in-fwd { from { opacity: 0; transform: translate3d(8px, 0, 0); } to { opacity: 1; transform: none; } }
 @keyframes tab-in-back { from { opacity: 0; transform: translate3d(-8px, 0, 0); } to { opacity: 1; transform: none; } }
@@ -56,7 +55,7 @@
 .e2 .pop { animation: nav-drop var(--motion-sheet) var(--motion-ease-out) backwards; }
 .e2 .pop[data-leaving] { pointer-events: none; animation: nav-out var(--motion-popover-close) var(--motion-ease-in) forwards; }
 /* A window (Modal, a confirmation) rises in; it is centred with `transform` (e2.css), so the entrance uses translate and scale. */
-.e2 .modal-win { animation: nav-rise var(--motion-sheet) var(--motion-ease-out) backwards; }
+.e2 .modal-win { animation: flow-card-in var(--motion-sheet) var(--motion-ease-out) backwards; }
 /* One window replacing another (Team: Hire → confirm): the dim background stays; the new window fades over the old. */
 .e2 .modal-win[data-continue] { animation: nav-in var(--motion-sheet) var(--motion-ease-out) backwards; }
 .e2 .scrim--modal[data-continue] { animation: none; }

@@ -6,8 +6,8 @@
    into .flow-ghosts and fades out there. The card is centred with `transform` (e2.css), so the
    entrance moves it with the separate `translate` and `scale` properties, which add to it. */
 .flow-card, .flow-ghosts { display: contents; }
-@keyframes flow-card-in { from { opacity: 0; translate: 0 14px; scale: .97; } to { opacity: 1; translate: 0 0; scale: 1; } }
-@keyframes flow-card-out { from { opacity: 1; } to { opacity: 0; translate: 0 6px; scale: .985; } }
+@keyframes flow-card-in { from { opacity: 0; scale: .94; } to { opacity: 1; scale: 1; } }
+@keyframes flow-card-out { from { opacity: 1; } to { opacity: 0; scale: .97; } }
 @keyframes flow-fade-in { from { opacity: 0; } to { opacity: 1; } }
 @keyframes flow-fade-out { from { opacity: 1; } to { opacity: 0; } }
 @keyframes flow-rise { from { opacity: 0; translate: 0 8px; } to { opacity: 1; translate: 0 0; } }

@@ -181,7 +181,8 @@ html[data-motion='reduced'] .e2 .well.hit, html[data-motion='off'] .e2 .well.hit
   .e2 .panel, .e2 .panel--focus, .e2 .panel--map, .e2 .panel--app { top: calc(var(--sat) + 58px); bottom: calc(var(--sab) + 64px); }
   .e2 .panel.half { top: auto; bottom: calc(var(--sab) + 64px); }
   .e2 .veil { top: calc(var(--sat) + 53px); bottom: calc(var(--sab) + 58px); }
-  .e2 .flow { bottom: var(--sab); }
+  /* Every pop-up card (events, results, mini-games, confirmations) sits in the middle, between the notch and the home bar (lead, Dec 26). */
+  .e2 .flow { top: calc(50% + (var(--sat) - var(--sab)) / 2); bottom: auto; transform: translate(-50%, -50%); max-height: calc(100% - var(--sat) - var(--sab)); }
 }
 @container app (max-height: 479px) and (orientation: landscape) {
   .e2 .panel.half { top: 6px; bottom: 6px; }

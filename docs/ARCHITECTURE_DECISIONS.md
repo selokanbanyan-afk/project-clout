@@ -935,3 +935,9 @@ Status values: **Accepted** (team agreed), **Proposed** (awaiting team agreement
 - New Game and Continue wait for the scene engine, the places' small pictures, the theme's background, the home at all four times of day and every mini-game (`flow/minigames/packageFiles.ts`). Only the music may be late. After 25 s the loader says "Slow connection" and offers "Play anyway".
 - Still loaded when first opened: the shops' pictures (4.3 MB), the town map, other tracks. A picture that fails there is asked for again by itself (`mendPictures`).
 - `public/_headers`: pictures keep for an hour. Code is always checked, so a new build never mixes with an old one.
+
+## ADR-092: Pop-up cards sit in the middle (v0.9)
+- **Status:** Accepted pending review (Dec 26, 2026). The lead's request.
+- Every card over the game (events, hangouts, mini-games, results, the night, the tally, confirmations) is centred on phones too, between the notch and the home bar. They used to be pinned to the bottom edge (`styles/e2-build.css`).
+- They grow in place instead of rising from below (`flow-card-in` in `styles/motion-flow.css`).
+- Not changed: the phone's Menu and the panels (Action, Style…), which belong to the bar at the bottom.
