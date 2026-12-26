@@ -20,7 +20,7 @@ package's `minigames.css`. **Unlike the package, these files are ours: safe to e
 - `src/art-director.js`: Lookbook shoot.
 - `src/stack-up.js`: Charity drive.
 - `src/live-wire.js`: Festival crew.
-- `src/towel-toss.js`: Gym front desk.
+- `src/towel-toss.js`: Gym front desk. Throw each towel into the basket of its colour (`SPOT` sets where the baskets stand, `KIND` the colours and shapes).
 - `src/push-your-luck.js`: Casino promo.
 - `src/high-note.js`: Open mic.
 - `src/pop-up-panic.js`: Internet café.

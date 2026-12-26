@@ -75,7 +75,7 @@ export const GAMES: Record<GameId, { name: string; how: string }> = {
   artDirector: { name: 'Art Director', how: 'The director has a look in mind, and a colour can come up twice. Tap a piece to change its colour, take a photo, and read the notes. Find the look in five photos.' },
   stackUp: { name: 'Stack Up', how: 'Build the pile as high as you can before time runs out. Perfect drops in a row pay more and more; a box that lands half off falls.' },
   liveWire: { name: 'Live Wire', how: 'Tap a cable to turn it. Run power from the generator on the left to every stage light on the right, before the headliner is on.' },
-  towelToss: { name: 'Towel Toss', how: 'Pull back anywhere on the picture, aim with the dotted line, and let go. Throw a towel to whoever has a towel bubble.' },
+  towelToss: { name: 'Towel Toss', how: 'Pull back anywhere on the picture, aim with the path of dots, and let go. Throw each towel into the basket of its colour.' },
   pushYourLuck: { name: 'Push Your Luck', how: 'Turn cards to grow the pot, and bank it before it goes. The first trouble card is a warning; a second one takes most of the pot.' },
   highNote: { name: 'High Note', how: 'Hold to sing higher, let go to sink. Keep the dot on the melody and catch the stars.' },
   popUpPanic: { name: 'Pop-Up Panic', how: 'Close the pop-ups by their X so the customer’s upload can finish. Never press the big button. The green window is real: press its OK.' },
