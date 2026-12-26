@@ -62,7 +62,7 @@
 
 /* M12-3: the home scene, then the slots as tiles. */
 .furnish__scene { flex: none; height: 216px; --stage: transparent; }
-@media (min-height: 860px) and (min-width: 900px) { .furnish__scene { height: 432px; } }
+@container app (min-height: 860px) and (min-width: 900px) { .furnish__scene { height: 432px; } }
 
 .slot-grid {
   display: grid;
@@ -115,3 +115,34 @@
   .customise > .furnish__scene { height: 300px; }
 }
 @container app (max-width: 599px) { .customise > .furnish__scene { height: 170px; } }
+
+/* v0.9 (ADR-082): trying a stored piece in the room, and storage as pictures. */
+.furnish__view { position: sticky; top: 0; z-index: 2; display: grid; gap: var(--space-2); }
+.furnish__view .furnish__scene { width: 100%; }
+.furnish__list { display: flex; flex-direction: column; gap: var(--space-3); min-width: 0; }
+/* Under the picture, never over it: the piece being tried must be seen. */
+.furnish__try { display: flex; align-items: center; gap: var(--space-2); padding: var(--space-2) var(--space-3); border-radius: 14px; background: var(--card); color: var(--ink); box-shadow: 0 0 0 2px var(--color-accent), 0 4px 12px var(--drop, transparent); }
+@container app (min-width: 700px) {
+  .furnish { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); align-items: start; }
+  .furnish__view .furnish__scene { height: 300px; }
+}
+@container app (max-height: 479px) and (orientation: landscape) { .furnish__view .furnish__scene { height: 170px; } }
+.furnish__trying { display: grid; flex: 1; min-width: 0; gap: 2px; font-size: var(--font-size-small); line-height: 1.15; }
+.stored { display: grid; grid-template-columns: repeat(auto-fill, minmax(92px, 1fr)); gap: var(--space-2); }
+.stored__item { position: relative; display: flex; flex-direction: column; align-items: center; gap: 3px; min-height: 100px; padding: 8px 6px; border: 0; border-radius: 14px; background: var(--card); color: var(--ink); box-shadow: 0 0 0 1.5px var(--line); font: inherit; font-size: 12px; line-height: 1.15; text-align: center; cursor: pointer; }
+.stored__item:disabled { cursor: default; }
+.stored__item.is-on { box-shadow: 0 0 0 3px var(--color-accent); }
+.stored__pic { display: grid; place-items: center; height: 56px; }
+:is(.furnish__try, .stored) .is-gain { color: var(--color-gain); font-weight: 700; }
+:is(.furnish__try, .stored) .is-loss { color: var(--color-loss); font-weight: 700; }
+
+/* ADR-088 · Phones: the room stays in view but leaves most of the screen to the choices, and every choice fits a finger. */
+@container app (max-width: 599px) and (orientation: portrait) { .customise > .furnish__scene, .furnish__view .furnish__scene { height: clamp(96px, 24cqh, 170px); } }
+.e2.touch .look-pick { min-height: 40px; }
+.e2.touch .look-pick--swatch { width: 44px; min-height: 44px; }
+.e2.touch .look-pick--swatch .look-pick__swatch { height: 34px; }
+@container app (max-height: 479px) and (orientation: landscape) {
+  .customise { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); align-items: start; }
+  .customise > .furnish__scene { height: 170px; }
+  .customise .look-row { grid-template-columns: 1fr; }
+}

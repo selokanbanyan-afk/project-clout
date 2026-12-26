@@ -25,6 +25,14 @@ export type PanelRequest = {
   person?: string;
   /** M13: a post to open on (Flaunt). */
   post?: string;
+  /**
+   * v0.9 (interface only, never saved): where this panel was opened from. Back, X and Escape
+   * return there ("‹ Action"), not to the Studio. 'menu' = the phone Menu. Set by App
+   * (app/navHistory.ts) when a panel or popover opens another; the dock clears it.
+   */
+  from?: PanelRequest | 'menu';
+  /** v0.9: grows when the active dock item is tapped again: the panel returns to its first screen. */
+  reset?: number;
 };
 
 /** Every panel receives these. */
@@ -32,4 +40,6 @@ export type PanelProps = {
   request: PanelRequest;
   /** Open another panel, or pass null to return to the Studio. */
   onOpen: (request: PanelRequest | null) => void;
+  /** v0.9: leave this panel the way X does (back to where it was opened from, else the Studio). */
+  onClose?: () => void;
 };

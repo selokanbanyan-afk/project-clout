@@ -14,6 +14,7 @@ import { INBOX_KEPT } from '../config/socialConfig';
 import { REPLIES, type ReplyDef } from '../data/inboxLines';
 import { REQUEST_RULES } from '../data/goals';
 import { newId } from './helpers';
+import { voice } from './personality';
 import { addBond, ME, setFollow } from './social';
 import { answerSpark, bookInvite } from './hangouts';
 import { updateState } from './store';
@@ -60,6 +61,13 @@ export function repliesFor(state: GameState, m: InboxMessage): ReplyDef[] {
   return REPLIES[m.kind];
 }
 
+/** Where someone answers in their own voice (ADR-090); the other kinds have answers that fit only them. */
+const OWN_VOICE = new Set<MessageKind>(['collabYes', 'collabNo', 'hangoutNo', 'unfollow', 'thanks']);
+function answersFor(m: InboxMessage, reply: ReplyDef): string[] {
+  if (!OWN_VOICE.has(m.kind) || !reply.answers.length) return reply.answers;
+  return voice(m.from, reply.bond < 0 ? 'hurt' : 'glad', reply.answers);
+}
+
 // ── Commands (no slot) ──
 
 /** The player opened a thread: its messages are read. */
@@ -77,7 +85,7 @@ export function replyToMessage(messageId: string, replyId: string): void {
     const m = (state.social.inbox ?? []).find((x) => x.id === messageId);
     const reply = m && repliesFor(state, m).find((r) => r.id === replyId);
     if (!m || !reply) return state;
-    const answer = pickLine(reply.answers, `${m.id}:${reply.id}`);
+    const answer = pickLine(answersFor(m, reply), `${m.id}:${reply.id}`);
     let next: GameState = { ...state, social: { ...state.social, inbox: (state.social.inbox ?? []).map((x) => (x.id === m.id ? { ...x, picked: reply.id, answer, read: true } : x)) } };
     if (reply.bond) next = addBond(next, m.from, reply.bond, tx(`You said "${reply.label}"`, `Kamu bilang "${reply.label}"`));
     if (reply.refollow) next = setFollow(next, ME, m.from, true);

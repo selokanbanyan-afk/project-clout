@@ -312,6 +312,7 @@ const TROUBLE: GameEvent[] = [
     choices: [
       ch(tx("Pay the fine", "Bayar dendanya"), tx("Gerald thanks you and wishes you a lovely afternoon. The receipt says so too.", "Pak Gerald berterima kasih dan mendoakan harimu menyenangkan. Di struknya juga tertulis begitu."), { change: { money: -60 } }),
       ch(tx("Argue with Gerald", "Debat dengan Pak Gerald"), tx("Gerald listens to all of it. Then he prints a second, longer one.", "Pak Gerald mendengarkan sampai habis. Lalu dia mencetak satu lagi, lebih panjang."), { change: heat(10, "Legal"), size: { fans: 1, haters: 1 }, rolled: { bad: { outcome: tx("Gerald's bodycam footage goes public. He says \"I understand, sir\" eleven times. The internet picks Gerald.", "Rekaman bodycam Pak Gerald tersebar. Dia bilang \"saya mengerti\" sebelas kali. Internet memihak Pak Gerald."), change: heat(14, "Legal"), size: { fans: -2, haters: 2 } } } }),
+      ch(tx("Come back at night", "Balik lagi nanti malam"), tx("You nod, you leave, and you find out when Gerald takes his tea break. Sneaking in is open in Action → Special.", "Kamu mengangguk, pergi, lalu mencari tahu kapan Pak Gerald ngeteh. Menyelinap masuk terbuka di Action → Spesial."), { opensSpecial: "sneak-landmark" }),
     ],
   },
   {
@@ -335,7 +336,7 @@ const TROUBLE: GameEvent[] = [
     story: tx("A council officer asks for your filming permit. You show them your follower count. They write something down.", "Petugas kota menanyakan izin syuting. Kamu menunjukkan jumlah followers. Dia mencatat sesuatu."),
     choices: [
       ch(tx("Buy a permit", "Beli izinnya"), tx("It's thirty dollars and it's laminated. You film with it in your pocket all day.", "Tiga puluh dolar, dilaminating pula. Seharian kamu syuting dengan izin itu di saku."), { change: { money: -30 } }),
-      ch(tx("Film anyway", "Tetap syuting"), tx("The officer is in the background of every shot. People love the officer. So does the letter you get.", "Petugasnya kelihatan di setiap adegan. Orang-orang suka. Lalu datang surat panggilan."), { change: heat(8, "Legal"), size: { fans: 2 } }),
+      ch(tx("Film anyway", "Tetap syuting"), tx("The officer is in the background of every shot. People love the officer. So does the letter you get.", "Petugasnya kelihatan di setiap adegan. Orang-orang suka. Lalu datang surat panggilan."), { followUp: "permit-letter", followUpDays: 7, change: heat(8, "Legal"), size: { fans: 2 } }),
     ],
   },
   {
@@ -576,7 +577,7 @@ const STAT: GameEvent[] = [
 
 const meltdown = (id: string, trouble: TroubleType, title: string, story: string, share: { followers?: number; haters?: number; money?: number }, loss: string): GameEvent => ({
   id, category: "stat", trouble, title, cast: tx("The whole internet", "Seisi internet"), expression: "Shocked", sticky: true, story,
-  choices: [ch(tx("Ride it out", "Lewati saja"), `${tx("Heat drops by 40 (not reset).", "Heat turun 40 (tidak kembali ke nol).")} ${loss}`, { change: { heat: -40 }, share })],
+  choices: [ch(tx("Ride it out", "Lewati saja"), `${tx("The storm passes, and Heat drops by 40.", "Badainya lewat, dan Heat turun 40.")} ${loss}`, { change: { heat: -40 }, share })],
 });
 
 const MELTDOWNS: GameEvent[] = [

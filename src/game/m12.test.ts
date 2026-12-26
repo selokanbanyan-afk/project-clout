@@ -143,11 +143,14 @@ describe('M12-2 · the scene engine and the game', () => {
     expect(moved.owned.pets).toEqual([{ species: 'axolotl', coat: firstSkin('axolotl'), accessories: [] }]);
   });
 
-  it('M12-3: every Neon pose and face is offered; poses with a prop hold it; looping poses have a second key', async () => {
+  it('M12-3: every standing Neon pose and face is offered, no sitting one; poses with a prop hold it; looping poses have a second key', async () => {
     const { POSE_LOOPS, POSE_PROPS } = await import('../data/look');
     const offered = new Set(POSE_FAMILIES.flatMap((f) => f.poses).map((p) => toNeon(rigCharacter(DEFAULT_LOOK, []), p).pose));
     const seconds = new Set(Object.values(POSE_LOOPS).map(([b]) => b));
-    for (const p of Object.keys(CT.poses)) expect(offered.has(p) || seconds.has(p), p).toBe(true);
+    // Sitting poses are not offered for posts (lead, Dec 22): places have no seat under the character.
+    const sits = (p: string) => Boolean((CT.poses as Record<string, { sit?: unknown }>)[p].sit) || /^sit/.test(p);
+    for (const p of offered) expect(sits(p), p).toBe(false);
+    for (const p of Object.keys(CT.poses).filter((q) => !sits(q))) expect(offered.has(p) || seconds.has(p), p).toBe(true);
     for (const [, [b]] of Object.entries(POSE_LOOPS)) expect(b in CT.poses, b).toBe(true);
     const faces = new Set(EXPRESSIONS.map((e) => toNeon(rigCharacter(DEFAULT_LOOK, []), 'stand', e.id).expression));
     for (const e of Object.keys(CT.expressions)) expect(faces.has(e), e).toBe(true);

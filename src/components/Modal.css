@@ -46,3 +46,13 @@
   cursor: pointer;
   color: var(--color-text);
 }
+
+/* ADR-088: a pop-up's buttons are always in sight; what is above them scrolls. */
+.e2.e2 .modal__body > .sheet-actions, .e2.e2 .modal__body > .favour > .sheet-actions {
+  position: sticky;
+  bottom: calc(-1 * var(--space-4));
+  z-index: 2;
+  margin: 0 calc(-1 * var(--space-4)) calc(-1 * var(--space-4));
+  padding: var(--space-2) var(--space-4) var(--space-3);
+  background: var(--card);
+}

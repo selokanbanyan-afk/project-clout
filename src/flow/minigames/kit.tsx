@@ -29,6 +29,24 @@ export type GameContext = {
   location?: string;
   slot?: number;
   partnerId?: string;
+  /** Mystery Box: the find in the box being filmed (game/shopping.ts filmedFind), so the game shows what you get. */
+  find?: FilmedFind;
+  /** v0.8 our own games: a niche action's topic (genre, prank, dish, workout) and a gifted post's brand. */
+  topic?: string;
+  brandId?: string;
+};
+
+/** A Van find as the Mystery Box shows it: pictures are URLs; a pet is drawn by the rig in its skin. */
+export type FilmedFind = {
+  name: string;
+  rarity: 'Common' | 'Rare' | 'Epic' | 'Legendary';
+  group: 'furn' | 'pet' | 'wear' | 'acc';
+  picture?: string;
+  pet?: { species: string; coat: string; shiny?: string };
+  duplicate: boolean;
+  newSkin: boolean;
+  tokens: number;
+  box: { name: string; index: number; picture: string };
 };
 
 export type GameProps = { level: number; twist: TwistId | null; ctx: GameContext; done: (score: number) => void };

@@ -7,7 +7,9 @@ import { ActionButtons } from '../../components/ActionButtons';
 import { Button } from '../../components/Button';
 import { Stat } from '../../components/Bits';
 import { MODERATION } from '../../data/actions';
-import { commentsToModerate, moderateAutomatically, moderateManually, skipTonightsModeration } from '../../game/commands';
+import { askFavour, commentsToModerate, moderateAutomatically, moderateManually, skipTonightsModeration } from '../../game/commands';
+import { coverFriend } from '../../game/favours';
+import { Icon } from '../../components/Icon';
 import { FlowFrame } from '../FlowFrame';
 import { tx } from '../../text/language';
 import { term } from '../../text/terms';
@@ -15,6 +17,7 @@ import { term } from '../../text/terms';
 export function ModerationPrompt() {
   const state = useGameState();
   const comments = commentsToModerate(state);
+  const tonight = coverFriend(state);
   const counts = { fan: 0, hater: 0, bot: 0 };
   comments.forEach((c) => { counts[c.kind] += 1; });
 
@@ -29,7 +32,9 @@ export function ModerationPrompt() {
       <div data-tut="day.moderate"><ActionButtons miniGame={comments.length ? MODERATION.miniGame : null} onManual={moderateManually} onAuto={moderateAutomatically} /></div>
       <div className="row" style={{ gap: 'var(--space-2)', alignItems: 'center', flexWrap: 'wrap' }}>
         <Button variant="secondary" onClick={skipTonightsModeration} title={tx('Gives you the Night slot for one more action. The risk: something can go wrong tonight and cost you money or fans.', 'Slot Malam bisa dipakai untuk satu aksi lagi. Risikonya: malam ini bisa ada masalah yang bikin rugi uang atau fans.')}>{tx('Skip tonight', 'Lewati malam ini')}</Button>
-
+        {tonight.favour.ready || state.tutorial.step === 'done'
+          ? <Button variant="secondary" disabled={!tonight.favour.ready} onClick={() => askFavour(tonight.id)} title={tonight.favour.why ?? tx('Frees the Night slot. They won’t do it very well.', 'Slot Malam jadi bebas. Hasilnya nggak akan terlalu bagus.')}>{!tonight.favour.ready && <Icon name="lock" size={16} />} {tx('Ask', 'Minta tolong')} {tonight.name} · {tonight.favour.why ?? tx('frees the Night', 'slot Malam bebas')}</Button>
+          : null}
       </div>
     </FlowFrame>
   );

@@ -1,7 +1,9 @@
 // ─────────────────────────────────────────────────────────────
 // MINI-GAMES (Milestone 6, v0.5). Every manual action plays one.
-// Rules and scoring come from the two-shot build; the look is our
-// own wireframe (no art from that build).
+// v0.8 (ADR-071): every action has a game of its own, drawn like the
+// rest of the game: the lead's package or ours. The old wireframe
+// games (shot, edit, live… duel's old three) are no longer played;
+// their ids stay because saves keep mastery by id.
 //
 // Each game reports a score from 0 to 1, which becomes 0–3 stars
 // (config/contentConfig.ts STAR_THRESHOLDS). Difficulty (0–1) rises
@@ -10,7 +12,7 @@
 // SAFE TO EXPERIMENT: the action → game table and the twist table.
 // ─────────────────────────────────────────────────────────────
 
-import { tx } from '../text/language';
+import { englishOf, tx } from '../text/language';
 
 export type GameId =
   | 'shot' | 'edit' | 'live' | 'duet' | 'brief' | 'unbox' | 'mod'
@@ -18,7 +20,15 @@ export type GameId =
   | 'style' | 'clash' | 'hide' | 'recut' | 'duel'
   // v0.8: the mini-game package (public/minigames/, see PACKAGE_GAMES below).
   | 'perfectShot' | 'editBay' | 'goingLive' | 'inSync' | 'pitchPerfect' | 'commentCheck'
-  | 'tableService' | 'shelfMemory' | 'qualityControl' | 'returnsRail' | 'flyerRun' | 'styleShowdown';
+  | 'tableService' | 'shelfMemory' | 'qualityControl' | 'returnsRail' | 'flyerRun' | 'styleShowdown'
+  // v0.8: our own games in the package's style (public/minigames-ct/).
+  | 'quickChange' | 'mysteryBox' | 'tasteTest' | 'gameClip' | 'flatLay' | 'gotcha' | 'lastRep'
+  // v0.8: one game each for the jobs, weekly things and one-offs that shared the old wireframe games (ADR-071).
+  | 'strikeAPose' | 'artDirector' | 'stackUp' | 'liveWire' | 'towelToss' | 'pushYourLuck' | 'highNote'
+  | 'popUpPanic' | 'onTheGrill' | 'exactChange' | 'outrun' | 'damageControl' | 'soundAlike' | 'sneakIn'
+  | 'hereKitty' | 'doubleAct' | 'freshCoat' | 'copycat' | 'merchDrop'
+  // Dec 22: the brand deal, told in pictures instead of captions (ADR-073).
+  | 'storyboard';
 
 export const GAMES: Record<GameId, { name: string; how: string }> = {
   shot: { name: tx('Perfect Shot', 'Jepretan Pas'), how: tx('You get one tap. Take it when the subject is inside the frame.', 'Kamu cuma punya satu ketukan. Tekan saat objeknya masuk bingkai.') },
@@ -46,6 +56,7 @@ export const GAMES: Record<GameId, { name: string; how: string }> = {
   editBay: { name: tx('Edit Bay', 'Ruang Edit'), how: tx('Your footage plays once. Hold to cut while something goes wrong, then let go when it’s good again.', 'Rekamanmu diputar sekali. Tahan untuk memotong saat ada yang kacau, lepas saat sudah bagus lagi.') },
   goingLive: { name: tx('Going Live', 'Mulai Live'), how: tx('Give the chat what it asks for before the comment runs out. If several want the same thing, one action answers them all.', 'Turuti permintaan chat sebelum komentarnya hilang. Kalau beberapa minta hal yang sama, satu aksi cukup untuk semuanya.') },
   inSync: { name: tx('In Sync', 'Kompak'), how: tx('Your collab partner leads. When a move reaches the ring, press the same one.', 'Partner collab-mu yang memimpin. Saat gerakannya sampai di lingkaran, tekan gerakan yang sama.') },
+  storyboard: { name: tx('Storyboard', 'Storyboard'), how: tx('The pictures for the brand’s ad got mixed up. Tap them in the order the story happens, then watch your ad.', 'Gambar iklan brand-nya teracak. Ketuk sesuai urutan cerita, lalu tonton iklanmu.') },
   pitchPerfect: { name: tx('Pitch Perfect', 'Caption Pesanan'), how: tx('Read what the brand wants. For each line, pick the caption that sounds like it.', 'Baca dulu maunya brand. Tiap baris, pilih caption yang gayanya cocok.') },
   commentCheck: { name: tx('Comment Check', 'Cek Komentar'), how: tx('Like the fans. Reply to questions and critics. Block trolls and bots.', 'Fans di-like. Pertanyaan dan kritik dibalas. Troll dan bot diblokir.') },
   tableService: { name: tx('Table Service', 'Antar Pesanan'), how: tx('Tap a dish to put it on your tray, then tap the customer who ordered it. The tray holds two.', 'Ketuk makanan untuk menaruhnya di nampan, lalu ketuk pelanggan yang memesan. Nampannya muat dua.') },
@@ -54,18 +65,45 @@ export const GAMES: Record<GameId, { name: string; how: string }> = {
   returnsRail: { name: tx('Returns Rail', 'Rak Retur'), how: tx('Tap two garments to swap them. Match the order on the card.', 'Ketuk dua baju untuk menukarnya. Samakan urutannya dengan kartu.') },
   flyerRun: { name: tx('Flyer Run', 'Lari Brosur'), how: tx('Put a flyer on each board, then get to the door. Don’t bump into anyone on the way.', 'Tempel brosur di tiap papan, lalu pergi ke pintu. Jangan sampai menabrak orang.') },
   styleShowdown: { name: tx('Style Showdown', 'Adu Gaya'), how: tx('Each look has a theme of two styles. Pick the pieces that fit it best, then walk the runway.', 'Tiap look punya tema dari dua gaya. Pilih baju yang paling cocok, lalu jalan di runway.') },
+  // v0.9: our own games in the package's style (public/minigames-ct/; the intro shows their tips too).
+  quickChange: { name: tx('Quick Change', 'Ganti Cepat'), how: tx('Count along with the beat and cut right on the move: the clap, the top of the jump, the half-turn or the hand on the lens. One outfit becomes the next.', 'Ikuti ketukannya dan potong pas di gerakannya: tepuk tangan, puncak lompatan, setengah putaran, atau tangan di lensa. Outfit-nya langsung ganti.') },
+  mysteryBox: { name: tx('Mystery Box', 'Kotak Misteri'), how: tx('Shake it, peel the tape, then lift the lid as slowly as you dare. Longer pays more, but let go when it creaks or the lid flies off.', 'Kocok, kupas lakbannya, lalu angkat tutupnya sepelan mungkin. Makin lama makin bagus, tapi lepas saat berderit atau tutupnya terlempar.') },
+  tasteTest: { name: tx('Too Hot to Handle', 'Kepedasan'), how: tx('Bite to heat up, hold the milk to cool down. The hotter it gets, the more views you get. Stay just inside x3, because past it you cry.', 'Gigit biar makin panas, tahan susu biar dingin. Makin panas, makin banyak views. Bertahan di x3, tapi kalau lewat kamu nangis.') },
+  gameClip: { name: tx('Clip That', 'Klip Itu!'), how: tx('Every funny moment leaves stars on the strip. A clip saves whatever is inside the gold part. You only get three, so pick your moments.', 'Tiap momen lucu meninggalkan bintang di strip. Klip menyimpan yang ada di bagian emas. Cuma ada tiga klip, jadi pilih momennya.') },
+  flatLay: { name: tx('Flat Lay', 'Foto dari Atas'), how: tx('Lay out the product and props to match the three little pictures, then take the photo. More props, more points. You have three photos before it gets dark.', 'Tata produk dan properti sesuai tiga gambar kecil, lalu ambil foto. Makin banyak properti, makin besar nilainya. Kamu punya tiga foto sebelum gelap.') },
+  gotcha: { name: tx('Gotcha', 'Kena Deh'), how: tx('The bait is on a string. Hold to reel it in so they follow it onto the X. Keep it close so they stay interested, but if they reach it, they grab it.', 'Umpannya pakai tali. Tahan untuk menariknya supaya mereka mengikuti sampai ke X. Dekat bikin mereka penasaran, tapi kalau kena, umpannya diambil.') },
+  lastRep: { name: tx('Last Rep', 'Repetisi Terakhir'), how: tx('Hold to do reps, let go to bank them and rest. In the red zone reps count double, but if you run out of energy you lose the whole set.', 'Tahan untuk repetisi, lepas untuk menyimpannya dan istirahat. Di zona merah nilainya dobel, tapi kalau tenaga habis, satu set hangus.') },
+  strikeAPose: { name: tx('Strike a Pose', 'Tiru Posenya'), how: tx('A shadow falls on the backdrop. Tap the pose that matches it before the camera clicks.', 'Ada bayangan di latar. Ketuk pose yang cocok sebelum kameranya menjepret.') },
+  artDirector: { name: tx('Art Director', 'Pengarah Gaya'), how: tx('The director has a look in mind. Tap a piece to change its color, take a photo, then read the notes. Find the look in five photos. A color can come up twice.', 'Sutradara sudah punya bayangan. Ketuk baju untuk ganti warnanya, ambil foto, lalu baca catatannya. Temukan look-nya dalam lima foto. Satu warna bisa muncul dua kali.') },
+  stackUp: { name: tx('Stack Up', 'Susun Tinggi'), how: tx('Build the pile as high as you can before time runs out. Perfect drops in a row pay more each time. A box that lands half off falls.', 'Susun kardus setinggi mungkin sebelum waktu habis. Makin banyak yang pas berturut-turut, makin besar poinnya. Kardus yang setengah meleset akan jatuh.') },
+  liveWire: { name: tx('Live Wire', 'Sambung Kabel'), how: tx('Tap a cable to turn it. Connect the generator on the left to every stage light on the right before the headliner goes on.', 'Ketuk kabel untuk memutarnya. Sambungkan genset di kiri ke semua lampu panggung di kanan sebelum bintang utamanya tampil.') },
+  towelToss: { name: tx('Towel Toss', 'Lempar Handuk'), how: tx('Pull back anywhere on the picture, aim with the dots, and let go. Throw each towel into the basket of its color.', 'Tarik di mana saja di gambar, bidik dengan titik-titiknya, lalu lepas. Lempar tiap handuk ke keranjang yang warnanya sama.') },
+  pushYourLuck: { name: tx('Push Your Luck', 'Adu Nasib'), how: tx('Turn cards to grow the pot, and bank it before you lose it. The first trouble card is a warning. The second takes most of the pot.', 'Buka kartu untuk menambah pot, lalu simpan sebelum hilang. Kartu sial pertama cuma peringatan. Yang kedua mengambil hampir semuanya.') },
+  highNote: { name: tx('High Note', 'Nada Tinggi'), how: tx('Hold to sing higher, let go to go lower. Keep the dot on the melody and catch the stars.', 'Tahan untuk nada naik, lepas untuk turun. Jaga titiknya di melodi dan tangkap bintangnya.') },
+  popUpPanic: { name: tx('Pop-Up Panic', 'Serbuan Pop-Up'), how: tx('Close the pop-ups with their X so the customer’s upload can finish. Don’t press the big buttons. The green window is real, so press its OK.', 'Tutup pop-up lewat tombol X supaya upload pelanggan selesai. Jangan tekan tombol besarnya. Jendela hijau itu asli, jadi tekan OK-nya.') },
+  onTheGrill: { name: tx('On the Grill', 'Bakar-Bakar'), how: tx('Tap an empty spot to start cooking. When the ring turns gold, tap to flip. When it’s gold again, tap to serve. Wait for the sparkle to get it crispy, but don’t let it burn.', 'Ketuk tempat kosong untuk mulai masak. Cincinnya emas, ketuk untuk membalik. Emas lagi, ketuk untuk menyajikan. Tunggu sampai berkilau biar renyah, tapi jangan sampai gosong.') },
+  exactChange: { name: tx('Exact Change', 'Uang Pas'), how: tx('Add up the price tags, check what they paid, and count out the change. Then tap the customer to hand it over before they lose patience.', 'Jumlahkan harganya, lihat mereka bayar berapa, lalu siapkan kembaliannya. Ketuk pelanggan untuk menyerahkannya sebelum mereka bosan menunggu.') },
+  outrun: { name: tx('Outrun', 'Kabur!'), how: tx('Tap to jump, hold to jump farther, and stay down under the birds. Jump at the last moment to get a burst of speed. Reach your ride!', 'Ketuk untuk lompat, tahan biar lebih jauh, dan jangan lompat saat ada burung. Lompat di detik terakhir untuk tambah kecepatan. Kejar taksimu!') },
+  damageControl: { name: tx('Damage Control', 'Redam Masalah'), how: tx('Mean comments are coming. Tap a face to clear every comment with that face. The more you clear at once, the more people you win back.', 'Komentar jahat berdatangan. Ketuk satu wajah untuk hapus semua komentar berwajah itu. Makin banyak sekaligus, makin banyak orang yang balik.') },
+  soundAlike: { name: tx('Sound-Alike', 'Mirip Suaranya'), how: tx('Drag on the screen to match your track to the evidence: sideways for pitch, up and down for volume. Hold it there until it locks.', 'Geser di layar supaya lagumu cocok dengan buktinya: ke samping untuk nada, atas bawah untuk volume. Tahan sampai terkunci.') },
+  sneakIn: { name: tx('Sneak In', 'Menyusup'), how: tx('The guards take a step each time you do. Red outlines show where their light lands next. Step anywhere else and reach the door.', 'Tiap kamu melangkah, penjaga ikut melangkah. Garis merah menunjukkan ke mana senter mereka berikutnya. Injak yang lain dan sampai ke pintu.') },
+  hereKitty: { name: tx('Here, Kitty', 'Pus, Pus!'), how: tx('Look in a bush. A wrong one shows how many steps away your pet is, and diagonals count as one. Later your pet moves as you look, so old numbers turn gray: they can be one off.', 'Intip satu semak. Kalau salah, muncul angka: berapa langkah lagi ke peliharaanmu. Diagonal dihitung satu. Nanti dia ikut bergerak, jadi angka lama berubah abu-abu: bisa meleset satu.') },
+  doubleAct: { name: tx('Double Act', 'Dua Jalur'), how: tx('You post for two audiences now. Tap a side to switch its lane. Catch the hearts, dodge the storm clouds.', 'Sekarang penontonmu ada dua. Ketuk kiri atau kanan untuk pindah jalur di sisi itu. Tangkap hatinya, hindari awan badai.') },
+  freshCoat: { name: tx('Fresh Coat', 'Cat Baru'), how: tx('Your patch starts in the top-left corner. Pick a color and it takes every neighbor of that color. Cover the whole billboard before the paint runs out. White plus signs give extra paint.', 'Areamu mulai dari pojok kiri atas. Pilih warna, dan semua kotak sebelah yang warnanya sama jadi milikmu. Penuhi papannya sebelum cat habis. Tanda plus putih memberi cat ekstra.') },
+  copycat: { name: tx('Copycat', 'Ikuti Gayanya'), how: tx('Watch the routine, dance it back to the same beat, then add one move of your own. It gets longer every round.', 'Lihat gerakannya, ulangi sesuai ketukan, lalu tambah satu gerakanmu sendiri. Tiap ronde makin panjang.') },
+  merchDrop: { name: tx('Merch Drop', 'Rilis Merch'), how: tx('Tap a switch to turn it, and send every parcel to the van with its color and shape. NEXT shows what’s coming. Sparkling parcels are faster and worth three.', 'Ketuk tuas untuk mengubah arah. Kirim tiap paket ke van dengan warna dan bentuk yang sama. NANTI menunjukkan paket berikutnya. Paket berkilau lebih cepat dan nilainya tiga.') },
 };
 
-/** Which game each action plays. Gifted posts are photos; Find the pet searches the streets (OPEN: no game was designed for it). */
+/** Which game each action plays. Find the pet searches the streets (OPEN: no game was designed for it). */
 /** v0.8: the twelve actions of the mini-game package play its games; every other action keeps its own until the package's variants arrive. */
 export const ACTION_GAME: Record<string, GameId> = {
-  photo: 'perfectShot', 'short-video': 'editBay', 'outfit-transition': 'edit', 'game-clip': 'shot', 'prank-video': 'hide', 'taste-test': 'unbox', 'workout-challenge': 'duet', livestream: 'goingLive', collab: 'inSync', 'brand-deal': 'pitchPerfect', gifted: 'shot', unboxing: 'unbox',
-  'convenience-store': 'shelfMemory', 'waiting-tables': 'tableService', factory: 'qualityControl', 'boutique-shift': 'returnsRail', 'paid-photoshoot': 'shot',
-  'lookbook-shoot': 'style', 'charity-drive': 'pack', 'festival-crew': 'lights', 'flyer-promo': 'flyerRun', 'casino-promo': 'cards',
-  'open-mic': 'duet', 'internet-cafe': 'belt', 'gym-front-desk': 'lights', 'street-food-stall': 'cafe',
+  photo: 'perfectShot', 'short-video': 'editBay', 'outfit-transition': 'quickChange', 'game-clip': 'gameClip', 'prank-video': 'gotcha', 'taste-test': 'tasteTest', 'workout-challenge': 'lastRep', livestream: 'goingLive', collab: 'inSync', 'brand-deal': 'storyboard', gifted: 'flatLay', unboxing: 'mysteryBox',
+  'convenience-store': 'shelfMemory', 'waiting-tables': 'tableService', factory: 'qualityControl', 'boutique-shift': 'returnsRail', 'paid-photoshoot': 'strikeAPose',
+  'lookbook-shoot': 'artDirector', 'charity-drive': 'stackUp', 'festival-crew': 'liveWire', 'flyer-promo': 'flyerRun', 'casino-promo': 'pushYourLuck',
+  'open-mic': 'highNote', 'internet-cafe': 'popUpPanic', 'gym-front-desk': 'towelToss', 'street-food-stall': 'onTheGrill',
   moderation: 'commentCheck',
-  'hide-from-haters': 'hide', 'damage-control': 'clash', 'copyright-appeal': 'recut', 'sneak-landmark': 'hide', 'find-pet': 'route',
-  expansion: 'edit', 'rebrand-reveal': 'edit', 'runway-walk': 'styleShowdown', 'dance-off': 'duet', duel: 'duel', 'popup-stall': 'cafe', 'merch-drop': 'pack',
+  'hide-from-haters': 'outrun', 'damage-control': 'damageControl', 'copyright-appeal': 'soundAlike', 'sneak-landmark': 'sneakIn', 'find-pet': 'hereKitty',
+  expansion: 'doubleAct', 'rebrand-reveal': 'freshCoat', 'runway-walk': 'styleShowdown', 'dance-off': 'copycat', duel: 'duel', 'popup-stall': 'exactChange', 'merch-drop': 'merchDrop',
 };
 
 export type TwistId = 'rush' | 'mirror' | 'long';
@@ -82,7 +120,19 @@ export const GAME_TWISTS: Partial<Record<GameId, TwistId[]>> = {
   brief: ['rush', 'mirror', 'long'], unbox: ['rush', 'long'], change: ['rush', 'mirror', 'long'], cafe: ['rush', 'long'],
   belt: ['rush', 'mirror', 'long'], pack: ['rush', 'long'], route: ['rush', 'mirror', 'long'], rail: ['rush', 'mirror', 'long'],
   lights: ['rush', 'mirror', 'long'], cards: ['mirror'], style: ['rush', 'long'], clash: ['rush', 'long'], hide: ['rush', 'long'], recut: ['rush', 'long'],
+  // our kit games (public/minigames-ct/src/kit.js) all know Rush hour: less time and a harder level
+  strikeAPose: ['rush'], artDirector: ['rush'], stackUp: ['rush'], liveWire: ['rush'], towelToss: ['rush'],
+  pushYourLuck: ['rush'], highNote: ['rush'], popUpPanic: ['rush'], onTheGrill: ['rush'], exactChange: ['rush'],
+  outrun: ['rush'], damageControl: ['rush'], soundAlike: ['rush'], sneakIn: ['rush'], hereKitty: ['rush'],
+  doubleAct: ['rush'], freshCoat: ['rush'], copycat: ['rush'], merchDrop: ['rush'], storyboard: ['rush'],
+  gameClip: ['rush'], flatLay: ['rush'], lastRep: ['rush'], tasteTest: ['rush'],
 };
+
+/** The weekly Flaunt Duel: three contests that take turns. SAFE TO EDIT (package games or ours). */
+export const DUEL_GAMES: GameId[] = ['styleShowdown', 'copycat', 'damageControl'];
+
+/** The game a play really is: the duel stands for this week's contest. */
+export const contestOf = (game: GameId, week: number): GameId => (game === 'duel' ? DUEL_GAMES[week % DUEL_GAMES.length] : game);
 
 /** Mastery ranks by three-star runs. */
 export const RANKS: { name: string; threes: number }[] = [
@@ -97,12 +147,16 @@ export const RANKS: { name: string; threes: number }[] = [
 // Plain-JavaScript games that attach to window.MiniGames; flow/minigames/PackageGame.tsx loads and mounts them.
 // They have no daily twists (GAME_TWISTS leaves them out). Never edit the package's files: replace them.
 
-/** Our id → the package's global (MiniGames.<global>) and file (public/minigames/src/<file>.js). */
-export const PACKAGE_GAMES: Partial<Record<GameId, { global: string; file: string }>> = {
+/**
+ * Our id → the package's global (MiniGames.<global>) and file (public/minigames/src/<file>.js).
+ * `own`: one of our games in the package's style, in public/minigames-ct/src/ (safe to edit, unlike the package).
+ */
+export const PACKAGE_GAMES: Partial<Record<GameId, { global: string; file: string; own?: boolean }>> = {
   perfectShot: { global: 'perfectShot', file: 'perfect-shot' },
   editBay: { global: 'editBay', file: 'edit-bay' },
   goingLive: { global: 'goingLive', file: 'going-live' },
   inSync: { global: 'inSync', file: 'in-sync' },
+  // no longer played: the brand deal is Storyboard now (ADR-073); kept so it can come back by changing ACTION_GAME
   pitchPerfect: { global: 'pitchPerfect', file: 'pitch-perfect' },
   commentCheck: { global: 'commentCheck', file: 'comment-check' },
   tableService: { global: 'tableService', file: 'table-service' },
@@ -111,7 +165,47 @@ export const PACKAGE_GAMES: Partial<Record<GameId, { global: string; file: strin
   returnsRail: { global: 'returnsRail', file: 'returns-rail' },
   flyerRun: { global: 'flyerRun', file: 'flyer-run' },
   styleShowdown: { global: 'styleShowdown', file: 'style-showdown' },
+  quickChange: { global: 'quickChange', file: 'quick-change', own: true },
+  mysteryBox: { global: 'mysteryBox', file: 'mystery-box', own: true },
+  tasteTest: { global: 'tasteTest', file: 'taste-test', own: true },
+  gameClip: { global: 'gameClip', file: 'game-clip', own: true },
+  flatLay: { global: 'flatLay', file: 'flat-lay', own: true },
+  gotcha: { global: 'gotcha', file: 'gotcha', own: true },
+  lastRep: { global: 'lastRep', file: 'last-rep', own: true },
+  strikeAPose: { global: 'strikeAPose', file: 'strike-a-pose', own: true },
+  artDirector: { global: 'artDirector', file: 'art-director', own: true },
+  stackUp: { global: 'stackUp', file: 'stack-up', own: true },
+  liveWire: { global: 'liveWire', file: 'live-wire', own: true },
+  towelToss: { global: 'towelToss', file: 'towel-toss', own: true },
+  pushYourLuck: { global: 'pushYourLuck', file: 'push-your-luck', own: true },
+  highNote: { global: 'highNote', file: 'high-note', own: true },
+  popUpPanic: { global: 'popUpPanic', file: 'pop-up-panic', own: true },
+  onTheGrill: { global: 'onTheGrill', file: 'on-the-grill', own: true },
+  exactChange: { global: 'exactChange', file: 'exact-change', own: true },
+  outrun: { global: 'outrun', file: 'outrun', own: true },
+  damageControl: { global: 'damageControl', file: 'damage-control', own: true },
+  soundAlike: { global: 'soundAlike', file: 'sound-alike', own: true },
+  sneakIn: { global: 'sneakIn', file: 'sneak-in', own: true },
+  hereKitty: { global: 'hereKitty', file: 'here-kitty', own: true },
+  doubleAct: { global: 'doubleAct', file: 'double-act', own: true },
+  freshCoat: { global: 'freshCoat', file: 'fresh-coat', own: true },
+  copycat: { global: 'copycat', file: 'copycat', own: true },
+  merchDrop: { global: 'merchDrop', file: 'merch-drop', own: true },
+  storyboard: { global: 'storyboard', file: 'storyboard', own: true },
 };
+
+/**
+ * The most seconds one round may take (an average player needs 15 to 41). Our kit games stop themselves at their own `time`,
+ * which may never be higher (public/minigames-ct/src/kit.js K.MAX; a test checks both).
+ */
+export const ROUND_LIMIT = 45;
+
+/**
+ * Package games whose hardest levels run far past ROUND_LIMIT (more customers, more walking in). Their level stops
+ * here, because the package itself is never edited. Measured with an average player: Shelf Memory took 91 s at level 1
+ * and takes about 45 s at this one; Style Showdown 58 s and about 44 s. SAFE TO EDIT.
+ */
+export const PACKAGE_LEVEL_MAX: Partial<Record<GameId, number>> = { shelfMemory: 0.24, styleShowdown: 0.45 };
 
 /** The package's ten background pictures (public/minigames/art/<name>.png). */
 export const PACKAGE_ART = [
@@ -125,20 +219,47 @@ export const PACKAGE_ART = [
  * - `pic`: the picture name the game asks for (content games are given it as their `place`).
  * - `at`: 'post' = the post's place (home or location), 'home' = the player's home, else the engine's place id.
  * - `slot`: a fixed day slot (night moderation happens at night); otherwise the slot being played.
- * Quality Control draws its own factory hall, so it has none. SAFE TO EDIT.
+ * - `backdrop: 'pattern'` (draft, Dec 21): a calm patterned background in the theme's colours instead of the
+ *   busy picture, so the game's own pieces stand out. `pattern` picks the marks (dots by default).
+ *   Turn it on or off for a game by changing this one value.
+ * - `backdrop: 'drawn'` (Dec 22, ADR-072): the calm shop wall from our art kit (`art.js`), for Shelf Memory.
+ * Quality Control, Clip That (a game screen) and Flat Lay (a table from above) draw their own, so they have none. SAFE TO EDIT.
  */
-export const PACKAGE_BACKDROP: Partial<Record<GameId, { pic: string; at: string; slot?: number }>> = {
+export type BackdropPattern = 'dots' | 'stripes' | 'checker';
+export const PACKAGE_BACKDROP: Partial<Record<GameId, { pic: string; at: string; slot?: number; backdrop?: 'scene' | 'pattern' | 'drawn'; pattern?: BackdropPattern }>> = {
   perfectShot: { pic: 'ct-post-place', at: 'post' },
   editBay: { pic: 'ct-post-place', at: 'post' },
   goingLive: { pic: 'ct-post-place', at: 'post' },
   inSync: { pic: 'ct-post-place', at: 'post' },
   pitchPerfect: { pic: 'ct-post-place', at: 'post' },
+  storyboard: { pic: 'ct-post-place', at: 'post' },
   commentCheck: { pic: 'ct-home', at: 'home', slot: 3 },
   tableService: { pic: 'cafe-day', at: 'cafe' },
-  shelfMemory: { pic: 'convenience-store-day', at: 'convenience-store' },
+  shelfMemory: { pic: 'convenience-store-day', at: 'convenience-store', backdrop: 'drawn' },
   returnsRail: { pic: 'boutique-day', at: 'boutique' },
   styleShowdown: { pic: 'boutique-day', at: 'boutique' },
   flyerRun: { pic: 'night-market-evening', at: 'night-market' },
+  quickChange: { pic: 'ct-post-place', at: 'post' },
+  mysteryBox: { pic: 'ct-post-place', at: 'post' },
+  tasteTest: { pic: 'ct-post-place', at: 'post' },
+  gotcha: { pic: 'ct-post-place', at: 'post' },
+  lastRep: { pic: 'ct-post-place', at: 'post' },
+  // jobs, weekly things and one-offs: each at its own place (pop-ups, waves, the museum board and the two roads draw their own)
+  strikeAPose: { pic: 'ct-strike-a-pose', at: 'museum' },
+  artDirector: { pic: 'ct-art-director', at: 'boutique' },
+  stackUp: { pic: 'ct-stack-up', at: 'public-park' },
+  liveWire: { pic: 'ct-live-wire', at: 'city-park', slot: 2 },
+  towelToss: { pic: 'ct-towel-toss', at: 'gym' },
+  pushYourLuck: { pic: 'ct-push-your-luck', at: 'hotel-lobby' },
+  highNote: { pic: 'ct-high-note', at: 'rooftop', slot: 2 },
+  onTheGrill: { pic: 'ct-on-the-grill', at: 'night-market' },
+  exactChange: { pic: 'ct-exact-change', at: 'stores' },
+  outrun: { pic: 'ct-outrun', at: 'city-park' },
+  damageControl: { pic: 'ct-damage-control', at: 'home' },
+  hereKitty: { pic: 'ct-here-kitty', at: 'garden' },
+  freshCoat: { pic: 'ct-fresh-coat', at: 'stores' },
+  copycat: { pic: 'ct-copycat', at: 'night-market', slot: 2 },
+  merchDrop: { pic: 'ct-merch-drop', at: 'stores' },
 };
 
 /**
@@ -153,3 +274,16 @@ export const PACKAGE_PLACE: Record<string, string> = {
   'night-market': 'night-market-evening', rooftop: 'rooftop-evening',
   boutique: 'boutique-day', thrift: 'boutique-day', florist: 'boutique-day',
 };
+
+/**
+ * Content games played at the player's home (Dec 21, gameplay fix): nobody walks through the flat and no animal
+ * crosses the shot (Perfect Shot's passers-by and pets, Edit Bay's passers-by and pet bloopers), and the
+ * home picture behind them has no pets. Going Live keeps the player's own pet: showing it is one of chat's asks.
+ * SAFE TO EDIT: remove a game to bring its passers-by back.
+ */
+export const QUIET_AT_HOME: GameId[] = ['perfectShot', 'editBay', 'shot'];
+
+/** A mini-game's name in the player's language, from the English name the actions keep as an id (data/actions.ts). */
+export function miniGameName(english: string): string {
+  return Object.values(GAMES).find((g) => englishOf(g.name) === english)?.name ?? english;
+}

@@ -27,6 +27,7 @@ import { resetGame } from '../../game/commands';
 import { beginSaving } from '../../game/save';
 import { confirmLeaveCreator } from '../../app/newGame';
 import { coldOpenResult, showBridge } from '../../app/front';
+import { Icon } from '../../components/Icon';
 import { randomHandle } from '../../data/handleWords';
 import { checkHandle } from '../../game/selectors';
 import './CharacterCreator.css';
@@ -65,8 +66,8 @@ export function CharacterCreator({ onOpen }: PanelProps) {
   const start = () => {
     resetGame('new', { niche, trait: trait === 'random' ? undefined : trait, handle: handleCheck.handle, look, outfit, tutorial: { tips, coldOpen: coldOpenResult() } });
     beginSaving();
-    onOpen(null);
-    showBridge();
+    // v0.9: the creator closes at the fade's switch, so the Studio never shows through (app/front.ts).
+    showBridge(() => onOpen(null));
   };
   // M13 C4: leaving the creator goes back to the title (it asks first).
   const backToTitle = () => confirmLeaveCreator(() => onOpen(null));
@@ -84,7 +85,7 @@ export function CharacterCreator({ onOpen }: PanelProps) {
               <button key={e.id} type="button" role="radio" aria-checked={expr === e.id} className={`segb ${expr === e.id ? 'on' : ''}`} onClick={() => setExpr(e.id)}>{e.name}</button>
             ))}
           </div>
-          <Button variant="secondary" onClick={randomise} title={tx('A random body, face, hair and outfit. Your name, niche and trait stay.', 'Badan, wajah, rambut, dan outfit acak. Nama, niche, dan sifatmu tetap.')}>{tx('Randomize', 'Acak')}</Button>
+          <Button variant="secondary" onClick={randomise} title={tx('A random body, face, hair and outfit. Your name, niche and trait stay.', 'Badan, wajah, rambut, dan outfit acak. Nama, niche, dan sifatmu tetap.')}>{tx('Randomize', 'Acak')}<span className="creator__look-word">{tx(' look', ' tampilan')}</span></Button>
         </div>
       </section>
 
@@ -131,7 +132,7 @@ export function CharacterCreator({ onOpen }: PanelProps) {
                   const on = outfit[c.slot] === id;
                   return (
                     <button key={id} type="button" className={`creator__thumb ${on ? 'on' : ''}`} aria-pressed={on} onClick={() => setOutfit((o) => ({ ...o, [c.slot]: id }))}>
-                      <CharacterView look={look} wardrobe={kitWardrobe({ ...outfit, [c.slot]: id })} activity={{ kind: 'still' }} scale={1} label={item.name} />
+                      <CharacterView look={look} wardrobe={kitWardrobe({ ...outfit, [c.slot]: id })} activity={{ kind: 'still' }} className="creator__mini" label={item.name} />
                       <span>{item.name}</span>
                       <span className="mu">#{item.style}</span>
                     </button>
@@ -148,7 +149,7 @@ export function CharacterCreator({ onOpen }: PanelProps) {
                   <span aria-hidden="true">@</span>
                   <input className="text-input" value={handle} onChange={(e) => setHandle(e.target.value)} placeholder={tx('your.name', 'nama.kamu')} maxLength={21} aria-label={tx('Handle', 'Handle')} />
                   {/* M13 C1: a die fills a valid handle, so the first post can come without typing. */}
-                  <button type="button" className="creator__die" onClick={() => setHandle(randomHandle())} aria-label={tx('Roll a random handle', 'Pilihkan handle acak')} title={tx('Roll a random handle', 'Pilihkan handle acak')}>🎲</button>
+                  <button type="button" className="creator__die" onClick={() => setHandle(randomHandle())} aria-label={tx('Roll a random handle', 'Pilihkan handle acak')} title={tx('Roll a random handle', 'Pilihkan handle acak')}><Icon name="dice" size={32} /></button>
                 </label>
                 {!handle && <span className="small creator__die-hint">{tx('Can\'t think of one? Roll the die.', 'Bingung? Kocok dadunya.')}</span>}
                 <span className={handleCheck.error && handle ? 'inline-error' : 'small muted'}>{handle ? (handleCheck.error ?? tx(`You'll be ${handleCheck.handle}`, `Kamu jadi ${handleCheck.handle}`)) : tx('3 to 20 letters, numbers, "." or "_".', '3 sampai 20 huruf, angka, "." atau "_".')}</span>
@@ -219,7 +220,7 @@ function BodyThumbs<T extends string>({ options, value, look, onPick }: { option
     <div className="creator__thumbs creator__thumbs--body" role="radiogroup">
       {options.map((o) => (
         <button key={o.id} type="button" role="radio" aria-checked={o.id === value} className={`creator__thumb ${o.id === value ? 'on' : ''}`} title={o.name} onClick={() => onPick(o.id)}>
-          <CharacterView look={look(o.id)} wardrobe={[]} activity={{ kind: 'still' }} scale={1} label={o.name} />
+          <CharacterView look={look(o.id)} wardrobe={[]} activity={{ kind: 'still' }} className="creator__mini" label={o.name} />
           <span>{o.name}</span>
         </button>
       ))}

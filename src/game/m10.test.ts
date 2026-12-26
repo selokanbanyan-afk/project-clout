@@ -180,9 +180,9 @@ describe('M10 follow-up · the profile picture is a still', () => {
   });
 });
 
-describe('M10 expansion · trends about twice a month, a few days each (B3)', () => {
-  it('a 28-day month has two trends of TREND_TIMING.lastsDays days; the days between are quiet', async () => {
-    const { TREND_TIMING } = await import('../config/contentConfig');
+describe('Trends run once a week, a few days each (B3, ADR-078)', () => {
+  it('a 28-day month has four trends of TREND_TIMING.lastsDays days; the days between are quiet', async () => {
+    const { FIRST_DAYS, TREND_TIMING } = await import('../config/contentConfig');
     const { morningOf } = await import('./commands');
     let s = createInitialState('new');
     const tags: string[] = [];
@@ -191,8 +191,11 @@ describe('M10 expansion · trends about twice a month, a few days each (B3)', ()
       tags.push(s.trend.tag);
     }
     const running = tags.filter(Boolean).length;
-    expect(running).toBe(2 * TREND_TIMING.lastsDays - 1); // day 1's trend runs days 1–4; the list starts on day 2
-    expect(tags[13]).not.toBe(''); // day 15 starts the second trend
-    expect(tags[12]).toBe('');
+    expect(running).toBe(4 * TREND_TIMING.lastsDays);
+    const on = (day: number) => tags[day - 2]; // the list starts on day 2
+    expect(on(FIRST_DAYS.trendFrom - 1)).toBe('');
+    expect(on(FIRST_DAYS.trendFrom)).not.toBe('');
+    expect(on(FIRST_DAYS.trendFrom + TREND_TIMING.everyDays - 1)).toBe('');
+    expect(on(FIRST_DAYS.trendFrom + TREND_TIMING.everyDays)).not.toBe('');
   });
 });

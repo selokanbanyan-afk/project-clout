@@ -4,7 +4,9 @@
 // scoring from the two-shot build; wireframe look.
 // ─────────────────────────────────────────────────────────────
 
+import { isTouch } from '../../utils/touch';
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { QUIET_AT_HOME } from '../../data/minigames';
 import { Bar, clamp01, pick, rand, randInt, shuffle, useClock, useFrame, useKeys, useLoop, type GameProps } from './kit';
 import { pickLanguage, tx } from '../../text/language';
 
@@ -19,6 +21,8 @@ export function Shot({ level, twist, ctx, done }: GameProps) {
   const scores = useRef<number[]>([]);
   const [msg, setMsg] = useState('');
   const frame = useFrame();
+  // From a quarter difficulty, a photobomber crosses the shot now and then (never at home: QUIET_AT_HOME).
+  const bombs = level > 0.25 && !(ctx.location === 'home' && QUIET_AT_HOME.includes('shot'));
 
   useLoop((dt) => {
     const z = s.current;
@@ -31,8 +35,7 @@ export function Shot({ level, twist, ctx, done }: GameProps) {
     }
     z.t += dt;
     z.x = at(z.t);
-    // From a quarter difficulty, a photobomber crosses the shot now and then.
-    if (level > 0.25) { z.bomb += dt * (60 + level * 60); if (z.bomb > 300) z.bomb = rand(-420, -200); }
+    if (bombs) { z.bomb += dt * (60 + level * 60); if (z.bomb > 300) z.bomb = rand(-420, -200); }
     frame();
   });
 
@@ -41,7 +44,7 @@ export function Shot({ level, twist, ctx, done }: GameProps) {
     if (z.hold > 0) return;
     const off = Math.abs(z.x);
     const width = 46 - level * 12;
-    const bombed = level > 0.25 && Math.abs(z.bomb) < 34;
+    const bombed = bombs && Math.abs(z.bomb) < 34;
     const q = Math.max(0, (off < 5 ? 1 : Math.max(0, 1 - off / width)) - (bombed ? 0.3 : 0));
     scores.current.push(q);
     z.hold = 0.9;
@@ -55,7 +58,7 @@ export function Shot({ level, twist, ctx, done }: GameProps) {
       <button type="button" className="mg-view mg-shot" onPointerDown={fire} aria-label={tx('Take the shot', 'Ambil foto')}>
         <span className="mg-shot__frame" />
         <span className="mg-shot__subject" style={{ left: pos(s.current.x) }} />
-        {level > 0.25 && Math.abs(s.current.bomb) < 160 && <span className="mg-shot__bomb" style={{ left: pos(s.current.bomb) }} />}
+        {bombs && Math.abs(s.current.bomb) < 160 && <span className="mg-shot__bomb" style={{ left: pos(s.current.bomb) }} />}
         {msg && <span className="mg-flash">{msg}</span>}
       </button>
       <p className="small muted">{ctx.flavour ?? tx('Strike the pose', 'Tangkap posenya')}: {tx('tap or press Space when the subject is inside the frame.', 'ketuk atau tekan Spasi saat objeknya masuk bingkai.')}{rounds > 1 ? tx(` Shot ${Math.min(rounds, scores.current.length + 1)} of ${rounds}.`, ` Foto ${Math.min(rounds, scores.current.length + 1)} dari ${rounds}.`) : ''}</p>
@@ -290,7 +293,7 @@ export function Duet({ level, twist, done, ctx }: GameProps) {
       <div className="mg-lane-keys">{['←', '↓', '↑', '→'].map((a, i) => <button type="button" key={a} onPointerDown={() => hit(i)}>{a}</button>)}</div>
       <div className="row" style={{ justifyContent: 'space-between' }}>
         <strong>{combo > 2 ? tx(`${combo} in a row`, `${combo} beruntun`) : tx('Find the beat', 'Ikuti ketukannya')}</strong>
-        <span className="small muted">{tx('Arrow keys, D F J K, or tap.', 'Tombol panah, D F J K, atau ketuk.')}{twist === 'mirror' ? tx(' The lanes are flipped today!', ' Hari ini jalurnya dibalik!') : ''}{ctx.partner ? tx(` ${ctx.partner} counts you in.`, ` ${ctx.partner} yang kasih aba-aba.`) : ''}</span>
+        <span className="small muted">{isTouch() ? tx('Tap the lanes.', 'Ketuk jalurnya.') : tx('Arrow keys, D F J K, or tap.', 'Tombol panah, D F J K, atau ketuk.')}{twist === 'mirror' ? tx(' The lanes are flipped today!', ' Hari ini jalurnya dibalik!') : ''}{ctx.partner ? tx(` ${ctx.partner} counts you in.`, ` ${ctx.partner} yang kasih aba-aba.`) : ''}</span>
       </div>
     </div>
   );

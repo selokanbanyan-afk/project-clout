@@ -51,7 +51,9 @@ export const LUCK: [number, number] = [0.8, 1.2];
 // ── Reach levels (SD 2.4) ──
 export const REACH_CHANCES = { popular: 0.12, viral: 0.02, mega: 0.0025 };
 export const REACH_CAPS = { popular: 0.5, viral: 0.06, mega: 0.01 };
-export const REACH_MODIFIERS = { trend: 1.5, threeStar: 1.5, spicy: 1.2, hotOrDanger: 1.3, petInPost: 1.2 };
+export const REACH_MODIFIERS = { trend: 1.5, threeStar: 1.5, spicy: 1.2, hot: 1.3, petInPost: 1.2 };
+/** Danger Heat (ADR-090): people talk about you while Hot; in Danger the feed starts hiding you. New people reached. */
+export const DANGER_REACH = 0.8;
 /** Niche strength on reach chances (SD 4.4: Comedy, higher viral chance). */
 export const NICHE_REACH_MULT: Record<string, number> = { Comedy: 2 };
 /** Popular: about 3× ordinary likes. Viral and Mega: a multiple of followers, with a minimum. */
@@ -177,8 +179,11 @@ export const ENGAGEMENT = {
 export const STILL_TRENDING = { days: 2, likesShare: 0.15, followersShare: 0.1 };
 
 // ── Milestone 6 (v0.5): the four new niches' rules (SD 4.4) ──
-/** Gaming strength: livestreams earn donations, from 5K followers, by the stream's hearts. OPEN rate. */
-export const GAMING_DONATIONS = { niche: 'Gaming', perThousandLikes: 10 };
+/**
+ * Livestreams earn donations, from 5K followers, by the stream's hearts. Gaming's strength is a much better rate; the
+ * others earn a little, so two slots never pay nothing (ADR-078). OPEN rates.
+ */
+export const GAMING_DONATIONS = { niche: 'Gaming', perThousandLikes: 10, otherPerThousandLikes: 4 };
 /** Travel: brand pay ×1.25 and Brand deals open one tier early (strength); every post costs this much to make, by tier (weakness). OPEN amounts. */
 export const TRAVEL_RULES = {
   niche: 'Travel',
@@ -210,11 +215,17 @@ export const GAMING_COLLAB_SOUR = { niche: 'Gaming', chance: 0.3 };
 export const TREND_ROTATION = { ownNiche: 1, otherNiche: 0.12 };
 
 /**
- * When trends run (lead, Dec 16, M10 expansion): about twice a month, for a few days each. A trend starts
- * on day 1 of every `everyDays` (days 1 and 15 of a 28-day month) and runs `lastsDays` days; the days
- * between are quiet, with no trend. Before this, a new trend came every three days. SAFE TO EXPERIMENT.
+ * A new player's first days stay calm (lead, Dec 22, ADR-076). Before `newsFrom` only Brian's tutorial speaks:
+ * no messages, offers or badges. The first trend starts on `trendFrom`. SAFE TO EXPERIMENT.
  */
-export const TREND_TIMING = { everyDays: 14, lastsDays: 4 };
+export const FIRST_DAYS = { newsFrom: 3, trendFrom: 5 };
+
+/**
+ * When trends run: once a week, for three days each (v0.9, ADR-078). The first starts on FIRST_DAYS.trendFrom, the next
+ * every `everyDays` after it (days 5, 12, 19 and 26 of a month), each for `lastsDays` days; the days between are quiet.
+ * History: every three days at first; about twice a month from Dec 16, which left Days 9 to 18 empty. SAFE TO EXPERIMENT.
+ */
+export const TREND_TIMING = { everyDays: 7, lastsDays: 3 };
 
 // ── Milestone 7: clothing (M7-07, M7-08, decided Dec 15) ──
 /** The Trendy "New in" rail (SD 6.5): this many Trendy pieces each week, rotating. Brand pieces are always stocked. */

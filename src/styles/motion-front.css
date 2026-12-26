@@ -1,0 +1,68 @@
+/* v0.9 transitions: front screens: title, cold open, creator, the game appearing, cutscenes. Times only from var(--motion-*) tokens; every rule here must also behave with html[data-motion="reduced"] (fades, no movement) and data-motion="off" (instant). */
+
+@keyframes fe-fade { from { opacity: 0; } }
+@keyframes fe-out { to { opacity: 0; } }
+@keyframes fe-rise { from { opacity: 0; transform: translate3d(0, 6px, 0); } }
+
+/* ── 1 · First load: the page opens on a dark cover (index.html's inline style) that fades away once
+   the app is drawn and its fonts are in (FrontCurtain sets data-booted). No white flash, no snap. ── */
+html[data-booted] body::after { animation: fe-out var(--motion-scene) var(--motion-ease-out) forwards; }
+html[data-booted][data-motion='off'] body::after { animation: none; display: none; }
+/* The title's bar comes in with the rest of the title (its menu and wordmark have their own entrances, title.css). */
+.tt-bar { animation: fe-fade var(--motion-scene) var(--motion-ease-out) backwards; }
+
+/* ── 2 · The fade-through curtain between front screens (app/front.ts, story/FrontCurtain.tsx) ──
+   cover: the old screen goes (--motion-scene-out); reveal: the new one comes (--motion-scene).
+   Opacity only, so Reduced looks the same as Full; Off never shows a curtain. */
+.fc { position: fixed; inset: 0; z-index: 80; pointer-events: auto; }
+.fc[data-tone='night'] { background: var(--story-night); }
+.fc[data-tone='dawn'] { background: radial-gradient(90% 80% at 50% 55%, var(--story-flash), color-mix(in srgb, var(--story-flash) 80%, var(--story-party-a))); }
+.fc[data-tone='clear'] { background: transparent; }
+.fc[data-phase='cover'] { animation: fe-fade var(--motion-scene-out) var(--motion-ease-in) both; }
+.fc[data-phase='reveal'] { animation: fe-out var(--motion-scene) var(--motion-ease-out) both; }
+/* The bloom from the bridge lifts slowly, like eyes opening (front.ts waits twice the scene time). */
+.fc[data-tone='dawn'][data-phase='reveal'] { animation-duration: calc(var(--motion-scene) * 2); }
+/* A plain fade (title ↔ game, the creator ↔ title): what is on screen fades over the theme's own background. */
+html[data-curtain='cover'][data-curtain-tone='clear'] .e2 > :not(.scene, .bg, .fc) {
+  opacity: 0; transition: opacity var(--motion-scene-out) var(--motion-ease-in);
+}
+
+/* A window closed at the switch (Settings, the creator) may still be playing its close; it is never seen over the next screen. */
+html[data-curtain='reveal'][data-curtain-tone='clear'] .e2 > .app > .panel { visibility: hidden; }
+
+/* A window opened at the switch behind the night curtain (the cold open → the creator) is already in place when the
+   curtain lifts: the lifting curtain is its entrance. (Duration 0, not animation none, so it doesn't replay afterwards.) */
+html[data-curtain='reveal'][data-curtain-tone='night'] .e2 > .app > :is(.panel, .panel > .wb > *) { animation-duration: 0s; animation-delay: 0s; }
+
+/* ── 3 · The game appears (after Continue, the demo, a loaded save, the cold open, the bridge):
+   bar → status row → Studio → side column → navigation, 50 ms apart. One-shot: front.ts sets
+   data-enter on <html> for the length of the entrance. ── */
+html[data-enter='front'] .e2:not([data-front]) > .app > :is(.bar, .hud, .stage, .side, .nav) {
+  animation: settle-in var(--motion-scene) var(--motion-ease-out) backwards;
+}
+html[data-enter='front'] .e2:not([data-front]) > .app > .hud { animation-delay: 50ms; }
+html[data-enter='front'] .e2:not([data-front]) > .app > .stage { animation-delay: 100ms; }
+html[data-enter='front'] .e2:not([data-front]) > .app > .side { animation-delay: 150ms; }
+html[data-enter='front'] .e2:not([data-front]) > .app > .nav { animation-delay: 200ms; }
+html[data-motion='reduced'][data-enter='front'] .e2:not([data-front]) > .app > :is(.bar, .hud, .stage, .side, .nav) { animation-name: fe-fade; }
+/* Brian waits until the room is in, then speaks. */
+html[data-enter='front'] .tl-card { animation-delay: var(--motion-scene); animation-fill-mode: backwards; }
+
+/* ── 4 · Tier and milestone cutscenes (story/MomentPlayer.tsx): fade in over the game, the picture
+   fades up once drawn (.st-back.is-off, coldopen.css), and fade out before the game goes on. ── */
+.st--moment { animation: fe-fade var(--motion-scene) var(--motion-ease-out) both; }
+.st--moment.is-leaving { animation: fe-out var(--motion-scene-out) var(--motion-ease-in) both; pointer-events: none; }
+
+/* The cutscene has faded itself out: the day flow's leaving copy of a card (motion-flow.css) would show it again. */
+.e2 .flow-ghosts > .st--moment { display: none; }
+
+
+/* ── 6 · The creator's steps: each step's choices fade in (a small rise in Full) ── */
+.creator__body > * { animation: fe-fade var(--motion-tab) var(--motion-ease-out) backwards; }
+html[data-motion='full'] .creator__body > * { animation-name: fe-rise; }
+
+/* ── 7 · The title's theme list closes with a quick fade, as it opens (TitleScreen.tsx) ── */
+.tt-pop.is-leaving { animation: fe-out var(--motion-popover-close) var(--motion-ease-in) both; pointer-events: none; }
+
+/* ── Off: everything here is instant ── */
+html[data-motion='off'] :is(.tt-bar, .creator__body > *, .tt-pop.is-leaving) { animation: none; }

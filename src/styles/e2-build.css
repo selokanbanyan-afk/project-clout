@@ -37,14 +37,18 @@
 .e2 button.well:hover, .e2 button.well[aria-expanded='true'] { box-shadow: inset 0 1px 2px var(--shadow), 0 0 0 2px var(--navc); }
 .e2 .well.warn .sub { color: var(--loss); font-weight: 700; }
 .e2 .well .sub { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
-.e2 .well .delta { animation: e2-delta-in 1.5s ease-out both; }
-.e2 .well .delta.bigd { animation-duration: 3s; }
+.e2 .well .delta { animation: e2-delta-in var(--motion-chip) ease-out both; }
+.e2 .well .delta.bigd { animation-duration: var(--motion-chip-big); }
+/* While a result, event or tally is up the chip stays; when it closes the chip plays again (useChangeFeedback). */
+.e2 .well .delta.held { animation: e2-delta-hold var(--motion-ring) ease-out both; }
+@keyframes e2-delta-hold { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
 .e2 .well.hit.gain { animation: e2-hit-gain .3s ease-out; }
 .e2 .well.hit.loss { animation: e2-hit-loss .3s ease-out; }
 @keyframes e2-delta-in { 0% { opacity: 0; transform: translateY(6px); } 12%, 80% { opacity: 1; transform: none; } 100% { opacity: 0; transform: translateY(-4px); } }
 @keyframes e2-hit-gain { 50% { box-shadow: inset 0 1px 2px var(--shadow), 0 0 0 2px var(--gain), 0 0 0 6px color-mix(in srgb, var(--gain) 35%, transparent); } }
 @keyframes e2-hit-loss { 50% { box-shadow: inset 0 1px 2px var(--shadow), 0 0 0 2px var(--loss), 0 0 0 6px color-mix(in srgb, var(--loss) 35%, transparent); } }
-html[data-motion='reduced'] .e2 .well .delta, html[data-motion='off'] .e2 .well .delta { animation-name: e2-delta-still; }
+html[data-motion='reduced'] .e2 .well .delta:not(.held), html[data-motion='off'] .e2 .well .delta:not(.held) { animation-name: e2-delta-still; }
+html[data-motion='reduced'] .e2 .well .delta.held, html[data-motion='off'] .e2 .well .delta.held { animation: none; }
 html[data-motion='reduced'] .e2 .well.hit, html[data-motion='off'] .e2 .well.hit { animation: none; }
 @keyframes e2-delta-still { 0%, 90% { opacity: 1; } 100% { opacity: 0; } }
 /* The badge shows the player's own picture when they uploaded one */
@@ -54,11 +58,11 @@ html[data-motion='reduced'] .e2 .well.hit, html[data-motion='off'] .e2 .well.hit
 .e2 .badge, .e2 .goals, .e2 .tool { cursor: pointer; }
 .e2 .goals[aria-pressed='true'] { box-shadow: 0 0 0 1px var(--edge-hi), 0 0 0 2px var(--navc); }
 @container app (max-width: 599px) { .e2 .well > .ic.x2 { display: none; } .e2 .well > .ic.s16 { display: inline-block; } }
-@container app (max-height: 479px) { .e2 .well > .ic.x2 { display: none; } .e2 .well > .ic.s16 { display: inline-block; } }
+@container app (max-height: 479px) and (orientation: landscape) { .e2 .well > .ic.x2 { display: none; } .e2 .well > .ic.s16 { display: inline-block; } }
 
 /* ── 5 · Panels ───────────────────────────────────────────── */
 .e2 .panel .wb { overflow-y: auto; }
-.e2 .panel .wh h2 { font-size: 12px; }
+.e2 .panel .wh h2 { font-size: 12px; line-height: 1.5; } /* room for g, y and p: the title was cut at the bottom */
 .e2 .x { cursor: pointer; color: inherit; }
 /* Focus (Team, Home) and the Map take the whole middle band; the Flaunt app is a phone-wide window */
 .e2 .panel--focus, .e2 .panel--map { left: 8px; right: 8px; width: auto; transform: none; }
@@ -86,7 +90,7 @@ html[data-motion='reduced'] .e2 .well.hit, html[data-motion='off'] .e2 .well.hit
   .e2 .veil { top: 100px; bottom: 92px; }
 }
 /* A phone held sideways: a full window beside the rail (layouts board) */
-@container app (max-height: 479px) {
+@container app (max-height: 479px) and (orientation: landscape) {
   .e2 .panel, .e2 .panel--focus, .e2 .panel--map, .e2 .panel--app { left: 96px; right: 6px; top: 6px; bottom: 6px; width: auto; height: auto; transform: none; }
   .e2 .panel.half { top: 6px; bottom: 6px; }
   .e2 .veil { display: none; }
@@ -97,7 +101,7 @@ html[data-motion='reduced'] .e2 .well.hit, html[data-motion='off'] .e2 .well.hit
 .e2 .pop::before { content: ''; position: absolute; top: -7px; left: var(--pop-arrow, 44px); width: 12px; height: 12px; background: var(--surface); transform: rotate(45deg); box-shadow: -2px -2px 0 0 var(--edge); }
 .e2 .pop .link { align-self: flex-start; }
 @container app (max-width: 599px) { .e2 .pop { left: 52px; top: 100px; width: 250px; } .e2 .pop::before { left: 44px; } }
-@container app (max-height: 479px) { .e2 .pop { left: auto; right: 8px; top: 56px; max-height: calc(100% - 64px); overflow: auto; } .e2 .pop::before { content: none; } }
+@container app (max-height: 479px) and (orientation: landscape) { .e2 .pop { max-height: calc(100% - var(--pop-top, 56px) - 8px); overflow: auto; } .e2 .pop::before { content: none; } }
 
 /* ── 7 · Flow cards and dialogs ───────────────────────────── */
 .e2 .flow .wb { overflow-y: auto; }
@@ -122,9 +126,9 @@ html[data-motion='reduced'] .e2 .well.hit, html[data-motion='off'] .e2 .well.hit
 .e2 .mrow { text-align: left; }
 @container app (min-width: 600px) and (min-height: 480px) { .e2 .menu-sheet { display: none; } }
 /* Narrow sideways phones: the wells keep their icons and values; the handle shows in the Menu. */
-@container app (max-height: 479px) and (max-width: 799px) { .e2 .badge .who, .e2 .well .cap { display: none; } }
+@container app (max-height: 479px) and (orientation: landscape) and (max-width: 919px) { .e2 .badge .who, .e2 .well .cap { display: none; } }
 /* Phones held sideways have no browser bar either, so the Menu sits at the right end of the status row (M13-D24, ADR-028). */
-@container app (max-height: 479px) {
+@container app (max-height: 479px) and (orientation: landscape) {
   .e2 .menu { display: inline-flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; width: 48px; flex: none; position: relative; border-radius: 12px; background: var(--plate); box-shadow: var(--moulded); color: var(--color-plate-text); font-size: 11px; font-weight: 700; }
   .e2 .menu i { display: block; width: 16px; height: 2px; border-radius: 1px; background: currentColor; box-shadow: 0 5px 0 currentColor, 0 -5px 0 currentColor; margin: 5px 0 3px; }
   /* Room for it: the Goals chip keeps its trophy and a dot instead of "1 message". */
@@ -177,9 +181,10 @@ html[data-motion='reduced'] .e2 .well.hit, html[data-motion='off'] .e2 .well.hit
   .e2 .panel, .e2 .panel--focus, .e2 .panel--map, .e2 .panel--app { top: calc(var(--sat) + 58px); bottom: calc(var(--sab) + 64px); }
   .e2 .panel.half { top: auto; bottom: calc(var(--sab) + 64px); }
   .e2 .veil { top: calc(var(--sat) + 53px); bottom: calc(var(--sab) + 58px); }
-  .e2 .flow { bottom: var(--sab); }
+  /* Every pop-up card (events, results, mini-games, confirmations) sits in the middle, between the notch and the home bar (lead, Dec 26). */
+  .e2 .flow { top: calc(50% + (var(--sat) - var(--sab)) / 2); max-height: calc(100% - var(--sat) - var(--sab)); }
 }
-@container app (max-height: 479px) {
+@container app (max-height: 479px) and (orientation: landscape) {
   .e2 .panel.half { top: 6px; bottom: 6px; }
 }
 
@@ -192,14 +197,19 @@ html[data-motion='reduced'] .e2 .well.hit, html[data-motion='off'] .e2 .well.hit
 .e2 .app > .veil { position: relative; inset: auto; z-index: 4; grid-row: 2 / -2; grid-column: 1 / -1; background: none; }
 .e2 .app > :is(.panel--focus, .panel--map, .panel--app) { grid-row: 2 / -2; grid-column: 1 / -1; }
 .e2 .app > .panel--app { justify-self: center; width: min(440px, 100%); }
-.e2:is([data-presentation="focus"], [data-presentation="map"], [data-presentation="app"]) :is(.side, .stage) { visibility: hidden; }
+/* What a window replaces stays on screen until the window has covered it (ADR-076): no bare wallpaper in between. */
+.e2:is([data-presentation="focus"], [data-presentation="map"], [data-presentation="app"]) :is(.side, .stage) { visibility: hidden; transition: visibility 0s linear var(--motion-screen); }
 @container app (min-width: 600px) {
-  .e2:is([data-presentation="focus"], [data-presentation="map"], [data-presentation="app"]) .hud { visibility: hidden; }
+  .e2:is([data-presentation="focus"], [data-presentation="map"], [data-presentation="app"]) .hud { visibility: hidden; transition: visibility 0s linear var(--motion-screen); }
 }
+/* Flaunt is narrower than the screen, so what is around it fades away instead of vanishing. */
+.e2[data-presentation="app"] :is(.side, .stage) { opacity: 0; transition: opacity var(--motion-screen) ease, visibility 0s linear var(--motion-screen); }
+@container app (min-width: 600px) { .e2[data-presentation="app"] .hud { opacity: 0; transition: opacity var(--motion-screen) ease, visibility 0s linear var(--motion-screen); } }
+html[data-motion="reduced"] .e2.e2[data-presentation] :is(.side, .stage, .hud) { transition-duration: 120ms, 0s; transition-delay: 0s, 120ms; }
 /* Tablet portrait has no left column: a sheet takes the Studio and day rows; the status rows stay */
-@container app (min-width: 600px) and (max-width: 839px) {
+@container app (min-width: 600px) and (max-width: 839px) and (min-height: 480px) {
   .e2 .app > .panel--sheet { grid-row: 3 / -2; grid-column: 1 / -1; }
-  .e2[data-presentation="sheet"] :is(.side, .stage) { visibility: hidden; }
+  .e2[data-presentation="sheet"] :is(.side, .stage) { visibility: hidden; transition: visibility 0s linear var(--motion-sheet); }
 }
 /* Phone: every panel fills the space between the status row and the navigation, as on the phone boards */
 @container app (max-width: 599px) {
@@ -207,7 +217,7 @@ html[data-motion='reduced'] .e2 .well.hit, html[data-motion='off'] .e2 .well.hit
   .e2 .app > .panel--app { width: auto; justify-self: stretch; }
 }
 /* A phone held sideways: a full window beside the rail */
-@container app (max-height: 479px) {
+@container app (max-height: 479px) and (orientation: landscape) {
   .e2 .app > .panel { position: absolute; left: 96px; right: 6px; top: 6px; bottom: 6px; grid-area: auto; width: auto; justify-self: auto; }
   .e2 .app > .veil { display: none; }
   .e2:is([data-presentation="focus"], [data-presentation="map"], [data-presentation="app"]) .hud { visibility: visible; }
@@ -267,14 +277,15 @@ html[data-motion='reduced'] .e2 .well.hit, html[data-motion='off'] .e2 .well.hit
   .e2 .app { grid-template-areas: "bar bar" "hud hud" "stage day" "nav nav"; grid-template-columns: minmax(0, 1fr) 400px; }
   .e2[data-presentation="sheet"] .app { grid-template-columns: minmax(0, 1fr) 400px; }
   .e2 .app > .panel--sheet { grid-area: day; }
-  .e2[data-presentation="sheet"] .side { display: none; }
+  .e2[data-presentation="sheet"] .side { visibility: hidden; transition: visibility 0s linear var(--motion-sheet); }
 }
 @container app (min-width: 1100px) and (min-height: 480px) {
   .e2 .app { grid-template-columns: minmax(0, 1fr) 460px; }
   .e2[data-presentation="sheet"] .app { grid-template-columns: minmax(0, 1fr) 460px; }
 }
-/* Tablet portrait: the day strip, then the notifications side by side when the screen is tall enough */
-@container app (min-width: 600px) and (max-width: 839px) {
+/* Tablet portrait: the day strip, then the notifications side by side when the screen is tall enough.
+   v0.9 mobile: not on short screens, where these rows overrode the landscape grid (phones held sideways). */
+@container app (min-width: 600px) and (max-width: 839px) and (min-height: 480px) {
   .e2 .app { grid-template-rows: auto auto minmax(260px, 1fr) auto auto; }
   .e2 .side { overflow: visible; }
   .e2 .notes { display: none; }
@@ -295,17 +306,15 @@ html[data-motion='reduced'] .e2 .well.hit, html[data-motion='off'] .e2 .well.hit
   .e2 .ncard .nb b { font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 }
 /* A phone held sideways: the Today card only */
-@container app (max-height: 479px) {
+@container app (max-height: 479px) and (orientation: landscape) {
   .e2 .side { overflow: auto; }
   .e2 .notes { display: none; }
 }
 /* A phone held sideways: the Studio has no room art to size it, so it shares the width with the Today card */
-@container app (max-height: 479px) {
+@container app (max-height: 479px) and (orientation: landscape) {
   .e2 .app { grid-template-columns: 84px minmax(0, 1fr) minmax(0, 1.15fr); }
 }
-@container app (max-height: 479px) {
-  /* the character itself opens Style, so the small stage keeps only the other two shortcuts */
-  .e2 .set__links .slink:first-child { display: none; }
+@container app (max-height: 479px) and (orientation: landscape) {
   .e2.touch .slink { height: 30px; padding: 0 10px; }
 }
 
@@ -318,7 +327,7 @@ html[data-motion='reduced'] .e2 .well.hit, html[data-motion='off'] .e2 .well.hit
 @container app (max-width: 599px) {
   .e2[data-panel="creator"] .app > .panel { position: absolute; inset: var(--sat, 6px) 6px var(--sab, 6px) 6px; grid-area: auto; }
 }
-@container app (max-height: 479px) {
+@container app (max-height: 479px) and (orientation: landscape) {
   .e2[data-panel="creator"] .app > .panel { position: absolute; inset: var(--sat, 6px) 6px var(--sab, 6px) 6px; grid-area: auto; }
 }
 
@@ -334,6 +343,7 @@ html[data-motion='reduced'] .e2 .well.hit, html[data-motion='off'] .e2 .well.hit
 .e2 .rstars__word { font: 400 10px/1 var(--px); letter-spacing: .06em; text-transform: uppercase; white-space: nowrap; }
 .e2 .rstars--3 { background: rgba(255, 210, 63, .22); box-shadow: inset 0 0 0 1px rgba(255, 230, 140, .7), 0 0 16px rgba(255, 210, 63, .45); }
 @container app (max-width: 599px) { .e2 .rstar { font-size: 24px; } }
+/* The pop's timing (.15s, then .18s a star) is also STAR_POP_MS in config/audioConfig.ts (the star dings): change both together. */
 html:not([data-motion="off"]) .e2 .rstar.on { animation: rstar-pop .45s cubic-bezier(.3, 1.6, .5, 1) both; animation-delay: calc(.15s + var(--i) * .18s); }
 @keyframes rstar-pop { from { transform: scale(0) rotate(-40deg); opacity: 0; } to { transform: none; opacity: 1; } }
 @media (prefers-reduced-motion: reduce) { .e2 .rstar.on { animation: none !important; } }
@@ -357,3 +367,15 @@ html:not([data-motion="off"]) .e2 .rstar.on { animation: rstar-pop .45s cubic-be
 .e2 .set--scene .set__links { z-index: 1; }
 /* Preview 17 (Dec 20): the camera hangs in the bottom-left corner of the scene, so the shortcuts go to the right. */
 .e2 .set--scene .set__links { left: auto; right: 10px; align-items: flex-end; }
+
+/* ── ADR-088 · Phones ─────────────────────────────────────── */
+/* The picked tab is as tall as the row it sits in. */
+.e2.e2.touch .tab.on { height: 44px; }
+/* Long-pressing a button or a picture never selects its text (writing boxes still can). */
+.e2.touch { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+.e2.touch :is(input, textarea) { -webkit-user-select: text; user-select: text; }
+/* Small round filters: a finger's worth of room around them. */
+.e2.touch :is(.cs-pill, .shoot-filter, .slink) { position: relative; }
+.e2.touch .cs-pill::before { content: ""; position: absolute; inset: -5px -2px; }
+/* No keyboard, no keyboard hints. */
+@media (pointer: coarse) { .tt-key { display: none; } }

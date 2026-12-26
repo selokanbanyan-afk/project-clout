@@ -1,7 +1,7 @@
 {
   "name": "clout-tycoon",
   "private": true,
-  "version": "0.1.0",
+  "version": "0.9.0",
   "type": "module",
   "scripts": {
     "dev": "vite",
@@ -11,7 +11,8 @@
     "test": "vitest run",
     "simulate": "tsx scripts/simulate.ts",
     "simulate:events": "tsx scripts/simulateEvents.ts",
-    "simulate:economy": "tsx scripts/simulateEconomy.ts"
+    "simulate:economy": "tsx scripts/simulateEconomy.ts",
+    "simulate:styles": "tsx scripts/simulateStyles.ts"
   },
   "dependencies": {
     "react": "^19.3.1",

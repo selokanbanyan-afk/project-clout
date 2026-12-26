@@ -14,6 +14,7 @@
 import { tx } from '../text/language';
 import { REBRAND, SECONDARY_NICHE } from '../config/contentConfig';
 import { SPECIALS_RULES } from '../config/economyConfig';
+import { FAVOUR } from '../config/socialConfig';
 import type { StatChange } from '../data/actions';
 import { NICHES, findNiche } from '../data/niches';
 import { capGain, sizeToCount } from './events';
@@ -23,7 +24,7 @@ import { rivalFor } from './feed';
 import { getFollowers, hasReachedTier } from './selectors';
 import type { ComposerOptions, GameState } from './types';
 
-function open(state: GameState, id: string): GameState {
+export function openSpecial(state: GameState, id: string): GameState {
   return state.specials.includes(id) ? state : { ...state, specials: [...state.specials, id] };
 }
 
@@ -38,6 +39,13 @@ export function canRebrand(state: GameState): boolean {
   return state.player.day >= REBRAND.fromDay && (last === null || state.player.day - last >= REBRAND.everyDays);
 }
 
+/** A Flaunt Duel for that week, with its score to beat. */
+export function openDuel(state: GameState, week: number): GameState {
+  const r = SPECIALS_RULES.duel;
+  const target = Math.round(r.targetBase + Math.random() * r.targetSpread + Math.min(r.targetDayCap, state.player.day / r.targetDayDivisor));
+  return openSpecial({ ...state, weekly: { ...state.weekly, duel: { week, target: Math.min(98, target), done: false } } }, 'duel');
+}
+
 /** Morning: open this week's specials; Expansion and Rebrand when their day comes. */
 export function weeklySpecials(state: GameState): GameState {
   let next = state;
@@ -46,13 +54,12 @@ export function weeklySpecials(state: GameState): GameState {
   const followers = getFollowers(state.player);
   const r = SPECIALS_RULES;
   if (followers >= r.duel.from && next.weekly.duel?.week !== week) {
-    const target = Math.round(r.duel.targetBase + Math.random() * r.duel.targetSpread + Math.min(r.duel.targetDayCap, day / r.duel.targetDayDivisor));
-    next = open({ ...next, weekly: { ...next.weekly, duel: { week, target: Math.min(98, target), done: false } } }, 'duel');
+    next = openDuel(next, week);
   }
-  if (followers >= r.popup.from && next.weekly.popupWeek !== week) next = open(next, 'popup-stall');
-  if (followers >= r.merch.from && next.weekly.merchWeek !== week) next = open(next, 'merch-drop');
-  if (canExpand(next)) next = open(next, 'expansion');
-  if (canRebrand(next)) next = open(next, 'rebrand-reveal');
+  if (followers >= r.popup.from && next.weekly.popupWeek !== week) next = openSpecial(next, 'popup-stall');
+  if (followers >= r.merch.from && next.weekly.merchWeek !== week) next = openSpecial(next, 'merch-drop');
+  if (canExpand(next)) next = openSpecial(next, 'expansion');
+  if (canRebrand(next)) next = openSpecial(next, 'rebrand-reveal');
   // Last week's duel that was never played closes.
   if (next.weekly.duel && next.weekly.duel.week !== week && next.specials.includes('duel')) next = { ...next, specials: next.specials.filter((s) => s !== 'duel') };
   return next;
@@ -73,6 +80,8 @@ export function specialOutcome(state: GameState, id: string, score: number, opti
   const win = score >= r.winScore;
   const income = referenceIncome(state);
   let next = state;
+  // ADR-086: a show a friend got you into is a small one.
+  const show = state.social.favours?.small?.includes(id) ? FAVOUR.smallShowSize : 3;
   switch (id) {
     case 'duel': {
       const duel = state.weekly.duel;
@@ -100,10 +109,19 @@ export function specialOutcome(state: GameState, id: string, score: number, opti
       return { state: next, change: { money }, text: win ? tx('Sold out by lunch. People are asking about a restock.', 'Ludes sebelum makan siang. Udah pada nanya restock.') : tx('900 mugs left. Everyone you know is getting a mug this year.', 'Sisa 900 mug. Tahun ini semua kenalanmu dapat kado mug.') };
     }
     case 'runway-walk':
-      return { state: next, change: win ? sized(state, 3) : sized(state, 1, 1), text: win ? tx('The front row stood up and clapped. Your phone won\'t stop buzzing.', 'Barisan depan berdiri dan tepuk tangan. HP-mu bunyi terus.') : tx('You took a wrong turn and modeled the fire exit. A few people clapped.', 'Kamu salah belok dan jalan catwalk ke pintu darurat. Ada yang tepuk tangan.') };
+      return { state: next, change: win ? sized(state, show) : sized(state, 1, 1), text: win ? tx('The front row stood up and clapped. Your phone won\'t stop buzzing.', 'Barisan depan berdiri dan tepuk tangan. HP-mu bunyi terus.') : tx('You took a wrong turn and modeled the fire exit. A few people clapped.', 'Kamu salah belok dan jalan catwalk ke pintu darurat. Ada yang tepuk tangan.') };
     case 'dance-off': {
       if (win) next = addRapport(next, 'lena', r.danceOffRapport, tx('You won the dance-off together', 'Kalian menang dance-off bareng'));
-      return { state: next, change: win ? sized(state, 3) : sized(state, 1), text: win ? tx('The crowd is chanting your handle. Lena is already planning the next one.', 'Penonton neriakin namamu. Lena udah ngerencanain yang berikutnya.') : tx('You fell, and kept the beat on the way down. People liked the honesty.', 'Kamu jatuh, tapi tetap sesuai ketukan. Orang suka kejujurannya.') };
+      return { state: next, change: win ? sized(state, show) : sized(state, 1), text: win ? tx('The crowd is chanting your handle. Lena is already planning the next one.', 'Penonton neriakin namamu. Lena udah ngerencanain yang berikutnya.') : tx('You fell, and kept the beat on the way down. People liked the honesty.', 'Kamu jatuh, tapi tetap sesuai ketukan. Orang suka kejujurannya.') };
+    }
+    case 'find-pet': {
+      // The pet that ran away in debt comes home. Not found: the search stays open for another try.
+      const pet = state.owned.lostPet;
+      if (!pet) return null;
+      if (!win) return { state: openSpecial(next, 'find-pet'), change: {}, text: tx('You found paw prints, and then more paw prints. Look again when you have a free slot.', 'Kamu nemu jejak kaki, terus jejak kaki lagi. Cari lagi kalau ada slot kosong.') };
+      const { lostPet: _, ...owned } = state.owned;
+      const back = owned.pets.some((p) => p.species === pet.species) ? owned.pets : [...owned.pets, pet];
+      return { state: { ...next, owned: { ...owned, pets: back } }, change: {}, text: tx('Your pet is home, acting like nothing happened.', 'Peliharaanmu pulang, gayanya kayak nggak terjadi apa-apa.') };
     }
     case 'expansion': {
       const pick = options.nicheChoice && options.nicheChoice !== state.player.niche ? options.nicheChoice : null;
@@ -128,7 +146,7 @@ export function specialOutcome(state: GameState, id: string, score: number, opti
           niche2: swap ? state.player.niche : state.player.niche2 === to ? null : state.player.niche2,
           rebrand: { lastDay: day, rebuildUntil: day + c.rebuildDays, rebuildMult: c.rebuildMult },
         },
-        trend: { tag: findNiche(to).trendPool[0], dayOfTrend: 1 },
+        trend: { ...state.trend, tag: findNiche(to).trendPool[0], dayOfTrend: 1 },
       };
       return { state: next, change: { fans: -leave, haters: toHaters, heat: c.heat, trouble: 'Outrage' }, text: swap ? tx(`${findNiche(to).name} is now your main niche.`, `${findNiche(to).name} sekarang niche utamamu.`) : tx(`You're a ${findNiche(to).name} creator now. Winning people back takes ${c.rebuildDays} days.`, `Kamu sekarang kreator ${findNiche(to).name}. Butuh ${c.rebuildDays} hari buat ngumpulin penonton lagi.`) };
     }

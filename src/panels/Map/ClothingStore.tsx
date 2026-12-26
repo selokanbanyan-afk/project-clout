@@ -11,17 +11,17 @@ import { tx } from '../../text/language';
 import { term } from '../../text/terms';
 import { useMemo, useState } from 'react';
 import { useGameState } from '../../app/useGameState';
-import { CharacterView } from '../../character/CharacterView';
 import { ItemPic, bodyFor } from '../../character/ItemPic';
 import { Icon } from '../../components/Icon';
-import { kitWardrobe } from '../../data/character';
 import { ACCESSORY_PARTS, CLOTHING, GRADES, PART_NAMES, WARDROBE_SLOTS, fitsBody, inStock, wearKey, type ClothingItem } from '../../data/clothing';
 import { SHOP_PICTURES } from '../../data/shopPictures.js';
 import { hasReachedTier, itemRidesTrend } from '../../game/selectors';
 import { buyClothing, storePrice } from '../../game/shopping';
 import { equip } from '../../game/style';
 import { SaleNote } from './SaleNote';
-import { Gel, Glass, Pill, ShopHeader, ShopPic, money } from './shopKit';
+import { TRY_ON } from '../../data/shopStages';
+import { Gel, Glass, Pill, ShopHeader, ShopPic, ShopScene, Price } from './shopKit';
+import { STORE_SCENE } from '../../data/sceneMap';
 
 type Filter = 'All' | 'Basic' | 'New in' | 'Trendy' | 'Designer' | 'Couture' | 'Owned';
 const FILTERS: Filter[] = ['All', 'Basic', 'New in', 'Trendy', 'Designer', 'Couture', 'Owned'];
@@ -94,24 +94,20 @@ export function ClothingStore({ onBack }: { onBack: () => void }) {
     <>
       <ShopHeader title={tx('Clothing Stores', 'Toko baju')} onBack={onBack}>
         <SaleNote store="clothing" />
-        <Glass icon="star">{tx('Trending', 'Lagi tren')} <span className="cs-tag cs-hot">#{state.trend.tag}</span></Glass>
+        {state.trend.tag && <Glass icon="star">{tx('Trending', 'Lagi tren')} <span className="cs-tag cs-hot">#{state.trend.tag}</span></Glass>}
       </ShopHeader>
       <div className="cs-main">
         <div className="cs-win cs-left">
-          <div className="cs-stage">
-            <img className="cs-backdrop" style={{ ['--focus' as string]: '32%' }} alt="" src={`${import.meta.env.BASE_URL}shops/scenes/boutique.png`} />
-            <div className="cs-figure">
-              <CharacterView look={state.look} wardrobe={kitWardrobe(worn)} activity={{ kind: 'idle' }} scale={1} label={tryOn ? tx('You, trying this on', 'Kamu, lagi coba baju ini') : tx('Your outfit', 'Bajumu')} />
-            </div>
+          <ShopScene place={STORE_SCENE.clothing} label={tryOn ? tx('You, trying this on in the boutique', 'Kamu, lagi coba baju ini di butik') : tx('You in the boutique', 'Kamu di butik')} pose={TRY_ON.pose} offset={TRY_ON.offset} wardrobe={worn}>
             <div className="cs-over" style={{ left: 12, top: 12 }}><Glass icon="star">{tryOn ? tx('Trying on', 'Lagi dicoba') : tx('Your outfit', 'Bajumu')}</Glass></div>
-          </div>
+          </ShopScene>
           <div className="cs-body">
             <div className="cs-fit">
               {wornItems.length ? wornItems.map((c) => (
                 <button key={c.id} type="button" className={`cs-it cs-g-${c.grade} ${own(c) ? 'cs-own' : ''}`} onClick={() => tryPiece(c)} title={tx(`Take off ${c.name}`, `Lepas ${c.name}`)}>
                   <div className="cs-pic" style={{ ['--pic' as string]: '52px' }}><Picture c={c} body={state.look.body} /></div>
                   <div className="cs-nm cs-one">{c.name}</div>
-                  <div className="cs-ft"><span className="cs-pr">{own(c) ? <><Icon name="check" size={12} />{tx('Owned', 'Punya')}</> : money(price(c))}</span></div>
+                  <div className="cs-ft">{own(c) ? <span className="cs-pr"><Icon name="check" size={12} />{tx('Owned', 'Ada')}</span> : <Price n={price(c)} />}</div>
                 </button>
               )) : <p className="cs-mu">{tx('Pick something to try on.', 'Pilih baju untuk dicoba.')}</p>}
             </div>
@@ -167,7 +163,7 @@ export function ClothingStore({ onBack }: { onBack: () => void }) {
                       <div className="cs-nm">{c.name}</div>
                       <div className={`cs-stl ${hot(c) ? 'cs-hot' : ''}`}>#{hot(c) ? state.trend.tag : term(c.style.toLowerCase())}</div>
                       <div className="cs-ft">
-                        <span className="cs-pr">{own(c) ? <><Icon name="check" size={13} />{tx('Owned', 'Punya')}</> : money(price(c))}</span>
+                        {own(c) ? <span className="cs-pr"><Icon name="check" size={13} />{tx('Owned', 'Ada')}</span> : <Price n={price(c)} />}
                         <span className="cs-sp" />
                         {!stocked(c) && !own(c) && <span className="cs-mu" style={{ fontSize: 11 }}>{tx('Not this week', 'Minggu ini kosong')}</span>}
                       </div>

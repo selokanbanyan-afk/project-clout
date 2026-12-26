@@ -25,11 +25,13 @@ import type { StatChange } from './actions';
 import { EVENT_LIBRARY } from './eventLibrary';
 import { JOB_EVENTS } from './jobEvents';
 import { CONTENT_EVENTS } from './contentEvents';
+import { CALLBACK_EVENTS } from './callbacks';
+import { FLAUNTIES_EVENTS } from './flaunties';
 
 export type EventCategory = 'scheduled' | 'stat' | 'chance';
 
 export const EVENT_PRIORITY: Record<EventCategory, number> = { scheduled: 1, stat: 2, chance: 3 };
-export const EVENT_CATEGORY_LABEL: Record<EventCategory, string> = { scheduled: tx('Scheduled', 'Terjadwal'), stat: tx('Stat-triggered', 'Dari statistik'), chance: tx('Chance', 'Kebetulan') };
+export const EVENT_CATEGORY_LABEL: Record<EventCategory, string> = { scheduled: tx('On the calendar', 'Ada di kalender'), stat: tx('Because of you', 'Gara-gara kamu'), chance: tx('Out of the blue', 'Tiba-tiba') };
 
 /** Fans and haters as sizes: 1 small, 2 medium, 3 large; negative is a loss (▼). */
 export type OutcomeSize = { fans?: number; haters?: number };
@@ -81,6 +83,8 @@ export type GameEvent = {
   cast: string;
   /** The player's face on the card. */
   expression: string;
+  /** Why it is here: the past choice that brought it back, shown on the card (data/callbacks.ts). */
+  because?: string;
   sticky?: boolean;
   /** Choices the player can't take are hidden instead of shown locked (SD 8.4: the lifeline's choices are "shown to" some players). */
   hideLocked?: boolean;
@@ -95,6 +99,8 @@ export type GameEvent = {
   niche?: string;
   needsFlag?: string;
   notFlag?: string;
+  /** The Flaunties (data/flaunties.ts): how many "vote:" flags the player has. */
+  needsVotes?: { atLeast?: number; below?: number };
   /** 'once' ever, once a 'season', or a cooldown in days. Chance events default to the chance cooldown. */
   repeat?: 'once' | 'season' | number;
   /** Content events: the content type id. These play only after posting that type (contentCheck). */
@@ -201,14 +207,14 @@ const CORE_EVENTS: GameEvent[] = [
   },
   {
     id: 'lifeline', category: 'stat', title: tx('A last-ditch lifeline', 'Pertolongan terakhir'), cast: tx('Whoever still picks up', 'Siapa pun yang masih angkat telepon'),
-    expression: 'Upset', story: tx('Five days in debt. Someone is willing to help. Who it is depends on your reputation and your Heat.', 'Lima hari berutang. Ada yang mau menolong. Siapa orangnya tergantung reputasi dan Heat-mu.'), sticky: true, hideLocked: true,
+    expression: 'Upset', story: tx('Five days in debt. Your phone has stopped ringing. Then, for once, it rings.', 'Lima hari berutang. HP-mu sudah lama tidak bunyi. Lalu, tumben, bunyi.'), sticky: true, hideLocked: true,
     choices: [
       { label: tx('Call friends and family', 'Hubungi teman dan keluarga'), outcome: tx('Debt cleared. Nobody makes you feel bad about it. They\'ll want a favor later.', 'Utang lunas. Tak ada yang menyindir. Nanti mereka akan minta tolong balik.'), change: {}, clearDebt: true, flag: 'favour:family', requires: ['Beloved', 'Relatable'] },
       { label: tx('Start a fan fundraiser', 'Buka donasi fans'), outcome: tx('Debt cleared: fans chip in. Others ask where the money went, and some of them stay to keep asking.', 'Utang lunas berkat patungan fans. Yang lain tanya uangnya ke mana, dan sebagian betah bertanya terus.'), change: {}, size: { haters: 1 }, clearDebt: true, requires: ['Beloved', 'Relatable'], heatMax: 74 },
       { label: tx("Take Yin's shady deal", "Ambil tawaran Yin"), outcome: tx('Debt cleared. "We\'ll talk," says Yin, about what you owe him now.', 'Utang lunas. "Nanti kita ngobrol," kata Yin, soal utang budimu.'), change: {}, clearDebt: true, flag: 'favour:yin', requires: ['Controversial', 'Infamous'] },
       { label: tx('Call a loan shark', 'Pinjam ke rentenir'), outcome: tx('Debt cleared, with interest to come. They didn\'t ask for your address. They read it to you.', 'Utang lunas, bunganya menyusul. Mereka tidak tanya alamatmu. Mereka yang menyebutkannya.'), change: { heat: DEBT.loanSharkLegalHeat, trouble: 'Legal' }, clearDebt: true, flag: 'loan:shark', requires: ['Controversial', 'Infamous'], heatMin: 50 },
       { label: tx('Sell your story', 'Jual ceritamu'), outcome: tx('Debt cleared by a tabloid tell-all. Everyone in it is furious, and everyone else is reading it.', 'Utang lunas dari wawancara buka-bukaan. Semua yang disebut marah, sisanya sibuk membaca.'), change: { heat: DEBT.sellStoryOutrage, trouble: 'Outrage' }, clearDebt: true, requires: ['Infamous'], heatMin: 50 },
-      { label: tx('Refuse help', 'Tolak bantuan'), outcome: tx('You\'re on your own. A refused lifeline counts as used.', 'Kamu jalan sendiri. Bantuan yang ditolak tetap dihitung terpakai.'), change: {} },
+      { label: tx('Refuse help', 'Tolak bantuan'), outcome: tx('You put the phone down. Nobody calls twice.', 'Kamu tutup teleponnya. Tak ada yang menelepon dua kali.'), change: {} },
     ],
   },
   {
@@ -259,7 +265,7 @@ const CORE_EVENTS: GameEvent[] = [
   },
 ];
 
-export const EVENTS: GameEvent[] = [...CORE_EVENTS, ...EVENT_LIBRARY, ...JOB_EVENTS, ...CONTENT_EVENTS];
+export const EVENTS: GameEvent[] = [...CORE_EVENTS, ...EVENT_LIBRARY, ...JOB_EVENTS, ...CONTENT_EVENTS, ...CALLBACK_EVENTS, ...FLAUNTIES_EVENTS];
 
 export function findEvent(id: string): GameEvent | undefined {
   return EVENTS.find((e) => e.id === id);
@@ -277,7 +283,19 @@ export type ScheduleEntry = { id: string; season: 'Spring' | 'Summer' | 'Autumn'
 export const SCHEDULE: ScheduleEntry[] = [
   { id: 'welcome', season: 'Spring', day: 1, fromYear: 1, toYear: 1 },
   { id: 'new-year', season: 'Spring', day: 1, fromYear: 2 },
+  // The Flaunties (v0.9, ADR-078): something planned every day from 12 to 20, in the first year only.
+  { id: 'flaunties-nominated', season: 'Spring', day: 12, fromYear: 1, toYear: 1 },
+  { id: 'flaunties-posters', season: 'Spring', day: 13, fromYear: 1, toYear: 1 },
   { id: 'valentines', season: 'Spring', day: 14, fromYear: 1 },
+  { id: 'flaunties-cupcakes', season: 'Spring', day: 15, fromYear: 1, toYear: 1 },
+  { id: 'flaunties-radio', season: 'Spring', day: 16, fromYear: 1, toYear: 1 },
+  { id: 'flaunties-outfit', season: 'Spring', day: 17, fromYear: 1, toYear: 1 },
+  { id: 'flaunties-poll', season: 'Spring', day: 18, fromYear: 1, toYear: 1 },
+  { id: 'flaunties-won', season: 'Spring', day: 19, fromYear: 1, toYear: 1 },
+  { id: 'flaunties-lost', season: 'Spring', day: 19, fromYear: 1, toYear: 1 },
+  { id: 'flaunties-bought', season: 'Spring', day: 19, fromYear: 1, toYear: 1 },
+  // Fashion has its Fashion Week on Day 20.
+  ...['Comedy', 'Gaming', 'Travel', 'Sport'].map((niche): ScheduleEntry => ({ id: 'flaunties-after', season: 'Spring', day: 20, fromYear: 1, toYear: 1, niche })),
   { id: 'spring-fashion-week', season: 'Spring', day: 20, fromYear: 1, niche: 'Fashion' },
   { id: 'halloween', season: 'Autumn', day: 28, fromYear: 1 },
   { id: 'mega-sale', season: 'Winter', day: 7, fromYear: 1 },

@@ -3,6 +3,9 @@
 // two-shot build:
 //   - Autosave: the game is written to the browser after every
 //     change, so closing the tab never loses more than a click.
+//   - Not in the middle of an activity (ADR-089): while a mini-game, a
+//     hangout or an outing is being played, the save stays as it was
+//     before it, so Continue goes back to the start of the slot.
 //   - Morning backup: when a new day starts, the previous save is
 //     kept as a backup ("Load this morning's backup" undoes a day).
 //   - Save codes: the whole game as one line of text to copy and
@@ -17,7 +20,8 @@ import { tx } from '../text/language';
 import { MAYA_LOOK, lookFromLegacy, lookFromV06, normalizeLook } from '../data/character';
 import { DEMO_CREATOR } from '../config/gameConfig';
 import { getState, initialSocial, subscribe, updateState, withDefaults } from './store';
-import { resetGame } from './commands';
+import { loadGame, resetGame, stepBack } from './commands';
+import { hangoutWaits } from './hangouts';
 import { grantPull } from './shopping';
 import { VAN_POOL } from '../data/vanPool.js';
 import { firstSkin, poolItem, vanItemId } from '../data/vanItems';
@@ -28,9 +32,13 @@ import { findHome } from '../data/homes';
 import { findFurniture } from '../data/furniture';
 import { findClothing, wearKey } from '../data/clothing';
 import { fitPieces } from './home';
+import { STAFF_ROSTER } from '../data/staffRoster';
+import type { StaffMember } from '../data/team';
+import { staffTonight } from './team';
+import { staffInRole } from './staff';
 
 /** Bump this when the shape of the saved state changes, and add a step to `migrate`. */
-export const SAVE_VERSION = 16;
+export const SAVE_VERSION = 18;
 export const SAVE_KEY = 'clout-tycoon/save';
 export const BACKUP_KEY = 'clout-tycoon/backup';
 const CODE_PREFIX = 'CT';
@@ -249,7 +257,34 @@ function migrate(file: SaveFile): SaveFile {
     };
     next.v = 16;
   }
+  if (next.v < 17) {
+    // v17 (Dec 21, Team roster): staff carry the roster person they are (personId), for their picture.
+    // Older hires keep their name, tier and numbers. One whose name, tier and role match a roster person
+    // becomes that person (same name, so nothing visibly changes but the face); the rest (and the bots)
+    // keep the plain portrait.
+    const s = next.state as any;
+    const team = (s.owned?.team ?? []).map((m: StaffMember) => {
+      if (m.personId) return m;
+      const p = STAFF_ROSTER.find((r) => r.name === m.name && r.tier === m.tier && r.roles.includes(m.role));
+      return p ? { ...m, personId: p.id } : m;
+    });
+    next.state = { ...s, owned: { ...s.owned, team } };
+    next.v = 17;
+  }
+  if (next.v < 18) {
+    // v18 (Dec 23, ADR-079): no more setting a box aside to film; any box in storage can be filmed. One set aside goes back.
+    const s = next.state as any;
+    const { toFilm, ...van } = s.van ?? {};
+    if (toFilm) van.boxes = { ...van.boxes, [toFilm]: (van.boxes?.[toFilm] ?? 0) + 1 };
+    next.state = { ...s, van };
+    next.v = 18;
+  }
   return next;
+}
+
+/** v0.9 (ADR-083): a Moderator covers tonight from the moment they are hired; saves from before that get tonight covered too. */
+function withTonightStaffed(state: GameState): GameState {
+  return staffInRole(state, 'Moderator') && state.flow.phase === 'idle' ? { ...state, day: staffTonight(state.day) } : state;
 }
 
 /** Read a save file's text back into a game, or null if it isn't one. */
@@ -260,7 +295,8 @@ export function deserialize(text: string): GameState | null {
     if (file.v > SAVE_VERSION) return null;
     const state = migrate(file).state;
     if (!state.player || typeof state.player.day !== 'number') return null;
-    return withDefaults(state);
+    // A save from before ADR-089, or a save code, can be from the middle of a mini-game: back to the start of its slot.
+    return withTonightStaffed(stepBack(withDefaults(state)));
   } catch {
     return null;
   }
@@ -272,10 +308,28 @@ let lastDaySaved: number | null = null;
 let lastWriteOk = true;
 
 /**
+ * Is an activity being played right now: a mini-game, moderating by hand, an outing's or a hangout's choice?
+ * Once it is over and paid (the result card), it counts.
+ */
+export function midActivity(state: GameState): boolean {
+  const { flow } = state;
+  return flow.phase === 'minigame' || flow.phase === 'moderating' || flow.phase === 'outing'
+    || (flow.phase === 'result' && Boolean(flow.result.hangout && hangoutWaits(flow.result.hangout)));
+}
+
+/** The title screen's Continue: a game left in the middle of an activity goes back to the start of that slot. */
+export function resumeGame(): void {
+  if (!midActivity(getState())) return;
+  loadGame(loadSave() ?? stepBack(getState()));
+}
+
+/**
  * Write the game. On the first save of a new day, the save that was
  * there (last night's) becomes the backup first.
  */
 export function autosave(state: GameState): boolean {
+  // The last save is the start of this slot: leave it (ADR-089).
+  if (midActivity(state)) return lastWriteOk;
   const day = state.player.day;
   if (lastDaySaved !== null && day > lastDaySaved) {
     const previous = storage.get(SAVE_KEY);

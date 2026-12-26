@@ -19,6 +19,19 @@ import type { LocationId } from './locations';
 
 export type CommentKind = 'fan' | 'hater' | 'bot';
 
+/** The kinds Comment Check sorts (public/minigames/src/comment-check.js): two kinds of fan, two kinds of hater, bots. */
+export type DutyKind = 'fan' | 'ask' | 'critic' | 'troll' | 'bot';
+const ASKS = /^(where|what|how (do|did|long|much)|which|when|gimana|kapan|di mana|berapa)\b|\?+["\s]*$/i;
+/** Nothing to answer in these: only an insult. Both languages, since a post keeps the language it was written in. */
+const ONLY_INSULTS = /who asked|ratio|\bmid\b|nobody:|embarrassing|audacity|idiot|unfollow|get a job|clout chasing|bring back shame|cousin does this|your peak|two weeks|that's it|wasting my data|siapa yang nanya|b aja|cari kerja|pansos|rasa malu|sepupu gue|puncak karier|dua minggu|gitu doang|kuota gue/i;
+
+/** Which kind a real comment is in Comment Check: a fan with a question, a critic to win over, or a troll to block. */
+export function dutyKind(c: { kind: CommentKind; text: string }): DutyKind {
+  if (c.kind === 'fan') return ASKS.test(c.text) ? 'ask' : 'fan';
+  if (c.kind === 'hater') return ONLY_INSULTS.test(c.text) ? 'troll' : 'critic';
+  return 'bot';
+}
+
 /** Who writes: a handle is matched to a line by the post, so the same person says different things. */
 export const COMMENTERS: Record<CommentKind, string[]> = {
   fan: [
@@ -36,6 +49,10 @@ export const COMMENTERS: Record<CommentKind, string[]> = {
 
 export const COMMENTS: Record<CommentKind, string[]> = {
   fan: [
+    tx('what do you use to edit', 'ngeditnya pakai apa?'),
+    tx('where do you even find the time', 'gimana caranya bisa seproduktif ini'),
+    tx('how long did this take you', 'berapa lama bikinnya'),
+    tx('when is the next one', 'di mana belajar kayak gini, serius nanya'),
     tx('no because this ATE', 'gila sih ini KEREN BANGET'),
     tx('saved this so fast', 'langsung gue save'),
     tx('ok i was having a bad day and then this', 'tadi bad mood, liat ini langsung mendingan'),

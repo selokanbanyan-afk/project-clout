@@ -9,7 +9,8 @@
 
 import { DAY_SLOTS, DAYS_PER_WEEK } from '../config/gameConfig';
 import { actionName } from '../data/actions';
-import { calendar, getDailyFixedCosts, getHouseholdTax, getWeeklyCosts, livingCostPerSlot } from '../game/selectors';
+import { jobTitle } from '../data/jobGrades';
+import { calendar, getDailyFixedCosts, getHouseholdTax, getTier, getWeeklyCosts, livingCostPerSlot } from '../game/selectors';
 import type { GameState } from '../game/types';
 import { tx } from '../text/language';
 
@@ -44,12 +45,16 @@ export function cashLedger(state: GameState): LedgerRow[] {
   let accounted = day.start.money;
   for (const entry of day.log) {
     if (!entry.money) continue;
-    rows.push({ label: `${actionName(entry.actionId)}${entry.mode === 'auto' ? tx(' · auto', ' · otomatis') : ''}`, amount: entry.money, kind: 'change' });
+    rows.push({ label: `${jobTitle(entry.actionId, getTier(player), actionName(entry.actionId))}${entry.mode === 'auto' ? tx(' · auto', ' · otomatis') : ''}`, amount: entry.money, kind: 'change' });
     accounted += entry.money;
   }
   if (day.contractPay) {
     rows.push({ label: tx('Brand contracts', 'Kontrak brand'), amount: day.contractPay, kind: 'change' });
     accounted += day.contractPay;
+  }
+  if (day.royalties) {
+    rows.push({ label: tx('Royalties from old posts', 'Royalti dari post lama'), amount: day.royalties, kind: 'change' });
+    accounted += day.royalties;
   }
   rows.push({ label: tx('Living costs so far', 'Biaya hidup sejauh ini'), amount: day.livingCosts ? -day.livingCosts : 0, kind: 'change' });
   accounted -= day.livingCosts;

@@ -299,7 +299,7 @@
 @container app (min-width: 600px) and (max-width: 999px) and (min-height: 480px) {.sx .rel { left: 0; right: 0; margin-inline: auto; width: min(560px, 100% - 32px); max-height: 78%; }
 
 }
-@container app (max-height: 479px) {.sx .rel { left: auto; right: 0; top: 0; bottom: 0; width: min(400px, 60%); max-height: none; margin: 0;
+@container app (max-height: 479px) and (orientation: landscape) {.sx .rel { left: auto; right: 0; top: 0; bottom: 0; width: min(400px, 60%); max-height: none; margin: 0;
          border-radius: 18px 0 0 18px; border-bottom: 1.5px solid var(--color-border); border-right: 0; }
 .sx .rel__grip { display: none; }
 
@@ -339,7 +339,7 @@
 [data-motion="reduced"] .sx .rel, [data-motion="reduced"] .sx .stage__scrim { transition: opacity 120ms linear; }
 [data-motion="off"] .sx .rel, [data-motion="off"] .sx .stage__scrim, [data-motion="off"] .sx .btn, [data-motion="off"] .sx .bubble { transition: none; animation: none; }
 /* Phone landscape: replies sit side by side so the conversation stays visible */
-@container app (max-height: 479px) {.sx .replies { flex-direction: row; flex-wrap: wrap; padding: 8px 12px; }
+@container app (max-height: 479px) and (orientation: landscape) {.sx .replies { flex-direction: row; flex-wrap: wrap; padding: 8px 12px; }
 .sx .replies__label { flex-basis: 100%; }
 .sx .reply { flex: 1 1 0; min-width: 0; padding: 4px 8px; }
 

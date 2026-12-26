@@ -8,7 +8,9 @@ import { FOLLOWER_TIERS } from '../config/gameConfig';
 import { MINIGAME_DIFFICULTY, STAR_THRESHOLDS, TWIST_RULES } from '../config/contentConfig';
 import { ACTION_GAME, GAME_TWISTS, RANKS, TWISTS, type GameId, type TwistId } from '../data/minigames';
 import { traitValue } from '../data/traits';
+import { CARRY } from '../config/slotConfig';
 import { getTier } from './selectors';
+import { carryNow } from './slots';
 import type { GameState, Mastery } from './types';
 
 export function gameFor(actionId: string): GameId | undefined {
@@ -21,7 +23,9 @@ export function difficulty(state: GameState, game: GameId): number {
   const tier = FOLLOWER_TIERS.findIndex((t) => t.name === getTier(state.player));
   const plays = state.progress?.mastery[game]?.plays ?? 0;
   const raw = tier * d.perTier + plays * d.perPlay + Math.min(d.dayCap, state.player.day * d.perDay);
-  return Math.max(0, Math.min(1, raw - traitValue('easierGames', state.player.trait, 0)));
+  // v0.9 (ADR-087): straight after a coffee, the next game is a step easier.
+  const coffee = carryNow(state)?.kind === 'coffee' ? CARRY.coffee.easier : 0;
+  return Math.max(0, Math.min(1, raw - traitValue('easierGames', state.player.trait, 0) - coffee));
 }
 
 /** A small stable hash: the same day, game and creator always give the same twist. */

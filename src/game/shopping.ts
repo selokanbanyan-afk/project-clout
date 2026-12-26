@@ -22,6 +22,7 @@ import { updateState } from './store';
 import { firstSkin, poolAccessory, poolItem, vanThing } from '../data/vanItems';
 import { VAN_SWAP_COST, rollPet, rollVanBox, type VanFind } from './vanRules.js';
 import { bumpStat } from './progress';
+import { seededRng, type Rng } from './rng';
 import type { GameState, OwnedPet, Van } from './types';
 
 /** Milestone 7: is today Mega Sale Day (Winter 7)? */
@@ -53,7 +54,7 @@ export function buyClothing(id: string): void {
     if (!fitsBody(item, state.look.body)) return withToast(state, tx(`${item.name} isn't made for your body.`, `${item.name} nggak ada ukuran untuk tubuhmu.`));
     const paid = pay(state, storePrice(state, 'clothing', item.price));
     if (!paid) return withToast(state, tx('Not enough money.', 'Uangnya belum cukup.'));
-    return withToast(bumpStat({ ...paid, wardrobe: { ...paid.wardrobe, owned: [...paid.wardrobe.owned, id] } }, 'clothes'), tx(`${item.name} is in your wardrobe. Click your character to wear it.`, `${item.name} masuk ke lemarimu. Klik karaktermu untuk memakainya.`));
+    return withToast(bumpStat({ ...paid, wardrobe: { ...paid.wardrobe, owned: [...paid.wardrobe.owned, id] } }, 'clothes'), tx(`${item.name} is in your wardrobe. Open Style to wear it.`, `${item.name} masuk ke lemarimu. Buka Gaya untuk memakainya.`));
   });
 }
 
@@ -105,7 +106,7 @@ export function buyBox(tierId: string): void {
     const paid = pay(state, tier.price);
     if (!paid) return withToast(state, tx('Not enough money.', 'Uangnya belum cukup.'));
     const boxes = { ...paid.van.boxes, [tierId]: (paid.van.boxes[tierId] ?? 0) + 1 };
-    return withToast({ ...paid, van: { ...paid.van, boxes } }, tx(`You got a ${tier.name} box. Open it here, or film it as Unboxing content.`, `Kamu dapat kotak ${tier.name}. Buka di sini, atau rekam jadi konten Unboxing.`));
+    return withToast({ ...paid, van: { ...paid.van, boxes } }, tx(`${tier.name} box in storage. Open it, or film it.`, `Kotak ${tier.name} disimpan. Buka, atau rekam.`));
   });
 }
 
@@ -186,21 +187,43 @@ export function openFindState(state: GameState, tierId: string, rng: () => numbe
   return { ...next, van: { ...next.van, counters: { ...next.van.counters, [tierId]: find.counter } } };
 }
 
+/**
+ * The random numbers for filming a box from storage (v0.8, Mystery Box): fixed by the day, the slot, the box and
+ * what the Van has counted so far, so the mini-game can show the find before the action opens the box, and the
+ * find it shows is the one you get. Nothing new is saved.
+ */
+export function filmRng(state: GameState, tierId: string): Rng {
+  const counter = state.van.counters[tierId] ?? { sinceEpic: 0, sinceLegendary: 0 };
+  const key = `${state.player.day}|${state.day.slotIndex}|${tierId}|${counter.sinceEpic}|${counter.sinceLegendary}|${state.van.collection.length}|${state.van.tokens}`;
+  let h = 2166136261;
+  for (let i = 0; i < key.length; i++) h = Math.imul(h ^ key.charCodeAt(i), 16777619);
+  return seededRng(h >>> 0);
+}
+
+/** The boxes in storage, cheapest first. */
+export function keptBoxes(state: GameState): string[] {
+  return BOX_TIERS.filter((t) => (state.van.boxes[t.id] ?? 0) > 0).map((t) => t.id);
+}
+
+/** The box an Unboxing opens: the one picked if it is in storage, else the cheapest there (null = none). */
+export function boxToFilm(state: GameState, boxId?: string): string | null {
+  const kept = keptBoxes(state);
+  return boxId && kept.includes(boxId) ? boxId : kept[0] ?? null;
+}
+
+/** What filming a box will find (read only: the action opens it with the same numbers). */
+export function filmedFind(state: GameState, boxId?: string): VanFind | null {
+  const tierId = boxToFilm(state, boxId);
+  if (!tierId) return null;
+  const counter = state.van.counters[tierId] ?? { sinceEpic: 0, sinceLegendary: 0 };
+  return rollVanBox(tierId, counter, vanOwned(state), filmRng(state, tierId));
+}
+
 /** Open a box privately: no slot (SD 6.9). */
 export function openBox(tierId: string): void {
   updateState((state) => {
     if (!state.van.boxes[tierId]) return state;
     return openFindState({ ...state, van: { ...state.van, boxes: { ...state.van.boxes, [tierId]: state.van.boxes[tierId] - 1 } } }, tierId);
-  });
-}
-
-/** Buy a box and open it at once (the lead, Dec 19: the page has both, open now or keep to film). */
-export function buyAndOpenBox(tierId: string): void {
-  updateState((state) => {
-    if (!vanOpen(state)) return withToast(state, SHUT);
-    const paid = pay(state, findBoxTier(tierId).price);
-    if (!paid) return withToast(state, tx('Not enough money.', 'Uangnya belum cukup.'));
-    return openFindState(paid, tierId);
   });
 }
 
@@ -247,15 +270,6 @@ export function togglePetAccessory(species: string, accessory: string): void {
 
 /** How many accessories one pet can wear. */
 export const PET_ACCESSORIES_MAX = 2;
-
-/** Set a box aside to film as Unboxing content (one slot, in the Action tab). */
-export function filmBox(tierId: string): void {
-  updateState((state) => {
-    if (!state.van.boxes[tierId] || state.van.toFilm) return state;
-    const boxes = { ...state.van.boxes, [tierId]: state.van.boxes[tierId] - 1 };
-    return withToast({ ...state, van: { ...state.van, boxes, toFilm: tierId } }, tx('Ready to film: Action → Content → Unboxing.', 'Siap direkam: Action → Konten → Unboxing.'));
-  });
-}
 
 export function clearLastPull(): void {
   updateState((state) => ({ ...state, van: { ...state.van, lastPull: null } }));

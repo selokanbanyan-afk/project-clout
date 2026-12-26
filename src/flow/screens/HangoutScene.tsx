@@ -6,64 +6,83 @@
 // the most the game shows: both characters' kiss face, close together,
 // a heart, and a fade. (Two-person hug and kiss poses are on the
 // missing-assets list.)
+// v0.9 (ADR-080): halfway through, they do or say something and the
+// player picks one of three reactions (data/hangoutMoments.ts).
+// Playtest fix (Dec 21): they stood almost on top of each other (26 px
+// from the spot each, a character is ~40 wide). The spacing and a few
+// small beats (wave, wave back, settle; lean in; kiss face) now come
+// from data/hangoutStaging.ts: the other person walks in from their side,
+// and the two glance at each other while they talk. It plays in
+// full on every motion setting (ADR-082).
 // ─────────────────────────────────────────────────────────────
 
 import { useMemo } from 'react';
 import { useGameState } from '../../app/useGameState';
-import { useUiSettings } from '../../app/uiSettings';
-import type { RigCharacter } from '../../character/characterAssets';
-import { kitWardrobe, rigCharacter } from '../../data/character';
+import { PersonPic } from '../../character/PersonPic';
+import { Stat } from '../../components/Bits';
+import { Icon } from '../../components/Icon';
+import { BOND_LEVELS } from '../../config/socialConfig';
+import { LANDING_STAGE, LOW_LOVE_STAGE, REACTIONS, findMoment, landing } from '../../data/hangoutMoments';
 import { findCreator } from '../../data/creators';
 import { findSpot } from '../../data/hangouts';
-import { findPerson, personCharacter } from '../../data/people';
-import { chooseDateEnding } from '../../game/hangouts';
+import { HANGOUT_STAGING, SPOT_HOLD, type HangoutMoment, type StageBeat } from '../../data/hangoutStaging';
+import { chooseDateEnding, reactToMoment } from '../../game/hangouts';
+import { bondLevel } from '../../game/social';
 import type { ActionResult } from '../../game/types';
-import { SceneView, type ActorSpec } from '../../world/SceneView';
-import { lightFor, useSceneApi, type PlaceSpec } from '../../world/scene';
+import { DuoScene } from './DuoScene';
 import './HangoutScene.css';
 import { tx } from '../../text/language';
+import { term } from '../../text/terms';
 
 type Scene = NonNullable<ActionResult['hangout']>;
 
-/** Poses and faces for each moment: [player pose, player face, their pose, their face] (game pose ids). */
-const MOMENTS: Record<string, [string, string, string, string]> = {
-  hangout: ['wave', 'happy', 'peace', 'delighted'],
-  date: ['hand_on_neck', 'happy', 'lean', 'smug'],
-  kiss: ['stand', 'kiss', 'stand', 'kiss'],
-  hug: ['heart_hands', 'delighted', 'heart_hands', 'delighted'],
-  goodnight: ['wave', 'calm', 'wave', 'calm'],
-};
-/** How far apart they stand (scene px from the spot's point): close for a kiss or a hug. */
-const APART: Record<string, number> = { hangout: 26, date: 22, kiss: 9, hug: 13, goodnight: 26 };
-
 export function HangoutScene({ scene }: { scene: Scene }) {
   const state = useGameState();
-  const api = useSceneApi();
   const spot = findSpot(scene.spot);
-  const motion = useUiSettings().motion !== 'off';
-  const moment = scene.ending ?? (scene.date ? 'date' : 'hangout');
-  const [pPose, pFace, tPose, tFace] = MOMENTS[moment];
-  const me = useMemo(() => rigCharacter(state.look, kitWardrobe(state.wardrobe.equipped)) as RigCharacter, [state.look, state.wardrobe.equipped]);
-  const person = findPerson(scene.with);
-  const them = person ? personCharacter(person) : undefined;
-  const place: PlaceSpec = useMemo(() => {
-    const id = spot?.scene ?? 'park';
-    // The slot the hangout happened in (v0.8): by the time the result shows, the day has moved on.
-    const slot = scene.slot ?? Math.max(0, state.day.slotIndex - 1);
-    return { kind: 'location', id, light: spot?.night ? 3 : lightFor(api, { kind: 'location', id }, slot), crowd: true };
-  }, [api, spot, scene.slot, state.day.slotIndex]);
-  const actors: ActorSpec[] = useMemo(() => [
-    { key: 'me', character: me, mode: { kind: 'pose', pose: pPose, expression: pFace }, dir: 1, offset: -APART[moment] },
-    ...(them ? [{ key: 'them', character: them, mode: { kind: 'pose' as const, pose: tPose, expression: tFace }, dir: -1 as const, offset: APART[moment] }] : []),
-  ], [me, them, pPose, pFace, tPose, tFace, moment]);
+  const moment = (scene.ending ?? (scene.date ? 'date' : 'hangout')) as HangoutMoment;
+  const stage = HANGOUT_STAGING[moment] ?? HANGOUT_STAGING.hangout;
+  // A plain hangout ends on the spot's own pose for them (a coffee at the café, dancing on a night out).
+  const event = findMoment(scene.moment);
+  const picked = event && scene.pick !== undefined ? event.choices[scene.pick] : undefined;
+  const beats: StageBeat[] = useMemo(() => {
+    // v0.9: the moment. They say their line after the hellos; once the player reacts, both do.
+    if (event && picked) {
+      const how = landing(event, picked.react, scene.with);
+      return [
+        { at: 0, me: ['stand', 'happy'], them: event.them, look: true },
+        { at: 0.2, me: REACTIONS[picked.react].me },
+        { at: 0.9, them: how === 'love' && event.low ? LOW_LOVE_STAGE : LANDING_STAGE[how] },
+      ];
+    }
+    if (event) return [...stage.beats, { at: stage.beats[stage.beats.length - 1].at, them: event.them, me: ['weight_shift', event.low ? 'calm' : 'happy'], look: true }];
+    const hold = moment === 'hangout' ? SPOT_HOLD[scene.spot] : undefined;
+    return hold ? [...stage.beats, { at: stage.beats[stage.beats.length - 1].at, them: hold }] : stage.beats;
+  }, [stage, moment, scene.spot, scene.with, event, picked]);
   const who = findCreator(scene.with)?.handle ?? scene.with;
   return (
-    <>
+    <div className="hbox">
       <div className={`hscene hscene--${moment}`}>
-        <SceneView place={place} actors={actors} motion={motion} fit="height" label={`${spot?.name ?? tx('Hangout', 'Nongkrong')}: ${tx('you and', 'kamu dan')} ${who}`}>
+        {/* The slot the hangout happened in (v0.8): by the time the result shows, the day has moved on. */}
+        <DuoScene who={scene.with} scene={spot?.scene ?? 'park'} slot={scene.slot ?? Math.max(0, state.day.slotIndex - 1)} night={spot?.night} beats={beats} apart={stage.apart} walkIn={stage.walkIn} label={`${spot?.name ?? tx('Hangout', 'Nongkrong')}: ${tx('you and', 'kamu dan')} ${who}`}>
           {scene.ending === 'kiss' && <span className="hscene__heart" aria-hidden="true">♥</span>}
-        </SceneView>
+        </DuoScene>
       </div>
+      {event && (
+        <div className="hmoment" aria-live="polite">
+          <p key={scene.pick ?? 'say'} className="hmoment__line"><PersonPic id={scene.with} /><q>{picked ? picked.reply : event.say}</q></p>
+          {!picked && (
+            <div className="hmoment__picks" role="group" aria-label={tx('How you react', 'Reaksimu')}>
+              {event.choices.map((choice, i) => (
+                <button key={choice.react} type="button" className="hmoment__pick" onClick={() => reactToMoment(i)}>
+                  <Icon name={REACTIONS[choice.react].icon} size={32} />
+                  <strong>{REACTIONS[choice.react].name}</strong>
+                  <span>{choice.label}</span>
+                </button>
+              ))}
+            </div>
+          )}
+        </div>
+      )}
       {scene.endings && !scene.ending && (
         <div className="hscene__endings" role="group" aria-label={tx('How the date ends', 'Akhir kencan')}>
           <button type="button" className="btn btn--primary" onClick={() => chooseDateEnding('kiss')}>{tx('Kiss', 'Cium')}</button>
@@ -71,7 +90,25 @@ export function HangoutScene({ scene }: { scene: Scene }) {
           <button type="button" className="btn" onClick={() => chooseDateEnding('goodnight')}>{tx('Say goodnight', 'Ucapkan selamat malam')}</button>
         </div>
       )}
-    </>
+    </div>
+  );
+}
+
+/** What the hangout did for the two of you: the points, the level and how far to the next one. */
+export function HangoutBond({ scene }: { scene: { bondFrom?: number; bondTo?: number } }) {
+  if (scene.bondFrom === undefined || scene.bondTo === undefined) return null;
+  const { bondFrom: from, bondTo: to } = scene;
+  const change = Math.round((to - from) * 10) / 10;
+  const at = BOND_LEVELS.findIndex((l) => to >= l.min);
+  const min = BOND_LEVELS[at].min, next = at > 0 ? BOND_LEVELS[at - 1] : undefined;
+  const share = (n: number) => Math.max(0, Math.min(100, ((n - min) / ((next?.min ?? 100) - min)) * 100));
+  const up = bondLevel(from) !== bondLevel(to) && to > from;
+  return (
+    <div className={`hbond ${up ? 'is-up' : ''}`} title={next ? `${term(next.name)}: ${next.min}` : tx('As close as it gets', 'Udah sedekat-dekatnya')}>
+      <Stat icon="bond" value={change > 0 ? `+${change}` : change < 0 ? `−${-change}` : '0'} label={tx('Bond', 'Kedekatan')} tone={change < 0 ? 'bad' : change > 0 ? 'good' : 'muted'} size="big" />
+      <span className="hbond__meter" role="meter" aria-label={tx('Bond', 'Kedekatan')} aria-valuemin={-100} aria-valuemax={100} aria-valuenow={Math.round(to)}><i style={{ width: `${share(to)}%` }} /></span>
+      <strong>{term(BOND_LEVELS[at].name)}{up && '!'}</strong>
+    </div>
   );
 }
 

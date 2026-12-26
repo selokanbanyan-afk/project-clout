@@ -2,7 +2,7 @@
 // EVENT CARD (Bible 4.6, SD 9.10–9.13). Top to bottom:
 //   category tag (Scheduled / Stat / Chance) and trouble tag
 //   context line: niche · tier
-//   cast art (placeholder) with the player's expression
+//   the scene (v0.8): the place, you and the cast (EventScene)
 //   title and a short story
 //   2–4 choices: a verb, with hint chips (arrows, never numbers,
 //     except fixed money; ? = rolled, ↻ = books a follow-up)
@@ -22,6 +22,7 @@ import { chooseEventOption, continueAfterEvent } from '../../game/commands';
 import { choiceAvailable, choiceHints, getTier } from '../../game/selectors';
 import type { EventResult } from '../../game/types';
 import { FlowFrame } from '../FlowFrame';
+import { EventScene } from './EventScene';
 import './EventCard.css';
 import { tx } from '../../text/language';
 import { term } from '../../text/terms';
@@ -40,17 +41,15 @@ export function EventCard({ eventId, chosen, result, onOpen }: Props) {
   const picked = chosen !== null ? event.choices[chosen] : null;
 
   return (
-    <FlowFrame kicker={tx(`${EVENT_CATEGORY_LABEL[event.category]} event`, `Kejadian · ${EVENT_CATEGORY_LABEL[event.category]}`)} title={t(event.title)}>
+    <FlowFrame kicker={EVENT_CATEGORY_LABEL[event.category]} title={t(event.title)}>
       <div className="event__tags">
-        <Chip tone="dark">{EVENT_CATEGORY_LABEL[event.category]}</Chip>
+        {event.because && <Chip tone="dark">↩ {t(event.because)}</Chip>}
         {event.trouble && <Chip tone="warn">{term(event.trouble)}</Chip>}
         <span className="small muted">{term(player.niche)} · {term(getTier(player))}</span>
       </div>
 
-      <div className="cast">
-        <span>{t(event.cast)}</span>
-        {!picked && event.expression && <span className="chip" title={tx('Your expression', 'Ekspresimu')}>{term(event.expression)}</span>}
-      </div>
+      {/* v0.8: the scene where it happens: you, and whoever is in it (data/eventStaging.ts). */}
+      <EventScene event={event} chosen={chosen} variant={result?.variant} label={t(event.cast)} />
 
       <p>{t(event.story)}</p>
 
@@ -73,11 +72,11 @@ export function EventCard({ eventId, chosen, result, onOpen }: Props) {
         </div>
       ) : (
         <>
-          <div className="reward">
+          <div className="reward hero-panel">
             <span className="section-title">{t(picked.label)}</span>
             {picked.rolled && result && <Chip tone={result.variant === 'bad' ? 'warn' : 'dark'}>? {VARIANT_LABEL[result.variant]}</Chip>}
-            <p>{result?.outcome ?? t(picked.outcome)}</p>
-            <ChangeList change={result?.change ?? picked.change} />
+            <p className="event__outcome">{result?.outcome ?? t(picked.outcome)}</p>
+            <ChangeList change={result?.change ?? picked.change} hero />
             {picked.clearDebt && <p className="small">{tx('Your debt is gone. You’re back at $0.', 'Utangmu lunas. Saldomu kembali ke $0.')}</p>}
             {(result?.followUp || result?.feedPost) && (
               <span className="row small muted" style={{ gap: 'var(--space-3)' }}>

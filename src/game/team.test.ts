@@ -7,15 +7,17 @@ import { OFFER_RETURN_DAYS } from '../config/flauntConfig';
 import { MODERATION_WIN_OVER } from '../config/gameConfig';
 import { OFFERS } from '../data/creators';
 import { MOD_BOT_NAMES } from '../data/team';
-import { loseAsset, morningOf } from './commands';
+import { goToSleep, loseAsset, morningOf } from './commands';
 import { assessPost } from './performance';
 import { contractFee, contractSlots, getWeeklyCosts, offerPay, slotsLeft } from './selectors';
 import { growStaff, hiringFee, moderatorMistakeChance, moderatorNight, staffWage } from './staff';
 import { candidatesFor, hireStaff, openStaffTier, removeStaffState } from './team';
-import { createDay, createInitialState } from './store';
+import { createDay, createInitialState, getState, updateState } from './store';
 import type { GameState } from './types';
 import type { StaffMember } from '../data/team';
 import { DEFAULT_OPTIONS } from './commands';
+import { findRosterPerson } from '../data/staffRoster';
+import { deserialize, serialize } from './save';
 
 function at(fans: number, haters = Math.round(fans / 4), change: (s: GameState) => GameState = (s) => s): GameState {
   const s = createInitialState('new');
@@ -78,14 +80,39 @@ describe('Team pass: what staff do (E-13, TM-01, TM-04)', () => {
     expect(good.mistake).toBe(false);
   });
 
-  it('a Moderator hired today starts tomorrow; then the Night slot is free', () => {
+  it('a Moderator hired today starts tonight: the Night slot is free at once (ADR-083)', () => {
     let s = at(20_000, 0, (x) => ({ ...x, player: { ...x.player, money: 5_000 } }));
     s = hireStaff(s, candidatesFor(s, 'Moderator')[0]);
-    expect(s.day.moderation).toBe('scheduled');
-    expect(slotsLeft(s)).toBe(3);
+    expect(s.day.moderation).toBe('staff');
+    expect(slotsLeft(s)).toBe(4);
     s = morningOf(s, s.player.day + 1);
     expect(s.day.moderation).toBe('staff');
     expect(slotsLeft(s)).toBe(4);
+  });
+
+  it('a Moderator hired after a skipped night covers it; one already moderated, or over, stays as it was', () => {
+    const rich = at(20_000, 0, (x) => ({ ...x, player: { ...x.player, money: 5_000 } }));
+    const hiredOn = (day: Partial<typeof rich.day>) => { const s = { ...rich, day: { ...rich.day, ...day } }; return hireStaff(s, candidatesFor(s, 'Moderator')[0]).day.moderation; };
+    expect(hiredOn({ moderation: 'skipped' })).toBe('staff');
+    expect(hiredOn({ moderation: 'scheduled', slotIndex: 3 })).toBe('staff');
+    expect(hiredOn({ moderation: 'done', slotIndex: 4 })).toBe('done');
+    expect(hiredOn({ moderation: 'skipped', slotIndex: 4 })).toBe('skipped');
+  });
+
+  it('an older save with a Moderator on the team is put right when it opens', () => {
+    const s = at(20_000, 0, (x) => ({ ...x, owned: { ...x.owned, team: [member('Moderator', 2, 40)] } }));
+    const old = { ...s, day: { ...s.day, moderation: 'scheduled' as const } };
+    expect(deserialize(serialize(old))?.day.moderation).toBe('staff');
+    expect(deserialize(serialize({ ...old, owned: { ...old.owned, team: [] } }))?.day.moderation).toBe('scheduled');
+  });
+
+  it('a night the Moderator works counts for the "nights moderated" goal', () => {
+    let s = at(20_000, 0, (x) => ({ ...x, player: { ...x.player, money: 5_000 } }));
+    s = hireStaff(s, candidatesFor(s, 'Moderator')[0]);
+    const before = s.progress.stats.mods ?? 0;
+    updateState(() => s);
+    goToSleep();
+    expect(getState().progress.stats.mods).toBe(before + 1);
   });
 
   it('an Editor lifts post quality by 0.25% per skill point, from the moment they are hired', () => {
@@ -149,5 +176,51 @@ describe('Team pass: brand offers come back (TM-03)', () => {
     s = morningOf(s, 12 + OFFER_RETURN_DAYS);
     expect(s.flaunt.offers[id]).toBeUndefined();
     expect(s.flaunt.feed.some((p) => p.kind === 'offer' && p.offerId === id)).toBe(true);
+  });
+});
+
+describe('Team roster (v0.8): candidates are people from data/staffRoster.ts', () => {
+  const ALL: StaffMember['role'][] = ['Manager', 'Editor', 'Moderator'];
+  const week = (fans: number, day: number) => at(fans, 0, (x) => ({ ...x, player: { ...x.player, day } }));
+
+  it('every non-bot candidate is a roster person of the right tier and role, nobody twice in a week', () => {
+    for (const fans of [2_000, 20_000, 200_000, 2_000_000]) {
+      for (const day of [1, 8, 15, 22, 29]) {
+        const s = week(fans, day);
+        const all = ALL.flatMap((r) => candidatesFor(s, r));
+        expect(all.length).toBeGreaterThan(0);
+        for (const c of all) {
+          if (c.role === 'Moderator' && c.tier === 2) { expect(c.personId).toBeUndefined(); expect(MOD_BOT_NAMES).toContain(c.name); continue; }
+          const p = findRosterPerson(c.personId);
+          expect(p, `${c.id} at ${fans} fans`).toBeDefined();
+          expect(p!.tier).toBe(c.tier);
+          expect(p!.roles).toContain(c.role);
+          expect(c.name).toBe(p!.name);
+        }
+        const people = all.map((c) => c.personId).filter(Boolean);
+        expect(new Set(people).size).toBe(people.length);
+      }
+    }
+  });
+
+  it('a hired person keeps their face and is not offered again next week; the rest of this week stays put', () => {
+    const s = week(200_000, 8);
+    const [first, ...rest] = candidatesFor(s, 'Editor');
+    const after = hireStaff({ ...s, player: { ...s.player, money: 1_000_000 } }, first);
+    expect(after.owned.team[0].personId).toBe(first.personId);
+    expect(candidatesFor(after, 'Editor').map((c) => c.personId)).toEqual(rest.map((c) => c.personId));
+    const later = { ...after, player: { ...after.player, day: 15 } };
+    expect(ALL.flatMap((r) => candidatesFor(later, r)).some((c) => c.personId === first.personId)).toBe(false);
+  });
+
+  it('save v17: older staff keep their names; a matching roster person gives them a face', () => {
+    const old = at(200_000, 0, (x) => ({ ...x, owned: { ...x.owned, team: [
+      { ...member('Editor', 1, 25), name: 'Ari' },
+      { ...member('Manager', 3, 55), name: 'Ari' },
+      { ...member('Moderator', 2, 40), name: MOD_BOT_NAMES[0] },
+    ] } }));
+    const back = deserialize(JSON.stringify({ v: 16, savedAt: '', state: old }))!;
+    expect(back.owned.team.map((m) => m.name)).toEqual(['Ari', 'Ari', MOD_BOT_NAMES[0]]);
+    expect(back.owned.team.map((m) => m.personId)).toEqual(['staff_ari', undefined, undefined]);
   });
 });

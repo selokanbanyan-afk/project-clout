@@ -58,6 +58,8 @@ export type FeedPost = {
   likedBy?: string[];
   /** Collab partner (SD 2.15). */
   partner?: string;
+  /** v0.9 (ADR-087): a friend who came along after a hangout and is in the picture. */
+  withFriend?: string;
   /** v0.8 (M13-4): what was shot, for the post's picture: the place (a data/locations.ts id) and, at home, the home tier (1–8). */
   shot?: { at: string; home?: number };
   /** The story's posts (M13): a still from the cold open instead of a captured picture (story/cinema/CinemaPic). */

@@ -103,7 +103,7 @@
 }
 
 /* Your post's picture: the character in the pose, face and outfit of the post. */
-.result-post__image { position: relative; height: 180px; overflow: hidden; border-radius: var(--radius); background: var(--color-placeholder); }
+.result-post__image { position: relative; height: auto; aspect-ratio: 16 / 9; max-height: 260px; overflow: hidden; border-radius: var(--radius); background: var(--color-placeholder); }
 /* v0.8: a captured picture is as wide as the card, at the scene's shape (cropped a little). */
 .result-post__image:has(.shot--scene) { height: auto; aspect-ratio: 16 / 9; max-height: 260px; }
 .result-post__image .shot--scene img { height: 100%; transform: none; }
@@ -132,3 +132,38 @@
   align-items: center;
   flex-wrap: wrap;
 }
+
+/* Tally: the four top numbers, each with a short name under it */
+.tally-top { display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-5); }
+.tally-top__cell { display: inline-flex; flex-direction: column; align-items: flex-start; gap: var(--space-1); }
+.tally-top__label { font-size: var(--font-size-small); color: var(--mu); }
+
+/* Tally: Net today and Balance, set apart from the itemised rows */
+.tally-net { flex-direction: column; gap: var(--space-1); }
+.tally-net__row { display: flex; justify-content: space-between; align-items: center; gap: var(--space-3); font-weight: 700; }
+.tally-net__balance { font-family: var(--num); font-size: var(--font-size-number-small); color: var(--ink); }
+
+/* Event choices: the hint arrows readable at a glance (still arrows and ?, never numbers) */
+.e2.e2 .choice .hints { font-size: var(--font-size-body); color: var(--ink); font-weight: 600; }
+/* What happened reads in plain ink: green is for gains only, and many outcomes are bad news. */
+.reward .event__outcome { color: var(--ink); }
+
+/* Tomorrow (v0.9, ADR-080): up to three pictures at the end of the tally. */
+.tomorrow { display: grid; gap: var(--space-2); }
+.tomorrow__cap { font-size: var(--font-size-small); color: var(--mu); }
+.tomorrow ul { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-2); margin: 0; padding: 0; list-style: none; }
+.tomorrow li { display: grid; justify-items: center; align-content: start; gap: 2px; min-width: 0; padding: var(--space-2); border-radius: 14px; background: var(--surface2); text-align: center; font-size: var(--font-size-small); line-height: 1.2; }
+.tomorrow li.is-own { box-shadow: inset 0 0 0 1.5px var(--link); }
+.tomorrow li b { max-width: 100%; overflow-wrap: anywhere; color: var(--ink); }
+.tomorrow li > span:last-child { color: var(--mu); }
+.tomorrow__pic { display: grid; place-items: center; width: 44px; height: 44px; }
+
+/* Leave one cooking (v0.9, ADR-090): today's posts, one tap each. */
+.cook { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-2); }
+.cook__post { display: grid; align-content: start; gap: var(--space-1); min-width: 0; padding: var(--space-1); border: 0; border-radius: 14px; background: var(--surface2); color: var(--ink); font: inherit; font-size: var(--font-size-small); line-height: 1.2; cursor: pointer; }
+.cook__post[aria-pressed='true'] { box-shadow: inset 0 0 0 3px var(--link); font-weight: 700; }
+.cook__post:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+.cook__pic { position: relative; display: grid; place-items: center; height: 72px; overflow: hidden; border-radius: 10px; background: var(--surface); }
+.cook__risk { display: flex; align-items: center; justify-content: center; gap: 4px; min-height: 28px; }
+/* Sleep stays in sight on a bar of its own while the tally scrolls behind it (the mobile rule, ADR-088). */
+.tally-go { position: sticky; bottom: -14px; z-index: 1; margin: 0 -14px -14px; padding: var(--space-2) 14px 14px; border-top: 1.5px solid var(--line); background: var(--surface); }

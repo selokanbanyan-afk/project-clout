@@ -15,6 +15,7 @@
 
 import { tx } from '../text/language';
 import { term } from '../text/terms';
+import { callbackFor } from '../data/callbacks';
 import { brandPiece } from '../data/clothing';
 import {
   AUTO_REWARD_MULTIPLIER,
@@ -24,6 +25,7 @@ import {
   HEAT_DAILY_COOLING,
   LIKES_SHOWN_AT_RESULT,
   DEBT,
+  FOLLOWER_TIERS,
   MAX_EVENTS_PER_DAY,
   MODERATION_COOLING,
   MODERATION_WIN_OVER,
@@ -45,14 +47,16 @@ import { bandwagonFor, measureEngagement, rollPost, rollSidePost, type HeatEntry
 import { defaultRng, seededRng } from './rng';
 import { addToFeed, applyChange, makeComments, newId, queueEvent, sortQueue, sumChanges } from './helpers';
 import { bondAtLeast, castText, rivalPerson } from './social';
+import { jobTitle } from '../data/jobGrades';
 import { bandShiftNetwork, morningNetwork } from './network';
 import { beginTutorial, tutorialSignal as applyTutorialSignal } from './tutorial';
 import { bffPost, hangoutDecline, hangoutOutcome, hangoutRefused, morningSocial, nightSocial, spotState } from './hangouts';
 import { findSpot, hangoutActionId } from '../data/hangouts';
 import { BOND_SET } from '../config/socialConfig';
 import { rivalFor, afterActionFeed, creatorPost, likeBacks, morningFeed } from './feed';
+import { serveOvernight } from './overnight';
 import { MISSED_OFFER, OFFER_RETURN_DAYS } from '../config/flauntConfig';
-import { book, capGain, chanceCheck, contentCheck, fadeTags, jobCheck, markShown, nightTrouble, outcomeChange, queueDueBooked, rememberTags, reputationNight, rollOutcome, scheduledFor, startMeltdownCap, statCheck } from './events';
+import { book, bookCallbacks, capGain, chanceCheck, contentCheck, fadeTags, jobCheck, markShown, nightTrouble, outcomeChange, queueDueBooked, rememberTags, reputationNight, rollOutcome, scheduledFor, startMeltdownCap, statCheck } from './events';
 import {
   NIGHT_INDEX,
   calendar,
@@ -80,8 +84,9 @@ import {
   streamDonations,
   tierFor,
   undressedHeat,
+  royalties,
 } from './selectors';
-import { openFindState } from './shopping';
+import { boxToFilm, filmRng, openFindState } from './shopping';
 import { refitRoom } from './home';
 import { createDay, createInitialState, getState, updateState, type NewGameOptions, type StartPoint } from './store';
 import type { ActionResult, ComposerOptions, EventResult, GameState, OfferEntry } from './types';
@@ -91,9 +96,16 @@ import { gameFor, recordPlay, starsFor, twistBonus, twistFor } from './minigames
 import { TWISTS } from '../data/minigames';
 import { TRENDS, findTrend } from '../data/trends';
 import { traitValue } from '../data/traits';
-import { FITNESS_RULES, TREND_ROTATION, TREND_TIMING } from '../config/contentConfig';
+import { FIRST_DAYS, FITNESS_RULES, TREND_ROTATION, TREND_TIMING } from '../config/contentConfig';
 import { bumpStat, checkProgress, morningProgress, trackAction } from './progress';
 import { specialOutcome, weeklySpecials } from './specials';
+import { findPerson } from '../data/people';
+import { findOuting, outingChoiceLock, outingOutcome } from './outings';
+import { beatsRival, markBeat, markJoined, rivalAfter, rivalMorning } from './rivalMove';
+import { carriesSeries, partFor, partProblem, seriesCaption, seriesPosted } from './series';
+import { closeSmallShow, doFavour, friendNight, spendFavours } from './favours';
+import { DAY_IN_LIFE } from '../data/slots';
+import { carryFor, carryName, jobPayFactor, leftBy, moodFor } from './slots';
 import { CONTRACTS, VAN_SPECIAL_EFFECTS } from '../config/economyConfig';
 import { formatMoney } from '../utils/format';
 
@@ -135,6 +147,16 @@ export function askHangout(personId: string, spotId: string, asDate: boolean): v
   updateState((s) => resolveAction(s, hangoutActionId(spot.id), 'auto', { ...DEFAULT_OPTIONS, withPerson: personId, date: asDate }));
 }
 
+/** Out somewhere (ADR-089): the player picks one of the two choices. This spends the slot. */
+export function chooseOuting(pick: number): void {
+  updateState((state) => {
+    if (state.flow.phase !== 'outing') return state;
+    const choice = findOuting(state, state.flow.outing)?.choices[pick];
+    if (!choice || outingChoiceLock(state, choice)) return state;
+    return resolveAction(state, `out-${state.flow.outing}`, 'auto', { ...DEFAULT_OPTIONS, pick });
+  });
+}
+
 /**
  * The mini-game is over (Milestone 6): its score (0–1) becomes 0–3
  * stars. A number above 1 is read as stars (the old placeholder,
@@ -158,6 +180,11 @@ export function cancelMiniGame(): void {
   updateState((state) => afterTurn(state));
 }
 
+/** A game saved or left in the middle of an activity: as it was before it (ADR-089). Anything else is unchanged. */
+export function stepBack(state: GameState): GameState {
+  return ['minigame', 'moderating', 'outing'].includes(state.flow.phase) ? afterTurn(state) : state;
+}
+
 /** Manual moderation's outcome, worked out by the mini-game (cooling and haters turned into fans). */
 type ModerationOutcome = { cooling: number; converted: number };
 
@@ -176,7 +203,6 @@ function resolveAction(state: GameState, actionId: string, mode: ActionMode, opt
   const twist = mode === 'manual' && game ? twistFor(state, game) : null;
   const extra = twistBonus(twist) * (slotName === 'Night' ? traitValue('nightReward', state.player.trait, 1) : 1);
   const multiplier = (mode === 'auto' ? AUTO_REWARD_MULTIPLIER : STAR_MULTIPLIERS[(stars ?? 2) as 0 | 1 | 2 | 3] ?? 1) * extra;
-  const tierBefore = getTier(state.player);
   const heatBefore = getHeat(state.player);
 
   let change: StatChange = {};
@@ -189,6 +215,17 @@ function resolveAction(state: GameState, actionId: string, mode: ActionMode, opt
   let specialText: string | undefined;
   let bandwagonChance = 0;
   let hangoutScene: ActionResult['hangout'];
+  let outingScene: ActionResult['outing'];
+  // ADR-089: this post is a part of a series, or gets somewhere before the rival.
+  const part = action.kind === 'content' && carriesSeries(action.def) ? partFor(state, options) : undefined;
+  const series = part && !partProblem(state, part, options) ? part : undefined;
+  const first = action.kind === 'content' && carriesSeries(action.def) && beatsRival(state, options.location);
+  let cameAlong: string | undefined;
+  // ADR-087: what the last action left, if this one uses it, and the slot's mood.
+  const usedCarry = carryFor(state, action.kind, mode === 'manual');
+  const mood = moodFor(state, action.kind);
+  let withFriend: string | undefined;
+  let night: 'fly' | 'flop' | undefined;
   if (action.kind === 'content') {
     const content = action.def;
     const postMode: PostMode = mode === 'auto' ? { kind: 'auto' } : { kind: 'manual', stars: (stars ?? 2) as 0 | 1 | 2 | 3, bonus: extra };
@@ -241,14 +278,29 @@ function resolveAction(state: GameState, actionId: string, mode: ActionMode, opt
     // Collab: the partner who accepted in Flaunt is tagged (SD 2.9, 2.15).
     const partner = content.id === 'collab' && state.flaunt.collab && state.flaunt.collab.untilDay >= state.player.day ? findCreator(state.flaunt.collab.creatorId) : undefined;
     if (partner) caption = tx(`finally made something with ${partner.handle} 🫶`, `akhirnya bikin konten bareng ${partner.handle} 🫶`);
-    if (content.id === 'unboxing' && next.van.toFilm) {
+    const boxId = content.id === 'unboxing' ? boxToFilm(state, options.boxId) : null;
+    if (boxId) {
       // v0.8 (shops package): filmed boxes open with the Van's new rules too.
-      next = openFindState({ ...next, van: { ...next.van, toFilm: null } }, next.van.toFilm);
+      // The same numbers the mini-game used to show the find (shopping.filmRng), so the find matches what was filmed.
+      next = openFindState({ ...next, van: { ...next.van, boxes: { ...next.van.boxes, [boxId]: next.van.boxes[boxId] - 1 } } }, boxId, filmRng(next, boxId));
       const found = next.van.lastPull!;
       pull = found;
-      caption = tx(`opened a ${findBoxTier(state.van.toFilm ?? '').name} box and got ${found.rarity.toUpperCase()} 😳`, `buka box ${findBoxTier(state.van.toFilm ?? '').name}, dapet yang ${term(found.rarity).toUpperCase()} 😳`);
+      caption = tx(`opened a ${findBoxTier(boxId).name} box and got ${found.rarity.toUpperCase()} 😳`, `buka box ${findBoxTier(boxId).name}, dapet yang ${term(found.rarity).toUpperCase()} 😳`);
       tags.push(`box:${found.rarity.toLowerCase()}`);
     }
+    // ADR-087: straight from a job it is a "day in the life"; after a hangout, the friend is in it.
+    if (usedCarry && !postTags && !partner && content.id !== 'unboxing') {
+      if (usedCarry.kind === 'uniform') caption = DAY_IN_LIFE.replace('{item}', carryName(usedCarry).toLowerCase());
+      if (usedCarry.kind === 'friend') { withFriend = usedCarry.who; caption = `${caption} (${tx('with', 'bareng')} ${findCreator(withFriend ?? '')?.handle ?? tx('a friend', 'temen')})`; }
+    }
+    // ADR-089: a part of a series has its own caption, and the friend it needs is in the picture.
+    if (series) {
+      caption = seriesCaption(state, series);
+      withFriend = series.need.friend ?? withFriend;
+    }
+    night = roll.night;
+    // ADR-086: a raid, a landmark pass or a second wind is used up by the post it helped.
+    next = spendFavours(next, content.id, location.id);
     const likesShown = Math.round(roll.likesFinal * LIKES_SHOWN_AT_RESULT);
     post = {
       id: newId('p'),
@@ -280,16 +332,17 @@ function resolveAction(state: GameState, actionId: string, mode: ActionMode, opt
       breakdown: roll.factors.map((f) => ({ label: f.label, value: f.value, acts: f.acts })),
       heat: roll.heat,
       partner: partner?.id,
+      withFriend,
       shot: { at: location.id, ...(location.id === 'home' ? { home: findHome(state.owned.homeId).tier } : {}) },
     };
   } else if (action.kind === 'job') {
     const job = action.def;
-    change = { money: Math.round(jobPay(state, job) * multiplier), fans: job.fans ? Math.round(job.fans * multiplier) : undefined };
-    if (job.heat) heatEntries = [{ points: job.heat.points, trouble: job.heat.trouble, label: job.name }];
+    change = { money: Math.round(jobPay(state, job) * multiplier * jobPayFactor(state)), fans: job.fans ? Math.round(job.fans * multiplier) : undefined };
+    if (job.heat) heatEntries = [{ points: job.heat.points, trouble: job.heat.trouble, label: jobTitle(job.id, getTier(state.player)) }];
     tags = job.tags;
     if (job.postsWork) {
       post = {
-        id: newId('p'), author: 'player', kind: 'work', day: state.player.day, slot: slotName, caption: tx(`${job.name} today 📸 my feet hurt`, `${job.name} hari ini 📸 kaki gue pegel`), tags: ['work'],
+        id: newId('p'), author: 'player', kind: 'work', day: state.player.day, slot: slotName, caption: tx(`${jobTitle(job.id, getTier(state.player))} today 📸 my feet hurt`, `${jobTitle(job.id, getTier(state.player))} hari ini 📸 kaki gue pegel`), tags: ['work'],
         likes: 40, likesFinal: 100, reach: 'ordinary', comments: makeComments('neutral', 2, { player: true, kind: 'work' }), earned: { fans: change.fans ?? 0, haters: 0, money: change.money }, actionId: job.id,
       };
     }
@@ -307,6 +360,17 @@ function resolveAction(state: GameState, actionId: string, mode: ActionMode, opt
     change = outcome.change;
     hangoutScene = outcome.scene;
     tags = ['hangout'];
+    cameAlong = hangoutScene.with;
+  } else if (action.kind === 'outing') {
+    // ADR-089: going out: what the choice did.
+    const def = findOuting(state, action.def.id)!;
+    const pick = options.pick ?? 0;
+    const outcome = outingOutcome(next, def, pick);
+    next = def.id === 'rival-meet' ? markJoined(outcome.state) : outcome.state;
+    change = outcome.change;
+    outingScene = outcome.scene;
+    if (def.choices[pick].bond === 'up') cameAlong = def.who;
+    tags = ['outing'];
   } else if (action.kind === 'special') {
     const reward = action.def.reward;
     change = { ...reward, fans: reward.fans ? Math.round(reward.fans * multiplier) : undefined };
@@ -318,6 +382,7 @@ function resolveAction(state: GameState, actionId: string, mode: ActionMode, opt
       change = sumChanges(change, outcome.change);
       specialText = outcome.text;
     }
+    next = closeSmallShow(next, actionId);
   }
 
   // The gain cap (Milestone 6): one action never adds more than a third of the gap to the next tier.
@@ -352,6 +417,10 @@ function resolveAction(state: GameState, actionId: string, mode: ActionMode, opt
       tags: [...next.day.tags, ...tags],
     },
   };
+  // ADR-087: what was left is used up or gone; this action leaves its own for the next slot.
+  if (usedCarry) next = { ...next, progress: { ...next.progress, carryUsed: { ...next.progress.carryUsed, [usedCarry.kind]: state.player.day } } };
+  const left = leftBy(next, action, cameAlong);
+  next = { ...next, day: { ...next.day, carry: left && !left.again ? left : undefined } };
   next = rememberTags(next, tags);
 
   // Earlier posts today keep climbing (SD 2.3).
@@ -363,22 +432,16 @@ function resolveAction(state: GameState, actionId: string, mode: ActionMode, opt
       next = likeBacks(next, post.id, defaultRng);
       if (post.trendTag) next = { ...next, flaunt: { ...next.flaunt, rivalCue: post.trendTag } };
       // A collab makes the partner a Friend (SD 2.9; M11: bond).
-      if (post.partner) next = bondAtLeast({ ...next, flaunt: { ...next.flaunt, collab: null } }, post.partner, BOND_SET.collab, tx('You did a collab', 'Kalian collab bareng'));
+      if (post.partner) next = bondAtLeast({ ...next, flaunt: { ...next.flaunt, collab: null, collabedOn: { ...next.flaunt.collabedOn, [post.partner]: next.player.day } } }, post.partner, BOND_SET.collab, tx('You did a collab', 'Kalian collab bareng'));
     }
     // Engagement is measured from the last 7 days of posts (SD 2.13, D-05).
     if (post.engagementSample !== undefined) next = { ...next, player: { ...next.player, engagement: measureEngagement(next) } };
   }
   next = afterActionFeed(next, defaultRng);
-
-  // Tier celebration (SD 9.7) with a headline in the feed.
-  const tierAfter = tierFor(getFollowers(player));
-  let tierReached: string | undefined;
-  if (tierAfter !== tierBefore) {
-    tierReached = tierAfter;
-    next = addToFeed({ ...next, pendingCelebration: tierAfter }, [
-      headlinePost(next, slotName, tx(`${state.player.handle} just reached ${tierAfter}! 🎉`, `${state.player.handle} sekarang ${term(tierAfter)}! 🎉`), true),
-    ]);
-  }
+  // ADR-089: the series moves on; the rival's plan happens once its slot has passed.
+  if (series) next = seriesPosted(next, series);
+  if (first) next = markBeat(next);
+  next = rivalAfter(next);
 
   // Milestone 6: practice (mastery), lifetime counters, the creator request, then goals, briefs, milestones, achievements.
   if (mode === 'manual' && game) next = { ...next, progress: { ...next.progress, mastery: recordPlay(next.progress.mastery, game, stars ?? 0) } };
@@ -386,8 +449,12 @@ function resolveAction(state: GameState, actionId: string, mode: ActionMode, opt
   const progressed = checkProgress(next);
   next = progressed.state;
 
+  // Tier celebration (SD 9.7), counted with any fans a goal just paid.
+  const celebrated = celebrateTierUp(next, state);
+  const tierReached = celebrated !== next ? getTier(celebrated.player) : undefined;
+  next = celebrated;
+
   next = afterActionCheck(next, heatBefore, action.kind === 'content' ? actionId : undefined, action.kind === 'job' ? actionId : undefined, bandwagonChance);
-  player = next.player;
 
   const result: ActionResult = {
     actionId,
@@ -398,11 +465,16 @@ function resolveAction(state: GameState, actionId: string, mode: ActionMode, opt
     news: progressed.news.length || specialText ? [...(specialText ? [specialText] : []), ...progressed.news] : undefined,
     change,
     livingCost,
+    // Goal, brief and request money is on its own chips, so the big number is this action's own pay.
+    cash: next.player.money - state.player.money - ((next.day.goalMoney ?? 0) - (state.day.goalMoney ?? 0)),
     slots,
     heat: heatEntries,
     tierReached,
     pull,
     hangout: hangoutScene,
+    outing: outingScene,
+    series: series ? { id: series.def.id, part: series.part } : undefined,
+    slotNews: { mood, night, used: usedCarry, left },
     post: post ? { id: post.id, likesShown: post.likes, likesFinal: post.likesFinal ?? post.likes, views: post.views, reach: post.reach, comments: post.comments, commentCount: post.commentCount, trendTag: post.trendTag } : undefined,
   };
   return { ...next, flow: { phase: 'result', result } };
@@ -437,6 +509,19 @@ function afterActionCheck(state: GameState, _heatBefore: number, contentId?: str
 function headlinePost(state: GameState, slot: FeedPost['slot'], caption: string, milestone = false): FeedPost {
   const rolled = rollSidePost(getFollowers(state.player), defaultRng);
   return { id: newId('h'), author: 'player', kind: 'headline', day: state.player.day, slot, caption, likes: rolled.likes, likesFinal: rolled.likes, reach: rolled.reach, commentCount: rolled.commentCount, comments: makeComments('wholesome', 1, { player: true, milestone }) };
+}
+
+/**
+ * A new tier: a headline in the feed, and the celebration waits its turn. Only when the followers climb past
+ * the best tier so far: falling a tier (a rebrand) is no party, and neither is climbing back to an old one.
+ */
+export function celebrateTierUp(state: GameState, before: GameState): GameState {
+  const now = getFollowers(state.player);
+  const rank = (followers: number) => FOLLOWER_TIERS.findIndex((t) => t.name === tierFor(followers));
+  if (rank(now) <= rank(Math.max(before.progress.peak, getFollowers(before.player)))) return state;
+  const slot = DAY_SLOTS[Math.min(before.day.slotIndex, NIGHT_INDEX)];
+  const tier = tierFor(now);
+  return addToFeed({ ...state, pendingCelebration: tier, progress: { ...state.progress, peak: Math.max(state.progress.peak, now) } }, [headlinePost(state, slot, tx(`${state.player.handle} just reached ${tier}! 🎉`, `${state.player.handle} sekarang ${term(tier)}! 🎉`), true)]);
 }
 
 /** Show the highest waiting event (at most one per check point, three a day), or move on. */
@@ -523,12 +608,17 @@ export function applyEventChoice(state: GameState, index: number, rng = defaultR
   // A Meltdown or a band change is news (SD 2.11).
   if (event.id.startsWith('meltdown-')) next = addToFeed(next, [headlinePost(next, DAY_SLOTS[Math.min(next.day.slotIndex, NIGHT_INDEX)], tx(`MELTDOWN: ${castText(next, event.title)}. Everyone is talking about it.`, `MELTDOWN: ${castText(next, event.title)}. Semua orang lagi bahas ini.`))]);
   next = statCheck(next, rng);
-  const result: EventResult = { variant, outcome: castText(next, outcome.outcome), change, followUp: outcome.followUp, feedPost: Boolean(outcome.feedPost), opensSpecial: outcome.opensSpecial };
+  next = celebrateTierUp(next, state);
+  // The tally shows what the day's events cost or paid.
+  next = { ...next, day: { ...next.day, eventMoney: (next.day.eventMoney ?? 0) + next.player.money - state.player.money } };
+  next = bookCallbacks(next);
+  const result: EventResult = { variant, outcome: castText(next, outcome.outcome), change, followUp: outcome.followUp ?? callbackFor(outcome.flag)?.event, feedPost: Boolean(outcome.feedPost), opensSpecial: outcome.opensSpecial };
   return { ...next, flow: { phase: 'event', eventId: event.id, chosen: index, result } };
 }
 
 export function continueAfterEvent(): void {
-  updateState((state) => afterTurn(state));
+  // An event's fans can reach a new tier too: it is celebrated before the day goes on.
+  updateState((state) => (state.pendingCelebration ? { ...state, flow: { phase: 'celebration', tier: state.pendingCelebration }, pendingCelebration: null } : afterTurn(state)));
 }
 
 // ── Night moderation (SD 1.6, 2.12) ───────────────────────────
@@ -585,7 +675,17 @@ export function skipTonightsModeration(): void {
 }
 
 export function restoreTonightsModeration(): void {
-  updateState((state) => (state.day.slotIndex < NIGHT_INDEX ? { ...state, day: { ...state.day, moderation: 'scheduled' } } : state));
+  updateState((state) => (state.day.slotIndex < NIGHT_INDEX ? { ...state, day: { ...state.day, moderation: staffInRole(state, 'Moderator') ? 'staff' : 'scheduled' } } : state));
+}
+
+/** Ask a friend for their favour (ADR-086). Covering the Night frees it, so the turn is worked out again. */
+export function askFavour(id: string): void {
+  updateState((state) => {
+    const next = doFavour(state, id);
+    if (next === state || state.flow.phase !== 'moderation') return next;
+    // Asked from the Night's card, which closes: their words come as a message on screen.
+    return afterTurn({ ...next, toast: `${findPerson(id)?.name}: “${next.social.inbox?.[0].text}”` });
+  });
 }
 
 /** Go to sleep now, leaving free slots unused. Moderation still runs if scheduled. */
@@ -618,11 +718,19 @@ function endOfDay(state: GameState): GameState {
     // A Moderator handles tonight's comments (Milestone 5): Heat cooled and haters won over by skill.
     const staffNight = next.day.moderation === 'staff' ? moderatorNight(next, seededRng(next.player.day * 7_919 + 13)()) : null;
     const staffConverted = staffNight ? Math.round(staffNight.converted * (next.player.niche === FITNESS_RULES.niche ? FITNESS_RULES.conversionMult : 1)) : 0;
-    if (staffNight) next = { ...next, player: applyChange(next.player, { heat: -staffNight.cooling, fans: staffConverted - staffNight.misblocked, haters: staffNight.misblocked - staffConverted }) };
+    // Their night counts for the weekly brief too (ADR-083).
+    if (staffNight) next = { ...next, progress: { ...next.progress, stats: { ...next.progress.stats, mods: (next.progress.stats.mods ?? 0) + 1 } }, player: applyChange(next.player, { heat: -staffNight.cooling, fans: staffConverted - staffNight.misblocked, haters: staffNight.misblocked - staffConverted }) };
+    // ADR-086: a friend covered tonight. Badly.
+    if (next.day.moderation === 'friend') next = friendNight(next);
     // TM-04: a botched night is reported.
     if (staffNight?.mistake) next = { ...next, toast: tx(`${staffInRole(next, 'Moderator')?.name ?? 'Your moderator'} blocked the wrong people tonight. ${staffNight.misblocked} fans are annoyed.`, `${staffInRole(next, 'Moderator')?.name ?? 'Moderatormu'} salah blokir orang malam ini. ${staffNight.misblocked} fans kesal.`) };
+    // ADR-089: the rival went where they said, even if the player slept through it.
+    next = rivalAfter({ ...next, day: { ...next.day, slotIndex: DAY_SLOTS.length } });
     // Brand contracts pay every night they run; the goal is checked on the last night (Milestone 5).
     next = settleContracts(next);
+    // v0.9 (ADR-082): old posts keep earning a little, from 5K followers.
+    const earned = royalties(next);
+    if (earned) next = { ...next, player: { ...next.player, money: next.player.money + earned }, day: { ...next.day, royalties: earned } };
     // Van Special (Milestone 7): the cursed hamster wheel, now and then a noise complaint.
     const noisy = Object.values(next.owned.placed).includes('cursed-wheel') && seededRng(next.player.day * 977 + 3)() < VAN_SPECIAL_EFFECTS.wheelChance;
     const fine = noisy ? VAN_SPECIAL_EFFECTS.wheelFine : 0;
@@ -672,7 +780,11 @@ function endOfDay(state: GameState): GameState {
         fixedCosts: costs.fixed,
         weeklyCosts: costs.weekly,
         tax: costs.tax,
+        moneyStart: next.day.start.money,
         moneyEnd: p.money,
+        goalMoney: next.day.goalMoney ?? 0,
+        royalties: next.day.royalties ?? 0,
+        eventMoney: next.day.eventMoney ?? 0,
         heatStart: next.day.start.heat,
         heatEnd: getHeat(p),
         reputation: p.reputationBand,
@@ -775,8 +887,11 @@ export function loseAsset(state: GameState): GameState {
     const after = removeStaffState({ ...state, owned }, leaving.id);
     return { ...after, player: { ...after.player, debt: { ...after.player.debt, assetTurn: turn } }, toast: tx(`${leaving.name}, your ${leaving.role.toLowerCase()}, quit. You couldn't pay them.`, `${leaving.name}, ${term(leaving.role).toLowerCase()}-mu, berhenti. Kamu nggak sanggup bayar.`) };
   } else if (kind === 'pet') {
+    // The pet is remembered: "Find the runaway pet" (Action → Special) brings it home (game/specials.ts).
+    const lostPet = owned.pets[owned.pets.length - 1];
     owned.pets = owned.pets.slice(0, -1);
-    toast = tx('Your pet ran away', 'Peliharaanmu kabur');
+    const specials = state.specials.includes('find-pet') ? state.specials : [...state.specials, 'find-pet'];
+    return { ...state, owned: { ...owned, lostPet }, specials, player: { ...state.player, debt: { ...state.player.debt, assetTurn: turn } }, toast: tx('Your pet ran away! Look for it in Action → Special.', 'Peliharaanmu kabur! Cari lewat Action → Spesial.') };
   } else {
     const current = findHome(owned.homeId);
     const lower = HOMES.find((h) => h.tier === current.tier - 1) ?? current;
@@ -799,13 +914,15 @@ export function morningOf(state: GameState, day: number): GameState {
   // A Moderator takes tonight's moderation, so the Night is free for an action (Milestone 5).
   if (staffInRole(next, 'Moderator')) next = { ...next, day: { ...next.day, moderation: 'staff' } };
 
-  // Trends run about twice a month for a few days (TREND_TIMING, Dec 16); the days between are quiet.
+  // Trends run once a week for three days (TREND_TIMING); the days between are quiet.
   // v0.5: a new trend is a weighted pick from the niche's trends (harsh pranks come round more often), never the last one again.
-  const phase = (day - 1) % TREND_TIMING.everyDays;
-  const running = phase < TREND_TIMING.lastsDays;
+  // None before FIRST_DAYS.trendFrom (ADR-076).
+  const phase = (day - FIRST_DAYS.trendFrom) % TREND_TIMING.everyDays;
+  const running = day >= FIRST_DAYS.trendFrom && phase < TREND_TIMING.lastsDays;
   const starts = phase === 0 || (running && !state.trend.tag);
-  const tag = !running ? '' : starts ? pickTrend(player, state.trend.tag || state.trend.last || '') : state.trend.tag;
-  next = { ...next, trend: { tag, dayOfTrend: !running ? 0 : starts ? 1 : state.trend.dayOfTrend + 1, last: tag || state.trend.tag || state.trend.last } };
+  const tag = !running ? '' : starts ? state.trend.next ?? pickTrend(player, state.trend.tag || state.trend.last || '') : state.trend.tag;
+  // ADR-086: a trend a friend tipped off is the one that comes.
+  next = { ...next, trend: { tag, dayOfTrend: !running ? 0 : starts ? 1 : state.trend.dayOfTrend + 1, last: tag || state.trend.tag || state.trend.last, ...(state.trend.next && !starts ? { next: state.trend.next } : {}) } };
 
   // Brand answers arrive in the Morning: great and good fit accepted, low declined (SD 2.10).
   const offers = { ...next.flaunt.offers };
@@ -863,6 +980,8 @@ export function morningOf(state: GameState, day: number): GameState {
   }
 
   // Still trending (SD 2.3): Popular-or-better posts keep gaining likes and a few followers for two more days.
+  // ADR-090: the post left running overnight comes in first, before the slow climb of older ones.
+  next = serveOvernight(next);
   let gainFans = 0;
   let gainHaters = 0;
   const feed = next.flaunt.feed.map((p) => {
@@ -879,12 +998,17 @@ export function morningOf(state: GameState, day: number): GameState {
   next = { ...next, flaunt: { ...next.flaunt, feed }, player: { ...next.player, fans: next.player.fans + gainFans, haters: next.player.haters + gainHaters } };
   next = { ...next, player: { ...next.player, engagement: measureEngagement(next) }, day: { ...next.day, start: { ...next.day.start, fans: next.player.fans, haters: next.player.haters } } };
 
+  // Posts that kept climbing overnight can reach a new tier: it is celebrated first thing in the morning.
+  next = celebrateTierUp(next, state);
+
   if (tag) next = addToFeed(next, [{ id: newId('t'), author: 'flaunt', kind: 'trend', day, slot: 'Morning', caption: `${tx('Trending today in', 'Trending hari ini di')} ${term(findTrend(niche.id, tag)?.niche ?? niche.id)}`, trendTag: `#${tag}`, likes: 0, reach: 'ordinary', comments: [] }]);
   next = morningFeed(next, defaultRng);
   // M11 S2: follow-backs, requests answered, creators who follow on their own (seeded per day and person).
   next = morningNetwork(next);
   // M11 S4: the Best Friend (posts, check-ins, story) and invites.
   next = morningSocial(next);
+  // ADR-089: about twice a week the rival says where the next post will be.
+  next = rivalMorning(next);
 
   // Milestone 6: this week's briefs, a creator request, and the weekly specials.
   next = morningProgress(next);
@@ -893,6 +1017,9 @@ export function morningOf(state: GameState, day: number): GameState {
   // Action tags fade each night (SD 9.8); scheduled events by date (SD 9.6).
   next = fadeTags(next);
   for (const id of scheduledFor(next, day)) next = queueEvent(next, id);
+  // Past choices that will come back (data/callbacks.ts); also picks up choices made in older saves.
+  next = bookCallbacks(next);
+  if (next.pendingCelebration) return { ...next, flow: { phase: 'celebration', tier: next.pendingCelebration }, pendingCelebration: null };
   if (next.pendingMilestone !== null) return { ...next, flow: { phase: 'milestone', index: next.pendingMilestone }, pendingMilestone: null };
   return next.eventQueue.length > 0 ? nextEventOrTurn(next) : next;
 }
@@ -936,7 +1063,7 @@ export function tutorialSignal(signal: string): void {
   updateState((state) => applyTutorialSignal(state, signal));
 }
 
-/** Show Brian's tips (Settings › Guide), or stop them ("Skip tips"). The story plays either way. */
+/** Show Brian's tips (Settings › Guide), or stop them ("Skip tutorial"). The story plays either way. */
 export function setTutorialTips(on: boolean): void {
   updateState((state) => ({ ...state, tutorial: { ...state.tutorial, tips: on, after: on ? state.tutorial.after : undefined } }));
 }

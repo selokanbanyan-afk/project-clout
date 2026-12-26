@@ -98,6 +98,12 @@ export function setFollow(state: GameState, from: string, to: string, on: boolea
   return { ...state, social: { ...state.social, follows: list } };
 }
 
+/** v0.9 (ADR-086): a favour waiting to be used today, and who did it (game/favours.ts). */
+export function liveFavour(state: GameState, kind: 'raid' | 'pass' | 'pep') {
+  const f = state.social.favours?.live?.[kind];
+  return f && f.until >= state.player.day ? f : undefined;
+}
+
 // ── Roles and stances ──
 
 /** The player's rival: Sasha for every player (lead, Dec 17). */
@@ -144,7 +150,7 @@ export function castText(state: GameState, text: string): string {
   if (text.includes('{player.')) {
     const p = PLAYER_PRONOUNS[state.look.body] ?? PLAYER_PRONOUNS.neutral;
     const cap = (w: string) => w.charAt(0).toUpperCase() + w.slice(1);
-    const pw: Record<string, string> = { 'player.she': p.she, 'player.She': cap(p.she), 'player.her': p.her, 'player.Her': cap(p.her), 'player.hers': p.hers, 'player.Hers': cap(p.hers) };
+    const pw: Record<string, string> = { 'player.handle': state.player.handle, 'player.she': p.she, 'player.She': cap(p.she), 'player.her': p.her, 'player.Her': cap(p.her), 'player.hers': p.hers, 'player.Hers': cap(p.hers) };
     text = text.replace(/\{(player\.[A-Za-z]+)\}/g, (all, key: string) => pw[key] ?? all);
   }
   if (!text.includes('{rival')) return text;

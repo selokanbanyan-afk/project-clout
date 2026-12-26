@@ -69,7 +69,7 @@ Each day has four time slots (**Morning, Afternoon, Evening, Night**), spent one
 
 ## What the prototype does today
 
-The prototype was built in milestones. Each is recorded in [`docs/ARCHITECTURE_DECISIONS.md`](docs/ARCHITECTURE_DECISIONS.md) (ADR-001 to ADR-056).
+The prototype was built in milestones. Each is recorded in [`docs/ARCHITECTURE_DECISIONS.md`](docs/ARCHITECTURE_DECISIONS.md) (ADR-001 to ADR-095).
 
 | Milestone | What it added |
 |---|---|
@@ -135,6 +135,7 @@ The web playtest build (for testers) is described in `docs/PLAYTEST_HOSTING.md`.
 | `npm run simulate` | Checks the content model against the likes table and pacing targets (`-- --fit` re-fits the calibration) |
 | `npm run simulate:events` | Simulates a year of events for strong, typical and reckless players |
 | `npm run simulate:economy` | Simulates four years of the full economy for a range of play styles |
+| `npm run simulate:styles` | Compares twelve ways of playing over whole careers, to see if one wins too easily |
 
 **Stack:** React 19 + TypeScript + Vite, plain CSS with design tokens, Vitest for tests, tsx for the simulation scripts. No router, no state library, no backend. The character is drawn by the character package's own runtime (`src/character/rig6.js`) on a canvas; Phaser is not used (ADR-033).
 
@@ -195,10 +196,11 @@ idle ──(Action panel)──► mini-game (manual) or straight on (automatic)
 ├── CLAUDE.md             Working notes for AI-assisted development sessions
 ├── docs/
 │   ├── GAME_DESIGN_DOCUMENT.md      The vision (v0.5)
-│   └── ARCHITECTURE_DECISIONS.md    ADR-001 to ADR-056
+│   └── ARCHITECTURE_DECISIONS.md    ADR-001 to ADR-095
 ├── scripts/              Simulations (content model, events, economy); scripts/character/ installs the
 │                         character package and generates the clothing catalogue
 ├── art-source/           Editable source art (.aseprite) will live here
+├── public/audio/music/   The game's music (made by scripts/audio/prepare_music.py; docs/MUSIC_TRACKS.md)
 ├── public/assets/        character/ (the Character v0.6 atlases, rig, poses and clips) and ui/ (fonts,
 │                         icon sheets, theme scenes and tiles)
 └── src/
@@ -211,6 +213,7 @@ idle ──(Action panel)──► mini-game (manual) or straight on (automatic)
     ├── dock/             The navigation
     ├── panels/           PanelFrame + Action, Flaunt, Map (five places), Team, Style, Home, Goals, Profile,
     │                     Settings, Appearance, Cash breakdown and the character Creator
+    ├── audio/            Sound and music: the engine, the cue rules, the music player and which track plays where
     ├── flow/             Day-flow screens and the mini-games (flow/minigames/; the package's twelve load from public/minigames/)
     ├── story/            The title screen (M13); story cards and Brian's pop-ups to come
     ├── components/       Small reusable pieces: Button, ActionButtons, ItemCard, Modal, Icon, HeatMeter, Bits …
@@ -261,6 +264,8 @@ config/ + data/  →  game/store.ts  →  app/useGameState.ts  →  HUD, day tra
 - `src/styles/tokens.css`: colours, spacing, sizes and fonts for every theme.
 - `src/config/*.ts`: tuning values (living costs, tiers, bands, trend bonus, event rates, wages …).
 - `src/data/*.ts`: jobs, content types, events, creators, brands, clothing, furniture, homes, equipment, Van boxes and more. Also the composer's pose families (`look.ts`), the captions for each place and tone (`captions.ts`), where other creators shoot, their caption tone and the place hashtags (`postScenes.ts`), Home customisation (`homes.ts`, end of the file), pets (`pets.ts`) and the character options (`character.ts`).
+- `src/config/audioConfig.ts`: every sound effect as a few notes (pitch, length, loudness), and each music track's volume (`gain`). Change a number, reload, tap.
+- `src/audio/musicContext.ts`: which music plays where (title, Studio day and night, town, events).
 - `TREND_TIMING` in `src/config/contentConfig.ts`: how often trends run and for how long.
 - New clothing prices and grades: edit `scripts/character/gen_kit_catalog.py` and re-run it (it writes `src/data/kitCatalog.ts`).
 - `HOLIDAYS` near the top of `src/panels/Map/town-map/town-map.js`: which calendar days the town shows a holiday look (the only lines of that file meant to be edited).
@@ -290,7 +295,7 @@ After changing balance values, run `npm test` and the simulations to see the eff
 | **Game Design Document v0.7** | The vision: concept, pillars, core loop, systems in summary | Selokan's design workspace |
 | **Systems Design v0.7** | Every rule, number and system; the source of truth for gameplay | Selokan's design workspace |
 | **Visual & Interface Design Bible v0.7** | Art direction, characters and rig, environments, interface | Selokan's design workspace |
-| **Architecture decisions** | ADR-001 to ADR-056: stack, structure and each milestone | [`docs/ARCHITECTURE_DECISIONS.md`](docs/ARCHITECTURE_DECISIONS.md) |
+| **Architecture decisions** | ADR-001 to ADR-095: stack, structure and each milestone | [`docs/ARCHITECTURE_DECISIONS.md`](docs/ARCHITECTURE_DECISIONS.md) |
 
 Where documents disagree, Systems Design wins for gameplay.
 

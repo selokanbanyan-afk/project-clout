@@ -13,6 +13,7 @@ import { PersonPic } from '../../character/PersonPic';
 import { NO_REPLY_NEEDED, REPLIES } from '../../data/inboxLines';
 import { readThread, replyToMessage, repliesFor, threads } from '../../game/inbox';
 import type { InboxMessage } from '../../game/types';
+import { term } from '../../text/terms';
 
 /** One conversation (the body). Opening it marks it read. */
 export function Conversation({ from }: { from: string }) {
@@ -29,7 +30,7 @@ export function Conversation({ from }: { from: string }) {
   return (
     <div className="convo">
       {messages.map((m) => {
-        const marker = `Day ${m.day} · ${m.slot}`;
+        const marker = `${tx('Day', 'Hari')} ${m.day} · ${term(m.slot)}`;
         const day = marker !== lastMarker ? <span className="convo__day">{marker}</span> : null;
         lastMarker = marker;
         return (

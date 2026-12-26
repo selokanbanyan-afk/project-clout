@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { serialize, deserialize, SAVE_VERSION } from './save';
-import { buyAndOpenBox, grantFind, openBox, openFindState, swapForFind, togglePetAccessory, vanOwned, wearPetSkin } from './shopping';
+import { buyBox, grantFind, openBox, openFindState, swapForFind, togglePetAccessory, vanOwned, wearPetSkin } from './shopping';
 import { createInitialState, getState, updateState } from './store';
 const setState = (s: GameState) => updateState(() => s);
 import { VAN_POOL } from '../data/vanPool.js';
@@ -50,9 +50,13 @@ describe('v0.8 · the Yin and Yang Van (shops package)', () => {
     expect(epic).toBe(true);
   });
 
-  it('opens at once or keeps the box; swaps tokens in the Collection; dresses a pet', () => {
+  it('buys a box into storage and opens it there; swaps tokens in the Collection; dresses a pet', () => {
     setState(base());
-    buyAndOpenBox('glovebox');
+    buyBox('glovebox');
+    expect(getState().van.boxes.glovebox).toBe(1);
+    expect(getState().van.lastPull).toBeNull();
+    openBox('glovebox');
+    expect(getState().van.boxes.glovebox).toBe(0);
     expect(getState().van.lastPull).not.toBeNull();
     expect(getState().van.collection.length).toBe(1);
     setState({ ...getState(), van: { ...getState().van, tokens: 2000 } });
@@ -71,7 +75,7 @@ describe('v0.8 · the Yin and Yang Van (shops package)', () => {
     for (const slotIndex of [0, 1, 2]) {
       setState({ ...base(), day: { ...base().day, slotIndex }, van: { ...base().van, tokens: 2000, boxes: { glovebox: 1 } } });
       const before = getState();
-      buyAndOpenBox('glovebox'); swapForFind(poolPet('cat')!.id);
+      buyBox('glovebox'); swapForFind(poolPet('cat')!.id);
       expect(getState().van.collection).toEqual(before.van.collection);
       expect(getState().player.money).toBe(before.player.money);
       expect(getState().van.tokens).toBe(2000);
@@ -84,7 +88,7 @@ describe('v0.8 · the Yin and Yang Van (shops package)', () => {
     const s = base();
     const old = { ...s, owned: { ...s.owned, pets: ['dog'] as unknown as GameState['owned']['pets'], petSkins: undefined, petAccessories: undefined }, van: { ...s.van, tokens: 37, counters: { trunk: { sinceEpic: 12, sinceLegendary: 40 } }, collection: [{ name: 'Fuzzy-dice lamp', rarity: 'Common' as const, tier: 'Glovebox' }, { name: 'Capybara', rarity: 'Epic' as const, tier: 'Glovebox' }] } };
     const back = deserialize(JSON.stringify({ v: 15, savedAt: '', state: old }))!;
-    expect(SAVE_VERSION).toBe(16);
+    expect(SAVE_VERSION).toBeGreaterThanOrEqual(16); // v17: Team roster
     expect(back.owned.pets).toEqual([{ species: 'dog', coat: firstSkin('dog'), accessories: [] }, { species: 'capybara', coat: firstSkin('capybara'), accessories: [] }]);
     expect(back.van.tokens).toBe(37);
     expect(back.van.counters.trunk).toEqual({ sinceEpic: 12, sinceLegendary: 40 });

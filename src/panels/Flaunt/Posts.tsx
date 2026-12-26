@@ -104,14 +104,14 @@ export function PostScreen({ id, ...rest }: { id: string } & Omit<Props, 'post' 
             <Stat icon="fan" value={formatChange(post.earned.fans)} label="Fans" tone="good" />
             <Stat icon="hater" value={formatChange(post.earned.haters)} label="Haters" tone="bad" />
             {post.earned.money ? <Stat icon="money" value={formatMoneyChange(post.earned.money)} label={tx('Money', 'Uang')} /> : null}
-            {post.heat?.map((h, i) => <Stat key={i} icon="heat" value={`${heatArrows(h.points)} ${h.trouble}`} label={`Heat: ${h.label}`} tone="bad" />)}
+            {post.heat?.map((h, i) => <Stat key={i} icon="heat" value={`${heatArrows(h.points)} ${term(h.trouble)}`} label={`Heat: ${h.label}`} tone="bad" />)}
           </div>
           {post.breakdown && <ul className="fz-facts">{post.breakdown.map((f, i) => <li key={i}><span>{f.label}</span><b>×{f.value.toFixed(2)}</b></li>)}</ul>}
         </Block>
       )}
       {(post.comments.length > 0 || likedBy.length > 0) && (
         <Block title={tx('Comments', 'Komentar')}>
-          {likedBy.length > 0 && <p className="fz-note"><Icon name="heart" size={16} /> Liked by {likedBy.join(', ')}</p>}
+          {likedBy.length > 0 && <p className="fz-note"><Icon name="heart" size={16} /> {tx('Liked by', 'Disukai')} {likedBy.join(', ')}</p>}
           <ul className="fz-comments">{post.comments.map((c, i) => <li key={i}><b>{c.author}</b> {c.text}</li>)}</ul>
         </Block>
       )}

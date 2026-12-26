@@ -60,7 +60,8 @@ import type { StatChange } from '../data/actions';
 import { CHANCE_EVENTS, CONTENT_EVENT_POOL, EVENTS, JOB_EVENT_POOL, SCHEDULE, findEvent, type EventChoice, type GameEvent, type Outcome } from '../data/events';
 import { applyChange, queueEvent } from './helpers';
 import { BANDWAGON_EVENTS, COLLAB_SOUR } from '../data/contentEvents';
-import { GAMING_COLLAB_SOUR } from '../config/contentConfig';
+import { FIRST_DAYS, GAMING_COLLAB_SOUR } from '../config/contentConfig';
+import { CALLBACKS } from '../data/callbacks';
 import type { Rng } from './rng';
 import { bandMeets, calendar, getFollowers, getHeat, getHeatBand, getTier, mainTrouble } from './selectors';
 import type { EventResult, GameState, PlayerStats } from './types';
@@ -230,6 +231,24 @@ export function queueDueBooked(state: GameState): GameState {
   return { ...next, booked: next.booked.filter((b) => b.day > next.player.day) };
 }
 
+/** Does the player have this flag? Flags starting "story:" are kept with the story (game/tutorial.ts moves them there). */
+export function hasFlag(state: GameState, flag: string): boolean {
+  return state.flags.includes(flag) || (flag.startsWith('story:') && state.story.flags.includes(flag.slice('story:'.length)));
+}
+
+/**
+ * Past choices come back (ADR-078): each flag in data/callbacks.ts books its card once, that many days ahead.
+ * Run after every event choice, and each morning for choices made before the callback existed.
+ */
+export function bookCallbacks(state: GameState): GameState {
+  let next = state;
+  for (const c of CALLBACKS) {
+    if (!hasFlag(next, c.flag) || next.memory.seen[c.event] !== undefined || isQueued(next, c.event) || next.booked.some((b) => b.id === c.event)) continue;
+    next = book(next, c.event, c.days);
+  }
+  return next;
+}
+
 // ── Stat-triggered events (SD 9.7) ────────────────────────────
 
 const HEAT_LINES = [
@@ -341,6 +360,8 @@ export function reputationNight(state: GameState): { state: GameState; drift: 'u
   const band = nextBand(p.reputationBand, score);
   let next: GameState = { ...state, player: { ...p, reputationScore: score, reputationBand: band } };
   let changed: 'worse' | 'better' | null = null;
+  // Not in the calm first days (ADR-076): the band still moves, without a card.
+  if (band !== p.reputationBand && p.day < FIRST_DAYS.newsFrom) return { state: next, drift, changed: null };
   if (band !== p.reputationBand) {
     changed = REPUTATION_BANDS.indexOf(band) > REPUTATION_BANDS.indexOf(p.reputationBand) ? 'worse' : 'better';
     next = queueEvent(next, changed === 'worse' ? 'fall-from-grace' : 'redemption');
@@ -350,6 +371,17 @@ export function reputationNight(state: GameState): { state: GameState; drift: 'u
 
 // ── Chance events (SD 9.8, 9.9) ───────────────────────────────
 
+/** Do the player's past choices allow this event? Used by chance and scheduled events. */
+export function flagsAllow(state: GameState, e: GameEvent): boolean {
+  if (e.needsFlag && !hasFlag(state, e.needsFlag)) return false;
+  if (e.notFlag && hasFlag(state, e.notFlag)) return false;
+  if (e.needsVotes) {
+    const votes = state.flags.filter((f) => f.startsWith('vote:')).length;
+    if (votes < (e.needsVotes.atLeast ?? 0) || votes >= (e.needsVotes.below ?? Infinity)) return false;
+  }
+  return true;
+}
+
 /** Can this chance event play now? Tier, reputation, Heat, niche, flags, repeat rule and cast spacing. */
 export function eligible(state: GameState, e: GameEvent): boolean {
   const p = state.player;
@@ -357,8 +389,7 @@ export function eligible(state: GameState, e: GameEvent): boolean {
   if (e.bands && !bandMeets(p.reputationBand, e.bands)) return false;
   if (e.heatBands && !e.heatBands.includes(getHeatBand(p))) return false;
   if (e.niche && e.niche !== p.niche) return false;
-  if (e.needsFlag && !state.flags.includes(e.needsFlag)) return false;
-  if (e.notFlag && state.flags.includes(e.notFlag)) return false;
+  if (!flagsAllow(state, e)) return false;
   const seenDays = daysSince(state, e.id);
   if (e.repeat === 'once' && seenDays !== Infinity) return false;
   if (e.repeat === 'season' && state.memory.seenSeason[e.id] === seasonKey(p.day)) return false;
@@ -480,6 +511,6 @@ export function scheduledFor(state: GameState, day: number): string[] {
   const c = calendar(day);
   return SCHEDULE.filter(
     (s) =>
-      s.season === c.season && s.day === c.dayOfSeason && c.year >= s.fromYear && (s.toYear === undefined || c.year <= s.toYear) && (!s.niche || s.niche === state.player.niche) && (!isTutorialDay(day) || s.id === 'welcome'),
+      s.season === c.season && s.day === c.dayOfSeason && c.year >= s.fromYear && (s.toYear === undefined || c.year <= s.toYear) && (!s.niche || s.niche === state.player.niche) && (!isTutorialDay(day) || s.id === 'welcome') && flagsAllow(state, findEvent(s.id)!),
   ).map((s) => s.id);
 }

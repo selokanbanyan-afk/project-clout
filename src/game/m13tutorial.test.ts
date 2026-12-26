@@ -21,7 +21,7 @@ import { chooseEventOption, continueAfterCelebration, continueAfterEvent, contin
 import { castText, ME, setFollow } from './social';
 import { deserialize, serialize } from './save';
 import { createInitialState, updateState } from './store';
-import { currentStep, firstPostLock } from './tutorial';
+import { currentStep } from './tutorial';
 import { replyToMessage } from './inbox';
 import { TUTORIAL_GIFT } from '../data/story/tutorial';
 import { findClothing, fitsBody } from '../data/clothing';
@@ -87,7 +87,6 @@ describe('M13 · new games, save v15 and tokens', () => {
 describe('M13 · Brian walks the player through days 1 to 3', () => {
   it('runs every step in order, plays the story card, the scripted comments, the gift and the invite', () => {
     resetGame('new', TUTORIAL);
-    expect(firstPostLock(getState())).toBe(true);
     tutorialSignal('reply'); expect(step()).toBe('d1.action');
     tutorialSignal('open:action'); expect(step()).toBe('d1.firstPost');
     tutorialSignal('open:composer'); expect(step()).toBe('d1.composer');
@@ -98,7 +97,6 @@ describe('M13 · Brian walks the player through days 1 to 3', () => {
     const post = s1.flaunt.feed.find((p) => p.id === s1.story.firstPost)!;
     expect(post.comments[0].text).toMatch(/WAIT is this Yacht (Guy|Girl|Kid)\?\?/);
     expect(s1.flow.phase === 'result' && s1.flow.result.post?.comments[1].text).toBe('10K followers, check bio');
-    expect(firstPostLock(s1)).toBe(false);
     settle();
     expect(step()).toBe('d1.flaunt');
     expect(getState().tutorial.after).toBe('d1.minigame');
@@ -145,6 +143,15 @@ describe('M13 · Brian walks the player through days 1 to 3', () => {
     expect(currentStep(getState())?.id).toBe('d3.hangout');
   });
 
+  it('the day-2 invite comes with the Evening, while there is still time to answer it (ADR-076)', () => {
+    resetGame('new', TUTORIAL);
+    updateState((s) => ({ ...s, eventQueue: [], player: { ...s.player, day: 2 }, day: { ...s.day, slotIndex: 1 }, tutorial: { ...s.tutorial, step: 'd2.free', seen: ['d2.free'] } }));
+    startAction('convenience-store', 'auto'); settle();
+    expect(getState().day.slotIndex).toBeGreaterThanOrEqual(2);
+    expect(getState().social.inbox!.filter((m) => m.kind === 'tutorialInvite' && !m.read)).toHaveLength(1);
+    expect(getState().tutorial.step).toBe('d2.invite');
+  });
+
   it('wandering off: steps left on day 1 are dropped and day 2 starts at Goals; Chapter 1 waits for day 4', () => {
     resetGame('new', TUTORIAL);
     endDay();
@@ -161,10 +168,9 @@ describe('M13 · Brian walks the player through days 1 to 3', () => {
     expect(step()).toBe('done');
   });
 
-  it('tips off: Brian\'s first lines arrive as a message, there is no lock, and the story still plays', () => {
+  it('tips off: Brian\'s first lines arrive as a message, and the story still plays', () => {
     resetGame('new', { tutorial: { tips: false, coldOpen: 'skipped' } });
     const s = getState();
-    expect(firstPostLock(s)).toBe(false);
     const msg = s.social.inbox!.find((m) => m.kind === 'tutorial' && m.ref === 'd1.wake')!;
     expect(msg.text.startsWith('Morning, sunshine. Quick recap')).toBe(true);
     startAction('convenience-store', 'auto'); continueAfterResult();

@@ -22,16 +22,19 @@ import { findPanel } from '../app/panels';
 import { STORE_SHORT } from '../panels/Map/MapPanel';
 import { MOTION_OPTIONS, THEMES, useUiSettings } from '../app/uiSettings';
 import { useGameState } from '../app/useGameState';
+import { rootZoom } from '../app/viewportFix';
 import { Avatar } from '../components/Avatar';
 import { Icon, type IconName } from '../components/Icon';
 import { DAYS_PER_SEASON, HEAT_BANDS, HEAT_MAX, TROUBLE_TYPES } from '../config/gameConfig';
 import { findHome } from '../data/homes';
+import { calendar, getFollowers, getHeat, getHeatBand, getTier, haterShare, royalties, tierFor, tierProgress } from '../game/selectors';
+import { tutorialActive } from '../game/tutorial';
 import { nicheLabel } from '../data/niches';
-import { calendar, getFollowers, getHeat, getHeatBand, getTier, haterShare, tierFor, tierProgress } from '../game/selectors';
 import type { GameState } from '../game/types';
 import { formatCompact, formatMoney, formatMoneyChange, formatNumber, formatPercent } from '../utils/format';
 import { dueTonight, livingCostsToday } from './cashLedger';
 import { useChangeFeedback, type Chip } from './useChangeFeedback';
+import { NAV_MS, usePresence } from '../components/navMotion';
 import { tx } from '../text/language';
 import { term } from '../text/terms';
 
@@ -92,11 +95,18 @@ function WellIcon({ name, big }: { name: IconName; big?: boolean }) {
 function Delta({ chip, money }: { chip: Chip | null; money?: boolean }) {
   if (!chip || chip.delta === 0) return null;
   const gain = chip.delta > 0;
-  const text = money ? formatMoneyChange(chip.delta) : `${gain ? '+' : '−'}${formatCompact(Math.abs(chip.delta))}`;
-  return <span key={chip.key} className={`delta ${gain ? '' : 'loss'} ${chip.big ? 'bigd' : ''}`} aria-hidden="true">{gain ? '▲' : '▼'} {text}</span>;
+  // Big money changes are shortened like the value itself (+$2.4M), so two chips never run into each other on a phone.
+  const text = money && Math.abs(chip.delta) < 100_000 ? formatMoneyChange(chip.delta) : `${gain ? '+' : '−'}${money ? '$' : ''}${formatCompact(Math.abs(chip.delta))}`;
+  return <span key={chip.key} className={`delta ${gain ? '' : 'loss'} ${chip.big ? 'bigd' : ''} ${chip.held ? 'held' : ''}`} aria-hidden="true">{gain ? '▲' : '▼'} {text}</span>;
 }
 
 type WellProps = { open: WellId | null; onToggle: (id: WellId) => void };
+
+/** A result, event or tally card is up: change chips stay until it closes (useChangeFeedback). */
+function useHoldChips(): boolean {
+  const { flow } = useGameState();
+  return flow.phase !== 'idle' && flow.phase !== 'minigame';
+}
 
 function wellButton(id: WellId, { open, onToggle }: WellProps, label: string) {
   return { type: 'button' as const, 'data-well': id, 'aria-expanded': open === id, 'aria-haspopup': 'dialog' as const, 'aria-label': label, onClick: () => onToggle(id) };
@@ -105,7 +115,7 @@ function wellButton(id: WellId, { open, onToggle }: WellProps, label: string) {
 function FollowersWell(props: WellProps) {
   const { player } = useGameState();
   const followers = getFollowers(player);
-  const { shown, chip, ring } = useChangeFeedback(followers, tierFor);
+  const { shown, chip, ring } = useChangeFeedback(followers, tierFor, useHoldChips());
   const progress = tierProgress(player);
   return (
     <button data-tut="status.followers" className={`well big ${ring ? `hit ${ring}` : ''}`} {...wellButton('followers', props, `Followers ${formatNumber(followers)}. ${tx('Show the detail', 'Lihat rinciannya')}`)}>
@@ -123,11 +133,11 @@ function FollowersWell(props: WellProps) {
 function CashWell(props: WellProps) {
   const state = useGameState();
   const { player } = state;
-  const { shown, chip, ring } = useChangeFeedback(player.money);
+  const { shown, chip, ring } = useChangeFeedback(player.money, undefined, useHoldChips());
   const inDebt = player.debt.since !== null || player.money < 0;
   const due = dueTonight(state).total;
   return (
-    <button className={`well big ${inDebt ? 'warn' : ''} ${ring ? `hit ${ring}` : ''}`} {...wellButton('cash', props, `${tx(tx('Cash', 'Uang'), 'Uang')} ${formatMoney(player.money)}. ${tx('Show the detail', 'Lihat rinciannya')}`)}>
+    <button className={`well big ${inDebt ? 'warn' : ''} ${ring ? `hit ${ring}` : ''}`} {...wellButton('cash', props, `${tx('Cash', 'Uang')} ${formatMoney(player.money)}. ${tx('Show the detail', 'Lihat rinciannya')}`)}>
       <WellIcon name="money" big />
       <span className="cap">{tx('Cash', 'Uang')}</span>
       <span className="val num">{shown < 0 ? `−$${formatCompact(-shown)}` : `$${formatCompact(shown)}`}<Delta chip={chip} money /></span>
@@ -162,11 +172,13 @@ function HeatWell(props: WellProps) {
 function DayWell() {
   const { player } = useGameState();
   const date = calendar(player.day);
+  // v0.9: a new day's number rises into place (after the night wipe); the first one shown just sits there.
+  const first = useRef(player.day);
   return (
     <div className="well min" title={`${term(date.season)} ${date.dayOfSeason}, ${tx('year', 'tahun')} ${date.year} · ${tx(`day ${date.dayOfWeek} of the week`, `hari ke-${date.dayOfWeek} minggu ini`)}`}>
       <WellIcon name="calendar" />
       <span className="cap"><span className="lg">{term(date.season)} · {tx('Year', 'Tahun')} {date.year}</span><span className="sh">{term(date.season)}</span></span>
-      <span className="val num"><span className="lcd">{tx('DAY', 'HARI')} {player.day}</span></span>
+      <span className="val num"><span key={player.day} className={`lcd ${player.day !== first.current ? 'is-new' : ''}`}>{tx('DAY', 'HARI')} {player.day}</span></span>
       <span className="sub">
         <span className="meter"><i style={{ width: `${Math.round(date.seasonFraction * 100)}%` }} /></span>
         {date.dayOfSeason} / {DAYS_PER_SEASON}
@@ -203,11 +215,12 @@ function PopoverBody({ id, go }: { id: WellId; go: (r: PanelRequest) => void }) 
     const due = dueTonight(state);
     return (
       <>
-        <h3><Icon name="money" size={16} /> {tx(tx('Cash', 'Uang'), 'Uang')} {formatMoney(player.money)}</h3>
+        <h3><Icon name="money" size={16} /> {tx('Cash', 'Uang')} {formatMoney(player.money)}</h3>
         <PopRow label={tx('Start of day', 'Awal hari')} value={formatMoney(day.start.money)} />
         <PopRow label={tx('Today so far', 'Hari ini')} value={formatMoneyChange(player.money - day.start.money)} />
         <PopRow label={tx('Living costs', 'Biaya hidup')} value={`${formatMoney(living.paid)} / ${formatMoney(living.total)}`} />
         <PopRow label={tx('Still due tonight', 'Sisa malam ini')} value={formatMoney(due.total)} />
+        {!day.settledCosts && royalties(state) > 0 && <PopRow label={tx('Royalties tonight', 'Royalti malam ini')} value={formatMoneyChange(royalties(state))} />}
         <button type="button" className="link" onClick={() => go({ id: 'cash' })}>{tx('See the breakdown', 'Lihat rinciannya')}</button>
       </>
     );
@@ -222,21 +235,26 @@ function PopoverBody({ id, go }: { id: WellId; go: (r: PanelRequest) => void }) 
   );
 }
 
-/** Opens under its well; closes on Escape, a click outside, or a second click on the well. */
-function Popover({ id, hud, onOpen, close }: { id: WellId; hud: HTMLElement | null; onOpen: Open; close: () => void }) {
+/** Opens under its well; closes on Escape, a click outside, or a second click on the well.
+ *  v0.9: it fades in from its well and fades out (--motion-popover-close) when it closes. */
+function Popover({ id, hud, onOpen, close, leaving }: { id: WellId; hud: HTMLElement | null; onOpen: Open; close: () => void; leaving?: boolean }) {
   const ref = useRef<HTMLDivElement>(null);
   const [place, setPlace] = useState<CSSProperties>({});
   useLayoutEffect(() => {
     const well = hud?.querySelector<HTMLElement>(`[data-well="${id}"]`);
     const app = hud?.parentElement;
     if (!well || !app) return;
-    const w = well.getBoundingClientRect();
-    const a = app.getBoundingClientRect();
+    // In CSS pixels: under the Desktop-site fix's page zoom, measured boxes are in screen pixels (app/viewportFix.ts).
+    const z = rootZoom();
+    const scale = (r: DOMRect) => ({ left: r.left / z, right: r.right / z, top: r.top / z, bottom: r.bottom / z, width: r.width / z });
+    const w = scale(well.getBoundingClientRect());
+    const a = scale(app.getBoundingClientRect());
     const width = 280;
-    const left = Math.max(8, Math.min(w.left - a.left, a.width - width - 8));
+    const left = Math.max(8, Math.min(w.left - a.left, scale(hud.getBoundingClientRect()).right - a.left - width));
     setPlace({ ['--pop-left' as string]: `${left}px`, ['--pop-top' as string]: `${w.bottom - a.top + 10}px`, ['--pop-arrow' as string]: `${Math.max(14, Math.min(width - 28, w.left - a.left - left + 30))}px` });
   }, [id, hud]);
   useEffect(() => {
+    if (leaving) return;
     const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') { e.stopPropagation(); close(); } };
     const onDown = (e: PointerEvent) => {
       const t = e.target as HTMLElement;
@@ -246,9 +264,9 @@ function Popover({ id, hud, onOpen, close }: { id: WellId; hud: HTMLElement | nu
     window.addEventListener('keydown', onKey, true);
     window.addEventListener('pointerdown', onDown);
     return () => { window.removeEventListener('keydown', onKey, true); window.removeEventListener('pointerdown', onDown); };
-  }, [close, id]);
+  }, [close, id, leaving]);
   return (
-    <div ref={ref} className="pop" role="dialog" aria-label={{ followers: tx('Followers', 'Followers'), cash: tx(tx('Cash', 'Uang'), 'Uang'), heat: tx('Heat', 'Heat') }[id]} style={place}>
+    <div ref={ref} className="pop" role="dialog" aria-label={{ followers: 'Followers', cash: tx('Cash', 'Uang'), heat: 'Heat' }[id]} style={place} data-leaving={leaving || undefined} inert={leaving || undefined}>
       <PopoverBody id={id} go={(r) => { close(); onOpen(r); }} />
     </div>
   );
@@ -256,13 +274,15 @@ function Popover({ id, hud, onOpen, close }: { id: WellId; hud: HTMLElement | nu
 
 // ── The HUD row ──────────────────────────────────────────────
 
-export function Hud({ request, onOpen, menuOpen, onMenu }: { request: PanelRequest | null; onOpen: Open; menuOpen: boolean; onMenu: () => void }) {
+/** `onOpenDetail`: a popover's link opens its panel remembering the panel behind it (Back returns there; v0.9). */
+export function Hud({ request, onOpen, onOpenDetail = onOpen, menuOpen, onMenu }: { request: PanelRequest | null; onOpen: Open; onOpenDetail?: Open; menuOpen: boolean; onMenu: () => void }) {
   const state = useGameState();
   const { player } = state;
   const [open, setOpen] = useState<WellId | null>(null);
   const hud = useRef<HTMLElement>(null);
   const waiting = goalsWaiting(state);
   const wells: WellProps = { open, onToggle: (id) => setOpen(open === id ? null : id) };
+  const pop = usePresence(open, NAV_MS.popoverClose);
 
   return (
     <>
@@ -283,37 +303,44 @@ export function Hud({ request, onOpen, menuOpen, onMenu }: { request: PanelReque
           <span className="gl">{tx('Goals', 'Target')}</span>
           {waiting > 0 && <span className="rdy">{waiting} {tx('message', 'pesan')}</span>}
         </button>
-        <button type="button" className="menu" aria-haspopup="dialog" aria-expanded={menuOpen} onClick={onMenu}>
-          <i />{tx(tx('Menu', 'Menu'), tx('Menu', 'Menu'))}{waiting > 0 && <span className="dotg" aria-label={tx('A creator\'s request is waiting', 'Ada permintaan kreator menunggu')} />}
+        <button type="button" className="menu" data-tut="status.menu" aria-haspopup="dialog" aria-expanded={menuOpen} onClick={onMenu}>
+          <i />Menu{waiting > 0 && <span className="dotg" aria-label={tx('A goal message is waiting', 'Ada pesan target menunggu')} />}
         </button>
       </section>
-      {open && <Popover id={open} hud={hud.current} onOpen={onOpen} close={() => setOpen(null)} />}
+      {pop.value && <Popover key={pop.value} id={pop.value} hud={hud.current} onOpen={onOpenDetail} close={() => setOpen(null)} leaving={pop.leaving} />}
     </>
   );
 }
 
 // ── Phones: the Menu ─────────────────────────────────────────
 
-export function MenuSheet({ onOpen, close }: { onOpen: Open; close: () => void }) {
+/** v0.9: a scrim behind it closes it on a click; it fades out when it closes (`leaving`); a panel open behind it stays. */
+export function MenuSheet({ onOpen, close, leaving }: { onOpen: Open; close: () => void; leaving?: boolean }) {
   const state = useGameState();
   const ui = useUiSettings();
   const { player } = state;
   const waiting = goalsWaiting(state);
   const date = calendar(player.day);
   useEffect(() => {
+    if (leaving) return;
     const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') { e.stopPropagation(); close(); } };
     window.addEventListener('keydown', onKey, true);
     return () => window.removeEventListener('keydown', onKey, true);
-  }, [close]);
-  const go = (r: PanelRequest) => { close(); onOpen(r); };
+  }, [close, leaving]);
+  // A page opened from the Menu shows "‹ Menu": Back, X and Escape bring the Menu back.
+  // (Not while Brian shows the way: the Menu would only be in front of his next step.)
+  const guided = state.tutorial.tips && tutorialActive(state);
+  const go = (r: PanelRequest) => { close(); onOpen(guided ? r : { ...r, from: 'menu' }); };
   const theme = THEMES.find((t) => t.id === ui.theme)?.name;
   const motion = MOTION_OPTIONS.find((m) => m.id === ui.motion)?.name;
 
   return (
-    <section className="panel win half menu-sheet" aria-label={tx('Menu', 'Menu')}>
+    <>
+    <div className="menu-scrim" data-leaving={leaving || undefined} onClick={leaving ? undefined : close} aria-hidden="true" />
+    <section className="panel win half menu-sheet" aria-label="Menu" data-leaving={leaving || undefined} inert={leaving || undefined}>
       <header className="wh">
-        <h2>{tx('Menu', 'Menu')}</h2>
-        <button type="button" className="x" onClick={close} aria-label={tx('Close', 'Tutup')} />
+        <h2>Menu</h2>
+        <button type="button" className="x" data-tut="menu.close" onClick={close} aria-label={tx('Close', 'Tutup')} />
       </header>
       <div className="wb" style={{ gap: 6 }}>
         <button type="button" className="mrow" onClick={() => go({ id: 'profile' })}>
@@ -343,5 +370,6 @@ export function MenuSheet({ onOpen, close }: { onOpen: Open; close: () => void }
         </button>
       </div>
     </section>
+    </>
   );
 }

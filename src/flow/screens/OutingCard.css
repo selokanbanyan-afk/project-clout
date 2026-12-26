@@ -1,0 +1,10 @@
+/* Out somewhere (ADR-089): the picture and the line are HangoutScene.css's; two choices with what they give. */
+.outing__picks { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-2); }
+.outing__picks .hmoment__pick { position: relative; align-content: center; gap: 8px; min-height: 76px; }
+.outing__picks .hmoment__pick:disabled { cursor: default; background: color-mix(in srgb, var(--surface2) 72%, var(--lock-shade)); }
+.outing__gives { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 10px; }
+.outing__gives i { display: inline-flex; align-items: center; gap: 3px; font-style: normal; font-weight: 700; }
+.outing__gives .is-good { color: var(--gain); }
+.outing__gives .is-bad { color: var(--loss); }
+.outing__item { display: flex; align-items: center; gap: var(--space-3); }
+.outing__item > :first-child { width: 56px; height: 56px; object-fit: contain; }

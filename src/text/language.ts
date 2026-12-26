@@ -1,5 +1,5 @@
 // ─────────────────────────────────────────────────────────────
-// LANGUAGE (ADR-066): English or Bahasa Indonesia.
+// LANGUAGE (ADR-095): English or Bahasa Indonesia.
 //
 //   tx('Save', 'Simpan')   the text in the player's language. Both
 //                          languages sit side by side, so whoever edits
@@ -39,8 +39,16 @@ export const LANGUAGE: LanguageId = readLanguage();
 
 /** The text in the player's language: English first, then Indonesian. */
 export function tx(en: string, id: string): string {
-  return LANGUAGE === 'id' ? id : en;
+  if (LANGUAGE !== 'id') return en;
+  english.set(id, en);
+  return id;
 }
+
+/** The English side of each text shown so far (Indonesian only). */
+const english = new Map<string, string>();
+
+/** The English side of a text from tx(), for the few rules that read words (who is in an event's scene: data/eventStaging.ts). */
+export const englishOf = (text: string): string => english.get(text) ?? text;
 
 /** The same for anything that isn't one string (a list of lines, a table). */
 export function pickLanguage<T>(en: T, id: T): T {

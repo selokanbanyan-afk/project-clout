@@ -11,10 +11,12 @@ import { useState } from 'react';
 import type { PanelProps } from '../../app/panelTypes';
 import { useGameState } from '../../app/useGameState';
 import { Chip } from '../../components/Bits';
-import { Tabs } from '../../components/Tabs';
+import { TabBody, Tabs } from '../../components/Tabs';
 import { PART_NAMES, WARDROBE_SLOTS, findClothing, fitsBody, wearKey, type WardrobeSlot } from '../../data/clothing';
-import { kitWardrobe } from '../../data/character';
+import { kitWardrobe, rigCharacter } from '../../data/character';
 import { CharacterView } from '../../character/CharacterView';
+import { LookThumb } from '../../character/LookThumb';
+import type { RigCharacter } from '../../character/characterAssets';
 import { ItemPic, bodyFor } from '../../character/ItemPic';
 import { FaceFields, HairFields } from '../Creator/LookFields';
 import '../Creator/CharacterCreator.css';
@@ -27,6 +29,7 @@ import { tx } from '../../text/language';
 import { term } from '../../text/terms';
 
 type Tab = 'outfit' | 'looks' | 'saved';
+const STYLE_TABS: Tab[] = ['outfit', 'looks', 'saved'];
 
 export function StylePanel({ onOpen }: PanelProps) {
   const state = useGameState();
@@ -38,6 +41,9 @@ export function StylePanel({ onOpen }: PanelProps) {
   const style = outfitStyle(state);
   const trending = wearsTrend(state);
   const ownedInSlot = wardrobe.owned.map(findClothing).filter((c) => c && c.slot === slot);
+
+  /** What is worn in a slot (the first of several accessories), for the slot's picture. */
+  const wornIn = (s: WardrobeSlot) => findClothing(Object.entries(wardrobe.equipped).find(([k, id]) => id && (k === s || k.startsWith(`${s}:`)))?.[1] ?? '');
 
   return (
     <div className="style">
@@ -62,16 +68,18 @@ export function StylePanel({ onOpen }: PanelProps) {
       </div>
 
       <Tabs
-        tabs={[{ key: 'outfit', label: tx('Outfit', 'Outfit') }, { key: 'looks', label: tx('Looks', 'Penampilan') }, { key: 'saved', label: tx('Saved outfits', 'Outfit tersimpan') }]}
+        tabs={[{ key: 'outfit', label: tx('Outfit', 'Outfit'), icon: 'swap' }, { key: 'looks', label: tx('Looks', 'Penampilan'), icon: 'face' }, { key: 'saved', label: tx('Saved', 'Tersimpan'), icon: 'save' }]}
         active={tab}
         onChange={(k) => setTab(k as Tab)}
       />
 
+      <TabBody tab={tab} order={STYLE_TABS}>
       {tab === 'outfit' && (
         <>
           <div className="style__slots" role="tablist" aria-label={tx('Wardrobe slots', 'Bagian lemari')} data-tut="style.wardrobe">
             {WARDROBE_SLOTS.map((s) => (
               <button key={s} type="button" role="tab" aria-selected={s === slot} data-tut={s === findClothing(giftId)?.slot ? 'style.gift.slot' : undefined} className={`style__slot ${s === slot ? 'is-active' : ''} ${Object.keys(wardrobe.equipped).some((k) => k === s || k.startsWith(`${s}:`)) ? 'is-filled' : ''}`} onClick={() => setSlot(s)}>
+                <span className="style__slot-pic" aria-hidden="true">{wornIn(s) ? <ItemPic item={wornIn(s)!} body={bodyFor(wornIn(s)!, look.body)} /> : <Icon name="style" size={16} />}</span>
                 {term(s)}
               </button>
             ))}
@@ -103,19 +111,19 @@ export function StylePanel({ onOpen }: PanelProps) {
       )}
 
       {tab === 'saved' && (
-        <div className="stack">
+        <div className="style__outfits">
           {wardrobe.outfits.map((o, i) => (
-            <div key={i} className="style__saved">
-              <strong>{tx(tx('Outfit', 'Outfit'), tx('Outfit', 'Outfit'))} {i + 1}</strong>
-              <span className="small muted" title={o ? Object.values(o).map((id) => findClothing(id!)?.name).join(', ') : ''}>{o ? tx(`${Object.keys(o).length} pieces`, `${Object.keys(o).length} potong`) : tx('Empty', 'Kosong')}</span>
-              <div className="pills">
-                <button type="button" className="pill" disabled={!o} onClick={() => wearOutfit(i)}>{tx('Wear', 'Pakai')}</button>
-                <button type="button" className="pill" onClick={() => saveOutfit(i)}>{tx('Save current', 'Simpan yang sekarang')}</button>
-              </div>
+            <div key={i} className="style__outfit">
+              <button type="button" className="style__outfit-pic" disabled={!o} onClick={() => wearOutfit(i)} title={o ? `${tx('Wear', 'Pakai')}: ${Object.values(o).map((id) => findClothing(id!)?.name).filter(Boolean).join(', ')}` : tx('Empty', 'Kosong')}>
+                {o ? <LookThumb character={rigCharacter(look, kitWardrobe(o)) as RigCharacter} /> : <Icon name="style" size={32} />}
+                <strong>{o ? tx(`Wear ${i + 1}`, `Pakai ${i + 1}`) : tx('Empty', 'Kosong')}</strong>
+              </button>
+              <button type="button" className="pill" onClick={() => saveOutfit(i)} title={tx('Save what you wear now here', 'Simpan yang kamu pakai sekarang di sini')}><Icon name="save" size={16} /> {tx('Save here', 'Simpan di sini')}</button>
             </div>
           ))}
         </div>
       )}
+      </TabBody>
     </div>
   );
 }

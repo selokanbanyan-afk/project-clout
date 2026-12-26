@@ -14,6 +14,7 @@
 // ─────────────────────────────────────────────────────────────
 
 import { tx } from '../text/language';
+import { FIRST_DAYS } from '../config/contentConfig';
 import { REPUTATION_BANDS, type ReputationBand } from '../config/gameConfig';
 import { BAND_SHIFT, FOLLOW_BACK, FOLLOW_REQUEST, MOMENTS_KEPT, SPONTANEOUS_FOLLOW } from '../config/socialConfig';
 import { BFF_UNFOLLOWED, RIVAL_UNFOLLOWED, UNFOLLOW } from '../data/inboxLines';
@@ -22,6 +23,7 @@ import { CREATORS, findCreator, type Creator } from '../data/creators';
 import { DAY_SLOTS } from '../config/gameConfig';
 import { creatorFollowers, isActive } from './feed';
 import { newId } from './helpers';
+import { lean, voice } from './personality';
 import { seededRng } from './rng';
 import { getFollowers } from './selectors';
 import { addBond, bondScore, follows, knowsYou, ME, roleOf, setFollow, stanceOf } from './social';
@@ -57,7 +59,7 @@ export function followBackChance(state: GameState, id: string): number {
   const bands = Math.abs(REPUTATION_BANDS.indexOf(c.repBand) - REPUTATION_BANDS.indexOf(state.player.reputationBand));
   const repMult = Math.max(FOLLOW_BACK.bandFloor, 1 - FOLLOW_BACK.bandStep * bands);
   const bond = (bondScore(state, id) / 100) * FOLLOW_BACK.bondWeight;
-  return Math.max(0, Math.min(FOLLOW_BACK.cap, readCurve(ratio) * repMult + bond));
+  return Math.max(0, Math.min(FOLLOW_BACK.cap, readCurve(ratio) * repMult * lean(id, 'follow') + bond));
 }
 
 /** Whether this person ever follows the player on their own: the rival only as an ally or frenemy. */
@@ -130,6 +132,8 @@ export function requestFollowBack(id: string): void {
 export function morningNetwork(state: GameState): GameState {
   let next = state;
   const day = state.player.day;
+  // The first days are Brian's alone (ADR-076); anyone due earlier answers on the first morning after.
+  if (day < FIRST_DAYS.newsFrom) return state;
   const considerOn = { ...(state.social.considerOn ?? {}) };
   const requests = { ...(state.social.requests ?? {}) };
 
@@ -177,9 +181,9 @@ export function bandShiftNetwork(state: GameState, before: ReputationBand): Game
   let next = state;
   for (const c of CREATORS) {
     if (!isActive(next, c) || roleOf(next, c.id)) continue;
-    if (c.repBand === 'Beloved' && follows(next, c.id, ME) && rollFor(day, c.id, 11) < BAND_SHIFT.belovedUnfollow) {
+    if (c.repBand === 'Beloved' && follows(next, c.id, ME) && rollFor(day, c.id, 11) < BAND_SHIFT.belovedUnfollow * lean(c.id, 'leave')) {
       // Only someone the player knows explains why; a stranger just goes (Dec 17).
-      next = knowsYou(next, c.id) ? sendMessage(setFollow(next, c.id, ME, false), c.id, 'unfollow', UNFOLLOW) : setFollow(next, c.id, ME, false);
+      next = knowsYou(next, c.id) ? sendMessage(setFollow(next, c.id, ME, false), c.id, 'unfollow', voice(c.id, 'unfollow', UNFOLLOW)) : setFollow(next, c.id, ME, false);
     } else if (c.repBand === BAND_SHIFT.from && !follows(next, c.id, ME) && rollFor(day, c.id, 12) < BAND_SHIFT.controversialFollow) {
       next = meet(addMoment(setFollow(next, c.id, ME, true), c.id, 'followed'), [c.id]);
     }

@@ -45,11 +45,11 @@ export type ReputationBand = (typeof REPUTATION_BANDS)[number];
 
 export const FOLLOWER_TIERS = [
   { name: 'Nobody', minFollowers: 0, opens: tx('A phone, a part-time job and a dream', 'Modal HP, kerja paruh waktu, dan mimpi') },
-  { name: 'Micro', minFollowers: 1_000, opens: tx('short videos and gifted brand offers', 'video pendek dan tawaran gifted dari brand') },
-  { name: 'Rising', minFollowers: 10_000, opens: tx('livestreams, collabs and paid shout-outs', 'livestream, collab, dan shout-out berbayar') },
-  { name: 'Influencer', minFollowers: 100_000, opens: tx('brand deals, and a second niche after year 1', 'brand deal, dan niche kedua setelah tahun 1') },
-  { name: 'Celebrity', minFollowers: 1_000_000, opens: tx('merch and ambassador offers', 'merch dan tawaran jadi ambassador') },
-  { name: 'Icon', minFollowers: 10_000_000, opens: tx('a place among the most famous people online', 'tempat di antara orang-orang paling terkenal di internet') },
+  { name: 'Micro', minFollowers: 1_000, opens: tx('Short videos; Gifted brand offers', 'Video pendek; Tawaran gifted dari brand') },
+  { name: 'Rising', minFollowers: 10_000, opens: tx('Livestreams and collabs; Paid shout-outs; Heat that really hurts', 'Livestream dan collab; Shout-out berbayar; Heat yang mulai terasa') },
+  { name: 'Influencer', minFollowers: 100_000, opens: tx('Brand deals; A second niche after year 1', 'Brand deal; Niche kedua setelah tahun 1') },
+  { name: 'Celebrity', minFollowers: 1_000_000, opens: tx('Merch; Ambassador offers', 'Merch; Tawaran jadi ambassador') },
+  { name: 'Icon', minFollowers: 10_000_000, opens: tx('A place among the most famous people online', 'Tempat di antara orang-orang paling terkenal di internet') },
 ] as const;
 export type TierName = (typeof FOLLOWER_TIERS)[number]['name'];
 

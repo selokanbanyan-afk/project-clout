@@ -123,6 +123,40 @@ html[data-theme="nebula"] .e2, .thscope.th-nebula {
 .e2 .thscope .tprev::before { display: none; }
 
 
+/* ── Light and Dark (v0.9): the two plain ones. One colour, no scene, no pattern. ── */
+html[data-theme="light"] .e2, .thscope.th-light {
+  --bg: #E8ECF2; --pat-a: none; --pat-b: none; --glow: none;
+  --ink: #1B2230; --mu: #4A5568; --surface: #F6F8FB; --surface2: #E9EDF3; --card: #FFFFFF; --line: #D3DAE4; --edge: #7C8798; --edge-hi: rgba(255, 255, 255, .95); --shadow: rgba(20, 28, 44, .2);
+  --bar: linear-gradient(180deg, #FFFFFF, #EDF1F6); --bar-ink: #1B2230; --dlg: linear-gradient(180deg, #FFFFFF, #EDF1F6); --dlg-ink: #1B2230;
+  --chrome: linear-gradient(180deg, #FFFFFF, #EDF1F6); --chrome-ink: #1B2230;
+  --pri: linear-gradient(#2459D6, #1B45AB); --pri-ink: #FFFFFF; --pri-edge: #143682; --pri-c: #2459D6;
+  --sec: linear-gradient(#FFFFFF, #EDF1F6); --sec-ink: #1B2230; --sec-edge: #7C8798;
+  --sel: linear-gradient(#2459D6, #1B45AB); --sel-ink: #FFFFFF; --sel-edge: #143682; --focus: #2459D6;
+  --link: #1D4FC4; --gain: #1D6B1D; --loss: #B11C2B;
+  --well: linear-gradient(180deg, #F1F4F8, #FFFFFF); --well-edge: #B4BECC; --lcd: #1B2230; --lcd-ink: #DCE7FF; --gloss: none;
+  --stage: linear-gradient(180deg, #D9E0EA, #C9D2DF);
+  --go: #4CC64C; --go-hi: #B4F2A6; --go-ink: #06300A; --go-txt: #1D6B1D; --go-edge: #2A8A2A; --go-surf: #E2F6DF;
+  --navc: #2459D6; --sheen: 0; --row: 4;
+}
+html[data-theme="dark"] .e2, .thscope.th-dark {
+  --bg: #15171C; --pat-a: none; --pat-b: none; --glow: none;
+  --ink: #F2F4F8; --mu: #B8C0CC; --surface: #1D2026; --surface2: #15171C; --card: #262A32; --line: #353A44; --edge: #8A93A3; --edge-hi: #0F1115; --shadow: rgba(0, 0, 0, .5);
+  --bar: linear-gradient(180deg, #2A2F38, #20242B); --bar-ink: #F2F4F8; --dlg: linear-gradient(180deg, #2A2F38, #20242B); --dlg-ink: #F2F4F8;
+  --chrome: linear-gradient(180deg, #2A2F38, #20242B); --chrome-ink: #F2F4F8;
+  --pri: linear-gradient(#8AB4FF, #5F92EE); --pri-ink: #0B1A33; --pri-edge: #C4D9FF; --pri-c: #8AB4FF;
+  --sec: linear-gradient(#2A2F38, #262A32); --sec-ink: #F2F4F8; --sec-edge: #8A93A3;
+  --sel: linear-gradient(#8AB4FF, #5F92EE); --sel-ink: #0B1A33; --sel-edge: #C4D9FF; --focus: #FFD866;
+  --link: #9CC0FF; --gain: #8CFF5A; --loss: #FF7A95; --fan: #3DF2E0; --hater: #C79BFF;
+  --h1: #2DD4BF; --h2: #FACC15; --h3: #FB923C; --h4: #F43F5E;
+  --well: linear-gradient(180deg, #15171C, #20242B); --well-edge: #4A515E; --lcd: #0F1115; --lcd-ink: #C4D9FF; --gloss: none;
+  --stage: linear-gradient(180deg, #20242B, #0F1115);
+  --go: #7CFF3D; --go-hi: #D4FFB0; --go-ink: #0C2600; --go-txt: #8CFF5A; --go-edge: #4CD41A; --go-surf: #15300A;
+  --navc: #8AB4FF; --sheen: 0; --row: 6; --like-row: 6;
+}
+html:is([data-theme="light"], [data-theme="dark"]) .game::before { content: none; }
+html:is([data-theme="light"], [data-theme="dark"]) .game .scene { display: none; }
+.e2 .thscope:is(.th-light, .th-dark) .tprev { background: var(--bg); }
+
 /* ── Classic variants (Dec 16): Netspace Classic and Sugar Gloss Classic ──
    The base theme's colours (data-theme) with the boards' original drifting patterns (.bg,
    e2-motion.css) and no scene or tile overlay: the calmer look from before UI package v5. */

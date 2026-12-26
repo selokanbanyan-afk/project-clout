@@ -18,16 +18,17 @@ import { STUDIO_SETS, STUDIO_SET_MIN_HOME_TIER } from '../../data/studioSets';
 import { putUpStudioSet } from '../../game/home';
 import { buyEquipment, buyStudioSet, storePrice } from '../../game/shopping';
 import { SaleNote } from './SaleNote';
-import { Fact, Gel, Glass, ShopHeader, ShopPic, money } from './shopKit';
+import { STORE_SCENE } from '../../data/sceneMap';
+import { Fact, Gel, Glass, ShopHeader, ShopPic, ShopScene, StoreViewButton, money, Price } from './shopKit';
 
 const gearPic = (line: string, tier: number): string | undefined => (SHOP_PICTURES.equipment as Record<string, string[]>)[line]?.[tier];
 const setPic = (id: string): string | undefined => (SHOP_PICTURES.studioSets as Record<string, string>)[id];
-const BACKDROP = `${import.meta.env.BASE_URL}shops/scenes/electronics-store.png`;
 
 export function ElectronicStore({ onBack }: { onBack: () => void }) {
   const state = useGameState();
   const home = findHome(state.owned.homeId);
   const gear = state.owned.equipment;
+  const [browsing, setBrowsing] = useState(true);
   const [pick, setPick] = useState<{ line: EquipmentLineId; tier: number } | { set: string }>(() => {
     const line = EQUIPMENT_LINES[0];
     return { line: line.id, tier: Math.min(gear[line.id] + 1, line.tiers.length - 1) };
@@ -62,11 +63,12 @@ export function ElectronicStore({ onBack }: { onBack: () => void }) {
     const next = pick.tier === have + 1;
     left = (
       <>
-        <div className="cs-stage">
-          <img className="cs-backdrop" alt="" src={BACKDROP} />
-          <div className="cs-showcase"><ShopPic path={gearPic(line.id, pick.tier)} w={200} h={170} cap={5} /></div>
-          <div className="cs-over" style={{ left: 12, top: 12 }}><Glass icon="equipment">{line.name}</Glass></div>
-        </div>
+        {/* The store itself until the player picks something; then the piece is lit in front of the store, dimmed. */}
+        <ShopScene place={STORE_SCENE.equipment} label={browsing ? tx('You in the equipment store', 'Kamu di toko peralatan') : tx(`${t.name}, in the store`, `${t.name}, di toko`)} className={browsing ? '' : 'cs-previewing'}>
+          {!browsing && <div className="cs-spot"><div className="cs-showcase"><ShopPic path={gearPic(line.id, pick.tier)} w={200} h={170} cap={5} /></div></div>}
+          <div className="cs-over" style={{ left: 12, top: 12 }}>{browsing ? <Glass icon="equipment">{tx('Pick a piece to see it', 'Pilih barang untuk melihatnya')}</Glass> : <Glass icon="equipment">{line.name}</Glass>}</div>
+          {!browsing && <StoreViewButton onClick={() => setBrowsing(true)} />}
+        </ShopScene>
         <div className="cs-body">
           <div className="cs-row"><h2>{t.name}</h2><span className="cs-sp" /><span className="cs-num" style={{ fontSize: 18 }}>{money(price(t.price))}</span></div>
           <div className="cs-row">
@@ -104,13 +106,13 @@ export function ElectronicStore({ onBack }: { onBack: () => void }) {
                 {l.tiers.map((q, i) => {
                   const have = gear[l.id], sel = !('set' in pick) && pick.line === l.id && pick.tier === i;
                   return (
-                    <button key={i} type="button" className={`cs-it ${sel ? 'cs-sel' : ''} ${i <= have ? 'cs-own' : ''} ${i === have && !sel ? 'cs-use' : ''}`} aria-pressed={sel} onClick={() => setPick({ line: l.id, tier: i })} title={q.name}>
+                    <button key={i} type="button" className={`cs-it ${sel ? 'cs-sel' : ''} ${i <= have ? 'cs-own' : ''} ${i === have && !sel ? 'cs-use' : ''}`} aria-pressed={sel} onClick={() => { setPick({ line: l.id, tier: i }); setBrowsing(false); }} title={`${q.name} · upkeep $${q.upkeep.toLocaleString('en-US')}/day`}>
                       <div className={`cs-pic cs-q${i > 6 ? 4 : i > 5 ? 3 : i > 3 ? 2 : 1}`} style={{ ['--pic' as string]: '56px', opacity: i < have ? 0.55 : 1 }}><ShopPic path={gearPic(l.id, i)} w={80} h={50} /></div>
                       <div className="cs-nm">{q.name}</div>
                       <div className="cs-ft">
                         {i === have ? <span className="cs-pr cs-inuse"><Icon name="check" size={12} />{tx('In use', 'Dipakai')}</span>
                           : i < have ? <span className="cs-pr"><Icon name="check" size={12} /></span>
-                            : <><span className="cs-pr">{money(price(q.price))}</span><span className="cs-mu" style={{ fontSize: 11 }}>${q.upkeep.toLocaleString('en-US')}{tx('/day', '/hari')}</span></>}
+                            : <Price n={price(q.price)} />}
                       </div>
                     </button>
                   );
@@ -123,7 +125,7 @@ export function ElectronicStore({ onBack }: { onBack: () => void }) {
               {STUDIO_SETS.map((s) => {
                 const sel = 'set' in pick && pick.set === s.id;
                 return (
-                  <button key={s.id} type="button" className={`cs-it cs-setcard ${sel ? 'cs-sel' : ''} ${ownsSet(s.id) ? 'cs-own' : ''}`} aria-pressed={sel} onClick={() => setPick({ set: s.id })}>
+                  <button key={s.id} type="button" className={`cs-it cs-setcard ${sel ? 'cs-sel' : ''} ${ownsSet(s.id) ? 'cs-own' : ''}`} aria-pressed={sel} onClick={() => { setBrowsing(false); setPick({ set: s.id }); }}>
                     <span className="cs-setpic"><ShopPic path={setPic(s.id)} w={70} h={56} /></span>
                     <span><span className="cs-setname">{s.name}</span><span className="cs-pr">{ownsSet(s.id) ? <><Icon name="check" size={12} />{state.owned.setUp === s.id ? tx('Up', 'Terpasang') : tx('Owned', 'Punya')}</> : money(price(s.price))}</span></span>
                   </button>

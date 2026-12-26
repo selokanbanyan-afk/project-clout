@@ -24,7 +24,7 @@
 
 /* Read-outs, keys and cards take the theme's own surfaces (--card, --surface2, --ink): light in the bright themes,
    dark in the dark ones. Nothing here is a fixed dark colour. */
-:is(html[data-theme='nostalgic'], html[data-theme='aero'], html[data-theme='sugar-gloss'], html:not([data-theme])) .e2.e2 {
+:is(html[data-theme='light'], html[data-theme='nostalgic'], html[data-theme='aero'], html[data-theme='sugar-gloss'], html:not([data-theme])) .e2.e2 {
   --rim: var(--color-plate-dark); --inset: rgba(20, 30, 80, .16); --drop: rgba(20, 30, 80, .22);
   --stage: linear-gradient(180deg, color-mix(in srgb, var(--color-plate-light) 45%, white), color-mix(in srgb, var(--color-plate-light) 85%, white));
 }
@@ -58,13 +58,15 @@
 /* ── Windows ── */
 .e2.e2 .win { border-radius: 18px; box-shadow: 0 0 0 2px var(--rim), 0 10px 28px var(--drop); }
 .e2.e2 .wh { min-height: 42px; padding: 0 8px 0 18px; background: var(--glass), var(--plate); color: var(--color-plate-text); box-shadow: inset 0 -2px 0 var(--rim); }
-.e2.e2 .flow .wh { padding: 14px 18px 13px; } .e2.e2 .flow .wh .tag { font: 700 12px/1 var(--fb); opacity: 1; }
+.e2.e2 .flow .wh { padding: 14px 18px 13px; } .e2.e2 .flow .wh .tag { font: 700 12px/1 var(--fb); opacity: 1; white-space: normal; line-height: 1.3; } /* a long kicker wraps on phones instead of being cut */
 .e2.e2 .x::before { width: 24px; height: 24px; background: var(--glass), var(--card); box-shadow: 0 0 0 1.5px var(--color-plate-light); opacity: 1; } .e2.e2 .x::after { color: var(--ink); }
 .e2.e2 .pop { border: 0; border-radius: 16px; box-shadow: 0 0 0 2px var(--rim), 0 10px 28px var(--drop); }
 .e2.e2 .panel .section-title { background: var(--glass), var(--plate); color: var(--color-plate-text); padding: 8px 16px; border: 0; border-radius: 999px; text-transform: none; font-size: 12px; }
 
 /* ── Buttons: clear gel for the main one, quiet glass for the rest ── */
 .e2.e2 :is(.btn:not(.ter, .off, .pri), .action-button:not(.action-button--manual), .mini-btn, .item__buy, .post__btn, .recruit-btn):not(:disabled) { border-radius: 999px; background: linear-gradient(180deg, color-mix(in srgb, var(--card) 88%, white), var(--card) 55%, color-mix(in srgb, var(--card) 90%, var(--line))); box-shadow: inset 0 0 0 1.5px var(--sec-edge), 0 2px 4px var(--drop); }
+/* v0.8 fix: a hovered event choice kept the hover's white text on the light card above, so its label vanished. */
+.e2.e2 .event__choice:hover:not(:disabled) { color: var(--ink); box-shadow: inset 0 0 0 2px var(--color-select), 0 2px 4px var(--drop); }
 .e2.e2 :is(.btn.pri:not(.off), .action-button.action-button--manual, .create-btn):not(:disabled) { border-radius: 999px; background: var(--gel); color: var(--color-action-text); box-shadow: inset 0 0 0 1.5px var(--color-action-dark), inset 0 -6px 10px -4px var(--color-action-dark), 0 3px 10px color-mix(in srgb, var(--color-action) 40%, transparent); }
 .e2.e2 .btn.pri.lg:not(.off, :disabled) { min-height: 60px; }
 .e2.e2 :is(.btn.pri:not(.off), .action-button.action-button--manual, .create-btn):not(:disabled):hover { filter: brightness(1.06); }
@@ -111,7 +113,7 @@
   .e2.e2 .well .val, .e2.e2 .well.big .val { font-size: 12px; } .e2.e2 .well.mid .val { font-size: 10px; }
   .e2.e2 .nav { padding: 6px; gap: 4px; } .e2.e2 .navi { min-height: 60px; gap: 1px; font-size: 12px; } .e2.e2 .navi .cnt { top: 3px; right: 5px; min-width: 18px; height: 18px; font-size: 11px; } .e2.e2 .slot.done { background: var(--go); } .e2.e2 .ncard { padding: 10px; }
 }
-@container app (max-height: 479px) { .e2.e2 .bar { height: 36px; } .e2.e2 .badge { padding: 4px 12px 4px 8px; } .e2.e2 .badge .av { width: 28px; height: 28px; } .e2.e2 .nav { padding: 5px; gap: 3px; } .e2.e2 .navi { min-height: 0; gap: 0; font-size: 11px; } .e2.e2 .navi .icon { transform: scale(.75); margin: -5px; } .e2.e2 .day .wb { padding-top: 8px; } .e2.e2 .navi .cnt { top: 2px; right: 3px; } }
+@container app (max-height: 479px) and (orientation: landscape) { .e2.e2 .bar { height: 36px; } .e2.e2 .badge { padding: 4px 12px 4px 8px; } .e2.e2 .badge .av { width: 28px; height: 28px; } .e2.e2 .nav { padding: 5px; gap: 3px; } .e2.e2 .navi { min-height: 0; gap: 0; font-size: 11px; } .e2.e2 .navi .icon { transform: scale(.75); margin: -5px; } .e2.e2 .day .wb { padding-top: 8px; } .e2.e2 .navi .cnt { top: 2px; right: 3px; } }
 
 /* The drifting hearts stay faint, so Sugar Gloss's dancer reads clean. */
 [data-theme='sugar-gloss'] .game::before { opacity: .3; }
@@ -119,3 +121,64 @@
 /* ── Goals that open the place they name (GoalsPanel) ── */
 .e2.e2 .ncard .go { color: var(--mu); }
 .e2.e2 .reward.goes { position: relative; display: block; width: 100%; padding-right: 34px; text-align: left; cursor: pointer; } .e2.e2 .reward.goes .small.muted { display: block; } .e2.e2 .reward.goes::after { content: "›"; position: absolute; right: 14px; top: calc(50% - 12px); font: 700 20px/24px var(--fb); color: var(--mu); } .e2.e2 .reward.goes:is(:hover, :focus-visible) { box-shadow: 0 0 0 2px var(--color-action-dark); }
+
+/* Playtest (Dec 21): on phones each status box is its icon on top and its value below, across the box's full
+   width, so the value never spills and the box keeps its padding. The words "Followers", "Cash" and "Heat"
+   stay in each box's label for screen readers; the icons say it on screen. */
+@container app (max-width: 599px) {
+  .e2.e2 .well { grid-template: "ic" auto "val" auto / minmax(0, 1fr); row-gap: 2px; padding: 5px 8px; justify-items: start; }
+  .e2.e2 .well .cap, .e2.e2 .well .sub { display: none; }
+  .e2.e2 .well .val { min-width: 0; max-width: 100%; justify-content: flex-start; font-size: 13px; }
+  .e2.e2 .well.mid .val { font-size: 11px; }
+}
+@container app (max-width: 379px) { .e2.e2 .well .val, .e2.e2 .well.big .val { font-size: 11px; letter-spacing: -0.02em; } .e2.e2 .well.mid .val { font-size: 10px; } .e2.e2 .well { padding: 5px 6px; } }
+@container app (max-width: 339px) { .e2.e2 .well .val, .e2.e2 .well.big .val { font-size: 10px; } .e2.e2 .well.mid .val { font-size: 9px; } }
+
+/* ═══ v0.9 mobile fixes (layout audit) ═══ */
+
+/* Phones held sideways: the notch and the home indicator are kept clear (viewport-fit=cover in index.html
+   makes env() real; on a desktop every inset is 0, so nothing changes there). */
+@container app (max-height: 479px) and (orientation: landscape) {
+  .e2.e2 .app { padding: max(6px, env(safe-area-inset-top)) max(6px, env(safe-area-inset-right)) max(6px, env(safe-area-inset-bottom)) max(6px, env(safe-area-inset-left)); }
+  .e2.e2 :is(.panel, .panel--focus, .panel--map, .panel--app) { left: calc(max(6px, env(safe-area-inset-left)) + 90px); right: max(6px, env(safe-area-inset-right)); top: max(6px, env(safe-area-inset-top)); bottom: max(6px, env(safe-area-inset-bottom)); }
+}
+/* Phones upright: the sides too (0 on most phones in portrait). */
+@container app (max-width: 599px) {
+  .e2.e2 .app { padding-left: max(6px, env(safe-area-inset-left)); padding-right: max(6px, env(safe-area-inset-right)); }
+}
+
+/* Flow cards on a short screen: a slimmer title bar, and the main button stays in sight at the bottom
+   of the card while the rest scrolls (the button row is the card body's last row). */
+@container app (max-height: 599px) {
+  .e2.e2 .flow .wb > .row:last-child:has(> .btn:not(:disabled)) { position: sticky; bottom: -14px; z-index: 2; margin-top: auto; margin-bottom: -14px; padding: 8px 0 14px; background: var(--surface); box-shadow: 0 -10px 10px -10px var(--drop); }
+}
+@container app (max-height: 479px) and (orientation: landscape) {
+  .e2.e2 .flow .wh { padding: 8px 14px; gap: 2px; }
+  .e2.e2 .flow .wh h2 { font-size: 15px; }
+  .e2.e2 .flow .wb { padding: 10px 12px; gap: 8px; }
+  .e2.e2 .flow .wb > .row:last-child:has(> .btn:not(:disabled)) { bottom: -10px; margin-bottom: -10px; padding-bottom: 10px; }
+}
+
+/* Touch targets (44 px) without changing how things look: an invisible larger hit area, or a little
+   padding where the box itself is the target. Only on touch screens (.touch, App.tsx). */
+.e2.e2.touch .slink { position: relative; }
+.e2.e2.touch .slink::before { content: ""; position: absolute; inset: -6px -2px; }
+.e2.touch .wh .back-btn--bar { position: relative; }
+.e2.touch .wh .back-btn--bar::before { content: ""; position: absolute; inset: -4px -2px; }
+.e2.touch .hud .badge { min-height: 44px; min-width: 44px; justify-content: center; }
+.e2.touch .sx .search { align-items: stretch; }
+.e2.touch .sx .search > :not(.search__input) { align-self: center; }
+.e2.touch .sx .search__input { align-self: stretch; min-height: var(--size-touch); }
+.e2.touch .shoot-filters { padding-block: 6px; margin-block: -4px; }
+.e2.touch .shoot-filter::before { content: ""; position: absolute; inset: -6px -3px; }
+
+/* iPhone zooms the page into any text field under 16 px when it is focused, and stays zoomed. */
+.e2.touch :is(input:not([type="checkbox"], [type="radio"], [type="range"], [type="color"]), select, textarea) { font-size: 16px; }
+
+/* A phone on its side: the numbers in the status row fit their boxes. */
+@container app (max-height: 479px) and (orientation: landscape) {
+  .e2.e2 .well .val, .e2.e2 .well.big .val { font-size: 13px; letter-spacing: -.01em; }
+  .e2.e2 .well.mid .val { font-size: 12px; }
+  .e2.e2 .well { padding-inline: 8px; }
+  .e2 .side { padding: 2px 2px 4px; }
+}

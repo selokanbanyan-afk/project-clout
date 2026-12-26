@@ -13,6 +13,7 @@
 // ─────────────────────────────────────────────────────────────
 
 import { tx } from '../text/language';
+import { FIRST_DAYS } from '../config/contentConfig';
 import { sendMessage } from './inbox';
 import { REFERENCE_DAY_INCOME } from '../config/economyConfig';
 import { ACHIEVEMENTS, ACHIEVEMENT_TOKENS, BRIEFS, BRIEF_REWARD, GOALS, MILESTONES, REQUESTS, REQUEST_RULES, STORY_REQUESTS, type Request, type Reward } from '../data/goals';
@@ -51,7 +52,7 @@ export function addRapport(state: GameState, creatorId: string, points: number, 
 export function giveReward(state: GameState, reward: Reward): { state: GameState; text: string } {
   let next = state;
   const parts: string[] = [];
-  if (reward.money) { next = { ...next, player: { ...next.player, money: next.player.money + reward.money } }; parts.push(`+${formatMoney(reward.money)}`); }
+  if (reward.money) { next = { ...next, player: { ...next.player, money: next.player.money + reward.money }, day: { ...next.day, goalMoney: (next.day.goalMoney ?? 0) + reward.money } }; parts.push(`+${formatMoney(reward.money)}`); }
   if (reward.tokens) { next = { ...next, van: { ...next.van, tokens: next.van.tokens + reward.tokens } }; parts.push(`+${reward.tokens} ${tx('tokens', 'token')}`); }
   if (reward.fans) {
     const followers = getFollowers(next.player);
@@ -90,6 +91,7 @@ export function trackAction(state: GameState, info: ActionInfo): GameState {
   if (info.kind === 'job') { inc('jobs'); inc(`j_${info.actionId}`); }
   if (info.kind === 'moderation' && info.mode === 'manual') inc('mods');
   if (info.kind === 'special') inc('specials');
+  if (info.kind === 'outing') inc('outings');
   if (info.kind === 'hangout') { inc('hangouts'); if (info.options.date) inc('dates'); }
   const stats = { ...state.progress.stats };
   for (const [k, n] of Object.entries(add)) stats[k] = (stats[k] ?? 0) + n;
@@ -200,7 +202,7 @@ export function morningProgress(state: GameState): GameState {
   // An expired request is dropped quietly.
   const waiting = next.progress.request;
   if (waiting && day > waiting.until) next = withProgress(next, { request: null, nextRequestDay: day + 1 });
-  if (!next.progress.request && day >= next.progress.nextRequestDay) next = offerRequest(next);
+  if (!next.progress.request && day >= FIRST_DAYS.newsFrom && day >= next.progress.nextRequestDay) next = offerRequest(next);
   // Anything finished overnight waits in progress.news and shows with the next action's result.
   const checked = checkProgress(next);
   return withProgress(checked.state, { news: checked.news });

@@ -58,5 +58,5 @@ export const SHOT_FACES = ['happy', 'smug', 'delighted', 'calm'];
 export const SHOT_POSES: Record<string, string[]> = {
   photo: ['hips', 'model_stand', 'over_shoulder', 'peace', 'hair_flip', 'runway', 'lean', 'heart_hands'],
   video: ['wave', 'point', 'vlog', 'show_product', 'clap', 'shrug', 'jump', 'finger_guns'],
-  stream: ['sit_phone', 'phone', 'think', 'arms_crossed', 'fist_pump', 'sit_relaxed'],
+  stream: ['hold', 'phone', 'think', 'arms_crossed', 'fist_pump', 'peace'],
 };

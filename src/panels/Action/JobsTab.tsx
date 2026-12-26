@@ -10,24 +10,35 @@ import { useState } from 'react';
 import { useGameState } from '../../app/useGameState';
 import { ActionButtons } from '../../components/ActionButtons';
 import { Chip, LockOverlay, Stat } from '../../components/Bits';
+import { Icon } from '../../components/Icon';
+import { PlacePic } from '../../components/PlacePic';
+import { jobGrade, jobPlace, jobTitle } from '../../data/jobGrades';
+import './shoot.css';
 import { JOBS, type JobDef } from '../../data/actions';
 import { startAction } from '../../game/commands';
-import { describeRequirements, jobPay, meetsRequirements, slotsLeft } from '../../game/selectors';
+import { actionBlockedReason, getTier, jobPay, slotsLeft } from '../../game/selectors';
+import { jobPayFactor } from '../../game/slots';
 import { formatMoney } from '../../utils/format';
+import { BackButton, useBackKey } from '../../components/BackButton';
 import { tx } from '../../text/language';
 
 export function JobsTab({ onCommitted }: { onCommitted: () => void }) {
   const state = useGameState();
+  const tier = getTier(state.player);
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const selected = JOBS.find((j) => j.id === selectedId);
-  const jobs = JOBS.filter((j) => !j.niche || j.niche === state.player.niche || j.niche === state.player.niche2);
+  // v0.9: Escape goes back to the jobs, like "‹ Jobs".
+  useBackKey(Boolean(selected), () => setSelectedId(null));
+  // Every job, always; the other niches' own come last, locked (ADR-079).
+  const other = (j: JobDef) => Number(Boolean(j.niche) && j.niche !== state.player.niche && j.niche !== state.player.niche2);
+  const jobs = [...JOBS].sort((a, b) => other(a) - other(b));
 
   if (selected) return <JobDetail job={selected} onBack={() => setSelectedId(null)} onCommitted={onCommitted} />;
 
   return (
     <div className="job-grid">
       {jobs.map((job, i) => {
-        const locked = !meetsRequirements(state.player, job.requires);
+        const locked = actionBlockedReason(state, job.id);
         return (
           <button
             key={job.id}
@@ -35,15 +46,15 @@ export function JobsTab({ onCommitted }: { onCommitted: () => void }) {
             className="job-card lockable"
             data-tut={i === 0 ? 'action.job.first' : undefined}
             onClick={() => setSelectedId(job.id)}
-            title={locked ? `${tx('Needs', 'Butuh')} ${describeRequirements(job.requires)}` : job.description}
+            title={locked ? `${tx('Locked', 'Terkunci')} · ${locked}` : jobGrade(job.id, tier)?.description ?? job.description}
           >
-            <strong>{job.name}</strong>
-            <span className="job-card__pay">{formatMoney(jobPay(state, job))}</span>
+            <JobPic job={job} pay={formatMoney(Math.round(jobPay(state, job) * jobPayFactor(state)))} />
+            <strong>{jobTitle(job.id, tier)}</strong>
             <span className="job-card__meta">
               <Stat icon="slot" value={job.slots} label={tx('Slots', 'Slot')} tone="muted" />
               {job.fans ? <Stat icon="fan" value={`+${job.fans}`} label={tx('Fans', 'Fans')} tone="good" /> : null}
             </span>
-            {locked && <LockOverlay why={describeRequirements(job.requires)} />}
+            {locked && <LockOverlay why={locked} />}
           </button>
         );
       })}
@@ -51,9 +62,16 @@ export function JobsTab({ onCommitted }: { onCommitted: () => void }) {
   );
 }
 
+/** Where the job happens, with its pay on the picture. */
+function JobPic({ job, pay }: { job: JobDef; pay: string }) {
+  const scene = jobPlace(job.id, getTier(useGameState().player));
+  return <span className="card-pic">{scene ? <PlacePic scene={scene} /> : <Icon name="job" size={48} />}<span className="card-pic__tag">{pay}</span></span>;
+}
+
 function JobDetail({ job, onBack, onCommitted }: { job: JobDef; onBack: () => void; onCommitted: () => void }) {
   const state = useGameState();
-  const locked = !meetsRequirements(state.player, job.requires);
+  const tier = getTier(state.player);
+  const locked = actionBlockedReason(state, job.id);
   const noSlots = job.slots > slotsLeft(state);
 
   function commit(mode: 'manual' | 'auto') {
@@ -63,25 +81,25 @@ function JobDetail({ job, onBack, onCommitted }: { job: JobDef; onBack: () => vo
 
   return (
     <>
-      <button type="button" className="text-button" onClick={onBack}>{tx('← Jobs', '← Kerja')}</button>
+      <BackButton to={tx('Jobs', 'Kerja')} onBack={onBack} />
       <div className="job-detail">
-        <h3>{job.name}</h3>
-        <span className="job-card__pay">{formatMoney(jobPay(state, job))}</span>
+        <JobPic job={job} pay={formatMoney(Math.round(jobPay(state, job) * jobPayFactor(state)))} />
+        <h3>{jobTitle(job.id, tier)}</h3>
         <span className="job-card__meta">
           <Stat icon="slot" value={job.slots} label={tx('Slots', 'Slot')} />
           {job.fans ? <Stat icon="fan" value={`+${job.fans}`} label={tx('Fans', 'Fans')} tone="good" /> : null}
           {job.niche && <Chip>{nicheLabel(job.niche)}</Chip>}
           {job.postsWork && <Chip>{tx('Makes a #work post', 'Jadi post #work')}</Chip>}
         </span>
-        <p className="small muted">{job.description}</p>
+        <p className="small muted">{jobGrade(job.id, tier)?.description ?? job.description}</p>
         {locked && (
           <p className="action-notice small">
-            <strong>{tx('Locked.', 'Terkunci.')}</strong> {tx('Needs', 'Butuh')} {describeRequirements(job.requires)}
+            <strong>{tx('Locked.', 'Terkunci.')}</strong> {locked}
           </p>
         )}
         {noSlots && !locked && <p className="action-notice small">{tx('Not enough slots left today.', 'Slot hari ini tidak cukup.')}</p>}
       </div>
-      <ActionButtons miniGame={job.miniGame} disabled={locked || noSlots} onManual={() => commit('manual')} onAuto={() => commit('auto')} />
+      <div data-tut="action.job.go"><ActionButtons miniGame={job.miniGame} disabled={Boolean(locked) || noSlots} onManual={() => commit('manual')} onAuto={() => commit('auto')} /></div>
     </>
   );
 }

@@ -16,10 +16,22 @@
 // slot's light, and the Background motion setting. Travel stays
 // instant: a store opens on the click (onPlace), while the character
 // sets off walking there.
+//
+// v0.9 (transitions): the town stays mounted under an open store (still,
+// motion off while covered), so leaving a store never reloads the town
+// or moves the character; the store fades in over it and out again.
+// Back to the town is the window's own Back ("‹ Map"; App.tsx), and
+// Escape goes the same way. The open store is the request's `store`.
+//
+// v0.9 (mobile): with the town still (motion Off, or under a store), the module draws it once.
+// iOS can throw a canvas's pixels away while the page is away, so when the page shows again the
+// town is let move for a moment (its own setMotion), which draws it again, then stilled again.
 // ─────────────────────────────────────────────────────────────
 
 import { tx } from '../../text/language';
 import { useEffect, useRef, useState } from 'react';
+import { NAV_MS, usePresence } from '../../components/navMotion';
+import { Icon, type IconName } from '../../components/Icon';
 import { tutorialSignal } from '../../game/commands';
 import type { PanelProps, StoreId } from '../../app/panelTypes';
 import { useGameState } from '../../app/useGameState';
@@ -30,20 +42,21 @@ import { ClothingStore } from './ClothingStore';
 import { ElectronicStore } from './ElectronicStore';
 import { FurnitureStore } from './FurnitureStore';
 import { RealEstateOffice } from './RealEstateOffice';
+import { ShopPin } from './shopKit';
 import { VanStore } from './VanStore';
 import { TownMap } from './town-map/TownMap';
 import type { TownMapOptions, TownPlaceId, TownSeason, TownTime } from './town-map/town-map';
 import './Map.css';
 
 /** `short` is the town's label: the module's own short names, which fit a phone. */
-type Destination = { id: StoreId; name: string; short: string; sells: string; town: TownPlaceId };
+type Destination = { id: StoreId; name: string; short: string; sells: string; town: TownPlaceId; /** On the phone's row of shops (ADR-088). */ icon: IconName; chip: string };
 
 const DESTINATIONS: Destination[] = [
-  { id: 'furniture', name: tx('Home furniture store', 'Toko furnitur'), short: tx('Furniture store', 'Toko furnitur'), sells: tx('Furniture, niche items, signature pieces', 'Furnitur, barang niche, barang andalan'), town: 'furniture-store' },
-  { id: 'equipment', name: tx('Equipment store', 'Toko peralatan'), short: tx('Equipment store', 'Toko peralatan'), sells: tx('Camera, lighting, audio, editing', 'Kamera, lampu, audio, editing'), town: 'electronics-store' },
-  { id: 'van', name: tx('Yin and Yang Van', 'Van Yin dan Yang'), short: tx('Yin and Yang Van', 'Van Yin dan Yang'), sells: tx('Mystery boxes, Van Specials', 'Kotak misteri, Spesial Van'), town: 'van' },
-  { id: 'clothing', name: tx('Clothing Stores', 'Toko baju'), short: tx('Clothing store', 'Toko baju'), sells: tx('Basic, Trendy, Designer, Couture', 'Basic, Trendy, Desainer, Couture'), town: 'boutique' },
-  { id: 'realestate', name: tx('Real-Estate Office', 'Kantor properti'), short: tx('Real-Estate Office', 'Kantor properti'), sells: tx('Homes: move up, or down', 'Rumah: naik kelas, atau turun'), town: 'real-estate-office' },
+  { id: 'furniture', name: tx('Home furniture store', 'Toko furnitur'), short: tx('Furniture store', 'Toko furnitur'), sells: tx('Furniture, niche items, signature pieces', 'Furnitur, barang niche, barang andalan'), town: 'furniture-store', icon: 'chill', chip: tx('Furniture', 'Furnitur') },
+  { id: 'equipment', name: tx('Equipment store', 'Toko peralatan'), short: tx('Equipment store', 'Toko peralatan'), sells: tx('Camera, lighting, audio, editing', 'Kamera, lampu, audio, editing'), town: 'electronics-store', icon: 'equipment', chip: tx('Equipment', 'Peralatan') },
+  { id: 'van', name: tx('Yin and Yang Van', 'Van Yin dan Yang'), short: tx('Yin and Yang Van', 'Van Yin dan Yang'), sells: tx('Mystery boxes, Van Specials', 'Kotak misteri, Spesial Van'), town: 'van', icon: 'box', chip: 'Van' },
+  { id: 'clothing', name: tx('Clothing Stores', 'Toko baju'), short: tx('Clothing store', 'Toko baju'), sells: tx('Basic, Trendy, Designer, Couture', 'Basic, Trendy, Desainer, Couture'), town: 'boutique', icon: 'style', chip: tx('Clothes', 'Baju') },
+  { id: 'realestate', name: tx('Real-Estate Office', 'Kantor properti'), short: tx('Real-Estate Office', 'Kantor properti'), sells: tx('Homes: move up, or down', 'Rumah: naik kelas, atau turun'), town: 'real-estate-office', icon: 'home', chip: tx('Homes', 'Rumah') },
 ];
 
 export const STORE_NAMES: Record<StoreId, string> = Object.fromEntries(DESTINATIONS.map((d) => [d.id, d.name])) as Record<StoreId, string>;
@@ -55,15 +68,19 @@ const PLACE_OPTIONS: TownMapOptions['places'] = {
   ...Object.fromEntries(DESTINATIONS.map((d) => [d.town, { name: d.short, say: d.sells }])),
 };
 
+/** v0.9 (mobile): how long a still town moves to draw itself again (a few of its 30-a-second frames). */
+const NUDGE_MS = 150;
+
 const storeOf = (id: TownPlaceId): StoreId | null => DESTINATIONS.find((d) => d.town === id)?.id ?? null;
 const townOf = (id: StoreId): TownPlaceId | undefined => DESTINATIONS.find((d) => d.id === id)?.town;
 
 export function MapPanel({ request, onOpen }: PanelProps) {
   const state = useGameState();
   const motion = useUiSettings().motion !== 'off';
-  const [store, setShown] = useState<StoreId | null>(request.store ?? null);
-  // The address bar reads the request, so opening or leaving a store updates it too (same panel: no remount).
-  const setStore = (next: StoreId | null) => { setShown(next); onOpen(next ? { id: 'map', store: next } : { id: 'map' }); };
+  // The store comes from the request (the address bar, Back and Escape read it too; same panel: no remount).
+  const store = request.store ?? null;
+  const setStore = (next: StoreId | null) => onOpen(next ? { id: 'map', store: next } : { id: 'map' });
+  const shop = usePresence(store, NAV_MS.sheetClose);
   // Where the character stands on the town: the last store visited (at first the town's own start,
   // the furniture store; the Studio is not on the map since town map v1.1).
   const [at, setAt] = useState<TownPlaceId | undefined>(request.store ? townOf(request.store) : undefined);
@@ -82,39 +99,63 @@ export function MapPanel({ request, onOpen }: PanelProps) {
   const townDay = { season: today.season.toLowerCase() as TownSeason, day: firstDay ? 2 : today.dayOfSeason };
   const time = (DAY_SLOTS[Math.min(state.day.slotIndex, DAY_SLOTS.length - 1)] ?? 'Morning').toLowerCase() as TownTime;
 
-  if (store) {
-    const back = () => setStore(null);
-    // v0.8 (shops package, ADR-064): each shop page brings its own header and two windows.
-    return (
-      <div className="ct-shops cs-page">
-        {store === 'clothing' && <ClothingStore onBack={back} />}
-        {store === 'furniture' && <FurnitureStore onBack={back} />}
-        {store === 'equipment' && <ElectronicStore onBack={back} />}
-        {store === 'realestate' && <RealEstateOffice onBack={back} />}
-        {store === 'van' && <VanStore onBack={back} />}
-      </div>
-    );
-  }
+  // v0.9 (mobile): redraw a still town when the page shows again (see the header).
+  const still = !(motion && !store);
+  const [nudge, setNudge] = useState(false);
+  useEffect(() => {
+    if (!still) return;
+    let t = 0;
+    const again = () => {
+      if (document.visibilityState === 'hidden') return;
+      setNudge(true);
+      window.clearTimeout(t);
+      t = window.setTimeout(() => setNudge(false), NUDGE_MS);
+    };
+    document.addEventListener('visibilitychange', again);
+    window.addEventListener('pageshow', again);
+    return () => { document.removeEventListener('visibilitychange', again); window.removeEventListener('pageshow', again); window.clearTimeout(t); setNudge(false); };
+  }, [still]);
 
+  const back = () => setStore(null);
+  const open = shop.value;
   return (
-    <div className="town">
-      <div className="town__map" role="group" aria-label={tx('Town map', 'Peta kota')}>
-        <TownMap
-          calendar={townDay}
-          time={time}
-          motion={motion ? undefined : false}
-          place={at}
-          places={PLACE_OPTIONS}
-          footer={false}
-          whole
-          onPlace={(id) => {
-            const next = storeOf(id);
-            setAt(id);
-            if (next) setStore(next);
-            else onOpen(null);
-          }}
-        />
+    <div className="map-stack">
+      <div className="town" inert={store ? true : undefined} aria-hidden={store ? true : undefined}>
+        <div className="town__map" role="group" aria-label={tx('Town map', 'Peta kota')}>
+          <TownMap
+            calendar={townDay}
+            time={time}
+            motion={nudge ? true : motion && !store ? undefined : false}
+            place={at}
+            places={PLACE_OPTIONS}
+            footer={false}
+            whole
+            onPlace={(id) => {
+              const next = storeOf(id);
+              setAt(id);
+              if (next) setStore(next);
+              else onOpen(null);
+            }}
+          />
+        </div>
+        {/* Phones, upright (ADR-088): the town is wider than the screen, so every shop is also one tap away here. */}
+        <nav className="town__shops" aria-label={tx('Shops', 'Toko')}>
+          {DESTINATIONS.map((d) => (
+            <button key={d.id} type="button" data-tut={`map.chip.${d.id}`} onClick={() => { setAt(d.town); setStore(d.id); }}><Icon name={d.icon} size={24} /><span>{d.chip}</span></button>
+          ))}
+        </nav>
       </div>
+      {/* v0.8 (shops package, ADR-064): each shop page brings its own header and two windows. */}
+      {open && (
+        <div key={open} className="ct-shops cs-page map-shop" data-leaving={shop.leaving || undefined} inert={shop.leaving || undefined}>
+          <ShopPin />
+          {open === 'clothing' && <ClothingStore onBack={back} />}
+          {open === 'furniture' && <FurnitureStore onBack={back} />}
+          {open === 'equipment' && <ElectronicStore onBack={back} />}
+          {open === 'realestate' && <RealEstateOffice onBack={back} />}
+          {open === 'van' && <VanStore onBack={back} />}
+        </div>
+      )}
     </div>
   );
 }

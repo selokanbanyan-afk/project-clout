@@ -1,4 +1,5 @@
 // M11 S1 (v0.7): people, bond, follows, the rival by body, the Best Friend, save v7.
+import { lean } from './personality';
 import { describe, expect, it } from 'vitest';
 import { PEOPLE, personCharacter } from '../data/people';
 import { unknownPieces } from '../character/characterAssets';
@@ -137,9 +138,9 @@ describe('M11 S2 · following', () => {
       // June is Relatable, like a new player, so reputation takes nothing off.
       return followBackChance({ ...s, player: { ...s.player, fans: followers, haters: 0 } }, 'june');
     };
-    expect(at(1_000)).toBeCloseTo(0.15);
-    expect(at(2_000)).toBeCloseTo(0.35);
-    expect(at(3_000)).toBeCloseTo(0.6);
+    expect(at(1_000)).toBeCloseTo(0.15 * lean('june', 'follow'));
+    expect(at(2_000)).toBeCloseTo(0.35 * lean('june', 'follow'));
+    expect(at(3_000)).toBeCloseTo(0.6 * lean('june', 'follow'));
     expect(at(1_000_000)).toBeCloseTo(0.9);
     const far = base();
     expect(followBackChance({ ...far, player: { ...far.player, fans: 2_000, haters: 0, reputationBand: 'Infamous' } }, 'june')).toBeLessThan(at(2_000));

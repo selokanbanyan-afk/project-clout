@@ -129,8 +129,28 @@ export const HANGOUT = {
   /** Accepting an invite and then going: +1 bond; missing a booked hangout: −3. */
   inviteBond: 1,
   missedBond: -3,
+  /** v0.9 (ADR-080): what the reaction picked in a hangout's moment does to the bond, by how it lands. */
+  moment: { love: 3, ok: 1, hate: -2 },
+  /** A moment already seen can come back after this many days. */
+  momentAgainDays: 14,
   /** Each Morning, a Friend or closer may invite you at this chance (one invite a day at most). */
   inviteChance: 0.12,
+};
+
+/**
+ * Favours (v0.9, ADR-086; data/favours.ts): a Friend's favour comes back after a week, a Close friend's
+ * sooner. One favour a day, whoever does it. PLACEHOLDER.
+ */
+export const FAVOUR = {
+  minBond: 15,
+  everyDays: 7,
+  closeEveryDays: 5,
+  /** A raid: discovery ×(1 + weight × their followers ÷ yours), at most ×max, on the next livestream within `days`. */
+  raid: { weight: 0.5, max: 1.6, days: 5 },
+  /** A friend covering the Night: a little Heat cooled, this share of fans blocked by accident (at least one). */
+  cover: { cooling: 2, blockedFanShare: 0.002 },
+  /** A dance-off or runway from a friend is a small one: this size of win, not the event's 3. */
+  smallShowSize: 2,
 };
 
 /**

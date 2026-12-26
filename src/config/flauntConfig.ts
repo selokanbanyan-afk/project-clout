@@ -43,6 +43,10 @@ export const COLLAB = {
   impossibleHaterShare: 0.6,
   /** An accepted collab can be made until the end of the day after. */
   validDays: 1,
+  /** The same person collabs again after this many days (ADR-090): their audience has just seen you. */
+  againDays: 7,
+  /** Days from one collab to the next, whoever it is with (ADR-090): a guest is special, not every post. */
+  everyDays: 3,
 };
 
 // ── Brand offers (SD 2.10; decided Dec 14) ──

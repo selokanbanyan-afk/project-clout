@@ -39,6 +39,6 @@ export function confirmLeaveCreator(close: () => void): void {
     body: tx('Nothing here is saved yet.', 'Belum ada yang tersimpan.'),
     confirm: tx('Back to title', 'Ke layar judul'),
     keep: tx('Stay', 'Tetap di sini'),
-    onConfirm: () => { close(); showTitle(); },
+    onConfirm: () => showTitle(close), // v0.9: the creator closes at the fade's switch, out of sight
   });
 }

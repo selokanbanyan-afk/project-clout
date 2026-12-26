@@ -12,7 +12,8 @@
 // the result card and the Studio's preview play by themselves.
 // ─────────────────────────────────────────────────────────────
 
-import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
+import { useEffect, useMemo, useRef, useState, useSyncExternalStore, type ReactNode } from 'react';
+import { Scratch } from './scratch';
 import './video.css';
 import { useGameState } from '../app/useGameState';
 import { toNeon, type RigCharacter } from '../character/characterAssets';
@@ -24,9 +25,9 @@ import { findPerson, personCharacter } from '../data/people';
 import { VIDEO_CAMERA, clipFor, isVideoKind, playerClipSeed, type Beat, type Clip } from '../data/videoClips';
 import type { GameState } from '../game/types';
 import { Actor } from './actor';
-import { placeLayers, type Layers } from './capture';
+import { persist, placeLayers, type Layers } from './capture';
 import { hasPicture, shotFor } from './PostPicture';
-import { SCENE_H, SCENE_W, tintForLight, useSceneApi, type PlaceSpec } from './scene';
+import { HEADROOM, SCENE_H, SCENE_W, tintForLight, useSceneApi, type PlaceSpec } from './scene';
 import { tx } from '../text/language';
 
 // ── One video at a time (Flaunt) ──
@@ -91,6 +92,32 @@ function playerAlt(state: GameState, worn: Partial<Record<string, string>>, seed
   return other ? (rigCharacter(state.look, kitWardrobe(other)) as RigCharacter) : recoloured(base, seed);
 }
 
+/**
+ * The player's outfits for Quick Change (v0.8): what is worn first, then saved outfits that differ, then other
+ * owned pieces or colourways (playerAlt with other seeds) until there are `n`.
+ */
+export function playerOutfits(state: GameState, n: number): RigCharacter[] {
+  const worn = { ...state.wardrobe.equipped };
+  const key = (o: Partial<Record<string, string>>) => JSON.stringify(Object.entries(o).filter(([, v]) => v).sort());
+  const looks = [rigCharacter(state.look, kitWardrobe(worn)) as RigCharacter];
+  const seen = new Set([key(worn)]);
+  for (const o of state.wardrobe.outfits) {
+    if (looks.length >= n) break;
+    if (!o || !Object.values(o).some(Boolean) || seen.has(key(o))) continue;
+    seen.add(key(o));
+    looks.push(rigCharacter(state.look, kitWardrobe(o)) as RigCharacter);
+  }
+  const drawn = new Set(looks.map((l) => JSON.stringify(l)));
+  for (let i = 0; looks.length < n && i < n * 4; i++) {
+    const alt = playerAlt(state, worn, `quick-change-${state.player.day}-${i}`);
+    const k = JSON.stringify(alt);
+    if (drawn.has(k)) continue;
+    drawn.add(k);
+    looks.push(alt);
+  }
+  return looks;
+}
+
 /** A post's video: its place and person from its picture, its clip from its context. */
 export function videoFor(state: GameState, post: FeedPost, api: Parameters<typeof shotFor>[2]): VideoSpec | null {
   const made = shotFor(state, post, api);
@@ -116,7 +143,7 @@ export function videoFor(state: GameState, post: FeedPost, api: Parameters<typeo
 type Overlay = { flash: number };
 
 /** Plays a video spec on a loop (`running` false: the first frame, held). */
-export function ClipCanvas({ spec, running = true, className = '' }: { spec: VideoSpec; running?: boolean; className?: string }) {
+export function ClipCanvas({ spec, running = true, className = '', urgent = false, fallback }: { spec: VideoSpec; running?: boolean; className?: string; urgent?: boolean; fallback?: ReactNode }) {
   const canvas = useRef<HTMLCanvasElement>(null);
   const bar = useRef<HTMLSpanElement>(null);
   const [layers, setLayers] = useState<Layers | null>(null);
@@ -125,10 +152,8 @@ export function ClipCanvas({ spec, running = true, className = '' }: { spec: Vid
   const total = clip.beats.reduce((s, b) => s + b.s, 0);
 
   useEffect(() => {
-    let alive = true;
-    void placeLayers(spec.place).then((l) => { if (alive) setLayers(l); });
-    return () => { alive = false; };
-  }, [spec.place]);
+    return persist(() => placeLayers(spec.place, urgent), setLayers);
+  }, [spec.place, urgent]);
 
   useEffect(() => {
     const cv = canvas.current;
@@ -141,7 +166,7 @@ export function ClipCanvas({ spec, running = true, className = '' }: { spec: Vid
     // entry), kept to the middle band so the camera can centre them.
     const [lo, hi] = VIDEO_CAMERA.startBand;
     const startX = Math.round(clip.from !== undefined ? clip.from * SCENE_W : Math.min(hi * SCENE_W, Math.max(lo * SCENE_W, layers.entry)));
-    const tmp = document.createElement('canvas');
+    const mine = new Scratch(), theirs = new Scratch(); // one canvas each (scratch.ts)
     const me = new Actor(spec.character, { kind: 'pose', pose: 'stand', expression: 'calm' }, startX);
     const mate = spec.partner && clip.beats.some((b) => b.partner) ? new Actor(spec.partner, { kind: 'pose', pose: 'stand', expression: 'happy' }, Math.min(SCENE_W - 40, startX + 92), undefined, -1) : null;
     let t = 0, beat = -1, raf = 0, last = performance.now(), acc = 0;
@@ -159,9 +184,8 @@ export function ClipCanvas({ spec, running = true, className = '' }: { spec: Vid
       const x = Math.round(who.x), y = Math.round(who.y);
       g.fillStyle = 'rgba(22,10,48,.38)';
       for (const [w, j] of SHADOW) g.fillRect(x - w + 3, y + j, 2 * w - 6, 1);
-      tmp.width = r.width; tmp.height = r.height;
-      tmp.getContext('2d')!.putImageData(new ImageData(r.data as Uint8ClampedArray<ArrayBuffer>, r.width, r.height), 0, 0);
-      g.drawImage(tmp, x - 64, y - 186 - lift);
+      const img = new ImageData(r.data as Uint8ClampedArray<ArrayBuffer>, r.width, r.height);
+      g.drawImage((who === me ? mine : theirs).put(img), x - 64, y - 186 - lift);
     };
 
     const frame = (dt: number) => {
@@ -201,12 +225,13 @@ export function ClipCanvas({ spec, running = true, className = '' }: { spec: Vid
       cam = cam < 0 || dt === 0 ? target : cam + (target - cam) * Math.min(1, dt * VIDEO_CAMERA.follow);
       const box = cv.parentElement?.getBoundingClientRect();
       const aspect = box && box.width && box.height ? box.width / box.height : 16 / 9;
-      const h = Math.round(SCENE_H / VIDEO_CAMERA.zoom), w = Math.min(SCENE_W, Math.round(h * aspect));
+      // A frame wider than the scene (an ultrawide Studio) zooms in further instead of leaving bars.
+      const h = Math.round(Math.min(SCENE_H / VIDEO_CAMERA.zoom, SCENE_W / aspect)), w = Math.min(SCENE_W, Math.round(h * aspect));
       if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; }
       const x = Math.round(Math.min(SCENE_W - w, Math.max(0, cam - w / 2)));
       out.imageSmoothingEnabled = false;
       out.clearRect(0, 0, w, h);
-      out.drawImage(scene, x, SCENE_H - h, w, h, 0, 0, w, h);
+      out.drawImage(scene, x, Math.min(SCENE_H - h, HEADROOM), w, h, 0, 0, w, h);
     };
 
     frame(0);
@@ -223,6 +248,7 @@ export function ClipCanvas({ spec, running = true, className = '' }: { spec: Vid
     return () => cancelAnimationFrame(raf);
   }, [layers, spec, running, clip, total]);
 
+  if (!layers && fallback) return <>{fallback}</>;
   return (
     <span className={`shot shot--scene shot--video ${className}`}>
       <canvas ref={canvas} width={SCENE_W} height={SCENE_H} aria-label={`${tx('Video', 'Video')}: ${clip.name}`} />
@@ -235,13 +261,13 @@ export function ClipCanvas({ spec, running = true, className = '' }: { spec: Vid
   );
 }
 
-/** A post's video, playing (or its first frame when `running` is false). */
-export function VideoPlayer({ post, running = true, className = '' }: { post: FeedPost; running?: boolean; className?: string }) {
+/** A post's video, playing (or its first frame when `running` is false). `urgent` and `fallback`: as PostPicture. */
+export function VideoPlayer({ post, running = true, className = '', urgent, fallback }: { post: FeedPost; running?: boolean; className?: string; urgent?: boolean; fallback?: ReactNode }) {
   const state = useGameState();
   const api = useSceneApi();
   const deps = post.author === 'player' ? JSON.stringify([state.look, state.wardrobe, state.owned.placed, state.owned.pets, state.owned.homeId, state.owned.homeLook]) : String(state.flaunt.creators[post.author]?.followers ?? 0);
   // eslint-disable-next-line react-hooks/exhaustive-deps
   const spec = useMemo(() => (api ? videoFor(state, post, api) : null), [api, post, deps]);
-  if (!spec) return <span className={`shot shot--scene ${className}`} />;
-  return <ClipCanvas spec={spec} running={running} className={className} />;
+  if (!spec) return fallback ? <>{fallback}</> : <span className={`shot shot--scene ${className}`} />;
+  return <ClipCanvas spec={spec} running={running} className={className} urgent={urgent} fallback={fallback} />;
 }

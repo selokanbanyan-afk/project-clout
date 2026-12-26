@@ -383,8 +383,9 @@ html[data-theme="night-terminal"] .e2,.thscope.th-term{
   .e2 .cap .lg{display:none}.e2 .cap .sh{display:inline}
   .e2 .well .sub .t{display:none}
 }
-/* medium width (tablet portrait): one column; the day becomes a strip under the Studio */
-@container app (max-width:839px){
+/* medium width (tablet portrait): one column; the day becomes a strip under the Studio.
+   v0.9 mobile: not on short screens (phones held sideways get the landscape layout below) */
+@container app (max-width:839px) and (min-height:480px){
   .e2 .app{grid-template:"bar" auto "hud" auto "stage" minmax(0,1fr) "day" auto "nav" auto/minmax(0,1fr)}
   .e2 .hud{display:grid;grid-template:"badge goals" auto "res res" auto/1fr auto}
   .e2 .badge{grid-area:badge}.e2 .goals{grid-area:goals}.e2 .res{grid-area:res}
@@ -449,7 +450,7 @@ html[data-theme="night-terminal"] .e2,.thscope.th-term{
   .e2 .arow .meta .fans{display:none}
   .e2 .note{display:none}
   .e2 .tab{flex:1;justify-content:center;padding:0 4px}
-  .e2 .flow{top:auto;bottom:26px;transform:translateX(-50%);width:calc(100% - 12px)}
+  .e2 .flow{width:calc(100% - 12px)}
   .e2 .choices{grid-template-columns:1fr}
   .e2 .cast{height:72px}
   .e2 .panel.half{top:auto;height:auto;bottom:90px}
@@ -468,7 +469,7 @@ html[data-theme="night-terminal"] .e2,.thscope.th-term{
   .e2 .wh .mini{display:none}
 }
 /* compact height (phones held sideways): navigation becomes a rail; the whole wide room fits at 1x */
-@container app (max-height:479px){
+@container app (max-height:479px) and (orientation: landscape){
   .e2 .app{padding:6px;gap:6px;grid-template:"nav hud hud" auto "nav stage day" minmax(0,1fr)/84px auto minmax(0,1fr)}
   .e2 .bar{display:none}
   .e2 .hud{display:flex}
@@ -535,10 +536,9 @@ html[data-theme="night-terminal"] .e2,.thscope.th-term{
   .e2 .day .acts .row2{flex:none}
   .e2 .day:not(.n2) .acts .btn.pri{flex:1 1 0}
   .e2 .panel{top:105px;bottom:98px}
-  .e2 .flow{bottom:34px}
   .e2 .panel.half{bottom:98px}
 }
-@container app (max-height:479px){
+@container app (max-height:479px) and (orientation: landscape){
   .e2 .room{width:calc(var(--aw)*1px*var(--z));height:calc(240px*var(--z))}
   .e2 .stage{align-self:stretch}
   .e2 .stage .wb{padding:0;justify-content:center}

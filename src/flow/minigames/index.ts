@@ -4,7 +4,8 @@ import type { GameId } from '../../data/minigames';
 import { Brief, Duet, Edit, Live, Moderate, Shot, Unbox } from './content';
 import { Belt, Cafe, Cards, Change, Lights, Pack, Rail, Route } from './jobs';
 import type { GameProps } from './kit';
-import { Clash, Duel, Hide, Recut, StyleMatch } from './special';
+import { Clash, Hide, Recut, StyleMatch } from './special';
+import { Duel } from './Duel';
 import { packageGame } from './PackageGame';
 
 export const GAME_COMPONENTS: Record<GameId, ComponentType<GameProps>> = {
@@ -16,4 +17,15 @@ export const GAME_COMPONENTS: Record<GameId, ComponentType<GameProps>> = {
   inSync: packageGame('inSync'), pitchPerfect: packageGame('pitchPerfect'), commentCheck: packageGame('commentCheck'),
   tableService: packageGame('tableService'), shelfMemory: packageGame('shelfMemory'), qualityControl: packageGame('qualityControl'),
   returnsRail: packageGame('returnsRail'), flyerRun: packageGame('flyerRun'), styleShowdown: packageGame('styleShowdown'),
+  // v0.8: our own games in the package's style (public/minigames-ct/).
+  quickChange: packageGame('quickChange'), mysteryBox: packageGame('mysteryBox'), tasteTest: packageGame('tasteTest'),
+  gameClip: packageGame('gameClip'), flatLay: packageGame('flatLay'), gotcha: packageGame('gotcha'), lastRep: packageGame('lastRep'),
+  // v0.8: jobs, weekly things and one-offs, built on public/minigames-ct/src/kit.js.
+  strikeAPose: packageGame('strikeAPose'), artDirector: packageGame('artDirector'), stackUp: packageGame('stackUp'),
+  liveWire: packageGame('liveWire'), towelToss: packageGame('towelToss'), pushYourLuck: packageGame('pushYourLuck'),
+  highNote: packageGame('highNote'), popUpPanic: packageGame('popUpPanic'), onTheGrill: packageGame('onTheGrill'),
+  exactChange: packageGame('exactChange'), outrun: packageGame('outrun'), damageControl: packageGame('damageControl'),
+  soundAlike: packageGame('soundAlike'), sneakIn: packageGame('sneakIn'), hereKitty: packageGame('hereKitty'),
+  doubleAct: packageGame('doubleAct'), freshCoat: packageGame('freshCoat'), copycat: packageGame('copycat'),
+  merchDrop: packageGame('merchDrop'), storyboard: packageGame('storyboard'),
 };

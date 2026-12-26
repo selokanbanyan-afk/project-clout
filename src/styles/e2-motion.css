@@ -112,7 +112,7 @@ html[data-theme="night-terminal"][data-motion="full"] .e2 .bg-d { animation: bg-
   .e2 .nav { --nav-pad: 4px; --nav-gap: 2px; }
   .e2 .navi::after { left: 30%; right: 30%; bottom: 2px; }
 }
-@container app (max-height: 479px) {
+@container app (max-height: 479px) and (orientation: landscape) {
   .e2 .nav { --nav-pad: 4px; --nav-gap: 3px; }
   .e2 .nav .ind { right: var(--nav-pad); bottom: auto; width: auto; height: calc((100% - 2 * var(--nav-pad) - 4 * var(--nav-gap)) / 5); transform: translate3d(0, calc(var(--i) * (100% + var(--nav-gap))), 0); }
   .e2 .navi::after { left: 3px; right: auto; top: 22%; bottom: 22%; width: 3px; height: auto; transform: scaleY(0); }
@@ -120,23 +120,29 @@ html[data-theme="night-terminal"][data-motion="full"] .e2 .bg-d { animation: bg-
 }
 
 /* ── 3 · Screens ───────────────────────────────────────── */
-/* A window unrolls from its top edge, like a tab pulled down; its contents follow a beat later */
+/* A window unrolls from its top edge, like a tab pulled down; its contents follow a beat later.
+   v0.9: times from the tokens (a sheet --motion-sheet, a full screen --motion-screen); the window is solid from the
+   first frame (no 40% see-through), and the body follows within 40 ms. The contents animate once, when the window
+   opens: a tab's own change is TabBody's fade (motion-nav.css). Leaving, panel to panel and Reduced are in motion-nav.css. */
 @keyframes win-unroll {
-  from { clip-path: inset(-6px -6px 100% -6px); transform: translate3d(0, -14px, 0); opacity: .4; }
-  60% { opacity: 1; }
-  to { clip-path: inset(-6px -6px -6px -6px); transform: none; opacity: 1; }
+  from { clip-path: inset(-6px -6px 100% -6px); transform: translate3d(0, -14px, 0); }
+  to { clip-path: inset(-6px -6px -6px -6px); transform: none; }
 }
 @keyframes rise-in { from { transform: translate3d(0, 10px, 0); opacity: 0; } to { transform: none; opacity: 1; } }
-@keyframes settle-in { from { transform: translate3d(0, -8px, 0) scale(.985); opacity: 0; } to { transform: none; opacity: 1; } }
+@keyframes body-in { from { transform: translate3d(0, 6px, 0); opacity: 0; } to { transform: none; opacity: 1; } }
+@keyframes settle-in { from { transform: translate3d(0, -6px, 0) scale(.99); opacity: .65; } to { transform: none; opacity: 1; } }
 @keyframes slide-in { from { transform: translate3d(18px, 0, 0); opacity: 0; } to { transform: none; opacity: 1; } }
-.e2 .app > .panel { animation: win-unroll .44s cubic-bezier(.2, .85, .25, 1) backwards; }
-.e2 .app > .panel > .wb > * { animation: rise-in .36s cubic-bezier(.2, .8, .3, 1) .12s backwards; }
-/* Closing a window: what it replaced settles back in */
-.e2[data-presentation="studio"][data-from="sheet"] .side { animation: slide-in .34s cubic-bezier(.2, .8, .3, 1) backwards; }
+.e2 .app > .panel[data-enter="open"] { animation: win-unroll var(--motion-sheet) var(--motion-ease-out) backwards; }
+.e2 .app > :is(.panel--focus, .panel--map, .panel--app)[data-enter="open"] { animation-duration: var(--motion-screen); }
+.e2 .app > .panel[data-enter="open"] > .wb { animation: body-in 180ms var(--motion-ease-out) 40ms backwards; }
+/* Closing a window: what it replaced settles back in (from 65%, with no delay, so the wallpaper never shows) */
+.e2[data-presentation="studio"][data-from="sheet"] .side { animation: slide-in var(--motion-sheet) var(--motion-ease-out) backwards; }
 .e2[data-presentation="studio"][data-from="full"] :is(.hud, .stage, .side),
-.e2[data-presentation="sheet"][data-from="full"] :is(.hud, .stage) { animation: settle-in .36s cubic-bezier(.2, .8, .3, 1) backwards; }
-.e2[data-presentation="studio"][data-from="full"] .stage { animation-delay: .05s; }
-.e2[data-presentation="studio"][data-from="full"] .side { animation-delay: .1s; }
+.e2[data-presentation="sheet"][data-from="full"] :is(.hud, .stage) { animation: settle-in var(--motion-sheet) var(--motion-ease-out) backwards; }
+/* Phones: the status row stays on screen under a full screen, so it has nothing to settle back from */
+@container app (max-width: 599px) or (max-height: 479px) {
+  .e2.e2[data-presentation][data-from="full"] .hud { animation: none; }
+}
 /* The Studio makes room for a side window by sliding, not jumping */
 @container app (min-width: 840px) and (min-height: 480px) {
   .e2 .app { transition: grid-template-columns .38s cubic-bezier(.3, .8, .25, 1); }
@@ -145,7 +151,7 @@ html[data-theme="night-terminal"][data-motion="full"] .e2 .bg-d { animation: bg-
 @keyframes flow-in { from { transform: translate3d(0, 18px, 0) scale(.97); opacity: 0; } to { transform: none; opacity: 1; } }
 @keyframes scrim-in { from { opacity: 0; } to { opacity: 1; } }
 .e2 .scrim { animation: scrim-in .24s ease backwards; }
-.e2 .scrim > .flow { animation: flow-in .36s cubic-bezier(.2, .9, .3, 1.1) backwards; }
+/* v0.9: the day-flow cards and their scrim move in motion-flow.css (the old `.scrim > .flow` never matched: the card is the scrim's sibling). */
 
 /* ── 4 · Notification cards arrive one after another ── */
 .e2 .ncard { animation: slide-in .4s cubic-bezier(.2, .8, .3, 1) backwards; animation-delay: calc(var(--i, 0) * 70ms + 80ms); }

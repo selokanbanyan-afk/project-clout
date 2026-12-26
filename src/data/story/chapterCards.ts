@@ -12,4 +12,6 @@ export const CHAPTER_1 = {
   },
   line: tx('40 million people know your face. {followers} know your name.', '40 juta orang kenal wajahmu. {followers} orang tahu namamu.'),
   button: tx('Day 4', 'Hari 4'),
+  /** What the picture shows, for screen readers (story/cinema/moments/chapter.ts). */
+  about: tx('Morning in Brian\'s spare room. You sit on the mattress, looking at your phone.', 'Pagi di kamar kosong Brian. Kamu duduk di kasur, menatap HP-mu.'),
 };

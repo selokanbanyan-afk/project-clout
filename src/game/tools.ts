@@ -4,6 +4,10 @@
 // NOT game features and will be removed.
 // ─────────────────────────────────────────────────────────────
 
+import { findCreator } from '../data/creators';
+import { PERSON_FAVOUR } from '../data/favours';
+import { isActive } from './feed';
+import { rivalTease } from './rivalMove';
 import { FOLLOWER_TIERS, type ReputationBand } from '../config/gameConfig';
 import { findEvent } from '../data/events';
 import { HOMES } from '../data/homes';
@@ -68,6 +72,26 @@ export function sparkWithJune(): void {
       toast: 'June sparked. Ask her to be official from her profile.',
     };
   });
+}
+
+/** ADR-086: a friend for each favour (data/favours.ts), and every favour ready again. */
+export function befriendAll(): void {
+  updateState((state) => {
+    const ids = Object.keys(PERSON_FAVOUR).filter((id) => findCreator(id) && isActive(state, findCreator(id)!));
+    const bonds = { ...state.social.bonds };
+    for (const id of ids) bonds[id] = { ...(bonds[id] ?? { history: [] }), score: Math.max(20, bonds[id]?.score ?? 0) };
+    return { ...state, social: { ...state.social, bonds, favours: undefined }, toast: 'Everyone is a friend. See Action › Hangouts.' };
+  });
+}
+
+/** ADR-089: the rival teases a plan for tomorrow, now. */
+export function teaseRival(): void {
+  updateState((state) => ({ ...rivalTease({ ...state, social: { ...state.social, rivalMove: { ...state.social.rivalMove, plan: undefined } } }), toast: 'The rival has a plan. See the Today column.' }));
+}
+
+/** ADR-089: no running series and no wait, so one can start now. */
+export function freshSeries(): void {
+  updateState((state) => ({ ...state, series: undefined, toast: 'A new series can start. See Action › Content.' }));
 }
 
 /** Preview 17 checks: jump to a day slot (0 Morning … 3 Night). */

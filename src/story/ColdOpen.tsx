@@ -16,16 +16,13 @@
 //   the card (the text appears in full, the picture jumps to the end of
 //   its action and keeps moving from there); the next click goes on.
 //   A short pause after each click, so a double tap never skips a card.
-// - Background motion Off: each card holds one still frame, and the text
-//   and overlays only fade. Reduced plays the cutscenes in full, like Full
-//   (lead, Dec 18).
+// - It plays in full on every motion setting and every device (ADR-082).
 // ─────────────────────────────────────────────────────────────
 
 import { Children, cloneElement, isValidElement, useEffect, useMemo, useRef, useState, type ReactElement, type ReactNode } from 'react';
 import { COLD_OPEN, WHO_ARE_YOU, type StoryCardDef } from '../data/story/coldOpen';
 import { setColdOpenResult, showTitle, hideTitle } from '../app/front';
 import type { PanelRequest } from '../app/panelTypes';
-import { useUiSettings } from '../app/uiSettings';
 import { PersonPic } from '../character/PersonPic';
 import { castText, rivalPerson } from '../game/social';
 import { getState } from '../game/store';
@@ -43,7 +40,7 @@ const TYPE_MS = 26; // per letter
 // ── The text: marks, then letter by letter ──
 
 /** *italic*, **bold**, ***both***, ^^the shout^^ → elements. */
-function marked(text: string): ReactNode {
+export function marked(text: string): ReactNode {
   const out: ReactNode[] = [];
   const re = /\*\*\*(.+?)\*\*\*|\*\*(.+?)\*\*|\*(.+?)\*|\^\^(.+?)\^\^/g;
   let last = 0, m: RegExpExecArray | null, k = 0;
@@ -61,7 +58,7 @@ function marked(text: string): ReactNode {
 
 /** Splits text into letters, each appearing a little after the last (in CSS, so a skipped card shows them all).
  *  Returns the letters and when the last appears (ms). The shout waits for `holdShoutAt`. */
-function typed(text: ReactNode, start: number, holdShoutAt?: number): { node: ReactNode; end: number } {
+export function typed(text: ReactNode, start: number, holdShoutAt?: number): { node: ReactNode; end: number } {
   let t = start, key = 0;
   const walk = (n: ReactNode, inShout: boolean): ReactNode => {
     if (typeof n === 'string') return [...n].map((ch) => {
@@ -86,14 +83,14 @@ function typed(text: ReactNode, start: number, holdShoutAt?: number): { node: Re
 // ── Over the picture ──
 
 /** The livestream: LIVE badge, viewers and floating hearts. After the spill it goes quiet, then explodes at "Content!". */
-function LiveHud({ spilled, still, done }: { spilled: boolean; still: boolean; done: boolean }) {
+function LiveHud({ spilled, done }: { spilled: boolean; done: boolean }) {
   const [phase, setPhase] = useState<'on' | 'quiet' | 'boom'>(spilled ? 'quiet' : 'on');
   useEffect(() => {
     if (!spilled) { setPhase('on'); return; }
     setPhase('quiet');
-    const t = window.setTimeout(() => setPhase('boom'), still || done ? 0 : CONTENT_AT);
+    const t = window.setTimeout(() => setPhase('boom'), done ? 0 : CONTENT_AT);
     return () => window.clearTimeout(t);
-  }, [spilled, still, done]);
+  }, [spilled, done]);
   const hearts = phase === 'boom' ? 18 : phase === 'on' ? 7 : 0;
   return (
     <div className={`st-live is-${phase}`} aria-hidden="true">
@@ -153,7 +150,6 @@ export function ColdOpen({ onOpen, replay = false, onDone }: { onOpen: (r: Panel
   const [step, setStep] = useState(0); // 0–6 the cards, 7 "who are you?"
   const [shot, setShot] = useState<string | null>(null);
   const [done, setDone] = useState(false);
-  const still = useUiSettings().motion === 'off';
   const def = step < STORY_LEN ? COLD_OPEN[step] : null;
   const rootRef = useRef<HTMLDivElement>(null);
   const shownAt = useRef(performance.now());
@@ -186,15 +182,15 @@ export function ColdOpen({ onOpen, replay = false, onDone }: { onOpen: (r: Panel
   useEffect(() => {
     const st = stage.current;
     if (!st || !loaded) return;
-    if (step < STORY_LEN) { const tl = cards.current[step]; st.play(tl, still ? tl.still : null); } else st.stop();
-  }, [step, still, loaded]);
+    if (step < STORY_LEN) { const tl = cards.current[step]; st.play(tl); } else st.stop();
+  }, [step, loaded]);
 
   const finish = (result: 'seen' | 'skipped') => {
     // Settings › Guide replays the story and changes nothing.
     if (replay) { onDone?.(); return; }
     setColdOpenResult(result);
-    hideTitle();
-    onOpen({ id: 'creator' });
+    // v0.9: a dip to night, and the creator is there when it lifts (app/front.ts).
+    hideTitle(() => onOpen({ id: 'creator' }));
   };
   const go = (to: number) => {
     // The viral clip is the moment just seen: the frame as it is when card 4 ends.
@@ -208,8 +204,8 @@ export function ColdOpen({ onOpen, replay = false, onDone }: { onOpen: (r: Panel
     if (now - shownAt.current < CLICK_GAP_MS || now - lastClick.current < CLICK_GAP_MS) return;
     lastClick.current = now;
     const st = stage.current, tl = cards.current[step];
-    const textGoing = !still && text !== null && now - shownAt.current < text.end;
-    const picGoing = !still && !!st && !!tl && st.time < endOf(tl);
+    const textGoing = text !== null && now - shownAt.current < text.end;
+    const picGoing = !!st && !!tl && st.time < endOf(tl);
     if (!done && (textGoing || picGoing)) { st?.finish(); setDone(true); }
     else go(step + 1);
   };
@@ -226,14 +222,14 @@ export function ColdOpen({ onOpen, replay = false, onDone }: { onOpen: (r: Panel
   const fx = new Set(def?.screen ?? []);
 
   return (
-    <div className={`st ${still ? 'is-still' : ''} ${def ? 'is-tap' : ''}`} data-step={step} ref={rootRef} role="dialog" aria-label={tx('Story', 'Cerita')}
+    <div className={`st ${def ? 'is-tap' : ''}`} data-step={step} ref={rootRef} role="dialog" aria-label={tx('Story', 'Cerita')}
       onClick={(e) => { if (def && !(e.target as HTMLElement).closest('button')) advance(); }}>
       <div className={`st-back ${def ? '' : 'is-off'}`}>
         <canvas ref={canvasRef} className="st-cine" aria-label={tx('The story\'s pictures', 'Gambar cerita')} role="img" />
         <div className="st-vignette" />
       </div>
 
-      {fx.has('live') && <LiveHud spilled={fx.has('boom')} still={still} done={done} />}
+      {fx.has('live') && <LiveHud spilled={fx.has('boom')} done={done} />}
       {fx.has('phone') && def?.post && <PhonePost shot={shot} done={done} author={rival} post={{ ...def.post, handle: fill(def.post.handle) }} />}
 
       {/* Cinema bars: the story is a different mode from the game screen. */}
@@ -250,7 +246,7 @@ export function ColdOpen({ onOpen, replay = false, onDone }: { onOpen: (r: Panel
           {/* The letters are for the eye; a screen reader gets the whole sentence at once. */}
           <p className="st-text" aria-hidden="true">{text.node}</p>
           <p className="st-sr">{fill(def.text).replace(/[*^]/g, '')}</p>
-          <span className="st-more" aria-hidden="true" style={{ animationDelay: `${done || still ? 0 : text.end}ms` }}>▸</span>
+          <span className="st-more" aria-hidden="true" style={{ animationDelay: `${done ? 0 : text.end}ms` }}>▸</span>
         </section>
       )}
 
@@ -280,15 +276,14 @@ function Buzz() {
 
 /** "Spring 1, year 1. You wake up in Brian's spare room…": dawn light, the phone buzzing, Check phone. */
 export function Bridge({ card, onNext }: { card: StoryCardDef; onNext: () => void }) {
-  const still = useUiSettings().motion === 'off';
   return (
-    <div className={`st st--bridge ${still ? 'is-still' : ''}`} role="dialog" aria-label={tx('Story', 'Cerita')}>
+    <div className="st st--bridge" role="dialog" aria-label={tx('Story', 'Cerita')}>
       <div className="st-full st-full--dawn">
         <div className="st-sunbeam" aria-hidden="true" />
         <Buzz />
         <div className="st-panel st-panel--center">
           <p className="st-text">{marked(castText(getState(), card.text))}</p>
-          <button type="button" className="btn pri lg st-next" onClick={onNext} autoFocus>{card.button ?? tx('Next', 'Lanjut')}</button>
+          <button type="button" className="btn pri lg st-next" onClick={() => onNext()} autoFocus>{card.button ?? tx('Next', 'Lanjut')}</button>
         </div>
       </div>
     </div>

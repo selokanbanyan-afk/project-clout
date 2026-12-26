@@ -54,11 +54,11 @@
 
 /* Phone and tablet portrait: the character on top, the choices under it */
 @container app (max-width: 839px) {
-  .creator { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(220px, 38%) minmax(0, 1fr); }
+  .creator { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(200px, 34%) minmax(0, 1fr); } /* Dec 21: a little shorter, more room for the choices */
   .creator__thumbs { grid-template-columns: repeat(auto-fill, minmax(76px, 1fr)); }
   .creator__review { grid-template-columns: 1fr; justify-items: start; }
 }
-@container app (max-height: 479px) {
+@container app (max-height: 479px) and (orientation: landscape) {
   .creator { grid-template-columns: minmax(150px, 0.6fr) minmax(0, 1.6fr); grid-template-rows: none; }
 }
 
@@ -90,3 +90,74 @@
 .creator__die-hint { color: var(--ink); font-weight: 700; }
 .creator__tips { display: flex; align-items: center; gap: var(--space-2); margin-top: var(--space-3); font-weight: 700; }
 .creator__tips input { width: 18px; height: 18px; accent-color: var(--color-action); }
+
+/* ── Phone fixes (Dec 21) ──────────────────────────────────────────
+   5. Choices are separate rounded chips that wrap onto new lines. A single pill
+      wrapped onto two lines turned into an oval, with the picked option clipped
+      into an odd corner shape. The ring of a picked chip follows its corners. */
+.e2 .creator .creator__body .seg { display: flex; flex-wrap: wrap; gap: var(--space-2); max-width: 100%; border-radius: 0; background: none; box-shadow: none; overflow: visible; }
+.e2 .creator .creator__body .seg .segb { flex: none; padding: 0 var(--space-3); border-radius: var(--radius-window); background: var(--sec); box-shadow: inset 0 0 0 1.5px var(--sec-edge); }
+.e2 .creator .creator__body .seg .segb.on { background: var(--gel); color: var(--color-action-text); box-shadow: 0 0 0 2px var(--focus), 0 0 0 5px color-mix(in srgb, var(--focus) 26%, transparent); }
+.e2 .creator .creator__body .seg--big .segb { min-width: 120px; min-height: 40px; }
+/* Picture tiles: rounded rectangles; the picture keeps its own proportions and never
+   grows wider than its tile (it used to spill over the next tile on phones). */
+.creator .creator__thumb { min-width: 0; border-radius: var(--radius-window); }
+.creator .creator__thumb canvas { max-width: 100%; object-fit: contain; border-radius: var(--radius); }
+.creator .creator__thumb .creator__mini { width: 100%; max-width: 112px; height: auto; aspect-ratio: 112 / 170; }
+.creator .creator__thumb > span { max-width: 100%; overflow-wrap: anywhere; }
+/* Colour swatches stay perfect circles (square boxes) with a round ring. */
+.creator .creator__swatch { flex: none; aspect-ratio: 1; padding: 0; }
+
+/* 6. Expressions: one row of chips that slides sideways (snaps, fades at the edge
+      to show there is more), beside a shorter Randomise. */
+.e2 .creator .creator__tools .seg { display: flex; flex-wrap: nowrap; gap: var(--space-1); min-width: 0; border-radius: 0; background: none; box-shadow: none; overflow-x: auto; scroll-snap-type: x proximity; overscroll-behavior-x: contain; -webkit-overflow-scrolling: touch; }
+.e2 .creator .creator__tools .seg .segb { flex: none; scroll-snap-align: start; padding: 0 var(--space-3); border-radius: var(--radius-window); background: var(--sec); box-shadow: inset 0 0 0 1.5px var(--sec-edge); }
+.e2 .creator .creator__tools .seg .segb.on { background: var(--gel); color: var(--color-action-text); }
+@container app (max-width: 839px) {
+  .creator__tools { flex-wrap: nowrap; }
+  .e2 .creator .creator__tools .seg { flex: 1 1 auto; padding-right: var(--space-5); mask-image: linear-gradient(90deg, #000 calc(100% - var(--space-5)), transparent); }
+  .creator__tools > .btn { flex: none; }
+  .creator__look-word { display: none; }
+  /* the step bar already shows where you are */
+  .creator__steps { display: none; }
+  .creator__foot { flex-wrap: wrap; row-gap: var(--space-2); }
+  /* 7. Room between the choices and between the groups */
+  .creator__body { gap: var(--space-5); padding-inline: var(--space-1); }
+  .creator__row + .creator__row { padding-top: var(--space-4); border-top: 1px solid var(--line); }
+  .creator__thumbs, .creator__thumbs--wide, .creator__thumbs--body { gap: var(--space-3); }
+  .creator__swatches { gap: var(--space-3); }
+}
+
+/* v0.9: face parts as pictures (LookFields.tsx). */
+.creator .creator__thumbs--parts { grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); }
+.creator__thumb .look-thumb { border-radius: 8px; background: var(--stage); }
+@container app (max-width: 839px) { .creator .creator__thumbs--parts { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+.creator .creator__thumb--part .look-thumb { max-width: 100%; height: auto; }
+
+/* ADR-088 · Phones: every choice is big enough for a finger. */
+.e2.touch .creator__swatch { width: 44px; height: 44px; }
+/* A phone on its side: the steps, the choices and Next share the right side; the character keeps the left. */
+@container app (max-height: 479px) and (orientation: landscape) {
+  .creator { grid-template-columns: minmax(170px, 34%) minmax(0, 1fr); gap: 8px; }
+  .creator__stage { gap: 4px; }
+  .creator__set { padding-bottom: 4px; }
+  .creator__tools { flex-direction: row; }
+  .e2 .creator .creator__tools .seg { padding-right: var(--space-4); }
+  .creator__panel { padding: 4px 8px; }
+  .csteps { margin: 0; padding: 0 0 3px; }
+  .cstep { min-width: 0; }
+  .cstep + .cstep::before { display: none; }
+  .cstep button { flex-direction: row; justify-content: center; gap: 4px; padding: 0; min-height: 32px; }
+  .cstep__n { width: 22px; height: 22px; font-size: 12px; }
+  .cstep:not(.cstep--now) .cstep__l { display: none; }
+  .cstep--now { flex-grow: 2; }
+  .creator__body { padding-block: 6px; gap: 10px; }
+  .creator__row + .creator__row { padding-top: 10px; }
+  .creator__foot { padding-top: 4px; flex-wrap: nowrap; }
+}
+/* Review on phones: the facts beside a smaller portrait, so what you chose is in sight. */
+@container app (max-width: 839px) {
+  .creator__review { grid-template-columns: 88px minmax(0, 1fr); gap: 12px; justify-items: stretch; }
+  .creator__portrait canvas { width: 88px !important; height: auto !important; }
+  .creator__fact { grid-template-columns: 62px minmax(0, 1fr) auto; }
+}

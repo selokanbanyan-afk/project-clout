@@ -1,0 +1,35 @@
+/* The morning news (MorningNews.tsx): over the top of the Studio window. Times only from the --motion-* tokens and --at (each card's turn). */
+.e2 .mnews { grid-area: stage; z-index: 4; align-self: start; justify-self: end; display: flex; flex-direction: column; align-items: flex-end; gap: var(--space-2); width: min(360px, calc(100% - 24px)); max-height: calc(100% - 24px); margin: 12px 12px 0 0; }
+.e2 .mnews__head { display: inline-flex; align-items: center; gap: var(--space-2); min-height: 36px; padding: 0 var(--space-3); border: 0; border-radius: 999px; background: var(--glass), var(--plate); color: var(--color-plate-text); box-shadow: 0 0 0 2px var(--rim), 0 4px 12px var(--drop); cursor: pointer; font: inherit; font-size: 14px; animation: mnews-drop var(--motion-screen) var(--motion-ease-out) backwards; }
+.e2 .mnews__head span { opacity: .85; font-size: 13px; }
+.e2 .mnews__head i { font-style: normal; font-size: 18px; line-height: 1; }
+.e2 .mnews ul { display: flex; flex-direction: column; gap: var(--space-2); width: 100%; margin: 0; padding: 2px; list-style: none; overflow: auto; scrollbar-width: none; }
+.e2 .mnews li { animation: mnews-land var(--motion-screen) var(--motion-ease-out) var(--at) backwards; }
+.e2 .mnews__card { display: grid; grid-template-columns: 40px minmax(0, 1fr) auto; align-items: center; gap: var(--space-3); width: 100%; min-height: 56px; padding: 8px 12px 8px 8px; border: 0; border-radius: 16px; background: var(--glassy, var(--card)); color: var(--ink); box-shadow: 0 0 0 2px var(--rim), 0 4px 12px var(--drop); cursor: pointer; font: inherit; text-align: left; }
+.e2 .mnews__card:hover { background: var(--surface2); }
+.e2 .mnews :is(.mnews__card, .mnews__head):focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+.e2 .mnews__pic { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; overflow: hidden; background: var(--surface2); }
+.e2 .mnews__pic:is(.mnews__pic--trend, .mnews__pic--special, .mnews__pic--briefs, .mnews__pic--brand) { border-radius: 11px; background: var(--glass), var(--plate); box-shadow: inset 0 0 0 1.5px var(--rim); color: var(--color-plate-text); }
+.e2 .mnews__txt { display: flex; flex-direction: column; min-width: 0; }
+.e2 .mnews__txt small { font-size: 12px; color: var(--mu); }
+.e2 .mnews__txt b { font-size: 14px; line-height: 1.25; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
+.e2 .mnews__go { color: var(--mu); font-size: 18px; line-height: 1; }
+.e2 .mnews__more { align-self: flex-end; }
+.e2 .mnews__more button { min-height: 32px; padding: 0 14px; border: 0; border-radius: 999px; background: var(--card); color: var(--link); font: inherit; font-size: 13px; font-weight: 700; cursor: pointer; box-shadow: 0 0 0 2px var(--rim); }
+.e2 .mnews[data-leaving] { pointer-events: none; animation: mnews-out var(--motion-sheet-close) var(--motion-ease-in) forwards; }
+@keyframes mnews-drop { from { opacity: 0; translate: 0 -24px; } to { opacity: 1; translate: 0 0; } }
+@keyframes mnews-land { from { opacity: 0; translate: 0 -18px; scale: .96; } to { opacity: 1; translate: 0 0; scale: 1; } }
+@keyframes mnews-fade { from { opacity: 0; } to { opacity: 1; } }
+@keyframes mnews-out { from { opacity: 1; translate: 0 0; } to { opacity: 0; translate: 0 -12px; } }
+html[data-motion="reduced"] .e2 .mnews :is(.mnews__head, li) { animation-name: mnews-fade; animation-duration: 120ms; }
+html[data-motion="reduced"] .e2 .mnews[data-leaving] { translate: none; animation: mnews-fade 120ms linear reverse forwards; }
+html[data-motion="off"] .e2 :is(.mnews, .mnews *) { animation: none !important; }
+@media (prefers-reduced-motion: reduce) { .e2 :is(.mnews, .mnews *) { animation: none !important; } }
+@container app (max-width: 599px) { .e2 .mnews { justify-self: center; margin-inline: 12px; } }
+@container app (max-height: 479px) and (orientation: landscape) { .e2 .mnews { width: min(280px, calc(100% - 24px)); } .e2 .mnews__card { min-height: 48px; padding-block: 4px; } .e2 .mnews__txt b { -webkit-line-clamp: 1; } }
+@container app (max-width: 599px) or (max-height: 479px) { .e2 .mnews__head span { display: none; } } /* the Today card says the day */
+@container app (max-width: 599px) { .e2 .mnews { margin-top: 56px; max-height: calc(100% - 64px); } } /* below the reputation sign */
+/* ADR-090: the post that ran overnight. */
+.e2 .mnews__pic--cooked { position: relative; border-radius: 11px; }
+.e2 .mnews__txt small.is-good { color: var(--color-gain); font-weight: 700; }
+.e2 .mnews__txt small.is-bad { color: var(--color-loss); font-weight: 700; }

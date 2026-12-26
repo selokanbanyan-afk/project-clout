@@ -1,3 +1,4 @@
+import { CARRY, SLOT_MOOD } from '../config/slotConfig';
 import { ACHIEVEMENTS, GOALS, MILESTONES } from '../data/goals';
 import { AUTO_REWARD_MULTIPLIER } from '../config/gameConfig';
 // Tests for the daily schedule (Milestone 2). Run: npm test
@@ -72,7 +73,8 @@ describe('a full day, one decision at a time', () => {
     startAction('factory', 'auto');
     expect(S().day.slotIndex).toBe(3);
     expect(S().day.log.map((e) => e.slots.length)).toEqual([1, 2]);
-    expect(S().day.income).toBe(Math.round(75 * AUTO_REWARD_MULTIPLIER));
+    // ADR-087: the shift starts in the Afternoon, straight after a post.
+    expect(S().day.income).toBe(Math.round(75 * AUTO_REWARD_MULTIPLIER * SLOT_MOOD.jobPay * CARRY.buzz.jobPay));
 
     // Out of free slots: the Night is reserved for moderation, so nothing else can start.
     expect(settle()).toBe('moderation');
@@ -96,7 +98,7 @@ describe('a full day, one decision at a time', () => {
     expect(S().day.settledCosts?.fixed).toBe(fixed);
 
     // Money: start + pay − a full day of living costs − upkeep (no weekly bills on day 11).
-    const expected = start.money + Math.round(75 * AUTO_REWARD_MULTIPLIER) - DAY_SLOTS.length * LIVING_COST_PER_SLOT - fixed;
+    const expected = start.money + Math.round(75 * AUTO_REWARD_MULTIPLIER * SLOT_MOOD.jobPay * CARRY.buzz.jobPay) - DAY_SLOTS.length * LIVING_COST_PER_SLOT - fixed;
     expect(S().player.money).toBe(expected);
 
     // The next Morning carries the state over and resets the day.

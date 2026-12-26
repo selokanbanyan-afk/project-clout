@@ -3,8 +3,8 @@
    bridge card. The story is a cinema mode with night colours of its own
    (--story-* in tokens.css), and the theme's plate and action colours for
    the panel and buttons, so it still belongs to the chosen theme.
-   Motion: Full = the camera moves, letters type; Reduced and Off
-   (.is-still) = cuts and fades only.
+   Motion: it always plays in full, whatever the motion setting or the
+   device asks for (ADR-082). Skip story is there for anyone who'd rather not.
    ───────────────────────────────────────────────────────────── */
 
 .e2[data-front="coldOpen"] .app > *, .e2[data-front="bridge"] .app > * { visibility: hidden; }
@@ -50,7 +50,7 @@
 .st-shout { display: inline-block; font: 400 1.15em/1 var(--fd); letter-spacing: .02em; color: var(--color-plate-dark); animation: st-pop .45s cubic-bezier(.2,1.6,.4,1) both; }
 /* Letter by letter: each letter is hidden until its moment (the delay is set per letter). */
 .st-ch { animation: st-type 1ms both; }
-.st-panel.is-done :is(.st-ch, .st-shout, .st-more), .st.is-still :is(.st-ch, .st-more) { animation-delay: 0s !important; }
+.st-panel.is-done :is(.st-ch, .st-shout, .st-more) { animation-delay: 0s !important; }
 .st-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; margin: 0; }
 /* No Next button: the whole screen is the button. A small arrow says so once the text is in. */
 .st.is-tap { cursor: pointer; }
@@ -142,23 +142,17 @@
 @keyframes st-beam { to { opacity: .5; translate: 4% 0; } }
 @keyframes st-buzz { 0%, 100% { rotate: 0deg; } 10% { rotate: -6deg; } 20% { rotate: 6deg; } 30% { rotate: -4deg; } 40% { rotate: 0deg; } }
 
-/* ── Reduced and Off: no movement, only fades. The camera cuts (set in the code). ── */
-.st.is-still :is(.st-panel, .st-titlecard__big span, .st-cta, .st-phone, .st-hearts i, .st-shout, .st-post__splash, .st-live__count) { animation-name: st-fade; }
-.st.is-still :is(.st-live__badge i, .st-buzz__phone, .st-sunbeam, .st-bubbles i) { animation: none; }
-.st.is-still .st-flash { animation: st-fade .6s reverse both; opacity: .0; }
-.st.is-still .st-phone:has(.st-crack) { animation: st-fade .5s both; }
-.st.is-still .st-bar { animation: none; }
-
 /* ── Phones ── */
-@media (max-width: 560px) {
+@container app (max-width: 560px) {
   .st-bar { height: 4vh; }
   .st-top { top: calc(4vh + 10px); }
   .st-panel { bottom: calc(4vh + 10px); grid-template-columns: 1fr; padding: 14px; }
   .st-next { justify-self: end; }
-  .st-live { top: calc(4vh + 10px); }
+  /* v0.9 mobile: under the Title and Skip buttons, which share the top edge on a narrow screen */
+  .st-live { top: calc(4vh + 54px); }
   .st-hearts { bottom: 260px; }
 }
-@media (max-height: 480px) {
+@container app (max-height: 480px) and (orientation: landscape) {
   .st-bar { height: 0; }
   .st-top { top: 10px; }
   .st-panel { bottom: 10px; width: min(680px, calc(100% - 24px)); padding: 10px 14px; gap: 6px 14px; }

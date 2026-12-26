@@ -12,7 +12,7 @@
 // a pet spot opens Pets.
 // ─────────────────────────────────────────────────────────────
 
-import { useState, type ReactNode } from 'react';
+import { useMemo, useState, type ReactNode } from 'react';
 import type { PanelProps } from '../../app/panelTypes';
 import { useGameState } from '../../app/useGameState';
 import { Chip, LockOverlay, Stat } from '../../components/Bits';
@@ -20,8 +20,8 @@ import { Icon } from '../../components/Icon';
 import { Button } from '../../components/Button';
 import { Facts, ItemCard, ItemGrid } from '../../components/ItemCard';
 import { Modal } from '../../components/Modal';
-import { Tabs } from '../../components/Tabs';
-import { findFurniture } from '../../data/furniture';
+import { TabBody, Tabs } from '../../components/Tabs';
+import { findFurniture, furnitureBonus } from '../../data/furniture';
 import { TAX_RATE_BY_HOME_TIER } from '../../config/economyConfig';
 import { HOMES, HOME_CUSTOMISE, HOME_FINISHES, HOME_FLOOR_TYPES, HOME_MATERIALS, HOME_MOODS, HOME_VIEWS, canCustomise, findHome, type HomeDef, type HomeLookKey } from '../../data/homes';
 import { useSceneApi } from '../../world/scene';
@@ -29,6 +29,8 @@ import { HomeScene } from '../../world/HomeScene';
 import { PetPic } from '../../character/PetPic';
 import { PETS, PET_TIER_RULES, findPet, type PetDef } from '../../data/pets';
 import { fitsSlot, homeLookOf, placeItem, removeItem, rehomePet, setHomeLook, whyNot } from '../../game/home';
+import { furnitureBonusOf } from '../../game/performance';
+import { ShopPic, furniturePic } from '../Map/shopKit';
 import { formatMoney } from '../../utils/format';
 import './HomePanel.css';
 import { LANGUAGE, tx } from '../../text/language';
@@ -38,7 +40,8 @@ import { term } from '../../text/terms';
 const slotLabel = (label: string) => (LANGUAGE === 'id' ? term(label) : label.replace('Centrepiece', 'Centerpiece'));
 
 type HomeTab = 'furnish' | 'estate' | 'pets' | 'customise';
-const KIND_LABEL = { furniture: tx('Furniture', 'Perabot'), niche: tx('Niche', 'Niche'), signature: tx('Signature', 'Andalan') } as const;
+const HOME_TABS: HomeTab[] = ['furnish', 'estate', 'pets', 'customise'];
+const KIND_LABEL = { furniture: tx('Furniture', 'Furnitur'), niche: 'Niche', signature: tx('Signature', 'Andalan') } as const;
 
 export function HomePanel({ request, onOpen }: PanelProps) {
   const state = useGameState();
@@ -57,10 +60,12 @@ export function HomePanel({ request, onOpen }: PanelProps) {
         active={tab}
         onChange={(k) => setTab(k as HomeTab)}
       />
-      {tab === 'furnish' && <Furnish home={home} initialSlot={request.slot} onShop={() => onOpen({ id: 'map', store: 'furniture' })} />}
-      {tab === 'estate' && <RealEstate current={home} onVisit={() => onOpen({ id: 'map', store: 'realestate' })} />}
-      {tab === 'pets' && <Pets home={home} />}
-      {tab === 'customise' && <Customize home={home} />}
+      <TabBody tab={tab} order={HOME_TABS}>
+        {tab === 'furnish' && <Furnish home={home} initialSlot={request.slot} onShop={() => onOpen({ id: 'map', store: 'furniture' })} />}
+        {tab === 'estate' && <RealEstate current={home} onVisit={() => onOpen({ id: 'map', store: 'realestate' })} />}
+        {tab === 'pets' && <Pets home={home} />}
+        {tab === 'customise' && <Customize home={home} />}
+      </TabBody>
     </div>
   );
 }
@@ -68,25 +73,50 @@ export function HomePanel({ request, onOpen }: PanelProps) {
 // ── Furnish ──
 
 /**
- * M12-3: the home as its moving scene (what is placed is drawn; pieces with
- * no art yet are placed but not drawn), then every slot as a tile. Pick a
- * slot to place from storage or take back.
+ * M12-3: the home as its moving scene, then every slot as a tile. Pick a slot to place from storage or take back.
+ * v0.9 (ADR-082): try before you place, like the Home Store: tapping a stored piece shows it standing in the
+ * room (nothing changes yet) with what it does to the home bonus and what it replaces; Place it keeps it.
  */
 function Furnish({ home, initialSlot, onShop }: { home: HomeDef; initialSlot?: string; onShop: () => void }) {
   const state = useGameState();
   const [selected, setSelected] = useState<string | null>(initialSlot && home.slots.some((s) => s.id === initialSlot) ? initialSlot : home.slots[0]?.id ?? null);
+  const [trying, setTrying] = useState<string | null>(null);
   const slot = home.slots.find((s) => s.id === selected);
-  const placedId = selected ? state.owned.placed[selected] : undefined;
+  const { placed } = state.owned;
+  const placedId = selected ? placed[selected] : undefined;
+  const current = placedId ? findFurniture(placedId) : undefined;
   const storage = [...new Set(state.owned.storage)];
+  // The piece being tried: still in storage, and it fits the chosen slot.
+  const piece = trying && storage.includes(trying) ? findFurniture(trying) : undefined;
+  const tried = piece && slot && fitsSlot(piece, slot, home) ? piece : undefined;
+  const preview = useMemo(() => (tried && selected ? { ...placed, [selected]: tried.id } : undefined), [tried, selected, placed]);
+  const now = furnitureBonusOf(state, placed);
+  const next = preview ? furnitureBonusOf(state, preview) : now;
+  const diff = Math.round(next * 100) - Math.round(now * 100);
+  // Fitting pieces first; the rest stay in sight, locked with the reason.
+  const shelf = slot ? [...storage].sort((a, b) => Number(fitsSlot(findFurniture(b), slot, home)) - Number(fitsSlot(findFurniture(a), slot, home))) : storage;
 
   return (
     <div className="furnish">
-      <HomeScene home={home} className="furnish__scene" />
+      <div className="furnish__view">
+        <HomeScene home={home} placed={preview} className="furnish__scene" />
+        {tried && slot && (
+          <div className="furnish__try" role="status">
+            <span className="furnish__trying">
+              <b>{tried.name}</b>
+              <span className={diff > 0 ? 'is-gain' : diff < 0 ? 'is-loss' : 'muted'}>{diff ? `${diff > 0 ? '+' : '−'}${Math.abs(diff)}% ${tx('home bonus', 'bonus rumah')}` : tx('Same home bonus', 'Bonus rumah sama')}</span>
+              {current && <span className="muted">{tx('Replaces', 'Menggantikan')} {current.name}</span>}
+            </span>
+            <Button onClick={() => { placeItem(slot.id, tried.id); setTrying(null); }}>{tx('Place it', 'Taruh')}</Button>
+            <Button variant="secondary" onClick={() => setTrying(null)}>{tx('Cancel', 'Batal')}</Button>
+          </div>
+        )}
+      </div>
+      <div className="furnish__list">
       <div className="slot-grid" role="radiogroup" aria-label={tx('Home slots', 'Slot rumah')}>
         {home.slots.map((s) => {
-          const item = state.owned.placed[s.id];
-          const piece = item ? findFurniture(item) : undefined;
-          const needs = s.on && !state.owned.placed[s.on] ? home.slots.find((x) => x.id === s.on)?.label : undefined;
+          const item = placed[s.id];
+          const needs = s.on && !placed[s.on] ? home.slots.find((x) => x.id === s.on)?.label : undefined;
           return (
             <button
               key={s.id}
@@ -94,11 +124,11 @@ function Furnish({ home, initialSlot, onShop }: { home: HomeDef; initialSlot?: s
               role="radio"
               aria-checked={selected === s.id}
               className={`slot-tile lockable is-${s.kind} ${selected === s.id ? 'is-selected' : ''} ${item ? 'is-filled' : ''}`}
-              onClick={() => setSelected(s.id)}
+              onClick={() => { setSelected(s.id); setTrying(null); }}
               title={slotLabel(s.label)}
             >
               <span className="slot-tile__label">{slotLabel(s.label)}</span>
-              <strong className="slot-tile__item">{piece?.name ?? '+'}</strong>
+              <strong className="slot-tile__item">{(item && findFurniture(item)?.name) ?? '+'}</strong>
               {needs && <LockOverlay why={slotLabel(needs)} />}
             </button>
           );
@@ -111,27 +141,33 @@ function Furnish({ home, initialSlot, onShop }: { home: HomeDef; initialSlot?: s
           <span className="small">
             <Chip>{KIND_LABEL[slot.kind]}</Chip> {slot.size === 'large' && <Chip>{tx('Large', 'Besar')}</Chip>}
           </span>
-          {placedId && (
+          {current && (
             <span className="row" style={{ gap: 'var(--space-2)' }}>
-              <strong>{findFurniture(placedId)?.name}</strong>
+              <strong>{current.name}</strong>
               <button type="button" className="text-button small" onClick={() => removeItem(slot.id)}>{tx('Remove', 'Lepas')}</button>
             </span>
           )}
           <span className="section-title">{tx('Storage', 'Gudang')}</span>
-          <div className="pills">
-            {storage.map((id) => {
+          <div className="stored">
+            {shelf.map((id) => {
               const item = findFurniture(id);
               const fits = fitsSlot(item, slot, home);
+              const bonus = item ? Math.round(furnitureBonus(item) * 100) : 0;
               return (
-                <button key={id} type="button" className="pill" disabled={!fits} onClick={() => placeItem(slot.id, id)} title={fits ? tx('Place here', 'Taruh di sini') : whyNot(item, slot, home)}>
-                  {item?.name}
+                <button key={id} type="button" className={`stored__item lockable ${tried?.id === id ? 'is-on' : ''}`} aria-pressed={tried?.id === id} disabled={!fits}
+                  onClick={() => setTrying(tried?.id === id ? null : id)} title={fits ? tx('See it in the room', 'Lihat di ruangan') : whyNot(item, slot, home)}>
+                  <span className="stored__pic"><ShopPic path={furniturePic(id)} w={80} h={56} /></span>
+                  <b>{item?.name}</b>
+                  {bonus > 0 && <span className="is-gain">+{bonus}%</span>}
+                  {!fits && <LockOverlay why={whyNot(item, slot, home)} compact />}
                 </button>
               );
             })}
-            <button type="button" className="pill" onClick={onShop}>{tx('+ Shop', '+ Toko')}</button>
+            <button type="button" className="stored__item stored__item--shop" onClick={onShop}><span className="stored__pic"><Icon name="map" size={32} /></span><b>{tx('Shop', 'Toko')}</b></button>
           </div>
         </div>
       )}
+      </div>
     </div>
   );
 }
@@ -147,7 +183,7 @@ function RealEstate({ current, onVisit }: { current: HomeDef; onVisit: () => voi
     [tx('Price', 'Harga'), (h) => (h.price ? formatMoney(h.price) : tx('Free', 'Gratis'))],
     [tx('Daily cost', 'Biaya harian'), (h) => `${formatMoney(h.dailyCost)}${tx('/night', '/malam')}`],
     [tx('Household tax', 'Pajak rumah tangga'), (h) => `${(((h.taxRate ?? TAX_RATE_BY_HOME_TIER[h.tier - 1]) ?? 0) * 100).toFixed(1)}%${tx(' a night', ' per malam')}`],
-    [tx('Furniture slots', 'Slot perabot'), (h) => String(count(h, 'furniture'))],
+    [tx('Furniture slots', 'Slot furnitur'), (h) => String(count(h, 'furniture'))],
     [tx('Niche slots', 'Slot niche'), (h) => String(count(h, 'niche'))],
     [tx('Signature slots', 'Slot andalan'), (h) => String(count(h, 'signature'))],
     [tx('Pets at home', 'Peliharaan di rumah'), (h) => String(h.petSlots)],

@@ -1,9 +1,10 @@
 // ─────────────────────────────────────────────────────────────
 // SETTINGS (M9 scope, decided Dec 15): exactly these rows, in order:
-//   Save and load · New game · Language · Appearance · Background motion
+//   Save and load · New game · Language · Appearance · Background motion · Sound (v0.9)
 // then, below a divider, PROTOTYPE TOOLS: shortcuts
 // to moments that are slow to reach by playing (events, tier-ups,
-// Summer 1 for pets, debt, Heat bands). Not game features.
+// Summer 1 for pets, debt, Heat bands). Not game features: players
+// never see them (app/devTools.ts says when they show).
 // ─────────────────────────────────────────────────────────────
 
 import type { PanelProps } from '../../app/panelTypes';
@@ -11,11 +12,13 @@ import { Chip } from '../../components/Bits';
 import { Button } from '../../components/Button';
 import { REPUTATION_BANDS } from '../../config/gameConfig';
 import { EVENTS } from '../../data/events';
-import { addMoney, jumpToDay, setHeat, setReputation, sparkWithJune, triggerEvent, triggerNextTier } from '../../game/tools';
+import { addMoney, jumpToDay, setHeat, setReputation, sparkWithJune, befriendAll, freshSeries, teaseRival, triggerEvent, triggerNextTier } from '../../game/tools';
+import { DEV_TOOLS } from '../../app/devTools';
 import { useGameState } from '../../app/useGameState';
 import { SavesSection } from './SavesSection';
 import { LanguageControl } from './LanguageControl';
 import { MotionControl } from './MotionControl';
+import { AudioControl } from './AudioControl';
 import { THEMES, useUiSettings } from '../../app/uiSettings';
 import { tx } from '../../text/language';
 
@@ -44,6 +47,12 @@ export function SettingsPanel({ onOpen }: PanelProps) {
         <MotionControl />
       </section>
 
+      <section className="settings-row" aria-label={tx('Sound', 'Suara')}>
+        <h3 className="settings-row__title">{tx('Sound', 'Suara')}</h3>
+        <AudioControl />
+      </section>
+
+      {DEV_TOOLS && <>
       <div className="settings-divider" role="separator">Prototype tools · not part of the game</div>
       <div className="stack" style={{ gap: 'var(--space-3)' }}>
         <p className="small muted">
@@ -63,6 +72,9 @@ export function SettingsPanel({ onOpen }: PanelProps) {
           <Button variant="secondary" onClick={() => { jumpToDay(29); close(); }}>Jump to Summer 1 (pets)</Button>
           <Button variant="secondary" onClick={() => jumpToDay(state.player.day + 7 - ((state.player.day - 1) % 7) - 1)}>Jump to payday</Button>
           <Button variant="secondary" onClick={() => addMoney(1000)}>+ $1,000</Button>
+          <Button variant="secondary" onClick={befriendAll}>Favours: befriend everyone</Button>
+          <Button variant="secondary" onClick={teaseRival}>Rival: tease a plan</Button>
+          <Button variant="secondary" onClick={freshSeries}>Series: start fresh</Button>
           <Button variant="secondary" onClick={sparkWithJune}>Romance: spark with June</Button>
           <Button variant="secondary" onClick={() => addMoney(-(state.player.money + 50))}>Go into debt</Button>
         </div>
@@ -86,6 +98,7 @@ export function SettingsPanel({ onOpen }: PanelProps) {
         </div>
 
       </div>
+      </>}
     </>
   );
 }

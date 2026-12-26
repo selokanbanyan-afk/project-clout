@@ -11,6 +11,7 @@ import { isVideoKind } from '../../data/videoClips';
 import { Avatar } from '../../components/Avatar';
 import { askConfirm } from '../../components/ConfirmDialog';
 import { Gender } from '../../components/GenderIcon';
+import { FavourWindow } from '../../components/FavourCard';
 import { Icon, type IconName } from '../../components/Icon';
 import { PersonPic, PersonShot, PlayerShot } from '../../character/PersonPic';
 import { PostPicture, hasPicture } from '../../world/PostPicture';
@@ -18,10 +19,14 @@ import { PINNED_POSTS } from '../../config/flauntConfig';
 import { NICHES } from '../../data/niches';
 import { personBody } from '../../data/people';
 import { ODDS_LINES, ODDS_WORDS } from '../../data/socialLines';
+import { favourOf } from '../../game/favours';
 import { requestCollab } from '../../game/flaunt';
 import { askOfficial, breakUp, goPublic, hangoutDecline, officialOdds, romanceOf } from '../../game/hangouts';
 import { requestFollowBack } from '../../game/network';
+import { personalityOf, standsOut } from '../../game/personality';
+import { LEANS } from '../../data/personalities';
 import { getArchetype, getTier } from '../../game/selectors';
+import { levelAtLeast } from '../../game/hangouts';
 import { ME } from '../../game/social';
 import { creatorsInNiche, followList, myCounts, peopleYouMayKnow, profileOf, relationshipOf, searchKnown } from '../../game/socialView';
 import { BondBar, bondTone } from './socialBits';
@@ -122,6 +127,8 @@ function Theirs({ id, view, onView, onOpenPost, onOpenList, onOpenThread, onHang
   const posts = state.flaunt.feed.filter((x) => x.author === id && x.kind !== 'trend').reverse();
   const body = personBody(id);
   const thread = (state.social.inbox ?? []).some((m) => m.from === id);
+  const favour = favourOf(state, id);
+  const [asking, setAsking] = useState(false);
   const hang = oddsOf(hangoutDecline(state, id));
   const tie = [p.mutual ? tx('Mutual', 'Mutual') : p.followsMe ? tx('Follows you', 'Follow kamu') : null, p.followedBy.length ? `${tx('Followed by', 'Di-follow')} ${p.followedBy[0].handle}${p.followedBy.length > 1 ? ` +${p.followedBy.length - 1}` : ''}` : null].filter(Boolean).join(' · ');
   return (
@@ -137,9 +144,11 @@ function Theirs({ id, view, onView, onOpenPost, onOpenList, onOpenThread, onHang
       <div className="fz-dos">
         <Do icon="message" name={tx('Message', 'Pesan')} sub={thread ? tx('Open chat', 'Buka chat') : tx('None yet', 'Belum ada')} onClick={thread ? () => onOpenThread(id) : undefined} tip={thread ? undefined : tx('They have to write first', 'Tunggu mereka chat duluan')} />
         <Do icon="bond" name={tx('Hang out', 'Nongkrong')} sub={ODDS_WORDS[hang]} tone={hang} onClick={() => onHangout(id)} />
-        {r.readyToCollab ? <Do icon="star" name="Collab" sub={`${tx('Agreed · by Day', 'Setuju · maks. Hari')} ${state.flaunt.collab!.untilDay}`} tone="yes" onClick={onMake} />
+        {favour && <Do icon={favour.def.icon} name={favour.def.name} sub={favour.why ?? tx('Ask a favor', 'Minta tolong')} tone={favour.ready ? 'yes' : undefined} tip={favour.ready ? favour.def.does : `${favour.def.does} · ${favour.why}`} onClick={favour.ready ? () => setAsking(true) : undefined} />}
+        {r.readyToCollab ? <Do icon="star" name="Collab" sub={`${tx('Agreed · by day', 'Setuju · maks. hari')} ${state.flaunt.collab!.untilDay}`} tone="yes" onClick={onMake} />
           : r.collab && <Do icon="star" name="Collab" sub={r.collab.words} tone={r.collab.kind} tip={r.collab.reason} onClick={r.collab.kind === 'locked' ? undefined : () => requestCollab(id)} />}
       </div>
+      {asking && <FavourWindow id={id} onClose={() => setAsking(false)} />}
       {p.request.kind !== 'none' && (
         <div className="fz-list"><Row pic={<Badge icon="follow_request" />} title={tx('Ask for a follow back', 'Minta follow balik')} sub={p.request.kind === 'available' ? tx('You can ask once', 'Cuma bisa minta sekali') : p.request.kind === 'sent' ? `${tx('Sent Day', 'Terkirim Hari')} ${p.request.day}` : tx('Not now', 'Belum bisa')}
           end={p.request.kind === 'available' ? <Act onClick={() => requestFollowBack(id)}>{tx('Ask', 'Minta')}</Act> : <span className="fz-state">{p.request.kind === 'sent' ? tx('Waiting', 'Menunggu') : `${tx('Day', 'Hari')} ${p.request.retryDay}`}</span>} /></div>
@@ -158,6 +167,8 @@ function Bond({ id }: { id: string }) {
   const r = relationshipOf(state, id);
   const rom = romanceOf(state);
   const official = officialOdds(state, id);
+  // ADR-090: who they are shows once the two of you have met properly.
+  const who = r.role || levelAtLeast(r.score, 'Acquainted') ? personalityOf(id) : undefined;
   return (
     <div className="fz-bondview">
       <section className="fz-block"><h3>{r.level}</h3><BondBar score={r.score} /><p>{r.next}</p>{r.stance && <p><b>{r.stance[0].toUpperCase() + r.stance.slice(1)}</b> · {r.stanceLine}</p>}</section>
@@ -168,6 +179,11 @@ function Bond({ id }: { id: string }) {
         </div>
       ) : rom.sparks[id] !== undefined && (
         <div className="fz-list"><Row pic={<Badge icon="heart" />} title={tx('Ask to be official', 'Ajak jadian')} sub={official.allowed ? ODDS_WORDS[oddsOf(official.decline)] : official.why} end={official.allowed ? <Act kind="main" onClick={() => askOfficial(id)}>{tx('Ask', 'Ajak')}</Act> : <span className="fz-state">{tx('Not yet', 'Belum')}</span>} /></div>
+      )}
+      {who && (
+        <section className="fz-block fz-who"><h3><Icon name={who.icon} size={20} />{term(who.id)}</h3><p>{who.line}</p>
+          <ul>{standsOut(id).map((x) => <li key={x.id} className={x.good ? 'is-up' : 'is-down'} title={`${LEANS[x.id].name}: ${x.up ? tx('more than most', 'lebih dari kebanyakan orang') : tx('less than most', 'kurang dari kebanyakan orang')}`}><Icon name={LEANS[x.id].icon} size={16} />{LEANS[x.id].name}<b>{x.up ? '▲' : '▼'}</b><span className="visually-hidden">{x.up ? tx('more than most', 'lebih dari kebanyakan orang') : tx('less than most', 'kurang dari kebanyakan orang')}</span></li>)}</ul>
+        </section>
       )}
       <section className="fz-block"><h3>{tx('Right now', 'Saat ini')}</h3><p className="fz-quote">{r.rightNow}</p></section>
       <section className="fz-block"><h3>{tx('Shared history', 'Riwayat kalian')}</h3>

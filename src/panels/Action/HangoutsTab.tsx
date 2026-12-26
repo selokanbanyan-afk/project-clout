@@ -9,15 +9,23 @@
 import { useState } from 'react';
 import { useGameState } from '../../app/useGameState';
 import { PersonPic } from '../../character/PersonPic';
+import { REACTIONS } from '../../data/hangoutMoments';
+import { personalityOf } from '../../game/personality';
+import { FavourCard } from '../../components/FavourCard';
+import { Icon } from '../../components/Icon';
 import { Chip, LockOverlay, Stat } from '../../components/Bits';
 import { askConfirm } from '../../components/ConfirmDialog';
+import { PlacePic } from '../../components/PlacePic';
+import './shoot.css';
 import { findCreator } from '../../data/creators';
 import { HANGOUT_SPOTS } from '../../data/hangouts';
 import { ROMANCE } from '../../config/socialConfig';
 import { ODDS_LINES, ODDS_WORDS } from '../../data/socialLines';
 import { askHangout } from '../../game/commands';
 import { bookedWith, canDate, hangoutDecline, hangoutPeople, isPartner, spotState } from '../../game/hangouts';
+import { favourOf } from '../../game/favours';
 import { getHeatBand, slotsLeft } from '../../game/selectors';
+import { hangoutBondExtra } from '../../game/slots';
 import { bondLevel, bondScore, roleOf } from '../../game/social';
 import { formatMoney } from '../../utils/format';
 import { tx } from '../../text/language';
@@ -32,6 +40,9 @@ export function HangoutsTab({ onCommitted, initialPerson }: { onCommitted: () =>
   const date = asDate && dating;
   const decline = hangoutDecline(state, who);
   const odds = decline <= ODDS_LINES.yes ? 'yes' : decline >= ODDS_LINES.no ? 'no' : 'maybe';
+  // Who they are (ADR-090), and what they love and can't stand, once found out.
+  const temper = personalityOf(who);
+  const known = state.social.learned?.[who];
   const oddsWords = `${ODDS_WORDS[odds]}${odds === 'no' && getHeatBand(state.player) === 'Danger' ? tx(': your Heat', ': Heat-mu') : ''}`;
 
   return (
@@ -43,6 +54,7 @@ export function HangoutsTab({ onCommitted, initialPerson }: { onCommitted: () =>
           return (
             <button key={id} type="button" role="option" aria-selected={who === id} className={`hang-person ${who === id ? 'is-on' : ''}`} data-tut={bookedWith(state, id) ? 'action.hangout.booked' : undefined} onClick={() => { setWho(id); setAsDate(false); }}>
               <PersonPic id={id} />
+              {favourOf(state, id)?.ready && <span className="hang-person__favour" title={tx('Can do you a favor', 'Bisa kamu mintai tolong')}><Icon name="gift" size={16} /></span>}
               <span className="hang-person__name">{c?.handle ?? id}</span>
               <span className="small muted">{bookedWith(state, id) ? tx('Booked today', 'Janjian hari ini') : tag}</span>
             </button>
@@ -57,11 +69,20 @@ export function HangoutsTab({ onCommitted, initialPerson }: { onCommitted: () =>
             <button type="button" role="tab" aria-selected={date} className={date ? 'is-on' : ''} onClick={() => setAsDate(true)}>{tx('Date 💞', 'Kencan 💞')}</button>
           </div>
         ) : <span />}
+        {temper && (
+          <span className="hang-knows">
+            <b title={temper.line}><Icon name={temper.icon} size={16} />{term(temper.id)}</b>
+            <span title={known?.loves ? `${tx('Loves', 'Suka')}: ${REACTIONS[temper.loves].name}` : tx('Hang out to find out what they love', 'Nongkrong dulu buat tahu apa yang dia suka')}><Icon name="heart" size={16} />{known?.loves ? <><Icon name={REACTIONS[temper.loves].icon} size={16} />{REACTIONS[temper.loves].name}</> : '?'}</span>
+            <span title={known?.hates ? `${tx('Can\'t stand', 'Nggak suka')}: ${REACTIONS[temper.hates].name}` : tx('Hang out to find out what they can\'t stand', 'Nongkrong dulu buat tahu apa yang dia nggak suka')}><Icon name="hater" size={16} />{known?.hates ? <><Icon name={REACTIONS[temper.hates].icon} size={16} />{REACTIONS[temper.hates].name}</> : '?'}</span>
+          </span>
+        )}
         <Chip tone={odds === 'no' ? 'warn' : 'plain'}>{oddsWords}</Chip>
       </div>
 
+      <FavourCard key={who} id={who} />
+
       <div className="job-grid">
-        {HANGOUT_SPOTS.filter((s) => (date ? s.date : !s.dateOnly)).map((spot) => {
+        {HANGOUT_SPOTS.filter((s) => !date || s.date).map((spot) => {
           const can = spotState(state, who, spot, date);
           // A long hangout can run into the Night that tonight's moderation needs: allowed, but warned.
           const usesNight = can.ok && spot.slots > slotsLeft(state);
@@ -71,6 +92,7 @@ export function HangoutsTab({ onCommitted, initialPerson }: { onCommitted: () =>
               key={spot.id}
               type="button"
               className="job-card lockable"
+              data-tut={!date && bookedWith(state, who)?.spot === spot.id ? 'action.hangout.spot' : undefined}
               disabled={!can.ok}
               onClick={() => {
                 if (!can.ok) return;
@@ -85,11 +107,11 @@ export function HangoutsTab({ onCommitted, initialPerson }: { onCommitted: () =>
               }}
               title={can.ok ? `${date ? tx('Date', 'Kencan') : tx('Hang out', 'Nongkrong')}: ${spot.name}${usesNight ? tx(' · takes your Night: no moderation', ' · makan slot Malam: tanpa moderasi') : ''}` : can.why}
             >
+              <span className="card-pic"><PlacePic scene={spot.scene} night={spot.night} /><span className="card-pic__tag">{spot.cost ? formatMoney(spot.cost) : tx('Free', 'Gratis')}</span></span>
               <strong>{spot.name}</strong>
-              <span className="job-card__pay">{spot.cost ? formatMoney(spot.cost) : tx('Free', 'Gratis')}</span>
               <span className="job-card__meta">
                 <Stat icon="slot" value={spot.slots} label={tx('Slots', 'Slot')} tone="muted" />
-                <Stat icon="bond" value={`+${Math.round(spot.bond * (date ? ROMANCE.dateBond : 1))}`} label={tx('Bond', 'Kedekatan')} tone="good" />
+                <Stat icon="bond" value={`+${Math.round(spot.bond * (date ? ROMANCE.dateBond : 1) + hangoutBondExtra(state))}`} label={tx('Bond', 'Kedekatan')} tone="good" />
                 <Stat icon="heat" value={`▼${-spot.burnout}`} label={tx('Burnout goes down', 'Burnout turun')} tone="good" />
               </span>
               {usesNight && <Chip tone="warn">{tx('Takes tonight · no moderation', 'Sampai malam · tanpa moderasi')}</Chip>}

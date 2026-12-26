@@ -10,6 +10,7 @@
 // Safe to edit: times, camera points, who does what.
 // ─────────────────────────────────────────────────────────────
 
+import { at, beat, every } from './sound';
 import type { Timeline } from './engine';
 import { makeDeck, SPOT } from './deck';
 
@@ -76,6 +77,12 @@ export function card4() {
       { at: CONTENT_AT + 500, run: () => fx.sparkle(rx, ry - 110, 6, 34) },
       { at: CONTENT_AT + 1100, run: () => fx.sparkle(rx, ry - 125, 5, 30) },
     ],
+    // The trip, the tower in the air, the splash on Royale. The music stops dead; phones click up one by one;
+    // drips in the silence; "Content!" and the party is back.
+    sfx: [...beat(0, 4300), at(0, 'whoosh'), at(2800, 'shatter'), at(2800, 'splash'), at(4300, 'scratch'),
+      ...[4500, 4800, 5150, 5500, 5900].map((t) => at(t, 'shutter')), ...every('drip', 6900, CONTENT_AT, 520),
+      at(CONTENT_AT, 'contentHit'), at(CONTENT_AT, 'cheer'), at(CONTENT_AT + 500, 'sparkle'), at(CONTENT_AT + 1100, 'sparkle'), ...beat(CONTENT_AT + 484, 60000)],
+    autoSfx: false, // the splash on Royale already has its own crash
     step: (dt, S) => d.step(dt, S),
     still: 9300,
     end: CONTENT_AT + 1600,

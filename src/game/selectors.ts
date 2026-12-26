@@ -1,5 +1,6 @@
 import { tx } from '../text/language';
 import { term } from '../text/terms';
+import { callbackFor } from '../data/callbacks';
 import { UNDRESSED_HEAT } from '../config/contentConfig';
 // ─────────────────────────────────────────────────────────────
 // SELECTORS: values worked out from the state, not stored in it.
@@ -25,7 +26,7 @@ import {
   type TierName,
   type TroubleType,
 } from '../config/gameConfig';
-import { findAction, type JobDef, type Requirements, type StatChange } from '../data/actions';
+import { findAction, type JobDef, type Requirements, type StatChange, type ContentDef } from '../data/actions';
 import { trendPlaces, type LocationId } from '../data/locations';
 import { brandPiece, findClothing, itemStyles } from '../data/clothing';
 import { OFFERS, findOffer, type OfferDef } from '../data/creators';
@@ -35,10 +36,11 @@ import { findHome } from '../data/homes';
 import { findNiche } from '../data/niches';
 import { traitValue } from '../data/traits';
 import { findTrend } from '../data/trends';
-import { BRAND_PIECE, GAMING_DONATIONS, TRAVEL_RULES, TREND_TIMING } from '../config/contentConfig';
+import { BRAND_PIECE, FIRST_DAYS, GAMING_DONATIONS, TRAVEL_RULES, TREND_TIMING } from '../config/contentConfig';
 import { findPet } from '../data/pets';
 import { staffInRole, managerPay, staffWage } from './staff';
-import { AD_REVENUE, CONTRACTS, FAME_PAY, LIVING_COST_PER_SLOT, MONETISATION_FROM, SHOUTOUT_PAY_PER_FOLLOWER, TAX_RATE_BY_HOME_TIER } from '../config/economyConfig';
+import { JOB_GRADES } from '../data/jobGrades';
+import { AD_REVENUE, CONTRACTS, FAME_PAY, JOB_PAY_BY_TIER, JOB_PAY_FLOOR, LIVING_COST_PER_SLOT, MONETISATION_FROM, ROYALTIES, SHOUTOUT_PAY_PER_FOLLOWER, TAX_RATE_BY_HOME_TIER } from '../config/economyConfig';
 import type { EventChoice } from '../data/events';
 
 /** Does a band meet a requirement list? Notorious counts as Infamous (Milestone 4, decided Dec 14). */
@@ -175,6 +177,24 @@ export function describeRequirements(requires?: Requirements): string {
   return parts.join(' · ');
 }
 
+/** Why a content type is locked (null = open), and where the player can sort it out. */
+export type ContentLock = { why: string; fix?: 'van' | 'creators' | 'offers' };
+
+/**
+ * A locked content type stays in the list, greyed, with this reason (ADR-079). Running out of slots is not a
+ * lock: that is about today, not the action.
+ */
+export function contentLock(state: GameState, content: ContentDef): ContentLock | null {
+  if (content.niche && content.niche !== state.player.niche && content.niche !== state.player.niche2) return { why: tx(`${content.niche} niche only`, `Khusus niche ${term(content.niche)}`) };
+  const requires = contentRequirements(state.player, content);
+  if (!meetsRequirements(state.player, requires)) return { why: tx(`Unlocks at ${describeRequirements(requires)}`, `Terbuka di ${describeRequirements(requires)}`) };
+  if (content.id === 'unboxing' && !Object.values(state.van.boxes).some((n) => n > 0)) return { why: tx('Needs a box from the Van', 'Butuh kotak dari Van'), fix: 'van' };
+  if (content.id === 'collab' && !(state.flaunt.collab && state.flaunt.collab.untilDay >= state.player.day)) return { why: tx('Needs a creator who said yes', 'Butuh kreator yang udah mau'), fix: 'creators' };
+  if (content.id === 'brand-deal' && !activeContracts(state).length) return { why: tx('Needs a brand contract', 'Butuh kontrak brand'), fix: 'offers' };
+  if (content.id === 'gifted' && !acceptedOffers(state).length) return { why: tx('Needs a gift offer', 'Butuh tawaran hadiah'), fix: 'offers' };
+  return null;
+}
+
 /**
  * Why the game itself refuses to start an action (null = allowed). The interface greys these out too,
  * but the rule lives here so no screen or shortcut can skip it: tier and reputation requirements,
@@ -185,11 +205,9 @@ export function actionBlockedReason(state: GameState, actionId: string): string 
   if (!action) return tx('Unknown action', 'Kegiatan nggak dikenal');
   const ownNiche = (niche?: string) => !niche || niche === state.player.niche || niche === state.player.niche2;
   if (action.kind === 'content') {
-    if (!ownNiche(action.def.niche)) return tx(`${action.def.niche} only`, `Khusus ${term(action.def.niche ?? '')}`);
-    const requires = contentRequirements(state.player, action.def);
-    if (!meetsRequirements(state.player, requires)) return describeRequirements(requires);
+    return contentLock(state, action.def)?.why ?? null;
   } else if (action.kind === 'job') {
-    if (!ownNiche(action.def.niche)) return tx(`${action.def.niche} only`, `Khusus ${term(action.def.niche ?? '')}`);
+    if (!ownNiche(action.def.niche)) return tx(`${action.def.niche} niche only`, `Khusus niche ${term(action.def.niche ?? '')}`);
     if (!meetsRequirements(state.player, action.def.requires)) return describeRequirements(action.def.requires);
   } else if (action.kind === 'special') {
     if (!state.specials.includes(actionId)) return tx('Not open yet', 'Belum terbuka');
@@ -255,9 +273,21 @@ export function fameMultiplier(player: PlayerStats): number {
   return f < MONETISATION_FROM ? 1 : (f / MONETISATION_FROM) ** FAME_PAY.exponent;
 }
 
-/** A job's pay at 3 stars for this creator: fixed for everyday jobs, rising with followers for fame jobs. */
+/** A job's pay at 2 stars for this creator: by tier for everyday jobs, by followers for fame jobs. */
 export function jobPay(state: GameState, job: JobDef): number {
-  return Math.round((job.fame ? job.pay * fameMultiplier(state.player) : job.pay) * traitValue('jobPay', state.player.trait, 1));
+  const byTier = job.id in JOB_GRADES ? JOB_PAY_BY_TIER[getTier(state.player)] : 1;
+  const pay = job.pay * Math.max(byTier, job.fame ? fameMultiplier(state.player) : 1);
+  // v0.9 (ADR-082): a job always beats the living costs of the slots it takes.
+  const floor = job.slots * livingCostPerSlot(state) * JOB_PAY_FLOOR;
+  return Math.round(Math.max(pay, floor) * traitValue('jobPay', state.player.trait, 1));
+}
+
+/** Royalties (v0.9, ADR-082): what old posts earn tonight, a share of the day's living costs. 0 below 5K followers. */
+export function royalties(state: GameState): number {
+  if (!isMonetised(state.player)) return 0;
+  const { next, fraction } = tierProgress(state.player);
+  const share = ROYALTIES.from + (ROYALTIES.to - ROYALTIES.from) * (next ? Math.min(1, Math.max(0, fraction)) : 1);
+  return Math.round(DAY_SLOTS.length * livingCostPerSlot(state) * share);
 }
 
 /** Ad revenue for a video's views (decided Dec 14: video posts only, from 5K followers). */
@@ -266,10 +296,10 @@ export function adRevenue(state: GameState, views: number | undefined): number {
   return Math.round((views / 1000) * AD_REVENUE.perThousandViews);
 }
 
-/** Gaming's strength (Milestone 6): donations on every stream, from 5K followers, by the stream's hearts. */
+/** Donations on every stream, from 5K followers, by the stream's hearts. Gaming's strength (Milestone 6) is its better rate. */
 export function streamDonations(state: GameState, likes: number): number {
-  if (state.player.niche !== GAMING_DONATIONS.niche || !isMonetised(state.player)) return 0;
-  return Math.round((likes / 1000) * GAMING_DONATIONS.perThousandLikes);
+  if (!isMonetised(state.player)) return 0;
+  return Math.round((likes / 1000) * (state.player.niche === GAMING_DONATIONS.niche ? GAMING_DONATIONS.perThousandLikes : GAMING_DONATIONS.otherPerThousandLikes));
 }
 
 /** Travel's weakness (Milestone 6): every post costs this much to make. */
@@ -388,7 +418,8 @@ export function acceptedOffers(state: GameState): OfferDef[] {
 }
 
 export function newFeedCount(state: GameState): number {
-  return Math.max(0, state.flaunt.feed.length - state.flaunt.seen);
+  // Newest first. Posts from the calm first days never count (ADR-076), so day 3 doesn't open with a pile.
+  return state.flaunt.feed.slice(0, Math.max(0, state.flaunt.feed.length - state.flaunt.seen)).filter((p) => p.day >= FIRST_DAYS.newsFrom).length;
 }
 
 export function findOfferStatus(state: GameState, offerId: string) {
@@ -430,15 +461,19 @@ export function choiceHints(choice: EventChoice): string[] {
   if (choice.fanLossShare) hints.push('Fans ▼');
   if (choice.share?.followers) hints.push('Followers ▼▼');
   if (choice.share?.haters) hints.push('Haters ▲▲');
-  if (choice.share?.money) hints.push(`${tx('Money', 'Uang')} ▼▼`);
-  if (c.money) hints.push(c.money < 0 ? `${tx('Money', 'Uang')} −$${(-c.money).toLocaleString('en-US')}` : `${tx('Money', 'Uang')} +$${c.money.toLocaleString('en-US')}`);
+  if (choice.share?.money && c.money) hints.push(`${tx('Money', 'Uang')} −$${(-c.money).toLocaleString('en-US')} ${tx('or more', 'atau lebih')}`);
+  else if (choice.share?.money) hints.push(`${tx('Money', 'Uang')} ▼▼`);
+  else if (c.money) hints.push(c.money < 0 ? `${tx('Money', 'Uang')} −$${(-c.money).toLocaleString('en-US')}` : `${tx('Money', 'Uang')} +$${c.money.toLocaleString('en-US')}`);
   if (choice.moneyRange) {
     const fmt = (v: number) => (v < 0 ? `−$${(-v).toLocaleString('en-US')}` : `$${v.toLocaleString('en-US')}`);
     hints.push(`${tx('Money', 'Uang')} ${fmt(choice.moneyRange[0])} ${tx('to', 'sampai')} ${fmt(choice.moneyRange[1])}`);
   }
   if (c.heat) hints.push(`Heat ${dir(c.heat, sizeOfHeat(c.heat))}${c.heat > 0 && c.trouble ? ` ${term(c.trouble)}` : ''}`);
+  // The Flaunties (data/flaunties.ts): this choice wins votes.
+  if (choice.flag?.startsWith('vote:') || choice.flag === 'flaunties:bought') hints.push(`${tx('Votes', 'Suara')} ▲`);
   if (choice.rolled) hints.push('?');
-  if (choice.followUp) hints.push('↻');
+  // Something follows: booked by the choice, or by the flag it leaves (data/callbacks.ts).
+  if (choice.followUp || callbackFor(choice.flag)) hints.push('↻');
   if (choice.opensSpecial) hints.push(tx('Opens a special action', 'Membuka kegiatan spesial'));
   return hints;
 }
@@ -463,9 +498,15 @@ export function heatArrows(points: number): string {
 
 /** The day the next trend starts (TREND_TIMING, Dec 16): today when one is running. */
 export function nextTrendDay(state: GameState): number {
-  if (state.trend.tag) return state.player.day;
+  return state.trend.tag ? state.player.day : comingTrendDay(state);
+}
+
+/** The day the trend after this one starts, whether or not one is running. */
+export function comingTrendDay(state: GameState): number {
+  const { day } = state.player;
+  if (day < FIRST_DAYS.trendFrom) return FIRST_DAYS.trendFrom;
   const every = TREND_TIMING.everyDays;
-  return state.player.day + (every - ((state.player.day - 1) % every));
+  return day + (every - ((day - FIRST_DAYS.trendFrom) % every));
 }
 
 /** Does this item count for today's style trend? (Items can carry several styles, Dec 16.) */

@@ -6,6 +6,7 @@
 
 import { tx } from '../text/language';
 import { term } from '../text/terms';
+import { voice } from './personality';
 import { CREATORS, findCreator, type Creator } from '../data/creators';
 import { ARCHETYPES, NEXT_LEVEL, ODDS_LINES, ODDS_WORDS, RIGHT_NOW, STANCE_LINE } from '../data/socialLines';
 import { creatorFollowers, isActive } from './feed';
@@ -89,7 +90,7 @@ export function relationshipOf(state: GameState, id: string) {
     : stance === 'ally' || stance === 'frenemy' ? pick(RIGHT_NOW.ally)
     : band === 'Danger' ? pick(RIGHT_NOW.danger)
     : band === 'Hot' && bond.score < 15 ? pick(RIGHT_NOW.hot)
-    : pick(RIGHT_NOW[level]);
+    : pick(level === 'Acquainted' ? voice(id, 'met', RIGHT_NOW.Acquainted) : level === 'Friend' ? voice(id, 'friend', RIGHT_NOW.Friend) : level === 'Close friend' ? voice(id, 'close', RIGHT_NOW['Close friend']) : RIGHT_NOW[level]);
   return {
     score: Math.round(bond.score),
     level,

@@ -16,6 +16,7 @@
 // ─────────────────────────────────────────────────────────────
 
 import { tx } from '../text/language';
+import { lean } from './personality';
 import { captionFor } from '../data/captions';
 import { isVideoKind, videoCaption } from '../data/videoClips';
 import { creatorSpot, creatorTone } from '../data/postScenes';
@@ -185,7 +186,9 @@ export function morningFeed(state: GameState, rng: Rng): GameState {
   const [low, high] = CREATOR_POSTS_PER_DAY;
   next = { ...next, flaunt: { ...next.flaunt, creatorQuota: { day: next.player.day, left: low + Math.floor(rng() * (high - low + 1)) } } };
   const last = next.flaunt.creators[rivalFor(next).id]?.lastPostDay ?? 0;
-  if (next.player.day - last >= 2 || rng() < RIVAL_POST_CHANCE) next = rivalPost(next, rng);
+  // ADR-089: on the day of an announced plan, that is the rival's post.
+  const planned = next.social.rivalMove?.plan?.day === next.player.day;
+  if (!planned && (next.player.day - last >= 2 || rng() < RIVAL_POST_CHANCE)) next = rivalPost(next, rng);
   next = nextOtherPost(next, rng);
   return checkRivalPassed(next);
 }
@@ -211,7 +214,7 @@ export function likeBacks(state: GameState, postId: string, rng: Rng): GameState
   // M11 S2: only mutual follows like back; bond raises the chance.
   // M11 S4: the partner likes every post too, with no roll.
   const partner = state.social.romance?.partner;
-  const fans = CREATORS.filter((c) => isActive(state, c) && (c.id === partner || (isMutual(state, c.id) && (c.isBestFriend || rng() < LIKE_BACK.chance + LIKE_BACK_BOND * Math.max(0, bondScore(state, c.id)) / 100))));
+  const fans = CREATORS.filter((c) => isActive(state, c) && (c.id === partner || (isMutual(state, c.id) && (c.isBestFriend || rng() < LIKE_BACK.chance * lean(c.id, 'like') + LIKE_BACK_BOND * Math.max(0, bondScore(state, c.id)) / 100))));
   if (!fans.length) return state;
   const extra = fans.reduce((sum, c) => sum + Math.round(creatorFollowers(state, c.id) * LIKE_BACK.followerShare), 0);
   const feed = state.flaunt.feed.map((p) =>

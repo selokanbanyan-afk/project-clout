@@ -43,7 +43,7 @@ const STORE: GameEvent[] = [
   }),
   job('convenience-store', {
     id: 'store-fan-shoplifter', mood: 'trouble', trouble: 'Obsession', title: tx('Your Fan Is Shoplifting', 'Fans-mu Mengutil'), cast: tx('A teen in a homemade shirt with your face on it', 'Remaja dengan kaus sablonan bergambar wajahmu'), expression: 'Upset',
-    story: tx('A teen stuffing chips into a hoodie freezes. "wait. WAIT. it\'s YOU??" Under the hoodie is a homemade shirt with your face on it.', 'Seorang remaja lagi masukin keripik ke hoodie, lalu membeku. "bentar. BENTAR. ini beneran LO??" Di balik hoodie-nya ada kaus sablonan bergambar wajahmu.'),
+    story: tx('A teen stuffing chips into a hoodie freezes. "wait. WAIT. you\'re {player.handle}??" Under the hoodie is a homemade shirt with your face on it.', 'Seorang remaja lagi masukin keripik ke hoodie, lalu membeku. "bentar. BENTAR. lo {player.handle} kan??" Di balik hoodie-nya ada kaus sablonan bergambar wajahmu.'),
     choices: [
       ch(tx('Report it', 'Laporkan'), tx('You do your job. By evening their group chat has renamed you "the snitch".', 'Kamu kerjain tugasmu. Sorenya, di grup chat mereka, namamu sudah jadi "si cepu".'), { size: { haters: 1 } }),
       ch(tx('Let them go', 'Biarkan pergi'), tx('They post "my fave is SO nice irl". You pay for the chips.', 'Dia posting "idola gue aslinya baik BANGET". Keripiknya kamu yang bayar.'), { change: { money: -20 }, size: { fans: 1 }, rolled: { bad: { outcome: tx('Your manager checks the cameras and drops the clip in the staff chat: "Thoughts?" Somebody leaks it.', 'Manajermu cek CCTV, lalu kirim videonya ke grup karyawan: "Ada yang mau jelasin?" Entah siapa yang bocorin.'), change: { money: -35, ...heat(6, 'Legal') }, size: { haters: 1 } } } }),

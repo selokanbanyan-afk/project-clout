@@ -1,0 +1,60 @@
+/* Our own mini-games in the package's style (public/minigames-ct/). Loaded after the package's minigames.css inside
+   the same shadow root; every rule is under .mg-host and uses ct- names, which the package never uses. SAFE TO EDIT. */
+.mg-host{
+.ct-beats{display:flex;gap:5px;margin-top:6px}
+.ct-beats i{width:16px;height:10px;border-radius:3px;background:#d3dfee;font-style:normal}
+.ct-beats i:nth-child(4){margin-right:7px}
+.ct-beats i.on{background:#2f7fe0}
+.ct-beats i.blind{background:#e9eef6;outline:1px dashed #a9bfdc}
+.ct-beats i.peak{background:#ffe14d;box-shadow:0 0 0 2px #2b1a00 inset}
+.ct-beats i.peak.on{background:#cf1762}
+@media(prefers-reduced-motion:reduce){.ct-beats i{transition:none}}
+}
+/* Flat Lay: the brand's asks (ticked when met) and the piece in hand */
+.mg-host{
+.ct-asks{display:flex;flex-wrap:wrap;gap:4px 8px;margin:4px 0 0;padding:0;list-style:none;font-size:14px;line-height:1.3}
+.ct-asks li{padding:1px 8px;border-radius:999px;background:#dfe9f5;color:var(--mu)}
+.ct-asks li::before{content:"○ "}
+.ct-asks li.ok{background:#c9f3dc;color:#12704a}
+.ct-asks li.ok::before{content:"✓ "}
+.dish.ct-held{background:#ffe14d;outline:3px solid #17386f}
+}
+/* The kit games (kit.js): pictures on buttons, notes, pots */
+.mg-host{
+.ct-game .under{gap:8px 12px}
+.ct-poses,.ct-moves{width:100%}
+.ct-poses .act canvas{max-width:92px}
+.ct-answer{display:grid;justify-items:center;gap:2px;padding:6px 4px;font-size:15px;line-height:1.2}
+.ct-answer canvas{width:45px;height:42px;image-rendering:pixelated}
+.ct-answer.ct-stale{background:linear-gradient(#eef1f6,#c9d2de)}
+.ct-answer.ct-stale span::after{content:" ½"}
+.ct-chip canvas{width:42px;height:42px}
+.ct-coin{min-width:66px}.ct-coin canvas{width:48px;height:48px}
+.ct-pot{min-width:66px}.ct-pot canvas{width:48px;height:48px}
+.ct-wave{display:grid;justify-items:center;gap:3px;padding:6px 10px;font-size:14px;line-height:1.2}.ct-wave canvas{width:66px;height:36px;border-radius:6px;image-rendering:pixelated}
+.ct-wave.ct-on{background:#ffe14d}
+.ct-notes{display:flex;gap:6px;justify-content:center;width:100%;min-height:50px}
+.ct-note{display:grid;justify-items:center;gap:2px;padding:4px 5px;background:#fff;border:2px solid var(--line);border-radius:8px;font-size:14px;line-height:1.2}
+.ct-note span{display:flex;gap:1px}.ct-note canvas{width:18px;height:18px;image-rendering:pixelated}
+.ct-pad{grid-template-columns:repeat(5,minmax(0,92px));width:100%}.ct-pad .btn:last-child{font-size:15px}
+.ct-game .under .ct-switch{flex:1 1 0;width:auto;max-width:180px;padding:8px 4px;font-size:15px}
+@media(max-width:560px){.ct-game .pass{width:100%}.ct-game .pass>.btn:not(.dish,.ct-wave){grid-column:1/-1}.ct-game .pass:has(.ct-wave){grid-template-columns:repeat(3,1fr)}.ct-coin,.ct-pot{min-width:0;flex:1 1 52px;padding:4px 2px}.ct-coin canvas,.ct-pot canvas{width:40px;height:40px}.ct-note canvas{width:14px;height:14px}.ct-note{padding:3px}.ct-answer{font-size:13px}}
+}
+/* The package leaves box-sizing to the page, but a shadow root has none: without this the stage is 12 px too wide on a phone */
+.mg-host{
+*,*::before,*::after{box-sizing:border-box}
+/* Clip That: the stars under each saved clip */
+.ct-game .tray .polaroid span{display:block;font-size:14px;line-height:1.1;color:#8a4b00}.ct-game .tray .polaroid.empty span{color:#4a6287;font-size:16px}
+/* Flat Lay: three asks as little pictures, five pieces in one row */
+.ct-asks3{width:100%;margin:0;justify-content:center;flex-wrap:nowrap}.ct-asks3 li{display:grid;justify-items:center;align-content:start;gap:3px;flex:1 1 0;max-width:150px;padding:6px 4px;border-radius:8px;font-size:13px;line-height:1.2;text-align:center}.ct-asks3 li::before,.ct-asks3 li.ok::before{content:none}.ct-asks3 canvas{width:84px;height:52px;image-rendering:pixelated}.ct-asks3 li{position:relative;min-height:88px}.ct-asks3 li.ok::after{content:"✓";position:absolute;top:2px;right:5px;font-size:20px;font-weight:700}
+.ct-game .ct-pieces{display:grid;grid-template-columns:repeat(5,minmax(0,72px));gap:6px;justify-content:center;width:100%}.ct-pieces .dish{min-width:0;padding:4px}.ct-pieces .dish canvas{width:100%;max-width:60px;height:auto}
+.ct-glow{outline:4px solid #ffe14d}.ct-game .ct-three{grid-template-columns:repeat(3,1fr)}.ct-three .ct-answer canvas{width:90px;height:42px}
+/* Storyboard (brand deal): the shuffled pictures, with the number you gave each in its corner */
+.ct-shots{display:grid;grid-template-columns:repeat(var(--n,4),minmax(0,128px));gap:8px;justify-content:center;width:100%}
+.ct-shot{position:relative;display:block;padding:4px;min-width:0;line-height:0}.ct-shot canvas{display:block;width:100%;height:auto;border-radius:4px}
+.ct-shot.on{background:#ffe14d}.ct-shot.lock{background:#3fce8c;opacity:1}.ct-shot.out{opacity:.45}
+.ct-num{position:absolute;top:0;left:0;min-width:26px;padding:3px 0 4px;border-radius:6px 0 8px;background:#1b1433;color:#fff;font:700 18px/1 Silkscreen,monospace;text-align:center}.ct-num:empty{display:none}
+@media(max-width:560px){.ct-shots{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}}
+}
+.ct-pair{display:flex;gap:8px;width:100%}.ct-pair .btn{flex:1 1 0;min-width:0}.ct-lost{align-content:center;color:#b3261a;font-weight:700}
+.ct-game .btn.ct-face{display:flex;align-items:center;justify-content:center;gap:4px;padding:4px 2px 2px}.ct-game .ct-three .ct-face canvas{width:72px;height:68px;flex:none}.ct-game .ct-face span{font-size:20px;font-weight:800;min-width:1.4em;text-align:left}.ct-face.none canvas{opacity:.4}.ct-face.none span{visibility:hidden}.ct-face.ct-glow{animation:ct-glow .7s steps(2) infinite}@keyframes ct-glow{50%{outline-color:#fff6c4;transform:translateY(-3px)}}@media(prefers-reduced-motion:reduce){.ct-face.ct-glow{animation:none}}

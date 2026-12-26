@@ -1,3 +1,5 @@
+import type { FavourKind } from '../data/favours';
+import type { CarryKind } from '../data/slots';
 import type { HomeLook } from '../data/homes';
 import type { TutorialStepId } from '../data/story/tutorial';
 // ─────────────────────────────────────────────────────────────
@@ -79,6 +81,8 @@ export type Progress = {
   peak: number;
   /** Lines to show the player (a goal done, a brief done). Shown on the result and tally screens. */
   news: string[];
+  /** v0.9 (ADR-087): the day each kind of carry-over last helped. */
+  carryUsed?: Partial<Record<CarryKind, number>>;
 };
 
 /** Weekly specials (Milestone 6): the rival duel, the pop-up stall and the merch drop. */
@@ -119,6 +123,8 @@ export type Owned = {
   pets: OwnedPet[];
   /** v0.8 (save v16): the skins found for each species (`*id` for a shiny). Finding a pet again unlocks another. */
   petSkins: Record<string, string[]>;
+  /** The pet that ran away while in debt, until it is found (special "find-pet"). */
+  lostPet?: OwnedPet;
   /** v0.8 (save v16): pet accessories found in the Van (the rig's accessory ids). */
   petAccessories: string[];
   /** Studio sets owned (Milestone 7). */
@@ -137,8 +143,6 @@ export type Van = {
   collection: { id?: string; name: string; rarity: Rarity; tier: string }[];
   /** Boxes opened since the last Epic+ / Legendary, per tier. */
   counters: Record<string, { sinceEpic: number; sinceLegendary: number }>;
-  /** A box set aside to film as Unboxing content. */
-  toFilm: string | null;
   /** The last box opened. v0.8: `id` is the pool find; `pet` a pet or skin found (`newSkin`: a species you had). */
   lastPull: { id?: string; name: string; rarity: Rarity; tier: string; duplicate: boolean; tokens: number; pet?: OwnedPet; newSkin?: boolean } | null;
 };
@@ -170,7 +174,9 @@ export type MessageKind =
   // S4
   | 'hangoutNo' | 'invite' | 'missed' | 'spark' | 'officialYes' | 'officialNo' | 'breakup' | 'theyEnded' | 'rivalCouple' | 'bffCheckIn' | 'bffStory'
   // M13: Brian's tutorial runs (copied so they can be reread) and his day-2 invite.
-  | 'tutorial' | 'tutorialInvite';
+  | 'tutorial' | 'tutorialInvite'
+  // v0.9 (ADR-086): what they said when they did you a favour.
+  | 'favour';
 
 /** M11 S3: one message in the Inbox. A thread is every message from one person. */
 export type InboxMessage = {
@@ -207,12 +213,41 @@ export type Social = {
   inbox?: InboxMessage[];
   /** S4: the day the player last spent time with each person (once a day). */
   hungOut?: Record<string, number>;
+  /** v0.9 (ADR-080): the day each hangout moment last played, by moment id (data/hangoutMoments.ts). */
+  shared?: Record<string, number>;
+  /** v0.9: what the player has found out about people: the reaction they love, the one they can't stand. */
+  learned?: Record<string, { loves?: boolean; hates?: boolean }>;
+  /** v0.9 (ADR-086): favours (data/favours.ts). `used`: when each kind was last done, and by whom.
+   *  `live`: ones waiting to be used, with the last day they count. `small`: specials a friend opened. */
+  favours?: {
+    used?: Partial<Record<FavourKind, { who: string; day: number }>>;
+    live?: Partial<Record<'raid' | 'pass' | 'pep', { who: string; until: number }>>;
+    small?: string[];
+  };
+  /** v0.9 (ADR-089): the rival's next move. `plan`: where and when (a day and a slot); `last`: how the one before went. */
+  rivalMove?: RivalMove;
   /** S4: hangouts booked through invites (for one day each). */
   booked?: { who: string; day: number; spot: string }[];
   /** S4: dating. */
   romance?: Romance;
   /** S4: the Best Friend's story beat (0–5) and the check-ins already sent. */
   bff?: { beat: number; beatDay: number; said: string[] };
+};
+
+/** v0.9 (ADR-089): what the rival announced, and what the player did about it (game/rivalMove.ts). */
+export type RivalMove = {
+  plan?: { place: LocationId; day: number; slot: number; teased: number; beat?: boolean; joined?: boolean };
+  last?: 'beat' | 'join' | 'ignored';
+  lastPlace?: LocationId;
+};
+
+/** v0.9 (ADR-089): the story being told in three posts (game/series.ts), and the day each one was finished. */
+export type SeriesState = {
+  /** `made`: parts posted. `picks`: the cliffhanger picked after each; one fewer than `made` = still to pick. */
+  now?: { id: string; made: number; picks: number[]; day: number };
+  done?: Record<string, number>;
+  /** The second cliffhanger of the story just told: its last line follows it. */
+  lastPick?: number;
 };
 
 /** M11 S4: romance (kissing is the limit). One partner at a time. */
@@ -232,6 +267,9 @@ export type Romance = {
 
 export type Flaunt = {
   feed: FeedPost[];
+  /** v0.9 (ADR-090): the post left running overnight, and how last night's went (game/overnight.ts). */
+  cooking?: { post: string; day: number };
+  cooked?: { post: string; day: number; result: 'cold' | 'warm' | 'boiled'; fans: number; line: string };
   liked: string[];
   /** Day each creator was last liked (likes raise bond at most +1 a day). */
   likedOn: Record<string, number>;
@@ -254,6 +292,8 @@ export type Flaunt = {
   collab: { creatorId: string; untilDay: number } | null;
   /** Creators asked for a collab today (one ask a day each). */
   collabAskedOn: Record<string, number>;
+  /** v0.9 (ADR-090): the day of the last collab with each person. */
+  collabedOn?: Record<string, number>;
 };
 
 /** One action the player took today. */
@@ -266,12 +306,18 @@ export type DayLogEntry = {
   money?: number;
 };
 
+/** v0.9 (ADR-087): what the last action left for the next slot (data/slots.ts): a job's item, or the friend who came along. */
+export type Carry = { kind: CarryKind; job?: string; who?: string };
+
 export type DayState = {
   /** Index into DAY_SLOTS of the next free slot; = DAY_SLOTS.length when the day is used up. */
   slotIndex: number;
   log: DayLogEntry[];
+  /** v0.9 (ADR-087): only the next action can use it. Optional: older saves have none. */
+  carry?: Carry;
   /** 'staff' = a Moderator handles tonight; the Night slot is free for an action (Milestone 5). */
-  moderation: 'scheduled' | 'skipped' | 'done' | 'staff';
+  /** 'friend' = a friend covers tonight as a favour (ADR-086). */
+  moderation: 'scheduled' | 'skipped' | 'done' | 'staff' | 'friend';
   start: { fans: number; haters: number; heat: number; money: number };
   income: number;
   livingCosts: number;
@@ -294,6 +340,12 @@ export type DayState = {
   settledCosts: { fixed: number; weekly: number; tax: number } | null;
   /** Brand contract fees paid tonight (Milestone 5). */
   contractPay?: number;
+  /** What old posts earned tonight (v0.9, ADR-082). */
+  royalties?: number;
+  /** Money from goals, briefs, requests and milestone gifts today (v0.9: its own line in the tally). */
+  goalMoney?: number;
+  /** Money gained or lost in today's events. */
+  eventMoney?: number;
 };
 
 /**
@@ -320,9 +372,14 @@ export type ComposerOptions = {
   rigPose?: string;
   /** M10 expansion: the face in this post (one of the 13 expressions). Cosmetic. */
   expression?: string;
+  /** Unboxing: which box from storage to open on camera (data/van.ts tier id). */
+  boxId?: string;
   /** M11 S4: a hangout's person, and whether it is a date. */
   withPerson?: string;
   date?: boolean;
+  /** v0.9 (ADR-089): the choice picked on an outing, and the series this post is a part of. */
+  pick?: number;
+  series?: string;
 };
 
 export type ActionResult = {
@@ -337,14 +394,22 @@ export type ActionResult = {
   news?: string[];
   change: StatChange;
   livingCost: number;
+  /** What the action did to the cash in all: pay, living cost and rewards (optional: older saves lack it). */
+  cash?: number;
   slots: DaySlot[];
   post?: { id: string; likesShown: number; likesFinal: number; views?: number; reach: Reach; comments: FeedComment[]; commentCount?: number; trendTag?: string };
+  /** v0.9 (ADR-087): the slot's mood and the carry-over that helped, what the night did, and what is left for the next slot. */
+  slotNews?: { mood?: DaySlot; night?: 'fly' | 'flop'; used?: Carry; left?: Carry & { again?: number } };
+  /** v0.9 (ADR-089): an outing: which meeting, where, the choice picked and what it did. */
+  outing?: { id: string; at: LocationId; pick: number; slot: number; bondFrom: number; bondTo: number; item?: string };
+  /** v0.9 (ADR-089): the part of a series this post was. */
+  series?: { id: string; part: number };
   /** Heat the action added, one entry per source and trouble type (SD 3.7). */
   heat?: { points: number; trouble: TroubleType; label: string }[];
   pull?: Van['lastPull'];
   tierReached?: string;
   /** M11 S4: a hangout or date, for the scene; `ending` is picked on a date with the partner (Kiss, Hug, Goodnight). */
-  hangout?: { with: string; spot: string; date: boolean; endings?: boolean; ending?: string; /** v0.8: the day slot it happened in (the result shows after the slot moves on). */ slot?: number };
+  hangout?: { with: string; spot: string; date: boolean; endings?: boolean; ending?: string; /** v0.8: the day slot it happened in (the result shows after the slot moves on). */ slot?: number; /** v0.9: the moment that plays (data/hangoutMoments.ts) and the choice picked. */ moment?: string; pick?: number; /** v0.9: the bond before and after. */ bondFrom?: number; bondTo?: number };
 };
 
 export type DayTally = {
@@ -359,7 +424,13 @@ export type DayTally = {
   weeklyCosts: number;
   /** Household tax tonight (Milestone 5). */
   tax: number;
+  /** Money when the day began and when it ended: the difference is "Net today". */
+  moneyStart: number;
   moneyEnd: number;
+  /** Optional: a tally saved before v0.9's royalties has none. */
+  royalties?: number;
+  goalMoney: number;
+  eventMoney: number;
   heatStart: number;
   heatEnd: number;
   reputation: ReputationBand;
@@ -376,6 +447,7 @@ export type DayTally = {
  *   result      → what an action did (and its post in Flaunt)
  *   celebration → a follower tier was crossed
  *   event       → an event card (chosen = picked choice, once picked)
+ *   outing      → out somewhere: a small choice before the slot is spent (ADR-089)
  *   moderation  → tonight's moderation: manual, automatic or skip
  *   moderating  → the Block / Reply / Like mini-game
  *   tally       → end-of-day summary
@@ -387,6 +459,7 @@ export type FlowState =
   | { phase: 'celebration'; tier: string }
   | { phase: 'milestone'; index: number }
   | { phase: 'event'; eventId: string; chosen: number | null; result?: EventResult }
+  | { phase: 'outing'; outing: string }
   | { phase: 'moderation' }
   | { phase: 'moderating'; comments: FeedComment[]; index: number; correct: number }
   | { phase: 'tally'; tally: DayTally };
@@ -410,7 +483,8 @@ export type BookedEvent = { id: string; day: number };
 export type QueuedEvent = { id: string; category: 'scheduled' | 'stat' | 'chance' };
 
 /** Today's trend. `tag` is '' on quiet days between trends (TREND_TIMING, Dec 16); `last` remembers the previous trend so the next differs. */
-export type TrendState = { tag: string; dayOfTrend: number; last?: string };
+/** `next`: the coming trend, once a friend has tipped it off (ADR-086). */
+export type TrendState = { tag: string; dayOfTrend: number; last?: string; next?: string };
 
 /** Everything the game needs to remember. One object, one place. */
 /** M13: Brian's tutorial (days 1–3). `step` is the step in progress; 'done' once Chapter 1's card closes (or for old saves). */
@@ -444,6 +518,8 @@ export type GameState = {
   flaunt: Flaunt;
   /** M11: follows and bonds with named people. */
   social: Social;
+  /** v0.9 (ADR-089). Optional: older saves have none. */
+  series?: SeriesState;
   trend: TrendState;
   day: DayState;
   flow: FlowState;

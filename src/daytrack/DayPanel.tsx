@@ -22,18 +22,36 @@
 import { useGameState } from '../app/useGameState';
 import { Button } from '../components/Button';
 import { askConfirm } from '../components/ConfirmDialog';
+import { FavourWindow } from '../components/FavourCard';
 import { Icon, type IconName } from '../components/Icon';
 import { DAY_SLOTS } from '../config/gameConfig';
 import type { PanelRequest } from '../app/panelTypes';
 import { SPECIALS, actionName } from '../data/actions';
+import { jobTitle } from '../data/jobGrades';
 import { OFFERS, findBrand } from '../data/creators';
 import { nicheLabel } from '../data/niches';
 import { findTrend } from '../data/trends';
 import { commentsToModerate, goToSleep, moderateAutomatically, moderateManually, skipTonightsModeration } from '../game/commands';
 import { openGoals } from '../game/progress';
-import { NIGHT_INDEX, hasReachedTier, slotsLeft, tierProgress, nextTrendDay } from '../game/selectors';
+import { FIRST_DAYS } from '../config/contentConfig';
+import { threads } from '../game/inbox';
+import { useMorning } from './morningState';
+import { newsOpen } from '../game/morningNews';
+import { tutorialActive } from '../game/tutorial';
+import { findCreator } from '../data/creators';
+import { findPerson } from '../data/people';
+import { findSpot } from '../data/hangouts';
+import { FAVOURS } from '../data/favours';
+import { coverFriend, favourGot } from '../game/favours';
+import '../components/SlotChips.css';
+import { CARRIES, SLOT_MOODS } from '../data/slots';
+import { carryName, carryNow, slotsMatter } from '../game/slots';
+import { liveFavour, rivalPerson } from '../game/social';
+import { rivalHere, rivalPlan, rivalWhen } from '../game/rivalMove';
+import { findLocation } from '../data/locations';
+import { NIGHT_INDEX, comingTrendDay, getTier, hasReachedTier, slotsLeft, tierProgress, nextTrendDay } from '../game/selectors';
 import type { GameState } from '../game/types';
-import type { CSSProperties, ReactNode } from 'react';
+import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { formatNumber } from '../utils/format';
 import { tx } from '../text/language';
 import { term } from '../text/terms';
@@ -45,32 +63,31 @@ const SLOT_ICON: IconName[] = ['morning', 'afternoon', 'evening', 'night'];
 function slotView(state: GameState, index: number): { note: string; status: Status } {
   const slot = DAY_SLOTS[index];
   const entry = state.day.log.find((e) => e.slots.includes(slot));
-  if (entry) return { note: `${actionName(entry.actionId)}`, status: 'done' };
+  if (entry) return { note: jobTitle(entry.actionId, getTier(state.player), actionName(entry.actionId)), status: 'done' };
   const current = index === state.day.slotIndex;
   const past = index < state.day.slotIndex;
   if (index === NIGHT_INDEX) {
     if (state.day.moderation === 'done') return { note: tx('Moderated', 'Dimoderasi'), status: 'done' };
     if (current) return { note: '', status: 'now' };
     if (past) return { note: tx('Unused', 'Kosong'), status: 'done' };
-    return { note: state.day.moderation === 'scheduled' ? tx('Moderation', 'Moderasi') : state.day.moderation === 'staff' ? tx('Moderator', 'Moderator') : tx('Free', 'Bebas'), status: '' };
+    return { note: state.day.moderation === 'scheduled' ? tx('Moderation', 'Moderasi') : state.day.moderation === 'staff' ? tx('Moderator', 'Moderator') : state.day.moderation === 'friend' ? coverFriend(state).name : tx('Free', 'Bebas'), status: '' };
   }
   if (current) return { note: '', status: 'now' };
   return past ? { note: tx('Unused', 'Kosong'), status: 'done' } : { note: tx('Free', 'Bebas'), status: '' };
 }
 
 /** "Fashion posts with a Y2K outfit fit best" (a style trend) or "Posts about … fit best" (a topic). */
-function trendLine(state: GameState): string {
-  const def = findTrend(state.player.niche, state.trend.tag);
+function trendLine(state: GameState, tag = state.trend.tag): string {
+  const def = findTrend(state.player.niche, tag);
   if (!def) return tx('Posts that match it reach further', 'Post yang cocok menjangkau lebih banyak orang');
   const main = def.main === 'y2k' ? 'Y2K' : term(def.main);
-  return def.kind === 'style' ? tx(`${nicheLabel(def.niche)} posts in ${main} outfits do best`, `Post ${nicheLabel(def.niche)} dengan outfit ${main} paling cocok`)
-    : tx(`${nicheLabel(def.niche)} posts about ${main} do best`, `Post ${nicheLabel(def.niche)} tentang ${main} paling cocok`);
+  return def.kind === 'style' ? tx(`${nicheLabel(def.niche)} posts in ${main} outfits do best`, `Post ${nicheLabel(def.niche)} dengan outfit ${main} paling cocok`) : tx(`${nicheLabel(def.niche)} posts about ${main} do best`, `Post ${nicheLabel(def.niche)} tentang ${main} paling cocok`);
 }
 
-type NoteProps = { index: number; tone?: 'alert'; icon: IconName; cap: string; title: ReactNode; children?: ReactNode; onClick?: () => void };
+type NoteProps = { index: number; tone?: 'alert'; icon: IconName; cap: string; title: ReactNode; children?: ReactNode; onClick?: () => void; /** v0.9: shown after the column's first showing: arrives at once, without the stagger. */ late?: boolean };
 
 /** One notification card. A card with somewhere to go is a button; the rest are plain. */
-function Note({ index, tone, icon, cap, title, children, onClick }: NoteProps) {
+function Note({ index, tone, icon, cap, title, children, onClick, late }: NoteProps) {
   const body = (
     <>
       <span className="nic"><Icon name={icon} size={16} /></span>
@@ -80,8 +97,8 @@ function Note({ index, tone, icon, cap, title, children, onClick }: NoteProps) {
   );
   const style = { ['--i' as string]: index } as CSSProperties;
   return onClick
-    ? <button type="button" className={`ncard ${tone ?? ''}`} style={style} onClick={onClick}>{body}</button>
-    : <div className={`ncard ${tone ?? ''}`} style={style}>{body}</div>;
+    ? <button type="button" className={`ncard ${tone ?? ''} ${late ? 'late' : ''}`} style={style} onClick={onClick}>{body}</button>
+    : <div className={`ncard ${tone ?? ''} ${late ? 'late' : ''}`} style={style}>{body}</div>;
 }
 
 /** Brand deals the player has to deliver (accepted one-offs with a due day, running contracts). */
@@ -102,12 +119,43 @@ function sleepEarly(left: number) {
   });
 }
 
+/**
+ * v0.9: the slots used since the last card closed ring once, and the primary button pulses once,
+ * when the player is back in the Studio (not under the result card). A new day starts quiet.
+ */
+function useJustDone(state: GameState): { done: Set<number>; pulse: boolean } {
+  const idle = state.flow.phase === 'idle';
+  const doneNow = DAY_SLOTS.map((_, i) => slotView(state, i).status === 'done');
+  const seen = useRef<{ day: number; done: boolean[] }>({ day: state.player.day, done: doneNow });
+  const [fresh, setFresh] = useState<Set<number>>(new Set());
+  const key = doneNow.map(Number).join('');
+  useEffect(() => {
+    if (!idle) return;
+    const before = seen.current;
+    seen.current = { day: state.player.day, done: doneNow };
+    if (before.day !== state.player.day) return;
+    const added = new Set(doneNow.flatMap((d, i) => (d && !before.done[i] ? [i] : [])));
+    if (!added.size) return;
+    setFresh(added);
+    const timer = window.setTimeout(() => setFresh(new Set()), 900);
+    return () => window.clearTimeout(timer);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [idle, key, state.player.day]);
+  return { done: fresh, pulse: fresh.size > 0 };
+}
+
 export function DayPanel({ onNextAction, onOpen }: { onNextAction: () => void; onOpen: (request: PanelRequest) => void }) {
   const state = useGameState();
   const { day, eventQueue, specials, player, trend } = state;
   const left = slotsLeft(state);
   // The night slot with moderation still to do (slotsLeft does not count it as a free slot).
   const nightModeration = day.slotIndex === NIGHT_INDEX && day.moderation === 'scheduled';
+  const tonight = coverFriend(state);
+  const [asking, setAsking] = useState(false);
+  const favours = (['raid', 'pass', 'pep'] as const).flatMap((kind) => { const f = liveFavour(state, kind); return f && left > 0 ? [{ kind, ...f }] : []; });
+  const carry = carryNow(state);
+  // ADR-089: where the rival said they would be, until it has happened.
+  const plan = left > 0 ? rivalPlan(state) : undefined;
   const dayDone = left === 0 && !nightModeration;
   const current = DAY_SLOTS[day.slotIndex];
   const goal = openGoals(state)[0];
@@ -115,9 +163,26 @@ export function DayPanel({ onNextAction, onOpen }: { onNextAction: () => void; o
   const openSpecials = SPECIALS.filter((sp) => specials.includes(sp.id));
   const deals = dealsToDeliver(state);
   const offers = offersOpen(state);
+  const plans = left > 0 && !tutorialActive(state) ? (state.social.booked ?? []).filter((b) => b.day === player.day) : [];
+  const news = newsOpen(state);
+  // While the morning news is up, what it announces waits here and slides in afterwards.
+  const { news: newsUp } = useMorning();
+  // On a phone the cards are one sideways row: back to its start, where the new ones arrive.
+  const row = useRef<HTMLDivElement>(null);
+  useEffect(() => { if (!newsUp) row.current?.scrollTo({ left: 0 }); }, [newsUp, carry?.kind]);
+  const mail = news && !newsUp ? threads(state).filter((t) => t.unread) : [];
+  // The first days (ADR-076): Brian shows the way, so the column stays quiet; without his tips the next goal is the guide.
+  const guided = !news && state.tutorial.tips && tutorialActive(state);
   let n = 0;
+  const just = useJustDone(state);
+  // v0.9: a card that turns up later (a trend starting, a deal accepted) comes in at once, not after the first showing's stagger.
+  const shownOnce = useRef(false);
+  useEffect(() => { shownOnce.current = true; }, []);
+  const late = shownOnce.current;
 
   return (
+    <>
+    {asking && <FavourWindow id={tonight.id} onClose={() => setAsking(false)} />}
     <aside className="side" aria-label={tx('Today and notifications', 'Hari ini dan notifikasi')}>
       <section className={`day win ${nightModeration ? 'n2' : ''}`} aria-label={tx('Today', 'Hari ini')}>
         <div className="wb">
@@ -130,25 +195,27 @@ export function DayPanel({ onNextAction, onOpen }: { onNextAction: () => void; o
           <ol className="slots" aria-label={tx('Today\'s slots', 'Slot hari ini')}>
             {DAY_SLOTS.map((slot, index) => {
               const { note, status } = slotView(state, index);
+              // ADR-087: a free slot shows what it is good at.
+              const mood = slotsMatter(state) && status !== 'done' && !(index === NIGHT_INDEX && day.moderation === 'scheduled') ? SLOT_MOODS[slot] : undefined;
               return (
-                <li key={slot} className={`slot ${status}`} aria-current={status === 'now' ? 'step' : undefined} title={`${term(slot)}${note ? `: ${note}` : ''}`}>
+                <li key={slot} className={`slot ${status} ${just.done.has(index) ? 'just-done' : ''}`} aria-current={status === 'now' ? 'step' : undefined} title={`${term(slot)}${mood ? `: ${mood.does}${note && index === NIGHT_INDEX && day.moderation !== 'skipped' ? ` · ${note}` : ''}` : note ? `: ${note}` : ''}`}>
                   <span className="dot" />
                   <Icon name={SLOT_ICON[index]} size={16} />
                   <span className="nm">{term(slot)}</span>
-                  <span className="tx">{note}</span>
+                  <span className="tx">{mood ? <span className="slot__mood"><Icon name={mood.icon} size={16} />{mood.name}</span> : note}</span>
                 </li>
               );
             })}
           </ol>
 
-          <div className="acts">
+          <div className={`acts ${just.pulse ? 'is-pulse' : ''}`}>
             {dayDone ? (
               <Button onClick={goToSleep} sub={tx(`End day ${player.day} · see how it went`, `Akhiri hari ${player.day} · lihat rekapnya`)}>{tx('Sleep', 'Tidur')}</Button>
             ) : nightModeration ? (
               <>
                 <Button tut="day.moderate" onClick={commentsToModerate(state).length ? moderateManually : moderateAutomatically} sub={tx('Night slot · cools Heat', 'Slot malam · Heat turun')}>{tx('Moderate comments', 'Moderasi komentar')}</Button>
                 <span className="sec2"><Button variant="secondary" onClick={moderateAutomatically} sub={tx('Reduced rewards', 'Hasil berkurang')}>{tx('Auto-moderate', 'Moderasi otomatis')}</Button></span>
-                <span className="row2"><Button variant="tertiary" onClick={skipTonightsModeration} title={tx('Frees your Night slot. Risk: something may go wrong overnight and cost you money or fans.', 'Slot Malam jadi bebas. Risikonya: bisa ada kejadian yang bikin kamu rugi uang atau fans.')}>{tx('Skip tonight', 'Lewati malam ini')}</Button></span>
+                <span className="row2"><Button variant="tertiary" onClick={skipTonightsModeration} title={tx('Frees your Night slot. Risk: something may go wrong overnight and cost you money or fans.', 'Slot Malam jadi bebas. Risikonya: bisa ada kejadian yang bikin kamu rugi uang atau fans.')}>{tx('Skip tonight', 'Lewati malam ini')}</Button>{(tonight.favour.ready || state.tutorial.step === 'done') && <Button variant="tertiary" disabled={!tonight.favour.ready} onClick={() => setAsking(true)} title={tonight.favour.why ?? tx('Frees your Night slot. They won\'t do it as well as you.', 'Slot Malam-mu jadi bebas. Hasilnya tidak sebagus kamu.')}>{tonight.favour.ready ? tx(`Ask ${tonight.name}`, `Minta ${tonight.name}`) : <><Icon name="lock" size={16} /> {tonight.name} · {tonight.favour.why}</>}</Button>}</span>
               </>
             ) : (
               <>
@@ -160,50 +227,83 @@ export function DayPanel({ onNextAction, onOpen }: { onNextAction: () => void; o
         </div>
       </section>
 
-      <div className="notes" aria-label={tx('Notifications', 'Notifikasi')}>
+      <div className="notes" ref={row} aria-label={tx('Notifications', 'Notifikasi')}>
         {eventQueue.length > 0 && (
-          <Note index={n++} tone="alert" icon="warning" cap={tx('Waiting', 'Menunggu')} title={tx(`${eventQueue.length} event${eventQueue.length > 1 ? 's' : ''} waiting`, `${eventQueue.length} event menunggu`)}>
+          <Note late={late} index={n++} tone="alert" icon="warning" cap={tx('Waiting', 'Menunggu')} title={tx(`${eventQueue.length} event${eventQueue.length > 1 ? 's' : ''} waiting`, `${eventQueue.length} event menunggu`)}>
             <span className="mu">{tx('Coming up', 'Segera muncul')}</span>
           </Note>
         )}
-        {openSpecials.length > 0 && (
-          <Note index={n++} tone="alert" icon="star" cap={tx('Special action unlocked', 'Aksi spesial terbuka')} title={openSpecials[0].name} onClick={() => onOpen({ id: 'action', tab: 'special' })}>
+        {!newsUp && openSpecials.length > 0 && (
+          <Note late={late} index={n++} tone="alert" icon="star" cap={tx('Special action open', 'Aksi spesial terbuka')} title={openSpecials[0].name} onClick={() => onOpen({ id: 'action', tab: 'special' })}>
             <span className="mu">{openSpecials.length > 1 ? `${tx(`and ${openSpecials.length - 1} more`, `dan ${openSpecials.length - 1} lagi`)} · ` : ''}{tx('Action → Special', 'Action → Spesial')}</span>
           </Note>
         )}
+        {/* v0.9 (ADR-080): what last night's Tomorrow strip promised. */}
+        {!newsUp && plans.map((b) => (
+          <Note key={b.who} late={late} index={n++} tone="alert" icon="duo" cap={tx('Hangout today', 'Nongkrong hari ini')} title={`${findPerson(b.who)?.name ?? b.who} · ${findSpot(b.spot)?.name ?? ''}`} onClick={() => onOpen({ id: 'action', tab: 'hangouts', person: b.who })}>
+            <span className="mu">{tx('Action → Hangouts', 'Action → Nongkrong')}</span>
+          </Note>
+        ))}
+        {!newsUp && plan && (
+          <Note late={late} index={n++} tone={plan.beat ? undefined : 'alert'} icon="pin" cap={`${rivalPerson(state).name} · ${rivalWhen(state, plan)}`} title={findLocation(plan.place).name} onClick={() => onOpen({ id: 'action', tab: rivalHere(state) ? 'out' : 'content' })}>
+            <span className="mu">{plan.beat ? tx('You got there first', 'Kamu duluan sampai') : rivalHere(state) ? tx('Join in, or let it be', 'Ikut gabung, atau biarkan') : tx('Post there first, or join in', 'Posting duluan di sana, atau ikut gabung')}</span>
+          </Note>
+        )}
+        {/* v0.9 (ADR-087): what the last action left, for this slot only. */}
+        {carry && left > 0 && (
+          <Note key={carry.kind} late={late} index={n++} icon={CARRIES[carry.kind].icon} cap={tx('This slot only', 'Slot ini saja')} title={carryName(carry)} onClick={() => onOpen({ id: 'action', tab: CARRIES[carry.kind].helps[0] })}>
+            <span className="mu">{CARRIES[carry.kind].next}</span>
+          </Note>
+        )}
+        {/* v0.9 (ADR-086): a favour done and not used yet. */}
+        {favours.map((f) => (
+          <Note key={f.kind} late={late} index={n++} tone="alert" icon={FAVOURS[f.kind].icon} cap={`${findPerson(f.who)?.name ?? ''} · ${FAVOURS[f.kind].name}`} title={favourGot(state, f.kind)} onClick={() => onOpen({ id: 'action', tab: 'content' })}>
+            <span className="mu">{tx('Action → Content', 'Action → Konten')}</span>
+          </Note>
+        ))}
         {deals.length > 0 && (
-          <Note index={n++} tone="alert" icon="mail" cap={tx('Brand deal to deliver', 'Utang post ke brand')} title={findBrand(deals[0].brandId)?.name ?? tx('Brand deal', 'Brand deal')} onClick={() => onOpen({ id: 'flaunt', tab: 'offers' })}>
+          <Note late={late} index={n++} tone="alert" icon="mail" cap={tx('Brand deal to deliver', 'Utang post ke brand')} title={findBrand(deals[0].brandId)?.name ?? 'Brand deal'} onClick={() => onOpen({ id: 'flaunt', tab: 'offers' })}>
             <span className="mu">{(() => { const e = state.flaunt.offers[deals[0].id]; return e?.dueDay ? tx(`Due by day ${e.dueDay}`, `Paling lambat hari ${e.dueDay}`) : term(deals[0].type); })()}{deals.length > 1 ? ` · ${tx(`and ${deals.length - 1} more`, `dan ${deals.length - 1} lagi`)}` : ''}</span>
           </Note>
         )}
-        {trend.tag ? (
-          <Note index={n++} icon="trend" cap={tx('Trending today', 'Tren hari ini')} title={`#${trend.tag}${trend.dayOfTrend > 1 ? ` · ${tx('day', 'hari')} ${trend.dayOfTrend}` : ''}`} onClick={() => onOpen({ id: 'action', tab: 'content' })}>
-            <span className="mu">{trendLine(state)}</span>
-          </Note>
-        ) : (
-          <Note index={n++} icon="trend" cap={tx('Trending', 'Tren')} title={tx('No trend right now', 'Belum ada tren')}>
-            <span className="mu">{tx('The next one starts on day', 'Tren berikutnya mulai hari')} {nextTrendDay(state)}</span>
+        {mail.length > 0 && (
+          <Note late={late} index={n++} icon="inbox" cap={mail.length > 1 ? tx(`${mail.length} new messages`, `${mail.length} pesan baru`) : tx('New message', 'Pesan baru')} title={findCreator(mail[0].from)?.handle ?? mail[0].from} onClick={() => onOpen({ id: 'flaunt', tab: 'inbox', person: mail.length === 1 ? mail[0].from : undefined })}>
+            <span className="mu ncard__line">{([...mail[0].messages].reverse().find((m) => !m.read) ?? mail[0].last).text}</span>
           </Note>
         )}
-        {goal ? (
-          <Note index={n++} icon="trophy" cap={tx('Next goal', 'Target berikutnya')} title={goal.text} onClick={() => onOpen({ id: 'goals' })}>
+        {!news || (newsUp && trend.dayOfTrend === 1) ? null : trend.tag ? (
+          <Note late={late} index={n++} icon="trend" cap={tx('Trending today', 'Tren hari ini')} title={`#${trend.tag}${trend.dayOfTrend > 1 ? ` · ${tx('day', 'hari')} ${trend.dayOfTrend}` : ''}`} onClick={() => onOpen({ id: 'action', tab: 'content' })}>
+            <span className="mu">{trendLine(state)}{trend.next ? tx(` · then #${trend.next}, day ${comingTrendDay(state)}`, ` · lalu #${trend.next}, hari ${comingTrendDay(state)}`) : ''}</span>
+          </Note>
+        ) : (
+          trend.next ? (
+          <Note late={late} index={n++} icon="trend" cap={tx(`Next trend · day ${nextTrendDay(state)}`, `Tren berikutnya · hari ${nextTrendDay(state)}`)} title={`#${trend.next}`}>
+            <span className="mu">{trendLine(state, trend.next)}</span>
+          </Note>
+          ) : <Note late={late} index={n++} icon="trend" cap={tx('Trending', 'Tren')} title={tx('No trend right now', 'Belum ada tren')}>
+            <span className="mu">{player.day < FIRST_DAYS.trendFrom ? tx('The first one starts on day', 'Tren pertama mulai hari') : tx('The next one starts on day', 'Tren berikutnya mulai hari')} {nextTrendDay(state)}</span>
+          </Note>
+        )}
+        {guided ? null : goal ? (
+          <Note late={late} index={n++} icon="trophy" cap={tx('Next goal', 'Target berikutnya')} title={goal.text} onClick={() => onOpen({ id: 'goals' })}>
             <span className="meter"><i style={{ width: `${Math.min(100, Math.round((goal.value(state) / goal.target) * 100))}%` }} /></span>
             <span className="mu">{goal.hint}</span>
           </Note>
         ) : tier.next ? (
-          <Note index={n++} icon="trophy" cap={tx('Next goal', 'Target berikutnya')} title={tx(`Reach ${tier.next}`, `Capai ${term(tier.next)}`)} onClick={() => onOpen({ id: 'goals' })}>
+          <Note late={late} index={n++} icon="trophy" cap={tx('Next goal', 'Target berikutnya')} title={tx(`Reach ${tier.next}`, `Capai ${term(tier.next)}`)} onClick={() => onOpen({ id: 'goals' })}>
             <span className="meter"><i style={{ width: `${Math.round(tier.fraction * 100)}%` }} /></span>
             <span className="mu">{formatNumber(tier.needed)} {tx('followers to go', 'followers lagi')}</span>
           </Note>
         ) : (
-          <Note index={n++} icon="trophy" cap={tx('Next goal', 'Target berikutnya')} title={tx('Top tier reached', 'Sudah di tier tertinggi')} />
+          <Note late={late} index={n++} icon="trophy" cap={tx('Next goal', 'Target berikutnya')} title={tx('Top tier reached', 'Sudah di tier tertinggi')} />
         )}
-        {offers.length > 0 && (
-          <Note index={n++} icon="mail" cap={tx('Brand offers', 'Tawaran brand')} title={tx(`${offers.length} open to you`, `${offers.length} tersedia`)} onClick={() => onOpen({ id: 'flaunt', tab: 'offers' })}>
-            <span className="mu">{tx('Flaunt → Inbox', 'Flaunt → Inbox')}</span>
+        {news && offers.length > 0 && (
+          <Note late={late} index={n++} icon="mail" cap={tx('Brand offers', 'Tawaran brand')} title={tx(`${offers.length} open to you`, `${offers.length} tersedia`)} onClick={() => onOpen({ id: 'flaunt', tab: 'offers' })}>
+            <span className="mu">Flaunt → Inbox</span>
           </Note>
         )}
       </div>
     </aside>
+    </>
   );
 }

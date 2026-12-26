@@ -1,21 +1,29 @@
 // ─────────────────────────────────────────────────────────────
 // CINEMA 2: the cutscene renderer, rebuilt for one pixel density.
 //
-// - Every frame is drawn small (about 480 × 270: as many whole pixels
-//   as fit the screen at a whole-number enlargement) and the page shows
-//   it enlarged by that whole number, so every pixel on screen is the
-//   same size. Nothing in a set is scaled.
-// - A close-up is a 2× shot: the whole frame is drawn at half size and
-//   doubled (still one pixel size within the shot).
+// - A frame is about 480 × 270 art pixels: as many as fit the screen at
+//   a whole-number enlargement, so every art pixel on screen is the same
+//   size. Nothing in a set is scaled.
+// - v0.9 (ADR-083): the canvas has the screen's own resolution and the art is
+//   drawn onto it enlarged, so the CAMERA MOVES BY SCREEN PIXELS, not by art
+//   pixels (which are 3 to 8 screen pixels wide: that was the jumping). Things
+//   in a set still sit on whole art pixels; only the camera glides.
+// - A close-up is a 2× shot: every art pixel twice as large.
 // - A SET is layers at depths (p): 0 never moves, 1 is the floor the
 //   people stand on, above 1 is in front of the lens. Each layer is a
-//   picture (from art/, made with pxl) and/or live drawing. Layers move
-//   by whole pixels, so they never shimmer.
+//   picture (from art/, made with pxl, or a place from the game's own
+//   scene engine: backdrops.ts) and/or live drawing.
 // - TIME runs in fixed 1/60 s steps from the card's start, so the same
 //   moment always looks the same (a frozen frame, a still for Reduced
 //   motion, the contact sheet). Slow motion slows the "story time" that
 //   people and effects use; the camera keeps real time.
+// - v0.9 (mobile): a frozen frame (motion Off, a held still) is drawn again when the page shows
+//   again (iOS can throw a canvas's pixels away while it is hidden) or its canvas comes back.
 // ─────────────────────────────────────────────────────────────
+
+import { playCue } from '../../audio/engine';
+import { downloadPicture } from '../../utils/download';
+import type { Sfx } from './sound';
 
 export type Ctx = CanvasRenderingContext2D;
 export type Cam = { x: number; y: number };
@@ -26,12 +34,22 @@ export type Env = {
   S: number;
   shot: Shot;
   zoom: number;
+  /** The set point (at depth 1) in the view's top left corner, in whole pixels: set x − ox = view x. */
+  ox: number; oy: number;
+  /** The rest of it (0 to 1): how far the camera has glided past that pixel. Anything drawn over the picture that belongs to the set (a speech bubble) moves by this too: `near()` in kit.ts. */
+  fx: number; fy: number;
+  /** The view's size in its own pixels. */
+  vw: number; vh: number;
 };
 export type LayerDef = {
   id: string;
   p: number;
   /** A picture for the layer (a URL, loaded once). */
   src?: string;
+  /** A picture made when the card loads (a place of the game, moments/backdrops.ts). */
+  make?: { key: string; draw: () => Promise<HTMLCanvasElement | null> };
+  /** `src` only stands in for the made picture with this key: not loaded or drawn once that one is there. */
+  spare?: string;
   /** Live drawing in the layer's own coordinates. */
   draw?: (ctx: Ctx, env: Env) => void;
 };
@@ -47,7 +65,7 @@ export type Shot = {
   /** Shake in screen pixels, fading over `shakeMs`. */
   shake?: number; shakeMs?: number;
   /** The subject's x: on an upright (phone) screen the camera centres on it. */
-  focus?: number | (() => number);
+  focus?: number | ((T: number) => number);
   /** A camera that follows something (overrides from/to). */
   track?: () => Cam;
   /** Drawn over the picture, in the view's own pixels (a phone's camera screen, a vignette). */
@@ -64,11 +82,17 @@ export type Timeline = {
   step: (dt: number, S: number, T: number) => void;
   /** Things that happen at a moment (real ms). */
   events: { at: number; run: () => void }[];
+  /** v0.9 (ADR-077): the card's sounds, a cue sheet in real ms (story/cinema/sound.ts). Played only while the card really plays. */
+  sfx?: Sfx[];
+  /** Also a sound for every shot that cuts in with a flash (`cutFlash`) or shakes (`thump`). Default true; false when the sheet covers them. */
+  autoSfx?: boolean;
   /** The still frame for Reduced/Off motion (real ms). */
   still: number;
   /** When the card's action is over (real ms): a click before this jumps here. Default: 2.5 s into the last shot. */
   end?: number;
   reset: () => void;
+  /** Drawn over every shot, in the view's own pixels (speech bubbles, big lettering). */
+  hud?: (ctx: Ctx, env: Env) => void;
 };
 
 const EASE = {
@@ -78,6 +102,28 @@ const EASE = {
   in: (k: number) => k * k * k,
 };
 const DT = 1000 / 60;
+/** The largest canvas, in pixels (iOS refuses more than about 16.7 million). */
+const MAX_CANVAS = 16_000_000;
+/** A made picture gets this long (ms) before its stand-in is used, so a card never waits on it. */
+const MAKE_MS = 6000;
+/** The longest a cutscene waits for its own pictures before it starts without them (they still come in when they arrive; ms). */
+const LATE_MS = 8000;
+
+/** v0.9 (mobile): the stages made so far (weakly held: a stage nobody keeps goes away as before). */
+const stages = new Set<WeakRef<Stage>>();
+let listening = false;
+function redrawStages(): void {
+  if (document.visibilityState === 'hidden') return;
+  for (const ref of stages) { const st = ref.deref(); if (st) st.redraw(); else stages.delete(ref); }
+}
+function remember(st: Stage, canvas: HTMLCanvasElement): void {
+  stages.add(new WeakRef(st));
+  canvas.addEventListener('contextrestored', redrawStages);
+  if (listening || typeof window === 'undefined') return;
+  listening = true;
+  document.addEventListener('visibilitychange', redrawStages);
+  window.addEventListener('pageshow', redrawStages);
+}
 
 export class Stage {
   /** The frame's size in its own pixels, and how many screen pixels each one takes. */
@@ -90,15 +136,24 @@ export class Stage {
 
   private tl: Timeline | null = null;
   private images = new Map<string, HTMLImageElement>();
+  private made = new Map<string, HTMLCanvasElement>();
   private ctx: Ctx;
-  private half: [HTMLCanvasElement, Ctx];
+  /** Canvas pixels per art pixel: the enlargement, or an even part of it on enormous screens. */
+  private res = 1;
   private T = 0; private S = 0; private eventIx = 0;
-  private start = 0; private raf = 0; private frozen: number | null = null;
+  /** The card's sounds (sorted), and the moment they have been heard up to. */
+  private sounds: Sfx[] = []; private heardT = Infinity;
+  private start = 0; private lastFrame = 0; private raf = 0; private frozen: number | null = null;
   private lastShot = -1; private cutAt = -1e9; private cutKind: Shot['cut'] = 'cut';
 
   constructor(private canvas: HTMLCanvasElement) {
     this.ctx = canvas.getContext('2d')!;
-    this.half = makeCanvas(1, 1);
+    remember(this, canvas);
+  }
+
+  /** v0.9 (mobile): a frozen frame on screen is drawn again (a playing card draws on its next frame anyway). */
+  redraw(): void {
+    if (this.frozen !== null && this.tl && this.canvas.isConnected) this.draw();
   }
 
   /** Fits the frame to a box (CSS pixels): the largest whole-number enlargement whose frame is at most 270 tall. */
@@ -106,7 +161,9 @@ export class Stage {
     const devW = Math.round(cssW * dpr), devH = Math.round(cssH * dpr);
     this.scale = Math.max(1, Math.ceil(devH / 270));
     this.H = Math.ceil(devH / this.scale); this.W = Math.ceil(devW / this.scale);
-    this.canvas.width = this.W; this.canvas.height = this.H;
+    this.res = this.scale;
+    while (this.res > 1 && (this.scale % this.res || this.W * this.H * this.res ** 2 > MAX_CANVAS)) this.res--;
+    this.canvas.width = this.W * this.res; this.canvas.height = this.H * this.res;
     this.canvas.style.width = `${(this.W * this.scale) / dpr}px`;
     this.canvas.style.height = `${(this.H * this.scale) / dpr}px`;
     this.ctx = this.canvas.getContext('2d')!;
@@ -116,12 +173,18 @@ export class Stage {
 
   /** Loads the set's pictures. */
   async load(...sets: SetDef[]): Promise<void> {
-    await Promise.all(sets.flatMap((s) => s.layers).filter((l, i, all) => all.indexOf(l) === i).filter((l) => l.src && !this.images.has(l.src)).map((l) => new Promise<void>((ok) => {
-      const img = new Image();
-      img.onload = () => ok(); img.onerror = () => ok();
-      img.src = l.src!;
-      this.images.set(l.src!, img);
-    })));
+    const layers = sets.flatMap((s) => s.layers).filter((l, i, all) => all.indexOf(l) === i);
+    await Promise.all(layers.map(async ({ make }) => {
+      if (!make || this.made.has(make.key)) return;
+      const pic = await Promise.race([make.draw().catch(() => null), new Promise<null>((ok) => setTimeout(() => ok(null), MAKE_MS))]);
+      if (pic) this.made.set(make.key, pic);
+    }));
+    await Promise.all(layers.map(async (l) => {
+      if (!l.src || this.images.has(l.src) || (l.spare && this.made.has(l.spare))) return;
+      // A failed or stalled picture is asked for again (utils/download.ts); the scene waits for it at most LATE_MS.
+      const got = downloadPicture(l.src).then((img) => { this.images.set(l.src!, img); }, () => undefined);
+      await Promise.race([got, new Promise((ok) => setTimeout(ok, LATE_MS))]);
+    }));
   }
 
   /** Plays a card from its start, or from a later moment (`from`), or shows one frozen moment. */
@@ -130,6 +193,10 @@ export class Stage {
     tl.reset();
     this.T = 0; this.S = 0; this.eventIx = 0; this.lastShot = -1; this.cutAt = -1e9;
     this.frozen = frozenAt;
+    // The card's sounds, in time order. Heard from the start of a real play only: a jump begins after
+    // `from`, and a frozen still (motion Off) or a snapshot hears nothing.
+    this.sounds = soundsOf(tl);
+    this.heardT = frozenAt !== null ? Infinity : from > 0 ? from - 1 : -1;
     if (frozenAt !== null) { this.advance(frozenAt); this.draw(); cancelAnimationFrame(this.raf); this.raf = 0; return; }
     if (from > 0) { this.advance(from); this.lastShot = this.shotAt(this.T); } // no flash or dip when jumping ahead
     this.start = performance.now() - from;
@@ -147,17 +214,29 @@ export class Stage {
     if (this.T < end) this.play(tl, null, end);
   }
 
+  /** The sounds whose moment came in this frame (never from play/finish/snapshot, which jump: no bursts). */
+  private hear(): void {
+    // A frame that jumped far (the tab was hidden, the page stalled) catches up silently: no burst.
+    if (this.T - this.heardT <= HEAR_CATCH_UP_MS) for (const s of this.sounds) if (s.at > this.heardT && s.at <= this.T) playCue(s.cue, 0, true);
+    this.heardT = this.T;
+  }
+
   stop(): void { cancelAnimationFrame(this.raf); this.raf = 0; }
 
-  /** The current frame as a picture. */
-  grab(): string { try { return this.canvas.toDataURL('image/png'); } catch { return ''; } }
+  /** The current frame as a picture, one pixel per art pixel. */
+  grab(): string { try { return this.small().toDataURL('image/png'); } catch { return ''; } }
+
+  private small(): HTMLCanvasElement {
+    const [c, x] = makeCanvas(this.W, this.H);
+    x.imageSmoothingEnabled = false;
+    x.drawImage(this.canvas, 0, 0, this.W, this.H);
+    return c;
+  }
 
   /** Draws one moment into a canvas of the frame's size (for the contact sheet). */
   snapshot(tl: Timeline, at: number): HTMLCanvasElement {
     this.play(tl, at);
-    const [c, x] = makeCanvas(this.W, this.H);
-    x.drawImage(this.canvas, 0, 0);
-    return c;
+    return this.small();
   }
 
   private rate(T: number): number {
@@ -168,7 +247,7 @@ export class Stage {
   /** Runs the world forward to a real time, in fixed steps. */
   private advance(to: number): void {
     const tl = this.tl!;
-    while (this.T + DT <= to) {
+    while (this.T + DT <= to + 0.01) {
       while (this.eventIx < tl.events.length && tl.events[this.eventIx].at <= this.T) tl.events[this.eventIx++].run();
       const dt = (DT / 1000) * this.rate(this.T);
       this.S += dt;
@@ -177,11 +256,20 @@ export class Stage {
     }
   }
 
-  private loop = (): void => {
+  private loop = (stamp = performance.now()): void => {
     this.raf = requestAnimationFrame(this.loop);
     if (!this.tl) return;
-    this.advance(Math.min(performance.now() - this.start, this.T + 250));
-    this.draw();
+    const gap = stamp - this.lastFrame;
+    this.lastFrame = stamp;
+    let now = Math.max(0, stamp - this.start);
+    // On a 60 Hz screen every frame gets exactly one step: a clock that wanders over the edge of a step gave
+    // none, then two, which showed as a stutter. The card's clock follows the screen by a hair instead.
+    if (Math.abs(gap - DT) < 2 && Math.abs(now - (this.T + DT)) < DT) { now = this.T + DT; this.start = stamp - now; }
+    now = Math.min(now, this.T + 250);
+    this.advance(now);
+    this.hear();
+    // Between two steps (a 120 Hz screen) the camera still moves on.
+    this.draw(Math.min(DT, Math.max(0, now - this.T)));
   };
 
   private shotAt(T: number): number {
@@ -191,7 +279,8 @@ export class Stage {
     return i;
   }
 
-  private draw(): void {
+  /** `ahead`: real ms past the last step, for the camera only. */
+  private draw(ahead = 0): void {
     const tl = this.tl!;
     const T = this.T;
     const si = this.shotAt(T);
@@ -201,18 +290,15 @@ export class Stage {
       this.lastShot = si;
     }
     const z = shot.zoom ?? 1;
-    const k = EASE[shot.ease ?? 'inOut'](Math.min(1, Math.max(0, (T - shot.at) / shot.dur)));
+    const k = EASE[shot.ease ?? 'inOut'](Math.min(1, Math.max(0, (T + ahead - shot.at) / shot.dur)));
     const cam: Cam = shot.track ? shot.track() : { x: shot.from.x + (shot.to.x - shot.from.x) * k, y: shot.from.y + (shot.to.y - shot.from.y) * k };
-    if (shot.focus !== undefined && this.W < this.H * 1.1) cam.x = typeof shot.focus === 'function' ? shot.focus() : shot.focus;
+    if (shot.focus !== undefined && this.W < this.H * 1.1) cam.x = typeof shot.focus === 'function' ? shot.focus(T) : shot.focus;
 
-    // The view: the frame itself, or half of it for a 2× shot.
-    const vw = Math.ceil(this.W / z), vh = Math.ceil(this.H / z);
-    let target: Ctx = this.ctx;
-    if (z > 1) {
-      if (this.half[0].width !== vw || this.half[0].height !== vh) this.half = makeCanvas(vw, vh);
-      target = this.half[1];
-    }
-    target.setTransform(1, 0, 0, 1, 0, 0);
+    // The view: the frame itself, or half of it for a 2× shot. `px`: canvas pixels per art pixel.
+    const vw = Math.ceil(this.W / z), vh = Math.ceil(this.H / z), px = z * this.res;
+    const target = this.ctx;
+    target.imageSmoothingEnabled = false;
+    target.setTransform(px, 0, 0, px, 0, 0);
     target.clearRect(0, 0, vw, vh);
     const set = shot.set ?? tl.set;
     if (!this.debug) { target.fillStyle = set.bg; target.fillRect(0, 0, vw, vh); }
@@ -224,36 +310,51 @@ export class Stage {
       if (age < len) { const a = shot.shake * (1 - age / len); sx = Math.round(Math.sin(T * 0.091) * a); sy = Math.round(Math.cos(T * 0.137) * a * 0.6); }
     }
 
-    const env: Env = { T, S: this.S, shot, zoom: z };
+    // Everything lands on whole screen pixels, so the art stays crisp while the camera glides.
+    const snap = (v: number) => Math.round(v * px) / px;
+    const wx = snap(cam.x - vw / 2) - sx, wy = snap(cam.y - vh * this.aim) - sy, ox = Math.floor(wx), oy = Math.floor(wy);
+    const env: Env = { T, S: this.S, shot, zoom: z, ox, oy, fx: wx - ox, fy: wy - oy, vw, vh };
     const { ref } = set;
     for (const layer of set.layers) {
-      const lx = Math.round(cam.x * layer.p + (1 - layer.p) * ref.x - vw / 2) - sx;
-      const ly = Math.round(cam.y * layer.p + (1 - layer.p) * ref.y - vh * this.aim) - sy;
-      target.setTransform(1, 0, 0, 1, -lx, -ly);
-      const img = layer.src ? this.images.get(layer.src) : undefined;
-      if (img?.complete && img.naturalWidth) target.drawImage(img, 0, 0);
+      const lx = snap(cam.x * layer.p + (1 - layer.p) * ref.x - vw / 2) - sx;
+      const ly = snap(cam.y * layer.p + (1 - layer.p) * ref.y - vh * this.aim) - sy;
+      target.setTransform(px, 0, 0, px, Math.round(-lx * px), Math.round(-ly * px));
+      const made = layer.make && this.made.get(layer.make.key), img = layer.src && !(layer.spare && this.made.has(layer.spare)) ? this.images.get(layer.src) : undefined;
+      if (made) target.drawImage(made, 0, 0);
+      else if (img?.complete && img.naturalWidth) target.drawImage(img, 0, 0);
       layer.draw?.(target, env);
     }
-    target.setTransform(1, 0, 0, 1, 0, 0);
+    target.setTransform(px, 0, 0, px, 0, 0);
     shot.overlay?.(target, vw, vh, env);
+    tl.hud?.(target, env);
 
     if (this.debug) {
-      const d = target.getImageData(0, 0, vw, vh).data;
+      const d = target.getImageData(0, 0, this.canvas.width, this.canvas.height).data;
       let n = 0; for (let i = 3; i < d.length; i += 4) if (d[i] < 255) n++;
       this.holes = n;
     }
-    if (z > 1) { this.ctx.setTransform(1, 0, 0, 1, 0, 0); this.ctx.imageSmoothingEnabled = false; this.ctx.drawImage(this.half[0], 0, 0, vw * z, vh * z); }
-
     // How the shot came in.
     const since = T - this.cutAt;
     if (since >= 0 && since < 450) {
       const a = 1 - since / 450;
       this.ctx.globalAlpha = Math.round(a * 8) / 8; // stepped, like a palette fade
       this.ctx.fillStyle = this.cutKind === 'flash' ? '#fff8ec' : '#05040c';
-      this.ctx.fillRect(0, 0, this.W, this.H);
+      this.ctx.fillRect(0, 0, vw, vh);
       this.ctx.globalAlpha = 1;
     }
   }
+}
+
+/** A timeline's sounds in time order: its cue sheet, plus (unless autoSfx is false) a flash or a thump for shots that cut in with a flash or shake. */
+/** A frame that moved further than this (ms) plays no sounds (see hear). */
+const HEAR_CATCH_UP_MS = 120;
+
+export function soundsOf(tl: Timeline): Sfx[] {
+  const auto: Sfx[] = tl.autoSfx === false ? [] : tl.shots.flatMap((s) => [
+    ...(s.cut === 'flash' ? [{ at: s.at, cue: 'cutFlash' as const }] : []),
+    ...(s.shake ? [{ at: s.at, cue: 'thump' as const }] : []),
+  ]);
+  return [...(tl.sfx ?? []), ...auto].sort((a, b) => a.at - b.at);
 }
 
 /** When a card's action is over (see Timeline.end). */

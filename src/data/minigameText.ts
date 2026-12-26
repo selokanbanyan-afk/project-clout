@@ -1,6 +1,6 @@
 // ─────────────────────────────────────────────────────────────
-// WORDS OF THE MINI-GAME PACKAGE (ADR-066). The package's files in
-// public/minigames/src/ are never edited: flow/minigames/PackageGame.tsx
+// WORDS OF THE MINI-GAME PACKAGE (ADR-095). The package's files in
+// public/minigames/src/ are never edited: flow/minigames/packageFiles.ts
 // reads each one, swaps the words listed here, and runs the result.
 //
 //   s(find, en, id)          a text in quotes: 'find'

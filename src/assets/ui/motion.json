@@ -20,13 +20,13 @@
  "change_feedback": {
   "normal": {
    "count_ms": 400,
-   "chip_ms": 1500,
+   "chip_ms": 2500,
    "ring_ms": 300,
    "easing": "cubic-bezier(0.2, 0.8, 0.2, 1)"
   },
   "big": {
    "count_ms": 900,
-   "chip_ms": 3000,
+   "chip_ms": 4000,
    "ring_ms": 300,
    "easing": "cubic-bezier(0.2, 0.8, 0.2, 1)",
    "when": "a tier change, or a gain of 100% or more of the value before it (the value at least doubles)"
@@ -37,13 +37,13 @@
   },
   "reduced": {
    "count_ms": 0,
-   "chip_ms": 1500,
+   "chip_ms": 2500,
    "ring_ms": 0,
    "note": "number jumps; chip appears and fades with no movement"
   },
   "off": {
    "count_ms": 0,
-   "chip_ms": 1500,
+   "chip_ms": 2500,
    "ring_ms": 0,
    "note": "number jumps; chip shows without fade, then disappears"
   }
@@ -178,5 +178,19 @@
    "open_ms": 0,
    "close_ms": 0
   }
+ },
+ "transitions_v09": {
+  "_comment": "v0.9: same values as the tokens of the same name (--motion-scene …), for JS timers.",
+  "scene_ms": 500,
+  "scene_out_ms": 350,
+  "flow_ms": 420,
+  "flow_close_ms": 270,
+  "screen_ms": 420,
+  "tab_ms": 220,
+  "light_change_ms": 900,
+  "sheet_close_ms": 240,
+  "popover_close_ms": 160,
+  "sheet_ms": 320,
+  "night_ms": 1700
  }
 }

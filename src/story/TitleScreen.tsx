@@ -11,12 +11,14 @@
 //   primary without a save and asks first when there is one. Settings
 //   opens the game's Settings sheet over the title. Enter presses the
 //   primary button. In dev builds a small button opens the Day 6 demo.
-// - Continue: the menu lifts away (0.3 s), then the game is there.
+// - Continue: the menu lifts away and the game comes in part by part
+//   (v0.9: the fade-through in app/front.ts; times from motion.json),
+//   after the game loader if anything is still loading (ADR-081).
 // ─────────────────────────────────────────────────────────────
 
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { confirmNewGame } from '../app/newGame';
-import { hideTitle, showColdOpen } from '../app/front';
+import { enterGame } from '../app/preload';
 import { useGameState } from '../app/useGameState';
 import { THEMES, applyTheme, useUiSettings } from '../app/uiSettings';
 import type { PanelRequest } from '../app/panelTypes';
@@ -26,7 +28,9 @@ import { Icon } from '../components/Icon';
 import { LanguageButtons } from '../panels/Settings/LanguageControl';
 import { kitWardrobe } from '../data/character';
 import { resetGame } from '../game/commands';
-import { beginSaving, hasSave } from '../game/save';
+import { createInitialState } from '../game/store';
+import { beginSaving, hasSave, resumeGame } from '../game/save';
+import MOTION from '../assets/ui/motion.json';
 import { calendar, getTier } from '../game/selectors';
 import './title.css';
 import { tx } from '../text/language';
@@ -34,9 +38,9 @@ import { term } from '../text/terms';
 
 /** The working title. Change it here and the wordmark follows (first word large, the rest spaced below). */
 const GAME_NAME = 'Clout Tycoon';
-const VERSION = 'v0.8 prototype';
+const VERSION = 'v0.9 prototype';
 /** Swatch colours: each theme's own plate and action tokens (as the Appearance cards do). */
-const TH_CLASS: Record<string, string> = { nebula: 'th-nebula', 'netspace-classic': 'th-net', 'sugar-gloss-classic': 'th-sugar', 'cyber-sigil': 'th-sigil', 'sugar-gloss': 'th-sugar', 'night-terminal': 'th-term', nostalgic: 'th-nostalgic', aero: 'th-aero', metro: 'th-metro', crimson: 'th-crimson' };
+const TH_CLASS: Record<string, string> = { light: 'th-light', dark: 'th-dark', nebula: 'th-nebula', 'netspace-classic': 'th-net', 'sugar-gloss-classic': 'th-sugar', 'cyber-sigil': 'th-sigil', 'sugar-gloss': 'th-sugar', 'night-terminal': 'th-term', nostalgic: 'th-nostalgic', aero: 'th-aero', metro: 'th-metro', crimson: 'th-crimson' };
 
 /** The wordmark: the first word big in chrome, the rest letter-spaced to the same width. */
 function Wordmark({ name }: { name: string }) {
@@ -66,17 +70,30 @@ export function TitleScreen({ onOpen }: { onOpen: (r: PanelRequest | null) => vo
   const cal = calendar(state.player.day);
   const tier = getTier(state.player);
   const ui = useUiSettings();
-  const [themes, setThemes] = useState(false);
-  const [leaving, setLeaving] = useState(false);
+  const [themes, setThemesNow] = useState(false);
+  // The theme list fades out as it closes (v0.9); with motion off it just goes.
+  const [themesLeaving, setThemesLeaving] = useState(false);
+  const themesTimer = useRef(0);
+  useEffect(() => () => window.clearTimeout(themesTimer.current), []);
+  const setThemes = (open: boolean) => {
+    window.clearTimeout(themesTimer.current);
+    setThemesLeaving(false);
+    if (open || document.documentElement.getAttribute('data-motion') === 'off') { setThemesNow(open); return; }
+    setThemesLeaving(true);
+    themesTimer.current = window.setTimeout(() => { setThemesNow(false); setThemesLeaving(false); }, MOTION.transitions_v09.popover_close_ms);
+  };
 
-  const newGame = () => confirmNewGame(() => { onOpen(null); showColdOpen(); });
-  const resume = () => { setLeaving(true); window.setTimeout(() => { hideTitle(); onOpen(null); }, 300); };
-  const demo = () => { resetGame('demo'); beginSaving(); hideTitle(); onOpen(null); };
+  // v0.9: each one fades through (app/front.ts); what changes the game happens at the switch, out of sight.
+  // ADR-081: through the game loader first, unless everything it needs is already there (app/preload.ts).
+  const newGame = () => confirmNewGame(() => enterGame('new', () => onOpen(null)));
+  const resume = () => enterGame('continue', () => { resumeGame(); onOpen(null); });
+  const demo = () => enterGame('continue', () => { resetGame('demo'); beginSaving(); onOpen(null); }, createInitialState('demo'));
   const primary = saved ? resume : newGame;
 
   // Enter presses the primary button; Escape closes the theme list.
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
+      if (e.repeat) return; // a key held down from the loader's "Tap to start" doesn't press Continue too
       if (e.key === 'Escape' && themes) { e.preventDefault(); setThemes(false); }
       if (e.key === 'Enter' && !themes && !(e.target instanceof HTMLButtonElement) && !document.querySelector('.app > .panel, [role="alertdialog"]')) { e.preventDefault(); primary(); }
     };
@@ -85,12 +102,12 @@ export function TitleScreen({ onOpen }: { onOpen: (r: PanelRequest | null) => vo
   });
 
   return (
-    <div className="tt" data-screen={leaving ? 'leaving' : 'title'} role="dialog" aria-label={GAME_NAME}>
+    <div className="tt" data-screen="title" role="dialog" aria-label={GAME_NAME}>
       <div className="tt-glow" aria-hidden="true" />
       <header className="bar tt-bar">
         <span className="logo">{GAME_NAME}</span>
         <span className="url" aria-label={tx('Address: sign on', 'Alamat: masuk')}><b>flaunt.net</b><span className="mu">/ {tx('sign on', 'masuk')}</span></span>
-        <button type="button" className={`tool th ${themes ? 'on' : ''}`} aria-pressed={themes} onClick={() => setThemes(!themes)}>
+        <button type="button" className={`tool th ${themes ? 'on' : ''}`} aria-pressed={themes} onClick={() => setThemes(!themes || themesLeaving)}>
           <span className="knob"><span className="sw" /></span>
           <span className="tl">{tx('Theme', 'Tema')}</span>
         </button>
@@ -134,7 +151,7 @@ export function TitleScreen({ onOpen }: { onOpen: (r: PanelRequest | null) => vo
 
       {/* Theme: the bar's own button, as in the game. */}
       {themes && (
-        <div className="tt-pop win" role="dialog" aria-label={tx('Theme', 'Tema')}>
+        <div className={`tt-pop win ${themesLeaving ? 'is-leaving' : ''}`} role="dialog" aria-label={tx('Theme', 'Tema')}>
           {THEMES.map((t) => (
             <button key={t.id} type="button" className={`tt-theme ${ui.theme === t.id ? 'on' : ''}`} onClick={() => applyTheme(t.id)}>
               <span className={`tt-theme__sw ${TH_CLASS[t.id] ?? ''}`} />{t.name}

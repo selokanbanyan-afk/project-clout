@@ -15,6 +15,8 @@
    ───────────────────────────────────────────────────────────── */
 
 :root {
+  /* Mixed into a locked action's row to darken it, in bright and dark themes alike (ADR-079). */
+  --lock-shade: #0A1230;
   /* ── Surfaces and text (existing names) ─────────────────────── */
   --color-background: #8FAAFF;          /* flat fallback for the ground */
   --color-surface: #F8FAFF;             /* windows and panels */
@@ -78,6 +80,7 @@
   --color-world-room: #0B1A4A;          /* the mat behind the room */
   --room-aspect: 4 / 3;
   --room-max-width: 960px;
+  --color-tutorial-dark: rgba(6, 8, 24, 0.74); /* everything but the tutorial's next step */
   --color-scrim: rgba(11, 26, 74, 0.62);
   --color-backdrop: #A9B9F2;            /* solid backdrop behind full-screen panels */
 
@@ -191,14 +194,23 @@
   /* ── Motion (values in motion/motion.json) ──────────────────── */
   --motion-count: 400ms;                /* NEW: count-up, normal change */
   --motion-count-big: 900ms;            /* NEW */
-  --motion-chip: 1500ms;                /* NEW: change chip visible */
-  --motion-chip-big: 3000ms;            /* NEW */
+  --motion-chip: 2500ms;                /* NEW: change chip visible */
+  --motion-chip-big: 4000ms;            /* NEW */
   --motion-ring: 300ms;                 /* NEW */
   --motion-batch: 1000ms;               /* NEW: at most one chip per well per second */
-  --motion-sheet: 220ms;                /* NEW: sheets, popovers, menu: open */
-  --motion-sheet-close: 160ms;          /* NEW */
-  --motion-popover-close: 120ms;        /* NEW: popovers and the phone menu */
+  --motion-sheet: 320ms;                /* NEW: sheets, popovers, menu: open */
+  --motion-sheet-close: 240ms;          /* NEW */
+  --motion-popover-close: 160ms;        /* NEW: popovers and the phone menu */
   --motion-press: 80ms;                 /* NEW */
+  /* v0.9 transitions (the transitions audit, Dec 21; about 50% slower since ADR-076). JS timers: assets/ui/motion.json transitions_v09. */
+  --motion-scene: 500ms;                /* fade-through between front screens (title, cold open, creator, game, cutscenes) */
+  --motion-scene-out: 350ms;            /* the leaving half of a fade-through */
+  --motion-flow: 420ms;                 /* a day-flow card in, and one card cross-fading into the next */
+  --motion-flow-close: 270ms;           /* a day-flow card leaving */
+  --motion-screen: 420ms;               /* a full screen (Flaunt, Map, Team, Home) opening */
+  --motion-night: 1700ms;               /* sleep to morning: dark, moon to sun, the new day (a click skips it) */
+  --motion-tab: 220ms;                  /* tab content cross-fade inside a panel */
+  --motion-light-change: 900ms;         /* the Studio's light changing (night to morning) */
   --motion-ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);   /* NEW */
   --motion-ease-in: cubic-bezier(0.4, 0, 1, 1);        /* NEW */
   --motion-drift-a: 120s;               /* NEW: one 256 px loop of the tile layer = 2.1 px/s (max 3) */
@@ -796,9 +808,18 @@
 }
 
 /* Scene themes: the background is a 960×540 layered pixel picture at a whole-number scale,
-   anchored to the bottom centre. 2× (1920×1080 shows all of it); 3× on screens 2000×1100 or larger. */
-:root { --scene-scale: 2; }
-@media (min-width: 2000px) and (min-height: 1100px) { :root { --scene-scale: 3; } }
+   anchored to the bottom centre. 2× fills up to 1920×1080. Larger screens zoom in to the next whole
+   number that covers them, so the picture never ends before the screen's sides or top. What doesn't
+   fit is cropped, --scene-drop (a third) of it from the bottom, so wide screens keep the horizon. */
+:root { --scene-scale: 2; --scene-drop: 0px; }
+@media (min-width: 1921px) or (min-height: 1081px) { :root { --scene-scale: 3; --scene-drop: calc((1620px - 100vh) / 3); } }
+@media (min-width: 2881px) or (min-height: 1621px) { :root { --scene-scale: 4; --scene-drop: calc((2160px - 100vh) / 3); } }
+@media (min-width: 3841px) or (min-height: 2161px) { :root { --scene-scale: 5; --scene-drop: calc((2700px - 100vh) / 3); } }
+@media (min-width: 4801px) or (min-height: 2701px) { :root { --scene-scale: 6; --scene-drop: calc((3240px - 100vh) / 3); } }
+@media (min-width: 5761px) or (min-height: 3241px) { :root { --scene-scale: 8; --scene-drop: calc((4320px - 100vh) / 3); } }
+/* A phone in Desktop site mode, zoomed back to phone width (app/viewportFix.ts): the media queries above
+   still see the ~980 px desktop page, so keep the phone's own scale. */
+html[data-vp-zoom] { --scene-scale: 2; --scene-drop: 0px; }
 
 /* ── Gradients built from the colour roles ──────────────────────
    Declared on :root AND on every [data-theme] element, so they are
@@ -812,6 +833,163 @@
   --gradient-mat: linear-gradient(180deg, var(--color-mat-top), var(--color-mat));
   --gradient-well: linear-gradient(180deg, var(--color-well-top), var(--color-well));
   --gradient-green: linear-gradient(180deg, var(--color-green-highlight), var(--color-green-fill) 60%, var(--color-green-outline));
+}
+
+/* ── Light and Dark (v0.9): one plain colour behind the game, no scene and no pattern ── */
+[data-theme="light"] {
+  --color-background: #E8ECF2;
+  --color-surface: #F6F8FB;
+  --color-border: #7C8798;
+  --color-border-soft: #D3DAE4;
+  --color-text: #1B2230;
+  --color-text-muted: #4A5568;
+  --color-accent: #2459D6;
+  --color-accent-text: #FFFFFF;
+  --color-placeholder: #E9EDF3;
+  --color-fan-bg: #EEF9F7;
+  --color-hater-bg: #ECE6FF;
+  --color-world: #E8ECF2;
+  --color-world-room: #C9D2DF;
+  --color-scrim: rgba(20, 28, 44, 0.55);
+  --color-backdrop: #D3DAE4;
+  --color-surface-2: #E9EDF3;
+  --color-card: #FFFFFF;
+  --color-select: #2459D6;
+  --color-select-text: #FFFFFF;
+  --color-link: #1D4FC4;
+  --color-focus: #2459D6;
+  --color-focus-on-mat: #2459D6;
+  --color-focus-on-bar: #2459D6;
+  --color-focus-on-dialogbar: #2459D6;
+  --color-gain: #1D6B1D;
+  --color-loss: #B11C2B;
+  --color-loss-tint: #FBE3E5;
+  --color-green-fill: #4CC64C;
+  --color-green-highlight: #B4F2A6;
+  --color-green-outline: #2A8A2A;
+  --color-green-text: #1D6B1D;
+  --color-green-tint: #E2F6DF;
+  --color-green-ink: #06300A;
+  --color-primary: #2459D6;
+  --color-primary-dark: #1B45AB;
+  --color-primary-edge: #143682;
+  --color-primary-text: #FFFFFF;
+  --color-primary-glow: rgba(36, 89, 214, 0.35);
+  --color-primary-halo: rgba(36, 89, 214, 0.18);
+  --color-primary-tint: #E0E9FC;
+  --color-secondary: #FFFFFF;
+  --color-secondary-edge: #7C8798;
+  --color-secondary-text: #1B2230;
+  --color-titlebar-start: #FFFFFF;
+  --color-titlebar-end: #EDF1F6;
+  --color-titlebar-text: #1B2230;
+  --color-dialogbar-start: #FFFFFF;
+  --color-dialogbar-mid: #F6F8FB;
+  --color-dialogbar-end: #EDF1F6;
+  --color-dialogbar-text: #1B2230;
+  --color-chrome-top: #FFFFFF;
+  --color-chrome-mid: #F6F8FB;
+  --color-chrome-band: #EDF1F6;
+  --color-chrome-bottom: #F6F8FB;
+  --color-chrome-text: #1B2230;
+  --color-mat: #C9D2DF;
+  --color-mat-top: #D9E0EA;
+  --color-well: #FFFFFF;
+  --color-well-top: #F1F4F8;
+  --color-well-edge: #B4BECC;
+  --color-lcd: #1B2230;
+  --color-lcd-text: #DCE7FF;
+  --gradient-ground: linear-gradient(#E8ECF2, #E8ECF2);
+  --bg-light: linear-gradient(transparent, transparent);
+  --gloss: none;
+  --icon-row: 4;
+  --motion-drift-a: 1440s;
+  --motion-light: 26s;
+}
+[data-theme="dark"] {
+  --color-background: #15171C;
+  --color-surface: #1D2026;
+  --color-border: #8A93A3;
+  --color-border-soft: #353A44;
+  --color-text: #F2F4F8;
+  --color-text-muted: #B8C0CC;
+  --color-accent: #8AB4FF;
+  --color-accent-text: #0B1A33;
+  --color-placeholder: #15171C;
+  --color-fan: #3DF2E0;
+  --color-hater: #C79BFF;
+  --color-bot: #A6A6B0;
+  --color-fan-bg: #0E2E2B;
+  --color-hater-bg: #261A3D;
+  --color-bot-bg: #262A32;
+  --color-heat-calm: #2DD4BF;
+  --color-heat-buzzing: #FACC15;
+  --color-heat-hot: #FB923C;
+  --color-heat-danger: #F43F5E;
+  --color-rarity-common: #353A44;
+  --color-rarity-rare: #1E3A8A;
+  --color-rarity-epic: #5B21B6;
+  --color-world: #15171C;
+  --color-world-room: #0F1115;
+  --color-scrim: rgba(0, 0, 0, 0.72);
+  --color-backdrop: #0F1115;
+  --color-surface-2: #15171C;
+  --color-card: #262A32;
+  --color-select: #8AB4FF;
+  --color-select-text: #0B1A33;
+  --color-link: #9CC0FF;
+  --color-focus: #FFD866;
+  --color-focus-on-mat: #FFD866;
+  --color-focus-on-bar: #FFD866;
+  --color-focus-on-dialogbar: #FFD866;
+  --color-gain: #8CFF5A;
+  --color-loss: #FF7A95;
+  --color-loss-tint: #3A0F1A;
+  --color-green-fill: #7CFF3D;
+  --color-green-highlight: #D4FFB0;
+  --color-green-outline: #4CD41A;
+  --color-green-text: #8CFF5A;
+  --color-green-tint: #15300A;
+  --color-green-ink: #0C2600;
+  --color-primary: #8AB4FF;
+  --color-primary-dark: #5F92EE;
+  --color-primary-edge: #C4D9FF;
+  --color-primary-text: #0B1A33;
+  --color-primary-glow: rgba(138, 180, 255, 0.35);
+  --color-primary-halo: rgba(138, 180, 255, 0.18);
+  --color-primary-tint: #1C2A45;
+  --color-secondary: #262A32;
+  --color-secondary-edge: #8A93A3;
+  --color-secondary-text: #FFFFFF;
+  --color-titlebar-start: #2A2F38;
+  --color-titlebar-end: #20242B;
+  --color-titlebar-text: #FFFFFF;
+  --color-dialogbar-start: #2A2F38;
+  --color-dialogbar-mid: #262A32;
+  --color-dialogbar-end: #20242B;
+  --color-dialogbar-text: #F2F4F8;
+  --color-chrome-top: #2A2F38;
+  --color-chrome-mid: #262A32;
+  --color-chrome-band: #20242B;
+  --color-chrome-bottom: #20242B;
+  --color-chrome-text: #F2F4F8;
+  --color-mat: #0F1115;
+  --color-mat-top: #1D2026;
+  --color-well: #20242B;
+  --color-well-top: #15171C;
+  --color-well-edge: #4A515E;
+  --color-lcd: #0F1115;
+  --color-lcd-text: #C4D9FF;
+  --color-tag: rgba(0, 0, 0, 0.72);
+  --color-edge-highlight: #0F1115;
+  --color-shadow: rgba(0, 0, 0, 0.5);
+  --gradient-ground: linear-gradient(#15171C, #15171C);
+  --bg-light: linear-gradient(transparent, transparent);
+  --gloss: none;
+  --sheen: linear-gradient(180deg, rgba(255, 255, 255, 0.08), rgba(255, 255, 255, 0) 55%);
+  --icon-row: 6;
+  --motion-drift-a: 1800s;
+  --motion-light: 26s;
 }
 
 /* ── Added by the build (M9 import) ───────────────────────────
@@ -932,6 +1110,24 @@
   --color-action-text: #fff;
   --color-online: #5dff7a;
 }
+html[data-theme='light'], .th-light {
+  --color-plate: #dfe5ee;
+  --color-plate-light: #ffffff;
+  --color-plate-dark: #a3aebf;
+  --color-plate-text: #1b2230;
+  --color-action: #2459d6;
+  --color-action-dark: #143682;
+  --color-action-text: #fff;
+}
+html[data-theme='dark'], .th-dark {
+  --color-plate: #2a2f38;
+  --color-plate-light: #5a6373;
+  --color-plate-dark: #0f1115;
+  --color-plate-text: #f2f4f8;
+  --color-action: #8ab4ff;
+  --color-action-dark: #4c7fdc;
+  --color-action-text: #0b1a33;
+}
 html[data-theme='nebula'], .th-nebula {
   --color-plate: #5b4fc0;
   --color-plate-light: #8f84f0;
@@ -1025,3 +1221,7 @@ html[data-theme='cyber-sigil'], .th-sigil {
   --video-bar: rgba(255, 255, 255, .85);
   --video-bar-track: rgba(16, 8, 40, .35);
 }
+
+/* ── Mini-game pattern backdrop (Dec 21, draft): the light paper under the theme-tinted pattern
+   (flow/minigames/PackageGame.tsx). Light in every theme, like the mini-games' own cards. ── */
+:root { --color-backdrop-paper: #FFFFFF; }

@@ -17,7 +17,7 @@ import { getFollowers } from '../../game/selectors';
 import { formatCompact } from '../../utils/format';
 import { tx } from '../../text/language';
 
-export function AppearancePanel({ onOpen }: PanelProps) {
+export function AppearancePanel({ onOpen, onClose }: PanelProps) {
   const { theme, preview, motion } = useUiSettings();
   const { player } = useGameState();
   const followers = formatCompact(getFollowers(player));
@@ -25,7 +25,7 @@ export function AppearancePanel({ onOpen }: PanelProps) {
   useEffect(() => () => cancelPreview(), []);
   const previewName = THEMES.find((t) => t.id === preview)?.name;
 
-  const TH_CLASS: Record<string, string> = { nebula: 'th-nebula', 'netspace-classic': 'th-net th-classic', 'sugar-gloss-classic': 'th-sugar th-classic', 'cyber-sigil': 'th-sigil', 'sugar-gloss': 'th-sugar', 'night-terminal': 'th-term', nostalgic: 'th-nostalgic', aero: 'th-aero', metro: 'th-metro', crimson: 'th-crimson' };
+  const TH_CLASS: Record<string, string> = { light: 'th-light', dark: 'th-dark', nebula: 'th-nebula', 'netspace-classic': 'th-net th-classic', 'sugar-gloss-classic': 'th-sugar th-classic', 'cyber-sigil': 'th-sigil', 'sugar-gloss': 'th-sugar', 'night-terminal': 'th-term', nostalgic: 'th-nostalgic', aero: 'th-aero', metro: 'th-metro', crimson: 'th-crimson' };
 
   // Markup and classes are the design boards' Appearance panel (styles/e2.css).
   return (
@@ -54,9 +54,9 @@ export function AppearancePanel({ onOpen }: PanelProps) {
 
       <div className="applybar">
         <span className="txt">{previewName ? <>{tx('Trying', 'Mencoba')} <span className="pvname">{previewName}</span>. {tx('Press Apply to keep it.', 'Tekan Terapkan untuk memakainya.')}</> : tx('Pick a theme to try it on the whole screen.', 'Pilih tema untuk mencobanya di seluruh layar.')}</span>
-        <button type="button" className="btn sm" onClick={() => { cancelPreview(); onOpen(null); }}>{tx('Cancel', 'Batal')}</button>
+        <button type="button" className="btn sm" onClick={() => { cancelPreview(); (onClose ?? (() => onOpen(null)))(); }}>{tx('Cancel', 'Batal')}</button>
         {/* Apply becomes the primary only once another theme is previewed. */}
-        <button type="button" className={`btn sm ${preview ? 'pri' : 'off'}`} disabled={!preview} onClick={() => { applyTheme(); onOpen(null); }}>{tx('Apply', 'Terapkan')}</button>
+        <button type="button" className={`btn sm ${preview ? 'pri' : 'off'}`} disabled={!preview} onClick={() => { applyTheme(); (onClose ?? (() => onOpen(null)))(); }}>{tx('Apply', 'Terapkan')}</button>
       </div>
     </>
   );

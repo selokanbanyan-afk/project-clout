@@ -18,6 +18,14 @@ export const MONETISATION_FROM = 5_000;
  */
 export const FAME_PAY = { exponent: 0.4 };
 /**
+ * v0.9 (ADR-082): the everyday jobs (data/jobGrades.ts) become bigger versions of themselves as you
+ * climb, and pay this many times more, so a job never costs money at a high tier. Creator work
+ * (fame jobs, posts, deals) still pays better.
+ */
+export const JOB_PAY_BY_TIER: Record<TierName, number> = { Nobody: 1, Micro: 1, Rising: 1.4, Influencer: 5, Celebrity: 22, Icon: 88 };
+/** No job pays less than its slots' living costs × this: even a zero-star round (half pay) comes out ahead. */
+export const JOB_PAY_FLOOR = 2.1;
+/**
  * Ad revenue, video posts only (decided Dec 14: "only if you upload a video"):
  * dollars per 1,000 views, from 5K followers. Views come from the post's
  * likes, so a viral video pays more and a flop pays less.
@@ -25,6 +33,14 @@ export const FAME_PAY = { exponent: 0.4 };
 export const AD_REVENUE = { perThousandViews: 2 };
 /** Paid shout-outs pay the larger of their base fee and this much per follower. */
 export const SHOUTOUT_PAY_PER_FOLLOWER = 0.012;
+
+/**
+ * v0.9 (ADR-082): royalties. Old posts keep earning a little every night, from MONETISATION_FROM on, to
+ * help with the living costs of a bigger life. A share of the day's living costs: `from` on entering a
+ * tier, up to `to` on the edge of the next one. Always under 1: the rest, the home and the team still
+ * need a day's work.
+ */
+export const ROYALTIES = { from: 0.4, to: 0.6 };
 
 // ── Brand contracts (decided Dec 14: passive earnings with goals) ──
 export const CONTRACTS = {

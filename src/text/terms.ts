@@ -100,6 +100,8 @@ const ID: Record<string, string> = {
   Wiping: 'Mengelap', Dancing: 'Menari', 'Dumbbell curl': 'Angkat dumbel',
   // Mini-game mastery
   Bronze: 'Perunggu', Gold: 'Emas',
+  // Personalities
+  Hype: 'Heboh', Proud: 'Gengsian', Chaotic: 'Kacau', Gentle: 'Lembut', Blunt: 'Blak-blakan', Cocky: 'Pede', Shy: 'Pemalu', Steady: 'Kalem',
 };
 
 /** What to show for a word the code uses as an id. */

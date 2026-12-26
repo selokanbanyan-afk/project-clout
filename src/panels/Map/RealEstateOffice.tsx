@@ -21,7 +21,8 @@ import { moveCost, moveHome, resaleValue } from '../../game/home';
 import { lightFor, useSceneApi, type PlaceSpec } from '../../world/scene';
 import { SceneView, type ActorSpec } from '../../world/SceneView';
 import { formatMoney } from '../../utils/format';
-import { Fact, Gel, Glass, Pill, ShopHeader, money } from './shopKit';
+import { Fact, Gel, Glass, Pill, ShopHeader, money, ShopScene, StoreViewButton } from './shopKit';
+import { STORE_SCENE } from '../../data/sceneMap';
 
 const homePic = (id: string): string | undefined => (SHOP_PICTURES.homes as Record<string, string>)[id];
 const PERK_ICON: Record<string, IconName> = { photo: 'style', video: 'play', quiet: 'sleep' };
@@ -40,6 +41,7 @@ export function RealEstateOffice({ onBack }: { onBack: () => void }) {
   const motion = useUiSettings().motion !== 'off';
   const current = findHome(state.owned.homeId);
   const [picked, setPicked] = useState<string>(() => (LISTINGS.find((h) => h.tier === current.tier + 1) ?? current).id);
+  const [browsing, setBrowsing] = useState(true);
   const [perk, setPerk] = useState<'all' | 'photo' | 'video' | 'quiet'>('all');
   const h = LISTINGS.find((x) => x.id === picked) ?? current;
   const live = h.id === current.id;
@@ -66,7 +68,7 @@ export function RealEstateOffice({ onBack }: { onBack: () => void }) {
 
   const diff = (a: number, b: number, unit = '') => (a === b ? null : <span className={`${a > b ? 'cs-gain' : 'cs-loss'} cs-sm`}> {a > b ? '+' : '−'}{Math.abs(a - b)}{unit}</span>);
   const slotFact = (n: number, icon: IconName, label: string, was: number) => (
-    <div className="cs-fact cs-slotfact"><div className="cs-row"><Icon name={icon} size={18} /><b>{n}</b>{diff(n, was)}</div><small>{label}</small></div>
+    <div className="cs-fact cs-slotfact"><small>{label}</small><div className="cs-row"><Icon name={icon} size={18} /><b>{n}</b>{diff(n, was)}</div></div>
   );
   const capPct = (t: number) => Math.round(homeBonusCap(t) * 100);
 
@@ -77,10 +79,18 @@ export function RealEstateOffice({ onBack }: { onBack: () => void }) {
       </ShopHeader>
       <div className="cs-main">
         <div className="cs-win cs-left cs-wide">
-          <div className="cs-stage">
-            <SceneView place={place} actors={actors} motion={motion} label={h.name} fit="cover" />
-            <div className="cs-over" style={{ right: 12, top: 12 }}><Glass>Tier {h.tier}</Glass></div>
-          </div>
+          {/* The office itself until the player picks a home; then a walk around that home. */}
+          {browsing ? (
+            <ShopScene place={STORE_SCENE.realestate} label={tx('You in the real-estate office', 'Kamu di kantor properti')}>
+              <div className="cs-over" style={{ left: 12, top: 12 }}><Glass icon="home">{tx('Pick a home to look around', 'Pilih rumah untuk melihat isinya')}</Glass></div>
+            </ShopScene>
+          ) : (
+            <div className="cs-stage">
+              <SceneView place={place} actors={actors} motion={motion} label={h.name} fit="cover" />
+              <div className="cs-over" style={{ left: 12, top: 12 }}><Glass>Tier {h.tier}</Glass></div>
+              <StoreViewButton onClick={() => setBrowsing(true)} />
+            </div>
+          )}
           <div className="cs-body" style={{ gap: 8 }}>
             <div className="cs-row">
               <h2>{h.name}</h2>
@@ -88,12 +98,13 @@ export function RealEstateOffice({ onBack }: { onBack: () => void }) {
               <span className="cs-sp" /><span className="cs-num" style={{ fontSize: 19 }}>{money(h.price)}</span>
             </div>
             {h.blurb && <div className="cs-mu cs-sm">{h.blurb}</div>}
-            <div className="cs-row cs-wrap">
+            {/* One grid: four slot counts on the first row, three money facts on the second, every box the same height. */}
+            <div className="cs-facts">
               {slotFact(s.furniture, 'home', tx('Furniture', 'Furnitur'), now.furniture)}
               {slotFact(s.niche, 'star', 'Niche', now.niche)}
               {slotFact(s.signature, 'upgrades', tx('Signature', 'Andalan'), now.signature)}
               {slotFact(s.pet, 'heart', tx('Pets', 'Peliharaan'), now.pet)}
-              <Fact label={tx('Home bonus up to', 'Bonus maks.')}><b>{capPct(h.tier)}%</b>{diff(capPct(h.tier), capPct(current.tier), '%')}</Fact>
+              <Fact label={tx('Bonus cap', 'Bonus maks.')}><b>{capPct(h.tier)}%</b>{diff(capPct(h.tier), capPct(current.tier), '%')}</Fact>
               <Fact label={tx('Cost a day', 'Biaya per hari')}><b>{money(h.dailyCost)}</b>{!live && <span className="cs-mu cs-sm"> {tx('now', 'kini')} {money(current.dailyCost)}</span>}</Fact>
               <Fact label={tx('Property tax', 'Pajak properti')}><b>{tax(h)}%</b></Fact>
             </div>
@@ -101,7 +112,7 @@ export function RealEstateOffice({ onBack }: { onBack: () => void }) {
               <div className="cs-row" style={{ gap: 8, alignItems: 'stretch' }}>
                 <div className="cs-sm" style={{ width: 70, display: 'flex', alignItems: 'center', lineHeight: 1.15 }}>{tx('Same tier', 'Tier yang sama')}</div>
                 {same.map((q) => (
-                  <button key={q.id} type="button" className="cs-it cs-samecard" onClick={() => setPicked(q.id)}>
+                  <button key={q.id} type="button" className="cs-it cs-samecard" onClick={() => { setBrowsing(false); setPicked(q.id); }}>
                     <span className="cs-crop"><img alt="" src={`${import.meta.env.BASE_URL}shops/${homePic(q.id)}`} /></span>
                     <span>{q.name}<br /><span className="cs-num" style={{ fontSize: 12 }}>{money(q.price)}</span></span>
                   </button>
@@ -113,12 +124,12 @@ export function RealEstateOffice({ onBack }: { onBack: () => void }) {
                 <div className="cs-row cs-sum">
                   <div>{tx('New home', 'Rumah baru')}<br /><span className="cs-num">{money(h.price)}</span></div>
                   <span className="cs-num">−</span>
-                  <div>{tx('Sell', 'Jual')} {current.name}<br /><span className="cs-num">{formatMoney(back)}</span></div>
+                  <div title={`${tx('Sell', 'Jual')} ${current.name}`}>{tx('Sell yours', 'Jual rumahmu')}<br /><span className="cs-num">{formatMoney(back)}</span></div>
                   <span className="cs-num">=</span>
                   <div>{cost >= 0 ? tx('You pay', 'Kamu bayar') : tx('You get back', 'Kamu dapat')}<br /><span className="cs-num" style={{ fontSize: 16 }}>{formatMoney(Math.abs(cost))}</span></div>
                 </div>
               )}
-              <Gel onClick={confirmMove} disabled={live || cost > state.player.money}>{live ? tx('You live here', 'Rumahmu') : cost > 0 ? <>{tx('Move in', 'Pindah')} <b>{formatMoney(cost)}</b></> : tx('Move in', 'Pindah')}</Gel>
+              <Gel onClick={confirmMove} disabled={live || cost > state.player.money} cost={live ? undefined : cost}>{live ? tx('You live here', 'Rumahmu') : cost > 0 ? <>{tx('Move in', 'Pindah')} <b>{formatMoney(cost)}</b></> : tx('Move in', 'Pindah')}</Gel>
             </div>
           </div>
         </div>
@@ -131,14 +142,14 @@ export function RealEstateOffice({ onBack }: { onBack: () => void }) {
             <div className="cs-scr">
               <div className="cs-grid cs-auto" style={{ ['--cell' as string]: '150px' }}>
                 {list.map((q) => (
-                  <button key={q.id} type="button" className={`cs-it ${q.id === h.id ? 'cs-sel' : ''}`} aria-pressed={q.id === h.id} onClick={() => setPicked(q.id)}>
+                  <button key={q.id} type="button" className={`cs-it ${q.id === h.id ? 'cs-sel' : ''}`} aria-pressed={q.id === h.id} onClick={() => { setBrowsing(false); setPicked(q.id); }}>
                     <span className="cs-crop cs-homepic">
                       <img alt="" src={`${import.meta.env.BASE_URL}shops/${homePic(q.id)}`} />
                       {q.perk && <span className="cs-corner"><Glass icon={PERK_ICON[q.perk.kind]} className="cs-perk">{perkShort(q)}</Glass></span>}
                     </span>
                     <div className="cs-nm">{q.name}</div>
                     <div className="cs-ft">
-                      {q.id === current.id ? <span className="cs-pr cs-inuse">{tx('You live here', 'Rumahmu')}</span> : <span className="cs-pr">{money(q.price)}</span>}
+                      {q.id === current.id ? <span className="cs-pr cs-inuse">{tx(tx('You live here', 'Rumahmu'), 'Rumahmu')}</span> : <span className="cs-pr">{money(q.price)}</span>}
                       <span className="cs-sp" /><span className="cs-mu" style={{ fontSize: 10.5 }}>${q.dailyCost.toLocaleString('en-US')}{tx('/day', '/hari')}</span>
                     </div>
                   </button>

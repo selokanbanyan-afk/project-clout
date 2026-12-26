@@ -5,15 +5,16 @@
 // their own browser key, OUTSIDE the save (save format v4 is
 // unchanged), so every save opens in the player's theme.
 //
-//   - Theme: ten (Nebula replaced Netspace, Dec 17), all available from the start (theme acquisition is
+//   - Theme: twelve (Light and Dark are plain, v0.9; Nebula replaced Netspace, Dec 17), all available from the start (theme acquisition is
 //     deferred, S4). Nostalgic is the default (Dec 16). Netspace Classic
 //     and Sugar Gloss Classic are the calmer original looks: the same
 //     colours with the boards' drifting patterns and no scene.
 //   - Motion: full · reduced · off. Until the player picks one, every
 //     player starts on Full, whatever the device (lead, Dec 18; it used
 //     to follow the device: reduced-motion or a phone → Reduced).
-//     Reduced still plays the story's cutscenes in full; only Off
-//     stills them (story/ColdOpen.tsx).
+//     Cutscenes (the story, tier and milestone moments, event and
+//     hangout scenes) always play in full, on every setting and
+//     device (ADR-082). This setting is for the background and the UI.
 //
 // Both are applied as attributes on <html> (data-theme, data-motion);
 // tokens.css and theme-e.css do the rest. A theme can be PREVIEWED
@@ -24,6 +25,9 @@ import { useSyncExternalStore } from 'react';
 import { LANGUAGE, tx } from '../text/language';
 
 export const THEMES = [
+  // v0.9: the two plain ones, one colour behind the game.
+  { id: 'light', name: tx('Light', 'Terang'), note: tx('Plain light gray, no picture. Blue buttons.', 'Abu-abu terang polos, tanpa gambar. Tombol biru.') },
+  { id: 'dark', name: tx('Dark', 'Gelap'), note: tx('Plain dark gray, no picture. Easy on the eyes.', 'Abu-abu gelap polos, tanpa gambar. Nyaman di mata.') },
   // Dec 17: Nebula replaces Netspace (dark theme candidates). Netspace's colours stay as Netspace Classic.
   { id: 'nebula', name: 'Nebula', note: tx('Deep space, a ringed planet and a passing comet. Violet, lime and pink.', 'Luar angkasa, planet bercincin, dan komet lewat. Ungu, lime, dan pink.') },
   { id: 'netspace-classic', name: 'Netspace Classic', note: tx('The original. Sky blue patterns, no scene.', 'Versi asli. Motif biru langit, tanpa latar.') },
@@ -44,8 +48,8 @@ export const DEFAULT_THEME: ThemeId = 'nostalgic';
 
 export const MOTION_OPTIONS = [
   { id: 'full', name: tx('Full', 'Penuh'), note: tx('The background moves, and screens slide in', 'Latar bergerak, dan layar meluncur masuk') },
-  { id: 'reduced', name: tx('Reduced', 'Sedikit'), note: tx('Only clouds and light move, slowly. Cutscenes still play in full', 'Cuma awan dan cahaya yang bergerak pelan. Cutscene tetap penuh') },
-  { id: 'off', name: tx('Off', 'Mati'), note: tx('Nothing moves, and screens switch at once', 'Tidak ada yang bergerak, dan layar langsung berganti') },
+  { id: 'reduced', name: tx('Reduced', 'Sedikit'), note: tx('Only clouds and light move, slowly. Numbers change at once', 'Cuma awan dan cahaya yang bergerak pelan. Angka langsung berganti') },
+  { id: 'off', name: tx('Off', 'Mati'), note: tx('Nothing moves, and screens switch at once. Cutscenes still play', 'Tidak ada yang bergerak, dan layar langsung berganti. Cutscene tetap diputar') },
 ] as const;
 export type MotionSetting = (typeof MOTION_OPTIONS)[number]['id'];
 

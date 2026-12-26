@@ -8,6 +8,7 @@ import { traitValue } from '../data/traits';
 import { COLLAB, RIVAL_FAN_EVENT_CHANCE } from '../config/flauntConfig';
 import { BOND_SET, LIKE_BOND } from '../config/socialConfig';
 import { addBond, bondScore, isMutual, rivalPerson, roleOf } from './social';
+import { lean, voice } from './personality';
 import { COLLAB_NO, COLLAB_YES } from '../data/inboxLines';
 import { sendMessage } from './inbox';
 import { findCreator, findOffer } from '../data/creators';
@@ -72,6 +73,9 @@ export function collabOdds(state: GameState, creatorId: string): { allowed: bool
   const friend = points >= BOND_SET.collab;
   if (!friend && !isMutual(state, creatorId)) return { allowed: false, decline: 1, reason: tx('Needs Mutual or Friend', 'Butuh Mutual atau Teman'), lock: tx('Needs Mutual or Friend', 'Butuh Mutual atau Teman') };
   if (state.flaunt.collabAskedOn[creatorId] === state.player.day) return { allowed: false, decline: 1, reason: tx('Already asked today', 'Udah diajak hari ini'), lock: tx('Asked today', 'Udah diajak hari ini') };
+  const done = state.flaunt.collabedOn ?? {};
+  const again = Math.max((done[creatorId] ?? -Infinity) + COLLAB.againDays, Math.max(-Infinity, ...Object.values(done)) + COLLAB.everyDays);
+  if (again > state.player.day) return { allowed: false, decline: 1, reason: tx(`Again on Day ${again}`, `Bisa lagi Hari ${again}`), lock: tx(`Day ${again}`, `Hari ${again}`) };
   const band = getHeatBand(state.player);
   const followers = Math.max(1, getFollowers(state.player));
   const haterShare = state.player.haters / followers;
@@ -80,7 +84,7 @@ export function collabOdds(state: GameState, creatorId: string): { allowed: bool
   if (haterShare >= COLLAB.impossibleHaterShare) return { allowed: false, decline: 1, reason: tx('Your comments are too hostile. Nobody will collab.', 'Komentarmu terlalu panas. Nggak ada yang mau collab.') };
   // M11 S4: the partner says yes (outside Danger).
   if (state.social.romance?.partner === creatorId) return { allowed: true, decline: 0, reason: '' };
-  const decline = Math.min(1, (friend ? COLLAB.declineFriend : COLLAB.declineMutual) + COLLAB.heatAdds[band] + Math.max(0, haterShare - COLLAB.haterShareFrom) * COLLAB.haterShareWeight);
+  const decline = Math.min(1, (friend ? COLLAB.declineFriend : COLLAB.declineMutual) / lean(creatorId, 'collab') + COLLAB.heatAdds[band] + Math.max(0, haterShare - COLLAB.haterShareFrom) * COLLAB.haterShareWeight);
   return { allowed: true, decline, reason: '' };
 }
 
@@ -96,10 +100,10 @@ export function requestCollab(creatorId: string): void {
       const friend = bondScore(state, creatorId) >= BOND_SET.collab;
       // Friends only decline with a good reason; the player's Heat or haters are the usual one.
       const why = band === 'Danger' ? 'danger' : band === 'Hot' ? 'hot' : state.player.haters / Math.max(1, getFollowers(state.player)) > COLLAB.haterShareFrom ? 'haters' : friend ? 'booked' : 'unsure';
-      const next = sendMessage({ ...state, flaunt: { ...state.flaunt, collabAskedOn: asked } }, creatorId, 'collabNo', COLLAB_NO[why]);
+      const next = sendMessage({ ...state, flaunt: { ...state.flaunt, collabAskedOn: asked } }, creatorId, 'collabNo', voice(creatorId, why === 'booked' || why === 'unsure' ? why : 'noisy', COLLAB_NO[why]));
       return { ...next, toast: tx(`${creator.handle} answered in your Inbox.`, `${creator.handle} udah balas di Inbox.`) };
     }
-    const next = sendMessage({ ...state, flaunt: { ...state.flaunt, collabAskedOn: asked, collab: { creatorId, untilDay: state.player.day + COLLAB.validDays } } }, creatorId, 'collabYes', COLLAB_YES);
+    const next = sendMessage({ ...state, flaunt: { ...state.flaunt, collabAskedOn: asked, collab: { creatorId, untilDay: state.player.day + COLLAB.validDays } } }, creatorId, 'collabYes', voice(creatorId, 'collabYes', COLLAB_YES));
     return { ...next, toast: tx(`${creator.handle} said yes! Start the collab from Action.`, `${creator.handle} mau! Mulai collab-nya dari Action.`) };
   });
 }

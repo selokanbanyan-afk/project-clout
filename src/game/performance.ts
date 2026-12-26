@@ -45,7 +45,7 @@ import {
   REACH_CAPS,
   REACH_CHANCES,
   REACH_FOLLOWERS_MULT,
-  REACH_MODIFIERS,
+  REACH_MODIFIERS, DANGER_REACH,
   SOUND,
   STAR_SHARES,
   TONE,
@@ -73,7 +73,14 @@ import { findLocation, trendPlaces } from '../data/locations';
 import { findNiche, hybridTag } from '../data/niches';
 import { findTrait, traitValue } from '../data/traits';
 import { findCreator } from '../data/creators';
-import { PARTNER_EFFECT } from '../config/socialConfig';
+import { FAVOUR, PARTNER_EFFECT } from '../config/socialConfig';
+import { CARRY, SLOT_MOOD } from '../config/slotConfig';
+import { RIVAL_MOVE } from '../config/outingConfig';
+import { NIGHT_WORDS, SLOT_MOODS } from '../data/slots';
+import { liveFavour, rivalPerson } from './social';
+import { beatsRival } from './rivalMove';
+import { carriesSeries, partFor, partProblem, seriesReach } from './series';
+import { carryFor, carryName, moodFor } from './slots';
 import { TOPIC_HEAT, findTrend } from '../data/trends';
 import type { Rng } from './rng';
 import { calendar, getFollowers, getTier, getHeatBand, outfitStyles, tierProgress, undressedHeat } from './selectors';
@@ -135,6 +142,8 @@ export type Assessment = {
 
 export type PostOutcome = {
   reach: Reach;
+  /** ADR-087: posted at Night: it flopped or flew. */
+  night?: 'fly' | 'flop';
   likesFinal: number;
   views?: number;
   fans: number;
@@ -366,6 +375,15 @@ export function partnerEffect(state: GameState, contentId: string) {
   return { partner, reach, band: PARTNER_EFFECT.byBand[partner.repBand] };
 }
 
+/** v0.9 (ADR-086): a friend's raid on this livestream: their viewers find you, by their size against yours. */
+export function raidEffect(state: GameState, contentId: string): { name: string; reach: number } | null {
+  const raid = contentId === 'livestream' ? liveFavour(state, 'raid') : undefined;
+  const who = raid && findCreator(raid.who);
+  if (!who) return null;
+  const theirs = state.flaunt.creators[who.id]?.followers ?? 0;
+  return { name: who.handle, reach: Math.min(FAVOUR.raid.max, 1 + (FAVOUR.raid.weight * theirs) / Math.max(1, getFollowers(state.player))) };
+}
+
 export function assessPost(state: GameState, contentId: string, options: ComposerOptions, mode: PostMode): Assessment {
   const content = findContent(contentId) ?? CONTENT[0];
   const player = state.player;
@@ -404,7 +422,8 @@ export function assessPost(state: GameState, contentId: string, options: Compose
   const fLocation = location.reach !== 1 ? add({ id: 'location', label: location.name, value: location.reach, acts: 'discovery' }) : 1;
   // Post fatigue (v0.5, decided Dec 15): each post after the first today reaches fewer new people.
   const postsToday = playerPosts(state).filter((p) => p.day === player.day && p.kind !== 'headline' && p.kind !== 'work').length;
-  const fFatigue = postsToday ? add({ id: 'fatigue', label: tx(`Post ${postsToday + 1} today: people are tired`, `Post ke-${postsToday + 1} hari ini: penonton bosan`), value: POST_FATIGUE[Math.min(POST_FATIGUE.length - 1, postsToday)], acts: 'discovery' }) : 1;
+  // ADR-086: a friend's second wind: this post counts as the day's first.
+  const fFatigue = postsToday && !liveFavour(state, 'pep') ? add({ id: 'fatigue', label: tx(`Post ${postsToday + 1} today: people are tired`, `Post ke-${postsToday + 1} hari ini: penonton bosan`), value: POST_FATIGUE[Math.min(POST_FATIGUE.length - 1, postsToday)], acts: 'discovery' }) : 1;
   // Milestone 5: the home (placed furniture, niche items, signature pieces, the listing's perk) and an Editor lift quality.
   const homeLift = homeFactor(state, content.id);
   const fHome = homeLift !== 1 ? add({ id: 'home', label: tx('Your home (furniture, niche pieces, perk)', 'Rumahmu (furnitur, barang niche, bonus)'), value: homeLift, acts: 'discovery' }) : 1;
@@ -412,6 +431,24 @@ export function assessPost(state: GameState, contentId: string, options: Compose
   const fEditor = editorLift !== 1 ? add({ id: 'editor', label: tx('Your editor', 'Editormu'), value: editorLift, acts: 'discovery' }) : 1;
   const partner = partnerEffect(state, content.id);
   const fPartner = partner && partner.reach !== 1 ? add({ id: 'partner', label: `${tx('Collab with', 'Collab bareng')} ${partner.partner.handle}`, value: partner.reach, acts: 'discovery' }) : 1;
+  const raid = raidEffect(state, content.id);
+  const fRaid = raid ? add({ id: 'raid', label: tx(`${raid.name}'s raid`, `Raid dari ${raid.name}`), value: raid.reach, acts: 'discovery' }) : 1;
+
+  // ADR-087: Prime time, and what the last action left (still in work clothes, a friend in the picture).
+  const mood = moodFor(state, 'content');
+  const fSlot = mood === 'Evening' ? add({ id: 'slot', label: `${term('Evening')}: ${SLOT_MOODS.Evening.name}`, value: SLOT_MOOD.reach, acts: 'discovery' }) : 1;
+  const carry = carryFor(state, 'content', mode.kind === 'manual');
+  const carryReach = carry?.kind === 'uniform' ? CARRY.uniform.reach : carry?.kind === 'friend' ? CARRY.friend.reach : 1;
+  const fCarry = carry && carryReach !== 1 ? add({ id: 'carry', label: carryName(carry), value: carryReach, acts: 'discovery' }) : 1;
+
+  // ADR-089: there before the rival, and the part of a series people waited for.
+  const fFirst = carriesSeries(content) && beatsRival(state, options.location) ? add({ id: 'first', label: tx(`There before ${rivalPerson(state).name}`, `Duluan dari ${rivalPerson(state).name}`), value: RIVAL_MOVE.beatReach, acts: 'discovery' }) : 1;
+  const part = carriesSeries(content) ? partFor(state, options) : undefined;
+  const partLift = part && !partProblem(state, part, options) ? seriesReach(state, part.part) : 1;
+  const fSeries = partLift !== 1 ? add({ id: 'series', label: tx(`Part ${part!.part} of 3`, `Bagian ${part!.part} dari 3`), value: partLift, acts: 'discovery' }) : 1;
+
+  // ADR-090: Hot Heat gets you noticed (the chances below); in Danger the feed hides you.
+  const fDanger = getHeatBand(player) === 'Danger' ? add({ id: 'danger', label: tx('Danger Heat: the feed hides you', 'Heat Bahaya: feed nyembunyiin kamu'), value: DANGER_REACH, acts: 'discovery' }) : 1;
 
   // Content, tone and sound act on the whole post.
   const fContent = content.likes !== 1 ? add({ id: 'content', label: content.name, value: content.likes, acts: 'all' }) : content.likes;
@@ -429,7 +466,7 @@ export function assessPost(state: GameState, contentId: string, options: Compose
 
   const fans = player.fans;
   const followerPart = fans * followerReach(followers) * FAN_LIKE_RATE;
-  const discoveryPart = discoveryBaseLikes(followers) * fAffinity * fEquipment * fGrade * fRepeat * fTrend * fLocation * fHome * fEditor * fHybrid * fTrait * fFatigue * fPartner;
+  const discoveryPart = discoveryBaseLikes(followers) * fAffinity * fEquipment * fGrade * fRepeat * fTrend * fLocation * fHome * fEditor * fHybrid * fTrait * fFatigue * fPartner * fRaid * fSlot * fCarry * fFirst * fSeries * fDanger;
   const whole = fContent * fTone * fSound * fEngagement * fBuzz;
   const likes = (followerPart + discoveryPart) * whole;
   const newFollowers = discoveryPart * followerConversion(followers) * content.fans * followerBonus * rebuilding * fTone * fEngagement * fBuzz;
@@ -437,10 +474,13 @@ export function assessPost(state: GameState, contentId: string, options: Compose
 
   let haterShare = BASE_HATER_SHARE + tone.haterShift + (repeated ? OUTFIT_REPEAT.haterShift : 0);
   haterShare = clamp(haterShare * (content.haters / Math.max(0.1, content.fans)) ** 0.25 + (partner?.band?.haterShift ?? 0), HATER_SHARE_LIMITS);
+  if (carry?.kind === 'notes') haterShare = clamp(haterShare * CARRY.notes.haters, HATER_SHARE_LIMITS);
 
   const share = shareRange(mode);
-  const lo = share[0] * LUCK[0];
-  const hi = share[1] * LUCK[1];
+  // ADR-087: at Night a post flops or flies, so its range is wide.
+  const wild = mood === 'Night' ? SLOT_MOOD.night : undefined;
+  const lo = share[0] * (wild ? wild.flop[0] : LUCK[0]);
+  const hi = share[1] * (wild ? wild.fly[1] : LUCK[1]);
   const range = {
     likes: [Math.round(likes * lo), Math.round(likes * hi)] as [number, number],
     fans: [Math.round(newFollowers * lo * (1 - haterShare)), Math.round(newFollowers * hi * (1 - haterShare))] as [number, number],
@@ -452,13 +492,14 @@ export function assessPost(state: GameState, contentId: string, options: Compose
   let mult = 1;
   if (trend.rides) mult *= REACH_MODIFIERS.trend;
   if (options.tone === 'spicy') mult *= REACH_MODIFIERS.spicy;
-  if (['Hot', 'Danger'].includes(getHeatBand(player))) mult *= REACH_MODIFIERS.hotOrDanger;
+  if (getHeatBand(player) === 'Hot') mult *= REACH_MODIFIERS.hot;
   mult *= NICHE_REACH_MULT[primary.name] ?? 1;
   const starLow = mode.kind === 'manual' && mode.stars === 3 ? REACH_MODIFIERS.threeStar : 1;
   const starHigh = mode.kind === 'manual' && (mode.stars === 3 || mode.stars === undefined) ? REACH_MODIFIERS.threeStar : 1;
   const chance = (base: number, cap: number, s: number) => Math.min(cap, base * mult * s);
+  const crowd = carry?.kind === 'high' ? CARRY.high.popular : 1;
   const chances = {
-    popular: [chance(REACH_CHANCES.popular, REACH_CAPS.popular, starLow), chance(REACH_CHANCES.popular, REACH_CAPS.popular, starHigh)] as [number, number],
+    popular: [chance(REACH_CHANCES.popular, REACH_CAPS.popular, starLow * crowd), chance(REACH_CHANCES.popular, REACH_CAPS.popular, starHigh * crowd)] as [number, number],
     viral: [chance(REACH_CHANCES.viral, REACH_CAPS.viral, starLow), chance(REACH_CHANCES.viral, REACH_CAPS.viral, starHigh)] as [number, number],
     mega: [chance(REACH_CHANCES.mega, REACH_CAPS.mega, starLow), chance(REACH_CHANCES.mega, REACH_CAPS.mega, starHigh)] as [number, number],
   };
@@ -467,7 +508,9 @@ export function assessPost(state: GameState, contentId: string, options: Compose
   const heat: HeatEntry[] = [];
   const heatMult = (t: TroubleType) => (NICHE_HEAT_MULT[primary.name]?.all ?? 1) * (NICHE_HEAT_MULT[primary.name]?.[t] ?? 1);
   if (options.tone === 'spicy') heat.push({ points: Math.round(TONE.spicy.heat * heatMult(TONE.spicy.trouble)), trouble: TONE.spicy.trouble, label: tx('Spicy caption', 'Caption Spicy') });
-  if (location.heat) heat.push({ points: Math.round(location.heat.points * heatMult(location.heat.trouble)), trouble: location.heat.trouble, label: location.name });
+  // ADR-086: with a friend's pass, the landmark's guard looks the other way.
+  const passed = location.id === 'landmark' && Boolean(liveFavour(state, 'pass'));
+  if (location.heat && !passed) heat.push({ points: Math.round(location.heat.points * heatMult(location.heat.trouble)), trouble: location.heat.trouble, label: location.name });
   if (music) heat.push({ points: Math.round(SOUND.heat * heatMult(SOUND.trouble)), trouble: SOUND.trouble, label: tx('Trending sound', 'Sound yang lagi tren') });
   // v0.5: some topics carry Heat (a harsh prank burns).
   const topicHeat = options.topic && content.options.includes('topic') ? TOPIC_HEAT[options.topic] : undefined;
@@ -480,7 +523,7 @@ export function assessPost(state: GameState, contentId: string, options: Compose
   const bare = undressedHeat(state);
   if (bare) heat.push(bare);
 
-  const tags = [`content:${content.id}`, ...(location.tag ? [location.tag] : []), ...(music ? [SOUND.tag] : []), ...(repeated ? ['outfit:repeated'] : [])];
+  const tags = [`content:${content.id}`, ...(location.tag && !passed ? [location.tag] : []), ...(music ? [SOUND.tag] : []), ...(repeated ? ['outfit:repeated'] : [])];
 
   return {
     content,
@@ -515,11 +558,16 @@ export function rollPost(state: GameState, contentId: string, options: ComposerO
   const reach: Reach = r < c.mega[0] ? 'mega' : r < c.mega[0] + c.viral[0] ? 'viral' : r < c.mega[0] + c.viral[0] + c.popular[0] ? 'popular' : 'ordinary';
 
   // Luck inside the range.
-  const luck = LUCK[0] + rng() * (LUCK[1] - LUCK[0]);
+  const roll = rng();
+  // ADR-087: at Night, the lower half of the roll flops and the upper half flies.
+  const night = moodFor(state, 'content') === 'Night' ? (roll < 0.5 ? 'flop' : 'fly') : undefined;
+  const [from, to] = night ? SLOT_MOOD.night[night] : LUCK;
+  const luck = from + (night ? (roll * 2) % 1 : roll) * (to - from);
+  if (night) factors.push({ id: 'slot', label: NIGHT_WORDS[night], value: round2(luck), acts: 'all' });
   const ordinaryLikes = a.expected.likes * share * luck;
   let newFollowers = a.expected.newFollowers * share * luck;
   let likesFinal = ordinaryLikes;
-  let haterShare = a.expected.haterShare;
+  let haterShare = night === 'flop' ? clamp(a.expected.haterShare + SLOT_MOOD.night.flopHaters, HATER_SHARE_LIMITS) : a.expected.haterShare;
 
   if (reach === 'popular') {
     likesFinal = ordinaryLikes * POPULAR_LIKES_MULT;
@@ -555,6 +603,7 @@ export function rollPost(state: GameState, contentId: string, options: ComposerO
     fans,
     haters,
     comments,
+    night,
     heat: a.heat,
     tags: [...a.tags, ...(a.trend.rides ? [`trend:${a.trend.tag.toLowerCase()}`] : [])],
     share,

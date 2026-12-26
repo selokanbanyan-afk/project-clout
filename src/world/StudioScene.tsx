@@ -17,7 +17,7 @@
 //   and App decides (Bible 4.7).
 // ─────────────────────────────────────────────────────────────
 
-import { useMemo } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { EQUIPMENT_LINES } from '../data/equipment';
 import { homeDrawing, type HomeDef } from '../data/homes';
 import { poseName } from '../data/look';
@@ -32,11 +32,12 @@ import type { StudioPreview } from '../app/studioPreview';
 import { VideoPlayer } from './VideoPlayer';
 import { useUiSettings } from '../app/uiSettings';
 import { kitWardrobe, rigCharacter } from '../data/character';
+import { ReputationSign } from '../components/ReputationSign';
 import { SceneView, type ActorSpec } from './SceneView';
 import { homeFurniture, lightFor, useSceneApi, type PlaceSpec, type SceneApi } from './scene';
 import { tx } from '../text/language';
 
-export type StudioTarget = { kind: 'character' } | { kind: 'equipment' } | { kind: 'slot'; slot: string } | { kind: 'pet' };
+export type StudioTarget = { kind: 'character' } | { kind: 'equipment' } | { kind: 'reputation' } | { kind: 'slot'; slot: string } | { kind: 'pet' };
 
 type StudioSceneProps = {
   state: GameState;
@@ -48,21 +49,28 @@ type StudioSceneProps = {
   preview?: StudioPreview | null;
 };
 
-/** The scene for the player's home, or for a location (the composer's preview). */
 /** The engine piece that draws a placed item (v0.8: every placeable piece names one). */
 export function scenePiece(id: string): string | undefined {
   return findFurniture(id)?.piece;
 }
 
-export function usePlace(state: GameState, home: HomeDef, location?: string): PlaceSpec {
+/**
+ * The scene for the player's home, or for a location. `shooting`: the player is making content there (the
+ * composer's preview), so their camera goes with them: the same piece that hangs in the screen's corner at home
+ * (v0.8, lead's playtest note). Stores and hangouts leave it out; post pictures never show it (the camera takes them).
+ */
+export function usePlace(state: GameState, home: HomeDef, location?: string, shooting = false): PlaceSpec {
   const api = useSceneApi();
   const slot = state.day.slotIndex;
   const placedKey = JSON.stringify([state.owned.placed, state.owned.pets, state.owned.homeLook?.[state.owned.homeId], state.owned.equipment]);
   return useMemo(() => {
-    if (location && location !== 'home') return { kind: 'location', id: location, light: lightFor(api, { kind: 'location', id: location }, slot), crowd: true };
+    if (location && location !== 'home') {
+      const camera = shooting ? equipmentInRoom(state.owned.equipment).camera?.v : undefined;
+      return { kind: 'location', id: location, light: lightFor(api, { kind: 'location', id: location }, slot), crowd: true, ...(camera ? { camera } : {}) };
+    }
     return homePlace(api, state, home, slot);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [api, location, slot, home.tier, placedKey]);
+  }, [api, location, slot, home.tier, placedKey, shooting]);
 }
 
 /** The player's home as a scene in a day slot: its furniture, pets and window. */
@@ -84,7 +92,7 @@ export function StudioScene({ state, home, onSelect, activity = { kind: 'idle' }
   const firstSlot = home.slots[0];
   const gear = `${EQUIPMENT_LINES.map((line) => `${line.name}: ${line.tiers[owned.equipment[line.id]]?.name}`).join('\n')}${set ? `\n${tx('Studio set', 'Set studio')}: ${set.name}` : ''}`;
   const motion = useUiSettings().motion !== 'off';
-  const place = usePlace(state, home, preview ? locationScene(preview.location) : undefined);
+  const place = usePlace(state, home, preview ? locationScene(preview.location) : undefined, Boolean(preview));
   const character = useMemo(() => rigCharacter(state.look, kitWardrobe(state.wardrobe.equipped)) as RigCharacter,
     [state.look, state.wardrobe.equipped]);
   const actors: ActorSpec[] = useMemo(() => [{
@@ -96,6 +104,8 @@ export function StudioScene({ state, home, onSelect, activity = { kind: 'idle' }
       : { kind: 'wander' },
   }], [character, preview, activity]);
 
+  const flash = useShutterFlash(state);
+
   return (
     <main className="stage win" aria-label={preview ? `${tx('Post preview', 'Pratinjau post')} · ${preview.label}` : `Studio · ${home.name}`}>
       <div className={`wb set set--scene ${preview ? 'set--preview' : ''}`}>
@@ -103,6 +113,7 @@ export function StudioScene({ state, home, onSelect, activity = { kind: 'idle' }
           label={preview ? `${preview.label}: ${tx('your character', 'karaktermu')}, ${poseName(preview.pose)}` : `${home.name}: ${tx('your character walking around', 'karaktermu jalan-jalan')}`}
           onActorClick={() => onSelect({ kind: 'character' })}>
           <span className="set__where">{preview ? preview.label : home.name}</span>
+          {!preview && <ReputationSign band={state.player.reputationBand} onClick={() => onSelect({ kind: 'reputation' })} />}
         </SceneView>
         {/* v0.8: composing a video, the Studio plays it (its place, its clip). */}
         {preview?.video && <VideoPlayer post={preview.video} running={motion} className="set__video" />}
@@ -111,7 +122,29 @@ export function StudioScene({ state, home, onSelect, activity = { kind: 'idle' }
           {firstSlot && <button type="button" className="slink" onClick={() => onSelect({ kind: 'slot', slot: firstSlot.id })}>{tx('Home', 'Rumah')}</button>}
           <button type="button" className="slink" title={gear} onClick={() => onSelect({ kind: 'equipment' })}>{tx('Equipment', 'Peralatan')}</button>
         </div>
+        {flash > 0 && <i key={flash} className="flash-shot" aria-hidden="true" />}
       </div>
     </main>
   );
+}
+
+/**
+ * v0.9: CREATE in the composer (a post made by hand) → a quick camera flash over the Studio as the
+ * mini-game card comes up. Returns a number that changes for each flash (0 = none yet). The flash is
+ * CSS only (motion-flow.css): Reduced and Off never show it, and nothing waits for it.
+ */
+function useShutterFlash(state: GameState): number {
+  const [n, setN] = useState(0);
+  const was = useRef(state.flow.phase);
+  const flow = state.flow;
+  useEffect(() => {
+    if (flow.phase === 'minigame' && was.current === 'idle' && flow.options && !flow.started) setN((k) => k + 1);
+    was.current = flow.phase;
+  }, [flow]);
+  useEffect(() => {
+    if (!n) return;
+    const t = window.setTimeout(() => setN(0), 400);
+    return () => window.clearTimeout(t);
+  }, [n]);
+  return n;
 }

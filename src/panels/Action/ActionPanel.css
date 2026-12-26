@@ -89,28 +89,6 @@
 
 .composer__head strong { font-size: var(--font-size-heading); }
 
-.trend-line {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--space-2);
-}
-
-.trend-chip {
-  padding: 0 6px;
-  border: var(--border-width) dashed var(--color-border);
-  border-radius: var(--radius-pill);
-  font-size: 11px;
-  color: var(--color-text-muted);
-}
-
-.trend-chip.is-on {
-  border-style: solid;
-  border-color: var(--color-accent);
-  background: var(--color-accent);
-  color: var(--color-accent-text);
-}
-
 /* Post preview */
 .preview {
   margin: 0;
@@ -190,85 +168,8 @@
 }
 
 /* Shooting locations */
-.option-row--top { align-items: start; }
-
-.location-picker { display: flex; flex-direction: column; gap: var(--space-1); min-width: 0; }
-
-.location-groups { display: flex; flex-wrap: wrap; gap: 4px; }
-
-.location-group {
-  font: inherit;
-  font-size: 11px;
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  padding: 2px var(--space-2);
-  background: var(--color-surface);
-  border: var(--border-width) solid var(--color-border-soft);
-  border-radius: 999px;
-  cursor: pointer;
-}
-
-.location-group.is-on { border-color: var(--color-accent); color: var(--color-text); font-weight: 700; }
-
-.location-group__dot { width: 6px; height: 6px; border-radius: 50%; background: var(--color-accent); }
-
-.location-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(96px, 1fr));
-  gap: var(--space-1);
-}
-
-.location {
-  font: inherit;
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 2px;
-  padding: var(--space-1) var(--space-2);
-  font-size: var(--font-size-small);
-  background: var(--color-surface);
-  border: var(--border-width) solid var(--color-border-soft);
-  border-radius: var(--radius);
-  text-align: left;
-  cursor: pointer;
-}
-
-.location.is-on {
-  border: 2px solid var(--color-accent);
-}
-
-.location__fx {
-  display: flex;
-  align-items: center;
-  gap: 4px;
-  min-height: 14px;
-  font-size: 11px;
-  color: var(--color-text-muted);
-}
-
-.location__trend { color: var(--color-text); font-weight: 700; }
 
 /* Options: one compact row each */
-.composer__options {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-2);
-}
-
-.option-row {
-  display: grid;
-  grid-template-columns: 52px 1fr auto;
-  align-items: center;
-  gap: var(--space-2);
-}
-
-.option-row > :nth-child(2):last-child { grid-column: 2 / 4; }
-
-.option-row__label {
-  font-size: var(--font-size-small);
-  color: var(--color-text-muted);
-}
 
 /* The estimate: one row of icon + value */
 .estimate {
@@ -325,11 +226,6 @@
 
 .job-card:hover { border-color: var(--color-border); }
 
-.job-card__pay {
-  font-size: 22px;
-  font-weight: 700;
-}
-
 .job-card__meta { justify-content: flex-start; gap: var(--space-3); }
 
 .job-detail {
@@ -361,14 +257,6 @@
 
 @container app (max-width: 479px) {
   .content-row__actions { width: 112px; }
-  .option-row { grid-template-columns: 1fr; }
-  .option-row > :nth-child(2):last-child { grid-column: auto; }
-}
-
-.pose-grid {
-  display: grid;
-  grid-template-columns: repeat(5, 1fr);
-  gap: var(--space-1);
 }
 
 .preview__pose {
@@ -395,10 +283,6 @@
 .create-btn:disabled {
   opacity: 0.4;
   cursor: not-allowed;
-}
-
-@container app (max-width: 479px) {
-  .pose-grid { grid-template-columns: repeat(3, 1fr); }
 }
 
 /* Milestone 1: the Automatic estimate on each content row, and the estimate's "Why" list */
@@ -448,17 +332,8 @@
   .composer__stage { height: 356px; }
   
 }
-
-.pose-grid--families { grid-template-columns: repeat(4, 1fr); }
-@container app (max-width: 479px) { .pose-grid--families { grid-template-columns: repeat(2, 1fr); } }
-.pose-count { font-weight: 600; opacity: 0.75; font-size: 11px; }
-.expr-pills { flex-wrap: wrap; }
-
-.composer__caption { display: grid; grid-template-columns: auto 1fr; gap: var(--space-2); align-items: baseline; }
-.composer__caption p { margin: 0; padding: var(--space-2); background: var(--color-surface-2); border-radius: var(--radius); }
-.composer .expr-pills { flex-wrap: wrap; overflow: visible; margin-inline: 0; padding-inline: 0; }
 /* A phone held sideways: a short preview so the choices stay in view */
-@container app (max-height: 479px) {
+@container app (max-height: 479px) and (orientation: landscape) {
   .composer__stage { height: 184px; }
   
 }
@@ -488,18 +363,39 @@
 .composer__stage .scene-view { position: absolute; inset: 0; }
 
 /* v0.8 (lead, Dec 17): a compact composer. Places and faces are drop-downs; tags never leave their box. */
-.composer__options { gap: var(--space-1); }
-.composer .option-row { grid-template-columns: 52px minmax(0, 1fr) auto; }
-.location-pick { display: flex; align-items: center; gap: var(--space-2); min-width: 0; }
-.location-pick .location__fx { display: flex; align-items: center; gap: 4px; min-width: 0; flex: 0 1 auto; }
-.composer-select { flex: 1 1 auto; min-width: 0; max-width: 260px; min-height: 34px; padding: 4px 10px; border-radius: var(--radius-pill); background: var(--card); color: var(--ink); font: inherit; font-size: var(--font-size-small); }
-.location-group { min-height: 28px; }
-.composer .pose-grid--families .location { min-width: 0; overflow: hidden; }
 
 /* Trend tags stay inside their box; a long one waits, scrolls to its end, waits, and comes back. */
 .trend-tag { display: inline-block; max-width: 100%; min-width: 0; overflow: hidden; white-space: nowrap; vertical-align: middle; padding-inline: 6px; box-sizing: border-box; }
-.trend-tag__text { display: inline-block; }
-.trend-tag.is-long .trend-tag__text { animation: trend-tag-scroll var(--dur, 5s) ease-in-out infinite; }
 @keyframes trend-tag-scroll { 0%, 22% { transform: translateX(0); } 55%, 78% { transform: translateX(var(--shift, 0)); } 100% { transform: translateX(0); } }
-html[data-motion="off"] .trend-tag.is-long .trend-tag__text { animation: none; }
-@media (prefers-reduced-motion: reduce) { .trend-tag.is-long .trend-tag__text { animation: none; } }
+
+/* The composer's foot: the estimate and CREATE stick to the bottom of the
+   sheet while the options scroll, so the price of a post is always in view.
+   The sheet's body has 12px padding (e2.css .wb): the foot reaches its edge. */
+.composer__foot {
+  position: sticky;
+  bottom: calc(-1 * var(--space-3));
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  margin-inline: calc(-1 * var(--space-3));
+  padding: var(--space-2) var(--space-3) var(--space-3);
+  background: var(--surface);
+  box-shadow: 0 -6px 12px -8px var(--shadow);
+}
+.composer__foot .estimate__why ul { max-height: 30vh; overflow-y: auto; }
+
+/* Phones: the Fans estimate stays on every content row (it drives the choice);
+   the words "Fans" and "slot" give way to their icons so the row still fits. */
+@container app (max-width: 599px) {
+  .e2.e2 .arow .meta .fans { display: inline-flex; }
+  .e2 .arow .meta .w-word { display: none; }
+  .e2.e2 .arow .meta { column-gap: var(--space-2); }
+}
+/* Phones: a slimmer foot (the estimate's heading is in its tooltip) so the options keep room */
+@container app (max-width: 599px) {
+  .composer__foot { padding-top: var(--space-1); }
+  .composer__foot .estimate { padding: var(--space-2) var(--space-3); gap: var(--space-1); }
+  .composer__foot .estimate > .section-title { display: none; }
+  .composer__foot .estimate__why { margin-top: 0; }
+}

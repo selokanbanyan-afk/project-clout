@@ -151,7 +151,7 @@ h1, h2, h3, .section-title { line-height: 1.2; }
 @container app (max-width: 599px) {
   .button, .button--secondary, .button--tertiary, .button:disabled { min-height: var(--size-touch); }
 }
-@container app (max-height: 479px) {
+@container app (max-height: 479px) and (orientation: landscape) {
   .button, .button--secondary, .button--tertiary, .button:disabled { min-height: var(--size-touch); }
 }
 @container app (max-width: 599px) {
@@ -161,7 +161,7 @@ h1, h2, h3, .section-title { line-height: 1.2; }
   .item-grid { grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); }
   .item-grid--wide { grid-template-columns: 1fr; }
 }
-@container app (max-height: 479px) {
+@container app (max-height: 479px) and (orientation: landscape) {
   .panel-frame__body { padding: var(--space-3); gap: var(--space-3); }
   .post__btn, .offer__head, .flaunt__tab, .store__cat, .item__buy { min-height: var(--size-touch); }
 }

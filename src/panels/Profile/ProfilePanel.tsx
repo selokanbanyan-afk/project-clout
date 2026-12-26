@@ -6,6 +6,7 @@
 // Settings, and restarting the prototype.
 // ─────────────────────────────────────────────────────────────
 
+import { DEV_TOOLS } from '../../app/devTools';
 import { useState } from 'react';
 import type { PanelProps } from '../../app/panelTypes';
 import { useGameState } from '../../app/useGameState';
@@ -19,16 +20,17 @@ import { findTrait } from '../../data/traits';
 import { hybridTag, nicheLabel } from '../../data/niches';
 import { getArchetype, getDailyFixedCosts, getHouseholdTax, getTier, getWeeklyCosts, livingCostPerSlot, tierProgress } from '../../game/selectors';
 import { formatCompact, formatMoney } from '../../utils/format';
+import { confirmNewGame } from '../../app/newGame';
+import { enterGame } from '../../app/preload';
 import { ProfileEditor } from './ProfileEditor';
 import { tx } from '../../text/language';
 import { term } from '../../text/terms';
 
-/** Both replace the game being played, so they ask first. */
-function askReset(kind: 'demo' | 'new', done: () => void) {
-  const demo = kind === 'demo';
+/** It replaces the game being played, so it asks first. */
+function askRestartDemo(done: () => void) {
   askConfirm({
-    title: demo ? tx('Restart the demo?', 'Ulangi demo?') : tx('Start a new creator?', 'Mulai kreator baru?'), body: tx('This replaces your current game.', 'Ini menggantikan game yang sekarang.'),
-    confirm: demo ? tx('Restart', 'Ulangi') : tx('Start over', 'Mulai dari awal'), keep: tx('Keep playing', 'Lanjut main'), onConfirm: () => { resetGame(kind); done(); },
+    title: 'Restart the demo?', body: 'This replaces the game you are playing.',
+    confirm: 'Restart', keep: 'Keep playing', onConfirm: () => { resetGame('demo'); done(); },
   });
 }
 
@@ -76,8 +78,9 @@ export function ProfilePanel({ onOpen }: PanelProps) {
             <Icon name="settings" size={16} /> {tx('Settings', 'Pengaturan')}
           </span>
         </Button>
-        <Button variant="secondary" onClick={() => askReset('demo', () => onOpen(null))} title={tx('Maya, Day 6', 'Maya, hari 6')}>{tx('Restart demo', 'Ulangi demo')}</Button>
-        <Button variant="secondary" onClick={() => askReset('new', () => onOpen(null))} title={tx('Day 1', 'Hari 1')}>{tx('New creator', 'Kreator baru')}</Button>
+        {DEV_TOOLS && <Button variant="secondary" onClick={() => askRestartDemo(() => onOpen(null))} title="Maya, Day 6">Restart demo</Button>}
+        {/* v0.9: through the character creator, like the title's New Game (it used to skip it, so everyone got the default body). */}
+        <Button variant="secondary" onClick={() => confirmNewGame(() => enterGame('new', () => onOpen(null)))} title={tx('Day 1', 'Hari 1')}>{tx('New creator', 'Kreator baru')}</Button>
       </div>
     </>
   );

@@ -40,6 +40,12 @@ export class Actor {
 
   /** Preview 17: the right edge one may walk to in a room wider than the screen (picture pixels); unset = 440's. */
   maxX?: number;
+  /** Playtest (Dec 21): walking in to a held pose (walkIn); the pose shows once there. */
+  private arriving = false;
+  /** Where the scene last asked this character to stand (SceneView: walking to a new spot, v0.8 event scenes). */
+  spot?: number;
+  /** Playtest (Dec 21): glance the way the character faces while holding a pose (two people talking). */
+  look = false;
 
   constructor(public character: RigCharacter, public mode: ActorMode, x: number, y = WALK_AREA.standY, dir: 1 | -1 = 1) {
     this.x = this.tx = x; this.y = this.ty = y; this.dir = dir;
@@ -53,8 +59,14 @@ export class Actor {
 
   /** Puts the character somewhere at once (entering a place). */
   place(x: number, y = WALK_AREA.standY): void {
-    this.x = this.tx = x; this.y = this.ty = y; this.turn = this.gait = 0;
+    this.x = this.tx = x; this.y = this.ty = y; this.turn = this.gait = 0; this.arriving = false;
   }
+
+  /** Walks to x (on the current line) even while holding a pose: entering a scene. Unclamped, like place. */
+  walkIn(x: number): void { this.tx = x; this.ty = this.y; this.arriving = true; }
+
+  /** Still walking in (walkIn), so a new pose should not move the character back. */
+  get entering(): boolean { return this.arriving; }
 
   get walking(): boolean { return this.turn > 0; }
 
@@ -66,7 +78,8 @@ export class Actor {
       else this.auto = IDLE_POSES[Math.floor(random() * IDLE_POSES.length)];
       this.next = this.t + 2.6 + random() * 2.4;
     }
-    if (this.mode.kind !== 'wander' && this.mode.kind !== 'go') { this.tx = this.x; this.ty = this.y; }
+    if (this.arriving && Math.hypot(this.tx - this.x, this.ty - this.y) <= 1 && this.gait === 0) this.arriving = false;
+    if (this.mode.kind !== 'wander' && this.mode.kind !== 'go' && !this.arriving) { this.tx = this.x; this.ty = this.y; }
     const dx = this.tx - this.x, dy = this.ty - this.y, left = Math.hypot(dx, dy), want = Math.abs(dx) > 1 ? (Math.sign(dx) as 1 | -1) : this.dir;
     // Face front before turning the other way.
     if (left > 1 && want !== this.dir && this.turn > 0) { this.turn = Math.max(0, this.turn - dt / TURN); this.gait = 0; return; }
@@ -96,7 +109,7 @@ export class Actor {
     const o = { dir: this.dir, expression: n.expression, blink: !still && this.t % 3.9 < 0.14 };
     const r = this.turn >= 0.68
       ? CT.renderSide(n.character, { ...o, phase: this.dist / CT.stride, gait: this.gait })
-      : CT.render(n.character, { ...o, style: 'neon', pose: n.pose, skeleton: g, turn: this.turn > 0.32 ? 'head' : this.walking ? 'look' : undefined });
+      : CT.render(n.character, { ...o, style: 'neon', pose: n.pose, skeleton: g, turn: this.turn > 0.32 ? 'head' : this.walking || this.look ? 'look' : undefined });
     this.frame = { data: new Uint8ClampedArray(r.data), width: r.width, height: r.height };
     return this.frame;
   }

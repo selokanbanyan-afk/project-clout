@@ -10,8 +10,10 @@
 import { useMemo } from 'react';
 import { Button } from '../../components/Button';
 import { findAction } from '../../data/actions';
+import { jobTitle } from '../../data/jobGrades';
+import { getTier } from '../../game/selectors';
 import { findBrand, findCreator, findOffer } from '../../data/creators';
-import { GAMES, PACKAGE_GAMES, TWISTS, type GameId } from '../../data/minigames';
+import { contestOf, GAMES, PACKAGE_GAMES, TWISTS, type GameId } from '../../data/minigames';
 import { findNiche } from '../../data/niches';
 import { useGameState } from '../../app/useGameState';
 import { beginMiniGame, cancelMiniGame, finishMiniGame, finishModeration } from '../../game/commands';
@@ -22,10 +24,28 @@ import { updateState } from '../../game/store';
 import type { GameState } from '../../game/types';
 import { GAME_COMPONENTS } from '../minigames';
 import { usePackageTips } from '../minigames/PackageGame';
-import type { GameContext } from '../minigames/kit';
+import type { FilmedFind, GameContext } from '../minigames/kit';
+import { boxToFilm, filmedFind } from '../../game/shopping';
+import { VAN_POOL } from '../../data/vanPool.js';
 import { FlowFrame } from '../FlowFrame';
 import '../minigames/minigames.css';
 import { tx } from '../../text/language';
+
+const shopUrl = (path: string) => `${import.meta.env.BASE_URL}shops/${path}`;
+
+/** The find in the box being filmed, as the Mystery Box shows it (the same roll the action then makes). */
+function findFor(state: GameState, boxId?: string): FilmedFind | undefined {
+  const find = filmedFind(state, boxId);
+  const box = VAN_POOL.boxes.find((b) => b.id === boxToFilm(state, boxId));
+  if (!find || !box) return undefined;
+  const { item } = find;
+  return {
+    name: item.name, rarity: find.rarity, group: item.group, duplicate: find.duplicate, newSkin: find.newSkin, tokens: find.tokens,
+    picture: item.group === 'pet' ? undefined : shopUrl(item.picture),
+    pet: find.pet ? { species: find.pet.species, coat: find.pet.coat, ...(find.pet.shiny ? { shiny: find.pet.shiny } : {}) } : undefined,
+    box: { name: box.name, index: box.index, picture: shopUrl(box.picture) },
+  };
+}
 
 /** What the game needs to know about this action. */
 function contextFor(state: GameState, actionId: string): GameContext {
@@ -44,6 +64,9 @@ function contextFor(state: GameState, actionId: string): GameContext {
     location: options?.location,
     slot: state.day.slotIndex,
     partnerId: actionId === 'collab' ? state.flaunt.collab?.creatorId : undefined,
+    find: actionId === 'unboxing' ? findFor(state, options?.boxId) : undefined,
+    topic: options?.topic,
+    brandId: offer?.brandId,
   };
 }
 
@@ -56,13 +79,15 @@ function GameRunner({ game, title, started, onStart, onDone, onBack }: { game: G
   const actionId = state.flow.phase === 'minigame' ? state.flow.actionId : 'moderation';
   const ctx = useMemo(() => contextFor(state, actionId), [started]);
   const Game = GAME_COMPONENTS[game];
-  const tips = usePackageTips(game);
+  // The duel explains (and is as wide as) this week's contest.
+  const contest = contestOf(game, weekOf(state.player.day));
+  const tips = usePackageTips(contest);
 
   return (
-    <FlowFrame kicker={`${GAMES[game].name}${twist ? ` · ${TWISTS[twist].name}` : ''}`} title={title} size={PACKAGE_GAMES[game] ? 'wide' : 'large'}>
+    <FlowFrame kicker={`${GAMES[game].name}${contest !== game ? ` · ${GAMES[contest].name}` : ''}${twist ? ` · ${TWISTS[twist].name}` : ''}`} title={title} size={PACKAGE_GAMES[contest] ? 'wide' : 'large'}>
       {!started ? (
         <div className="mg-intro">
-          <p>{GAMES[game].how}</p>
+          <p>{contest !== game ? `${GAMES[game].how} ${tx('This week', 'Minggu ini')}: ` : ''}{GAMES[contest].how}</p>
           {tips.length > 0 && <ul className="mg-tips small">{tips.map((t) => <li key={t}>{t}</li>)}</ul>}
           <p className="small">
             {tx('Difficulty', 'Kesulitan')} {'◆'.repeat(1 + Math.round(level * 4))}{'◇'.repeat(4 - Math.round(level * 4))} · {rankOf(mastery?.threes ?? 0)}
@@ -86,7 +111,7 @@ export function MiniGameScreen({ actionId }: { actionId: string }) {
   const action = findAction(actionId);
   const game = gameFor(actionId) ?? 'shot';
   const started = state.flow.phase === 'minigame' && Boolean(state.flow.started);
-  return <GameRunner game={game} title={action?.def.name ?? actionId} started={started} onStart={beginMiniGame} onDone={finishMiniGame} onBack={cancelMiniGame} />;
+  return <GameRunner game={game} title={jobTitle(actionId, getTier(state.player), action?.def.name)} started={started} onStart={beginMiniGame} onDone={finishMiniGame} onBack={cancelMiniGame} />;
 }
 
 /** Night moderation: Comment Duty on tonight's comments. */

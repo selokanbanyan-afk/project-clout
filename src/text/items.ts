@@ -11,6 +11,7 @@
 // ─────────────────────────────────────────────────────────────
 
 import { LANGUAGE } from './language';
+import { term } from './terms';
 
 /** American spelling and words, for names written in British English. */
 const AMERICAN: [RegExp, string][] = [
@@ -138,6 +139,9 @@ const ID: Record<string, string> = { ...CLOTHES, ...FURNITURE, ...VAN };
 export function itemName(name: string): string {
   if (LANGUAGE !== 'id') return AMERICAN.reduce((n, [from, to]) => n.replace(from, to), name);
   if (ID[name]) return ID[name];
+  // A friend's painted tee (ADR-086): one per style.
+  const painted = /^Painted (.+) tee$/.exec(name)?.[1];
+  if (painted) return `Kaus lukis ${term(painted)}`;
   // "Waistcoat, grey": the piece, then its color.
   const cut = name.lastIndexOf(', ');
   const color = cut > 0 ? COLORS[name.slice(cut + 2)] : undefined;

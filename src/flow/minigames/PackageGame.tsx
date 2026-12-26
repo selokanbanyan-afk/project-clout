@@ -5,7 +5,7 @@
 // They are plain scripts that attach to window.MiniGames, so they are
 // loaded on demand and run as page scripts, in the package's order: core.js,
 // props.js, then the game. On the way their words are swapped for ours, in
-// the player's language (data/minigameText.ts, ADR-066); if that fails, the
+// the player's language (data/minigameText.ts, ADR-095); if that fails, the
 // file runs as it is. They draw with the same rig the game uses
 // (window.CTRig), so the player, their pet and a collab partner appear
 // as themselves. The package reports { score 0..1, stars }; the score
@@ -20,22 +20,39 @@
 // drawing of where the player is, in the light of the slot being
 // played (PACKAGE_BACKDROP in data/minigames.ts), by wrapping that
 // one function at run time; the package's files stay unedited.
+//
+// Dec 21 (mobile fixes):
+// - Fit: the stage (the game's picture) is capped so the whole game fits
+//   the flow card's height, on phones too (fitStage, HOST_CSS).
+// - Pattern: a game whose backdrop is 'pattern' gets a calm patterned
+//   picture in the theme's colours instead of the busy place (draft).
+// - Quiet at home: content games played at home have no passers-by or
+//   animals crossing (QUIET_AT_HOME): a copy of the game's script is
+//   loaded with a small, checked edit that reads options.ctQuiet. If a
+//   newer package changes those lines, the game loads unchanged.
 // ─────────────────────────────────────────────────────────────
 
+import { dutyKind } from '../../data/comments';
+import { sfxAudible } from '../../audio/audioSettings';
 import { useEffect, useRef, useState } from 'react';
 import { useGameState } from '../../app/useGameState';
 import { CT, toNeon, type RigCharacter } from '../../character/characterAssets';
 import { kitWardrobe, rigCharacter } from '../../data/character';
+import { jobGrade } from '../../data/jobGrades';
 import type { LocationId } from '../../data/locations';
-import { PACKAGE_ART, PACKAGE_BACKDROP, PACKAGE_GAMES, PACKAGE_PLACE, type GameId } from '../../data/minigames';
-import { packageSource } from '../../data/minigameText';
+import { getTier } from '../../game/selectors';
+import { PACKAGE_BACKDROP, PACKAGE_GAMES, PACKAGE_LEVEL_MAX, PACKAGE_PLACE, QUIET_AT_HOME, type BackdropPattern, type GameId } from '../../data/minigames';
 import { findPerson, personCharacter } from '../../data/people';
 import type { GameState, OwnedPet } from '../../game/types';
 import { capture } from '../../world/capture';
 import { playerPlace } from '../../world/PostPicture';
+import { playerOutfits } from '../../world/VideoPlayer';
 import { tx } from '../../text/language';
 import { lightFor, loadScene, type PlaceSpec } from '../../world/scene';
+import { isTouch } from '../../utils/touch';
+import { download, inMemory } from '../../utils/download';
 import type { GameContext, GameProps } from './kit';
+import { PACKAGE_CSS, packageArt, packageCode, packageScript } from './packageFiles';
 
 type PackageResult = { score: number; stars: number; [key: string]: unknown };
 type MountedGame = { stop(): void };
@@ -44,7 +61,7 @@ type PackageGameApi = {
   mount(host: HTMLElement, options: Record<string, unknown>): MountedGame;
 };
 type PackageCore = { sound: boolean; pic: (name: string) => Promise<HTMLImageElement>; ctBackdrops?: boolean };
-type MiniGamesGlobal = Record<string, PackageGameApi> & { core?: PackageCore };
+type MiniGamesGlobal = Record<string, PackageGameApi> & { core?: PackageCore; art?: { shop(): HTMLCanvasElement } };
 
 /** Pictures the scene engine drew for the game being played, by the package's picture name. */
 const backdrops = new Map<string, Promise<HTMLImageElement>>();
@@ -54,7 +71,7 @@ function hookPictures(): void {
   const core = win.MiniGames?.core;
   if (!core || core.ctBackdrops) return;
   const own = core.pic.bind(core);
-  core.pic = (name) => backdrops.get(name) ?? own(name);
+  core.pic = (name) => backdrops.get(name) ?? packageArt(name) ?? own(name);
   core.ctBackdrops = true;
 }
 
@@ -72,67 +89,85 @@ const image = (url: string) => new Promise<HTMLImageElement>((ok, fail) => {
 async function drawBackdrop(game: GameId, state: GameState, ctx: GameContext): Promise<{ pic: string; url: string } | null> {
   const b = PACKAGE_BACKDROP[game];
   if (!b) return null;
-  const at = b.at === 'post' ? ctx.location : b.at;
+  // Drawn by our own art kit (public/minigames-ct/src/art.js): a calm place with the detail inside each object.
+  if (b.backdrop === 'drawn') {
+    await loadPackageGame(game);
+    const c = win.MiniGames?.art?.shop();
+    return c ? { pic: b.pic, url: c.toDataURL() } : null;
+  }
+  if (b.backdrop === 'pattern') return patternBackdrop(b.pic, b.pattern ?? 'dots');
+  // v0.9 (ADR-082): a job's bigger version has a place of its own.
+  const jobId = state.flow.phase === 'minigame' ? state.flow.actionId : '';
+  const at = b.at === 'post' ? ctx.location : jobGrade(jobId, getTier(state.player))?.scene ?? b.at;
   if (!at) return null;
   const api = await loadScene();
   const slot = b.slot ?? ctx.slot ?? state.day.slotIndex;
-  const place: PlaceSpec = b.at === 'post' || b.at === 'home'
+  const placed: PlaceSpec = b.at === 'post' || b.at === 'home'
     ? playerPlace(state, at as LocationId, slot, api)
     : { kind: 'location', id: at, light: lightFor(api, { kind: 'location', id: at }, slot), crowd: false };
+  // A mini-game at home: no pets in the picture (they distract from play; Going Live draws the player's own).
+  const place: PlaceSpec = placed.kind === 'home' ? { ...placed, pets: [] } : placed;
   const pic = await capture(`minigame|${JSON.stringify(place)}`, () => ({ place, actors: [] }));
   return pic ? { pic: b.pic, url: pic.url } : null;
+}
+
+/** A theme colour (a token on <html>), for drawing on a canvas. */
+function token(name: string, fallback: string): string {
+  return getComputedStyle(document.documentElement).getPropertyValue(name).trim() || fallback;
+}
+
+/**
+ * A calm patterned picture in the theme's colours, the size of the package's own picture (draft, Dec 21):
+ * a plain wall with small marks and a plain floor, so people stand on something and the game's pieces
+ * (shelf, counter, speech bubbles) are the busiest thing on screen.
+ */
+async function patternBackdrop(pic: string, pattern: BackdropPattern): Promise<{ pic: string; url: string } | null> {
+  const own = await packageArt(pic)?.catch(() => null);
+  const w = own?.naturalWidth || 440;
+  const h = own?.naturalHeight || 216;
+  const c = document.createElement('canvas');
+  c.width = w;
+  c.height = h;
+  const g = c.getContext('2d');
+  if (!g) return null;
+  // Always a light tint of the theme's colour (the package's own cards are light in every theme), so dark
+  // hair and outlines stay readable in dark themes too.
+  const paper = token('--color-backdrop-paper', '#ffffff');
+  const mark = token('--color-plate-light', '#a3b6ff');
+  const edge = token('--color-plate', '#4056c6');
+  const floorY = Math.round(h * 0.68);
+  g.fillStyle = paper;
+  g.fillRect(0, 0, w, h);
+  g.fillStyle = mark;
+  g.globalAlpha = 0.22;
+  g.fillRect(0, 0, w, h);
+  g.globalAlpha = 0.5;
+  const step = 12;
+  for (let y = 0; y < floorY; y += step) {
+    for (let x = 0; x < w; x += step) {
+      const row = Math.floor(y / step);
+      if (pattern === 'dots') { if ((row + Math.floor(x / step)) % 2 === 0) g.fillRect(x + 5, y + 5, 2, 2); }
+      else if (pattern === 'stripes') { if (Math.floor(x / step) % 2 === 0) g.fillRect(x, y, step / 2, step); }
+      else if ((row + Math.floor(x / step)) % 2 === 0) g.fillRect(x, y, step, step);
+    }
+  }
+  // The floor: a soft band with a darker edge, so people don't float.
+  g.globalAlpha = 0.55;
+  g.fillRect(0, floorY, w, h - floorY);
+  g.globalAlpha = 0.6;
+  g.fillStyle = edge;
+  g.fillRect(0, floorY, w, 2);
+  g.globalAlpha = 1;
+  return { pic, url: c.toDataURL() };
 }
 
 /** The rig's own character (what the package draws) from a look and what is worn. */
 const rigLook = (c: RigCharacter) => toNeon(c).character;
 
-const BASE = `${import.meta.env.BASE_URL}minigames/`;
-const loaded = new Map<string, Promise<void>>();
 const win = globalThis as unknown as { CTRig?: unknown; MiniGames?: MiniGamesGlobal; MG_ART?: Record<string, string> };
+/** How long a game may take to appear before it says the connection is slow (ms). */
+const SLOW_MS = 9000;
 
-/** Runs a package file as it is, with a <script> tag. */
-function runOriginal(src: string): Promise<void> {
-  return new Promise<void>((ok, fail) => {
-    const tag = document.createElement('script');
-    tag.src = src;
-    tag.async = false;
-    tag.onload = () => ok();
-    tag.onerror = () => fail(new Error(`Could not load ${src}`));
-    document.head.append(tag);
-  });
-}
-
-/** Reads a package file and swaps its words (data/minigameText.ts); null when that can't be done. */
-async function reworded(file: string, src: string): Promise<string | null> {
-  try {
-    const answer = await fetch(src);
-    // A missing file can come back as the app's own page: only a script counts.
-    if (!answer.ok || !/javascript/.test(answer.headers.get('content-type') ?? '')) return null;
-    const text = packageSource(file, await answer.text());
-    // Only checks that it still parses; it runs below, as a page script.
-    new Function(text);
-    return text;
-  } catch {
-    return null;
-  }
-}
-
-/** Loads a package file once (later calls share the same promise), with its words in the player's language. */
-function script(file: string): Promise<void> {
-  const src = `${BASE}src/${file}.js`;
-  let hit = loaded.get(src);
-  if (!hit) {
-    hit = reworded(file, src).then((text) => {
-      if (text === null) return runOriginal(src);
-      const tag = document.createElement('script');
-      tag.textContent = `${text}\n//# sourceURL=${src}`;
-      document.head.append(tag); // an inline script runs as it is added
-    });
-    hit.catch(() => loaded.delete(src));
-    loaded.set(src, hit);
-  }
-  return hit;
-}
 
 /**
  * The package's styles go inside a shadow root with the game, not on the page: its class names (.game,
@@ -144,14 +179,177 @@ function isolate(outer: HTMLElement): HTMLElement {
   root.replaceChildren();
   const link = document.createElement('link');
   link.rel = 'stylesheet';
-  link.href = `${BASE}minigames.css`;
+  link.href = inMemory(PACKAGE_CSS[0]) ?? PACKAGE_CSS[0];
+  // Our own games' few extra rules, all under .mg-host .ct-… (nothing the package uses).
+  const own = document.createElement('link');
+  own.rel = 'stylesheet';
+  own.href = inMemory(PACKAGE_CSS[1]) ?? PACKAGE_CSS[1];
   const host = document.createElement('div');
   host.className = 'mg-host';
-  root.append(link, host);
+  root.append(link, own, host);
   // The games take Space and Enter only when the page or their own element has focus. Inside a shadow
   // root a clicked button reports the outer element instead, so a pointer click hands focus back.
   root.addEventListener('pointerup', () => (root.activeElement as HTMLElement | null)?.blur?.());
+  const fit = document.createElement('style');
+  fit.textContent = HOST_CSS;
+  root.append(fit);
   return host;
+}
+
+/**
+ * Our additions to the package's styles, inside the same shadow root (layout only, no colours):
+ * - its sheet means to make every box border-box, but a missing semicolon before that rule drops it,
+ *   so stages were 12px wider than the card on phones and cut off at the right;
+ * - the stage is capped so the game fits the flow card's height (fitStage sets --mg-room and --mg-ar);
+ * - v0.9 mobile: on a short screen (a phone held sideways) the game's picture goes on the left and the
+ *   brief and controls on the right, so buttons like Take the photo are on screen without scrolling.
+ */
+const HOST_CSS = `
+.mg-host { text-align: left; }
+.mg-host *, .mg-host *::before, .mg-host *::after { box-sizing: border-box; min-width: 0; }
+.mg-host .game .stage { max-width: min(100%, calc((var(--mg-room, 100vh) - 12px) * var(--mg-ar, 2) + 12px)); }
+@container app (max-height: 479px) and (orientation: landscape) {
+  .mg-host .game:has(> .stage) { grid-template-columns: minmax(0, 1fr) minmax(180px, 36%); align-items: start; align-content: start; gap: 8px 12px; }
+  .mg-host .game:has(> .stage) > .stage { grid-column: 1; grid-row: 1 / span 6; }
+  .mg-host .game:has(> .stage) > :not(.stage) { grid-column: 2; }
+  .mg-host .game:has(> .stage) .brief { flex-wrap: wrap; gap: 6px 8px; padding: 6px 8px; }
+  .mg-host .game:has(> .stage) .brief > canvas { width: 48px; height: 48px; }
+  .mg-host .game:has(> .stage) .brief b { font-size: 16px; }
+  .mg-host .game:has(> .stage) .under { flex-direction: column; align-items: stretch; gap: 8px; }
+  .mg-host .game:has(> .stage) .tray { justify-content: center; gap: 6px; }
+  .mg-host .game:has(> .stage) .tray .polaroid { width: 52px; }
+  .mg-host .live .stage.shot { width: 236px; align-self: start; }
+}
+`;
+
+/** The smallest the game's picture gets before the whole game is scaled down (px), and the smallest scale. */
+const MIN_PICTURE = 140;
+const MIN_SCALE = 0.55;
+const GROW_TIMES = 6;
+
+/** How tall the stage may be so that the flow card fits on screen, kept up to date as the card or screen changes. */
+function fitStage(outer: HTMLElement, host: HTMLElement): () => void {
+  const flow = outer.closest<HTMLElement>('.flow');
+  const body = outer.closest<HTMLElement>('.wb, .flow__body');
+  // The box the card is drawn in (v0.9: FlowLayer wraps cards in boxless `display: contents` elements; skip them).
+  let parent = flow?.parentElement ?? null;
+  while (parent && getComputedStyle(parent).display === 'contents') parent = parent.parentElement;
+  if (!flow || !body || !parent) return () => undefined;
+  let frame = 0;
+  let scale = 1;
+  let box = '';
+  let grows = 0;
+  const measure = () => {
+    frame = 0;
+    const game = host.querySelector<HTMLElement>('.game') ?? (host.firstElementChild as HTMLElement | null);
+    if (!game) return;
+    const stage = host.querySelector<HTMLElement>('.stage');
+    const canvas = stage?.querySelector('canvas');
+    // A new screen size starts again at full size. After that the game may grow back only a few times (its styles
+    // and pictures arrive one by one), so it never jumps back and forth.
+    const now = `${parent.clientWidth}x${parent.clientHeight}`;
+    if (now !== box) {
+      box = now;
+      scale = 1;
+      grows = GROW_TIMES;
+    }
+    // Room for the game: the space the card is drawn in, less a small edge (the card's max-height is 100% - 24px)
+    // and everything else in the card: its title bar, its padding and any rows beside the game. (Not read from the
+    // card's own height: that is still growing while the card opens.)
+    const pad = getComputedStyle(body);
+    const rows = [...body.children].filter((c) => c !== outer) as HTMLElement[];
+    const others = flow.offsetHeight - body.clientHeight + parseFloat(pad.paddingTop) + parseFloat(pad.paddingBottom)
+      + rows.reduce((sum, r) => sum + r.offsetHeight + (parseFloat(pad.rowGap) || 0), 0);
+    const avail = Math.max(120, parent.clientHeight - 24 - others - 2);
+    let picture = 0;
+    let rest = game.offsetHeight;
+    if (stage && canvas?.height) {
+      stage.style.setProperty('--mg-ar', String(canvas.width / canvas.height));
+      // With the controls beside the picture (a short screen, HOST_CSS) the picture has its own column.
+      const beside = getComputedStyle(game).gridTemplateColumns.trim().split(/\s+/).length > 1;
+      const top = game.offsetTop;
+      rest = beside
+        ? Math.max(0, ...[...game.children].filter((c) => c !== stage).map((c) => (c as HTMLElement).offsetTop + (c as HTMLElement).offsetHeight - top))
+        : game.offsetHeight - stage.offsetHeight;
+      picture = beside ? 0 : MIN_PICTURE;
+      // The game box's own edges (padding, gaps) count too.
+      const edges = beside ? Math.min(40, Math.max(0, host.offsetHeight - Math.max(rest, stage.offsetHeight))) : 0;
+      rest += edges;
+      const room = Math.max(MIN_PICTURE, Math.floor(avail / scale - (beside ? edges : rest) - 4));
+      const old = parseFloat(host.style.getPropertyValue('--mg-room')) || 0;
+      if (Math.abs(old - room) > 1) host.style.setProperty('--mg-room', `${room}px`);
+    }
+    // ADR-088: still too tall (a phone on its side, a small phone): the whole game is drawn smaller, never cut off.
+    const fits = Math.max(MIN_SCALE, Math.min(1, avail / (rest + picture)));
+    if (fits < scale - 0.01) { scale = fits; soon(); }
+    else if (fits > scale + 0.04 && grows > 0) { grows -= 1; scale = fits; soon(); }
+    host.style.transformOrigin = '0 0';
+    host.style.transform = scale < 1 ? `scale(${scale})` : '';
+    host.style.width = scale < 1 ? `${100 / scale}%` : '';
+    outer.style.height = scale < 1 ? `${Math.ceil(host.offsetHeight * scale)}px` : '';
+  };
+  const soon = () => { if (!frame) frame = requestAnimationFrame(measure); };
+  const watch = new ResizeObserver(soon);
+  watch.observe(parent);
+  watch.observe(host);
+  // The package's stylesheets arrive after the game is drawn: measure again from full size then.
+  const styled = () => { box = ''; soon(); };
+  host.parentNode?.querySelectorAll('link').forEach((l) => l.addEventListener('load', styled, { once: true }));
+  soon();
+  return () => { watch.disconnect(); cancelAnimationFrame(frame); };
+}
+
+/**
+ * Small edits to a package game's script as it loads, each as [the package's exact code, the same code with a check
+ * on an option of ours]. All must be found, or the game runs as the package wrote it.
+ * - `ctQuiet`: at home no one and no animal crosses the shot.
+ * - `ctComments`: Comment Check shows tonight's own comments first; the package's fill the rest of the round.
+ */
+const LOAD_EDITS: Partial<Record<GameId, [string, string][]>> = {
+  perfectShot: [['function visitor(n, wanted) {', 'function visitor(n, wanted) { if (o.ctQuiet) return;']],
+  editBay: [
+    ['const bads = shuffle(Object.keys(BAD))', "const bads = shuffle(Object.keys(BAD).filter(k => !o.ctQuiet || (k !== 'passer' && k !== 'pet')))"],
+    ['treat = n > 0 ?', 'treat = o.ctQuiet ? -1 : n > 0 ?'],
+  ],
+  commentCheck: [
+    ["look: kind === 'bot' ? null : crowd[i % crowd.length] }));", "look: kind === 'bot' ? null : crowd[i % crowd.length] })); (o.ctComments || []).slice(0, N).forEach(c => { const q = queue.find(x => !x.own && x.kind === c.kind) || queue.find(x => !x.own && x.kind !== 'bot' && c.kind !== 'bot'); if (q) Object.assign(q, { own: true, kind: c.kind, text: c.text, handle: c.handle }); });"],
+  ],
+};
+const editedGames = new Map<GameId, Promise<PackageGameApi | null>>();
+
+/** Our edited copy of a package game (its script with LOAD_EDITS), or null when the edits no longer fit. */
+function editedGame(game: GameId): Promise<PackageGameApi | null> {
+  let hit = editedGames.get(game);
+  if (!hit) {
+    hit = (async () => {
+      const entry = PACKAGE_GAMES[game];
+      const edits = LOAD_EDITS[game];
+      const mg = win.MiniGames;
+      if (!entry || !edits || !mg) return null;
+      let code = await packageCode(entry.file);
+      for (const [from, to] of edits) {
+        if (code.split(from).length !== 2) return null;
+        code = code.replace(from, to);
+      }
+      // The copy registers itself under the same name: keep it aside and put the package's own back.
+      const own = mg[entry.global];
+      const url = URL.createObjectURL(new Blob([code], { type: 'text/javascript' }));
+      try {
+        await new Promise<void>((ok, fail) => {
+          const tag = document.createElement('script');
+          tag.src = url;
+          tag.onload = () => ok();
+          tag.onerror = () => fail(new Error('quiet copy failed'));
+          document.head.append(tag);
+        });
+      } finally { URL.revokeObjectURL(url); }
+      const quiet = mg[entry.global];
+      mg[entry.global] = own;
+      return quiet && quiet !== own ? quiet : null;
+    })().catch(() => null);
+    editedGames.set(game, hit);
+  }
+  return hit;
 }
 
 /** Everything a package game needs, in the package's order; resolves to its API. */
@@ -160,14 +358,15 @@ export async function loadPackageGame(game: GameId): Promise<PackageGameApi> {
   if (!entry) throw new Error(`${game} is not a package game`);
   // The package draws with window.CTRig: the game's own copy (the same file the package was built with).
   win.CTRig ??= CT;
-  // Its pictures are served from public/minigames/art/.
-  win.MG_ART ??= Object.fromEntries(PACKAGE_ART.map((name) => [name, `${BASE}art/${name}.png`]));
-  await script('core');
+  await packageScript('core');
   hookPictures();
-  await script('props');
-  await script(entry.file);
+  await packageScript('props');
+  await packageScript('art', true); // our drawing kit, and its small fixes to the package's props (ADR-072)
+  if (entry.own) await packageScript('kit', true); // the shared frame of our own games
+  await packageScript(entry.file, entry.own);
+  await Promise.all(PACKAGE_CSS.map(download));
   // Silkscreen is drawn inside some canvases: wait for it (the game already self-hosts it).
-  await document.fonts?.load('700 10px Silkscreen').catch(() => undefined);
+  await Promise.all(['400', '700'].map((w) => document.fonts?.load(`${w} 10px Silkscreen`).catch(() => undefined)));
   const api = win.MiniGames?.[entry.global];
   if (!api) throw new Error(`MiniGames.${entry.global} is missing`);
   return api;
@@ -182,32 +381,50 @@ function petFor(pet: OwnedPet | undefined): unknown {
 
 /** Makes the component for one package game (same props as every mini-game). */
 export function packageGame(game: GameId) {
-  return function PackageGame({ level, ctx, done }: GameProps) {
+  return function PackageGame({ level, twist, ctx, done }: GameProps) {
     const state = useGameState();
     const host = useRef<HTMLDivElement>(null);
     const finished = useRef(false);
     const doneRef = useRef(done);
     doneRef.current = done;
     const [error, setError] = useState<string | null>(null);
+    /** "Try again" starts the game over from here. */
+    const [attempt, setAttempt] = useState(0);
+    const [slow, setSlow] = useState(false);
 
     useEffect(() => {
       let mounted: MountedGame | null = null;
       let alive = true;
-      Promise.all([loadPackageGame(game), drawBackdrop(game, state, ctx).catch(() => null)]).then(([api, backdrop]) => {
+      let unfit = () => {};
+      const late = window.setTimeout(() => setSlow(true), SLOW_MS);
+      const quiet = ctx.location === 'home' && QUIET_AT_HOME.includes(game);
+      const comments = game === 'commentCheck' && ctx.comments?.length ? ctx.comments.map((c) => ({ kind: dutyKind(c), text: c.text, handle: c.author })) : undefined;
+      const load = loadPackageGame(game).then(async (api) => (quiet || comments ? (await editedGame(game)) ?? api : api));
+      Promise.all([load, drawBackdrop(game, state, ctx).catch(() => null)]).then(([api, backdrop]) => {
         if (!alive || !host.current) return;
         const target = isolate(host.current);
         const partner = ctx.partnerId ? findPerson(ctx.partnerId) : undefined;
         backdrops.clear();
         if (backdrop) backdrops.set(backdrop.pic, image(backdrop.url));
+        // v0.9: the package's own blips follow the game's Effects setting (on/off only: it has its own audio).
+        if (win.MiniGames?.core) win.MiniGames.core.sound = sfxAudible();
         mounted = api.mount(target, {
-          level,
+          level: Math.min(level, PACKAGE_LEVEL_MAX[game] ?? 1),
+          twist: twist ?? undefined,
           character: rigLook(rigCharacter(state.look, kitWardrobe(state.wardrobe.equipped)) as RigCharacter),
           pet: petFor(state.owned.pets[0]),
           // The package shows the partner's name, and tells the two dancers apart by it.
           partner: partner ? { ...(rigLook(personCharacter(partner) as RigCharacter) as object), name: partner.name } : undefined,
+          // Quick Change: the outfits to change between, the worn one first. Mystery Box: the find in the box.
+          outfits: game === 'quickChange' ? playerOutfits(state, 6).map(rigLook) : undefined,
+          find: ctx.find,
+          topic: ctx.topic,
+          brand: ctx.brandId ? { id: ctx.brandId, name: ctx.brand } : undefined,
           // Content games take their picture by name: ours when the engine drew it, else the package's nearest
           // (job games ask for their own picture names and ignore this).
           place: backdrop?.pic ?? (ctx.location ? PACKAGE_PLACE[ctx.location] : undefined),
+          ctQuiet: quiet,
+          ctComments: comments,
           onDone: (result: PackageResult) => {
             if (finished.current) return;
             finished.current = true;
@@ -215,21 +432,32 @@ export function packageGame(game: GameId) {
             doneRef.current(Math.max(0, Math.min(1, Number(result.score) || 0)));
           },
         });
+        unfit = fitStage(host.current, target);
+        // v0.9: the game is drawn: its placeholder gives way and the game fades in (motion-flow.css).
+        host.current.dataset.ready = '1';
+        window.clearTimeout(late);
+        setSlow(false);
       }).catch((e: Error) => { if (alive) setError(e.message); });
-      return () => { alive = false; mounted?.stop(); backdrops.clear(); };
+      return () => { alive = false; window.clearTimeout(late); mounted?.stop(); unfit(); backdrops.clear(); };
       // Mounted once per round: the package keeps its own state.
       // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, []);
+    }, [attempt]);
 
     if (error) {
       return (
         <div className="mg-intro">
-          <p>{tx('The mini-game didn’t load', 'Mini-game gagal dimuat')} ({error}).</p>
-          <button type="button" className="btn pri" onClick={() => doneRef.current(0.5)}>{tx('Continue with an average result', 'Lanjut dengan hasil rata-rata')}</button>
+          <p title={error}>{tx('The mini-game didn’t load.', 'Mini-game gagal dimuat.')}</p>
+          <button type="button" className="btn pri" onClick={() => { setError(null); setAttempt(attempt + 1); }}>{tx('Try again', 'Coba lagi')}</button>
+          <button type="button" className="btn" onClick={() => doneRef.current(0.5)}>{tx('Continue with an average result', 'Lanjut dengan hasil rata-rata')}</button>
         </div>
       );
     }
-    return <div ref={host} className="mg-package" />;
+    return (
+      <>
+        <div ref={host} className="mg-package" />
+        {slow && <div className="mg-intro" role="status"><p>{tx('Slow connection. Trying again…', 'Koneksi lambat. Mencoba lagi…')}</p></div>}
+      </>
+    );
   };
 }
 
@@ -239,7 +467,7 @@ export function usePackageTips(game: GameId): string[] {
   useEffect(() => {
     if (!PACKAGE_GAMES[game]) { setTips([]); return; }
     let alive = true;
-    loadPackageGame(game).then((api) => { if (alive) setTips(api.tips ?? []); }).catch(() => undefined);
+    loadPackageGame(game).then((api) => { if (alive) setTips((api.tips ?? []).filter((t) => !isTouch() || !/\bkeys?\b|\bkeyboard\b|\btombol (angka|panah|spasi)\b/i.test(t))); }).catch(() => undefined);
     return () => { alive = false; };
   }, [game]);
   return tips;

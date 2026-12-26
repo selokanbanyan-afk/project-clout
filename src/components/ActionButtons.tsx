@@ -8,6 +8,7 @@
 // Change the arrangement here and it changes everywhere.
 // ─────────────────────────────────────────────────────────────
 
+import { miniGameName } from '../data/minigames';
 import './ActionButtons.css';
 import { tx } from '../text/language';
 
@@ -25,7 +26,7 @@ export function ActionButtons({ miniGame, manualOnly = false, disabled = false, 
   return (
     <div className="action-buttons">
       {miniGame && (
-        <button type="button" className="action-button action-button--manual" disabled={disabled} onClick={onManual} title={`Mini-game: ${miniGame}`}>
+        <button type="button" className="action-button action-button--manual" disabled={disabled} onClick={onManual} title={`Mini-game: ${miniGameName(miniGame)}`}>
           <span className="action-button__title">{tx('Manual', 'Manual')}</span>
         </button>
       )}

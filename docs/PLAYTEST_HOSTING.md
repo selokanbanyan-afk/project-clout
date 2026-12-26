@@ -72,3 +72,8 @@ earlier build: Worker → **Deployments** → pick one → **Rollback**.
 - The first load is about 650 KB of compressed code plus the pictures of the chosen theme and scenes; later visits come from the browser cache.
 - Tested in Chromium at 1280×720, 390×844 (phone) and 844×390 (phone sideways). Safari and Firefox
   are expected to work (no special browser features are used) but were not tested here.
+
+## Developer tools
+
+The testing shortcuts (Settings, saves, Profile) always show on the playtest site. A public release must hide them:
+set `VITE_PUBLIC_RELEASE` to `1` as a build variable for that release's Worker.
