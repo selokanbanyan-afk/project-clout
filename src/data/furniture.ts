@@ -121,24 +121,24 @@ const CATALOGUE: FurnitureItem[] = [
   ...ENGINE_FURNITURE(),
 
   // Fashion niche items (SD 4.8). Priced for the home tier whose niche slot they fill ($100 to $60,000).
-  { id: 'mannequin', name: 'Mannequin', category: 'Niche items', kind: 'niche', fits: 'niche', piece: 'mannequin', niche: 'Fashion', size: 'small', price: 100, upkeep: 0, bonus: 'Fashion bonus (placeholder)' },
-  { id: 'full-length-mirror', name: 'Full-length mirror', category: 'Niche items', kind: 'niche', fits: 'niche', piece: 'mirror', niche: 'Fashion', size: 'small', price: 150, upkeep: 0, bonus: 'Fashion bonus (placeholder)' },
-  { id: 'shoe-wall', name: 'Shoe wall', category: 'Niche items', kind: 'niche', fits: 'niche', piece: 'shoewall', niche: 'Fashion', size: 'large', price: 900, upkeep: 2, bonus: 'Fashion bonus (placeholder)' },
-  { id: 'sewing-machine', name: 'Sewing machine', category: 'Niche items', kind: 'niche', fits: 'niche', piece: 'sewing', niche: 'Fashion', size: 'small', price: 2_400, upkeep: 4, bonus: 'Fashion bonus (placeholder)' },
+  { id: 'mannequin', name: 'Mannequin', category: 'Niche items', kind: 'niche', fits: 'niche', piece: 'mannequin', niche: 'Fashion', size: 'small', price: 100, upkeep: 0, bonus: '' },
+  { id: 'full-length-mirror', name: 'Full-length mirror', category: 'Niche items', kind: 'niche', fits: 'niche', piece: 'mirror', niche: 'Fashion', size: 'small', price: 150, upkeep: 0, bonus: '' },
+  { id: 'shoe-wall', name: 'Shoe wall', category: 'Niche items', kind: 'niche', fits: 'niche', piece: 'shoewall', niche: 'Fashion', size: 'large', price: 900, upkeep: 2, bonus: '' },
+  { id: 'sewing-machine', name: 'Sewing machine', category: 'Niche items', kind: 'niche', fits: 'niche', piece: 'sewing', niche: 'Fashion', size: 'small', price: 2_400, upkeep: 4, bonus: '' },
 
   // Fashion signature piece, four steps (SD 4.8, prices SD 6.6). Needs a signature slot (from the Rented room).
-  { id: 'clothes-rail', name: 'Clothes rail', category: 'Signature pieces', kind: 'signature', fits: 'signature', piece: 'rail', niche: 'Fashion', size: 'small', price: 340, upkeep: 1, bonus: 'Biggest niche bonus (step 1)', step: 1 },
-  { id: 'vanity-mirror', name: 'Vanity mirror', category: 'Signature pieces', kind: 'signature', fits: 'signature', piece: 'vanity', niche: 'Fashion', size: 'small', price: 600, upkeep: 2, bonus: 'Biggest niche bonus (step 2)', step: 2 },
-  { id: 'walk-in-wardrobe', name: 'Walk-in wardrobe', category: 'Signature pieces', kind: 'signature', fits: 'signature', piece: 'wardrobe', niche: 'Fashion', size: 'small', price: 1_800, upkeep: 5, bonus: 'Biggest niche bonus (step 3)', step: 3 },
-  { id: 'atelier-wall', name: 'Atelier wall', category: 'Signature pieces', kind: 'signature', fits: 'signature', piece: 'atelier', niche: 'Fashion', size: 'large', price: 10_500, upkeep: 25, bonus: 'Biggest niche bonus (step 4)', step: 4 },
+  { id: 'clothes-rail', name: 'Clothes rail', category: 'Signature pieces', kind: 'signature', fits: 'signature', piece: 'rail', niche: 'Fashion', size: 'small', price: 340, upkeep: 1, bonus: '', step: 1 },
+  { id: 'vanity-mirror', name: 'Vanity mirror', category: 'Signature pieces', kind: 'signature', fits: 'signature', piece: 'vanity', niche: 'Fashion', size: 'small', price: 600, upkeep: 2, bonus: '', step: 2 },
+  { id: 'walk-in-wardrobe', name: 'Walk-in wardrobe', category: 'Signature pieces', kind: 'signature', fits: 'signature', piece: 'wardrobe', niche: 'Fashion', size: 'small', price: 1_800, upkeep: 5, bonus: '', step: 3 },
+  { id: 'atelier-wall', name: 'Atelier wall', category: 'Signature pieces', kind: 'signature', fits: 'signature', piece: 'atelier', niche: 'Fashion', size: 'large', price: 10_500, upkeep: 25, bonus: '', step: 4 },
   ...NEW_NICHE_FURNITURE(),
   // Yin and Yang Van finds (v0.5): not sold in the store.
   ...VAN_FURNITURE,
   // Van Specials (Milestone 7): bought at the Van, not sold here. Their bonus follows their own rule.
-  { id: 'haunted-ring-light', name: 'Haunted ring light', category: 'Van finds', kind: 'furniture', fits: 'decor', piece: 'lamp', size: 'small', price: 90, upkeep: 0, bonus: '+1%; +10% in Halloween week', special: 'haunted' },
-  { id: 'follower-fertiliser', name: 'Follower fertiliser', category: 'Van finds', kind: 'furniture', fits: 'decor', piece: 'flowers', size: 'small', price: 30, upkeep: 0, bonus: 'Results may vary (0–4%)', special: 'fertiliser' },
-  { id: 'cursed-wheel', name: 'Cursed hamster wheel', category: 'Van finds', kind: 'furniture', fits: 'decor', piece: 'record', size: 'small', price: 40, upkeep: 0, bonus: '+1%; noise complaints', special: 'wheel' },
-  { id: 'half-mirror', name: 'Half-and-half mirror', category: 'Van finds', kind: 'niche', fits: 'niche', piece: 'mirror', size: 'small', price: 75, upkeep: 0, bonus: '+3% on odd days', special: 'mirror' },
+  { id: 'haunted-ring-light', name: 'Haunted ring light', category: 'Van finds', kind: 'furniture', fits: 'decor', piece: 'lamp', size: 'small', price: 90, upkeep: 0, bonus: '+1% post quality, and 10% more on Autumn 22 to 28', special: 'haunted' },
+  { id: 'follower-fertiliser', name: 'Follower fertiliser', category: 'Van finds', kind: 'furniture', fits: 'decor', piece: 'flowers', size: 'small', price: 30, upkeep: 0, bonus: '+0% to +4% post quality, different each day', special: 'fertiliser' },
+  { id: 'cursed-wheel', name: 'Cursed hamster wheel', category: 'Van finds', kind: 'furniture', fits: 'decor', piece: 'record', size: 'small', price: 40, upkeep: 0, bonus: '+1% post quality, but noise fines some nights', special: 'wheel' },
+  { id: 'half-mirror', name: 'Half-and-half mirror', category: 'Van finds', kind: 'niche', fits: 'niche', piece: 'mirror', size: 'small', price: 75, upkeep: 0, bonus: '+3% post quality on odd days, nothing on even days', special: 'mirror' },
 ];
 
 /** What each piece adds to post quality while placed (Milestone 5: config/economyConfig.ts HOME_BONUS). */

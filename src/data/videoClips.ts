@@ -78,7 +78,7 @@ export const CLIPS: Record<ClipId, Clip> = {
       { s: 0.8, pose: 'jump', face: 'hyped', hop: 6 },
       { s: 1.1, pose: 'finger_guns', face: 'wink' },
     ],
-    captions: ['dance break {at} 💃', 'had to dance {at}', '{place} is my stage now. sorry not sorry'],
+    captions: ['dancing makes everything better 💃', 'had to dance {at}', '{place} is my dance floor now'],
   },
   workout: {
     id: 'workout', name: 'Workout',
@@ -88,7 +88,7 @@ export const CLIPS: Record<ClipId, Clip> = {
       { s: 0.9, pose: 'stretch', face: 'calm' },
       { s: 1.4, pose: 'flex', face: 'smug' },
     ],
-    captions: ['small steps every day 💪 workout {at}', 'workout {at}', 'your warm-up is my whole workout'],
+    captions: ['small steps every day 💪 workout {at}', 'workout {at}', 'try to keep up with me {at}'],
   },
   outfit: {
     id: 'outfit', name: 'Outfit transition',
@@ -99,7 +99,7 @@ export const CLIPS: Record<ClipId, Clip> = {
       { s: 1.1, pose: 'hair_flip', face: 'wink' },
       { s: 1.1, pose: 'over_shoulder', face: 'smile' },
     ],
-    captions: ['one clap, new me {at} ✨', 'outfit change {at}', 'clapped and outdressed everyone {at}'],
+    captions: ['getting dressed up for a good day ✨', 'outfit change {at}', 'best dressed person {at}, easily'],
   },
   strut: {
     id: 'strut', name: 'Strut', from: 0.3,
@@ -109,7 +109,7 @@ export const CLIPS: Record<ClipId, Clip> = {
       { s: 1, pose: 'over_shoulder', face: 'wink' },
       { s: 1, pose: 'shades', face: 'smug' },
     ],
-    captions: ['a little walk {at} 🌤️', 'walking {at}', '{place} is my runway now'],
+    captions: ['a little walk {at} 🌤️', 'walking {at}', 'walking like i own {place}'],
   },
   taste: {
     id: 'taste', name: 'Taste test',
@@ -120,7 +120,7 @@ export const CLIPS: Record<ClipId, Clip> = {
       { s: 1.3, pose: 'heart_hands', face: 'happy' },
       { s: 0.8, pose: 'peace', face: 'smile' },
     ],
-    captions: ['taste test {at}: so good 🥹', 'rating everything {at}', 'taste test {at}. my standards ate first'],
+    captions: ['taste test {at}: so good 🥹', 'trying the food {at}', 'honest food review {at}. sorry to the chef'],
   },
   vlog: {
     id: 'vlog', name: 'Vlog',
@@ -130,7 +130,7 @@ export const CLIPS: Record<ClipId, Clip> = {
       { s: 1.6, pose: 'vlog', face: ['happy', 'smile', 'neutral'], every: 0.2 },
       { s: 0.9, pose: 'wave', face: 'smile' },
     ],
-    captions: ['come hang with me {at} 🫶', 'a day {at}', 'storytime {at}. you were not ready'],
+    captions: ['come spend the day with me {at} 🫶', 'a day {at}', 'storytime {at}. i’m naming names'],
   },
   unboxing: {
     id: 'unboxing', name: 'Unboxing',
@@ -140,7 +140,7 @@ export const CLIPS: Record<ClipId, Clip> = {
       { s: 1.1, pose: 'present', face: 'hyped' },
       { s: 1.1, pose: 'heart_hands', face: 'happy' },
     ],
-    captions: ['opening this {at} with you 🎁', 'unboxing {at}', 'unboxing {at}. jealous? you should be'],
+    captions: ['opening this {at} with you 🎁', 'unboxing {at}', 'unboxing {at}. yes, you should be jealous'],
   },
   prank: {
     id: 'prank', name: 'Prank',
@@ -150,7 +150,7 @@ export const CLIPS: Record<ClipId, Clip> = {
       { s: 0.8, pose: 'shrug', face: 'shocked' },
       { s: 1.5, pose: 'clap', face: ['silly', 'happy'], every: 0.25 },
     ],
-    captions: ['harmless prank {at}, everyone laughed 😂', 'prank {at}', 'prank {at}. they will never recover'],
+    captions: ['harmless prank {at}, we all laughed 😂', 'prank {at}', 'prank {at}. they’re still mad at me'],
   },
   gaming: {
     id: 'gaming', name: 'Game clip',
@@ -161,7 +161,7 @@ export const CLIPS: Record<ClipId, Clip> = {
       { s: 1.3, pose: 'fist_pump', face: 'hyped' },
       { s: 0.8, pose: 'finger_guns', face: 'smug' },
     ],
-    captions: ['gg everyone, so fun {at} 🎮', 'clutch round {at}', 'carried the whole lobby {at}. again'],
+    captions: ['good game everyone, so fun 🎮', 'gaming {at}', 'carried my whole team {at}. again'],
   },
   collab: {
     id: 'collab', name: 'Collab', from: 0.36,
@@ -171,7 +171,7 @@ export const CLIPS: Record<ClipId, Clip> = {
       { s: 0.8, pose: 'clap', partner: 'clap', face: 'hyped' },
       { s: 1.2, pose: 'heart_hands', partner: 'peace', face: 'happy' },
     ],
-    captions: ['so much fun {at} 🫶', 'collab {at}', 'two icons {at}. you’re welcome'],
+    captions: ['so much fun making this {at} 🫶', 'collab {at}', 'the best two people {at}. no contest'],
   },
   live: {
     id: 'live', name: 'Livestream', live: true,
@@ -182,7 +182,7 @@ export const CLIPS: Record<ClipId, Clip> = {
       { s: 0.8, pose: 'phone', face: 'happy' },
       { s: 1.1, pose: 'heart_hands', face: 'happy' },
     ],
-    captions: ['live {at}! thank you for hanging out 🫶', 'live {at}', 'live {at}. the chat cannot handle me'],
+    captions: ['live {at}! thank you for hanging out 🫶', 'live {at}', 'live {at}. ask me anything, i dare you'],
   },
 };
 

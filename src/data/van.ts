@@ -67,12 +67,12 @@ export const CONTENTS_SPLIT = 'About 50% outfit pieces · 35% furniture · 15% p
  * PLACEHOLDER numbers (config/economyConfig.ts VAN_SPECIAL_EFFECTS).
  */
 export const VAN_SPECIALS = [
-  { id: 'haunted-ring-light', name: 'Haunted ring light', what: 'A small light for the room: +1%, and +10% in Halloween week', catch: 'Bonus at Halloween; startles the pet', price: 90, gives: 'furniture' as const },
-  { id: 'used-crown', name: 'Slightly used crown', what: 'Headwear that counts as Designer grade', catch: 'Nobody asks who used it', price: 45, gives: 'clothing' as const },
-  { id: 'cheap-designer-bag', name: 'Suspiciously cheap designer bag', what: 'A bag that counts as Designer grade, at a tenth of the price', catch: 'Worn on camera, a fan may spot the fake (Legal)', price: 160, gives: 'clothing' as const },
-  { id: 'follower-fertiliser', name: 'Follower fertiliser', what: 'A potted plant: somewhere between +0% and +4% a day', catch: 'Does nothing. Results may vary', price: 30, gives: 'furniture' as const },
-  { id: 'cursed-wheel', name: 'Cursed hamster wheel', what: 'A small piece for the room: +1%', catch: 'The hamster runs all night: a noise complaint now and then', price: 40, gives: 'furniture' as const },
-  { id: 'half-mirror', name: 'Half-and-half mirror', what: 'Wall decor: +3% on odd days, nothing on even days', catch: 'Shows a slightly different reflection in each half', price: 75, gives: 'furniture' as const },
+  { id: 'haunted-ring-light', name: 'Haunted ring light', what: 'A small light for your room: +1% post quality', catch: '10% more in Halloween week (Autumn 22 to 28)', price: 90, gives: 'furniture' as const },
+  { id: 'used-crown', name: 'Slightly used crown', what: 'A crown to wear. Lifts your outfit like a Designer piece', catch: 'Second-hand, which is why it\'s cheap', price: 45, gives: 'clothing' as const },
+  { id: 'cheap-designer-bag', name: 'Suspiciously cheap designer bag', what: 'A copy of a designer bag. Lifts your outfit like a Designer piece', catch: 'If you post in it, a fan may spot the fake: Legal Heat goes up', price: 160, gives: 'clothing' as const },
+  { id: 'follower-fertiliser', name: 'Follower fertiliser', what: 'A plant for your room: +0% to +4% post quality', catch: 'The bonus changes each day, and some days it\'s nothing', price: 30, gives: 'furniture' as const },
+  { id: 'cursed-wheel', name: 'Cursed hamster wheel', what: 'A small piece for your room: +1% post quality', catch: 'It\'s loud. Some nights the neighbours complain and you pay a $40 fine', price: 40, gives: 'furniture' as const },
+  { id: 'half-mirror', name: 'Half-and-half mirror', what: 'A mirror for a niche slot: +3% post quality on odd days', catch: 'Does nothing on even days', price: 75, gives: 'furniture' as const },
 ];
 
 /**
@@ -82,8 +82,8 @@ export const VAN_SPECIALS = [
 export const VAN_OPEN_SLOTS: readonly number[] = [3];
 
 export const TWINS = {
-  yin: { name: 'Yin', look: 'A black cat with one white whisker', manner: 'Speaks in riddles; drives the hard bargains', line: '"Everything has a price. Most things have two."' },
-  yang: { name: 'Yang', look: 'A white cat with one black whisker', manner: 'Purrs, smiles, offers "a little gift"', line: '"Balance, little creator. Balance."' },
+  yin: { name: 'Yin', look: 'A black cat with one white whisker', manner: 'Serious and direct about prices', line: '"Check the odds before you buy. You can\'t choose what\'s inside."' },
+  yang: { name: 'Yang', look: 'A white cat with one black whisker', manner: 'Friendly and patient', line: '"Got something twice? I\'ll give you tokens. Swap them for a find you want."' },
 };
 
 export function findBoxTier(id: string): BoxTier {

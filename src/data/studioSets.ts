@@ -26,11 +26,11 @@ export type StudioSet = {
 export const STUDIO_SET_MIN_HOME_TIER = 4;
 
 export const STUDIO_SETS: StudioSet[] = [
-  { id: 'garden-wall', name: 'Garden wall', blurb: 'Fake ivy, real fairy lights. Reads as a park on camera.', price: 300, standsFor: ['park'] },
-  { id: 'thrift-rack', name: 'Thrift-rack corner', blurb: 'A rail of secondhand finds and a hand-written price tag.', price: 450, standsFor: ['thrift'] },
-  { id: 'graffiti-wall', name: 'Graffiti wall', blurb: 'A painted brick wall. Nobody gets fined for this one.', price: 700, standsFor: ['street'] },
-  { id: 'skyline-mural', name: 'Skyline mural', blurb: 'A famous skyline, printed huge. Landmark vibes, no security guard.', price: 1_200, standsFor: ['landmark'] },
-  { id: 'green-screen', name: 'Green screen', blurb: 'Be anywhere: park, thrift shop or street. Not quite a landmark.', price: 1_500, standsFor: ['park', 'thrift', 'street'] },
+  { id: 'garden-wall', name: 'Garden wall', blurb: 'A wall of plants and lights. Home posts match park trends in front of it.', price: 300, standsFor: ['park'] },
+  { id: 'thrift-rack', name: 'Thrift-rack corner', blurb: 'A rail of second-hand clothes. Home posts match thrift shop trends.', price: 450, standsFor: ['thrift'] },
+  { id: 'graffiti-wall', name: 'Graffiti wall', blurb: 'A painted brick wall. Home posts match street trends.', price: 700, standsFor: ['street'] },
+  { id: 'skyline-mural', name: 'Skyline mural', blurb: 'A huge printed skyline. Home posts match landmark trends, with no risk of trouble.', price: 1_200, standsFor: ['landmark'] },
+  { id: 'green-screen', name: 'Green screen', blurb: 'One screen for park, thrift shop and street trends. It doesn\'t do landmarks.', price: 1_500, standsFor: ['park', 'thrift', 'street'] },
 ];
 
 export function findStudioSet(id: string | null | undefined): StudioSet | undefined {

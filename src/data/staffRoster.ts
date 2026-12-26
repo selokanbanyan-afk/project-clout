@@ -47,138 +47,138 @@ const hair = (id: string, color: string, color2 = color, fx: CharacterLook['hair
 export const STAFF_ROSTER: RosterPerson[] = [
   // ── Tier 1 (from Micro): bland. Basics, natural hair, nothing extra ──
   {
-    id: 'staff_ari', name: 'Ari', tier: 1, roles: ['Editor', 'Manager'], note: 'Has a laptop. It mostly works.',
+    id: 'staff_ari', name: 'Ari', tier: 1, roles: ['Editor', 'Manager'], note: 'I learned editing and admin at my last job.',
     look: { body: 'neutral', build: 'slim', skin: 'tone3', face: face({ eyes: 'almond' }), hair: hair('crop', 'darkbrown') },
     wear: ['white-tee', 'jeans', 'canvas-shoes'],
   },
   {
-    id: 'staff_bea', name: 'Bea', tier: 1, roles: ['Editor'], note: 'Learned editing from one tutorial. At 2× speed.',
+    id: 'staff_bea', name: 'Bea', tier: 1, roles: ['Editor'], note: 'I taught myself to edit, and I want to get better.',
     look: { body: 'feminine', build: 'curvy', skin: 'tone8', face: face({ shape: 'round', iris: 'dark' }), hair: hair('ponytail', 'black') },
     wear: ['hoodie', 'k-joggers-grey', 'k-sneakers-white-coral'],
   },
   {
-    id: 'staff_cal', name: 'Cal', tier: 1, roles: ['Manager'], note: 'Used to manage a car wash. Very clean deals.',
+    id: 'staff_cal', name: 'Cal', tier: 1, roles: ['Manager'], note: 'I ran a car wash for three years. I\'m good with customers.',
     look: { body: 'masculine', build: 'broad', skin: 'tone2', face: face({ shape: 'square', iris: 'blue', brows: 'thick', beard: 'stubble' }), hair: hair('buzz', 'ashbrown') },
     wear: ['polo-shirt', 'cargo-pants', 'canvas-shoes'],
   },
   {
-    id: 'staff_dani', name: 'Dani', tier: 1, roles: ['Editor', 'Manager'], note: 'Replies "noted" to everything.',
+    id: 'staff_dani', name: 'Dani', tier: 1, roles: ['Editor', 'Manager'], note: 'I\'m quiet, but I always finish on time.',
     look: { body: 'feminine', build: 'slim', skin: 'tone11', face: face({ eyes: 'sleepy', iris: 'dark' }), hair: hair('bob', 'black') },
     wear: ['striped-tee', 'k-jeans-straight-black', 'k-flats-ballet-black'],
   },
   {
-    id: 'staff_eli', name: 'Eli', tier: 1, roles: ['Manager'], note: 'Owns one tie. It is for emergencies.',
+    id: 'staff_eli', name: 'Eli', tier: 1, roles: ['Manager'], note: 'I\'m new to this, but I\'m organised.',
     look: { body: 'masculine', build: 'slim', skin: 'tone6', face: face({ shape: 'square', brows: 'flat', nose: 'straight' }), hair: hair('side_part', 'chestnut') },
     wear: ['k-shirt-oxford-blue', 'k-jeans-skinny-dark', 'k-sneakers-high-black'],
   },
   {
-    id: 'staff_fen', name: 'Fen', tier: 1, roles: ['Editor'], note: 'Exports everything twice. Just in case.',
+    id: 'staff_fen', name: 'Fen', tier: 1, roles: ['Editor'], note: 'I keep a backup of everything I work on.',
     look: { body: 'neutral', build: 'curvy', skin: 'tone9', face: face({ shape: 'round', eyes: 'doe', iris: 'dark' }), hair: hair('curls', 'darkbrown') },
     wear: ['k-hoodie-sage', 'jeans', 'canvas-shoes'],
   },
   {
-    id: 'staff_hana', name: 'Hana', tier: 1, roles: ['Editor', 'Manager'], note: 'Brings snacks to every meeting.',
+    id: 'staff_hana', name: 'Hana', tier: 1, roles: ['Editor', 'Manager'], note: 'I\'m easy to work with, and I bring snacks.',
     look: { body: 'feminine', build: 'broad', skin: 'tone4', face: face({ eyes: 'monolid', iris: 'dark' }), hair: hair('long', 'darkbrown') },
     wear: ['k-shirt-chambray-rolled', 'k-jeans-straight-black', 'k-sneakers-white-coral'],
   },
 
   // ── Tier 2 (from Rising): a bit of personality. One accent piece each ──
   {
-    id: 'staff_gio', name: 'Gio', tier: 2, roles: ['Editor'], note: 'Hears the beat drop before it happens.',
+    id: 'staff_gio', name: 'Gio', tier: 2, roles: ['Editor'], note: 'I also make music, so I always cut to the beat.',
     look: { body: 'masculine', build: 'slim', skin: 'tone5', face: face({ eyes: 'almond', brows: 'bold' }), hair: hair('quiff', 'black') },
     wear: ['k-tee-ringer-vintage', 'jeans', 'k-sneakers-retro-green', 'k-headphones-over-white'],
   },
   {
-    id: 'staff_ivo', name: 'Ivo', tier: 2, roles: ['Manager'], note: 'Knows a guy. The guy also knows a guy.',
+    id: 'staff_ivo', name: 'Ivo', tier: 2, roles: ['Manager'], note: 'I know a lot of people who work at brands.',
     look: { body: 'masculine', build: 'broad', skin: 'tone10', face: face({ shape: 'square', iris: 'dark', beard: 'mustache' }), hair: hair('two_block', 'black') },
     wear: ['k-polo-rugby-stripe', 'k-slacks-grey', 'k-loafers-brown', 'k-watch-sport-black'],
   },
   {
-    id: 'staff_jules', name: 'Jules', tier: 2, roles: ['Editor'], note: 'Can make a sneeze look cinematic.',
+    id: 'staff_jules', name: 'Jules', tier: 2, roles: ['Editor'], note: 'I like making everyday clips look like a film.',
     look: { body: 'neutral', build: 'slim', skin: 'tone1', face: face({ eyes: 'sleepy', iris: 'grey', marks: ['freckles'] }), hair: hair('wolf', 'honey') },
     wear: ['plaid-flannel', 'k-jeans-baggy-light', 'k-sneakers-skate-black', 'k-beanie-black-slouch'],
   },
   {
-    id: 'staff_kai', name: 'Kai', tier: 2, roles: ['Manager'], note: 'Answers emails in under a minute.',
+    id: 'staff_kai', name: 'Kai', tier: 2, roles: ['Manager'], note: 'I answer every email the same day.',
     look: { body: 'feminine', build: 'curvy', skin: 'tone7', face: face({ shape: 'heart', iris: 'hazel', lipColor: 'nude' }), hair: hair('buns', 'auburn') },
     wear: ['k-sweater-oversized-oat', 'k-leggings-black', 'k-boots-shearling-tan', 'k-hairbow-red'],
   },
   {
-    id: 'staff_mika', name: 'Mika', tier: 2, roles: ['Editor', 'Manager'], note: 'Colour-codes the colour codes.',
+    id: 'staff_mika', name: 'Mika', tier: 2, roles: ['Editor', 'Manager'], note: 'I keep a plan for everything, colour-coded.',
     look: { body: 'feminine', build: 'slim', skin: 'tone3', face: face({ eyes: 'monolid', iris: 'dark', marks: ['blush'] }), hair: hair('hime', 'black') },
     wear: ['baby-tee', 'k-skirt-pleated-tennis-lilac', 'k-sneakers-white-coral', 'k-glasses-round-thick'],
   },
   {
-    id: 'staff_noor', name: 'Noor', tier: 2, roles: ['Manager', 'Editor'], note: 'Negotiates like it is a sport.',
+    id: 'staff_noor', name: 'Noor', tier: 2, roles: ['Manager', 'Editor'], note: 'I never take a brand\'s first offer.',
     look: { body: 'neutral', build: 'broad', skin: 'tone12', face: face({ eyes: 'almond', iris: 'dark', lips: 'full' }), hair: hair('locs', 'darkbrown') },
     wear: ['k-shirt-camp-floral', 'k-trousers-wide-cream', 'k-sandals-strappy-tan'],
   },
 
   // ── Tier 3 (from Influencer): clear style. Statement layers, dyed hair, accessories ──
   {
-    id: 'staff_lux', name: 'Lux', tier: 3, roles: ['Moderator', 'Editor'], note: 'Blocks first, asks never.',
+    id: 'staff_lux', name: 'Lux', tier: 3, roles: ['Moderator', 'Editor'], note: 'If someone is rude to you, I deal with it.',
     look: { body: 'feminine', build: 'slim', skin: 'tone6', face: face({ eyes: 'cat', brows: 'sharp', liner: 'wing', lipColor: 'dark' }), hair: hair('emo', 'black', 'cherry', 'streaks') },
     wear: ['k-tee-band-skull', 'k-skirt-mini-leather', 'k-tights-fishnet', 'combat-boots', 'k-choker-spiked', 'k-piercing-septum'],
   },
   {
-    id: 'staff_remi', name: 'Remi', tier: 3, roles: ['Manager', 'Editor'], note: 'Knows every brand manager by first name.',
+    id: 'staff_remi', name: 'Remi', tier: 3, roles: ['Manager', 'Editor'], note: 'I\'ve worked with most of the big fashion brands.',
     look: { body: 'masculine', build: 'slim', skin: 'tone9', face: face({ eyes: 'almond', iris: 'dark', brows: 'bold' }), hair: hair('curly_fade', 'platinum') },
     wear: ['k-jacket-oversized-windbreaker', 'k-tee-oversized-star', 'k-pants-parachute-khaki', 'k-sneakers-chunky-black', 'van-gold-chain', 'k-sunglasses-tiny-oval'],
   },
   {
-    id: 'staff_sol', name: 'Sol', tier: 3, roles: ['Editor', 'Moderator'], note: 'Colour grades in their sleep.',
+    id: 'staff_sol', name: 'Sol', tier: 3, roles: ['Editor', 'Moderator'], note: 'Colour is my thing. Your posts will look warmer.',
     look: { body: 'neutral', build: 'curvy', skin: 'tone4', face: face({ shape: 'round', eyes: 'doe', marks: ['freckles'], lipColor: 'coral' }), hair: hair('afro_puff', 'pink') },
     wear: ['k-kimono-floral', 'k-top-crochet-cream', 'k-trousers-wide-rust', 'k-sandals-platform-white', 'hoop-earrings', 'k-bracelet-kandi'],
   },
   {
-    id: 'staff_tavi', name: 'Tavi', tier: 3, roles: ['Manager'], note: 'Has a five-year plan for your five-minute videos.',
+    id: 'staff_tavi', name: 'Tavi', tier: 3, roles: ['Manager'], note: 'I like to plan months ahead, not days.',
     look: { body: 'feminine', build: 'broad', skin: 'tone11', face: face({ shape: 'heart', eyes: 'almond', iris: 'amber', brows: 'arched', lipColor: 'wine' }), hair: hair('box_braids', 'plum') },
     wear: ['k-blazer-check-grey', 'k-top-turtleneck-black', 'k-trousers-wide-pinstripe', 'k-loafers-chunky-black', 'k-glasses-square-black', 'k-earrings-pearl-drop'],
   },
   {
-    id: 'staff_wren', name: 'Wren', tier: 3, roles: ['Moderator', 'Editor'], note: 'Reads 4,000 comments before breakfast.',
+    id: 'staff_wren', name: 'Wren', tier: 3, roles: ['Moderator', 'Editor'], note: 'I read every comment, even the long ones.',
     look: { body: 'feminine', build: 'slim', skin: 'tone2', face: face({ eyes: 'doe', iris: 'blue', marks: ['blush'], lipColor: 'pink' }), hair: hair('twin_tails', 'lavender') },
     wear: ['k-cardigan-cropped-pink', 'k-top-babydoll-lilac', 'k-skirt-pleated-midi', 'k-socks-knee-white', 'k-maryjane-platform-black', 'k-bag-heart-pink', 'butterfly-clips'],
   },
   {
-    id: 'staff_vik', name: 'Vik', tier: 3, roles: ['Moderator', 'Manager'], note: 'Has never lost an argument with a troll.',
+    id: 'staff_vik', name: 'Vik', tier: 3, roles: ['Moderator', 'Manager'], note: 'I stay calm when people start a fight.',
     look: { body: 'masculine', build: 'broad', skin: 'tone8', face: face({ shape: 'square', iris: 'green', brows: 'thick', beard: 'goatee' }), hair: hair('undercut', 'teal') },
     wear: ['k-vest-battle-denim', 'k-hoodie-zip-black', 'k-pants-cargo-tech', 'k-sneakers-tech-black', 'k-belt-chain-silver', 'k-bracelet-studded'],
   },
   {
-    id: 'staff_uma', name: 'Uma', tier: 3, roles: ['Editor', 'Manager', 'Moderator'], note: 'Has opinions about fonts. Strong ones.',
+    id: 'staff_uma', name: 'Uma', tier: 3, roles: ['Editor', 'Manager', 'Moderator'], note: 'I care about the details, right down to the font.',
     look: { body: 'neutral', build: 'slim', skin: 'tone10', face: face({ eyes: 'cat', iris: 'hazel', liner: 'thin' }), hair: hair('pixie', 'mint') },
     wear: ['k-shirt-bowling-retro', 'k-jorts-baggy', 'van-patterned-socks', 'k-canvas-hightop-red', 'k-bandana-red', 'n-pin-star-teal'],
   },
 
   // ── Tier 4 (from Celebrity): striking. Big silhouettes, sparkle, unusual hair, lots of extras ──
   {
-    id: 'staff_xan_velour', name: 'Xan Velour', tier: 4, roles: ['Editor'], note: 'Edits in one take. Live. Blindfolded.',
+    id: 'staff_xan_velour', name: 'Xan Velour', tier: 4, roles: ['Editor'], note: 'I\'ve edited music videos for some very big names.',
     look: { body: 'masculine', build: 'slim', skin: 'tone12', face: face({ eyes: 'cat', iris: 'amber', brows: 'sharp', liner: 'wing', marks: ['stars'] }), hair: hair('mohawk', 'cherry', 'black', 'split') },
     wear: ['van-holographic-jacket', 'k-top-mesh-black', 'k-pants-leather-black', 'k-boots-platform-goth', 'van-statement-sunglasses', 'k-necklace-cross-silver', 'n-gloves-fingerless-black', 'n-piercing-brow-lime'],
   },
   {
-    id: 'staff_yuki_starr', name: 'Yuki Starr', tier: 4, roles: ['Moderator', 'Editor'], note: 'Trolls behave just because they are watching.',
+    id: 'staff_yuki_starr', name: 'Yuki Starr', tier: 4, roles: ['Moderator', 'Editor'], note: 'I\'ve looked after accounts with millions of fans.',
     look: { body: 'feminine', build: 'curvy', skin: 'tone3', face: face({ shape: 'heart', eyes: 'doe', iris: 'blue', liner: 'wing', shadow: 'lilac', lipColor: 'pink', marks: ['stars'] }), hair: hair('twin_tails', 'pink', 'mint', 'split') },
     wear: ['k-dress-prom-tulle', 'k-coat-puffer-cream', 'k-heels-platform-pink', 'k-ears-cat', 'k-earrings-star-dangle', 'van-angel-wings', 'n-gloves-lace-hot-pink'],
   },
   {
-    id: 'staff_zed_monarch', name: 'Zed Monarch', tier: 4, roles: ['Manager'], note: 'Signed a brand deal before the brand existed.',
+    id: 'staff_zed_monarch', name: 'Zed Monarch', tier: 4, roles: ['Manager'], note: 'I\'ve closed deals for some of the biggest creators.',
     look: { body: 'masculine', build: 'broad', skin: 'tone7', face: face({ shape: 'square', eyes: 'sleepy', iris: 'grey', brows: 'bold', beard: 'beard' }), hair: hair('slick', 'silver') },
     wear: ['k-jacket-suit-black', 'k-shirt-satin-black', 'k-pants-suit-black', 'k-shoes-derby-black', 'used-crown', 'k-watch-gold-bracelet', 'k-sunglasses-wayfarer', 'van-gold-chain'],
   },
   {
-    id: 'staff_opal_divine', name: 'Opal Divine', tier: 4, roles: ['Manager', 'Moderator'], note: 'Answers DMs in a voice like velvet.',
+    id: 'staff_opal_divine', name: 'Opal Divine', tier: 4, roles: ['Manager', 'Moderator'], note: 'I\'m kind to people, and very clear about limits.',
     look: { body: 'neutral', build: 'slim', skin: 'tone9', face: face({ shape: 'heart', eyes: 'cat', iris: 'green', brows: 'arched', lips: 'full', lipColor: 'berry', liner: 'wing', shadow: 'rose' }), hair: hair('big_curls', 'platinum', 'lavender', 'tips') },
     wear: ['k-dress-cocktail-offshoulder', 'k-boots-thigh-black', 'k-necklace-pearls', 'k-earrings-pearl-drop', 'luxelane-clutch', 'k-headband-velvet', 'n-wrist-bangles-teal'],
   },
   {
-    id: 'staff_pia_nova', name: 'Pia Nova', tier: 4, roles: ['Editor', 'Moderator'], note: 'Thinks in jump cuts.',
+    id: 'staff_pia_nova', name: 'Pia Nova', tier: 4, roles: ['Editor', 'Moderator'], note: 'I work fast, and I love a quick cut.',
     look: { body: 'feminine', build: 'broad', skin: 'tone12', face: face({ shape: 'round', eyes: 'almond', iris: 'amber', lips: 'full', lipColor: 'coral', shadow: 'green', marks: ['freckles'] }), hair: hair('afro', 'mint', 'cobalt', 'tips') },
     wear: ['k-jacket-racer-red', 'k-top-tube-holo', 'k-skirt-cargo-mini', 'k-stockings-striped', 'platform-sneakers', 'n-glasses-heart-cobalt', 'k-backpack-mini-lilac', 'n-wrist-cuffs-cherry'],
   },
   {
-    id: 'staff_quinn_hex', name: 'Quinn Hex', tier: 4, roles: ['Moderator', 'Manager'], note: 'Hexed exactly one troll. It worked.',
+    id: 'staff_quinn_hex', name: 'Quinn Hex', tier: 4, roles: ['Moderator', 'Manager'], note: 'I\'ve handled some very bad comment sections.',
     look: { body: 'neutral', build: 'curvy', skin: 'tone5', face: face({ eyes: 'droopy', iris: 'grey', brows: 'thin', liner: 'wing', shadow: 'smoke', lipColor: 'black' }), hair: hair('hime', 'black', 'cherry', 'streaks') },
     wear: ['k-coat-trench-black', 'k-blouse-victorian-black', 'k-skirt-tutu-black', 'k-tights-black', 'k-creepers-black', 'k-choker-velvet', 'k-bow-big-black', 'n-wings-bat-teal', 'k-piercing-nose-stud'],
   },

@@ -13,9 +13,9 @@ export type TeamRole = 'Manager' | 'Moderator' | 'Editor';
 
 /** What each role does (decided Dec 14; Editor and Manager detail comes later). */
 export const ROLES: { role: TeamRole; benefit: string }[] = [
-  { role: 'Moderator', benefit: 'Runs night moderation for you, freeing the Night slot for an action. More skill: more Heat cooled, more haters won over.' },
-  { role: 'Editor', benefit: 'Raises the quality of every post. More skill: a bigger lift.' },
-  { role: 'Manager', benefit: 'Raises brand visibility: one more brand contract at a time, and better contract and shout-out pay with skill.' },
+  { role: 'Moderator', benefit: 'Checks your comments every night, so your Night slot is free. More skill: more Heat removed and more haters won over.' },
+  { role: 'Editor', benefit: 'Edits your posts, so every post is better quality. More skill: a bigger boost.' },
+  { role: 'Manager', benefit: 'Talks to brands for you. You can hold one more brand contract at a time. More skill: brands pay you more.' },
 ];
 
 /** A hired staff member. The wage is worked out from skill (game/team.ts). */
@@ -39,9 +39,9 @@ export const STAFF_NAMES = [
 ];
 
 export const STAFF_NOTES: Record<TeamRole, string[]> = {
-  Moderator: ['Night owl, knows every bot by name', 'Has never lost an argument with a troll', 'Blocks first, asks never', 'Reads 4,000 comments before breakfast'],
-  Editor: ['Cuts on the beat, every time', 'Colour grades in their sleep', 'Has opinions about fonts', 'Can make a sneeze look cinematic'],
-  Manager: ['Has a "guy" for everything', 'Answers emails in under a minute', 'Knows every brand manager by first name', 'Negotiates like it\'s a sport'],
+  Moderator: ['I work best at night, so it suits me.', 'I stay polite, even with rude people.', 'I block spam as soon as I see it.', 'I read every comment, not just the top ones.'],
+  Editor: ['I cut every video to the music.', 'I\'m good with colour and light.', 'I care a lot about clean captions.', 'I can fix footage that looks bad.'],
+  Manager: ['I know a lot of people at brands.', 'I answer every email the same day.', 'I\'ve worked with big brands before.', 'I always ask for more money first.'],
 };
 
 /**
@@ -51,8 +51,8 @@ export const STAFF_NOTES: Record<TeamRole, string[]> = {
  */
 export const MOD_BOT_NAMES = ['ModBot 2000', 'Filtr-9', 'CommentCop v2', 'B.L.O.C.K.', 'TrollTrap Lite', 'Sentinel Jr.'];
 export const MOD_BOT_NOTES = [
-  'Blocked its own developer. Twice.',
-  'Thinks every emoji is spam',
-  'Runs all night; reads nothing',
-  'Learning. Slowly. From your fans.',
+  'I block spam. Sometimes I block fans by mistake.',
+  'I check for spam words. I miss some.',
+  'I work all night and I cost very little.',
+  'I am still learning who your real fans are.',
 ];

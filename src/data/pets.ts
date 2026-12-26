@@ -32,14 +32,14 @@ export const PET_TIER_RULES: Record<PetTier, { fromHome: number; weeklyFood: num
   legendary: { fromHome: 7, weeklyFood: 40, label: 'Legendary' },
 };
 
-/** One line each (SD 7.5's characters for the older five; the rest are PLACEHOLDERS). */
+/** One line each (SD 7.5's characters for the older five; the rest are PLACEHOLDERS). Pets are company: no bonus in the code, so none is promised. The part before ";" shows in lists. */
 const CHARACTER: Record<string, string> = {
-  hamster: 'The cheap starter pet; small, steady growth',
-  bunny: 'Boosts cosy content; quiet, but chews cables',
-  cat: 'Boosts photos; prone to random viral moments',
-  dog: 'Boosts videos; unlocks outdoor content',
-  parrot: 'Boosts engagement; might start a catchphrase trend',
-  axolotl: 'A big boost, with Legal trouble attached',
+  hamster: 'Small and quiet; lives in your room and shows up in posts you shoot at home',
+  bunny: 'Soft and calm; lives in your room and shows up in posts you shoot at home',
+  cat: 'Does what it likes; lives in your room and shows up in posts you shoot at home',
+  dog: 'Always happy to see you; lives in your room and shows up in posts you shoot at home',
+  parrot: 'Bright and loud; lives in your room and shows up in posts you shoot at home',
+  axolotl: 'Always looks like it\'s smiling; lives in your room and shows up in posts you shoot at home',
 };
 
 /**
@@ -50,7 +50,7 @@ export const VAN_PETS: [string, string, string][] = [['minipig', 'Mini pig', 'ep
 
 export const PETS: PetDef[] = [...ENGINE_PETS, ...VAN_PETS].map(([id, name, tier]) => {
   const t = (tier in PET_TIER_RULES ? tier : 'common') as PetTier;
-  return { id, name, tier: t, character: CHARACTER[id] ?? `${PET_TIER_RULES[t].label} pet`, weeklyFood: PET_TIER_RULES[t].weeklyFood, fromHome: PET_TIER_RULES[t].fromHome };
+  return { id, name, tier: t, character: CHARACTER[id] ?? `${PET_TIER_RULES[t].label} pet; lives in your room and shows up in posts you shoot at home`, weeklyFood: PET_TIER_RULES[t].weeklyFood, fromHome: PET_TIER_RULES[t].fromHome };
 });
 
 export function findPet(id: string): PetDef | undefined {

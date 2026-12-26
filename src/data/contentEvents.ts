@@ -4,7 +4,7 @@
 // video"). Each card belongs to one content type (`content`) and can
 // only play after posting that type, through the content check in
 // game/events.ts (contentCheck). General chance cards (the rival,
-// Yin and Yang, trouble) stay untied for variety. PLACEHOLDER WRITING.
+// Yin and Yang, trouble) stay untied for variety. Writing rules: docs/WRITING_GUIDE.md.
 // SAFE TO EXPERIMENT with any text, size, amount or weight.
 // ─────────────────────────────────────────────────────────────
 
@@ -18,51 +18,51 @@ const post = (c: string, e: Omit<GameEvent, 'category' | 'content'>): GameEvent 
 // ── Photo ────────────────────────────────────────────────────
 const PHOTO: GameEvent[] = [
   post('photo', {
-    id: 'photo-aesthetic-repost', mood: 'trouble', trouble: 'Outrage', title: 'An Aesthetic Account Stole Your Photo', cast: '@moodboard.daily (2M, no credits)', expression: 'Upset',
-    story: 'A huge aesthetic account reposted your photo with no credit. The caption is "vibes". It has more likes than you\'ve had all year.',
+    id: 'photo-aesthetic-repost', mood: 'trouble', trouble: 'Outrage', title: 'Someone stole your photo', cast: '@moodboard.daily (2M followers)', expression: 'Upset',
+    story: '@moodboard.daily, an account with 2 million followers, has posted your photo without your name on it. It\'s getting far more likes than your original.',
     choices: [
-      ch('Ask for credit', 'They add "cr: unknown". Technically a credit. Spiritually a crime.', {}),
-      ch('Call them out', 'Their followers find you. Half say "ur page is so pretty", half say "weird flex but ok".', { change: heat(6, 'Outrage'), size: { fans: 2, haters: 1 } }),
+      ch('Ask for credit', 'They read your message and don\'t answer. The photo stays up without your name.', {}),
+      ch('Call them out', 'You post both photos side by side, and people come to follow the real creator. Some of their followers say you should be grateful.', { change: heat(6, 'Outrage'), size: { fans: 2, haters: 1 } }),
     ],
   }),
   post('photo', {
-    id: 'photo-background-stranger', mood: 'comedy', title: 'The Man in the Background', cast: 'A man eating noodles, perfectly framed', expression: 'Shocked',
-    story: 'The top comment on your photo is "NOODLE MAN IS SO REAL FOR THIS". The man eating noodles behind you is now more famous than you.',
+    id: 'photo-background-stranger', mood: 'comedy', title: 'Who\'s that behind you?', cast: 'A man eating noodles', expression: 'Shocked',
+    story: 'Everyone is commenting on the man behind you in your photo. He\'s happily eating noodles and has no idea he\'s in it.',
     choices: [
-      ch('Find the noodle man', 'You track him down. The joint photo: "the crossover we needed".', { size: { fans: 2 }, rolled: { bad: { outcome: 'He wants a cut. He has an agent now. The agent is his nephew.', change: { money: -40 }, size: { fans: 1 } }, unique: { outcome: 'He owns a noodle shop. You\'re on the menu: "The Influencer". Free noodles for life.', size: { fans: 3 }, flag: 'friend:noodle-man' } } }),
-      ch('Crop him out', 'The comments riot: "where is noodle man" "justice for noodle man". You learned nothing.', { size: { haters: 1 } }),
+      ch('Find the noodle man', 'You find him, and he\'s happy to take a photo together. People love it, and you gain followers.', { size: { fans: 2 }, rolled: { bad: { outcome: 'He agrees to a photo, but he wants to be paid. It costs you a bit and brings in a few followers.', change: { money: -40 }, size: { fans: 1 } }, unique: { outcome: 'He owns a noodle shop! He names a dish after you, "The Influencer", and you gain a lot of followers. He says to come back soon.', size: { fans: 3 }, flag: 'friend:noodle-man' } } }),
+      ch('Crop him out', 'You post it again without him. People are annoyed that you removed the best part.', { size: { haters: 1 } }),
     ],
   }),
   post('photo', {
-    id: 'photo-edited-accusation', mood: 'trouble', trouble: 'Outrage', title: '"That\'s Photoshopped"', cast: 'A sleuth account with zoom-in arrows', expression: 'Upset',
-    story: 'An account has circled a "warped" door frame behind you. Your door frame is just like that. Your flat is old.',
+    id: 'photo-edited-accusation', mood: 'trouble', trouble: 'Outrage', title: '"This photo is edited"', cast: 'An account that spots edited photos', expression: 'Upset',
+    story: 'An account says you edited your photo, because the door frame behind you is bent. It really is bent. Your building is old.',
     choices: [
-      ch('Film the door frame', 'A video of a wonky door frame. It clears your name and gets weirdly popular.', { size: { fans: 1 } }),
-      ch('Ignore it', 'The arrows multiply. Someone circles your ear. "chat is this real"', { size: { haters: 2 } }),
+      ch('Film the door frame', 'You post a video of the bent door. People laugh, believe you, and a few follow.', { size: { fans: 1 } }),
+      ch('Ignore it', 'More people share the accusation, and they start looking for edits in your other photos too.', { size: { haters: 2 } }),
     ],
   }),
   post('photo', {
-    id: 'photo-golden-hour', mood: 'opportunity', title: 'Accidental Masterpiece', cast: 'The sun, doing its best work', expression: 'Delighted',
-    story: 'One photo from today is unreal. The light, the angle, the hair. A photographer asks what camera you used. It was your phone.',
+    id: 'photo-golden-hour', mood: 'opportunity', title: 'Your best photo yet', cast: 'Your best photo so far', expression: 'Delighted',
+    story: 'The light was perfect today, and your photo looks professional. People keep asking which camera you used. It was your phone.',
     choices: [
-      ch('Print it, sell it', 'Fans buy prints. Your mum buys three.', { change: { money: 40 }, size: { fans: 1 } }),
-      ch('Make it your profile', 'Profile visits jump. DMs: "ok who is your photographer".', { size: { fans: 2 } }),
+      ch('Sell prints of it', 'Some of your followers buy one, and new people find you through it.', { change: { money: 40 }, size: { fans: 1 } }),
+      ch('Make it your profile', 'More people click on your profile, and a good number of them follow you.', { size: { fans: 2 } }),
     ],
   }),
   post('photo', {
-    id: 'photo-used-in-ad', mood: 'trouble', trouble: 'Legal', title: 'Your Photo Is in an Ad', cast: 'A dentist\'s billboard', expression: 'Shocked',
-    story: 'Your photo is on a dentist\'s billboard on the high street. You did not agree to this. Your teeth look great, though.',
+    id: 'photo-used-in-ad', mood: 'trouble', trouble: 'Legal', title: 'Your photo is on a billboard', cast: 'A dentist\'s billboard', expression: 'Shocked',
+    story: 'A dentist is using your photo on a billboard in the high street. Nobody asked you, and nobody paid you.',
     choices: [
-      ch('Send an invoice', 'The dentist pays, plus a free cleaning.', { change: { money: 60 } }),
-      ch('Post the billboard', 'People love it. The dentist sends a lawyer and also a toothbrush.', { change: heat(8, 'Legal'), size: { fans: 2 } }),
+      ch('Send them a bill', 'The dentist apologises and pays you for the photo.', { change: { money: 60 } }),
+      ch('Post the billboard', 'People can\'t believe it, and you gain followers. The dentist says you\'re harming the business and mentions a lawyer.', { change: heat(8, 'Legal'), size: { fans: 2 } }),
     ],
   }),
   post('photo', {
-    id: 'photo-carousel-swipe', mood: 'comedy', title: 'Slide Seven', cast: 'Slide seven of your carousel', expression: 'Upset',
-    story: 'Your 10-photo carousel was perfect except slide seven, which is a blurry photo of your thumb. Everyone swiped to slide seven.',
+    id: 'photo-carousel-swipe', mood: 'comedy', title: 'You posted the wrong photo', cast: 'Comments on the wrong photo', expression: 'Upset',
+    story: 'You uploaded the wrong photo. Your eyes are half closed and you\'re in the middle of a sneeze. People have already seen it.',
     choices: [
-      ch('Own slide seven', '"no bc slide 7 is the real art". The thumb gets fan art.', { size: { fans: 1 } }),
-      ch('Delete and repost', 'The repost does worse. Replies: "where did the thumb go 😐".', { size: { fans: -1 } }),
+      ch('Leave it up', 'You add "well, this is me". People like that you can laugh at yourself, and a few follow you.', { size: { fans: 1 } }),
+      ch('Delete it and repost', 'The good one gets less attention. A few people who liked the funny one unfollow.', { size: { fans: -1 } }),
     ],
   }),
 ];
@@ -70,51 +70,51 @@ const PHOTO: GameEvent[] = [
 // ── Short video ──────────────────────────────────────────────
 const VIDEO: GameEvent[] = [
   post('short-video', {
-    id: 'video-sound-removed', mood: 'trouble', trouble: 'Legal', title: 'Your Sound Was Removed', cast: 'A silent video of you dancing', expression: 'Upset',
-    story: 'The sound on your video was removed for copyright. Now it\'s a silent video of you dancing with intense eye contact.',
+    id: 'video-sound-removed', mood: 'trouble', trouble: 'Legal', title: 'Your video lost its sound', cast: 'Your video, now silent', expression: 'Upset',
+    story: 'The song in your video was removed for copyright. Now it\'s playing with no sound at all.',
     choices: [
-      ch('Re-upload with new sound', 'Fine. Worse. Replies: "the og was better tbh".', { size: { fans: -1 } }),
-      ch('Leave it silent', 'Silent intense dancing becomes its own trend. Or a warning.', { size: { fans: 2, haters: 1 }, rolled: { bad: { outcome: '"why are they staring at me like that 😭". Then a second strike.', change: heat(8, 'Legal'), size: { haters: 2 } } } }),
+      ch('Upload with new sound', 'The new version doesn\'t do as well, and you lose a few followers.', { size: { fans: -1 } }),
+      ch('Leave it silent', 'People think the silence makes it funnier, and you gain followers. A few leave confused, rude comments.', { size: { fans: 2, haters: 1 }, rolled: { bad: { outcome: 'People find it strange and make fun of it. Then you get a second copyright warning.', change: heat(8, 'Legal'), size: { haters: 2 } } } }),
     ],
   }),
   post('short-video', {
-    id: 'video-stitch-chain', mood: 'opportunity', title: 'The Stitch Chain', cast: 'Forty strangers stitching you', expression: 'Delighted',
-    story: 'Someone stitched your video. Then someone stitched that. Forty stitches later, it\'s a whole conversation and you started it.',
+    id: 'video-stitch-chain', mood: 'opportunity', title: 'Everyone\'s replying to your video', cast: 'Forty video replies', expression: 'Delighted',
+    story: 'Someone made a video answering yours, then someone answered them. There are now forty videos, and yours started it.',
     choices: [
-      ch('Reply to the chain', 'You join at stitch 41. Replies: "THE ORIGINAL HAS ENTERED".', { size: { fans: 2 } }),
-      ch('Stay mysterious', 'People keep asking "where\'s the original". You\'re a legend, quietly.', { size: { fans: 1 } }),
+      ch('Make your own reply', 'People are excited that you joined in. You gain followers.', { size: { fans: 2 } }),
+      ch('Just watch', 'You let it carry on without you. A few people look for the first video and follow you.', { size: { fans: 1 } }),
     ],
   }),
   post('short-video', {
-    id: 'video-filter-glitch', mood: 'comedy', title: 'The Filter Glitched', cast: 'A beauty filter, malfunctioning', expression: 'Shocked',
-    story: 'For two seconds of your video, the beauty filter glitched and gave you a moustache. Every comment is a timestamp: "0:04".',
+    id: 'video-filter-glitch', mood: 'comedy', title: 'Your filter glitched', cast: 'A broken beauty filter', expression: 'Shocked',
+    story: 'Your beauty filter glitched for two seconds and gave you a moustache. You didn\'t notice before posting. Everyone else did.',
     choices: [
-      ch('Lean into the moustache', 'A moustache sequel. Replies: "MOUSTACHE ERA".', { size: { fans: 2 } }),
-      ch('Explain the filter', '"so you DO use filters?? 🤨" lands in minutes.', { size: { haters: 1 } }),
+      ch('Make another with it', 'You wear the moustache for a whole video. People love it, and you gain followers.', { size: { fans: 2 } }),
+      ch('Explain what happened', 'Now everyone knows you use a beauty filter, and some people call you fake.', { size: { haters: 1 } }),
     ],
   }),
   post('short-video', {
-    id: 'video-dance-injury', mood: 'trouble', trouble: 'Burnout', title: 'You Pulled Something', cast: 'Your hamstring, filing a complaint', expression: 'Upset',
-    story: 'The trend dance had a move called "the snap". Something in your leg agreed. You can\'t walk properly.',
+    id: 'video-dance-injury', mood: 'trouble', trouble: 'Burnout', title: 'You hurt your leg filming', cast: 'Your sore leg', expression: 'Upset',
+    story: 'You slipped while filming another take, and now it hurts to walk. You had more videos planned this week.',
     choices: [
-      ch('Rest it', 'Two quiet days. Your body thanks you; the algorithm forgets you a little.', { change: { heat: -4 }, size: { fans: -1 } }),
-      ch('Film the recovery', 'Sympathy, mostly. Plus a few "bro just lie down 💀" replies.', { change: heat(6, 'Burnout'), size: { fans: 1, haters: 1 } }),
+      ch('Rest your leg', 'You take it easy and feel better. A few followers leave while it\'s quiet.', { change: { heat: -4 }, size: { fans: -1 } }),
+      ch('Keep making videos', 'You film yourself limping around. A few people follow to see how you\'re doing, others tell you to stop, and your leg gets worse.', { change: heat(6, 'Burnout'), size: { fans: 1, haters: 1 } }),
     ],
   }),
   post('short-video', {
-    id: 'video-loop', mood: 'opportunity', title: 'The Perfect Loop', cast: 'A video that never ends', expression: 'Smug',
-    story: 'By accident, your video loops perfectly. People are watching it twelve times without noticing. The algorithm thinks you\'re a genius.',
+    id: 'video-loop', mood: 'opportunity', title: 'Your video loops perfectly', cast: 'A video that loops perfectly', expression: 'Smug',
+    story: 'The end of your video runs straight into the start. People are watching it again and again without noticing.',
     choices: [
-      ch('Make loops on purpose', 'A loop series. Watch time through the roof.', { size: { fans: 2 }, rolled: { bad: { outcome: 'The next loop doesn\'t loop. Replies: "i feel lied to".', size: { fans: -1 } } } }),
-      ch('Enjoy the moment', 'You let this one be special.', { size: { fans: 1 } }),
+      ch('Make more loops', 'The next one works too, and people keep watching. You gain followers.', { size: { fans: 2 }, rolled: { bad: { outcome: 'The next one doesn\'t loop properly. People are disappointed, and a few unfollow.', size: { fans: -1 } } } }),
+      ch('Leave it there', 'People keep sharing this one, and it brings you a few followers.', { size: { fans: 1 } }),
     ],
   }),
   post('short-video', {
-    id: 'video-wrong-audio', mood: 'comedy', title: 'Wrong Audio', cast: 'A goat screaming, over your outfit reveal', expression: 'Shocked',
-    story: 'You posted your outfit reveal with the wrong audio. It\'s a goat screaming. It\'s your best-performing video.',
+    id: 'video-wrong-audio', mood: 'comedy', title: 'You used the wrong sound', cast: 'Your video with the wrong sound', expression: 'Shocked',
+    story: 'You added the wrong sound to your video. It\'s a voice note of you practising what to say before phoning the takeaway. It\'s getting a lot of views.',
     choices: [
-      ch('Keep the goat', 'The goat becomes your signature. You are "the goat one".', { size: { fans: 2, haters: 1 } }),
-      ch('Fix it', 'It flops. Top reply: "bring back the goat".', {}),
+      ch('Leave it up', 'So many people do the same thing that you gain followers. Some just laugh at you.', { size: { fans: 2, haters: 1 } }),
+      ch('Fix the sound', 'The new version gets very few views, but at least the voice note is gone.', {}),
     ],
   }),
 ];
@@ -122,52 +122,52 @@ const VIDEO: GameEvent[] = [
 // ── Livestream ───────────────────────────────────────────────
 const LIVE: GameEvent[] = [
   post('livestream', {
-    id: 'live-troll-raid', mood: 'trouble', trouble: 'Outrage', title: 'Troll Raid', cast: 'Three hundred accounts named "user" + numbers', expression: 'Shocked',
-    story: 'Mid-stream, three hundred trolls flood chat with the same copy-pasted insult. It has a typo. They all kept the typo.',
+    id: 'live-troll-raid', mood: 'trouble', trouble: 'Outrage', title: 'Trolls are in your chat', cast: 'Trolls flooding your chat', expression: 'Shocked',
+    story: 'Hundreds of trolls have joined your stream and are pasting the same insult. Your regular viewers can\'t talk to you.',
     choices: [
-      ch('Slow mode, keep going', 'Chat calms. You read the typo out loud. Your fans laugh.', { change: { heat: -3 }, size: { haters: 1 } }),
-      ch('Roast them live', 'Great content. Terrible idea. They come back with a better typo.', { change: heat(8, 'Outrage'), size: { fans: 2, haters: 2 } }),
-      ch('End the stream', 'Safe. Your regulars spam "L" on the way out.', { size: { fans: -1 } }),
+      ch('Slow the chat down', 'The chat calms down and you carry on. A few of the trolls stick around to leave rude comments.', { change: { heat: -3 }, size: { haters: 1 } }),
+      ch('Make fun of them', 'Your viewers love it and you gain followers. The trolls get angrier and bring their friends.', { change: heat(8, 'Outrage'), size: { fans: 2, haters: 2 } }),
+      ch('End the stream', 'The trolls get bored and go. Some viewers are let down that you stopped, and a few unfollow.', { size: { fans: -1 } }),
     ],
   }),
   post('livestream', {
-    id: 'live-donation-goal', mood: 'opportunity', title: 'The Donation Goal', cast: 'A progress bar at 94%', expression: 'Delighted',
-    story: 'Your donation goal is at 94%. Chat: "eat a spoon of hot sauce and we finish it 😈".',
+    id: 'live-donation-goal', mood: 'opportunity', title: 'You\'re so close to your goal', cast: 'Your donation progress bar', expression: 'Delighted',
+    story: 'Your viewers have nearly reached your donation goal. They\'ll pay the rest if you eat a spoonful of hot sauce on camera.',
     choices: [
-      ch('Eat the hot sauce', 'Goal reached. Your soul leaves your body briefly. Iconic clip.', { change: { money: 60 }, size: { fans: 1 } }),
-      ch('Say thank you instead', 'Gratitude stream. It reaches 98% and stops. So close.', { change: { money: 30 } }),
+      ch('Eat the hot sauce', 'You can\'t speak for five minutes, but you reach the goal. The clip brings in a few followers.', { change: { money: 60 }, size: { fans: 1 } }),
+      ch('Just say thank you', 'You thank everyone by name. A few more people donate, but you don\'t reach the goal.', { change: { money: 30 } }),
     ],
   }),
   post('livestream', {
-    id: 'live-mum-in-chat', mood: 'comedy', title: 'Your Mum Is in Chat', cast: '@mumofthecreator (1 follower)', expression: 'Shocked',
-    story: 'Your mum has joined chat. She has typed "IS THIS ON" four times and asked if you\'ve eaten.',
+    id: 'live-mum-in-chat', mood: 'comedy', title: 'Your mum joined the stream', cast: 'Your mum in the chat', expression: 'Shocked',
+    story: 'Your mum has found your livestream. She\'s typing "IS THIS ON?" and asking if you\'ve eaten today. Everyone can see it.',
     choices: [
-      ch('Bring her on screen', 'Mum is a natural. Chat is now just "MUM MUM MUM".', { size: { fans: 2 } }),
-      ch('Ignore her', 'She calls your phone. On stream. The ringtone is embarrassing.', { size: { fans: 1, haters: 1 } }),
+      ch('Bring her on camera', 'Your viewers love her and ask for more. You gain followers.', { size: { fans: 2 } }),
+      ch('Pretend not to see', 'She phones you in the middle of the stream. A few new people find it funny and follow, but others say you were mean to her.', { size: { fans: 1, haters: 1 } }),
     ],
   }),
   post('livestream', {
-    id: 'live-stream-sniper', mood: 'trouble', trouble: 'Obsession', title: 'Someone Found the Location', cast: 'A viewer who recognised your window', expression: 'Upset',
-    story: 'A viewer types the name of your street in chat. Then the colour of your door. Then "brb".',
+    id: 'live-stream-sniper', mood: 'trouble', trouble: 'Obsession', title: 'A viewer knows your street', cast: 'A viewer in your chat', expression: 'Upset',
+    story: 'A viewer types the name of your street in the chat. Then they type "on my way".',
     choices: [
-      ch('End the stream now', 'Safe. Nobody arrives. You check the door twice anyway.', { change: { heat: -2 }, size: { fans: -1 } }),
-      ch('Keep streaming', 'Somebody does ring the bell. It\'s a pizza. They ordered you a pizza.', { change: heat(10, 'Obsession'), size: { fans: 1 }, rolled: { bad: { outcome: 'Three people ring the bell. None of them have pizza.', change: heat(14, 'Obsession'), size: { fans: -1 } } } }),
+      ch('End the stream', 'You turn it off and lock the door. Nobody comes. A few viewers are annoyed that you left, and they unfollow.', { change: { heat: -2 }, size: { fans: -1 } }),
+      ch('Keep streaming', 'The doorbell rings, and it\'s a pizza they ordered for you. A few people follow, but now a stranger knows where you live.', { change: heat(10, 'Obsession'), size: { fans: 1 }, rolled: { bad: { outcome: 'Three strangers turn up at your door while you\'re live. It\'s frightening, and some followers leave because it felt unsafe to watch.', change: heat(14, 'Obsession'), size: { fans: -1 } } } }),
     ],
   }),
   post('livestream', {
-    id: 'live-four-hours', mood: 'trouble', trouble: 'Burnout', title: 'Hour Four', cast: 'Chat, still going strong; you, not', expression: 'Upset',
-    story: 'It\'s hour four. Chat wants one more hour. Your voice is gone. You\'ve forgotten your own name twice.',
+    id: 'live-four-hours', mood: 'trouble', trouble: 'Burnout', title: 'Four hours live', cast: 'Your chat, still going strong', expression: 'Upset',
+    story: 'You\'ve been live for four hours and your voice is nearly gone. Your viewers are asking for one more hour.',
     choices: [
-      ch('One more hour', 'Chat loves you. Your throat hates you.', { change: heat(8, 'Burnout'), size: { fans: 2 } }),
-      ch('Say goodnight', '"Already?" says chat, four hours later.', {}),
+      ch('Stay one more hour', 'Your viewers are delighted and you gain followers, but you\'re completely drained.', { change: heat(8, 'Burnout'), size: { fans: 2 } }),
+      ch('Say goodnight', 'You thank everyone and log off. They\'re happy with the four hours they got.', {}),
     ],
   }),
   post('livestream', {
-    id: 'live-raid-from-big', mood: 'opportunity', title: 'You Got Raided (Nicely)', cast: 'A big streamer\'s whole audience', expression: 'Delighted',
-    story: 'A huge streamer ended their stream by sending all 20,000 viewers to you. You are mid-sandwich.',
+    id: 'live-raid-from-big', mood: 'opportunity', title: '20,000 new viewers', cast: 'A big streamer\'s viewers', expression: 'Delighted',
+    story: 'A big streamer has finished for the night and sent all 20,000 of their viewers to you. You\'ve just taken a bite of a sandwich.',
     choices: [
-      ch('Welcome them warmly', 'You put the sandwich down and charm the room.', { size: { fans: 3 } }),
-      ch('Finish the sandwich', 'Twenty thousand people watch you chew. "ngl respect the commitment".', { size: { fans: 1, haters: 1 } }),
+      ch('Welcome them', 'You say hello and tell them who you are. A lot of them stay and follow you.', { size: { fans: 3 } }),
+      ch('Finish your sandwich', 'Everyone watches you chew. A few find it funny and follow, and a few say you were rude.', { size: { fans: 1, haters: 1 } }),
     ],
   }),
 ];
@@ -175,43 +175,43 @@ const LIVE: GameEvent[] = [
 // ── Collab ───────────────────────────────────────────────────
 const COLLAB: GameEvent[] = [
   post('collab', {
-    id: 'collab-late-partner', mood: 'comedy', title: 'Your Partner Is Late', cast: 'Your collab partner, "five minutes away" for an hour', expression: 'Upset',
-    story: 'Your collab partner is "five minutes away". They have been five minutes away for an hour. The light is going.',
+    id: 'collab-late-partner', mood: 'comedy', title: 'Your partner is an hour late', cast: 'Your late collab partner', expression: 'Upset',
+    story: 'You and your collab partner agreed to film one more clip. They said "five minutes away" an hour ago, and it\'s getting dark.',
     choices: [
-      ch('Film the waiting', '"Waiting for my collab partner, hour one". Better than the collab.', { size: { fans: 1 } }),
-      ch('Subtweet them', 'They see it. They post their own version. Their fans pick a side.', { change: heat(6, 'Outrage'), size: { haters: 2 } }),
+      ch('Film yourself waiting', 'You post a video about the wait. Everyone has a friend like that, and a few people follow you.', { size: { fans: 1 } }),
+      ch('Complain about them online', 'They see it, and so do their fans. You get a lot of angry comments.', { change: heat(6, 'Outrage'), size: { haters: 2 } }),
     ],
   }),
   post('collab', {
-    id: 'collab-stole-credit', mood: 'trouble', trouble: 'Outrage', title: 'They Took the Credit', cast: 'Your partner\'s post, "my idea"', expression: 'Upset',
-    story: 'The collab was your idea. Your partner\'s caption says "had this idea at 3am". It was your idea. At 3pm.',
+    id: 'collab-stole-credit', mood: 'trouble', trouble: 'Outrage', title: 'They said it was their idea', cast: 'Your partner\'s post', expression: 'Upset',
+    story: 'The collab was your idea, but your partner has posted that they came up with it. People are congratulating them.',
     choices: [
-      ch('Let it go', 'You stay friends. Fans: "we know 👀".', {}),
-      ch('Post the group chat', 'Receipts. The internet sides with you. Your partner doesn\'t speak to you again.', { change: heat(8, 'Outrage'), size: { fans: 2, haters: 1 } }),
+      ch('Let it go', 'You don\'t say anything. You stay on good terms, and they keep the credit.', {}),
+      ch('Post your messages', 'The messages show it was your idea, and people follow you for it. Your partner\'s fans say you should have kept it private.', { change: heat(8, 'Outrage'), size: { fans: 2, haters: 1 } }),
     ],
   }),
   post('collab', {
-    id: 'collab-chemistry', mood: 'opportunity', title: 'Chemistry', cast: 'The comments, shipping you', expression: 'Happy',
-    story: 'The comments: "the TENSION" "just kiss already". You and your collab partner met an hour ago.',
+    id: 'collab-chemistry', mood: 'opportunity', title: '"Are you two dating?"', cast: 'Comments about the two of you', expression: 'Happy',
+    story: 'People watched your collab and think the two of you are a couple. You\'re not. The comments are full of hearts.',
     choices: [
-      ch('Play along', 'Engagement through the roof. Your actual partner is less amused.', { size: { fans: 2, haters: 1 } }),
-      ch('Shut it down kindly', 'A polite clarification. Replies: "ok but the eye contact tho".', { size: { fans: 1 } }),
+      ch('Play along', 'You post a photo together with no caption, and it brings in followers. Some people are annoyed that you\'re teasing them.', { size: { fans: 2, haters: 1 } }),
+      ch('Say you\'re just friends', 'People think it\'s sweet that you cleared it up, and a few follow you.', { size: { fans: 1 } }),
     ],
   }),
   post('collab', {
-    id: 'collab-audience-clash', mood: 'trouble', trouble: 'Outrage', title: 'The Audiences Don\'t Mix', cast: 'Two fanbases in one comment section', expression: 'Shocked',
-    story: 'Your audience and your partner\'s audience have met. They do not get along. The comments are a war zone.',
+    id: 'collab-audience-clash', mood: 'trouble', trouble: 'Outrage', title: 'Your fans are arguing', cast: 'Fans fighting in the comments', expression: 'Shocked',
+    story: 'Your fans and your collab partner\'s fans are fighting in the comments about who was better in the video.',
     choices: [
-      ch('Calm both sides', 'A joint statement. Things settle, a bit.', { change: { heat: -2 }, size: { fans: -1 } }),
-      ch('Let them fight', 'Engagement explodes. So does Heat.', { change: heat(8, 'Outrage'), size: { fans: 1, haters: 2 } }),
+      ch('Ask everyone to stop', 'You both ask people to be kind, and it calms down. A few of the angriest fans unfollow.', { change: { heat: -2 }, size: { fans: -1 } }),
+      ch('Let them argue', 'The fight brings more people to the post. A few follow you, but many more turn against you.', { change: heat(8, 'Outrage'), size: { fans: 1, haters: 2 } }),
     ],
   }),
   post('collab', {
-    id: 'collab-sequel', mood: 'opportunity', title: 'They Want a Part Two', cast: 'Your collab partner, excited', expression: 'Delighted',
-    story: 'The collab did well. Your partner already has a part two planned. It involves a boat.',
+    id: 'collab-sequel', mood: 'opportunity', title: 'They want to do part two', cast: 'Your excited collab partner', expression: 'Delighted',
+    story: 'Your collab did well, and your partner wants to make a second one this week.',
     choices: [
-      ch('Agree to the boat', 'Part two is booked. The boat is real.', { size: { fans: 2 }, rolled: { bad: { outcome: 'The boat sinks (slowly, safely, publicly).', size: { fans: 1, haters: 2 } }, unique: { outcome: 'The boat\'s owner is famous. They comment: "who let these two on my boat".', size: { fans: 3 } } } }),
-      ch('Keep it a one-off', 'Rare things stay special.', {}),
+      ch('Make part two', 'People liked it as much as the first, and you gain followers.', { size: { fans: 2 }, rolled: { bad: { outcome: 'It feels rushed. A few people follow you, but far more say you should have stopped at one.', size: { fans: 1, haters: 2 } }, unique: { outcome: 'A very famous creator shares it, and you gain a lot of followers.', size: { fans: 3 } } } }),
+      ch('Leave it at one', 'You tell them you\'d rather end on a good one. They understand.', {}),
     ],
   }),
 ];
@@ -219,43 +219,43 @@ const COLLAB: GameEvent[] = [
 // ── Brand deal ───────────────────────────────────────────────
 const BRAND: GameEvent[] = [
   post('brand-deal', {
-    id: 'brand-product-breaks', mood: 'comedy', title: 'The Product Broke on Camera', cast: 'A "durable" water bottle, in pieces', expression: 'Shocked',
-    story: 'You said "it\'s basically indestructible" and dropped it. It destructed.',
+    id: 'brand-product-breaks', mood: 'comedy', title: 'The product broke on camera', cast: 'A broken water bottle', expression: 'Shocked',
+    story: 'You film one more clip for the brand and drop their "unbreakable" bottle to show how strong it is. It breaks.',
     choices: [
-      ch('Post it anyway', 'Honest. Funny. The brand does not find it funny.', { size: { fans: 2 }, rolled: { bad: { outcome: 'The brand pulls your fee and posts a statement about "creator misuse".', change: { money: -150 }, size: { haters: 1 } } } }),
-      ch('Reshoot quietly', 'Professional. You buy a spare bottle with your own money.', { change: { money: -30 } }),
+      ch('Post it anyway', 'People love how honest it is, and you gain followers.', { size: { fans: 2 }, rolled: { bad: { outcome: 'The brand takes back part of your fee and says you misused the bottle. Some people believe them.', change: { money: -150 }, size: { haters: 1 } } } }),
+      ch('Film it again', 'You buy another bottle with your own money and don\'t drop it this time. The brand never finds out.', { change: { money: -30 } }),
     ],
   }),
   post('brand-deal', {
-    id: 'brand-scandal', mood: 'trouble', trouble: 'Outrage', title: 'Your Sponsor Is Cancelled', cast: 'A brand trending for the wrong reasons', expression: 'Upset',
-    story: 'An hour after your sponsored post, the brand is trending for something terrible. Your ad is still up. Smiling.',
+    id: 'brand-scandal', mood: 'trouble', trouble: 'Outrage', title: 'Your sponsor is in trouble', cast: 'A brand that everyone\'s angry with', expression: 'Upset',
+    story: 'An hour after your sponsored post, it comes out that the brand treats its workers badly. Your advert is still up.',
     choices: [
-      ch('Drop the brand publicly', 'Swift and principled. You lose the rest of the fee.', { change: { money: -100 }, size: { fans: 1 } }),
-      ch('Say nothing', '"they\'re STILL promoting them?? be so fr". Silence is a statement.', { change: heat(10, 'Outrage'), size: { haters: 2 } }),
+      ch('Drop the brand', 'You take the post down and give back part of the fee. A few people follow you for doing the right thing.', { change: { money: -100 }, size: { fans: 1 } }),
+      ch('Say nothing', 'People notice your advert is still there. They say you only care about the money.', { change: heat(10, 'Outrage'), size: { haters: 2 } }),
     ],
   }),
   post('brand-deal', {
-    id: 'brand-cringe-script', mood: 'comedy', title: 'The Script Is Cringe', cast: 'A marketing team who say "fam"', expression: 'Upset',
-    story: 'The brand\'s script says "this product is lit, fam, no cap". You have to say it. In one take. With a straight face.',
+    id: 'brand-cringe-script', mood: 'comedy', title: 'The script is embarrassing', cast: 'The brand\'s marketing team', expression: 'Upset',
+    story: 'The brand wants one more video, and you have to read their script. It says "this product is lit, fam, no cap". Nobody you know talks like that.',
     choices: [
-      ch('Say it with irony', 'Everyone gets the joke except the brand.', { size: { fans: 2 } }),
-      ch('Say it straight', 'Comments: "blink twice if they have you". The money clears.', { change: { money: 50 }, size: { haters: 1 } }),
+      ch('Read it jokingly', 'Your followers can tell you\'re joking and love it. You gain followers, and the brand doesn\'t notice.', { size: { fans: 2 } }),
+      ch('Read it seriously', 'The brand pays you extra. Some people make fun of you in the comments.', { change: { money: 50 }, size: { haters: 1 } }),
     ],
   }),
   post('brand-deal', {
-    id: 'brand-competitor', mood: 'opportunity', title: 'The Competitor Slides In', cast: 'A rival brand with a bigger budget', expression: 'Smug',
-    story: 'The sponsor\'s competitor DMs: "hey bestie!! 💅 we pay double. exclusive 😉" Your current contract has a clause you didn\'t read.',
+    id: 'brand-competitor', mood: 'opportunity', title: 'A better offer', cast: 'A rep from a competing brand', expression: 'Smug',
+    story: 'Your sponsor\'s biggest competitor messages you: "whatever they\'re paying, we\'ll pay more if you switch." You\'ve already signed a contract.',
     choices: [
-      ch('Read the clause first', 'You can\'t switch yet. But now they know your price.', { flag: 'contact:competitor' }),
-      ch('Take the money', 'Double the pay. The first brand reads the clause too.', { change: { money: 200, ...heat(10, 'Legal') }, rolled: { bad: { outcome: 'Both brands drop you. One sues.', change: { money: -100, ...heat(14, 'Legal') }, size: { haters: 1 } } } }),
+      ch('Check your contract', 'You can\'t switch yet. You tell them your price anyway, and they say they\'ll be in touch.', { flag: 'contact:competitor' }),
+      ch('Switch and take it', 'You get the money. Your first sponsor says you broke the contract and may take it further.', { change: { money: 200, ...heat(10, 'Legal') }, rolled: { bad: { outcome: 'Your first sponsor finds out and makes you pay for breaking the contract. The new one drops you, and people say you can\'t be trusted.', change: { money: -100, ...heat(14, 'Legal') }, size: { haters: 1 } } } }),
     ],
   }),
   post('brand-deal', {
-    id: 'brand-sellout', mood: 'trouble', trouble: 'Outrage', title: '"Sellout"', cast: 'A very early fan, disappointed', expression: 'Upset',
-    story: 'One of your first fans comments: "remember when you posted for fun". It has 4,000 likes.',
+    id: 'brand-sellout', mood: 'trouble', trouble: 'Outrage', title: '"You\'ve sold out"', cast: 'A disappointed early fan', expression: 'Upset',
+    story: 'One of your first followers comments on your advert: "i miss when you posted for fun." It has more likes than the advert.',
     choices: [
-      ch('Post just for fun', 'A silly, unsponsored post. The early fans nod.', { size: { fans: 1 } }),
-      ch('Defend getting paid', 'True and fair. Also, 4,000 people disagree.', { size: { fans: -1, haters: 1 } }),
+      ch('Post something for fun', 'You share something silly with no sponsor. People are happy to see it, and a few new ones follow.', { size: { fans: 1 } }),
+      ch('Defend getting paid', 'You explain that this is your job. Some people don\'t like the answer. A few unfollow, and a few get nasty.', { size: { fans: -1, haters: 1 } }),
     ],
   }),
 ];
@@ -263,43 +263,43 @@ const BRAND: GameEvent[] = [
 // ── Gifted post ──────────────────────────────────────────────
 const GIFTED: GameEvent[] = [
   post('gifted', {
-    id: 'gifted-ugly', mood: 'comedy', title: 'The Gift Is Ugly', cast: 'A jumper with a horse on it (the horse is screaming)', expression: 'Upset',
-    story: 'The brand sent a jumper. There is a horse on it. The horse is screaming. You agreed to post it.',
+    id: 'gifted-ugly', mood: 'comedy', title: 'The gift is really ugly', cast: 'An ugly jumper from the brand', expression: 'Upset',
+    story: 'The brand has sent you another gift and wants a post about it. It\'s a bright orange jumper with a huge horse on it.',
     choices: [
-      ch('Style it seriously', 'You make the horse work. Fashion people are confused and impressed.', { size: { fans: 2 }, rolled: { bad: { outcome: 'You do not make the horse work. "bro got hacked" trends briefly.', size: { haters: 2 } } } }),
-      ch('Post it honestly', '"They sent me this." The brand is less excited about part two.', { size: { fans: 1 } }),
+      ch('Try to style it', 'You make it look good, and people are impressed. You gain followers.', { size: { fans: 2 }, rolled: { bad: { outcome: 'You can\'t make it work. People make fun of the outfit in the comments.', size: { haters: 2 } } } }),
+      ch('Be honest about it', 'You say it isn\'t your style, but someone will love it. A few people follow you for being honest.', { size: { fans: 1 } }),
     ],
   }),
   post('gifted', {
-    id: 'gifted-broken', mood: 'trouble', trouble: 'Legal', title: 'It Arrived Broken', cast: 'A parcel that has been through a war', expression: 'Shocked',
-    story: 'The gifted item arrived in four pieces. The brand wants the post today.',
+    id: 'gifted-broken', mood: 'trouble', trouble: 'Legal', title: 'The gift arrived broken', cast: 'A box of broken pieces', expression: 'Shocked',
+    story: 'The brand\'s next gift has arrived in pieces. They still want you to post about it today.',
     choices: [
-      ch('Tell the brand', 'They send another. You post late. They are cross.', { size: { fans: -1 } }),
-      ch('Glue it and post', 'Nobody can tell. Unless they zoom. Somebody zooms.', { change: heat(6, 'Legal'), size: { fans: 1, haters: 1 } }),
+      ch('Tell the brand', 'They send a new one, but your post goes up late. A few followers who were waiting for it lose interest.', { size: { fans: -1 } }),
+      ch('Glue it and post', 'It looks fine at first and brings in a few followers. Then someone spots the glue and says you\'re misleading people.', { change: heat(6, 'Legal'), size: { fans: 1, haters: 1 } }),
     ],
   }),
   post('gifted', {
-    id: 'gifted-discount-code', mood: 'opportunity', title: 'Your Code Took Off', cast: 'A discount code with your name', expression: 'Delighted',
-    story: 'Your discount code is being used a lot. The brand is asking if you want commission instead of a flat fee next time.',
+    id: 'gifted-discount-code', mood: 'opportunity', title: 'Your discount code is popular', cast: 'Your discount code', expression: 'Delighted',
+    story: 'Lots of people are using your discount code. The brand asks how you\'d like to be paid for it: a share of the sales or a fixed amount.',
     choices: [
-      ch('Take commission', 'Riskier, bigger. The first payout is nice.', { change: { money: 60 } }),
-      ch('Keep the flat fee', 'Safe. The brand respects it.', { change: { money: 20 } }),
+      ch('Take a share', 'The code keeps selling, and you earn more than the fixed amount.', { change: { money: 60 } }),
+      ch('Take the fixed amount', 'It\'s a smaller payment, but it arrives straight away.', { change: { money: 20 } }),
     ],
   }),
   post('gifted', {
-    id: 'gifted-for-sasha', mood: 'comedy', title: '{rival} Got the Same Gift', cast: '{rival.handle} (rival), same box', expression: 'Smug',
-    story: '{rival} posted the exact same gifted item an hour before you. Same box. Same angle. The comments are comparing.',
+    id: 'gifted-for-sasha', mood: 'comedy', title: '{rival} got the same gift', cast: '{rival.handle} (rival)', expression: 'Smug',
+    story: '{rival}, your rival on Flaunt, posted the same free gift an hour before you did. People are comparing the two posts.',
     choices: [
-      ch('Do it better', 'Your version wins the comparison posts. {rival} is not pleased.', { change: heat(4, 'Outrage'), size: { fans: 2 } }),
-      ch('Joke about it', '"great minds or same PR list 😭" lands with both audiences.', { size: { fans: 1 } }),
+      ch('Post a better one', 'You try again with a better idea. People prefer yours and follow you, but {rival}\'s fans say you\'re copying.', { change: heat(4, 'Outrage'), size: { fans: 2 } }),
+      ch('Joke about it', 'You comment that you must be on the same mailing list. People like that you were relaxed about it, and a few follow you.', { size: { fans: 1 } }),
     ],
   }),
   post('gifted', {
-    id: 'gifted-more-demands', mood: 'trouble', trouble: 'Burnout', title: 'The Brand Wants More', cast: 'A brand rep with "a few small asks"', expression: 'Upset',
-    story: 'The brand DMs: "hiii just a few small asks!! 💕" Three stories, a reel, a carousel and a podcast mention. You don\'t have a podcast.',
+    id: 'gifted-more-demands', mood: 'trouble', trouble: 'Burnout', title: 'The brand wants more posts', cast: 'A brand rep with a long list', expression: 'Upset',
+    story: 'The brand sent you one free gift. Now they want three stories, a video and another photo, and they\'re not offering any money.',
     choices: [
-      ch('Do the extras', 'They\'re happy. You\'re exhausted.', { change: heat(8, 'Burnout'), size: { fans: 1 } }),
-      ch('Politely refuse', 'They say they\'ll "think about future partnerships".', {}),
+      ch('Do all of it', 'The extra posts bring in a few followers. It takes the whole evening, and you\'re worn out.', { change: heat(8, 'Burnout'), size: { fans: 1 } }),
+      ch('Say no', 'You tell them one gift means one post. They say they understand.', {}),
     ],
   }),
 ];
@@ -307,106 +307,105 @@ const GIFTED: GameEvent[] = [
 // ── Unboxing (filmed) ────────────────────────────────────────
 const UNBOX: GameEvent[] = [
   post('unboxing', {
-    id: 'unbox-rigged', mood: 'trouble', trouble: 'Outrage', title: '"The Box Was Rigged"', cast: 'A conspiracy account with slow-motion replays', expression: 'Upset',
-    story: 'An account slowed your unboxing to 0.1x speed and claims you swapped the item. You did not. Your sleeve just moved.',
+    id: 'unbox-rigged', mood: 'trouble', trouble: 'Outrage', title: '"That unboxing was fake"', cast: 'An account replaying your video', expression: 'Upset',
+    story: 'An account slowed down your unboxing and says you swapped the item. You didn\'t. It was only your sleeve moving.',
     choices: [
-      ch('Film it uncut', 'A full, uncut unboxing. Sceptics go quiet. Mostly.', { size: { fans: 1 } }),
-      ch('Ignore them', 'The replays spread. "Sleeve-gate" is born.', { change: heat(6, 'Outrage'), size: { haters: 2 } }),
+      ch('Film one without cuts', 'You open another box in a single shot. People believe you, and a few follow.', { size: { fans: 1 } }),
+      ch('Ignore it', 'The slowed-down video spreads. A lot of people now think you faked it.', { change: heat(6, 'Outrage'), size: { haters: 2 } }),
     ],
   }),
   post('unboxing', {
-    id: 'unbox-yin-cut', mood: 'trouble', trouble: 'Legal', title: 'Yin Wants a Cut', cast: 'Yin, with a contract written on a napkin', expression: 'Smug',
-    story: 'Yin saw your unboxing do numbers. He says the box came with "promotional terms". The terms are on a napkin.',
+    id: 'unbox-yin-cut', mood: 'trouble', trouble: 'Legal', title: 'Yin wants a share', cast: 'Yin from the Yin and Yang Van', expression: 'Smug',
+    story: 'Yin runs the mystery box van with his partner, Yang. He saw your unboxing did well, and he says you owe him a share for using his boxes. You never agreed to that.',
     choices: [
-      ch('Pay Yin', 'Yin smiles. Yang raises an eyebrow. You have paid for a napkin.', { change: { money: -40 } }),
-      ch('Refuse Yin', 'Yin shrugs. Your next box "might be unlucky".', { flag: 'yin:annoyed', rolled: { bad: { outcome: 'Yin posts that you "never paid". His followers are loyal.', change: heat(6, 'Legal'), size: { haters: 1 } } } }),
+      ch('Pay him', 'He counts the money and says you\'re good to work with.', { change: { money: -40 } }),
+      ch('Refuse to pay', 'He shrugs and says your next box might be an unlucky one. You may hear from him again.', { flag: 'yin:annoyed', rolled: { bad: { outcome: 'He posts that you owe him money. Some of his customers believe him, and it starts to look like a legal problem.', change: heat(6, 'Legal'), size: { haters: 1 } } } }),
     ],
   }),
   post('unboxing', {
-    id: 'unbox-kid-fans', mood: 'comedy', title: 'The Kids Are Watching', cast: 'A comment section full of 11-year-olds', expression: 'Shocked',
-    story: 'Your unboxings are huge with kids. The comments are all "OPEN MORE" in capitals. A parent emails you about screen time.',
+    id: 'unbox-kid-fans', mood: 'comedy', title: 'Children love your unboxings', cast: 'A comment section full of kids', expression: 'Shocked',
+    story: 'A lot of children have started watching your unboxings. One of their parents asks you to keep the videos suitable for them.',
     choices: [
-      ch('Make it family-friendly', 'Parents approve. The kids keep screaming. Wholesome chaos.', { size: { fans: 2 } }),
-      ch('Change nothing', 'A parenting blog writes about you. Not kindly.', { size: { fans: 1, haters: 1 } }),
+      ch('Make it family-friendly', 'Parents are happy to let their kids watch, and they tell other parents. You gain followers.', { size: { fans: 2 } }),
+      ch('Don\'t change anything', 'The kids keep watching and you get a few new followers. Some parents complain about you online.', { size: { fans: 1, haters: 1 } }),
     ],
   }),
   post('unboxing', {
-    id: 'unbox-smell', mood: 'comedy', title: 'The Box Smells', cast: 'A box that smells like a pond', expression: 'Upset',
-    story: 'You opened the box on camera. It smells like a pond. You can\'t stop making the face. The face is the video now.',
+    id: 'unbox-smell', mood: 'comedy', title: 'The box smells awful', cast: 'A box that smells awful', expression: 'Upset',
+    story: 'You open the next box on camera and it smells like old fish. You can\'t hide your face in time.',
     choices: [
-      ch('Post the face', 'The face becomes a reaction meme.', { size: { fans: 2 } }),
-      ch('Cut the face', 'A clean unboxing. Nobody comments much.', {}),
+      ch('Post your reaction', 'People use your face as a reaction picture, and you gain followers.', { size: { fans: 2 } }),
+      ch('Cut that part out', 'The video is fine, but nobody has much to say about it.', {}),
     ],
   }),
   post('unboxing', {
-    id: 'unbox-collector', mood: 'opportunity', title: 'A Collector Wants Your Pull', cast: 'A collector with deep pockets', expression: 'Delighted',
-    story: 'A collector saw your pull and wants to buy it. The price is silly. The item is still in your hand.',
+    id: 'unbox-collector', mood: 'opportunity', title: 'A collector wants to buy it', cast: 'A collector', expression: 'Delighted',
+    story: 'A collector saw what you unboxed and wants to buy it from you for a good price. Your followers would love to see you keep it.',
     choices: [
-      ch('Sell it', 'Money now, regret later (maybe).', { change: { money: 80 } }),
-      ch('Keep it', 'Your collection grows. Fans respect a keeper.', { size: { fans: 1 } }),
+      ch('Sell it', 'The collector pays you straight away and comes to pick it up.', { change: { money: 80 } }),
+      ch('Keep it', 'You post it on your shelf. A few other collectors follow you.', { size: { fans: 1 } }),
     ],
   }),
 ];
 
-// ── v0.5 (Dec 15): the niches' own content actions, five cards each. PLACEHOLDER writing. ──
+// ── v0.5 (Dec 15): the niches' own content actions, five cards each. ──
 const TRANSITION: GameEvent[] = [
-  post('outfit-transition', { id: 'transition-glitch', mood: 'comedy', title: 'The Transition Glitched', cast: 'Half of you, mid-outfit', expression: 'Shocked', story: 'The cut landed one frame late. For a split second you are wearing two outfits and a sock on your ear.', choices: [ch('Post the blooper', '"the blooper >>> the real one". Of course.', { size: { fans: 2 } }), ch('Re-shoot it', 'Clean cut, clean conscience.', {})] }),
-  post('outfit-transition', { id: 'transition-copy', mood: 'trouble', trouble: 'Outrage', title: 'Your Clap Got Copied', cast: 'Forty accounts doing your exact clap', expression: 'Smug', story: 'Your clap-to-change move is everywhere. Some credit you. Most do not.', choices: [ch('Start a challenge', 'You turn it into a challenge with your name on it.', { size: { fans: 2 } }), ch('Call out copycats', 'The copycats have fans too.', { change: heat(6, 'Outrage'), size: { fans: 1, haters: 2 } })] }),
-  post('outfit-transition', { id: 'transition-brand', mood: 'opportunity', title: 'A Brand Wants a Transition', cast: 'A sock brand, very excited', expression: 'Delighted', story: 'A sock brand asks you to end a transition on their socks. Only the socks. Close up.', choices: [ch('Do the sock reveal', 'Paid in money and socks.', { change: { money: 60 }, size: { fans: 1 } }), ch('Politely pass', 'The sock brand DMs "no worries!! 🧦".', {})] }),
-  post('outfit-transition', { id: 'transition-mirror', mood: 'comedy', title: 'The Mirror Cracked', cast: 'A mirror with a new crack', expression: 'Upset', story: 'Mid-spin, your elbow meets the mirror. Seven years of bad luck, one great clip.', choices: [ch('Keep the crack in', '"Cracked mirror era" begins.', { size: { fans: 1 } }), ch('Buy a new mirror', 'A new mirror. Fewer shards, less content.', { change: { money: -40 } })] }),
-  post('outfit-transition', { id: 'transition-sasha', mood: 'trouble', trouble: 'Obsession', title: 'Someone Duetted It Badly', cast: 'A stranger duetting every transition you post', expression: 'Shocked', story: 'One account duets every transition you post within a minute. Every single one.', choices: [ch('Block them', 'They make a new account.', { change: heat(4, 'Obsession') }), ch('Duet them back', 'It becomes a weird, popular friendship.', { size: { fans: 2, haters: 1 } })] }),
+  post('outfit-transition', { id: 'transition-glitch', mood: 'comedy', title: 'Your outfit change went wrong', cast: 'Your outfit video', expression: 'Shocked', story: 'You cut the video a moment too early. For a second, you\'re wearing half of each outfit.', choices: [ch('Post the mistake', 'People like it more than the perfect one. You gain followers.', { size: { fans: 2 } }), ch('Film it again', 'The new version is clean. It gets about as much attention as usual.', {})] }),
+  post('outfit-transition', { id: 'transition-copy', mood: 'trouble', trouble: 'Outrage', title: 'Everyone\'s copying your move', cast: 'Accounts copying your video', expression: 'Smug', story: 'You clap, and your outfit changes. Now lots of people are making the same video, and most don\'t mention you.', choices: [ch('Make it a challenge', 'You invite everyone to try it and tag you. Lots of them do, and you gain followers.', { size: { fans: 2 } }), ch('Call out the copies', 'A few people agree and follow you. Many more say nobody owns a clap.', { change: heat(6, 'Outrage'), size: { fans: 1, haters: 2 } })] }),
+  post('outfit-transition', { id: 'transition-brand', mood: 'opportunity', title: 'A sock brand wants a video', cast: 'A rep from a sock brand', expression: 'Delighted', story: 'A sock brand likes your outfit videos. They\'ll pay you to make one that ends with a close-up of their socks.', choices: [ch('Make the sock video', 'You get paid, and a few people follow you.', { change: { money: 60 }, size: { fans: 1 } }), ch('Say no thanks', 'They say that\'s fine and thank you for replying.', {})] }),
+  post('outfit-transition', { id: 'transition-mirror', mood: 'comedy', title: 'You broke your mirror', cast: 'A cracked mirror', expression: 'Upset', story: 'You spin around for the camera, and your elbow hits the mirror. There\'s a big crack in it now.', choices: [ch('Keep filming with it', 'People recognise your cracked mirror and think it\'s funny. A few follow you.', { size: { fans: 1 } }), ch('Buy a new one', 'It costs you, but your videos look normal again.', { change: { money: -40 } })] }),
+  post('outfit-transition', { id: 'transition-sasha', mood: 'trouble', trouble: 'Obsession', title: 'Someone answers every video', cast: 'A stranger answering your videos', expression: 'Shocked', story: 'The same stranger makes a reply to every outfit video you post, within a minute. It\'s a little creepy.', choices: [ch('Block them', 'They make a new account and carry on. Now they know you\'ve noticed them.', { change: heat(4, 'Obsession') }), ch('Reply to them', 'It turns out they\'re just a big fan. People enjoy the two of you together and follow you, though some say you shouldn\'t encourage it.', { size: { fans: 2, haters: 1 } })] }),
 ];
 
 const GAME_CLIP: GameEvent[] = [
-  post('game-clip', { id: 'clip-dev-reply', mood: 'opportunity', title: 'The Developer Replied', cast: 'The game’s official account', expression: 'Delighted', story: 'The game’s developer quote-posted your clip: "we did NOT test for this". Their fans are pouring in.', choices: [ch('Ask for a feature', 'They add your name to the credits as "bug finder".', { size: { fans: 2 } }), ch('Say thanks', 'A tidy, wholesome bump.', { size: { fans: 1 } })] }),
-  post('game-clip', { id: 'clip-copyright', mood: 'trouble', trouble: 'Legal', title: 'Music Claim on the Clip', cast: 'An automated claim bot', expression: 'Upset', story: 'The in-game soundtrack triggered a copyright claim. Your clip is muted in three countries.', choices: [ch('Dispute it', 'Forms. So many forms.', { change: heat(4, 'Legal') }), ch('Re-upload muted', 'The clip loses its punchline.', {})] }),
-  post('game-clip', { id: 'clip-rage', mood: 'trouble', trouble: 'Outrage', title: 'The Rage Was Too Real', cast: 'Your own voice, very loud', expression: 'Shocked', story: 'Your clip includes you screaming at a twelve-year-old in voice chat. The internet has opinions.', choices: [ch('Apologise', 'Short and sincere. Mostly accepted.', { change: { heat: -3 } }), ch('Lean into it', 'Rage sells. So do clips titled "bro lost it 💀".', { change: heat(8, 'Outrage'), size: { fans: 2, haters: 2 } })] }),
-  post('game-clip', { id: 'clip-meme', mood: 'comedy', title: 'Your Fall Became a Meme', cast: 'Your character, falling off a cliff', expression: 'Delighted', story: 'Your character’s ragdoll fall is now a reaction meme. It is used for everything, including weddings.', choices: [ch('Sell the meme', 'A sticker pack. People buy it.', { change: { money: 50 }, size: { fans: 1 } }), ch('Let it be free', 'The meme lives forever. So do you, sort of.', { size: { fans: 2 } })] }),
-  post('game-clip', { id: 'clip-fake', mood: 'trouble', trouble: 'Obsession', title: '"This Clip Is Fake"', cast: 'A frame-by-frame analyst', expression: 'Smug', story: 'Someone posted a 20-minute video "proving" your lucky clip is edited. It is not. It was luck.', choices: [ch('Post the raw footage', 'Case closed. The analyst moves on to the moon landing.', { size: { fans: 1 } }), ch('Ignore it', 'The replies fill with "😬 so it IS fake".', { change: heat(4, 'Obsession'), size: { haters: 1 } })] }),
+  post('game-clip', { id: 'clip-dev-reply', mood: 'opportunity', title: 'The developer shared your clip', cast: 'The game\'s official account', expression: 'Delighted', story: 'The people who made the game shared your clip. "We\'ve never seen this happen before!" Their fans are coming to your page.', choices: [ch('Offer to help', 'You send them everything you know about the bug. They thank you in a post, and you gain followers.', { size: { fans: 2 } }), ch('Say thank you', 'You leave a friendly reply, and a few of their fans follow you.', { size: { fans: 1 } })] }),
+  post('game-clip', { id: 'clip-copyright', mood: 'trouble', trouble: 'Legal', title: 'Your clip was muted', cast: 'An automatic copyright claim', expression: 'Upset', story: 'The music in the game set off a copyright claim, and part of your clip is now muted.', choices: [ch('Dispute it', 'You fill in the forms and say it\'s allowed. The music company disagrees, and it could turn into a legal problem.', { change: heat(4, 'Legal') }), ch('Upload it without music', 'The claim goes away. The clip isn\'t as good without the music.', {})] }),
+  post('game-clip', { id: 'clip-rage', mood: 'trouble', trouble: 'Outrage', title: 'You shouted at a player', cast: 'Your own voice in the clip', expression: 'Shocked', story: 'You forgot to cut the part of your clip where you shout at another player. People are sharing it.', choices: [ch('Apologise', 'You say you lost your temper and that you\'re sorry. Most people accept it, and it dies down.', { change: { heat: -3 } }), ch('Joke about it', 'You post more clips of you shouting. Some people follow you for it, and just as many can\'t stand you.', { change: heat(8, 'Outrage'), size: { fans: 2, haters: 2 } })] }),
+  post('game-clip', { id: 'clip-meme', mood: 'comedy', title: 'Your clip became a meme', cast: 'Your character falling off a cliff', expression: 'Delighted', story: 'Everyone is using the clip of your character falling off a cliff. They post it whenever something goes wrong.', choices: [ch('Sell stickers of it', 'People buy them, and a few new ones follow you.', { change: { money: 50 }, size: { fans: 1 } }), ch('Let everyone use it', 'You say anyone can share it. It spreads further, and you gain followers.', { size: { fans: 2 } })] }),
+  post('game-clip', { id: 'clip-fake', mood: 'trouble', trouble: 'Obsession', title: '"This clip is fake"', cast: 'A video about your clip', expression: 'Smug', story: 'Someone made a 20-minute video to prove your lucky clip was edited. It wasn\'t. You really were that lucky.', choices: [ch('Post the full recording', 'It shows everything from start to finish. People believe you, and a few follow.', { size: { fans: 1 } }), ch('Ignore it', 'More people think it\'s fake. The person who made the video starts checking all your other clips.', { change: heat(4, 'Obsession'), size: { haters: 1 } })] }),
 ];
 
 const PRANK: GameEvent[] = [
-  post('prank-video', { id: 'prank-police', mood: 'trouble', trouble: 'Legal', title: 'Someone Called the Police', cast: 'Two officers, not laughing', expression: 'Shocked', story: 'A passer-by thought your prank was real and called the police. They are here. They want to see the footage.', choices: [ch('Show them everything', 'A warning, and a very long talk.', { change: heat(6, 'Legal') }), ch('Run', 'Never run. The clip of you running is worse.', { change: heat(14, 'Legal'), size: { fans: 2, haters: 2 } })] }),
-  post('prank-video', { id: 'prank-victim', mood: 'trouble', trouble: 'Outrage', title: 'The Victim Is Not Okay', cast: 'The person you pranked, crying', expression: 'Upset', story: 'Your prank target is genuinely upset, and their friend just posted about it.', choices: [ch('Apologise on camera', 'It helps. Mostly.', { change: { heat: -2 }, size: { haters: 1 } }), ch('"It’s just a prank"', 'The four most dangerous words online.', { change: heat(12, 'Outrage'), size: { haters: 3 } })] }),
-  post('prank-video', { id: 'prank-backfire', mood: 'comedy', title: 'The Prank Backfired', cast: 'Your mum, who saw it coming', expression: 'Smug', story: 'You tried to prank your mum. She pranked you back, better, and she filmed it.', choices: [ch('Post her version', 'Your mum is the star now. Fair.', { size: { fans: 2 } }), ch('Demand a rematch', 'Round two is scheduled.', { size: { fans: 1 } })] }),
-  post('prank-video', { id: 'prank-collab', mood: 'opportunity', title: 'A Prank Channel Wants You', cast: 'A big prank channel', expression: 'Delighted', story: 'A big prank channel wants you in their next video. Their pranks are famous. Also infamous.', choices: [ch('Join them', 'Huge views. Half the replies: "this is vile".', { change: heat(8, 'Outrage'), size: { fans: 3, haters: 2 } }), ch('Keep it kind', 'You suggest a wholesome prank. They laugh. Then do it.', { size: { fans: 1 } })] }),
-  post('prank-video', { id: 'prank-stitch', mood: 'trouble', trouble: 'Outrage', title: 'Stitched by a Psychologist', cast: 'A psychologist with a whiteboard', expression: 'Shocked', story: 'A psychologist stitched your prank to explain why it is cruel. Calmly. With diagrams.', choices: [ch('Reply thoughtfully', 'A real conversation happens. Rare.', { change: { heat: -3 }, size: { fans: 1 } }), ch('Mock the whiteboard', 'The psychologist replies with a second whiteboard.', { change: heat(8, 'Outrage'), size: { haters: 2 } })] }),
+  post('prank-video', { id: 'prank-police', mood: 'trouble', trouble: 'Legal', title: 'Someone called the police', cast: 'Two police officers', expression: 'Shocked', story: 'Someone saw your prank, thought it was real and called the police. Two officers have come to talk to you about it.', choices: [ch('Show them the video', 'They can see it was a prank. You get a warning, and it goes on record.', { change: heat(6, 'Legal') }), ch('Run away', 'Someone films you running. It gets you followers and just as many haters, and you\'re in much more trouble with the police.', { change: heat(14, 'Legal'), size: { fans: 2, haters: 2 } })] }),
+  post('prank-video', { id: 'prank-victim', mood: 'trouble', trouble: 'Outrage', title: 'They didn\'t find it funny', cast: 'The upset person you pranked', expression: 'Upset', story: 'The person you pranked is really upset. Their friend has posted about it and tagged you.', choices: [ch('Apologise on camera', 'They accept it and things calm down. A few people still say you should have known better.', { change: { heat: -2 }, size: { haters: 1 } }), ch('"It\'s just a prank"', 'It sounds like you don\'t care. You get a flood of angry comments.', { change: heat(12, 'Outrage'), size: { haters: 3 } })] }),
+  post('prank-video', { id: 'prank-backfire', mood: 'comedy', title: 'Your mum pranked you back', cast: 'Your mum, laughing', expression: 'Smug', story: 'You tried to prank your mum, but she\'d worked it out. She pranked you instead, and she filmed it.', choices: [ch('Post her video', 'People love your mum and want more of her. You gain followers.', { size: { fans: 2 } }), ch('Try again', 'She sees that one coming as well. A few people follow you to see if you ever win.', { size: { fans: 1 } })] }),
+  post('prank-video', { id: 'prank-collab', mood: 'opportunity', title: 'A big prank channel calls', cast: 'A creator from a prank channel', expression: 'Delighted', story: 'A famous prank channel wants you in its next video. They have millions of viewers, but their pranks are often cruel.', choices: [ch('Join the video', 'A huge number of people see it, and many follow you. Plenty of others say the prank was cruel and blame you too.', { change: heat(8, 'Outrage'), size: { fans: 3, haters: 2 } }), ch('Suggest a kinder prank', 'They try your idea, and nobody gets upset. It gets fewer views, but a few people follow you.', { size: { fans: 1 } })] }),
+  post('prank-video', { id: 'prank-stitch', mood: 'trouble', trouble: 'Outrage', title: 'A psychologist criticises you', cast: 'A psychologist with a whiteboard', expression: 'Shocked', story: 'A psychologist has made a video about your prank. They calmly explain why it could really hurt someone.', choices: [ch('Reply politely', 'You say you hadn\'t thought of it that way. People respect that, and a few follow you.', { change: { heat: -3 }, size: { fans: 1 } }), ch('Make fun of them', 'People say you can\'t take criticism. You get a lot of angry comments.', { change: heat(8, 'Outrage'), size: { haters: 2 } })] }),
 ];
 
 const TASTE: GameEvent[] = [
-  post('taste-test', { id: 'taste-owner', mood: 'trouble', trouble: 'Outrage', title: 'The Owner Saw Your Review', cast: 'A restaurant owner, hurt', expression: 'Upset', story: 'You gave the dumplings a 4/10. The owner posted a video of their grandmother reading your review.', choices: [ch('Try it again', 'Second visit, better dumplings, better review.', { size: { fans: 2 } }), ch('Stand by it', 'Honesty costs. Some respect it.', { change: heat(6, 'Outrage'), size: { fans: 1, haters: 2 } })] }),
-  post('taste-test', { id: 'taste-spicy', mood: 'comedy', title: 'Too Spicy', cast: 'One small, evil pepper', expression: 'Shocked', story: 'The pepper was hotter than advertised. You cried on camera for four minutes.', choices: [ch('Post all four minutes', '"i watched all four minutes. no regrets".', { size: { fans: 2 } }), ch('Cut to the reaction', 'Fifteen seconds of pure regret.', { size: { fans: 1 } })] }),
-  post('taste-test', { id: 'taste-queue', mood: 'opportunity', title: 'You Made a Queue', cast: 'Sixty people outside a tiny stall', expression: 'Delighted', story: 'The stall you reviewed has a queue around the block. The owner wants to thank you.', choices: [ch('Accept free food', 'Free food for life. Or a month.', { change: { money: 40 } }), ch('Film the queue', 'A feel-good follow-up.', { size: { fans: 2 } })] }),
-  post('taste-test', { id: 'taste-sick', mood: 'trouble', trouble: 'Burnout', title: 'It Did Not Agree With You', cast: 'Your stomach, betrayed', expression: 'Upset', story: 'The seafood was not fresh. You spend the evening very close to the bathroom.', choices: [ch('Rest it off', 'A slow, quiet night.', { change: { heat: -2 } }), ch('Vlog the recovery', 'Views, plus "why are u filming this".', { change: heat(5, 'Burnout'), size: { fans: 1 } })] }),
-  post('taste-test', { id: 'taste-tourism', mood: 'opportunity', title: 'The Tourism Board Called', cast: 'A smiling tourism official', expression: 'Delighted', story: 'The city tourism board liked your street-food series. They want three more, paid.', choices: [ch('Take the deal', 'Paid travel. Your mum tells everyone.', { change: { money: 120 }, size: { fans: 1 } }), ch('Stay independent', 'Your reviews stay yours.', { size: { fans: 1 } })] }),
+  post('taste-test', { id: 'taste-owner', mood: 'trouble', trouble: 'Outrage', title: 'The owner saw your review', cast: 'A restaurant owner', expression: 'Upset', story: 'You gave a small restaurant a bad score. The owner has posted a video of the family reading your review, and they look hurt.', choices: [ch('Try the food again', 'The food is better this time and you say so. People like that you were fair, and you gain followers.', { size: { fans: 2 } }), ch('Stand by your review', 'You say you were honest. A few people respect that and follow you, but many more say you\'re hurting a family business.', { change: heat(6, 'Outrage'), size: { fans: 1, haters: 2 } })] }),
+  post('taste-test', { id: 'taste-spicy', mood: 'comedy', title: 'It was far too spicy', cast: 'A very hot pepper', expression: 'Shocked', story: 'You tried a pepper that was much hotter than you expected. You cried on camera for four minutes.', choices: [ch('Post all four minutes', 'People watch the whole thing and send it to their friends. You gain followers.', { size: { fans: 2 } }), ch('Post the best bit', 'You cut it to fifteen seconds. It does fine and brings in a few followers.', { size: { fans: 1 } })] }),
+  post('taste-test', { id: 'taste-queue', mood: 'opportunity', title: 'There\'s a queue because of you', cast: 'The owner of a busy food stall', expression: 'Delighted', story: 'The small food stall you reviewed now has a queue down the street. The owner wants to thank you.', choices: [ch('Accept a reward', 'The owner gives you some cash and tells you to come back any time.', { change: { money: 40 } }), ch('Film the queue', 'You post the queue and the happy owner. People love it, and you gain followers.', { size: { fans: 2 } })] }),
+  post('taste-test', { id: 'taste-sick', mood: 'trouble', trouble: 'Burnout', title: 'The food made you ill', cast: 'Your upset stomach', expression: 'Upset', story: 'The seafood you tried wasn\'t fresh, and you feel terrible. You had planned to film more tonight.', choices: [ch('Go to bed', 'You sleep it off and feel better in the morning.', { change: { heat: -2 } }), ch('Film how you feel', 'A few people follow because they feel sorry for you, but you should have been resting and you feel worse.', { change: heat(5, 'Burnout'), size: { fans: 1 } })] }),
+  post('taste-test', { id: 'taste-tourism', mood: 'opportunity', title: 'The city wants to hire you', cast: 'Someone from the tourism board', expression: 'Delighted', story: 'The city\'s tourism board liked your food video. They want to pay you to show visitors where to eat.', choices: [ch('Take the job', 'You make the video and get paid. A few people follow you for the tips.', { change: { money: 120 }, size: { fans: 1 } }), ch('Stay independent', 'You say you\'d rather choose the places yourself. People trust you more for it, and a few follow you.', { size: { fans: 1 } })] }),
 ];
 
 const WORKOUT: GameEvent[] = [
-  post('workout-challenge', { id: 'workout-form', mood: 'trouble', trouble: 'Outrage', title: 'Your Form Is Being Roasted', cast: 'Every personal trainer online', expression: 'Upset', story: 'Your squat form is the subject of 200 stitches. One trainer drew arrows on your knees.', choices: [ch('Ask for tips', 'Humble, and it works.', { size: { fans: 2 } }), ch('Defend your squat', 'The arrows multiply.', { change: heat(6, 'Outrage'), size: { haters: 2 } })] }),
-  post('workout-challenge', { id: 'workout-injury', mood: 'trouble', trouble: 'Burnout', title: 'You Pulled Something', cast: 'Your hamstring, complaining', expression: 'Upset', story: 'Rep twelve was one too many. Something in your leg made a noise.', choices: [ch('Take rest days', 'Boring, but right.', { change: { heat: -3 } }), ch('Push through', 'The clip is impressive. The leg is not.', { change: heat(8, 'Burnout'), size: { fans: 1 } })] }),
-  post('workout-challenge', { id: 'workout-join', mood: 'opportunity', title: 'Thousands Joined In', cast: 'A wall of sweaty duets', expression: 'Delighted', story: 'Your challenge caught on. Thousands are posting their attempts with your tag.', choices: [ch('Feature the best ones', 'A community forms.', { size: { fans: 2 } }), ch('Make it harder', 'Round two, extra pain, extra views.', { change: heat(4, 'Burnout'), size: { fans: 2 } })] }),
-  post('workout-challenge', { id: 'workout-shake', mood: 'trouble', trouble: 'Legal', title: 'A Shake Sponsor Appears', cast: 'A brand with an unlabelled tub', expression: 'Smug', story: 'A shake brand offers good money to say their powder "melts fat". It does not.', choices: [ch('Say no', 'Your followers trust you a little more.', { size: { fans: 1 } }), ch('Take the money', 'Easy money, until someone checks.', { change: { money: 100, ...heat(10, 'Legal') } })] }),
-  post('workout-challenge', { id: 'workout-gran', mood: 'comedy', title: 'A Grandmother Beat Your Time', cast: 'A 78-year-old in a tracksuit', expression: 'Shocked', story: 'A 78-year-old duetted your challenge and beat your time by eleven seconds.', choices: [ch('Challenge her back', 'Replies: "grandma CARRIED". A rivalry is born.', { size: { fans: 2 } }), ch('Bow out gracefully', 'You send her a medal. She posts it.', { size: { fans: 1 } })] }),
+  post('workout-challenge', { id: 'workout-form', mood: 'trouble', trouble: 'Outrage', title: 'People are mocking your squat', cast: 'A trainer who saw your video', expression: 'Upset', story: 'Your workout video is being shared because your squat is wrong. One trainer has drawn arrows all over your knees.', choices: [ch('Ask for advice', 'Trainers send you useful tips, and you film yourself improving. You gain followers.', { size: { fans: 2 } }), ch('Say it\'s correct', 'It isn\'t, and people prove it. You get a lot of comments making fun of you.', { change: heat(6, 'Outrage'), size: { haters: 2 } })] }),
+  post('workout-challenge', { id: 'workout-injury', mood: 'trouble', trouble: 'Burnout', title: 'You pulled a muscle', cast: 'Your sore leg', expression: 'Upset', story: 'You did one more rep than you should have, and something in your leg hurts. People are waiting for your next workout.', choices: [ch('Rest your leg', 'You rest, and your leg starts to feel better.', { change: { heat: -3 } }), ch('Train anyway', 'You finish the workout and a few people are impressed. Your leg hurts more, and you\'re exhausted.', { change: heat(8, 'Burnout'), size: { fans: 1 } })] }),
+  post('workout-challenge', { id: 'workout-join', mood: 'opportunity', title: 'Thousands tried your challenge', cast: 'Videos of your challenge', expression: 'Delighted', story: 'Your workout challenge has caught on. Thousands of people are filming themselves trying it and tagging you.', choices: [ch('Share the best ones', 'People are excited to see themselves on your page. You gain followers.', { size: { fans: 2 } }), ch('Make a harder one', 'People love it and you gain followers, but you had to do it ten times to film it and you\'re worn out.', { change: heat(4, 'Burnout'), size: { fans: 2 } })] }),
+  post('workout-challenge', { id: 'workout-shake', mood: 'trouble', trouble: 'Legal', title: 'A shake brand makes an offer', cast: 'A rep from a shake brand', expression: 'Smug', story: 'A brand will pay you to say its shake "melts fat". You know it doesn\'t.', choices: [ch('Say no', 'You tell your followers why you turned it down. A few new people follow you for being honest.', { size: { fans: 1 } }), ch('Take the money', 'You say the line and get paid. It\'s a false claim, so you could get into legal trouble.', { change: { money: 100, ...heat(10, 'Legal') } })] }),
+  post('workout-challenge', { id: 'workout-gran', mood: 'comedy', title: 'A grandmother beat your time', cast: 'A grandmother in a tracksuit', expression: 'Shocked', story: 'A 78-year-old grandmother tried your workout challenge and finished eleven seconds faster than you.', choices: [ch('Ask for a rematch', 'She beats you again. People love the two of you, and you gain followers.', { size: { fans: 2 } }), ch('Congratulate her', 'You tell her she earned it. She shares your message, and a few people follow you.', { size: { fans: 1 } })] }),
 ];
 
 /** Gaming's weakness (decided Dec 15): collabs can turn sour. Played by contentCheck after a Gaming collab. */
 export const COLLAB_SOUR: GameEvent[] = [
-  post('collab', { id: 'collab-sour-cancelled', mood: 'trouble', trouble: 'Outrage', niche: 'Gaming', title: 'Your Collab Partner Got Cancelled', cast: 'Your partner, trending for the wrong reasons', expression: 'Shocked', story: 'Two days after your collab, old clips of your partner resurfaced. Bad clips. Your collab is in every thread.', choices: [ch('Distance yourself', 'A clean statement. Some still blame you.', { change: heat(4, 'Outrage'), size: { haters: 1 } }), ch('Defend them', 'Loyal. Also: now you are in it too.', { change: heat(14, 'Outrage'), size: { fans: 1, haters: 3 } })] }),
-  post('collab', { id: 'collab-sour-scam', mood: 'trouble', trouble: 'Legal', niche: 'Gaming', title: 'They Were Running a Scam', cast: 'A "giveaway" that never paid out', expression: 'Upset', story: 'Your partner’s giveaway was a scam, and your face was on the thumbnail.', choices: [ch('Refund your fans', 'Expensive, but it ends it.', { change: { money: -120, heat: -4 } }), ch('Say you didn’t know', 'True. Not everyone believes it.', { change: heat(10, 'Legal'), size: { haters: 2 } })] }),
-  post('collab', { id: 'collab-sour-meltdown', mood: 'trouble', trouble: 'Burnout', niche: 'Gaming', title: 'Your Partner Melted Down Live', cast: 'Your partner, throwing a chair', expression: 'Shocked', story: 'Mid-collab, your partner rage-quit, threw a chair, and blamed you on stream.', choices: [ch('Stay calm on stream', 'Chat clips your calm face. It travels.', { size: { fans: 2 } }), ch('Clap back', 'The clip of you both yelling is everywhere.', { change: heat(10, 'Outrage'), size: { fans: 1, haters: 2 } })] }),
+  post('collab', { id: 'collab-sour-cancelled', mood: 'trouble', trouble: 'Outrage', niche: 'Gaming', title: 'Your partner is in trouble', cast: 'Your collab partner', expression: 'Shocked', story: 'People have found old videos of your collab partner being cruel to others. Everyone is sharing them, along with your collab.', choices: [ch('Distance yourself', 'You say you don\'t support what they did. Most people accept that you didn\'t know. A few still blame you.', { change: heat(4, 'Outrage'), size: { haters: 1 } }), ch('Defend them', 'A few of their fans follow you for being loyal. Everyone else is now angry with you as well.', { change: heat(14, 'Outrage'), size: { fans: 1, haters: 3 } })] }),
+  post('collab', { id: 'collab-sour-scam', mood: 'trouble', trouble: 'Legal', niche: 'Gaming', title: 'The giveaway was a scam', cast: 'A giveaway that never paid out', expression: 'Upset', story: 'Your collab partner ran a giveaway and never sent the prizes. Your face was on the post, so people are asking you for their money.', choices: [ch('Pay people back', 'It costs you, but people calm down and the problem goes away.', { change: { money: -120, heat: -4 } }), ch('Say you didn\'t know', 'It\'s true, but a lot of people don\'t believe you. Some of them report you.', { change: heat(10, 'Legal'), size: { haters: 2 } })] }),
+  post('collab', { id: 'collab-sour-meltdown', mood: 'trouble', trouble: 'Burnout', niche: 'Gaming', title: 'Your partner blamed you live', cast: 'Your angry collab partner', expression: 'Shocked', story: 'You and your collab partner lost a game on stream. They threw their chair and shouted that it was your fault.', choices: [ch('Stay calm', 'People are impressed with how you handled it. The clip gets shared, and you gain followers.', { size: { fans: 2 } }), ch('Shout back', 'A video of you both shouting goes everywhere. A few people follow you, but more think you\'re as bad as each other.', { change: heat(10, 'Outrage'), size: { fans: 1, haters: 2 } })] }),
 ];
 
 /**
  * Bandwagoning (Dec 15, TB-02): from Influencer, a post that rides a trend
  * hard may bring one of these (config/contentConfig.ts BANDWAGON). Played
  * by contentCheck ahead of the usual content roll, after any post type.
- * PLACEHOLDER cards.
  */
 export const BANDWAGON_EVENTS: GameEvent[] = [
-  post('bandwagon', { id: 'bandwagon-copycat', mood: 'trouble', trouble: 'Outrage', title: '"You Just Copy Whatever Trends"', cast: 'A thread of your last ten posts, side by side', expression: 'Upset', story: 'Someone lined up your last ten posts next to the trends they copied. The caption: "zero original thoughts".', choices: [ch('Joke about it', 'Self-aware. Most people laugh along.', { change: heat(2, 'Outrage'), size: { fans: 1 } }), ch('Claim it was yours', 'Replies: "ratio + the receipts say otherwise".', { change: heat(10, 'Outrage'), size: { haters: 2 } })] }),
-  post('bandwagon', { id: 'bandwagon-oldfans', mood: 'trouble', trouble: 'Outrage', title: 'Your Day-One Fans Are Annoyed', cast: 'Fans who were here before you were big', expression: 'Upset', story: '"You used to make your own stuff." Your oldest followers are posting your early work as a protest.', choices: [ch('Post something original', 'A slower post, but the old fans come back.', { change: { heat: -3 }, size: { fans: 1 } }), ch('Ignore them', 'Some of them leave, loudly.', { change: heat(6, 'Outrage'), size: { fans: -1, haters: 1 } })] }),
-  post('bandwagon', { id: 'bandwagon-creator', mood: 'trouble', trouble: 'Outrage', title: 'The Trend\'s Creator Called You Out', cast: 'The small creator who started it', expression: 'Shocked', story: 'The creator who started the trend posted: "big accounts never credit us". Your post is the example.', choices: [ch('Credit and shout out', 'Gracious. Their fans thank you.', { size: { fans: 2 } }), ch('Trends belong to everyone', 'Technically true. Badly received.', { change: heat(12, 'Outrage'), size: { haters: 3 } })] }),
-  post('bandwagon', { id: 'bandwagon-meme', mood: 'comedy', trouble: 'Outrage', title: 'You Became the Bandwagon Meme', cast: 'A cartoon wagon with your face on it', expression: 'Shocked', story: 'There is now a meme of a wagon with your face on it, rolling from trend to trend.', choices: [ch('Post the meme yourself', 'Laughing at yourself wins people over.', { size: { fans: 2 } }), ch('Ask people to stop', 'The Streisand effect, live.', { change: heat(8, 'Outrage'), size: { haters: 2 } })] }),
+  post('bandwagon', { id: 'bandwagon-copycat', mood: 'trouble', trouble: 'Outrage', title: '"You copy every trend"', cast: 'A thread about your posts', expression: 'Upset', story: 'Someone has put your posts next to the trends they came from. They say you\'ve never had an idea of your own.', choices: [ch('Joke about it', 'You say you\'re guilty. Most people laugh, and a few follow you.', { change: heat(2, 'Outrage'), size: { fans: 1 } }), ch('Claim the ideas', 'People can see the dates, so nobody believes you. You get a lot of angry comments.', { change: heat(10, 'Outrage'), size: { haters: 2 } })] }),
+  post('bandwagon', { id: 'bandwagon-oldfans', mood: 'trouble', trouble: 'Outrage', title: 'Your first fans are unhappy', cast: 'Comments from your oldest fans', expression: 'Upset', story: 'Your oldest followers say you used to make your own ideas, and now you only follow trends. They\'re sharing your old posts.', choices: [ch('Post an original idea', 'They\'re glad to see it. Things calm down, and a few new people follow you.', { change: { heat: -3 }, size: { fans: 1 } }), ch('Ignore them', 'Some of them unfollow and tell everyone why.', { change: heat(6, 'Outrage'), size: { fans: -1, haters: 1 } })] }),
+  post('bandwagon', { id: 'bandwagon-creator', mood: 'trouble', trouble: 'Outrage', title: 'You forgot to credit someone', cast: 'The creator who started the trend', expression: 'Shocked', story: 'A small creator started the trend you just used. They\'ve posted that big accounts never give credit, and they used your post as the example.', choices: [ch('Credit them', 'You apologise and tell people to follow them. Their fans thank you, and you gain followers.', { size: { fans: 2 } }), ch('Defend yourself', 'You say trends are for everyone. People think you\'re ignoring a smaller creator. You get a flood of angry comments.', { change: heat(12, 'Outrage'), size: { haters: 3 } })] }),
+  post('bandwagon', { id: 'bandwagon-meme', mood: 'comedy', trouble: 'Outrage', title: 'You\'ve become a joke', cast: 'A meme with your face on it', expression: 'Shocked', story: 'People are sharing a cartoon of you jumping from one trend to the next. It\'s funny, and it\'s about you.', choices: [ch('Post it yourself', 'People like that you can laugh at yourself, and you gain followers.', { size: { fans: 2 } }), ch('Ask people to stop', 'That makes them share it even more, and they start making fun of you directly.', { change: heat(8, 'Outrage'), size: { haters: 2 } })] }),
 ];
 
 export const CONTENT_EVENTS: GameEvent[] = [...PHOTO, ...VIDEO, ...LIVE, ...COLLAB, ...BRAND, ...GIFTED, ...UNBOX, ...TRANSITION, ...GAME_CLIP, ...PRANK, ...TASTE, ...WORKOUT, ...COLLAB_SOUR, ...BANDWAGON_EVENTS];

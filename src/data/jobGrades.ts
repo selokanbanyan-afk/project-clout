@@ -22,44 +22,44 @@ export type JobGrade = { name: string; description: string; scene: string };
 /** [from Rising, from Celebrity] */
 export const JOB_GRADES: Record<string, [JobGrade, JobGrade]> = {
   'convenience-store': [
-    { name: 'Store takeover', description: 'You stock the shelves, fans fill the aisles.', scene: 'shopping-mall' },
-    { name: 'Flagship opening', description: 'You cut the ribbon. Then you still do the shelves.', scene: 'stores' },
+    { name: 'Store takeover', description: 'You run the corner shop for a day and stock the shelves while fans visit.', scene: 'shopping-mall' },
+    { name: 'Flagship opening', description: 'You open a big new store, then help stock its shelves.', scene: 'stores' },
   ],
   'waiting-tables': [
-    { name: 'Guest waiter night', description: 'Same tray, better tips, more selfies.', scene: 'cafe-terrace' },
-    { name: 'Gala dinner host', description: 'Black tie. You carry one plate per table, very slowly.', scene: 'hotel-lobby' },
+    { name: 'Guest waiter night', description: 'You serve tables for a night as the famous guest. Better pay than a normal shift.', scene: 'cafe-terrace' },
+    { name: 'Gala dinner host', description: 'You host a formal dinner and serve the guests at their tables.', scene: 'hotel-lobby' },
   ],
   factory: [
-    { name: 'Merch quality check', description: 'A long day approving things with your face on them.', scene: 'office' },
-    { name: 'Product line launch', description: 'Your name on the box, so your eyes on every box.', scene: 'office' },
+    { name: 'Merch quality check', description: 'You spend a long day checking your own merch for faults before it ships.', scene: 'office' },
+    { name: 'Product line launch', description: 'You check the first boxes of a product with your name on it.', scene: 'office' },
   ],
   'boutique-shift': [
-    { name: 'Styling session', description: 'Clients book you, not the shop.', scene: 'boutique' },
-    { name: 'Private styling', description: 'One client, eleven rails, no photos allowed.', scene: 'shopping-mall' },
+    { name: 'Styling session', description: 'Fashion job. Clients book you to pick their outfits.', scene: 'boutique' },
+    { name: 'Private styling', description: 'Fashion job. One rich client pays you to pick their whole wardrobe.', scene: 'shopping-mall' },
   ],
   'charity-drive': [
-    { name: 'Charity drive host', description: 'Beloved only. You bring the crowd, and still stack the boxes.', scene: 'city-park' },
-    { name: 'Charity gala host', description: 'Beloved only. The boxes are nicer here.', scene: 'hotel-lobby' },
+    { name: 'Charity drive host', description: 'Beloved only. You host the charity drive and help pack the boxes. People notice.', scene: 'city-park' },
+    { name: 'Charity gala host', description: 'Beloved only. You host a big charity evening and help pack the donations.', scene: 'hotel-lobby' },
   ],
   'flyer-promo': [
-    { name: 'Sketchy app launch', description: 'Controversial or worse. The app is still "totally legit".', scene: 'night-market' },
-    { name: 'Shady brand launch', description: 'Controversial or worse. The contract is one page. It is blank.', scene: 'rooftop' },
+    { name: 'Sketchy app launch', description: 'Controversial or worse. You promote an app that may be a scam. It pays, but adds Heat.', scene: 'night-market' },
+    { name: 'Shady brand launch', description: 'Controversial or worse. You promote a brand nobody can check. It pays, but adds Heat.', scene: 'rooftop' },
   ],
   'open-mic': [
-    { name: 'Comedy club set', description: 'Your name is on the poster, spelled nearly right.', scene: 'rooftop' },
-    { name: 'Theatre special', description: 'One mic, one stool, two thousand seats.', scene: 'cinema' },
+    { name: 'Comedy club set', description: 'Comedy job. You perform at a proper club, with your name on the poster.', scene: 'rooftop' },
+    { name: 'Theatre special', description: 'Comedy job. You perform your own show for two thousand people.', scene: 'cinema' },
   ],
   'internet-cafe': [
-    { name: 'Gaming café host', description: 'Regulars want a photo. The PCs still freeze.', scene: 'electronics-store' },
-    { name: 'Tournament host', description: 'The big stage. The PCs freeze here too.', scene: 'shopping-mall' },
+    { name: 'Gaming café host', description: 'Gaming job. You host a night at the café and fix the PCs that freeze.', scene: 'electronics-store' },
+    { name: 'Tournament host', description: 'Gaming job. You host a big tournament and keep the PCs running.', scene: 'shopping-mall' },
   ],
   'street-food-stall': [
-    { name: 'Food truck takeover', description: 'Your menu for a day, and a queue round the block.', scene: 'waterfront' },
-    { name: 'Food festival headliner', description: 'They came for the food. They say.', scene: 'city-park' },
+    { name: 'Food truck takeover', description: 'Travel job. You run a food truck for a day, with your own menu.', scene: 'waterfront' },
+    { name: 'Food festival headliner', description: 'Travel job. You cook at a food festival, and the crowd comes to see you.', scene: 'city-park' },
   ],
   'gym-front-desk': [
-    { name: 'Guest trainer day', description: 'You lead the class and wipe the machines.', scene: 'gym' },
-    { name: 'Celebrity boot camp', description: 'Sold out. Everyone is filming, nobody is running.', scene: 'beach' },
+    { name: 'Guest trainer day', description: 'Sport job. You lead a class at the gym and help keep it clean.', scene: 'gym' },
+    { name: 'Celebrity boot camp', description: 'Sport job. You lead a sold-out workout on the beach.', scene: 'beach' },
   ],
 };
 

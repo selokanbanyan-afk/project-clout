@@ -20,14 +20,14 @@ export type TraitDef = {
 };
 
 export const TRAITS: TraitDef[] = [
-  { id: 'wholesome', name: 'Wholesome', note: 'Heat cools 1 extra point a night', startHaterShare: 0.14 },
-  { id: 'edgy', name: 'Edgy', note: 'Spicy posts reach 10% more people', startHaterShare: 0.26 },
+  { id: 'wholesome', name: 'Wholesome', note: 'Fewer haters at the start. Heat drops 1 more each night', startHaterShare: 0.14 },
+  { id: 'edgy', name: 'Edgy', note: 'Spicy posts reach 10% more people. More haters at the start', startHaterShare: 0.26 },
   { id: 'hustler', name: 'Hustler', note: 'Jobs pay 10% more' },
-  { id: 'charming', name: 'Charming', note: 'Creators warm to you 50% faster' },
-  { id: 'thrifty', name: 'Thrifty', note: 'Living costs 10% less' },
-  { id: 'night-owl', name: 'Night owl', note: 'Night actions pay and grow 15% more' },
-  { id: 'steady-hands', name: 'Steady hands', note: 'Mini-games are a step easier' },
-  { id: 'thick-skin', name: 'Thick skin', note: 'Outrage Heat rises 15% slower' },
+  { id: 'charming', name: 'Charming', note: 'Friendships with other creators grow 50% faster' },
+  { id: 'thrifty', name: 'Thrifty', note: 'Your daily living costs are 10% lower' },
+  { id: 'night-owl', name: 'Night owl', note: 'What you do at Night earns 15% more' },
+  { id: 'steady-hands', name: 'Steady hands', note: 'Mini-games are easier' },
+  { id: 'thick-skin', name: 'Thick skin', note: 'Heat from angry people (Outrage) rises 15% slower' },
 ];
 
 /** What each trait changes. Read through `traitValue` so a missing trait means "no change". */

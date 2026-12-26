@@ -1,29 +1,30 @@
 // COMMENT TEMPLATES for posts and night moderation (SD 2.12).
 // Fans, haters and bots, coloured teal, lavender and grey (Bible 5.6).
 // Written like a real comment section (lead, Dec 18: fans and haters
-// were too static); bots stay bots. SAFE TO EXPERIMENT.
+// were too static); bots stay bots. They land on any post at any place, so
+// they never name an item. Comment Check shows the first words as a clue. SAFE TO EXPERIMENT.
 
 export type CommentKind = 'fan' | 'hater' | 'bot';
 
 export const COMMENT_TEMPLATES: Record<CommentKind, { author: string; text: string }[]> = {
   fan: [
-    { author: '@pixie.fan', text: 'WHERE is the skirt from i need it yesterday' },
-    { author: '@mo.loves', text: 'no bc this ATE' },
-    { author: '@kit.kat', text: 'defending you in every thread rn don\'t worry' },
-    { author: '@sol.sun', text: 'moodboard. saved. framed. tattooed' },
-    { author: '@june.blooms', text: 'screaming crying throwing up this is so good' },
-    { author: '@lil.bean', text: 'MOTHER 🙏' },
-    { author: '@nora.not.nora', text: 'the way you just keep getting better??' },
-    { author: '@bestie.brigade', text: 'i would die for this fit and i barely know you' },
+    { author: '@pixie.fan', text: 'where is your outfit from?? i need it' },
+    { author: '@mo.loves', text: 'love this so much 😍' },
+    { author: '@kit.kat', text: 'my favourite post of yours so far' },
+    { author: '@sol.sun', text: 'what camera do you use? this looks so good' },
+    { author: '@june.blooms', text: 'so happy i found your account' },
+    { author: '@lil.bean', text: 'obsessed with this 🔥' },
+    { author: '@nora.not.nora', text: 'you just keep getting better' },
+    { author: '@bestie.brigade', text: 'this made my day, thank you 💛' },
   ],
   hater: [
-    { author: '@meh.mike', text: 'pink AGAIN? be so fr' },
-    { author: '@not.impressed', text: 'saw this exact fit yesterday on someone better' },
+    { author: '@meh.mike', text: 'boring. looks just like your last post' },
+    { author: '@not.impressed', text: 'seen this done better, sorry' },
     { author: '@ratio.king', text: 'who asked' },
-    { author: '@side.eye', text: 'it\'s giving try-hard' },
-    { author: '@touch.grass.pls', text: 'mid. scrolling.' },
-    { author: '@unbothered.ish', text: 'nobody: / this person: posing at a wall' },
-    { author: '@ok.and', text: 'ratio + you peaked yesterday' },
+    { author: '@side.eye', text: 'trying way too hard here' },
+    { author: '@touch.grass.pls', text: 'mid. next' },
+    { author: '@unbothered.ish', text: 'overrated. i don\'t get the hype' },
+    { author: '@ok.and', text: 'unfollowing. you used to be good' },
   ],
   bot: [
     { author: '@grow.fast99', text: 'Nice Post!! Gain 10K Real Followers check bio 🔥🔥' },

@@ -4,6 +4,7 @@
 // `date: true` spots can be a date; `dateOnly` spots only that.
 // `evening` spots start in the Evening slot. `scene` is the scene
 // engine's place that draws it (M12-2).
+// Names also go into messages as {spot} ("our coffee", "park walk tomorrow?").
 // SAFE TO EDIT: every number is a placeholder.
 // ─────────────────────────────────────────────────────────────
 
@@ -31,7 +32,7 @@ export const HANGOUT_SPOTS: HangoutSpot[] = [
   { id: 'park', name: 'Park walk', slots: 1, cost: 0, bond: 2, burnout: -3, needs: 'Acquainted', scene: 'park' },
   { id: 'coffee', name: 'Coffee', slots: 1, cost: 8, bond: 3, burnout: -2, needs: 'Acquainted', scene: 'cafe' },
   // No arcade art yet (missing-assets list): the café at night stands in.
-  { id: 'arcade', name: 'Arcade', slots: 1, cost: 20, bond: 4, burnout: -2, needs: 'Acquainted', date: true, scene: 'cafe', night: true },
+  { id: 'arcade', name: 'Arcade trip', slots: 1, cost: 20, bond: 4, burnout: -2, needs: 'Acquainted', date: true, scene: 'cafe', night: true },
   // No picnic art yet: the garden stands in.
   { id: 'picnic', name: 'Picnic', slots: 1, cost: 15, bond: 4, burnout: -3, needs: 'Close friend', date: true, dateOnly: true, scene: 'garden' },
   { id: 'dinner', name: 'Dinner', slots: 1, cost: 45, bond: 5, burnout: -2, needs: 'Friend', evening: true, date: true, scene: 'restaurant' },

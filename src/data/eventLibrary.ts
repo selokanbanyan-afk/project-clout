@@ -1,15 +1,14 @@
 // ─────────────────────────────────────────────────────────────
 // EVENT LIBRARY (Milestone 4, approved Dec 14: 72+ new cards,
-// "funny, not cruel" with a little more bite, and two 3-beat
-// event stories). PLACEHOLDER WRITING: every card is meant to be
-// rewritten by the team; the rules around it are what's tested.
+// two 3-beat event stories). Every line follows docs/WRITING_GUIDE.md:
+// clear first, about the player, and the words match the effects.
 //
 //   Chance     49 cards: 25 opportunity / comedy, 24 trouble
 //              (Outrage 7, Legal 6, Obsession 5, Burnout 6)
 //   Stat       9 cards (SD 9.7, plus "Getting noticed" at Heat 25)
-//   Meltdown   7 cards (SD 3.9; Ratio'd to the Moon is the 8th)
+//   Meltdown   7 cards (SD 3.9; the 8th is meltdown-ratio)
 //   Scheduled  6 cards (SD 9.6, year 1 for everyone and Fashion)
-//   Stories    2 × 3 beats: The Cursed Thrift Jacket, Grandma Joins Flaunt
+//   Stories    2 × 3 beats: The Vintage Jacket, Grandma Joins Flaunt
 //
 // Sizes: fans / haters 1–3 (▲ to ▲▲▲), negative for ▼ (see events.ts).
 // SAFE TO EXPERIMENT with any text, size or weight.
@@ -25,211 +24,211 @@ const heat = (points: number, trouble: TroubleType) => ({ heat: points, trouble 
 
 const OPPORTUNITY: GameEvent[] = [
   {
-    id: "thrift-goldmine", category: "chance", mood: "opportunity", title: "Thrift Store Goldmine", cast: "A very confused cashier", expression: "Delighted",
-    story: "A designer jacket, mislabelled, $4. The cashier shrugs: \"it was in the costume bin\". You can hear your rent getting paid.", reactsTo: ["risk:location", "trend:"],
+    id: "thrift-goldmine", category: "chance", mood: "opportunity", title: "A designer jacket for $4", cast: "A cashier at a thrift shop", expression: "Delighted",
+    story: "You find a designer jacket in a thrift shop, priced at $4 by mistake. The cashier is happy to sell it to you. You could post about it or resell it.", reactsTo: ["risk:location", "trend:"],
     choices: [
-      ch("Post the find", "\"FOUR DOLLARS?? i hate it here 😭\" Everyone wants the address.", { size: { fans: 2 } }),
-      ch("Resell it quietly", "You make rent. A thrift account spots the label in your story: \"gatekeeper behaviour fr\".", { change: { money: 60 }, size: { haters: 1 } }),
+      ch("Post the find", "Everyone wants to know which shop it was. \"four dollars?? i'm so jealous 😭\" New people follow you for more finds.", { size: { fans: 2 } }),
+      ch("Resell it quietly", "You make $60. Someone spots your listing and says you should have shared the shop, and some people agree.", { change: { money: 60 }, size: { haters: 1 } }),
     ],
   },
   {
-    id: "pigeon-supermodel", category: "chance", mood: "comedy", title: "The Pigeon Who Owned the Runway", cast: "One extremely confident pigeon", expression: "Shocked",
-    story: "Mid-shoot, a pigeon struts through your frame like it's closing a show in Milan. It looks better than you.", reactsTo: ["risk:location", "content:photo"],
+    id: "pigeon-supermodel", category: "chance", mood: "comedy", title: "A pigeon in your photo", cast: "A pigeon", expression: "Shocked",
+    story: "A pigeon walks right in front of you while you're taking photos. It's in the best photo of the day, and it looks great. Do you use that one?", reactsTo: ["risk:location", "content:photo"],
     choices: [
-      ch("Make the pigeon famous", "Top comment: \"pigeon ate and left no crumbs\". Second: \"who's the human\".", { size: { fans: 2 }, rolled: { bad: { outcome: "The pigeon gets its own fan account. It passes you by Thursday. \"sorry i'm only here for the bird\".", size: { fans: -1 } }, unique: { outcome: "The pigeon becomes your mascot. \"is bird coming back??\" under every post.", size: { fans: 3 }, flag: "mascot:pigeon" } } }),
-      ch("Crop it out", "A clean shot. Nobody will ever know. You will know.", { size: { fans: 1 } }),
+      ch("Post the pigeon photo", "People love it. \"the pigeon knew exactly what it was doing\" A lot of them follow you.", { size: { fans: 2 }, rolled: { bad: { outcome: "People only talk about the pigeon and hardly mention you. Some fans say your posts used to be better, and they leave.", size: { fans: -1 } }, unique: { outcome: "The pigeon photo gets shared everywhere and lots of people follow you. They want to see it again, and it may well come back.", size: { fans: 3 }, flag: "mascot:pigeon" } } }),
+      ch("Crop it out", "You post a clean photo of yourself. It does fine and a few people follow you.", { size: { fans: 1 } }),
     ],
   },
   {
-    id: "accidental-flashmob", category: "chance", mood: "comedy", title: "Accidental Flash Mob", cast: "Forty strangers with a speaker", expression: "Shocked",
-    story: "You started a little dance for a video. Someone hit play on a speaker. Now forty people are doing it and a bus has stopped.", reactsTo: ["risk:location", "content:short-video"],
+    id: "accidental-flashmob", category: "chance", mood: "comedy", title: "Strangers join your dance", cast: "Forty strangers with a speaker", expression: "Shocked",
+    story: "You were filming a short dance in the street. Someone turned on a speaker, and now forty people are dancing with you. The road is blocked and a bus can't get through.", reactsTo: ["risk:location", "content:short-video"],
     choices: [
-      ch("Lead the mob", "\"not the bus just STOPPING 💀\" You go viral-ish. The driver does not.", { change: heat(4, "Legal"), size: { fans: 2 }, rolled: { bad: { outcome: "Someone knocks over a fruit stall. Top comment: \"justice for the mangoes\".", change: heat(8, "Legal"), size: { fans: -1, haters: 1 } } } }),
-      ch("Slip away", "You leave forty people dancing without a leader. They are fine. They didn't need you.", {}),
+      ch("Lead the dance", "The video is so much fun that lots of people follow you. The bus driver complains about the blocked road.", { change: heat(4, "Legal"), size: { fans: 2 }, rolled: { bad: { outcome: "Someone falls into a fruit stall and breaks it. People blame you for the mess, and the stall owner complains to the council.", change: heat(8, "Legal"), size: { fans: -1, haters: 1 } } } }),
+      ch("Slip away", "You stop filming and leave. The others carry on for a while and the bus gets through.", {}),
     ],
   },
   {
-    id: "tiny-duet", category: "chance", mood: "opportunity", title: "A 12-Follower Account Duets You", cast: "A very small, very earnest creator", expression: "Happy",
-    story: "A tiny account duets your post with a sincere tribute. It is badly lit. It has heart. The internet is watching what you do next.", reactsTo: ["content:short-video", "content:photo"],
+    id: "tiny-duet", category: "chance", mood: "opportunity", title: "A small creator duets you", cast: "A duet from a new creator", expression: "Happy",
+    story: "Someone with only 12 followers made a duet with your post and said you're the reason they started. Your followers have seen it. Do you answer?", reactsTo: ["content:short-video", "content:photo"],
     choices: [
-      ch("Duet them back", "\"protect this kid at all costs\". Their 12 followers become 3,000. Some stay for you.", { size: { fans: 2 } }),
-      ch("Scroll past", "Someone posts \"they saw it and ignored it 💀\". It gets more likes than your last three posts.", { size: { fans: -1, haters: 1 } }),
+      ch("Duet them back", "They're so happy, and their account starts to grow. People like that you helped a beginner, and they follow you too.", { size: { fans: 2 } }),
+      ch("Scroll past", "Someone points out that you saw it and didn't answer. A few fans are disappointed and leave, and some people call you rude.", { size: { fans: -1, haters: 1 } }),
     ],
   },
   {
-    id: "wrong-package", category: "chance", mood: "comedy", title: "The Wrong Package", cast: "A courier who is having a day", expression: "Smug",
-    story: "A box arrives with a gifted outfit inside. The label says {rival.handle}. The outfit is your size. Finders keepers, technically.", niche: "Fashion",
+    id: "wrong-package", category: "chance", mood: "comedy", title: "{rival}'s parcel came to you", cast: "A courier with the wrong parcel", expression: "Smug",
+    story: "A courier brings you a parcel meant for {rival}, the creator who posted your yacht clip. A brand has sent {rival.him} a free outfit, and it's your size.", niche: "Fashion",
     choices: [
-      ch("Wear it first", "You post it before {rival.she} does. \"the AUDACITY. i'm obsessed\".", { change: heat(6, "Outrage"), size: { fans: 2, haters: 1 } }),
-      ch("Forward it to {rival}", "{rival.She} thanks the courier, not you. Your fans clock it: \"the pettiness is crazy\".", { size: { fans: 1 } }),
+      ch("Wear it first", "You post it before {rival.she} can. Lots of people follow you for the drama, but others say you stole it, and {rival} is angry.", { change: heat(6, "Outrage"), size: { fans: 2, haters: 1 } }),
+      ch("Send it to {rival}", "{rival} doesn't thank you, but the courier tells people what you did. A few of them follow you.", { size: { fans: 1 } }),
     ],
   },
   {
-    id: "called-it", category: "chance", mood: "opportunity", title: "You Called It", cast: "Your old post, smug", expression: "Smug",
-    story: "A trend you rode last week has exploded. Someone digs up your post: \"no bc they were EARLY\".", reactsTo: ["trend:"],
+    id: "called-it", category: "chance", mood: "opportunity", title: "You were early to a trend", cast: "People looking through your old posts", expression: "Smug",
+    story: "A trend you posted about last week is suddenly everywhere. People have found your old post and noticed that you did it early.", reactsTo: ["trend:"],
     choices: [
-      ch("Take a victory lap", "You quote-post yourself: \"told you\". Half the replies: \"ok prophet\". The rest: \"humble yourself\".", { size: { fans: 2, haters: 1 } }),
-      ch("Stay humble", "\"Lucky timing!\" you say, lying beautifully.", { size: { fans: 1 } }),
+      ch("Say \"I told you\"", "You share the old post again. New people follow to see what you'll do next. Others think you're showing off.", { size: { fans: 2, haters: 1 } }),
+      ch("Stay humble", "You say you got lucky. People like that, and a few of them follow you.", { size: { fans: 1 } }),
     ],
   },
   {
-    id: "ironic-ugly", category: "chance", mood: "comedy", title: "Ironically Ugly", cast: "The comment section", expression: "Shocked",
-    story: "Your most serious outfit is going viral because everyone thinks it's satire. One comment: \"the commitment to the bit 😭\".", niche: "Fashion", reactsTo: ["content:photo"],
+    id: "ironic-ugly", category: "chance", mood: "comedy", title: "They think it's a joke", cast: "The comments on your outfit", expression: "Shocked",
+    story: "You posted an outfit you were really proud of. It's getting shared a lot, but only because everyone thinks you dressed badly as a joke.", niche: "Fashion", reactsTo: ["content:photo"],
     choices: [
-      ch("Lean into the bit", "You announce a \"cursed fits\" series. You are now a comedian. You did not choose this.", { size: { fans: 2, haters: 1 } }),
-      ch("Explain it was serious", "This is somehow worse. \"oh no. oh babe. no.\"", { size: { fans: -1, haters: 2 } }),
+      ch("Go along with it", "You let people think it was a joke. Many of them follow you because you're funny. Some still leave mean comments about the outfit.", { size: { fans: 2, haters: 1 } }),
+      ch("Say you meant it", "It gets awkward. Some fans leave, and others make fun of you for being serious.", { size: { fans: -1, haters: 2 } }),
     ],
   },
   {
-    id: "mirror-crack", category: "chance", mood: "comedy", title: "The Mirror Cracked", cast: "A mirror, formerly", expression: "Shocked",
-    story: "Your mirror cracks mid-selfie with a sound like a sitcom laugh track. The photo, somehow, is the best you've ever taken.", reactsTo: ["content:photo"],
+    id: "mirror-crack", category: "chance", mood: "comedy", title: "Your mirror cracked", cast: "A cracked mirror", expression: "Shocked",
+    story: "You knocked your mirror while taking a selfie and it cracked. The photo came out really well, with the crack running across it. Do you post it?", reactsTo: ["content:photo"],
     choices: [
-      ch("Post the cracked selfie", "\"bad luck never looked this good\". Superstitious followers unfollow. The rest scream.", { size: { fans: 2 }, rolled: { bad: { outcome: "Your next three posts flop. \"told u. seven years.\"", size: { fans: -1 } } } }),
-      ch("Buy a new mirror", "You spend money to avoid a curse. Very adult.", { change: { money: -30 } }),
+      ch("Post the cracked selfie", "People think it looks like an album cover. They share it, and new people follow you.", { size: { fans: 2 }, rolled: { bad: { outcome: "People say you broke the mirror for attention. Some fans find it silly and leave.", size: { fans: -1 } } } }),
+      ch("Buy a new mirror", "You spend $30 on a new mirror and take a normal selfie another day.", { change: { money: -30 } }),
     ],
   },
   {
-    id: "fashion-student", category: "chance", mood: "opportunity", title: "A Fashion Student Needs a Model", cast: "A sleep-deprived design student", expression: "Happy",
-    story: "A student's final collection needs a model by tomorrow. The fabric is mostly zip ties. Their eyes are mostly tears.", niche: "Fashion",
+    id: "fashion-student", category: "chance", mood: "opportunity", title: "A student needs a model", cast: "A tired design student", expression: "Happy",
+    story: "A design student needs someone to model an outfit in a college show tomorrow. The model they had is ill. There's no pay, and you'd cover your own travel.", niche: "Fashion",
     choices: [
-      ch("Model for them", "You look strange and important. \"i don't get it but i'm obsessed\".", { change: { money: -20 }, size: { fans: 2 }, rolled: { bad: { outcome: "A zip tie snaps mid-runway. The clip is everywhere: \"the outfit quit before i did 💀\".", size: { haters: 2 } }, unique: { outcome: "The student wins a national prize and tags you in every interview.", size: { fans: 3 }, flag: "friend:designer" } } }),
-      ch("Politely decline", "They find someone else. That someone else gets a magazine feature. Cool. Cool cool cool.", {}),
+      ch("Model for them", "You spend $20 on travel. The outfit is strange but striking, and people who see the photos follow you.", { change: { money: -20 }, size: { fans: 2 }, rolled: { bad: { outcome: "The outfit comes apart while you're walking. A clip of it gets around and people make fun of you.", size: { haters: 2 } }, unique: { outcome: "The student wins first prize and thanks you in every interview. Lots of people follow you, and the student wants to work with you again.", size: { fans: 3 }, flag: "friend:designer" } } }),
+      ch("Politely decline", "You wish them luck. They find another model in time.", {}),
     ],
   },
   {
-    id: "laundromat-runway", category: "chance", mood: "comedy", title: "Laundromat Runway", cast: "Three aunties with opinions", expression: "Smug",
-    story: "You do a runway walk between the washing machines for a video. Three aunties start scoring you out of ten. Loudly.", reactsTo: ["risk:location", "content:short-video"],
+    id: "laundromat-runway", category: "chance", mood: "comedy", title: "Judged at the laundromat", cast: "Three aunties waiting for their washing", expression: "Smug",
+    story: "You're filming a pretend catwalk between the washing machines. Three aunties waiting for their washing start giving you marks out of ten. Do you keep them in?", reactsTo: ["risk:location", "content:short-video"],
     choices: [
-      ch("Let them judge", "You score a 4, a 6 and \"put a jacket on\". The video does numbers.", { size: { fans: 2 } }),
-      ch("Ask them to stop", "They do not stop. They film you asking them to stop. Their video does better than yours.", { size: { haters: 1 } }),
+      ch("Let them judge", "You get a 4, a 6 and \"put a jacket on, love\". People love the aunties and follow you after watching.", { size: { fans: 2 } }),
+      ch("Ask them to stop", "They film you asking, and post it. In their video you look a bit rude, and some people comment to say so.", { size: { haters: 1 } }),
     ],
   },
   {
-    id: "rain-shoot", category: "chance", mood: "opportunity", title: "Rain on the Shoot", cast: "A cloud with a grudge", expression: "Upset",
-    story: "It starts pouring the second you set up. Every other creator ran inside. The light, though. The light is cinematic.", reactsTo: ["risk:location", "content:photo"],
+    id: "rain-shoot", category: "chance", mood: "opportunity", title: "Rain on your shoot", cast: "A sudden downpour", expression: "Upset",
+    story: "It starts raining hard as soon as you've set up to take photos. The light looks beautiful, but your clothes and your phone will get wet.", reactsTo: ["risk:location", "content:photo"],
     choices: [
-      ch("Shoot in the rain", "\"the rain is literally acting with you\". Moody, dramatic, a bit soggy.", { size: { fans: 2 }, rolled: { bad: { outcome: "The outfit is ruined, your phone is damp, and the photos look like a crime scene.", change: { money: -40 }, size: { fans: -1 } } } }),
-      ch("Call it off", "You stay dry. Your feed stays the same.", {}),
+      ch("Shoot in the rain", "The photos look like they're from a film. People share them and follow you.", { size: { fans: 2 }, rolled: { bad: { outcome: "The photos are too dark to use well, and your outfit is ruined. It costs you $40 and some fans don't like the result.", change: { money: -40 }, size: { fans: -1 } } } }),
+      ch("Call it off", "You pack up and go home dry. You have no photos today.", {}),
     ],
   },
   {
-    id: "creator-dinner", category: "chance", mood: "opportunity", title: "Invited to a Creator Dinner", cast: "Twelve creators and one ring light", expression: "Delighted", minTier: "Micro",
-    story: "A creator dinner. Everyone filming everyone. The menu is \"seasonal foam\". The networking is real.",
+    id: "creator-dinner", category: "chance", mood: "opportunity", title: "A dinner for creators", cast: "Twelve creators at a restaurant", expression: "Delighted", minTier: "Micro",
+    story: "You're invited to a dinner with twelve other creators. You'd pay $40 for your meal, but it's a good way to meet people with bigger followings.",
     choices: [
-      ch("Go and network", "You leave with two collab promises and a foam-related stomach ache.", { change: { money: -40 }, size: { fans: 2 }, rolled: { bad: { outcome: "You spill foam on a big creator. The clip is captioned \"who invited them 💀\".", change: { money: -40 }, size: { fans: -1, haters: 2 } } } }),
-      ch("Stay home", "You watch everyone's stories from bed. The foam looked bad anyway.", {}),
+      ch("Go to the dinner", "You get on well with people and they tag you in their posts. Their followers come to look at you, and many stay.", { change: { money: -40 }, size: { fans: 2 }, rolled: { bad: { outcome: "You spill a drink on one of the bigger creators and someone posts the clip. People laugh at you and some fans leave.", change: { money: -40 }, size: { fans: -1, haters: 2 } } } }),
+      ch("Stay home", "You save the $40 and watch their videos of the evening from bed.", {}),
     ],
   },
   {
-    id: "laugh-sound", category: "chance", mood: "comedy", title: "Your Laugh Became a Sound", cast: "Fourteen thousand strangers", expression: "Shocked",
-    story: "Your extremely ugly laugh from an old video is now a trending sound. People are lip-syncing to it at weddings.", reactsTo: ["content:short-video"],
+    id: "laugh-sound", category: "chance", mood: "comedy", title: "Your laugh is a trend", cast: "Thousands of videos using your laugh", expression: "Shocked",
+    story: "Someone took your laugh from an old video, and now thousands of people are using it as a sound. Most of them don't know it's you.", reactsTo: ["content:short-video"],
     choices: [
-      ch("Claim it proudly", "\"Original sound: me\". \"WAIT that's the laugh??\" People flock in.", { size: { fans: 3, haters: 1 } }),
-      ch("Claim the royalties", "Flaunt pays you $40. Replies: \"bro is charging rent on a laugh\".", { change: { money: 40 }, size: { haters: 2 } }),
+      ch("Say it's you", "You post the original video. \"WAIT that's you??\" A lot of people follow you, and a few make fun of how you laugh.", { size: { fans: 3, haters: 1 } }),
+      ch("Ask to be paid", "Flaunt pays you $40 for the sound. People think it's petty to charge for a laugh, and you get some haters.", { change: { money: 40 }, size: { haters: 2 } }),
     ],
   },
   {
-    id: "neighbour-cat", category: "chance", mood: "comedy", title: "The Neighbour's Cat Steals the Shoot", cast: "Biscuit, a cat with presence", expression: "Delighted",
-    story: "Biscuit, the neighbour's cat, walks onto your set and lies on the outfit. Biscuit will not be moving. Biscuit knows angles.",
+    id: "neighbour-cat", category: "chance", mood: "comedy", title: "The cat won't move", cast: "Your neighbour's cat", expression: "Delighted",
+    story: "You put your outfit down for a photo, and your neighbour's cat has gone to sleep on it. You need that photo today.",
     choices: [
-      ch("Shoot around Biscuit", "The internet now asks for Biscuit in every post. You are the support act.", { size: { fans: 2 } }),
-      ch("Gently relocate Biscuit", "Biscuit relocates you instead. You have a scratch and no photos.", { size: { fans: -1 } }),
+      ch("Include the cat", "You take the photo with the cat in it. People think it's sweet, and you get new fans who hope to see it again.", { size: { fans: 2 } }),
+      ch("Move the cat", "The cat scratches you and runs off with cat hair all over your outfit. You don't post anything, and a few fans who were waiting leave.", { size: { fans: -1 } }),
     ],
   },
   {
-    id: "meme-template", category: "chance", mood: "comedy", title: "You Became a Meme Template", cast: "The entire internet, photoshopping", expression: "Shocked",
-    story: "A screenshot of your shocked face is now a meme template. It's being used for tax season, breakups and a cereal brand.",
+    id: "meme-template", category: "chance", mood: "comedy", title: "You're a meme again", cast: "Memes all over the internet", expression: "Shocked",
+    story: "Someone took a screenshot of your shocked face, and now people are using it in jokes about everything from exams to breakups.",
     choices: [
-      ch("Embrace the meme", "You repost the best ones. \"the tax season one sent me 😭\". Strangers know your face now.", { size: { fans: 3, haters: 2 } }),
-      ch("Ask people to stop", "Requests to stop a meme are a meme. You are now two templates.", { size: { fans: -1, haters: 1 } }),
+      ch("Share the best ones", "People like that you can laugh at yourself, and a lot of them follow you. Some keep being mean about your face.", { size: { fans: 3, haters: 2 } }),
+      ch("Ask people to stop", "Now they make memes about you asking. Some fans feel awkward and leave, and you get a few new haters.", { size: { fans: -1, haters: 1 } }),
     ],
   },
   {
-    id: "day-one-post", category: "chance", mood: "comedy", title: "Your First Post Resurfaces", cast: "Past you, in a fedora", expression: "Upset",
-    story: "Someone found your very first post. There is a fedora. There is a caption that says \"just vibing\". There are three likes, one of them from your mum.",
+    id: "day-one-post", category: "chance", mood: "comedy", title: "Someone found an old photo", cast: "An embarrassing old post", expression: "Upset",
+    story: "Someone found a photo on an account you'd forgotten about. You're wearing a hat you thought was cool, and the caption is \"just being me\". People are sharing it.",
     choices: [
-      ch("Own the cringe", "\"Look how far we've come.\" Top reply: \"the fedora arc was necessary\".", { size: { fans: 2 } }),
-      ch("Delete it", "Deleting it is somehow more suspicious than the fedora.", { size: { haters: 1 } }),
+      ch("Laugh about it", "You post it yourself, next to a new photo. People share their own old photos in the comments, and many follow you.", { size: { fans: 2 } }),
+      ch("Delete it", "People have already saved it. Some of them tease you more because you tried to hide it.", { size: { haters: 1 } }),
     ],
   },
   {
-    id: "tailor-offer", category: "chance", mood: "opportunity", title: "The Tailor Who Saw Everything", cast: "A tailor with very strong hands", expression: "Happy", niche: "Fashion",
-    story: "A local tailor offers free alterations for a month if you shout out the shop. They have seen your hems. They have concerns.",
+    id: "tailor-offer", category: "chance", mood: "opportunity", title: "A tailor wants a mention", cast: "A local tailor", expression: "Happy", niche: "Fashion",
+    story: "A local tailor offers to fix your clothes for free and give you $30, if you tell your followers about the shop.",
     choices: [
-      ch("Shout them out", "Your fits look sharper. Their shop gets a queue. Everyone wins except your old hems.", { change: { money: 30 }, size: { fans: 1 } }),
-      ch("Say you're fine", "They look at your trousers for a long time and say \"okay\".", {}),
+      ch("Tell your followers", "You get your $30 and clothes that fit better. The shop gets new customers, and a few people follow you.", { change: { money: 30 }, size: { fans: 1 } }),
+      ch("Say no thanks", "The tailor understands and gives you a card. Your posts stay free of adverts.", {}),
     ],
   },
   {
-    id: "street-interview", category: "chance", mood: "opportunity", title: "Rate My Fit (Street Edition)", cast: "A street interviewer with a microphone", expression: "Smug", reactsTo: ["risk:location"],
-    story: "A street-style account stops you: \"How much is your outfit?\" 400,000 people are about to watch you answer.",
+    id: "street-interview", category: "chance", mood: "opportunity", title: "Rate My Fit stops you", cast: "A street interviewer with a microphone", expression: "Smug", reactsTo: ["risk:location"],
+    story: "Rate My Fit, a street-style show with 400,000 followers, stops you with a camera. \"How much did your whole outfit cost?\"",
     choices: [
-      ch("Answer with confidence", "You deliver. The comments are fighting about your shoes, which is the dream.", { size: { fans: 2 }, rolled: { bad: { outcome: "You say \"about two grand\". It was a thrift fit. Someone finds the receipt photo.", size: { fans: -1, haters: 2 } }, unique: { outcome: "The account makes you a recurring guest. Every week. Forever.", size: { fans: 3 }, flag: "regular:street-interview" } } }),
-      ch("Run away", "You sprint. \"why did they RUN 😭\" does better than any answer would have.", { size: { haters: 1 } }),
+      ch("Answer the question", "You tell them the prices and where you got everything. Viewers like how relaxed you are, and they follow you.", { size: { fans: 2 }, rolled: { bad: { outcome: "You're nervous and say it cost much more than it did. Someone finds the real prices, and people call you a liar.", size: { fans: -1, haters: 2 } }, unique: { outcome: "The interviewer likes you so much that you're asked to be a regular guest. Lots of viewers follow you, and you'll see them again.", size: { fans: 3 }, flag: "regular:street-interview" } } }),
+      ch("Run away", "They post the clip of you running off. People make fun of you in the comments.", { size: { haters: 1 } }),
     ],
   },
   {
-    id: "mistaken-celebrity", category: "chance", mood: "comedy", title: "Mistaken for Someone Famous", cast: "A tourist with a selfie stick", expression: "Smug",
-    story: "A tourist is convinced you're a famous actor. They want a selfie. Their whole family is coming over.",
+    id: "mistaken-celebrity", category: "chance", mood: "comedy", title: "Mistaken for an actor", cast: "A tourist with a selfie stick", expression: "Smug",
+    story: "A tourist thinks you're a famous actor and wants a selfie. The rest of the family is on the way over too.",
     choices: [
-      ch("Play along", "You sign a napkin with a name that isn't yours. It goes surprisingly well.", { size: { fans: 1 }, rolled: { bad: { outcome: "The actual actor sees the post. Their fans arrive: \"the delusion is crazy\".", size: { haters: 2 } } } }),
-      ch("Correct them", "They take a photo anyway, \"just in case you're famous later\".", { size: { fans: 1 } }),
+      ch("Play along", "You smile for the photo. They work out who you really are later, find it funny and follow you.", { size: { fans: 1 }, rolled: { bad: { outcome: "The real actor's fans see the photo and say you're pretending to be someone else. They fill your comments with complaints.", size: { haters: 2 } } } }),
+      ch("Tell them the truth", "They laugh and ask for a photo anyway. They look you up and follow you.", { size: { fans: 1 } }),
     ],
   },
   {
-    id: "compliment-chain", category: "chance", mood: "opportunity", title: "The Compliment Chain", cast: "A comment section, unusually nice", expression: "Delighted",
-    story: "Your comments turned into a chain of strangers complimenting each other. Nobody knows how. Nobody wants it to stop.",
+    id: "compliment-chain", category: "chance", mood: "opportunity", title: "Your comments are lovely", cast: "Kind people in your comments", expression: "Delighted",
+    story: "People in your comments have started saying nice things to each other. It's been going all day and nobody has been rude. Do you join in?",
     choices: [
-      ch("Heart every comment", "It takes an hour. The vibes are immaculate.", { size: { fans: 2, haters: -1 } }),
-      ch("Screenshot it for content", "\"My comments are a safe space\" (posts, profits).", { size: { fans: 1 } }),
+      ch("Reply to everyone", "It takes an hour and people really notice. You get new fans, and even some of your haters are kinder.", { size: { fans: 2, haters: -1 } }),
+      ch("Share a screenshot", "You post it with \"best comments ever\". It makes a few new people follow you.", { size: { fans: 1 } }),
     ],
   },
   {
-    id: "mannequin-moved", category: "chance", mood: "comedy", title: "The Mannequin Moved", cast: "A mannequin, allegedly", expression: "Shocked", reactsTo: ["risk:location"],
-    story: "You filmed a mannequin challenge in a shop window. On playback, one mannequin turns its head. It was a store employee. Probably.",
+    id: "mannequin-moved", category: "chance", mood: "comedy", title: "The mannequin was a person", cast: "A woman who works at the shop", expression: "Shocked", reactsTo: ["risk:location"],
+    story: "You filmed yourself in front of a shop window. When you watch it back, one of the mannequins moves. It was a woman who works there, standing very still. It's really funny.",
     choices: [
-      ch("Post it as horror", "Spooky content does numbers. The store gets a ghost-hunting fanbase.", { size: { fans: 2 } }),
-      ch("Ask the store", "The store says \"we don't have that mannequin\". You delete the video and sleep with the lights on.", {}),
+      ch("Post the video", "People watch it again and again to see her move. She thinks it's funny too, and lots of people follow you.", { size: { fans: 2 } }),
+      ch("Ask her first", "She doesn't want to be online, so you delete the video. She thanks you for asking.", {}),
     ],
   },
   {
-    id: "karaoke-leak", category: "chance", mood: "comedy", title: "Karaoke Night Leak", cast: "Your so-called best friend", expression: "Upset",
-    story: "Your friend posted your karaoke performance. You are in a key that doesn't exist. You are very committed.",
+    id: "karaoke-leak", category: "chance", mood: "comedy", title: "Your karaoke video is out", cast: "Your best friend", expression: "Upset",
+    story: "Brian, your best friend, posted a video of you singing karaoke. You're giving it everything, and you're badly out of tune. He thought it was sweet.",
     choices: [
-      ch("Reshare it", "Self-deprecation sells. A vocal coach offers lessons \"as charity\".", { size: { fans: 2, haters: 1 } }),
-      ch("Make them delete it", "They delete it. Someone already saved it. The re-upload is titled \"what they didn't want you to see\".", { size: { haters: 2 } }),
+      ch("Share it yourself", "People love how much fun you're having, and they follow you. Some leave mean comments about your singing.", { size: { fans: 2, haters: 1 } }),
+      ch("Make him delete it", "Brian says sorry and takes it down. Someone had saved it already, and now people share it to tease you.", { size: { haters: 2 } }),
     ],
   },
   {
-    id: "sample-sale", category: "chance", mood: "opportunity", title: "Sample Sale Stampede", cast: "Two hundred people and one rack", expression: "Shocked", niche: "Fashion", reactsTo: ["trend:"],
-    story: "A sample sale. One rack. You can see the piece everyone wants. So can a woman in a very large hat.",
+    id: "sample-sale", category: "chance", mood: "opportunity", title: "The last one on the rack", cast: "A crowd at a sample sale", expression: "Shocked", niche: "Fashion", reactsTo: ["trend:"],
+    story: "You're at a designer sample sale and there's one piece left that everyone wants. It's $50, and a woman is reaching for it at the same time as you.",
     choices: [
-      ch("Fight for the piece", "You win. Your post is a war documentary. The hat lady is in the comments.", { change: { money: -50 }, size: { fans: 2, haters: 1 } }),
-      ch("Film the chaos instead", "\"Sample sale nature documentary\" is a genre now. You invented it.", { size: { fans: 2 } }),
+      ch("Grab it first", "You pay $50 and post it. New people follow for the outfit. The woman comments that you pulled it out of her hands, and some take her side.", { change: { money: -50 }, size: { fans: 2, haters: 1 } }),
+      ch("Film the crowd instead", "You film people running for the racks and talk over it. Everyone who's been to a sale like that shares it, and many follow you.", { size: { fans: 2 } }),
     ],
   },
   {
-    id: "tiny-podcast", category: "chance", mood: "opportunity", title: "A Podcast with Three Listeners", cast: "A podcaster with a nice microphone", expression: "Happy",
-    story: "A podcast wants you as a guest. It has three listeners. The microphone is worth more than your car.",
+    id: "tiny-podcast", category: "chance", mood: "opportunity", title: "A small podcast invites you", cast: "A podcaster with a microphone", expression: "Happy",
+    story: "Someone with a very small podcast wants you as a guest. Only about thirty people listen, but the host has clearly done their homework on you.",
     choices: [
-      ch("Do the episode", "You are charming for an hour. Three listeners become thirty.", { size: { fans: 1 }, rolled: { bad: { outcome: "You overshare about your ex. One of the three listeners is your ex.", size: { haters: 1 } }, unique: { outcome: "One of the three listeners is a magazine editor. She wants a feature.", size: { fans: 3 }, flag: "contact:editor" } } }),
-      ch("Decline", "They get someone else. The episode is fine. You check twice.", {}),
+      ch("Do the episode", "It's a good chat and the listeners like you. A few of them follow you.", { size: { fans: 1 }, rolled: { bad: { outcome: "You talk too much about someone you used to date, and they hear it. They post about it, and people say you went too far.", size: { haters: 1 } }, unique: { outcome: "One of the listeners is a magazine editor. She shares the episode, lots of people follow you, and she wants to meet you soon.", size: { fans: 3 }, flag: "contact:editor" } } }),
+      ch("Decline", "You thank them and say no. They invite someone else.", {}),
     ],
   },
   {
-    id: "brand-dm-typo", category: "chance", mood: "comedy", title: "The Brand DM With a Typo", cast: "A brand intern, panicking", expression: "Smug",
-    story: "A brand DMs: \"hey bestie!! we'd LOVE to pay u $5000 ✨\". Ten seconds later: \"*$50\". Then: \"pls don't screenshot\".",
+    id: "brand-dm-typo", category: "chance", mood: "comedy", title: "$5,000, or was it $50?", cast: "A DM from a brand intern", expression: "Smug",
+    story: "A brand messages you: \"We'd love to pay you $5000 for a post!\" Then: \"sorry, $50. it's my first week. please don't share this\"",
     choices: [
-      ch("Screenshot it", "You screenshot it. Obviously. The internet adopts the intern as a mascot.", { size: { fans: 2, haters: 1 } }),
-      ch("Accept the $50", "A small gig. The intern sends you a thank-you voice note that sounds like crying.", { change: { money: 50 } }),
+      ch("Share the screenshot", "People find it funny and follow you. Others say it was unkind to embarrass someone in their first week.", { size: { fans: 2, haters: 1 } }),
+      ch("Accept the $50", "You make the post and get $50. The intern thanks you for being nice about it.", { change: { money: 50 } }),
     ],
   },
   {
-    id: "algorithm-blessing", category: "chance", mood: "opportunity", title: "The Algorithm Smiles", cast: "The algorithm (shown as a cloud)", expression: "Delighted",
-    story: "For no reason anyone can explain, the algorithm decides today is your day. Your old posts are getting likes. Your mum calls to ask if you're famous.",
+    id: "algorithm-blessing", category: "chance", mood: "opportunity", title: "Your posts are taking off", cast: "The Flaunt feed", expression: "Delighted",
+    story: "Flaunt is suddenly showing your old posts to far more people than usual. You don't know why, and it might not last. What do you do while they're watching?",
     choices: [
-      ch("Post twice today", "You ride the wave. It's a good wave.", { size: { fans: 2 } }),
-      ch("Post something risky", "With the algorithm behind you, you try your weirdest idea.", { size: { fans: 2 }, rolled: { bad: { outcome: "\"what am i watching\" x400. Too weird, even for the algorithm.", size: { fans: -1, haters: 1 } }, unique: { outcome: "The weird idea becomes a format. Everyone copies it, and credits you.", size: { fans: 3 } } } }),
+      ch("Post another one", "You post something people already like from you. The new visitors enjoy it and lots of them follow.", { size: { fans: 2 } }),
+      ch("Try something new", "You post an idea you've never dared to try. The new visitors like it and follow you.", { size: { fans: 2 }, rolled: { bad: { outcome: "The new visitors don't understand it and make fun of it. Some of your fans don't like it either and leave.", size: { fans: -1, haters: 1 } }, unique: { outcome: "Other creators copy the idea and say it came from you. A lot of people follow you because of it.", size: { fans: 3 } } } }),
     ],
   },
 ];
@@ -239,203 +238,203 @@ const OPPORTUNITY: GameEvent[] = [
 const TROUBLE: GameEvent[] = [
   // Outrage (7)
   {
-    id: "stitched-out-of-context", category: "chance", mood: "trouble", trouble: "Outrage", title: "Stitched Out of Context", cast: "An account that lives to be mad", expression: "Shocked",
-    story: "Someone stitched half your caption. Out of context, \"I don't care about the rain\" sounds like you hate farmers.", reactsTo: ["tone:spicy"],
+    id: "stitched-out-of-context", category: "chance", mood: "trouble", trouble: "Outrage", title: "Your words were cut short", cast: "An account that posts angry videos", expression: "Shocked",
+    story: "Someone used half of your sentence in their video. You said \"some people are so lazy, and by people I mean me\". They cut the last part, and now people are angry.", reactsTo: ["tone:spicy"],
     choices: [
-      ch("Post a calm clarification", "Most people get it. A few unfollow, \"just to be safe\".", { change: { heat: -4 }, size: { fans: -1 } }),
-      ch("Double down", "You say you also don't care about clouds. The farmers have assembled.", { change: heat(8, "Outrage"), size: { fans: 1, haters: 2 } }),
+      ch("Post the full sentence", "Most people see that you were joking about yourself, and it calms down. A few fans leave anyway.", { change: { heat: -4 }, size: { fans: -1 } }),
+      ch("Refuse to explain", "You say people should check before they get angry. A few people follow you for that, but many more turn against you.", { change: heat(8, "Outrage"), size: { fans: 1, haters: 2 } }),
     ],
   },
   {
-    id: "fake-fur", category: "chance", mood: "trouble", trouble: "Outrage", title: "Is That Real Fur?", cast: "Eight hundred concerned commenters", expression: "Upset", niche: "Fashion",
-    story: "Your faux-fur coat looks very real in this lighting. The comments have already decided you personally skinned a fox.", reactsTo: ["content:photo"],
+    id: "fake-fur", category: "chance", mood: "trouble", trouble: "Outrage", title: "They think it's real fur", cast: "Hundreds of angry comments", expression: "Upset", niche: "Fashion",
+    story: "You wore a fake fur coat in a photo and it looks real. Hundreds of people are angry because they think an animal died for it.", reactsTo: ["content:photo"],
     choices: [
-      ch("Show the label", "\"100% polyester\". Some apologise. Some say \"that's what they want you to think\".", { change: { heat: -5 }, size: { fans: -1 } }),
-      ch("Ignore it", "Silence is taken as a confession. The fox now has a fan account.", { change: heat(6, "Outrage"), size: { fans: -1, haters: 2 } }),
+      ch("Show the label", "The label says 100% polyester. Most people calm down and some say sorry. A few fans leave because they don't like the look of fur at all.", { change: { heat: -5 }, size: { fans: -1 } }),
+      ch("Ignore it", "People take your silence as a yes. Some fans leave and a lot of people post against you.", { change: heat(6, "Outrage"), size: { fans: -1, haters: 2 } }),
     ],
   },
   {
-    id: "socks-sandals", category: "chance", mood: "trouble", trouble: "Outrage", title: "The Old Post Resurfaces (The Bad One)", cast: "A five-year-old hot take", expression: "Upset",
-    story: "A five-year-old post of yours resurfaces: \"socks and sandals are a hate crime\". Socks-and-sandals people are organised.",
+    id: "socks-sandals", category: "chance", mood: "trouble", trouble: "Outrage", title: "An old post is back", cast: "Your old post, shared again", expression: "Upset",
+    story: "Years ago you posted that a famous singer's album was \"unlistenable\". Her fans have just found it, and they're filling your comments.",
     choices: [
-      ch("Apologise to sock-wearers", "It's accepted. It's also screenshotted forever.", { change: { heat: -5 }, size: { fans: -1 } }),
-      ch("Defend it", "The war begins.", { change: heat(8, "Outrage"), size: { haters: 2 }, rolled: { bad: { outcome: "A celebrity in socks and sandals quote-posts you: \"ratio\". You lose.", change: heat(12, "Outrage"), size: { fans: -2, haters: 2 } }, unique: { outcome: "You accidentally start a \"no socks, no sandals\" trend. It's yours now.", size: { fans: 3, haters: 2 } } } }),
+      ch("Apologise to her fans", "You say it was unkind. Most of them accept it and stop. A few of your own fans think you shouldn't have said sorry.", { change: { heat: -5 }, size: { fans: -1 } }),
+      ch("Defend your opinion", "You say you're allowed to dislike an album. Her fans don't agree, and a lot of them start posting against you.", { change: heat(8, "Outrage"), size: { haters: 2 }, rolled: { bad: { outcome: "The singer shares your post herself and says it hurt. Many of your fans leave and the anger gets worse.", change: heat(12, "Outrage"), size: { fans: -2, haters: 2 } }, unique: { outcome: "Lots of people say they never liked the album either and follow you for being honest. Her fans are still furious.", size: { fans: 3, haters: 2 } } } }),
     ],
   },
   {
-    id: "barista-clip", category: "chance", mood: "trouble", trouble: "Outrage", title: "You Were Rude to a Barista (You Weren't)", cast: "A clip, very cleverly edited", expression: "Shocked",
-    story: "A clip of you sighing at a barista is going around. The full clip shows you sighing at your own phone. Nobody has seen the full clip.",
+    id: "barista-clip", category: "chance", mood: "trouble", trouble: "Outrage", title: "A clip makes you look rude", cast: "An edited clip of you", expression: "Shocked",
+    story: "A clip shows you sighing at a barista. In the full video you're sighing at your phone, and you thank her a moment later. Most people have only seen the short one.",
     choices: [
-      ch("Post the full clip", "It takes a day to catch up with the edit. A day is a long time online.", { change: { heat: -6 }, size: { fans: -1 } }),
-      ch("Say nothing", "The barista posts \"they were lovely actually??\". Nobody sees that either.", { change: heat(8, "Outrage"), size: { fans: -2 } }),
+      ch("Post the full clip", "People see what really happened and the anger dies down. A few fans had already left.", { change: { heat: -6 }, size: { fans: -1 } }),
+      ch("Say nothing", "The barista says you were nice, but hardly anyone sees it. More people get angry, and a lot of fans leave.", { change: heat(8, "Outrage"), size: { fans: -2 } }),
     ],
   },
   {
-    id: "giveaway-bot", category: "chance", mood: "trouble", trouble: "Outrage", title: "The Giveaway Winner Is a Bot", cast: "@winner_8842193 (a bot)", expression: "Upset",
-    story: "Your giveaway winner is a bot. Real entrants have noticed. They've also noticed you announced it with confetti emojis.",
+    id: "giveaway-bot", category: "chance", mood: "trouble", trouble: "Outrage", title: "A bot won your giveaway", cast: "@winner_8842193 (a bot)", expression: "Upset",
+    story: "You ran a giveaway and the winner turns out to be a fake account. The real people who entered have noticed, and they want you to fix it.",
     choices: [
-      ch("Redo the giveaway", "It costs you a second prize, and the people who lost twice are still salty.", { change: { money: -40 }, size: { fans: 1 } }),
-      ch("Shrug it off", "\"The bot deserved it\" was not the right caption.", { change: heat(6, "Outrage"), size: { fans: -1, haters: 2 } }),
+      ch("Draw a new winner", "You buy another prize for $40 and a real person wins it. People see you were fair, and a few more follow you.", { change: { money: -40 }, size: { fans: 1 } }),
+      ch("Leave it", "People say the giveaway was fake from the start. Some fans leave and others post angry comments.", { change: heat(6, "Outrage"), size: { fans: -1, haters: 2 } }),
     ],
   },
   {
-    id: "big-account-shade", category: "chance", mood: "trouble", trouble: "Outrage", title: "Shade from a Big Account", cast: "@nova.void (big name)", expression: "Upset",
-    story: "@nova.void posts your fit with one word: \"mid\". It has more likes than your entire account.",
+    id: "big-account-shade", category: "chance", mood: "trouble", trouble: "Outrage", title: "A big creator insulted you", cast: "@nova.void (big name)", expression: "Upset",
+    story: "@nova.void, a streamer with far more followers than you, shared your latest post with one word: \"mid\". Lots of people are liking it and waiting for your answer.",
     choices: [
-      ch("Reply with grace", "\"mid is my favourite size\". It lands: \"ok that was actually funny\".", { change: { heat: -3 }, size: { fans: 1 } }),
-      ch("Clap back", "It gets ugly. It also gets views.", { change: heat(10, "Outrage"), size: { fans: 2, haters: 2 }, rolled: { bad: { outcome: "Nova's fans find your worst posts and rank them.", change: heat(12, "Outrage"), size: { fans: -2, haters: 3 } } } }),
-      ch("Stay silent", "Silence reads as \"even they know it's mid 💀\".", { size: { fans: -1 } }),
+      ch("Reply kindly", "You write \"fair, I'll try harder next time\". People like how you took it, and a few of them follow you.", { change: { heat: -3 }, size: { fans: 1 } }),
+      ch("Insult them back", "Your reply gets shared a lot. Many people follow you for it, and Nova's fans turn against you.", { change: heat(10, "Outrage"), size: { fans: 2, haters: 2 }, rolled: { bad: { outcome: "Nova's fans go through your old posts and share the worst ones. You lose a lot of fans and get even more haters.", change: heat(12, "Outrage"), size: { fans: -2, haters: 3 } } } }),
+      ch("Stay silent", "People move on after a while. A few fans agree with Nova and leave.", { size: { fans: -1 } }),
     ],
   },
   {
-    id: "holiday-mixup", category: "chance", mood: "trouble", trouble: "Outrage", title: "Wrong Holiday, Wrong Day", cast: "A calendar app you don't trust any more", expression: "Shocked",
-    story: "You posted a heartfelt holiday greeting. It's the wrong holiday. It's also the wrong month.",
+    id: "holiday-mixup", category: "chance", mood: "trouble", trouble: "Outrage", title: "You got the holiday wrong", cast: "Comments correcting your post", expression: "Shocked",
+    story: "You wished your followers a happy holiday and used the wrong name for it. People who celebrate it are telling you in the comments, and some are upset.",
     choices: [
-      ch("Apologise with a joke", "Most people laugh. Some people send you a calendar.", { size: { fans: -1 } }),
-      ch("Call it a bit", "Nobody believes you, and now there are think-pieces.", { change: heat(6, "Outrage"), size: { haters: 2 } }),
+      ch("Say sorry", "You fix the post and thank the people who told you. Most of them are kind about it, but a few fans leave.", { size: { fans: -1 } }),
+      ch("Call it a joke", "Nobody believes you, and it isn't something to joke about. Now a lot more people are angry with you.", { change: heat(6, "Outrage"), size: { haters: 2 } }),
     ],
   },
 
   // Legal (6)
   {
-    id: "music-claim", category: "chance", mood: "trouble", trouble: "Legal", title: "Copyright Claim", cast: "A record label's robot", expression: "Upset", reactsTo: ["risk:copyrightMusic"],
-    story: "Your video's trending sound was, legally speaking, someone else's sound. A robot has noticed.",
+    id: "music-claim", category: "chance", mood: "trouble", trouble: "Legal", title: "A copyright claim", cast: "A claim from a record label", expression: "Upset", reactsTo: ["risk:copyrightMusic"],
+    story: "You used a song you don't have the rights to in your video, and the record label has made a claim. You can remove the sound or argue that you're allowed to use it.",
     choices: [
-      ch("Mute the video", "The video survives, silently. So do the comments asking \"why is it muted\".", { size: { fans: -1 } }),
-      ch("Dispute the claim", "You fill in a form. The form is long.", { change: heat(6, "Legal"), rolled: { bad: { outcome: "You lose. The video is removed and you get a strike.", change: { heat: 12, trouble: "Legal", money: -50 }, size: { fans: -2 } }, unique: { outcome: "The label calls: they want to use YOUR video in their campaign. Appeal open in Special.", opensSpecial: "copyright-appeal", size: { fans: 2 } } } }),
+      ch("Mute the video", "The claim is dropped. The video isn't as good without the song, and a few fans lose interest.", { size: { fans: -1 } }),
+      ch("Dispute the claim", "The label backs down and your video stays up. The dispute stays on your account's record.", { change: heat(6, "Legal"), rolled: { bad: { outcome: "You lose. The video is taken down, you pay $50, and many fans leave because they think you stole the song.", change: { heat: 12, trouble: "Legal", money: -50 }, size: { fans: -2 } }, unique: { outcome: "People hear about it and support you, and many of them follow. You can take it further: Copyright appeal is open in Action → Special.", opensSpecial: "copyright-appeal", size: { fans: 2 } } } }),
     ],
   },
   {
-    id: "landmark-fine", category: "chance", mood: "trouble", trouble: "Legal", title: "A Very Polite Fine", cast: "A security guard named Gerald", expression: "Upset", reactsTo: ["risk:landmark"],
-    story: "Gerald says filming here needs a permit. Gerald is polite. Gerald has a printer for fines.",
+    id: "landmark-fine", category: "chance", mood: "trouble", trouble: "Legal", title: "You can't film here", cast: "Gerald, a security guard", expression: "Upset", reactsTo: ["risk:landmark"],
+    story: "Gerald, the security guard at the landmark, says you need a permit to film here. He's polite about it, but the fine is $60.",
     choices: [
-      ch("Pay the fine", "Gerald thanks you. Gerald is the only one who thanks you today.", { change: { money: -60 } }),
-      ch("Argue with Gerald", "Do not argue with Gerald.", { change: heat(10, "Legal"), size: { fans: 1, haters: 1 }, rolled: { bad: { outcome: "Gerald's bodycam footage is now public. It's not your best angle.", change: heat(14, "Legal"), size: { fans: -2, haters: 2 } } } }),
-      ch("Come back at night", "You nod, you leave, you learn when Gerald has his tea. Sneaking in is open in Action → Special.", { opensSpecial: "sneak-landmark" }),
+      ch("Pay the fine", "You pay $60 and Gerald thanks you for making it easy. You can go, and nothing more comes of it.", { change: { money: -60 } }),
+      ch("Argue with Gerald", "You keep filming while you argue. A few people follow you for it, others think you were rude to him, and he reports you.", { change: heat(10, "Legal"), size: { fans: 1, haters: 1 }, rolled: { bad: { outcome: "Gerald's body camera recorded all of it, and the video gets out. You look really rude, and a lot of fans leave.", change: heat(14, "Legal"), size: { fans: -2, haters: 2 } } } }),
+      ch("Come back at night", "You say sorry and leave, but you notice when Gerald takes his break. Sneak into the landmark is open in Action → Special.", { opensSpecial: "sneak-landmark" }),
     ],
   },
   {
-    id: "knockoff-dm", category: "chance", mood: "trouble", trouble: "Legal", title: "Is That a Knockoff?", cast: "A luxury brand's legal team", expression: "Shocked", niche: "Fashion",
-    story: "A luxury brand's lawyers DM you about a bag in your post. The logo is missing a letter. You did not notice the missing letter.",
+    id: "knockoff-dm", category: "chance", mood: "trouble", trouble: "Legal", title: "Your bag might be fake", cast: "A DM from a luxury brand's lawyer", expression: "Shocked", niche: "Fashion",
+    story: "A luxury brand's lawyer messages you. The bag in your post is a fake with their logo on it, which you didn't know. They want the post removed.",
     choices: [
-      ch("Take the post down", "Clean, quiet, slightly humiliating.", { size: { fans: -1 } }),
-      ch("Call it parody", "Bold. The lawyers love a challenge.", { change: heat(10, "Legal"), size: { fans: 1, haters: 1 } }),
+      ch("Take the post down", "The lawyer is satisfied. Some fans notice that the post is gone, find out why and leave.", { size: { fans: -1 } }),
+      ch("Say it's a parody", "The lawyer doesn't accept that and keeps writing to you. A few people follow you for standing up to them, others laugh at your fake bag.", { change: heat(10, "Legal"), size: { fans: 1, haters: 1 } }),
     ],
   },
   {
-    id: "forgot-ad", category: "chance", mood: "trouble", trouble: "Legal", title: "You Forgot the #ad", cast: "A very online consumer watchdog", expression: "Upset", reactsTo: ["content:gifted", "content:brand-deal"],
-    story: "Your sponsored post has no #ad. A watchdog account with a magnifying glass avatar is \"just asking questions\".",
+    id: "forgot-ad", category: "chance", mood: "trouble", trouble: "Legal", title: "You forgot the #ad", cast: "A consumer watchdog", expression: "Upset", reactsTo: ["content:gifted", "content:brand-deal"],
+    story: "A brand gave you something for your post, but you didn't mark it as an advert. A consumer watchdog has noticed and is asking you about it in public.",
     choices: [
-      ch("Add it and apologise", "Fixed. Some fans feel \"lied to\" about a soda.", { size: { fans: -1 } }),
-      ch("Leave it", "The watchdog files a report. Watchdogs love reports.", { change: heat(8, "Legal"), size: { haters: 1 } }),
+      ch("Add it and apologise", "You add #ad and say sorry, and the watchdog leaves it there. A few fans feel misled and unfollow you.", { size: { fans: -1 } }),
+      ch("Leave it", "The watchdog reports you for hiding an advert. Some people start calling you dishonest.", { change: heat(8, "Legal"), size: { haters: 1 } }),
     ],
   },
   {
-    id: "street-permit", category: "chance", mood: "trouble", trouble: "Legal", title: "Do You Have a Permit?", cast: "A council officer with a clipboard", expression: "Shocked", reactsTo: ["risk:location"],
-    story: "A council officer asks for your filming permit. You show them your phone, which is not a permit.",
+    id: "street-permit", category: "chance", mood: "trouble", trouble: "Legal", title: "Do you have a permit?", cast: "A council officer with a clipboard", expression: "Shocked", reactsTo: ["risk:location"],
+    story: "A council officer stops you while you're filming in the street. You need a permit, and you don't have one. It costs $30.",
     choices: [
-      ch("Buy a permit", "Legal, boring, expensive.", { change: { money: -30 } }),
-      ch("Film anyway", "The video is great. The letter that arrives next week is less great.", { followUp: "permit-letter", followUpDays: 7, change: heat(8, "Legal"), size: { fans: 2 } }),
+      ch("Buy a permit", "You pay $30 and finish filming with no trouble.", { change: { money: -30 } }),
+      ch("Film anyway", "The video turns out well and lots of people follow you. The officer wrote down your name, so expect a letter next week.", { followUp: "permit-letter", followUpDays: 7, change: heat(8, "Legal"), size: { fans: 2 } }),
     ],
   },
   {
-    id: "fine-print", category: "chance", mood: "trouble", trouble: "Legal", title: "The Fine Print", cast: "A brand you've never heard of", expression: "Smug",
-    story: "A brand offers good money. Page 14 of the contract says they own your face \"throughout the universe, in perpetuity\".",
+    id: "fine-print", category: "chance", mood: "trouble", trouble: "Legal", title: "Read the contract first", cast: "A brand rep with a long contract", expression: "Smug",
+    story: "A brand you've never heard of offers you $120. Page 14 of the contract says they can use your face on anything, anywhere, for ever.",
     choices: [
-      ch("Decline", "You keep your face. Universe-wide.", {}),
-      ch("Sign it", "The money is real. Your face is now on a toothpaste in a country you can't find on a map.", { change: { money: 120, heat: 12, trouble: "Legal" }, flag: "contract:face", rolled: { bad: { outcome: "The toothpaste is recalled. Your face is on the recall notice.", change: { money: 120, heat: 16, trouble: "Legal" }, size: { fans: -2, haters: 2 } } } }),
+      ch("Decline", "You turn down the $120. Nobody can use your face without asking you.", {}),
+      ch("Sign it", "They pay you $120. From now on they can put your face on anything they like, and you may see it somewhere you don't expect.", { change: { money: 120, heat: 12, trouble: "Legal" }, flag: "contract:face", rolled: { bad: { outcome: "They pay you $120 and put your face on a face cream that gives people a rash. Many fans are upset with you and leave.", change: { money: 120, heat: 16, trouble: "Legal" }, size: { fans: -2, haters: 2 } } } }),
     ],
   },
 
   // Obsession (5, plus "A fan keeps showing up")
   {
-    id: "knows-shoe-size", category: "chance", mood: "trouble", trouble: "Obsession", title: "A Superfan Knows Your Shoe Size", cast: "@number1fan_forever", expression: "Shocked",
-    story: "A superfan DMs to say your shoes look too small, and they'd know, because they know your shoe size. You never told anyone your shoe size.",
+    id: "knows-shoe-size", category: "chance", mood: "trouble", trouble: "Obsession", title: "A fan knows too much", cast: "@number1fan_forever", expression: "Shocked",
+    story: "A fan messages you: \"your shoes look too small. you're a size 7, right?\" They're right, but you've never told anyone your shoe size.",
     choices: [
-      ch("Set a boundary", "You post a kind, firm message about privacy. A few superfans leave, offended.", { change: { heat: -5 }, size: { fans: -1 } }),
-      ch("Thank them", "You thank them. They send shoes. Correctly sized shoes. This is worse.", { change: heat(8, "Obsession"), size: { fans: 1 } }),
+      ch("Set a boundary", "You ask fans, kindly, not to look into your private life. Most understand, and a few are offended and leave.", { change: { heat: -5 }, size: { fans: -1 } }),
+      ch("Thank them", "They tell everyone you replied, and a few more people follow you. Then they send you shoes, and start asking more personal questions.", { change: heat(8, "Obsession"), size: { fans: 1 } }),
     ],
   },
   {
-    id: "doppelganger", category: "chance", mood: "trouble", trouble: "Obsession", title: "Your Doppelgänger", cast: "A fan who dresses exactly like you", expression: "Shocked", niche: "Fashion",
-    story: "A fan dresses exactly like you, every day, and posts it an hour before you do. Comments are asking who copied who.",
+    id: "doppelganger", category: "chance", mood: "trouble", trouble: "Obsession", title: "A fan copies your outfits", cast: "A fan who dresses exactly like you", expression: "Shocked", niche: "Fashion",
+    story: "A fan has been copying your outfits every day, right down to the hair. People in your comments are asking which one of you is real.",
     choices: [
-      ch("Do a twin post", "It's funny and a bit unsettling. The algorithm loves unsettling.", { change: heat(6, "Obsession"), size: { fans: 2 } }),
-      ch("Ask them to stop", "They post a crying video. In your outfit.", { size: { fans: -1, haters: 1 } }),
+      ch("Take a photo together", "People love seeing the two of you side by side, and many follow you. The fan now wants to do everything with you.", { change: heat(6, "Obsession"), size: { fans: 2 } }),
+      ch("Ask them to stop", "They post a video, close to tears, about what you said. Some fans think you were unkind and leave, and others criticise you.", { size: { fans: -1, haters: 1 } }),
     ],
   },
   {
-    id: "concerning-fan-art", category: "chance", mood: "trouble", trouble: "Obsession", title: "Concerning Fan Art", cast: "A talented, intense artist", expression: "Upset",
-    story: "A fan drew you as a Victorian duchess. It's beautiful. The background is your actual street.",
+    id: "concerning-fan-art", category: "chance", mood: "trouble", trouble: "Obsession", title: "Your street is in the drawing", cast: "A fan who draws", expression: "Upset",
+    story: "A fan drew a beautiful portrait of you and wants you to share it. Then you notice that the street in the background is the one you live on.",
     choices: [
-      ch("Ask for a blur", "They do, apologising. You still check your windows.", { change: { heat: -4 } }),
-      ch("Repost it", "It's gorgeous and gets huge. So does interest in your street.", { change: heat(10, "Obsession"), size: { fans: 2 } }),
+      ch("Ask for a change", "They're sorry and paint over the street. You feel safer, and they're still a fan.", { change: { heat: -4 } }),
+      ch("Share it anyway", "People love the portrait and lots of them follow you. Some of them also work out where you live.", { change: heat(10, "Obsession"), size: { fans: 2 } }),
     ],
   },
   {
-    id: "cafe-sleuths", category: "chance", mood: "trouble", trouble: "Obsession", title: "Sleuths Found Your Café", cast: "A group chat with a map", expression: "Shocked", reactsTo: ["risk:location"],
-    story: "Fans worked out your favourite café from a reflection in a spoon. There's a queue. They're all ordering \"whatever they get\".",
+    id: "cafe-sleuths", category: "chance", mood: "trouble", trouble: "Obsession", title: "Fans found your café", cast: "Fans outside your café", expression: "Shocked", reactsTo: ["risk:location"],
+    story: "Fans worked out which café you go to from the background of your photos. Now there's a queue of them outside, hoping to meet you.",
     choices: [
-      ch("Change cafés", "Your new café makes worse coffee. A few fans feel abandoned.", { size: { fans: -1 } }),
-      ch("Keep going", "Your coffee is never alone again.", { change: heat(8, "Obsession"), size: { fans: 1 }, rolled: { bad: { outcome: "Someone follows you home \"to say hi\". You move your filming spot, and lose a week.", change: heat(14, "Obsession"), size: { fans: -1 } } } }),
+      ch("Change cafés", "You find a quieter place. A few fans who waited for you are disappointed and leave.", { size: { fans: -1 } }),
+      ch("Keep going there", "You say hello to people while you get your coffee. A few more follow you, but you're never alone there now.", { change: heat(8, "Obsession"), size: { fans: 1 }, rolled: { bad: { outcome: "Someone follows you home \"just to say hi\". It scares you, so you stay away for a while, and some fans leave.", change: heat(14, "Obsession"), size: { fans: -1 } } } }),
     ],
   },
   {
-    id: "forty-two-parcels", category: "chance", mood: "trouble", trouble: "Obsession", title: "Forty-Two Parcels", cast: "Your postman, sweating", expression: "Shocked",
-    story: "Forty-two parcels arrive. Some at your PO box. Some at your door. You never gave anyone your door.",
+    id: "forty-two-parcels", category: "chance", mood: "trouble", trouble: "Obsession", title: "Fans know your address", cast: "A courier with a pile of parcels", expression: "Shocked",
+    story: "Forty-two parcels from fans arrive at your door. It's kind of them, but you never gave anyone your home address.",
     choices: [
-      ch("Donate them", "Wholesome, safe, and the fans who sent perfume are hurt.", { change: { heat: -3 }, size: { fans: 1 } }),
-      ch("Unbox on camera", "Huge views. Next week: eighty-four parcels.", { change: heat(8, "Obsession"), size: { fans: 2 } }),
+      ch("Donate them", "You give everything to charity and ask fans not to send things to your home. People think that's a good idea, and a few follow you.", { change: { heat: -3 }, size: { fans: 1 } }),
+      ch("Unbox them on camera", "People love the video and lots of them follow you. Now even more fans want your address so they can send something.", { change: heat(8, "Obsession"), size: { fans: 2 } }),
     ],
   },
 
   // Burnout (6)
   {
-    id: "posting-streak", category: "chance", mood: "trouble", trouble: "Burnout", title: "The 30-Day Streak", cast: "Your streak counter, glowing", expression: "Upset",
-    story: "Day 30 of posting every day. It's 2am. The streak counter is pulsing like a heart monitor.",
+    id: "posting-streak", category: "chance", mood: "trouble", trouble: "Burnout", title: "Too tired to post", cast: "Your Flaunt app at 2am", expression: "Upset",
+    story: "It's 2am and you've been working on posts for weeks without a real break. You feel you should put up one more before you sleep.",
     choices: [
-      ch("Break the streak", "You sleep. You wake up to \"are you okay??\" comments and a slight dip.", { change: { heat: -6 }, size: { fans: -1 } }),
-      ch("Post anyway", "A blurry 2am selfie. It does fine. You do not.", { change: heat(8, "Burnout"), size: { fans: 1 } }),
+      ch("Go to sleep", "You get a proper night's sleep and feel much better. A few fans leave because there was nothing new.", { change: { heat: -6 }, size: { fans: -1 } }),
+      ch("Post anyway", "You post a tired selfie. A few people follow you, but you hardly sleep and feel awful the next day.", { change: heat(8, "Burnout"), size: { fans: 1 } }),
     ],
   },
   {
-    id: "caption-fog", category: "chance", mood: "trouble", trouble: "Burnout", title: "Caption Brain Fog", cast: "Your keyboard", expression: "Shocked",
-    story: "You captioned your latest post \"asdfgh\". You don't remember doing it. It has 900 likes.",
+    id: "caption-fog", category: "chance", mood: "trouble", trouble: "Burnout", title: "You posted by accident", cast: "Your post, captioned \"asdfgh\"", expression: "Shocked",
+    story: "You were so tired that you posted a photo with the caption \"asdfgh\". You don't remember doing it, and people are already liking it.",
     choices: [
-      ch("Delete it", "Gone. A small mystery the internet will forget.", {}),
-      ch("Call it art", "\"asdfgh\" is a mood. Or a cry for help.", { change: heat(4, "Burnout"), rolled: { bad: { outcome: "People decide it's a cry for help. Concerned comments, then unfollows from people who \"can't watch this\".", change: heat(6, "Burnout"), size: { fans: -1, haters: 1 } } }, size: { fans: 2 } }),
+      ch("Delete it", "It's gone, and nobody asks about it. You could do with some rest.", {}),
+      ch("Leave it up", "\"this is exactly how my week feels\" People enjoy it and follow you. You keep checking it when you should be resting.", { change: heat(4, "Burnout"), rolled: { bad: { outcome: "People think something is wrong and ask if you're OK. Some fans find it worrying and leave, and others make fun of you.", change: heat(6, "Burnout"), size: { fans: -1, haters: 1 } } }, size: { fans: 2 } }),
     ],
   },
   {
-    id: "asleep-on-camera", category: "chance", mood: "trouble", trouble: "Burnout", title: "Asleep on Camera", cast: "A ring light, still on", expression: "Upset", reactsTo: ["content:livestream", "content:short-video"],
-    story: "You fell asleep mid-video. The camera kept rolling. Forty minutes of you snoring, captioned automatically.",
+    id: "asleep-on-camera", category: "chance", mood: "trouble", trouble: "Burnout", title: "You fell asleep filming", cast: "Your video, still recording", expression: "Upset", reactsTo: ["content:livestream", "content:short-video"],
+    story: "You were so tired that you fell asleep in the middle of filming. By the time you woke up, people had already seen you snoring.",
     choices: [
-      ch("Laugh it off", "\"the snoring at 12:04 is so real\". Relatable content.", { size: { fans: 1 } }),
-      ch("Say it was planned", "\"ASMR experiment\". Nobody buys it.", { change: heat(4, "Burnout"), size: { haters: 1 } }),
+      ch("Laugh about it", "You post the best bit yourself. \"me after every shift\" People see themselves in it, and a few follow you.", { size: { fans: 1 } }),
+      ch("Say it was planned", "You say it was a sleep video. Nobody believes you and some people make fun of you. Now you're tired and embarrassed.", { change: heat(4, "Burnout"), size: { haters: 1 } }),
     ],
   },
   {
-    id: "overbooked", category: "chance", mood: "trouble", trouble: "Burnout", title: "Three Shoots, One Afternoon", cast: "Your calendar, red", expression: "Upset",
-    story: "You double-booked. Then triple-booked. Three brands, one afternoon, one of you.",
+    id: "overbooked", category: "chance", mood: "trouble", trouble: "Burnout", title: "Three shoots in one day", cast: "Your full calendar", expression: "Upset",
+    story: "You said yes to three brands, and all three want you this afternoon. You could rush between them or let two of them down.",
     choices: [
-      ch("Do all three", "The money is good. Your soul leaves your body at 4:15pm.", { change: { money: 60, heat: 10, trouble: "Burnout" } }),
-      ch("Cancel two", "Two brands are disappointed. One tells everyone.", { size: { fans: -1 } }),
+      ch("Do all three", "You get to all three and earn $60. By the evening you're completely worn out.", { change: { money: 60, heat: 10, trouble: "Burnout" } }),
+      ch("Cancel two", "You do one of them properly. One of the others complains about you in public, and a few fans leave.", { size: { fans: -1 } }),
     ],
   },
   {
-    id: "3am-comments", category: "chance", mood: "trouble", trouble: "Burnout", title: "Reading Every Comment at 3am", cast: "The comment section, lit only by your phone", expression: "Upset",
-    story: "It's 3am and you're reading the hate comments. All of them. One says your laugh sounds like a door.",
+    id: "3am-comments", category: "chance", mood: "trouble", trouble: "Burnout", title: "Reading comments at 3am", cast: "The comments on your posts", expression: "Upset",
+    story: "It's 3am and you can't stop reading the mean comments. One says you're only known because you fell off a boat. You could answer them, or stop.",
     choices: [
-      ch("Put the phone down", "Hard, but right. You wake up to the same comments, smaller.", { change: { heat: -4 } }),
-      ch("Reply to every hater", "You win some arguments and lose your mind.", { change: heat(8, "Burnout"), size: { haters: 2 } }),
+      ch("Put the phone down", "It's hard, but you do it and get some sleep. The comments bother you less in the morning.", { change: { heat: -4 } }),
+      ch("Reply to every hater", "You argue until it gets light. You're exhausted, and your replies bring in more haters.", { change: heat(8, "Burnout"), size: { haters: 2 } }),
     ],
   },
   {
-    id: "friend-intervention", category: "chance", mood: "trouble", trouble: "Burnout", title: "Your Friends Stage an Intervention", cast: "Three friends and a PowerPoint", expression: "Upset",
-    story: "Your friends made a PowerPoint called \"you are a phone now\". Slide 6 is a graph.",
+    id: "friend-intervention", category: "chance", mood: "trouble", trouble: "Burnout", title: "Your friends are worried", cast: "Three of your friends", expression: "Upset",
+    story: "Three of your friends have come over to talk. They say you're always on your phone, even at dinner, and they miss you. They want you to take a day off.",
     choices: [
-      ch("Take a day off", "A whole day without posting. A few fans assume you quit.", { change: { heat: -10 }, size: { fans: -1 } }),
-      ch("Promise to rest later", "They don't believe you. Neither does your Heat meter.", { change: heat(6, "Burnout"), size: { fans: 1 } }),
+      ch("Take a day off", "You spend the day with them and don't post. You feel like yourself again. A few fans leave because you were quiet.", { change: { heat: -10 }, size: { fans: -1 } }),
+      ch("Promise to rest later", "They don't believe you, and you go back to work. You post and get a few new fans, but you're more tired than before.", { change: heat(6, "Burnout"), size: { fans: 1 } }),
     ],
   },
 ];
@@ -443,54 +442,54 @@ const TROUBLE: GameEvent[] = [
 // ── Event stories: 3 beats each, one after another (approved Dec 14) ──
 
 const STORIES: GameEvent[] = [
-  // The Cursed Thrift Jacket
+  // The Vintage Jacket
   {
-    id: "jacket-1", category: "chance", mood: "opportunity", title: "The Jacket That Chose You", cast: "A vintage jacket (story 1 of 3)", expression: "Delighted", niche: "Fashion", repeat: "once", reactsTo: ["risk:location", "trend:"],
-    story: "A perfect vintage jacket at the thrift shop. In the pocket, a note: \"do not post this jacket\". The note is in very old handwriting.",
+    id: "jacket-1", category: "chance", mood: "opportunity", title: "A jacket with a name inside", cast: "A vintage jacket (story 1 of 3)", expression: "Delighted", niche: "Fashion", repeat: "once", reactsTo: ["risk:location", "trend:"],
+    story: "You find a perfect vintage jacket for $20 in a thrift shop. Someone has sewn a name inside: \"Margot\". You wonder who she was.",
     choices: [
-      ch("Buy it, post it", "It looks incredible. Your phone autocorrects \"jacket\" to \"RETURN IT\". Weird.", { change: { money: -20 }, size: { fans: 2 }, followUp: "jacket-2", followUpDays: 2, flag: "story:jacket" }),
-      ch("Leave it be", "You walk away. The jacket watches you go.", {}),
+      ch("Buy it, post it", "You spend $20 and show people the jacket and the name inside. Lots of people follow you because they want to know who Margot is.", { change: { money: -20 }, size: { fans: 2 }, followUp: "jacket-2", followUpDays: 2, flag: "story:jacket" }),
+      ch("Leave it there", "You put it back. Someone else will find it.", {}),
     ],
   },
   {
-    id: "jacket-2", category: "stat", title: "The Jacket Is Trending (Weirdly)", cast: "The jacket, again (story 2 of 3)", expression: "Shocked",
-    story: "Every photo with the jacket goes popular. Also, your ring light keeps switching off whenever you take it off. Also, your cat hisses at it.",
+    id: "jacket-2", category: "stat", title: "Who is Margot?", cast: "The vintage jacket (story 2 of 3)", expression: "Shocked",
+    story: "The vintage jacket you bought is a hit, and everyone keeps asking about \"Margot\", the name sewn inside. Someone says it may still matter to her family. Do you keep looking?",
     choices: [
-      ch("Keep wearing it", "The numbers are too good. You sleep in it, just in case.", { size: { fans: 2, haters: 1 }, followUp: "jacket-3", followUpDays: 2 }),
-      ch("Return the jacket", "The shop says they never sold you a jacket. You don't ask more questions.", { size: { fans: -1 } }),
+      ch("Keep wearing it", "You wear it again and ask people to help find her. Many follow the search. Some say you're using her for attention. Someone thinks they know her.", { size: { fans: 2, haters: 1 }, followUp: "jacket-3", followUpDays: 2 }),
+      ch("Return the jacket", "You take it back to the shop in case her family comes looking. Some fans wanted to know how it ended, and they leave.", { size: { fans: -1 } }),
     ],
   },
   {
-    id: "jacket-3", category: "stat", trouble: "Obsession", title: "The Jacket's Original Owner", cast: "A 90-year-old former model (story 3 of 3)", expression: "Delighted",
-    story: "A 90-year-old former runway model DMs you: \"That's my jacket. I'm not cross. I'd like one last photoshoot in it.\"",
+    id: "jacket-3", category: "stat", trouble: "Obsession", title: "Margot saw your post", cast: "A 90-year-old former model (story 3 of 3)", expression: "Delighted",
+    story: "Margot, whose name is sewn into your vintage jacket, has seen your posts and come to meet you. She's 90 and used to be a model. \"I'd love to wear it once more, for one last photo.\"",
     choices: [
-      ch("Shoot together", "The photos are the best thing you've ever posted. She has better angles than you. The internet adopts her.", { size: { fans: 3 }, flag: "story:jacket-done", feedPost: "Shot with the jacket's first owner. She taught me everything in 40 minutes 🖤" }),
-      ch("Keep the jacket", "You keep it. Her grandkids find your account. The jacket's luck runs out that afternoon.", { change: heat(8, "Outrage"), size: { fans: 1, haters: 3 } }),
+      ch("Take photos together", "She shows you how to pose, and the photos are beautiful. People love her and a lot of them follow you.", { size: { fans: 3 }, flag: "story:jacket-done", feedPost: "Margot wore this jacket first. Today she wore it again 🖤" }),
+      ch("Keep the jacket", "You say no and keep it. Margot's grandchildren post about it, and people are furious with you. A few follow you for the drama.", { change: heat(8, "Outrage"), size: { fans: 1, haters: 3 } }),
     ],
   },
   // Grandma Joins Flaunt
   {
-    id: "grandma-1", category: "chance", mood: "comedy", title: "Grandma Made an Account", cast: "Your grandma (story 1 of 3)", expression: "Shocked", repeat: "once", minTier: "Micro",
-    story: "Your grandma joined Flaunt. Her first comment, on your best post: \"WHO IS THIS. CALL YOUR GRANDMOTHER\". It has 3,000 likes.",
+    id: "grandma-1", category: "chance", mood: "comedy", title: "Grandma joined Flaunt", cast: "Your grandma (story 1 of 3)", expression: "Shocked", repeat: "once", minTier: "Micro",
+    story: "Your grandma has made a Flaunt account. She left a comment on your best post: \"Looking lovely darling. Please call me.\" Thousands of people have liked it.",
     choices: [
-      ch("Welcome her publicly", "\"Everyone, meet Grandma.\" Replies: \"she's the main character now sorry\".", { size: { fans: 1 }, followUp: "grandma-2", followUpDays: 2, flag: "story:grandma" }),
-      ch("Pretend she's a stranger", "She posts your baby photos to \"prove it\".", { size: { haters: 1 } }),
+      ch("Welcome her publicly", "You introduce her to everyone. People think she's sweet and a few follow you. She says she's going to post her own video.", { size: { fans: 1 }, followUp: "grandma-2", followUpDays: 2, flag: "story:grandma" }),
+      ch("Pretend she's a stranger", "She posts your baby photos to prove she's your grandma. People tease you about them.", { size: { haters: 1 } }),
     ],
   },
   {
-    id: "grandma-2", category: "stat", title: "Grandma Is Going Viral", cast: "Grandma, knitting at 2x speed (story 2 of 3)", expression: "Shocked",
-    story: "Grandma's knitting video got more likes in an hour than you've had all month. She doesn't know what a like is.",
+    id: "grandma-2", category: "stat", title: "Grandma is going viral", cast: "Your grandma, knitting (story 2 of 3)", expression: "Shocked",
+    story: "Your grandma, who joined Flaunt a few days ago, posted a knitting video. It got more likes in an hour than your last few posts. She wants to know what that means.",
     choices: [
-      ch("Collab with Grandma", "\"the duo we didn't know we needed 😭\". The numbers agree.", { size: { fans: 2 }, followUp: "grandma-3", followUpDays: 2 }),
-      ch("Compete with Grandma", "You post a knitting video too. You do not know how to knit.", { size: { fans: 1, haters: 1 }, rolled: { bad: { outcome: "Your knitting video is compared to Grandma's in a side-by-side. You lose. Badly. Publicly.", size: { fans: -2, haters: 1 } } } }),
+      ch("Make a video together", "She teaches you to knit on camera. People love the two of you and follow you both. A yarn company has been watching her too.", { size: { fans: 2 }, followUp: "grandma-3", followUpDays: 2 }),
+      ch("Make your own version", "You post a knitting video too, and you can't knit. A few people find it funny and follow you. Others say you're copying her.", { size: { fans: 1, haters: 1 }, rolled: { bad: { outcome: "People compare your video with Grandma's, and hers is much better. Some fans leave, and others say you're jealous of her.", size: { fans: -2, haters: 1 } } } }),
     ],
   },
   {
-    id: "grandma-3", category: "stat", title: "Grandma Gets a Brand Deal", cast: "Grandma and a yarn company (story 3 of 3)", expression: "Delighted",
-    story: "A yarn brand offers Grandma more money than you've ever made. She asks if you'll be her manager. She asks it on a public livestream.",
+    id: "grandma-3", category: "stat", title: "A brand wants Grandma", cast: "Grandma and a yarn company (story 3 of 3)", expression: "Delighted",
+    story: "After her knitting videos did so well, a yarn company wants to pay your grandma for an advert. She'd like you to be her manager.",
     choices: [
-      ch("Be her manager", "You negotiate like a shark. Grandma buys a jet ski.", { change: { money: 80 }, size: { fans: 2 }, flag: "story:grandma-done", feedPost: "My grandma has a brand deal before me and honestly? deserved 🧶" }),
-      ch("Be jealous publicly", "You post a subtweet about \"nepotism\". About your grandma. The internet does not forgive this.", { change: heat(8, "Outrage"), size: { fans: -2, haters: 3 } }),
+      ch("Be her manager", "You get her a good deal and earn $80. People love that you work together, and lots of them follow you.", { change: { money: 80 }, size: { fans: 2 }, flag: "story:grandma-done", feedPost: "my grandma got a brand deal and i got to be her manager 🧶" }),
+      ch("Complain about it online", "You post that it isn't fair she got a deal so fast. People can't believe you'd say that about your own grandma, and a lot of fans leave.", { change: heat(8, "Outrage"), size: { fans: -2, haters: 3 } }),
     ],
   },
 ];
@@ -499,75 +498,75 @@ const STORIES: GameEvent[] = [
 
 const STAT: GameEvent[] = [
   {
-    id: "first-hater-wave", category: "stat", title: "Your First Hater Wave", cast: "One hundred angry strangers", expression: "Shocked",
-    story: "You've got 100 haters. They comment, argue and share. Somebody once said haters are fuel. Somebody was probably very tired.",
+    id: "first-hater-wave", category: "stat", title: "Your first 100 haters", cast: "Angry comments from strangers", expression: "Shocked",
+    story: "You now have 100 haters: followers who don't like you but still watch, comment and share. That still brings your posts to more people. What do you do about them?",
     choices: [
-      ch("Thank them for engaging", "They hate that you're grateful. Engagement goes up anyway.", { size: { fans: 1, haters: 1 } }),
-      ch("Block them all", "Peaceful. Quiet. Fewer comments. A little less reach.", { change: { heat: -3 }, size: { haters: -2 } }),
+      ch("Joke with them", "You thank them for watching so closely. A few people like your answer and follow you, and a few more haters turn up too.", { size: { fans: 1, haters: 1 } }),
+      ch("Block the worst ones", "A lot of them are gone and your comments are calmer.", { change: { heat: -3 }, size: { haters: -2 } }),
     ],
   },
   {
-    id: "outnumbered", category: "stat", title: "Outnumbered", cast: "Your follower count, split", expression: "Upset",
-    story: "Your haters now outnumber your fans. You check twice. You check a third time. It doesn't change.",
+    id: "outnumbered", category: "stat", title: "More haters than fans", cast: "Your follower count", expression: "Upset",
+    story: "You now have more haters than fans. Most of the people following you don't like you. You can enjoy the attention or try to change their minds.",
     choices: [
-      ch("Lean into it", "If they're watching anyway, give them a show.", { change: heat(6, "Outrage"), size: { haters: 2 }, flag: "arc:villain" }),
-      ch("Start a redemption arc", "A sincere post about doing better. Some people believe you.", { change: { heat: -5 }, size: { fans: 1 }, flag: "arc:redemption", rolled: { bad: { outcome: "\"notes-app apology speedrun\" trends. Even your fans are cringing.", size: { fans: -1, haters: 2 } } } }),
+      ch("Enjoy being disliked", "You post things you know will annoy people. It works, and a lot more haters follow you. People are starting to see you as a villain.", { change: heat(6, "Outrage"), size: { haters: 2 }, flag: "arc:villain" }),
+      ch("Try to do better", "You post an honest video about doing better. Some people believe you and follow you. They'll be watching to see if you mean it.", { change: { heat: -5 }, size: { fans: 1 }, flag: "arc:redemption", rolled: { bad: { outcome: "People think your apology is fake and share it to make fun of you. Even some of your fans leave.", size: { fans: -1, haters: 2 } } } }),
     ],
   },
   {
-    id: "getting-noticed", category: "stat", title: "Getting Noticed", cast: "Strangers, whispering", expression: "Smug",
-    story: "Heat just passed 25. People who don't follow you are talking about you. It's thrilling. It's also how it starts.",
+    id: "getting-noticed", category: "stat", title: "People are talking about you", cast: "Comments from people you don't know", expression: "Smug",
+    story: "Your Heat just passed 25. That means people who don't follow you are talking about you. If Heat gets too high, it can cost you followers or money.",
     choices: [
-      ch("Keep a low profile", "You post something gentle. Things calm down.", { change: { heat: -4 } }),
-      ch("Enjoy the attention", "You post more of whatever got them talking.", { change: heat(3, "Outrage"), size: { fans: 1 } }),
+      ch("Keep a low profile", "You post something quiet and harmless. People find something else to talk about.", { change: { heat: -4 } }),
+      ch("Enjoy the attention", "You post more of what got them talking. A few new people follow you, and the talk gets a little louder.", { change: heat(3, "Outrage"), size: { fans: 1 } }),
     ],
   },
   {
-    id: "internet-circling", category: "stat", title: "The Internet Is Circling", cast: "A swarm of quote-posts", expression: "Shocked",
-    story: "Heat just passed 75. Accounts you've never heard of are making videos about you. One has a red-string conspiracy board.",
+    id: "internet-circling", category: "stat", title: "Everyone has an opinion", cast: "Videos and posts about you", expression: "Shocked",
+    story: "Your Heat just passed 75. People you've never heard of are making videos about you. If Heat reaches 100, you'll have a meltdown and lose followers or money, or gain a lot of haters.",
     choices: [
-      ch("Go quiet", "Silence. Heat drops. A few fans drift off to watch someone else's drama.", { change: { heat: -10 }, size: { fans: -1 } }),
-      ch("Feed the drama", "The swarm loves you. Then it hates you. Then it loves you.", { change: heat(8, "Outrage"), size: { fans: 2, haters: 2 } }),
+      ch("Go quiet", "You stop posting for a bit and people start to move on. A few fans leave while you're away.", { change: { heat: -10 }, size: { fans: -1 } }),
+      ch("Reply to the videos", "You answer them one by one. Lots of people follow you to watch it, and just as many are angry with you.", { change: heat(8, "Outrage"), size: { fans: 2, haters: 2 } }),
     ],
   },
   {
-    id: "fall-from-grace", category: "stat", title: "Fall From Grace", cast: "The internet's verdict", expression: "Upset",
-    story: "The internet has quietly decided who you are now, and it's a notch darker than before. Some doors close. Others creak open.",
+    id: "fall-from-grace", category: "stat", title: "Your reputation got worse", cast: "The comments on your account", expression: "Upset",
+    story: "More of your followers dislike you than before, so your reputation has dropped. Some options in events will change because of it. How do you respond?",
     choices: [
-      ch("Own the new you", "You update your bio. It's a little edgier. It suits you, apparently.", { size: { haters: 1 } }),
-      ch("Post a heartfelt video", "You talk about growth. Some people listen.", { change: { heat: -5 }, size: { fans: 1 }, rolled: { bad: { outcome: "It reads as fake. \"The crying is unconvincing\" is the top comment.", size: { haters: 2 } } } }),
+      ch("Accept it", "You stop trying to please everyone. You get a few new haters who think you don't care.", { size: { haters: 1 } }),
+      ch("Post an honest video", "You talk about what went wrong. Some people respect it and follow you, and things calm down.", { change: { heat: -5 }, size: { fans: 1 }, rolled: { bad: { outcome: "People think you're acting. \"not one real tear\" is the top comment, and you get more haters.", size: { haters: 2 } } } }),
     ],
   },
   {
-    id: "redemption", category: "stat", title: "Redemption", cast: "A softer comment section", expression: "Delighted",
-    story: "The internet has decided you're a better person than before. Nobody announced it. The comments just got nicer.",
+    id: "redemption", category: "stat", title: "Your reputation got better", cast: "Kinder comments on your posts", expression: "Delighted",
+    story: "More of your followers like you than before, so your reputation has gone up. People have started writing nicer comments.",
     choices: [
-      ch("Celebrate quietly", "You don't make a big deal of it, which is exactly why it sticks.", { size: { fans: 1 } }),
-      ch("Make a growth post", "\"My journey\" content, with soft piano.", { size: { fans: 2 }, rolled: { bad: { outcome: "\"Performative\" trends under your name for an afternoon.", size: { haters: 1 } } } }),
+      ch("Say a quiet thanks", "You thank a few people in the comments. They notice, and some new fans follow you.", { size: { fans: 1 } }),
+      ch("Post about your progress", "You talk about what you've learned. People find it honest and many of them follow you.", { size: { fans: 2 }, rolled: { bad: { outcome: "People say you're praising yourself too much, and you get a few new haters.", size: { haters: 1 } } } }),
     ],
   },
   {
-    id: "rich-and-tempted", category: "stat", trouble: "Legal", title: "A Shady Investment", cast: "Yin, with a slideshow", expression: "Smug",
-    story: "Yin has an investment: a digital sock. \"Limited edition. Only 40,000 made.\" He has a slideshow. The slideshow has fire emojis.",
+    id: "rich-and-tempted", category: "stat", trouble: "Legal", title: "Yin has an investment", cast: "Yin, the cat from the mystery van", expression: "Smug",
+    story: "Yin, one of the cats who run the mystery van, knows you have money. He wants you to buy digital trading cards. \"Everyone will want them next week.\" You could lose $100.",
     choices: [
-      ch("Invest in the sock", "The sock's value goes up 300%.", { change: { money: 300 }, rolled: { bad: { outcome: "The sock's value goes to zero. The sock's creator goes to Bali. Regulators go to you.", change: { money: -100, heat: 12, trouble: "Legal" } }, unique: { outcome: "The sock becomes a meme. You are \"the sock person\". People love the sock person.", change: { money: -100 }, size: { fans: 3 } } } }),
-      ch("Decline politely", "Yin shrugs. \"Your loss.\" It isn't.", {}),
+      ch("Buy the cards", "The price shoots up. You sell in time and make $300.", { change: { money: 300 }, rolled: { bad: { outcome: "The cards are suddenly worth nothing and you lose $100. It was a scam, and investigators want to know what you had to do with it.", change: { money: -100, heat: 12, trouble: "Legal" } }, unique: { outcome: "You lose $100, but you post an honest video about falling for it. People like you for admitting it, and lots of them follow you.", change: { money: -100 }, size: { fans: 3 } } } }),
+      ch("Decline politely", "Yin says you'll be sorry. You keep your $100.", {}),
     ],
   },
   {
-    id: "wholesome-call", category: "stat", title: "The Wholesome Call", cast: "A local animal shelter", expression: "Happy",
-    story: "A shelter asks if you'll host a charity stream. The puppies are already wearing tiny bow ties.",
+    id: "wholesome-call", category: "stat", title: "A shelter asks for help", cast: "A woman from an animal shelter", expression: "Happy",
+    story: "An animal shelter wants you to host a charity livestream, because people trust you. It would help them find homes for some puppies. You'd give $30 to start it off.",
     choices: [
-      ch("Host the stream", "Puppies, donations, tears. \"the one in the tiny bow tie 😭🙏\".", { change: { money: -30, heat: -5 }, size: { fans: 3 } }),
-      ch("Say you're too busy", "They find someone else. That someone else is now beloved.", {}),
+      ch("Host the stream", "People donate, and several puppies find a home. It feels good, and a lot of new people follow you.", { change: { money: -30, heat: -5 }, size: { fans: 3 } }),
+      ch("Say you're too busy", "They understand and ask another creator.", {}),
     ],
   },
   {
-    id: "hide-haters", category: "stat", title: "Hide From the Haters", cast: "A mob, mostly online, partly outside", expression: "Shocked",
-    story: "You're Infamous and Heat is past 75. There are people outside your building filming your window. One brought a drone.",
+    id: "hide-haters", category: "stat", title: "A crowd outside your home", cast: "Angry people outside your building", expression: "Shocked",
+    story: "You're Infamous and your Heat is above 75, so people don't only shout at you online now. Some of them are outside your building, filming your window.",
     choices: [
-      ch("Duck and cover", "A way out is open in Action → Special.", { opensSpecial: "hide-from-haters" }),
-      ch("Face them", "You wave from the window. The drone footage is incredible. The comments are not.", { change: heat(6, "Outrage"), size: { haters: 2 } }),
+      ch("Find a way out", "You find a back door. Hide from the haters is now open in Action → Special.", { opensSpecial: "hide-from-haters" }),
+      ch("Face them", "You wave from the window. They film it and post it, and even more people are angry with you.", { change: heat(6, "Outrage"), size: { haters: 2 } }),
     ],
   },
 ];
@@ -576,72 +575,72 @@ const STAT: GameEvent[] = [
 
 const meltdown = (id: string, trouble: TroubleType, title: string, story: string, share: { followers?: number; haters?: number; money?: number }, loss: string): GameEvent => ({
   id, category: "stat", trouble, title, cast: "The whole internet", expression: "Shocked", sticky: true, story,
-  choices: [ch("Ride it out", `The storm passes, and Heat drops by 40. ${loss}`, { change: { heat: -40 }, share })],
+  choices: [ch("Wait it out", `After a few days people move on, and your Heat drops by 40. ${loss}`, { change: { heat: -40 }, share })],
 });
 
 const MELTDOWNS: GameEvent[] = [
-  meltdown("meltdown-ratio", "Outrage", "Ratio'd to the Moon", "Heat hit 100. The drama trends so hard you are launched into space, streaming to three viewers.", { haters: 0.2 }, "Haters rise about 20%."),
-  meltdown("meltdown-cancelled", "Outrage", "Cancelled Week", "Heat hit 100. Every post you make is met by a wall of \"who asked\". Even your mum's comment says \"who asked\".", { followers: -0.12 }, "Followers fall about 12%."),
-  meltdown("meltdown-pixel-jail", "Legal", "Pixel Jail", "Heat hit 100. You spend a night in a tiny pixel cell. Your only viewer is a pigeon. The pigeon unfollows.", { money: -0.25 }, "Money falls about 25%."),
-  meltdown("meltdown-frozen", "Legal", "Account Frozen", "Heat hit 100. The platform locks your channel \"pending review\". The review is a man named Dave. Dave is on holiday.", { followers: -0.1 }, "Followers fall about 10%."),
-  meltdown("meltdown-superfans", "Obsession", "The Superfan Squad", "Heat hit 100. Your superfans copy you so well that one of them takes over your channel for a weekend. It does better.", { followers: -0.15 }, "Followers fall about 15%."),
-  meltdown("meltdown-clone", "Obsession", "The Clone Account", "Heat hit 100. A fan account out-posts you, out-dresses you and steals your fans. It even has your pigeon.", { followers: -0.1 }, "Followers fall about 10%."),
-  meltdown("meltdown-nap", "Burnout", "The Nap of the Century", "Heat hit 100. You fall asleep mid-stream for eleven hours. Your cat becomes famous. You do not.", { followers: -0.12 }, "Followers fall about 12%."),
-  meltdown("meltdown-breakdown", "Burnout", "The Breakdown Stream", "Heat hit 100. You rant at chat for six hours about a sandwich. It's iconic. It's also deeply concerning.", { haters: 0.15 }, "Haters rise about 15%."),
+  meltdown("meltdown-ratio", "Outrage", "Everyone is angry at you", "Your Heat hit 100. The arguments about you are the biggest story on Flaunt today, and people you've never met are joining in.", { haters: 0.2 }, "Haters rise about 20%."),
+  meltdown("meltdown-cancelled", "Outrage", "You've been cancelled", "Your Heat hit 100. People are telling each other to unfollow you, and every post you make gets angry replies.", { followers: -0.12 }, "Followers fall about 12%."),
+  meltdown("meltdown-pixel-jail", "Legal", "A night at the police station", "Your Heat hit 100. The police want to talk about the complaints against you. You spend a night at the station and have to pay for a lawyer.", { money: -0.25 }, "Money falls about 25%."),
+  meltdown("meltdown-frozen", "Legal", "Your account is frozen", "Your Heat hit 100. Flaunt has locked your account while it looks into the complaints about you. You can't post until that's over, and people lose interest.", { followers: -0.1 }, "Followers fall about 10%."),
+  meltdown("meltdown-superfans", "Obsession", "A fan got into your account", "Your Heat hit 100. A fan who knows far too much about you guessed your password. They post as you all weekend before you get the account back.", { followers: -0.15 }, "Followers fall about 15%."),
+  meltdown("meltdown-clone", "Obsession", "Someone is pretending to be you", "Your Heat hit 100. A fan has made an account with your name and your photos, and many of your followers think it's the real one.", { followers: -0.1 }, "Followers fall about 10%."),
+  meltdown("meltdown-nap", "Burnout", "You fell asleep live", "Your Heat hit 100. You were so exhausted that you fell asleep during a livestream and didn't wake up for eleven hours. Most people stopped watching.", { followers: -0.12 }, "Followers fall about 12%."),
+  meltdown("meltdown-breakdown", "Burnout", "You lost your temper live", "Your Heat hit 100. You're worn out, and you shouted at your viewers on a livestream about nothing much. The clips are everywhere.", { haters: 0.15 }, "Haters rise about 15%."),
 ];
 
 // ── Scheduled (SD 9.6, year 1) ───────────────────────────────
 
 const SCHEDULED_EVENTS: GameEvent[] = [
   {
-    id: "new-year", category: "scheduled", title: "New Year on Flaunt", cast: "Everyone's resolutions", expression: "Happy",
-    story: "A new year. Everyone's posting resolutions. Half of them say \"post more\". You know how that goes.",
+    id: "new-year", category: "scheduled", title: "A new year", cast: "New year posts all over the feed", expression: "Happy",
+    story: "It's a new year and everyone is posting their plans. Your followers would like to hear yours, or see how last year went.",
     choices: [
-      ch("Post your resolution", "\"This year: fewer arguments in the comments.\" (Day 2: argument.)", { size: { fans: 1 } }),
-      ch("Post a year-in-review", "A highlight reel. Your fans get nostalgic, your haters get material.", { size: { fans: 2, haters: 1 } }),
+      ch("Post your plans", "You write down what you want to do this year. People wish you luck and a few new ones follow you.", { size: { fans: 1 } }),
+      ch("Share last year's highlights", "You post your best moments. New people enjoy them and follow you, and haters bring up the bad ones.", { size: { fans: 2, haters: 1 } }),
     ],
   },
   {
-    id: "spring-fashion-week", category: "scheduled", title: "Spring Fashion Week", cast: "Fashion people, wearing sunglasses indoors", expression: "Delighted", niche: "Fashion",
-    story: "It's Spring Fashion Week. Every fashion creator is outside a venue they weren't invited into, pretending they were.",
+    id: "spring-fashion-week", category: "scheduled", title: "Spring Fashion Week", cast: "Fashion people outside a show", expression: "Delighted", niche: "Fashion",
+    story: "It's Spring Fashion Week. You don't have an invitation, but all the photographers and fashion creators are here. How do you get noticed?",
     choices: [
-      ch("Do street style outside", "You get photographed by six accounts. One calls you \"the moment\".", { size: { fans: 2 } }),
-      ch("Walk a show", "A frazzled producer needs a body by four o'clock. Walk the runway is open in Action → Special.", { opensSpecial: "runway-walk" }),
-      ch("Sneak into a show", "You get in. You also get escorted out, on camera.", { change: heat(10, "Legal"), size: { fans: 3, haters: 1 }, rolled: { bad: { outcome: "Security posts the footage as a warning. You're the warning.", change: heat(14, "Legal"), size: { fans: -1, haters: 2 } } } }),
-      ch("Roast every outfit", "Fashion people are thin-skinned and very online.", { change: heat(8, "Outrage"), size: { fans: 2, haters: 2 }, requires: ["Controversial", "Infamous"] }),
+      ch("Pose outside", "Photographers take your picture and post it. People like your outfit and follow you.", { size: { fans: 2 } }),
+      ch("Walk in a show", "A producer is missing a model and asks you to fill in. Walk the runway is open in Action → Special.", { opensSpecial: "runway-walk" }),
+      ch("Sneak into a show", "You film the first few outfits before security walks you out. A huge number of people follow you, but the organisers have your name.", { change: heat(10, "Legal"), size: { fans: 3, haters: 1 }, rolled: { bad: { outcome: "Security catches you at the door and posts the video as a warning. You get haters, and some fans are embarrassed for you.", change: heat(14, "Legal"), size: { fans: -1, haters: 2 } } } }),
+      ch("Insult the outfits", "You say what you really think of every outfit. Many people follow you for it, and the designers and their fans are angry.", { change: heat(8, "Outrage"), size: { fans: 2, haters: 2 }, requires: ["Controversial", "Infamous"] }),
     ],
   },
   {
-    id: "halloween", category: "scheduled", title: "Halloween", cast: "The whole feed, in costume", expression: "Smug",
-    story: "Halloween. The feed is wall-to-wall costumes. Some are clever. Some are a sheet with holes. You have a decision to make.",
+    id: "halloween", category: "scheduled", title: "Halloween", cast: "The whole feed in costume", expression: "Smug",
+    story: "It's Halloween and everyone is posting costumes. Your followers are waiting to see yours.",
     choices: [
-      ch("Charity costume parade", "A children's hospital parade in costume. \"crying at a halloween post??\"", { change: { heat: -3 }, size: { fans: 2 }, requires: ["Beloved", "Relatable"] }),
-      ch("A clever costume", "You go as \"the algorithm\". It's a cloud with a ring light. People get it.", { size: { fans: 1 } }),
-      ch("Wear the offensive costume", "It will definitely offend someone. It does. Several someones.", { change: heat(10, "Outrage"), size: { fans: 2, haters: 3 }, requires: ["Controversial", "Infamous"] }),
+      ch("Join a charity parade", "You dress up and walk with children from the local hospital. People are touched by the photos and follow you.", { change: { heat: -3 }, size: { fans: 2 }, requires: ["Beloved", "Relatable"] }),
+      ch("Wear a clever costume", "You go as a phone with a low battery. People get the joke and a few follow you.", { size: { fans: 1 } }),
+      ch("Wear an offensive costume", "You knew it would upset people, and it does. Some follow you for the shock, but many more are angry.", { change: heat(10, "Outrage"), size: { fans: 2, haters: 3 }, requires: ["Controversial", "Infamous"] }),
     ],
   },
   {
-    id: "mega-sale", category: "scheduled", title: "Mega Sale Day", cast: "Every shop, screaming", expression: "Shocked",
-    story: "Mega Sale Day. Every brand is shouting percentages. Your inbox has 64 discount codes and one from your bank asking if you're okay.",
+    id: "mega-sale", category: "scheduled", title: "Mega Sale Day", cast: "Sale adverts all over the feed", expression: "Shocked",
+    story: "It's the biggest shopping day of the year, and everyone is posting what they bought. You could spend $40 and join in, or tell people not to buy so much.",
     choices: [
-      ch("Post a haul", "Haul content does numbers on sale day. Your wallet does not.", { change: { money: -40 }, size: { fans: 2 } }),
-      ch("Post an anti-haul", "\"Things I'm NOT buying\". Smug. Popular. A little annoying.", { size: { fans: 1, haters: 1 } }),
+      ch("Post what you bought", "You spend $40 and show everything on camera. Lots of people watch these videos today, and many follow you.", { change: { money: -40 }, size: { fans: 2 } }),
+      ch("Post what to avoid", "You list things that aren't worth the money. Some people thank you and follow. Others say you're spoiling their fun.", { size: { fans: 1, haters: 1 } }),
     ],
   },
   {
-    id: "gift-season", category: "scheduled", title: "Gift Season", cast: "Sponsors with ribbons", expression: "Delighted",
-    story: "Gift season. Brands are sending boxes with ribbons. Your fans are sending you cards. One fan sent a portrait of you made of rice.",
+    id: "gift-season", category: "scheduled", title: "Gift season", cast: "A courier with a pile of presents", expression: "Delighted",
+    story: "It's gift season, and your fans have sent you cards and presents. One fan even painted a portrait of you. They'd love to see you open them.",
     choices: [
-      ch("Thank everyone on camera", "Gratitude content, sincere and slightly teary.", { size: { fans: 2 } }),
-      ch("Regift on camera", "Funny if done right. You do it right-ish.", { size: { fans: 1, haters: 1 }, rolled: { bad: { outcome: "You regift the rice portrait. The rice-portrait artist is watching.", size: { fans: -1, haters: 2 } } } }),
+      ch("Thank everyone on camera", "You open every one and read out the names. Fans feel seen, and new people follow you.", { size: { fans: 2 } }),
+      ch("Regift them on camera", "You pass the gifts on to people who need them. Some viewers like that and follow you, others think you're ungrateful.", { size: { fans: 1, haters: 1 }, rolled: { bad: { outcome: "You give away the portrait, and the fan who painted it is watching. They're heartbroken, and people call you heartless.", size: { fans: -1, haters: 2 } } } }),
     ],
   },
   {
-    id: "new-years-eve", category: "scheduled", title: "New Year's Eve", cast: "A countdown and too much glitter", expression: "Happy",
-    story: "The last day of the year. Everyone's counting down. You can count down live, or count down in bed.",
+    id: "new-years-eve", category: "scheduled", title: "New Year's Eve", cast: "A countdown to midnight", expression: "Happy",
+    story: "It's the last night of the year. You could count down to midnight live with your fans, or have a quiet night.",
     choices: [
-      ch("Countdown stream", "Your fans ring in the new year with you. So does one guy who only types \"first\".", { change: heat(3, "Burnout"), size: { fans: 2 } }),
-      ch("Log off early", "You miss the countdown. You wake up rested, which feels illegal.", { change: { heat: -6 } }),
+      ch("Host a countdown", "Your fans see in the new year with you, and lots of new ones join. You get to bed very late.", { change: heat(3, "Burnout"), size: { fans: 2 } }),
+      ch("Go to bed early", "You sleep through midnight and wake up rested.", { change: { heat: -6 } }),
     ],
   },
 ];
@@ -650,43 +649,43 @@ const SCHEDULED_EVENTS: GameEvent[] = [
 // ── Big money, big risk (Milestone 5, decided Dec 14: event money depends on the event) ──
 const BIG_MONEY: GameEvent[] = [
   {
-    id: "the-family-offer", category: "chance", mood: "trouble", trouble: "Legal", title: "An Offer From the Family", cast: "Two men in very nice suits", expression: "Shocked", minTier: "Rising", repeat: "once",
-    story: "Two men in very nice suits sit at your table. \"Our family admires your work. Here is $10,000. Someday, we may ask a small favour.\"",
+    id: "the-family-offer", category: "chance", mood: "trouble", trouble: "Legal", title: "$10,000 from strangers", cast: "Two men in very nice suits", expression: "Shocked", minTier: "Rising", repeat: "once",
+    story: "Two men in expensive suits sit down at your table. \"Our family likes your work. Here's $10,000. One day we may ask you for a favour.\" They don't say what.",
     choices: [
-      ch("Take the money", "$10,000 in an envelope that smells of cigars. Somewhere, a favour is written down.", { change: { money: 10_000, heat: 12, trouble: "Legal" }, flag: "owes:family", followUp: "family-favour", followUpDays: 14 }),
-      ch("Decline politely", "They smile. They leave a business card. It's just a phone number and a drawing of a fish.", {}),
+      ch("Take the money", "You have $10,000 more. It isn't the kind of money you'd want to explain to the police. They'll be back for that favour.", { change: { money: 10_000, heat: 12, trouble: "Legal" }, flag: "owes:family", followUp: "family-favour", followUpDays: 14 }),
+      ch("Decline politely", "They smile, thank you for your time and leave. They don't seem angry.", {}),
     ],
   },
   {
-    id: "family-favour", category: "stat", trouble: "Legal", title: "The Family Calls In the Favour", cast: "The same two suits, less friendly", expression: "Upset",
-    story: "\"The favour,\" they say. \"Promote our cousin's restaurant. Every day. Or return the gift, with interest.\"",
+    id: "family-favour", category: "stat", trouble: "Legal", title: "The favour they asked for", cast: "The same two suits, less friendly", expression: "Upset",
+    story: "The two men who gave you $10,000 are back for their favour. \"Tell people to eat at our cousin's restaurant. Or give the money back: $15,000.\"",
     choices: [
-      ch("Promote the restaurant", "The food is fine. The restaurant has no customers and a lot of cash. People ask questions.", { change: { heat: 20, trouble: "Legal" }, size: { haters: 2 } }),
-      ch("Repay with interest", "$15,000. Debts to families are never cheap.", { change: { money: -15_000 } }),
+      ch("Promote the restaurant", "People go and find it empty, but still making a lot of money. They think you're helping to hide something, and the police are interested too.", { change: { heat: 20, trouble: "Legal" }, size: { haters: 2 } }),
+      ch("Repay the money", "You give them $15,000. You don't owe them anything now.", { change: { money: -15_000 } }),
     ],
   },
   {
-    id: "mystery-brand", category: "chance", mood: "opportunity", title: "A Brand With No Website", cast: "A brand rep who won't say the brand's name", expression: "Smug", minTier: "Rising", repeat: "season",
-    story: "A brand with no website, no products and a lot of money wants a \"long-term partnership\". The contract is one line long.",
+    id: "mystery-brand", category: "chance", mood: "opportunity", title: "A brand with no name", cast: "A brand rep who won't name the brand", expression: "Smug", minTier: "Rising", repeat: "season",
+    story: "A brand rep offers you a deal but won't say who it's for or how much it pays. It could be $100 or it could be $50,000. There's no website and the contract is one line.",
     choices: [
-      ch("Sign the one line", "The money arrives. How much depends on what the brand turns out to be.", { moneyRange: [100, 50_000], change: { heat: 8, trouble: "Legal" } }),
-      ch("Ask what they sell", "They hang up. You'll never know.", {}),
+      ch("Sign the contract", "The money arrives the same day. You still don't know who paid you, and that could get you into trouble.", { moneyRange: [100, 50_000], change: { heat: 8, trouble: "Legal" } }),
+      ch("Ask who it's for", "They end the call. You don't get the deal.", {}),
     ],
   },
   {
-    id: "double-or-nothing", category: "chance", mood: "trouble", trouble: "Legal", title: "The Double-or-Nothing Sponsor", cast: "A sponsor who flips a coin for every decision", expression: "Shocked", minTier: "Influencer", repeat: "season",
-    story: "A sponsor offers a deal decided by a live coin flip on your stream. Win, and they pay. Lose, and you pay them. They have a very shiny coin.",
+    id: "double-or-nothing", category: "chance", mood: "trouble", trouble: "Legal", title: "A coin flip for $10,000", cast: "A sponsor with a coin", expression: "Shocked", minTier: "Influencer", repeat: "season",
+    story: "A sponsor wants to flip a coin on your livestream. If you win, they pay you up to $10,000. If you lose, you pay them up to the same. It's basically gambling.",
     choices: [
-      ch("Flip the coin", "The coin spins. Chat holds its breath.", { moneyRange: [-10_000, 10_000], change: { heat: 6, trouble: "Legal" }, size: { fans: 1 } }),
-      ch("Walk away", "Chat calls you a coward. Your bank account calls you wise.", { size: { haters: 1 } }),
+      ch("Flip the coin", "Everyone watches the coin land, and you settle the money on the spot. A few people follow you, and some ask if this is even legal.", { moneyRange: [-10_000, 10_000], change: { heat: 6, trouble: "Legal" }, size: { fans: 1 } }),
+      ch("Walk away", "Your money is safe. Some viewers wanted to see it and call you boring.", { size: { haters: 1 } }),
     ],
   },
   {
-    id: "coin-launch", category: "chance", mood: "trouble", trouble: "Legal", title: "Launch Your Own Coin", cast: "Yin, with a laptop covered in stickers", expression: "Smug", minTier: "Rising", bands: ["Controversial", "Infamous"], repeat: "season",
-    story: "Yin wants to launch a coin with your face on it. \"Can't lose,\" he says. Yang, behind him, is shaking his head very slowly.",
+    id: "coin-launch", category: "chance", mood: "trouble", trouble: "Legal", title: "A coin with your face on it", cast: "Yin and Yang, the cats from the mystery van", expression: "Smug", minTier: "Rising", bands: ["Controversial", "Infamous"], repeat: "season",
+    story: "Yin, one of the cats who run the mystery van, wants to sell a digital coin with your face on it. You could make $20,000 or lose $5,000. Yang, the other cat, says your fans will get hurt.",
     choices: [
-      ch("Launch the coin", "The coin trades. Wildly.", { moneyRange: [-5_000, 20_000], change: { heat: 12, trouble: "Legal" }, size: { haters: 2 } }),
-      ch("Listen to Yang", "Yang nods. Yin sulks. Your face stays off the coin.", {}),
+      ch("Launch the coin", "The coin goes on sale and the price jumps around until it stops trading. Whatever you made or lost, some buyers lost money, and they blame you.", { moneyRange: [-5_000, 20_000], change: { heat: 12, trouble: "Legal" }, size: { haters: 2 } }),
+      ch("Listen to Yang", "You say no. Yin is annoyed, but your fans keep their money and so do you.", {}),
     ],
   },
 ];

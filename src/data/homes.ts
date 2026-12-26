@@ -119,40 +119,40 @@ export const HOMES: HomeDef[] = [
     id: 'bakery-room', tier: 1, name: 'Room above a bakery', pricedFor: 'Start', price: 0, dailyCost: 5,
     slots: furnished(HOME_DRAWING[0]).filter((s) => FIRST_HOME_SLOTS.includes(s.id)),
     // No pet slot in the first home; every home after it has one (decided Dec 14).
-    petSlots: 0, customisation: [], blurb: "Brian's spare room above the bakery. Free while he lets you stay; the floor is always warm.",
+    petSlots: 0, customisation: [], blurb: "Your best friend's spare room above a bakery. Space for a bed and one niche item.",
   },
   {
-    id: 'rented-room', blurb: "A room in a shared flat. Your housemate's cat thinks it owns it.", tier: 2, name: 'Rented room', pricedFor: 'Nobody', price: 680, dailyCost: 8,
+    id: 'rented-room', blurb: "A room in a shared flat. Space for a desk, a signature piece and your first pet.", tier: 2, name: 'Rented room', pricedFor: 'Nobody', price: 680, dailyCost: 8,
     slots: furnished(HOME_DRAWING[1]),
     petSlots: petCount(HOME_DRAWING[1]), customisation: ['Wall colour'],
   },
   {
-    id: 'small-apartment', blurb: "A place of your own, if you don't mind the stairs.", tier: 3, name: 'Small apartment', pricedFor: 'Micro', price: 1_200, dailyCost: 14,
+    id: 'small-apartment', blurb: "Your own front door, and a living room with space for a sofa, a table and a chair.", tier: 3, name: 'Small apartment', pricedFor: 'Micro', price: 1_200, dailyCost: 14,
     slots: furnished('small-apartment'),
     petSlots: petCount('small-apartment'), customisation: ['Wall colour', 'Floor'],
   },
   {
-    id: 'city-apartment', blurb: 'Central, bright, and the neighbours have heard of you.', tier: 4, name: 'City apartment', pricedFor: 'Rising', price: 3_700, dailyCost: 40,
+    id: 'city-apartment', blurb: "Bright and central. Space for two niche items, and for studio sets to film with.", tier: 4, name: 'City apartment', pricedFor: 'Rising', price: 3_700, dailyCost: 40,
     slots: furnished('city-apartment'),
     petSlots: petCount('city-apartment'), customisation: ['Wall colour', 'Floor', 'Window view'],
   },
   {
-    id: 'loft', blurb: 'Brick walls and big windows: the creator dream.', tier: 5, name: 'Loft', pricedFor: 'Late Rising', price: 5_200, dailyCost: 60,
+    id: 'loft', blurb: "Brick walls and big windows. Space for a second pet and a large signature piece.", tier: 5, name: 'Loft', pricedFor: 'Late Rising', price: 5_200, dailyCost: 60,
     slots: furnished('loft'),
     petSlots: petCount('loft'), customisation: ['Wall colour', 'Floor', 'Window view', 'Background'],
   },
   {
-    id: 'townhouse', blurb: 'Three floors, a staircase for content, a door you can close.', tier: 6, name: 'Townhouse', pricedFor: 'Influencer', price: 21_000, dailyCost: 240,
+    id: 'townhouse', blurb: "Three floors. Space for two signature pieces, and the first home that fits the biggest ones.", tier: 6, name: 'Townhouse', pricedFor: 'Influencer', price: 21_000, dailyCost: 240,
     slots: furnished('townhouse'),
     petSlots: petCount('townhouse'), customisation: ['Wall colour', 'Floor', 'Window view', 'Background', 'Lighting mood'],
   },
   {
-    id: 'mansion', blurb: 'Gates, a pool, and a staff entrance.', tier: 7, name: 'Mansion', pricedFor: 'Celebrity', price: 100_000, dailyCost: 1_200,
+    id: 'mansion', blurb: "Gates and a pool. Furniture can lift your posts more here, and you can change the layout.", tier: 7, name: 'Mansion', pricedFor: 'Celebrity', price: 100_000, dailyCost: 1_200,
     slots: furnished('mansion'),
     petSlots: petCount('mansion'), customisation: ['Wall colour', 'Floor', 'Window view', 'Background', 'Lighting mood', 'Room layout'],
   },
   {
-    id: 'penthouse', blurb: 'The top floor. The whole city is your backdrop.', tier: 8, name: 'Penthouse', pricedFor: 'Icon', price: 630_000, dailyCost: 7_200,
+    id: 'penthouse', blurb: "The top floor, above the whole city. Furniture can lift your posts more here than anywhere else.", tier: 8, name: 'Penthouse', pricedFor: 'Icon', price: 630_000, dailyCost: 7_200,
     slots: furnished('penthouse'),
     petSlots: petCount('penthouse'), customisation: ['Full customisation'],
   },
@@ -166,20 +166,20 @@ export const HOMES: HomeDef[] = [
 type Variant = { id: string; tier: number; name: string; blurb: string; price: number; dailyCost: number; taxRate?: number; perk?: HomePerk };
 const VARIANTS: Variant[] = [
   // Lead, Dec 18: the Bedroom corner (the first home until v0.8) and the Room above a bakery swapped places.
-  { id: 'bedroom-corner', tier: 2, name: 'Bedroom corner', blurb: 'Back in your childhood attic bedroom: cramped and familiar, but cheaper than renting.', price: 520, dailyCost: 7 },
-  { id: 'attic-room', tier: 2, name: 'Attic room with a skylight', blurb: 'Slanted ceiling, perfect light.', price: 820, dailyCost: 9, perk: { kind: 'photo', value: 0.04, label: 'Skylight: photos +4%' } },
-  { id: 'trainline-studio', tier: 3, name: 'Studio flat by the train line', blurb: 'Every eleven minutes, the room shakes. Cheap for a reason.', price: 950, dailyCost: 12, taxRate: 0.006 },
-  { id: 'garden-flat', tier: 3, name: 'Garden-level apartment', blurb: 'A tiny garden and no one above you stomping.', price: 1_500, dailyCost: 16, perk: { kind: 'quiet', value: 1, label: 'Quiet: Heat −1 each night' } },
-  { id: 'warehouse-unit', tier: 4, name: 'Converted warehouse unit', blurb: 'Concrete floors and room for a set.', price: 4_300, dailyCost: 45, perk: { kind: 'video', value: 0.05, label: 'Studio space: videos and streams +5%' } },
-  { id: 'balcony-flat', tier: 4, name: 'Apartment with a balcony', blurb: 'Golden hour, every evening, on your own balcony.', price: 3_400, dailyCost: 42, perk: { kind: 'photo', value: 0.04, label: 'Balcony light: photos +4%' } },
-  { id: 'artists-loft', tier: 5, name: "Artists' loft", blurb: 'North-facing windows painters would fight for.', price: 6_000, dailyCost: 70, perk: { kind: 'photo', value: 0.06, label: 'North light: photos +6%' } },
-  { id: 'nightclub-loft', tier: 5, name: 'Loft above a nightclub', blurb: 'Cheap, huge, and the bass never stops. Higher tax.', price: 4_400, dailyCost: 55, taxRate: 0.009 },
-  { id: 'canal-townhouse', tier: 6, name: 'Canal-side townhouse', blurb: 'Ducks, water, and nobody filming your window.', price: 25_000, dailyCost: 280, perk: { kind: 'quiet', value: 2, label: 'Quiet street: Heat −2 each night' } },
-  { id: 'garage-townhouse', tier: 6, name: 'Townhouse with a garage studio', blurb: 'The garage is a soundproofed studio. The car lives outside now.', price: 24_000, dailyCost: 270, perk: { kind: 'video', value: 0.07, label: 'Garage studio: videos and streams +7%' } },
-  { id: 'hillside-villa', tier: 7, name: 'Hillside villa', blurb: 'Infinity pool, infinite sunsets.', price: 125_000, dailyCost: 1_400, perk: { kind: 'photo', value: 0.08, label: 'Sunset views: photos +8%' } },
-  { id: 'gated-mansion', tier: 7, name: 'Gated mansion', blurb: 'Security at the gate. The superfans stay outside.', price: 115_000, dailyCost: 1_300, perk: { kind: 'quiet', value: 3, label: 'Gated: Heat −3 each night' } },
-  { id: 'glass-penthouse', tier: 8, name: 'Glass-box penthouse', blurb: 'Walls of glass, forty floors up.', price: 700_000, dailyCost: 8_000, perk: { kind: 'photo', value: 0.1, label: 'Glass walls: photos +10%' } },
-  { id: 'rooftop-penthouse', tier: 8, name: 'Penthouse with a rooftop studio', blurb: 'A full studio on the roof, helipad optional.', price: 760_000, dailyCost: 8_500, perk: { kind: 'video', value: 0.1, label: 'Rooftop studio: videos and streams +10%' } },
+  { id: 'bedroom-corner', tier: 2, name: 'Bedroom corner', blurb: "The attic bedroom you grew up in. It's small, but cheaper than the rented room.", price: 520, dailyCost: 7 },
+  { id: 'attic-room', tier: 2, name: 'Attic room with a skylight', blurb: "A small attic room with a big skylight. The light is good for photos.", price: 820, dailyCost: 9, perk: { kind: 'photo', value: 0.04, label: 'Skylight: photos +4%' } },
+  { id: 'trainline-studio', tier: 3, name: 'Studio flat by the train line', blurb: "Trains shake the walls all day, so it's cheap to buy. The property tax is higher.", price: 950, dailyCost: 12, taxRate: 0.006 },
+  { id: 'garden-flat', tier: 3, name: 'Garden-level apartment', blurb: "A small garden and nobody living above you. The quiet helps your Heat drop.", price: 1_500, dailyCost: 16, perk: { kind: 'quiet', value: 1, label: 'Quiet: Heat −1 each night' } },
+  { id: 'warehouse-unit', tier: 4, name: 'Converted warehouse unit', blurb: "Concrete floors and lots of room to film. Good for videos and streams.", price: 4_300, dailyCost: 45, perk: { kind: 'video', value: 0.05, label: 'Studio space: videos and streams +5%' } },
+  { id: 'balcony-flat', tier: 4, name: 'Apartment with a balcony', blurb: "A balcony that gets the evening sun. The light is good for photos.", price: 3_400, dailyCost: 42, perk: { kind: 'photo', value: 0.04, label: 'Balcony light: photos +4%' } },
+  { id: 'artists-loft', tier: 5, name: "Artists' loft", blurb: "Tall windows with soft light all day. Good for photos.", price: 6_000, dailyCost: 70, perk: { kind: 'photo', value: 0.06, label: 'North light: photos +6%' } },
+  { id: 'nightclub-loft', tier: 5, name: 'Loft above a nightclub', blurb: "Big and cheap, because there's a nightclub downstairs. The property tax is higher.", price: 4_400, dailyCost: 55, taxRate: 0.009 },
+  { id: 'canal-townhouse', tier: 6, name: 'Canal-side townhouse', blurb: "On a quiet canal, away from cameras. The quiet helps your Heat drop.", price: 25_000, dailyCost: 280, perk: { kind: 'quiet', value: 2, label: 'Quiet street: Heat −2 each night' } },
+  { id: 'garage-townhouse', tier: 6, name: 'Townhouse with a garage studio', blurb: "The garage is now a soundproof studio. Good for videos and streams.", price: 24_000, dailyCost: 270, perk: { kind: 'video', value: 0.07, label: 'Garage studio: videos and streams +7%' } },
+  { id: 'hillside-villa', tier: 7, name: 'Hillside villa', blurb: "A pool on a hill with sunset views. Good for photos.", price: 125_000, dailyCost: 1_400, perk: { kind: 'photo', value: 0.08, label: 'Sunset views: photos +8%' } },
+  { id: 'gated-mansion', tier: 7, name: 'Gated mansion', blurb: "Guards keep strangers outside the gate. The quiet helps your Heat drop.", price: 115_000, dailyCost: 1_300, perk: { kind: 'quiet', value: 3, label: 'Gated: Heat −3 each night' } },
+  { id: 'glass-penthouse', tier: 8, name: 'Glass-box penthouse', blurb: "Glass walls, forty floors up. The best home for photos.", price: 700_000, dailyCost: 8_000, perk: { kind: 'photo', value: 0.1, label: 'Glass walls: photos +10%' } },
+  { id: 'rooftop-penthouse', tier: 8, name: 'Penthouse with a rooftop studio', blurb: "A full studio on the roof. The best home for videos and streams.", price: 760_000, dailyCost: 8_500, perk: { kind: 'video', value: 0.1, label: 'Rooftop studio: videos and streams +10%' } },
 ];
 
 /** Every home on the market: the standard home of each tier plus the variants, cheapest first within a tier. */

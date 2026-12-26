@@ -15,7 +15,8 @@
 //               whoever they are. Only a Friend or closer sees these.
 //   spots       only at these places (data/hangouts.ts); missing = any.
 //
-// PLACEHOLDER text; the team rewrites it when ready. SAFE TO EDIT: the
+// Words follow docs/WRITING_GUIDE.md: `say` is a small, familiar situation, the label
+// is plainly that reaction, and the reply shows how it landed. SAFE TO EDIT: the
 // words, poses and faces. Keep three choices, each a different
 // reaction, one of them loved and one hated (a test checks this).
 // ─────────────────────────────────────────────────────────────
@@ -29,9 +30,9 @@ export type { Reaction } from './personalities';
 /** The six reactions: a name, its picture, and what the player's own character does. */
 export const REACTIONS: Record<Reaction, { name: string; icon: 'laugh' | 'comment' | 'star' | 'sound' | 'spicy' | 'duo'; me: StagePose; memory: string }> = {
   laugh: { name: 'Laugh', icon: 'laugh', me: ['clap', 'delighted'], memory: 'You laughed about it' },
-  argue: { name: 'Argue', icon: 'comment', me: ['point', 'smug'], memory: 'You argued about it' },
+  argue: { name: 'Disagree', icon: 'comment', me: ['point', 'smug'], memory: 'You disagreed with them' },
   cheer: { name: 'Cheer', icon: 'star', me: ['arms_up', 'delighted'], memory: 'You cheered them on' },
-  listen: { name: 'Listen', icon: 'sound', me: ['think', 'calm'], memory: 'You listened' },
+  listen: { name: 'Listen', icon: 'sound', me: ['think', 'calm'], memory: 'You listened to them' },
   tease: { name: 'Tease', icon: 'spicy', me: ['finger_guns', 'wink'], memory: 'You teased them' },
   join: { name: 'Join in', icon: 'duo', me: ['fist_pump', 'happy'], memory: 'You joined in' },
 };
@@ -45,198 +46,198 @@ export type HangoutMomentDef = { id: string; who?: string; kind?: PersonalityId;
 const c = (react: Reaction, label: string, reply: string): MomentChoice => ({ react, label, reply });
 
 export const HANGOUT_MOMENTS: HangoutMomentDef[] = [
-  // ── Brian: Hype. Loves it when you join in. ──
-  { id: 'brian-pastry', who: 'brian', spots: ['park'], them: ['arms_up', 'delighted'], say: 'I brought six pastries. We each get three. Race you.', choices: [
-    c('argue', 'Racing is unsafe', 'I made a scoreboard. It says "fun: cancelled".'),
-    c('join', 'Eat like champions', 'You had two in your mouth at once. I have never been prouder.'),
-    c('laugh', 'Laugh at the crumbs', 'They are in my eyebrows, aren\'t they. Fine. Worth it.'),
+  // ── Brian: Hype. Loves it when you join in, hates being argued out of it. ──
+  { id: 'brian-pastry', who: 'brian', spots: ['park'], them: ['arms_up', 'delighted'], say: 'I got six pastries from work and I can\'t eat them all. Want to finish them with me?', choices: [
+    c('argue', 'Say that\'s too many', 'Oh. I picked your favourites, but I can take some home.'),
+    c('join', 'Eat them with him', 'This is the best part of my week. Thanks for coming.'),
+    c('laugh', 'Laugh at the pile', 'I know, I know. I couldn\'t choose, so I got everything.'),
   ] },
-  { id: 'brian-dog', who: 'brian', them: ['phone', 'delighted'], say: 'My dog has a rival now. A bin. Shall we go and bark at it for him?', choices: [
-    c('join', 'Bark at the bin', 'It did not move. We won. I am telling him tonight.'),
-    c('listen', 'Ask about the bin', 'It is green. It just stands there. He finds that rude.'),
-    c('argue', 'It\'s just a bin', 'That is exactly what the bin wants you to think.'),
+  { id: 'brian-dog', who: 'brian', them: ['phone', 'delighted'], say: 'I want to post a photo of my dog, but I never know what to write. Help me with it?', choices: [
+    c('join', 'Write it together', 'That\'s so good! He\'s going to get more likes than both of us.'),
+    c('listen', 'Ask about the dog', 'He still won\'t use his new bed. He sleeps on the floor right next to it.'),
+    c('argue', 'Say it\'s pointless', 'Oh. I know hardly anyone follows me. I just like doing it.'),
   ] },
-  { id: 'brian-dance', who: 'brian', them: ['bopA', 'delighted'], say: 'This song! I know one dance. It is mostly elbows.', choices: [
-    c('tease', 'Rate the elbows', 'A four?! These elbows have been to weddings.'),
-    c('argue', 'People are looking', 'Oh. Right. I will do it smaller. Sadder.'),
-    c('join', 'Elbows out', 'Synchronised! Somebody clapped. It might have been a door.'),
+  { id: 'brian-dance', who: 'brian', them: ['bopA', 'delighted'], say: 'I love this song! I\'m a terrible dancer, but I can\'t stand still. Dance with me?', choices: [
+    c('tease', 'Tease his dancing', 'Hey, I did warn you! I\'ve only got one move.'),
+    c('argue', 'Say people are watching', 'Oh, right. Sorry, I didn\'t mean to embarrass you.'),
+    c('join', 'Dance with him', 'Yes! We looked ridiculous and I don\'t even care!'),
   ] },
-  { id: 'brian-menu', who: 'brian', spots: ['coffee', 'dinner', 'arcade'], them: ['point', 'happy'], say: 'New rule. We order the thing neither of us can pronounce.', choices: [
-    c('cheer', 'Brave man', 'I am. I was scared of soup until I was nine.'),
-    c('join', 'Order two', 'It is a sandwich. A very confusing sandwich. Ten out of ten.'),
-    c('argue', 'I want toast', 'Toast. Okay. Toast is also a food, I suppose.'),
+  { id: 'brian-menu', who: 'brian', spots: ['coffee', 'dinner', 'arcade'], them: ['point', 'happy'], say: 'I always order the same thing. Shall we both try something new today?', choices: [
+    c('cheer', 'Encourage him', 'Okay, I\'m doing it. If it\'s awful, I\'m having some of yours.'),
+    c('join', 'Try something new too', 'This is so good! I\'m glad we both went for it.'),
+    c('argue', 'Stick to the usual', 'Oh, okay. It\'s more fun when we both do it, but that\'s fine.'),
   ] },
-  { id: 'brian-low', who: 'brian', low: true, them: ['hands_in_pockets', 'upset'], say: 'The bakery cut my hours. I haven\'t told anyone. I told the dog.', choices: [
-    c('laugh', 'What did he say?', 'He licked my knee. Never mind. Forget I said it.'),
-    c('listen', 'Tell me everything', 'Thanks. I practised that sentence for two days, you know.'),
-    c('cheer', 'You\'ll bounce back', 'Yeah. Probably. I bounce. I\'m a very bouncy guy.'),
+  { id: 'brian-low', who: 'brian', low: true, them: ['hands_in_pockets', 'upset'], say: 'The bakery cut my hours. I haven\'t told anyone yet, and I\'m worried about money.', choices: [
+    c('laugh', 'Laugh it off', 'It\'s not really funny to me right now. Forget I said anything.'),
+    c('listen', 'Ask what happened', 'They said it\'s been too quiet lately. Thanks for asking. I feel a bit better.'),
+    c('cheer', 'Say it\'ll work out', 'Yeah, maybe. I hope you\'re right.'),
   ] },
 
   // ── Sasha: Proud. Wants applause, never laughter. ──
-  { id: 'sasha-lap', who: 'sasha', them: ['runway', 'smug'], say: 'Watch this walk. Three people have already copied it today.', choices: [
-    c('laugh', 'You nearly tripped', 'I did not trip. The ground was early.'),
-    c('tease', 'I counted two', 'The third was subtle. You wouldn\'t have noticed.'),
-    c('cheer', 'Applaud', 'Louder. No, that was good. Again tomorrow?'),
+  { id: 'sasha-lap', who: 'sasha', them: ['runway', 'smug'], say: 'I\'ve been practising my runway walk all week. Watch me and tell me what you think.', choices: [
+    c('laugh', 'Laugh at the walk', 'I asked for your opinion and you laughed at me. Forget it.'),
+    c('tease', 'Say she looks nervous', 'Nervous? Me? Okay, maybe a little. Don\'t tell anyone.'),
+    c('cheer', 'Applaud her', 'Thank you. I worked hard on that, so it\'s nice to hear.'),
   ] },
-  { id: 'sasha-coat', who: 'sasha', them: ['collar', 'smug'], say: 'Someone asked where I got this coat. I said "2019". They cried.', choices: [
-    c('cheer', 'Iconic answer', 'I know. I wrote it down. You may quote me.'),
-    c('laugh', 'You made them cry?', 'It was admiration. Obviously. Why is that funny?'),
-    c('argue', 'I had one first', 'We agreed never to discuss dates. We signed a napkin.'),
+  { id: 'sasha-coat', who: 'sasha', them: ['collar', 'smug'], say: 'I saved for four months to buy this coat. Be honest, was it worth it?', choices: [
+    c('cheer', 'Say it looks amazing', 'It does, doesn\'t it? Thank you for noticing.'),
+    c('laugh', 'Laugh at the price', 'I worked hard for this. I don\'t see what\'s funny.'),
+    c('argue', 'Say it\'s too expensive', 'It was a lot of money. I\'d still buy it again.'),
   ] },
-  { id: 'sasha-low', who: 'sasha', low: true, them: ['arms_crossed', 'upset'], say: 'I posted this morning. Nobody accused me of copying. Nobody said anything.', choices: [
-    c('listen', 'That sounds lonely', 'It was. Tell anyone and I\'ll say you made it up.'),
-    c('tease', 'So you miss me', 'I regret this entire conversation.'),
-    c('cheer', 'The post was good', 'You saw it? Fine. Good. Someone did.'),
+  { id: 'sasha-low', who: 'sasha', low: true, them: ['arms_crossed', 'upset'], say: 'I spent two days on this morning\'s post and almost nobody liked it.', choices: [
+    c('listen', 'Ask how she feels', 'Embarrassed, honestly. Thanks for asking. I don\'t usually tell people.'),
+    c('tease', 'Tease her about it', 'I told you because I trusted you. I won\'t do that again.'),
+    c('cheer', 'Say it was good', 'That\'s nice of you. The numbers still hurt, though.'),
   ] },
 
-  // ── Rio: Chaotic. Everything is a bit. ──
-  { id: 'rio-pigeon', who: 'rio', spots: ['park'], them: ['point', 'smug'], say: 'That pigeon is a two. But look at his friend. His friend is management.', choices: [
-    c('listen', 'Are you okay?', 'I\'m fine. Why does everyone ask that near pigeons?'),
-    c('laugh', 'Management!', 'He has a briefcase energy. YES. You see it too.'),
-    c('argue', 'That\'s a clear three', 'A THREE? With those shoes?'),
+  // ── Rio: Chaotic. Wants you to laugh, not to worry. ──
+  { id: 'rio-pigeon', who: 'rio', spots: ['park'], them: ['point', 'smug'], say: 'That pigeon just stole my whole sandwich. I\'m not even angry, I\'m impressed.', choices: [
+    c('listen', 'Ask if they\'re okay', 'It\'s only a sandwich. I was trying to make you laugh.'),
+    c('laugh', 'Laugh about it', 'Right? It didn\'t even look scared of me! I\'ve never lost lunch that fast.'),
+    c('argue', 'Defend the pigeon', 'You\'re on its side? That was my lunch!'),
   ] },
-  { id: 'rio-mural', who: 'rio', them: ['jump', 'delighted'], say: 'My landlord saw the mural of my landlord. He wants bigger muscles.', choices: [
-    c('laugh', 'How big?', 'He sent a drawing. The arms are wider than the building.'),
-    c('cheer', 'Your first client', 'I\'m a professional! He\'s paying me in not evicting me.'),
-    c('listen', 'How do you feel?', 'Like you\'ve turned my best bit into homework.'),
+  { id: 'rio-mural', who: 'rio', them: ['jump', 'delighted'], say: 'I painted my landlord on a wall. He saw it, and now he wants bigger muscles.', choices: [
+    c('laugh', 'Laugh about it', 'He even sent me a drawing! His arms are bigger than his head!'),
+    c('cheer', 'Congratulate them', 'Thanks! I think this makes me a professional artist.'),
+    c('listen', 'Ask how they feel', 'I don\'t know, I just thought it was funny. You got so serious.'),
   ] },
-  { id: 'rio-low', who: 'rio', low: true, them: ['hand_on_neck', 'upset'], say: 'They painted over the big wall. Grey. I walked past it twice looking for it.', choices: [
-    c('laugh', 'Grey is a choice', 'Ha. Yeah. Normally I\'d have said that.'),
-    c('join', 'We\'ll paint it again', 'Maybe. Not today. But maybe.'),
-    c('listen', 'What was on it?', 'My gran. In sunglasses. ...Thanks for asking.'),
+  { id: 'rio-low', who: 'rio', low: true, them: ['hand_on_neck', 'upset'], say: 'They painted over my biggest wall. It had my gran on it, and now it\'s just grey.', choices: [
+    c('laugh', 'Laugh it off', 'Yeah. I laugh about most things. Not this one.'),
+    c('join', 'Offer to repaint it', 'Maybe. I\'m not ready yet, but thanks for offering.'),
+    c('listen', 'Ask about their gran', 'She taught me to paint. Thanks for asking. Nobody else did.'),
   ] },
 
   // ── June: Gentle. Slow down and hear her out. ──
-  { id: 'june-flower', who: 'june', spots: ['park', 'picnic'], them: ['hold', 'smile'], say: 'This one is a weed, technically. I think nobody told it.', choices: [
-    c('tease', 'It looks like one', 'Oh. I\'ll put it back. Sorry, little one.'),
-    c('listen', 'What\'s it called?', 'Self-heal. It grows best where people walk. Isn\'t that nice?'),
-    c('laugh', 'Don\'t tell it now', 'Shh! It can hear you. It\'s having a good day.'),
+  { id: 'june-flower', who: 'june', spots: ['park', 'picnic'], them: ['hold', 'smile'], say: 'I picked this for you. Some people say it\'s a weed, but I think it\'s pretty.', choices: [
+    c('tease', 'Joke that it\'s rubbish', 'Oh. You don\'t have to keep it. Sorry.'),
+    c('listen', 'Ask what it is', 'It\'s called self-heal. My mum showed me it when I was little. Keep it.'),
+    c('laugh', 'Laugh and take it', 'I know, it\'s a silly present. I just thought of you.'),
   ] },
-  { id: 'june-linen', who: 'june', them: ['weight_shift', 'smile'], say: 'I ironed this for an hour. Then I sat down. That was the whole outfit.', choices: [
-    c('listen', 'Tell me about it', 'It was my mum\'s tablecloth. You\'re the first person I\'ve told.'),
-    c('join', 'I\'ll sit down too', 'Now we\'re both wrinkled. That\'s much better.'),
-    c('tease', 'Very crumpled chic', 'Is it bad? You can say. No, don\'t say.'),
+  { id: 'june-linen', who: 'june', them: ['weight_shift', 'smile'], say: 'I made this outfit from my mum\'s old tablecloth. I was nervous about wearing it today.', choices: [
+    c('listen', 'Ask about the tablecloth', 'We used it for every birthday when I was small. Thank you for asking.'),
+    c('join', 'Offer to make one', 'You should! It\'s easier than it looks.'),
+    c('tease', 'Joke about the tablecloth', 'Oh. Does it look that bad? Maybe I should have worn something else.'),
   ] },
-  { id: 'june-quiet', who: 'june', them: ['think', 'calm'], say: 'I filmed a meadow for six minutes. My phone asked if I was still there.', choices: [
-    c('cheer', 'Post all of it', 'All six? There\'s a very good bee at minute four.'),
-    c('tease', 'Were you?', 'I thought so. Now I\'m not sure.'),
-    c('listen', 'What did you hear?', 'Nobody asks that. Wind, mostly. One cow with opinions.'),
+  { id: 'june-quiet', who: 'june', them: ['think', 'calm'], say: 'I want to post a quiet video of a meadow, but I\'m worried people will find it boring.', choices: [
+    c('cheer', 'Tell June to post', 'Maybe I will. I\'m still nervous about the comments.'),
+    c('tease', 'Joke that it\'s boring', 'That\'s what I was afraid of. I\'ll leave it.'),
+    c('listen', 'Ask about the meadow', 'I go there when I\'m stressed. Talking about it helps. I think I\'ll post it.'),
   ] },
 
   // ── Hugo: Blunt. Respects a fight, distrusts praise. ──
-  { id: 'hugo-park', who: 'harsh-critic', spots: ['park'], them: ['arms_crossed', 'bored'], say: 'One star. Too much sky. The duck was unprofessional.', choices: [
-    c('cheer', 'So well put', 'Flattery. Minus one star. You now owe the park.'),
-    c('argue', 'He\'s a five', 'A five! On what grounds? ...Fine. His left side is a four.'),
-    c('laugh', 'Laugh at the duck', 'Don\'t encourage him. He\'s looking over here now.'),
+  { id: 'hugo-park', who: 'harsh-critic', spots: ['park'], them: ['arms_crossed', 'bored'], say: 'I\'m reviewing this park. Two stars. There\'s nowhere decent to sit.', choices: [
+    c('cheer', 'Praise the review', 'You\'re just being nice. I\'d rather hear what you really think.'),
+    c('argue', 'Say it deserves more', 'For the trees? Hm. Fine, three stars. That was a good argument.'),
+    c('laugh', 'Laugh at the score', 'I\'m serious. Have you tried sitting on that bench?'),
   ] },
-  { id: 'hugo-cup', who: 'harsh-critic', them: ['think', 'bored'], say: 'I have reviewed your outfit. Silently. For eleven minutes.', choices: [
-    c('argue', 'Your coat is worse', 'Finally. An honest person. It is terrible. It was a gift.'),
-    c('listen', 'And the verdict?', 'Two stars. That is a compliment. Read my bio.'),
-    c('cheer', 'I love your honesty', 'Nobody loves it. That is how I know it works.'),
+  { id: 'hugo-cup', who: 'harsh-critic', them: ['think', 'bored'], say: 'People say my reviews are too harsh. I think I\'m just honest. What do you think?', choices: [
+    c('argue', 'Say they\'re too harsh', 'Thank you. You\'re the first person to say it to my face.'),
+    c('listen', 'Ask what people said', 'That I ruined someone\'s weekend. It was one review of one café.'),
+    c('cheer', 'Say they\'re perfect', 'Nobody\'s reviews are perfect. Don\'t just say what I want to hear.'),
   ] },
-  { id: 'hugo-low', who: 'harsh-critic', low: true, them: ['hands_in_pockets', 'upset'], say: 'The café on my street closed. I gave it two stars once. It was a five.', choices: [
-    c('argue', 'You can fix that', 'It\'s closed. You can\'t argue with a shutter. I tried.'),
-    c('tease', 'You went soft', 'And you went quiet a second too late.'),
-    c('listen', 'What did you order?', 'Toast. Every day. They cut it into triangles for me.'),
+  { id: 'hugo-low', who: 'harsh-critic', low: true, them: ['hands_in_pockets', 'upset'], say: 'The café on my street closed. I gave it two stars once, and now I feel awful.', choices: [
+    c('argue', 'Tell Hugo it\'s fine', 'Maybe. I still wish I\'d written something kinder.'),
+    c('tease', 'Joke about the review', 'I\'m not in the mood for jokes about it.'),
+    c('listen', 'Ask about the café', 'I had breakfast there every day. They knew my order. Thanks for asking.'),
   ] },
 
   // ── Nova: Cocky. Spar, but don't tag along. ──
-  { id: 'nova-loss', who: 'nova', them: ['chin_up', 'smug'], say: 'Nine hours. Zero wins. Technically nobody has ever lost better.', choices: [
-    c('join', 'Let\'s team up', 'My chair has a waiting list. You\'re on it. Near the end.'),
-    c('listen', 'That sounds hard', 'It was content. Please don\'t make it a feeling.'),
-    c('tease', 'My gran won once', 'Bring her. I\'m serious. I want to lose to her live.'),
+  { id: 'nova-loss', who: 'nova', them: ['chin_up', 'smug'], say: 'I streamed for nine hours last night and lost every single game. People still watched!', choices: [
+    c('join', 'Offer to play together', 'With me? No offence, but I do better on my own.'),
+    c('listen', 'Ask about the stream', 'It\'s fine. The viewers liked it, so I\'m not too bothered.'),
+    c('tease', 'Tease the losing streak', 'Ha! Nobody else dares to say that to me. I like it.'),
   ] },
-  { id: 'nova-fan', who: 'nova', them: ['shades_down', 'smug'], say: 'Someone just took a photo of me. Act normal. Act like you\'re my assistant.', choices: [
-    c('tease', 'They want the lamp', 'The LAMP? ...It is a nice lamp. I hate that. Good one.'),
-    c('cheer', 'You\'re so famous', 'I know. Say it with less eye contact.'),
-    c('join', 'Get in the photo', 'Rule one of my photos: it is a photo of me.'),
+  { id: 'nova-fan', who: 'nova', them: ['shades_down', 'smug'], say: 'Someone over there just took a photo of me. How do I look?', choices: [
+    c('tease', 'Joke about messy hair', 'Ha! It is not messy. Okay, let me check. You\'re funny.'),
+    c('cheer', 'Say you look great', 'I know, but thanks for saying it.'),
+    c('join', 'Get in the photo', 'Um, they wanted a photo of me. Maybe ask first next time.'),
   ] },
-  { id: 'nova-low', who: 'nova', low: true, them: ['hand_on_neck', 'upset'], say: 'I turned the camera off last night and just sat there. It was so quiet.', choices: [
-    c('tease', 'Zero viewers?', 'Wow. Yeah. Zero. That was the point.'),
-    c('listen', 'Do you want quiet?', 'Sometimes. Don\'t clip that. ...Thanks for not clipping that.'),
-    c('argue', 'Take a day off', 'You sound like my mum. She\'s usually right. Annoying.'),
+  { id: 'nova-low', who: 'nova', low: true, them: ['hand_on_neck', 'upset'], say: 'I turned my stream off last night and felt really lonely. I don\'t tell people that.', choices: [
+    c('tease', 'Joke about zero viewers', 'Wow. Okay. I was trying to be honest with you.'),
+    c('listen', 'Ask about it', 'Thousands of people watch me, then it\'s just quiet. Thanks for asking.'),
+    c('argue', 'Suggest a day off', 'You\'re probably right. My mum says the same thing.'),
   ] },
 
   // ── Everyone else, by personality (ADR-090): two or three each. ──
-  { id: 'hype-stairs', kind: 'Hype', them: ['arms_up', 'delighted'], say: 'Those stairs! We are running up them! Then we find out what is up there!', choices: [
-    c('join', 'Race you', 'A tie! There was nothing up here! It was BRILLIANT!'),
-    c('argue', 'There\'s a lift', 'A lift. Sure. Lifts are fine. For some people.'),
-    c('tease', 'You\'re out of breath', 'I am not. This is. How I. Talk.'),
+  { id: 'hype-stairs', kind: 'Hype', them: ['arms_up', 'delighted'], say: 'I\'ve been sitting down all day! Race me to the end of the street!', choices: [
+    c('join', 'Race them', 'That was so fun! You\'re fast! I can\'t breathe!'),
+    c('argue', 'Say you\'d rather walk', 'Oh. Okay. We can walk. That\'s fine.'),
+    c('tease', 'Joke that they\'ll lose', 'Ha! You\'re probably right, I\'m so unfit!'),
   ] },
-  { id: 'hype-plan', kind: 'Hype', them: ['show_product', 'happy'], say: 'I made us matching badges. They say "TEAM". That is as far as I got.', choices: [
-    c('argue', 'Team what?', 'I did not think you would ask. I will take them back.'),
-    c('cheer', 'I love badges', 'I have forty more! I may have a problem!'),
-    c('join', 'Pin mine on', 'TEAM! We are a TEAM! What do teams DO?'),
+  { id: 'hype-plan', kind: 'Hype', them: ['show_product', 'happy'], say: 'I made us matching bracelets! I got a bit excited. Will you wear yours?', choices: [
+    c('argue', 'Say it\'s too much', 'Oh. No, that\'s fair. I\'ll keep them at home.'),
+    c('cheer', 'Say you love them', 'Yay! I was up until two making them!'),
+    c('join', 'Put yours on', 'We match! I\'m never taking mine off!'),
   ] },
-  { id: 'proud-door', kind: 'Proud', spots: ['coffee', 'dinner', 'arcade'], them: ['chin_up', 'smug'], say: 'The doorman stood up when I walked in. He was going home, but still.', choices: [
-    c('laugh', 'He was going home!', 'I included that for honesty. I regret it.'),
-    c('cheer', 'He felt it', 'He did. You could see it in his coat.'),
-    c('listen', 'Does he always?', 'Often enough. Once. Today.'),
+  { id: 'proud-door', kind: 'Proud', spots: ['coffee', 'dinner', 'arcade'], them: ['chin_up', 'smug'], say: 'Someone at the door knew me from my posts. That\'s never happened to me before.', choices: [
+    c('laugh', 'Laugh about it', 'I was proud of that. I wish I hadn\'t told you.'),
+    c('cheer', 'Congratulate them', 'Thank you. It feels good when people notice my work.'),
+    c('listen', 'Ask what they said', 'Just that they liked my last post. It was a short chat.'),
   ] },
-  { id: 'proud-shoe', kind: 'Proud', them: ['model_stand', 'calm'], say: 'I have been standing like this for six minutes. Say something about the shoes.', choices: [
-    c('cheer', 'Perfect shoes', 'Thank you. I can sit down now. My foot is asleep.'),
-    c('argue', 'They\'re a bit big', 'They are Italian. They have room for ambition.'),
-    c('laugh', 'Six minutes?!', 'Seven, now. I am never telling you things again.'),
+  { id: 'proud-shoe', kind: 'Proud', them: ['model_stand', 'calm'], say: 'I bought these shoes for a photo shoot. Do they work with the rest of my outfit?', choices: [
+    c('cheer', 'Say they look perfect', 'Thank you. I spent a whole week choosing them.'),
+    c('argue', 'Say they don\'t match', 'Hm. I don\'t agree, but I\'ll think about it.'),
+    c('laugh', 'Laugh at the shoes', 'I asked you a serious question. Never mind.'),
   ] },
-  { id: 'chaos-hat', kind: 'Chaotic', them: ['hat_tip', 'delighted'], say: 'I swapped hats with a man at the bus stop. He seemed relieved. Should I be worried?', choices: [
-    c('laugh', 'It\'s moving', 'It IS moving. We are naming it. We are naming it NOW.'),
-    c('listen', 'Did he say why?', 'You sound like the police. In a nice way. In a bad way.'),
-    c('join', 'I want one', 'Next bus is in nine minutes. Bring something to trade.'),
+  { id: 'chaos-hat', kind: 'Chaotic', them: ['hat_tip', 'delighted'], say: 'I swapped hats with a stranger at the bus stop. I think I got the better one!', choices: [
+    c('laugh', 'Laugh about it', 'I know! They looked so happy with mine, too!'),
+    c('listen', 'Ask why', 'I don\'t know, it was just a bit of fun. Does it need a reason?'),
+    c('join', 'Ask to swap too', 'Not a chance. I only just got this one!'),
   ] },
-  { id: 'chaos-spoon', kind: 'Chaotic', spots: ['coffee', 'dinner'], them: ['point', 'smug'], say: 'Bet you I can balance this spoon on anyone in here. Pick someone. Not him. He bites.', choices: [
-    c('listen', 'How do you know?', 'We have history. Now it is sad. You made the spoon sad.'),
-    c('tease', 'Balance it on you', 'I have had one there since Tuesday. Nobody said.'),
-    c('laugh', 'He bites?!', 'Once! It was my fault! I was dressed as a sandwich!'),
+  { id: 'chaos-spoon', kind: 'Chaotic', spots: ['coffee', 'dinner'], them: ['point', 'smug'], say: 'I told the waiter it\'s my birthday so we\'d get free cake. It isn\'t. Act normal!', choices: [
+    c('listen', 'Ask if that\'s okay', 'Now I feel guilty. It was only meant to be a bit of fun.'),
+    c('tease', 'Threaten to tell', 'You wouldn\'t! Okay, you can have the bigger half.'),
+    c('laugh', 'Try not to laugh', 'Stop, you\'re setting me off too! They\'re coming over!'),
   ] },
-  { id: 'gentle-snail', kind: 'Gentle', spots: ['park', 'picnic'], them: ['think', 'smile'], say: 'Wait. There is a snail on the path. Can we go at his speed, just for a bit?', choices: [
-    c('listen', 'Where\'s he going?', 'The wall, I think. He told me with his whole body.'),
-    c('tease', 'We\'ll be ages', 'Oh. We can go. He will be alright. Probably.'),
-    c('join', 'Walk like a snail', 'You are very good at this. Slower. There.'),
+  { id: 'gentle-snail', kind: 'Gentle', spots: ['park', 'picnic'], them: ['think', 'smile'], say: 'Can we slow down a bit? I\'ve had a busy week, and it\'s nice just being here.', choices: [
+    c('listen', 'Ask about the week', 'Too many deadlines. It helps to tell someone. Thank you.'),
+    c('tease', 'Joke about being slow', 'Sorry. We can go faster if you\'re bored.'),
+    c('join', 'Slow down too', 'Thanks. I don\'t often get to do this.'),
   ] },
-  { id: 'gentle-letter', kind: 'Gentle', them: ['read', 'calm'], say: 'I still write letters to my old teacher. I never know how to end them.', choices: [
-    c('listen', 'What\'s in them?', 'Small things. She liked those. I will tell her you asked.'),
-    c('cheer', 'She must love them', 'I hope so. She corrects them and sends them back.'),
-    c('tease', 'Try a phone', 'Yes. I suppose that is quicker.'),
+  { id: 'gentle-letter', kind: 'Gentle', them: ['read', 'calm'], say: 'I\'m writing to thank my old teacher, but everything I write sounds silly.', choices: [
+    c('listen', 'Ask about the teacher', 'She was the first person who liked my work. I\'ll write that. Thank you.'),
+    c('cheer', 'Say she\'ll love it', 'I hope so. I\'ve rewritten it three times.'),
+    c('tease', 'Joke about writing letters', 'I know it\'s old-fashioned. Maybe I won\'t send it.'),
   ] },
-  { id: 'blunt-sign', kind: 'Blunt', them: ['arms_crossed', 'bored'], say: 'That sign says "best in town". It is the only one in town. That is not a win.', choices: [
-    c('argue', 'Technically it is', 'Technically. Hm. I hate that. Good. Carry on.'),
-    c('cheer', 'You\'re so right', 'I know I am. I wanted a conversation, not a nod.'),
-    c('laugh', 'Tell them that', 'I did. I am not allowed back in there.'),
+  { id: 'blunt-sign', kind: 'Blunt', them: ['arms_crossed', 'bored'], say: 'That sign says "best coffee in town". It\'s not even the best on this street.', choices: [
+    c('argue', 'Say it\'s good coffee', 'Really? Tell me why. I like that you don\'t just agree with me.'),
+    c('cheer', 'Say you completely agree', 'Have you even tried it? You don\'t have to agree with everything I say.'),
+    c('laugh', 'Laugh at the sign', 'I told the owner the same thing once. It didn\'t go well.'),
   ] },
-  { id: 'blunt-haircut', kind: 'Blunt', them: ['hand_on_neck', 'calm'], say: 'I told my cousin the haircut was a mistake. She asked. Apparently you are meant to lie.', choices: [
-    c('cheer', 'You did great', 'I made her cry at a wedding. Think before you clap.'),
-    c('argue', 'You could have waited', 'Until when? It grows? ... Until it grows. Fine. Point to you.'),
-    c('listen', 'Was it her wedding?', 'It was. I see now why that matters.'),
+  { id: 'blunt-haircut', kind: 'Blunt', them: ['hand_on_neck', 'calm'], say: 'My cousin asked if I liked their haircut and I said no. Now they won\'t talk to me.', choices: [
+    c('cheer', 'Say you did well', 'I upset my cousin. I don\'t think I did well.'),
+    c('argue', 'Say that was harsh', 'Yeah. I could have been kinder. Thanks for telling me straight.'),
+    c('listen', 'Ask what happened next', 'They went home early. I should probably call.'),
   ] },
-  { id: 'cocky-window', kind: 'Cocky', them: ['collar', 'smug'], say: 'See that? Someone just took a photo of me. Act natural. More natural. Like me.', choices: [
-    c('tease', 'That was a pigeon', 'A pigeon with TASTE. Careful. I nearly laughed.'),
-    c('join', 'Pose together', 'It was a solo shot. You are in my light.'),
-    c('listen', 'Does it bother you?', 'Bother me? I moved so they could get my jaw.'),
+  { id: 'cocky-window', kind: 'Cocky', them: ['collar', 'smug'], say: 'A photographer stopped me on the way here and asked for a picture. Not surprised.', choices: [
+    c('tease', 'Tease them about it', 'Ha! Okay, I walked past twice so they\'d notice. You got me.'),
+    c('join', 'Ask for one together', 'They asked for me, not us. Get your own photographer.'),
+    c('listen', 'Ask how it went', 'Good. They took about thirty. I look great in most of them.'),
   ] },
-  { id: 'cocky-arm', kind: 'Cocky', them: ['flex', 'smug'], say: 'Arm wrestle. Loser buys. I should tell you I have never lost. I have also never done it.', choices: [
-    c('join', 'You\'re on', 'That was a warm-up. Doesn\'t count. My elbow slipped.'),
-    c('tease', 'With that arm?', 'Ha! This is the DISPLAY arm. Okay. You are fun.'),
-    c('argue', 'That\'s not a record', 'Zero losses. Look it up. It is maths.'),
+  { id: 'cocky-arm', kind: 'Cocky', them: ['flex', 'smug'], say: 'I\'ve started going to the gym. Look at that arm. You can tell, right?', choices: [
+    c('join', 'Flex yours too', 'We were looking at my arm, you know.'),
+    c('tease', 'Say you can\'t tell', 'Ha! Rude. I\'ve been going for a whole week!'),
+    c('argue', 'Say it takes months', 'For other people, maybe. I\'m a fast learner.'),
   ] },
-  { id: 'shy-order', kind: 'Shy', spots: ['coffee', 'dinner'], them: ['hand_on_neck', 'upset'], say: 'They got my order wrong. It is fine. I did not want to say. I am allergic to it, a bit.', choices: [
-    c('join', 'We\'ll go together', 'You did the talking and I did the standing. We are a good team.'),
-    c('tease', 'Just ask them!', 'I know. I know. I will just look at it, then.'),
-    c('laugh', 'A bit?!', 'Only the outside. And the inside. It is a small sandwich.'),
+  { id: 'shy-order', kind: 'Shy', spots: ['coffee', 'dinner'], them: ['hand_on_neck', 'upset'], say: 'They gave me the wrong order. I don\'t really want to say anything, though.', choices: [
+    c('join', 'Go up together', 'Thank you. That was much easier with you there.'),
+    c('tease', 'Tease them about it', 'I know it\'s silly. I just hate making a fuss. Leave it.'),
+    c('laugh', 'Laugh about it', 'Ha, yeah. I\'ll just eat it. It doesn\'t look too bad.'),
   ] },
-  { id: 'shy-hum', kind: 'Shy', them: ['weight_shift', 'smile'], say: 'You were humming and I nearly joined in. That is... a big day for me.', choices: [
-    c('tease', 'Sing it, then', 'No. No no. I have never made a sound in my life.'),
-    c('join', 'Hum a bit louder', 'We hummed! With other people HERE! I need to sit down.'),
-    c('cheer', 'You should!', 'Maybe next year. I will practise in the car.'),
+  { id: 'shy-hum', kind: 'Shy', them: ['weight_shift', 'smile'], say: 'I love this song. I never sing in front of people, but I nearly did just now.', choices: [
+    c('tease', 'Tease them about it', 'Okay, now I\'m embarrassed. I shouldn\'t have said anything.'),
+    c('join', 'Sing it together', 'We actually did it! I\'ve never sung in front of anyone before!'),
+    c('cheer', 'Encourage them', 'Maybe one day. Thanks for saying so.'),
   ] },
-  { id: 'steady-watch', kind: 'Steady', them: ['think', 'calm'], say: 'This was my grandad\'s watch. It is four minutes slow. I have never fixed it.', choices: [
-    c('listen', 'Why not?', 'He was always four minutes late. I like that he still is.'),
-    c('laugh', 'So you\'re late too', 'I am never late. I count. Never mind.'),
-    c('argue', 'You should fix it', 'I could. I know how. That is not really the point.'),
+  { id: 'steady-watch', kind: 'Steady', them: ['think', 'calm'], say: 'This was my grandad\'s watch. It runs four minutes slow. I\'ve never had it fixed.', choices: [
+    c('listen', 'Ask about their grandad', 'He was always a bit late too. It reminds me of him. Thanks for asking.'),
+    c('laugh', 'Laugh about it', 'It\'s not really a joke to me. Never mind.'),
+    c('argue', 'Suggest fixing it', 'I could. I just like it the way he left it.'),
   ] },
-  { id: 'steady-bench', kind: 'Steady', spots: ['park', 'picnic'], them: ['hands_in_pockets', 'smile'], say: 'I fixed this bench last spring. Nobody asked. Nobody knows. It used to wobble.', choices: [
-    c('laugh', 'You FIXED a bench?', 'Someone had to. It is only a bench. Forget it.'),
-    c('cheer', 'A hero', 'Steady on. It was four screws.'),
-    c('listen', 'What made you?', 'An old couple use it on Sundays. I saw them wobble.'),
+  { id: 'steady-bench', kind: 'Steady', spots: ['park', 'picnic'], them: ['hands_in_pockets', 'smile'], say: 'I fixed this bench last spring. It used to wobble and nobody else was doing it.', choices: [
+    c('laugh', 'Laugh about it', 'It needed doing. I didn\'t think it was that funny.'),
+    c('cheer', 'Say that\'s lovely', 'Thanks. It only took an hour.'),
+    c('listen', 'Ask why', 'An older couple sit here every Sunday. I didn\'t want them to fall.'),
   ] },
 ];
 
