@@ -4,7 +4,8 @@
 //
 //   lines     – Brian's run when the step starts (at most 5, ~110 characters each)
 //   tips      – the TipStrip while the player does the thing; `at` names the pointer target it sits by
-//   pointer   – data-tut targets, in the order the pointer visits them
+//   pointer   – data-tut targets, in the order the pointer visits them. The deepest one on screen is lit; everything else is
+//               dark and can't be tapped (ADR-091), so start each list with a target that is always there (nav.…)
 //   after     – a run when the step is done (D1-5's "Stars = …", D1-8, D3-1)
 //   replies   – reply buttons on the run's last line
 //   done      – the signal that finishes the step (see SIGNALS in game/tutorial.ts)
@@ -60,17 +61,20 @@ export const TUTORIAL_STEPS: TutorialStep[] = [
   {
     id: 'd1.action', day: 1, title: 'Your day', done: 'open:action', pointer: ['nav.action'],
     lines: [{ text: 'Every day has four slots: Morning, Afternoon, Evening, Night. Everything you do eats one. Hit Action.' }],
+    tips: [{ at: 'nav.action', text: 'Action. This one.' }],
   },
   {
-    id: 'd1.firstPost', day: 1, title: 'Your first post', done: 'open:composer', pointer: ['action.content.photo'],
+    id: 'd1.firstPost', day: 1, title: 'Your first post', done: 'open:composer', pointer: ['nav.action', 'action.tab.content', 'action.content.photo'],
     lines: [{ text: 'Content makes posts. Posts make followers. Start with a Photo, it\'s one slot.' }],
-    tips: [{ at: 'action.content.photo', text: 'Photo. Tap it. Trust the process.' }],
+    tips: [{ at: 'nav.action', text: 'Open Action.' }, { at: 'action.tab.content', text: 'Content tab.' }, { at: 'action.content.photo', text: 'Photo. Tap it. Trust the process.' }],
   },
   {
     id: 'd1.composer', day: 1, title: 'Making a post', done: 'create',
-    pointer: ['composer.place', 'composer.pose', 'composer.face', 'composer.tone', 'composer.create'],
+    pointer: ['nav.action', 'action.tab.content', 'action.content.photo', 'composer.place', 'composer.pose', 'composer.face', 'composer.tone', 'composer.create'],
     lines: [],
     tips: [
+      { at: 'nav.action', text: 'Back to Action. That photo won\'t take itself.' },
+      { at: 'action.content.photo', text: 'Photo. This one.' },
       { at: 'composer.place', text: 'Where you shoot changes who sees it. Home\'s fine. The bakery smell is free branding.' },
       { at: 'composer.pose', text: 'Every card is a pose, and that\'s you doing it. Find your angle.' },
       { at: 'composer.face', text: 'Pick a face. Not the drowning one.' },
@@ -80,23 +84,31 @@ export const TUTORIAL_STEPS: TutorialStep[] = [
   },
   {
     id: 'd1.minigame', day: 1, title: 'The mini-game', done: 'result',
+    // Only seen after backing out of the mini-game: the way back in.
+    pointer: ['nav.action', 'action.tab.content', 'action.content.photo', 'composer.create'],
     lines: [{ text: 'Mini-game! Tap when it lines up. You can\'t fail, you just do better or worse. Like life.' }],
+    tips: [
+      { at: 'nav.action', text: 'Cold feet? Back to Action.' },
+      { at: 'action.content.photo', text: 'Photo. We\'re doing this.' },
+      { at: 'composer.create', text: 'Smash Create.' },
+    ],
     after: [{ text: 'Stars = how well it went. Auto-post skips the game for a bit less. No judgement. Some judgement.' }],
   },
   {
     id: 'd1.flaunt', day: 1, title: 'It\'s up', done: 'open:flaunt', pointer: ['nav.flaunt'],
     lines: [{ text: 'IT\'S UP. Go look! I liked it first, obviously. Day one fan.', face: 'delighted' }],
+    tips: [{ at: 'nav.flaunt', text: 'Flaunt. Your post is in there.' }],
   },
   {
-    id: 'd1.reading', day: 1, title: 'Reading Flaunt', done: 'close:flaunt', pointer: ['status.followers', 'panel.close'],
+    id: 'd1.reading', day: 1, title: 'Reading Flaunt', done: 'close:flaunt', pointer: ['nav.flaunt', 'panel.close'],
     lines: [{ text: 'Fans, haters and bots. You\'ll sort them out tonight.' }],
     tips: [
-      { at: 'status.followers', text: 'Followers: the big number. The one we\'re feeding.' },
+      { at: 'nav.flaunt', text: 'One more look. Flaunt.' },
       { at: 'panel.close', text: 'Seen enough? Close Flaunt up here.' },
     ],
   },
   {
-    id: 'd1.job', day: 1, title: 'Your first job', done: 'job', pointer: ['nav.action', 'action.tab.jobs', 'action.job.first'],
+    id: 'd1.job', day: 1, title: 'Your first job', done: 'job', pointer: ['nav.action', 'action.tab.jobs', 'action.job.first', 'action.job.go'],
     lines: [
       { text: 'Rent\'s free, I\'m not charging you. Food though? Food costs money.' },
       { text: 'Living costs come out every slot. Jobs pay. Posts mostly don\'t. Yet.' },
@@ -104,7 +116,8 @@ export const TUTORIAL_STEPS: TutorialStep[] = [
     tips: [
       { at: 'nav.action', text: 'Back to Action. We\'re getting you paid.' },
       { at: 'action.tab.jobs', text: 'Jobs tab. Not the temp agency though. You\'re… not on their list anymore.' },
-      { at: 'action.job.first', text: 'Manual plays a mini-game and pays a bit more. Automatic is quick.' },
+      { at: 'action.job.first', text: 'This one. They\'ll take anybody.' },
+      { at: 'action.job.go', text: 'Manual plays a mini-game and pays a bit more. Automatic is quick.' },
     ],
   },
   {
@@ -138,10 +151,11 @@ export const TUTORIAL_STEPS: TutorialStep[] = [
 
   // ── Day 2: the things that cost no slots ──
   {
-    id: 'd2.goals', day: 2, title: 'Goals', done: 'close:goals', pointer: ['status.goals', 'panel.close'],
+    id: 'd2.goals', day: 2, title: 'Goals', done: 'close:goals', pointer: ['status.menu', 'status.goals', 'panel.close'],
     lines: [{ text: 'Morning!! New thing: we have goals now. Very responsible of us.', face: 'happy' }],
     tips: [
-      { at: 'status.goals', text: 'Goals, up top. There\'s always a few to chase.' },
+      { at: 'status.menu', text: 'Goals live in the Menu.' },
+      { at: 'status.goals', text: 'Goals. Right here. There\'s always a few to chase.' },
       { at: 'panel.close', text: 'Got it? Close it, let\'s move.' },
     ],
   },
@@ -152,19 +166,20 @@ export const TUTORIAL_STEPS: TutorialStep[] = [
       { text: 'It\'s not cursed. Probably.', face: 'smug' },
     ],
     tips: [
-      { at: 'studio.character', text: 'Tap yourself to change. Yes, you.' },
+      { at: 'studio.character', text: 'Style. Time to get changed.' },
       { at: 'style.gift.slot', text: 'This one. Open it.' },
       { at: 'style.gift', text: 'THERE it is. Put it on.' },
       { at: 'style.wardrobe', text: 'Everything you own lives here. Buying happens at the shops.' },
     ],
   },
   {
-    id: 'd2.map', day: 2, title: 'The Map', done: 'close:store:clothing', pointer: ['nav.map', 'map.clothing'],
+    id: 'd2.map', day: 2, title: 'The Map', done: 'close:store:clothing', pointer: ['nav.map', 'map.clothing', 'map.chip.clothing', 'store.close'],
     lines: [{ text: 'Shops are on the Map. Just look, you don\'t have to buy anything.' }],
     tips: [
-      { at: 'nav.map', text: 'Map. Bottom bar.' },
+      { at: 'nav.map', text: 'Map. This one.' },
       { at: 'map.clothing', text: 'Clothing store. Window shopping is free.' },
-      { at: 'store.grades', text: 'Basic, Trendy, Designer… Designer is for later. MUCH later.' },
+      { at: 'map.chip.clothing', text: 'Clothes. Window shopping is free.' },
+      { at: 'store.close', text: 'Basic, Trendy, Designer… Designer is for later. MUCH later. Seen it? Close it.' },
     ],
   },
   {
@@ -184,29 +199,32 @@ export const TUTORIAL_STEPS: TutorialStep[] = [
     lines: [{ text: 'That\'s it for today. Slots are yours. Go wild (responsibly).' }],
   },
   {
-    id: 'd2.invite', day: 2, title: 'An invite', done: 'inviteReply', pointer: ['nav.flaunt', 'flaunt.tab.inbox', 'inbox.reply'],
+    id: 'd2.invite', day: 2, title: 'An invite', done: 'inviteReply', pointer: ['nav.flaunt', 'flaunt.tab.inbox', 'inbox.thread', 'inbox.reply'],
     lines: [],
     tips: [
       { at: 'nav.flaunt', text: 'I sent you something 👀 Open Flaunt.' },
       { at: 'flaunt.tab.inbox', text: 'Inbox. Right there.' },
+      { at: 'inbox.thread', text: 'That\'s me. Open it.' },
       { at: 'inbox.reply', text: 'Say yes. I mean, you can say no. Say yes.' },
     ],
   },
 
   // ── Day 3: hangouts, then let go ──
   {
-    id: 'd3.hangout', day: 3, title: 'Hanging out', done: 'hangout', pointer: ['nav.action', 'action.tab.hangouts', 'action.hangout.booked'],
+    id: 'd3.hangout', day: 3, title: 'Hanging out', done: 'hangout', pointer: ['nav.action', 'action.tab.hangouts', 'action.hangout.booked', 'action.hangout.spot'],
     lines: [{ text: 'Hangouts: a slot with someone. No followers, it\'s life, not content. Bonds go up, Burnout goes down.' }],
     tips: [
       { at: 'nav.action', text: 'Action again.' },
       { at: 'action.tab.hangouts', text: 'Hangouts tab.' },
-      { at: 'action.hangout.booked', text: 'That\'s us! Park walk. Pastries are on me.' },
+      { at: 'action.hangout.booked', text: 'There I am. Pick me.' },
+      { at: 'action.hangout.spot', text: 'That\'s us! Park walk. Pastries are on me.' },
     ],
     after: [{ text: 'See? Not everything has to be a post.', face: 'happy' }],
   },
   {
-    id: 'd3.notBooked', day: 3, title: 'Hanging out', done: 'open:hangouts',
+    id: 'd3.notBooked', day: 3, title: 'Hanging out', done: 'open:hangouts', pointer: ['nav.action', 'action.tab.hangouts'],
     lines: [{ text: 'Hangouts: a slot with someone. No followers, it\'s life, not content. Bonds go up, Burnout goes down.' }],
+    tips: [{ at: 'nav.action', text: 'Action again.' }, { at: 'action.tab.hangouts', text: 'Hangouts tab. Have a look.' }],
   },
   {
     id: 'd3.letGo', day: 3, title: 'On your own', done: 'run',
@@ -217,6 +235,9 @@ export const TUTORIAL_STEPS: TutorialStep[] = [
     lines: [],
   },
 ];
+
+/** Said when something else is in front of the step's target and has to be closed first. */
+export const CLOSE_FIRST = 'Close this first.';
 
 export function findTutorialStep(id: string): TutorialStep | undefined {
   return TUTORIAL_STEPS.find((s) => s.id === id);

@@ -15,7 +15,7 @@ export function menuSteps(musicOn: boolean): LoadStepId[] {
 
 /** What the game loader waits for: the story's pictures only before a new game's cold open. */
 export function gameSteps(kind: 'new' | 'continue', musicOn: boolean): LoadStepId[] {
-  return [...(musicOn ? ['music' as const] : []), 'scenes', ...(kind === 'new' ? ['story' as const] : []), 'room'];
+  return [...(musicOn ? ['music' as const] : []), 'scenes', ...(kind === 'new' ? ['story' as const] : []), 'room', 'games'];
 }
 
 /** A step that can't measure itself: eases towards creepMax, about two thirds of the way after its usual time. */
@@ -39,7 +39,12 @@ export function overall(steps: readonly StepStatus[], now: number): number {
   return steps.reduce((t, s) => t + LOAD_STEPS[s.id].weight * stepFraction(s, now), 0) / total;
 }
 
-/** The loader can end: every step done, or it has waited long enough (`timeoutMs` since it began). */
+/** The game loader can end: everything is here (the music may be late: it starts by itself when it arrives). */
+export function gameReady(steps: readonly StepStatus[], startedAt: number, now: number, timeoutMs: number): boolean {
+  return steps.every((s) => s.done || (s.id === 'music' && now - startedAt >= timeoutMs));
+}
+
+/** The menu loader can end: every step done, or it has waited long enough (`timeoutMs` since it began). */
 export function canFinish(steps: readonly StepStatus[], startedAt: number, now: number, timeoutMs: number): boolean {
   return steps.every((s) => s.done) || now - startedAt >= timeoutMs;
 }

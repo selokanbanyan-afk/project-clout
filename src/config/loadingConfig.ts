@@ -4,13 +4,14 @@
 //
 //   menu – before the title, once per page: fonts, the theme's
 //          background pictures, the title music. Ends on "Tap to start".
-//   game – after New Game or Continue: music, scenes, story, room.
+//   game – after New Game or Continue: music, scenes, story, room,
+//          games. It waits until all of it is really here (ADR-091).
 //
 // A step's bar creeps towards its share while the step works (most
 // steps can't say how far they are), then jumps to full when it is done.
 // ─────────────────────────────────────────────────────────────
 
-export type LoadStepId = 'look' | 'music' | 'scenes' | 'story' | 'room';
+export type LoadStepId = 'look' | 'music' | 'scenes' | 'story' | 'room' | 'games';
 
 /** weight: its part of the bar; expectMs: how long it usually takes on a phone on 4G (only paces the creep). */
 export const LOAD_STEPS: Record<LoadStepId, { weight: number; expectMs: number }> = {
@@ -19,17 +20,32 @@ export const LOAD_STEPS: Record<LoadStepId, { weight: number; expectMs: number }
   scenes: { weight: 4, expectMs: 4000 },
   story: { weight: 1, expectMs: 1200 },
   room: { weight: 2, expectMs: 1200 },
+  games: { weight: 2, expectMs: 2500 },
 };
 
 export const LOADING = {
   /** The menu loader shows "Tap to start" after this long even if something is still loading (ms). */
   menuTimeoutMs: 8000,
-  /** The game loader goes on after this long whatever is left (the game shows plain stages until the engine comes; ms). */
+  /** The game loader never opens a half-loaded game by itself. After this long it stops waiting for the music, and offers "Play anyway" for the rest (ms). */
   gameTimeoutMs: 25000,
+  /** About how big the scene engine is, unpacked (bytes): only moves the bar. */
+  engineBytes: 6_600_000,
   /** Once shown, the game loader stays at least this long, so it never flickers (ms, from its fade-in). */
   gameMinMs: 700,
   /** A creeping step never goes past this part of its share before it is really done. */
   creepMax: 0.9,
   /** How often the bar is redrawn (ms). */
   tickMs: 100,
+} as const;
+
+/** Downloads (utils/download.ts): how patient they are. */
+export const DOWNLOAD = {
+  /** No new bytes for this long: the request is dropped and asked again (ms). */
+  stallMs: 10000,
+  /** Waits between tries; the last one repeats until it works (ms). */
+  waitMs: [300, 1000, 2500, 5000] as readonly number[],
+  /** Files on their way at the same time. */
+  atOnce: 8,
+  /** How often a picture shown later (a shop's shelf) is asked for again. */
+  pictureTries: 6,
 } as const;

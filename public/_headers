@@ -5,3 +5,12 @@
   X-Content-Type-Options: nosniff
   Referrer-Policy: no-referrer
   X-Frame-Options: DENY
+
+# Pictures and fonts keep for an hour, then are checked again in the background (v0.9, ADR-091): a shop or
+# a theme seen once doesn't ask for every picture again. Code is always checked, so a new build is never mixed with an old one.
+/assets/ui/*
+  Cache-Control: public, max-age=3600, stale-while-revalidate=604800
+/places/*
+  Cache-Control: public, max-age=3600, stale-while-revalidate=604800
+/shops/*
+  Cache-Control: public, max-age=3600, stale-while-revalidate=604800

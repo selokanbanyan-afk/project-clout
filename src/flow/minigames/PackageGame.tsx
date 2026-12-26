@@ -39,7 +39,7 @@ import { kitWardrobe, rigCharacter } from '../../data/character';
 import { jobGrade } from '../../data/jobGrades';
 import type { LocationId } from '../../data/locations';
 import { getTier } from '../../game/selectors';
-import { PACKAGE_ART, PACKAGE_BACKDROP, PACKAGE_GAMES, PACKAGE_LEVEL_MAX, PACKAGE_PLACE, QUIET_AT_HOME, type BackdropPattern, type GameId } from '../../data/minigames';
+import { PACKAGE_BACKDROP, PACKAGE_GAMES, PACKAGE_LEVEL_MAX, PACKAGE_PLACE, QUIET_AT_HOME, type BackdropPattern, type GameId } from '../../data/minigames';
 import { findPerson, personCharacter } from '../../data/people';
 import type { GameState, OwnedPet } from '../../game/types';
 import { capture } from '../../world/capture';
@@ -47,7 +47,9 @@ import { playerPlace } from '../../world/PostPicture';
 import { playerOutfits } from '../../world/VideoPlayer';
 import { lightFor, loadScene, type PlaceSpec } from '../../world/scene';
 import { isTouch } from '../../utils/touch';
+import { download, inMemory } from '../../utils/download';
 import type { GameContext, GameProps } from './kit';
+import { PACKAGE_CSS, codeUrl, packageArt, packageScript } from './packageFiles';
 
 type PackageResult = { score: number; stars: number; [key: string]: unknown };
 type MountedGame = { stop(): void };
@@ -66,7 +68,7 @@ function hookPictures(): void {
   const core = win.MiniGames?.core;
   if (!core || core.ctBackdrops) return;
   const own = core.pic.bind(core);
-  core.pic = (name) => backdrops.get(name) ?? own(name);
+  core.pic = (name) => backdrops.get(name) ?? packageArt(name) ?? own(name);
   core.ctBackdrops = true;
 }
 
@@ -117,7 +119,7 @@ function token(name: string, fallback: string): string {
  * (shelf, counter, speech bubbles) are the busiest thing on screen.
  */
 async function patternBackdrop(pic: string, pattern: BackdropPattern): Promise<{ pic: string; url: string } | null> {
-  const own = await image(win.MG_ART?.[pic] ?? `${BASE}art/${pic}.png`).catch(() => null);
+  const own = await packageArt(pic)?.catch(() => null);
   const w = own?.naturalWidth || 440;
   const h = own?.naturalHeight || 216;
   const c = document.createElement('canvas');
@@ -159,29 +161,10 @@ async function patternBackdrop(pic: string, pattern: BackdropPattern): Promise<{
 /** The rig's own character (what the package draws) from a look and what is worn. */
 const rigLook = (c: RigCharacter) => toNeon(c).character;
 
-const BASE = `${import.meta.env.BASE_URL}minigames/`;
-/** Our own games in the package's style (safe to edit): public/minigames-ct/. */
-const OWN = `${import.meta.env.BASE_URL}minigames-ct/`;
-const loaded = new Map<string, Promise<void>>();
 const win = globalThis as unknown as { CTRig?: unknown; MiniGames?: MiniGamesGlobal; MG_ART?: Record<string, string> };
+/** How long a game may take to appear before the player may move on without it (ms). */
+const SLOW_MS = 9000;
 
-/** Loads a classic script once (later calls share the same promise). */
-function script(file: string, dir = BASE): Promise<void> {
-  const src = `${dir}src/${file}.js`;
-  let hit = loaded.get(src);
-  if (!hit) {
-    hit = new Promise<void>((ok, fail) => {
-      const tag = document.createElement('script');
-      tag.src = src;
-      tag.async = false;
-      tag.onload = () => ok();
-      tag.onerror = () => { loaded.delete(src); fail(new Error(`Could not load ${src}`)); };
-      document.head.append(tag);
-    });
-    loaded.set(src, hit);
-  }
-  return hit;
-}
 
 /**
  * The package's styles go inside a shadow root with the game, not on the page: its class names (.game,
@@ -193,11 +176,11 @@ function isolate(outer: HTMLElement): HTMLElement {
   root.replaceChildren();
   const link = document.createElement('link');
   link.rel = 'stylesheet';
-  link.href = `${BASE}minigames.css`;
+  link.href = inMemory(PACKAGE_CSS[0]) ?? PACKAGE_CSS[0];
   // Our own games' few extra rules, all under .mg-host .ct-… (nothing the package uses).
   const own = document.createElement('link');
   own.rel = 'stylesheet';
-  own.href = `${OWN}minigames-ct.css`;
+  own.href = inMemory(PACKAGE_CSS[1]) ?? PACKAGE_CSS[1];
   const host = document.createElement('div');
   host.className = 'mg-host';
   root.append(link, own, host);
@@ -340,7 +323,7 @@ function editedGame(game: GameId): Promise<PackageGameApi | null> {
       const edits = LOAD_EDITS[game];
       const mg = win.MiniGames;
       if (!entry || !edits || !mg) return null;
-      let code = await (await fetch(`${BASE}src/${entry.file}.js`)).text();
+      let code = await (await fetch(await download(codeUrl(entry.file)))).text();
       for (const [from, to] of edits) {
         if (code.split(from).length !== 2) return null;
         code = code.replace(from, to);
@@ -372,14 +355,13 @@ export async function loadPackageGame(game: GameId): Promise<PackageGameApi> {
   if (!entry) throw new Error(`${game} is not a package game`);
   // The package draws with window.CTRig: the game's own copy (the same file the package was built with).
   win.CTRig ??= CT;
-  // Its pictures are served from public/minigames/art/.
-  win.MG_ART ??= Object.fromEntries(PACKAGE_ART.map((name) => [name, `${BASE}art/${name}.png`]));
-  await script('core');
+  await packageScript('core');
   hookPictures();
-  await script('props');
-  await script('art', OWN); // our drawing kit, and its small fixes to the package's props (ADR-072)
-  if (entry.own) await script('kit', OWN); // the shared frame of our own games
-  await script(entry.file, entry.own ? OWN : BASE);
+  await packageScript('props');
+  await packageScript('art', true); // our drawing kit, and its small fixes to the package's props (ADR-072)
+  if (entry.own) await packageScript('kit', true); // the shared frame of our own games
+  await packageScript(entry.file, entry.own);
+  await Promise.all(PACKAGE_CSS.map(download));
   // Silkscreen is drawn inside some canvases: wait for it (the game already self-hosts it).
   await Promise.all(['400', '700'].map((w) => document.fonts?.load(`${w} 10px Silkscreen`).catch(() => undefined)));
   const api = win.MiniGames?.[entry.global];
@@ -403,11 +385,15 @@ export function packageGame(game: GameId) {
     const doneRef = useRef(done);
     doneRef.current = done;
     const [error, setError] = useState<string | null>(null);
+    /** "Try again" starts the game over from here. */
+    const [attempt, setAttempt] = useState(0);
+    const [slow, setSlow] = useState(false);
 
     useEffect(() => {
       let mounted: MountedGame | null = null;
       let alive = true;
       let unfit = () => {};
+      const late = window.setTimeout(() => setSlow(true), SLOW_MS);
       const quiet = ctx.location === 'home' && QUIET_AT_HOME.includes(game);
       const comments = game === 'commentCheck' && ctx.comments?.length ? ctx.comments.map((c) => ({ kind: dutyKind(c), text: c.text, handle: c.author })) : undefined;
       const load = loadPackageGame(game).then(async (api) => (quiet || comments ? (await editedGame(game)) ?? api : api));
@@ -445,21 +431,29 @@ export function packageGame(game: GameId) {
         unfit = fitStage(host.current, target);
         // v0.9: the game is drawn: its placeholder gives way and the game fades in (motion-flow.css).
         host.current.dataset.ready = '1';
+        window.clearTimeout(late);
+        setSlow(false);
       }).catch((e: Error) => { if (alive) setError(e.message); });
-      return () => { alive = false; mounted?.stop(); unfit(); backdrops.clear(); };
+      return () => { alive = false; window.clearTimeout(late); mounted?.stop(); unfit(); backdrops.clear(); };
       // Mounted once per round: the package keeps its own state.
       // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, []);
+    }, [attempt]);
 
     if (error) {
       return (
         <div className="mg-intro">
-          <p>The mini-game could not load ({error}).</p>
-          <button type="button" className="btn pri" onClick={() => doneRef.current(0.5)}>Continue with an average result</button>
+          <p title={error}>The mini-game could not load.</p>
+          <button type="button" className="btn pri" onClick={() => { setError(null); setAttempt(attempt + 1); }}>Try again</button>
+          <button type="button" className="btn" onClick={() => doneRef.current(0.5)}>Skip · average result</button>
         </div>
       );
     }
-    return <div ref={host} className="mg-package" />;
+    return (
+      <>
+        <div ref={host} className="mg-package" />
+        {slow && <div className="mg-intro" role="status"><p>Slow connection. Still loading…</p><button type="button" className="btn" onClick={() => doneRef.current(0.5)}>Skip · average result</button></div>}
+      </>
+    );
   };
 }
 

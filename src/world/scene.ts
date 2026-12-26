@@ -38,6 +38,7 @@
 import { useEffect, useState } from 'react';
 import { CT } from '../character/characterAssets';
 import { HOME_MOODS, type HomeLook } from '../data/homes';
+import { forget, runScript } from '../utils/download';
 import { registerOwnPlaces } from './places';
 
 /* The engine's own objects: kept loose on purpose (they belong to the package). */
@@ -116,21 +117,17 @@ function retryLater(): void {
   document.addEventListener('visibilitychange', again);
 }
 
-function fetchScene(): Promise<SceneApi> {
-  return new Promise((resolve, reject) => {
-    const tag = document.createElement('script');
-    tag.src = `${import.meta.env.BASE_URL}scene/ct-scene.js`;
-    tag.async = true;
-    tag.onload = () => {
-      const api = (globalThis as any).CTScene as SceneApi | undefined;
-      if (!api) { reject(new Error('Scene engine did not start')); return; }
-      api.RE.ramps((api as any).RAMPS);
-      registerOwnPlaces(api as any); // our places (the factory) join the engine's list: places/index.ts
-      resolve(api);
-    };
-    tag.onerror = () => { tag.remove(); reject(new Error('Scene engine failed to load')); };
-    document.head.appendChild(tag);
-  });
+/** The engine's file. The download asks again by itself when it fails or stalls (utils/download.ts). */
+export const ENGINE_URL = `${import.meta.env.BASE_URL}scene/ct-scene.js`;
+
+async function fetchScene(): Promise<SceneApi> {
+  await runScript(ENGINE_URL);
+  forget(ENGINE_URL); // it has run: its 6.6 MB needn't stay
+  const api = (globalThis as any).CTScene as SceneApi | undefined;
+  if (!api) throw new Error('Scene engine did not start');
+  api.RE.ramps((api as any).RAMPS);
+  registerOwnPlaces(api as any); // our places (the factory) join the engine's list: places/index.ts
+  return api;
 }
 
 /** The engine's time of day (preview 17): 0 Morning, 1 Afternoon, 2 Evening, 3 Night. */

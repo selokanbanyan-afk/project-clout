@@ -1061,7 +1061,7 @@ export function tutorialSignal(signal: string): void {
   updateState((state) => applyTutorialSignal(state, signal));
 }
 
-/** Show Brian's tips (Settings › Guide), or stop them ("Skip tips"). The story plays either way. */
+/** Show Brian's tips (Settings › Guide), or stop them ("Skip tutorial"). The story plays either way. */
 export function setTutorialTips(on: boolean): void {
   updateState((state) => ({ ...state, tutorial: { ...state.tutorial, tips: on, after: on ? state.tutorial.after : undefined } }));
 }

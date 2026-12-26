@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { LOADING } from '../config/loadingConfig';
-import { canFinish, creep, gameSteps, menuSteps, overall, stepFraction, type StepStatus } from './loadProgress';
+import { canFinish, creep, gameReady, gameSteps, menuSteps, overall, stepFraction, type StepStatus } from './loadProgress';
 
 describe('loading progress', () => {
   it('the menu loader waits for the title music only when music can be heard', () => {
@@ -9,9 +9,9 @@ describe('loading progress', () => {
   });
 
   it('the game loader: the story only before a new game; no music step with music off', () => {
-    expect(gameSteps('new', true)).toEqual(['music', 'scenes', 'story', 'room']);
-    expect(gameSteps('continue', true)).toEqual(['music', 'scenes', 'room']);
-    expect(gameSteps('continue', false)).toEqual(['scenes', 'room']);
+    expect(gameSteps('new', true)).toEqual(['music', 'scenes', 'story', 'room', 'games']);
+    expect(gameSteps('continue', true)).toEqual(['music', 'scenes', 'room', 'games']);
+    expect(gameSteps('continue', false)).toEqual(['scenes', 'room', 'games']);
   });
 
   it('a step creeps but never reaches full until it is done', () => {
@@ -32,7 +32,15 @@ describe('loading progress', () => {
     expect(overall([], 0)).toBe(1);
   });
 
-  it('never stuck: it can end after the timeout even with steps left', () => {
+  it('the game never opens half loaded: only the music may be late', () => {
+    const left = (id: StepStatus['id']): StepStatus[] => [{ id, done: false, since: 0 }, { id: 'room', done: true, since: 0 }];
+    expect(gameReady(left('scenes'), 0, 1e9, 5000)).toBe(false);
+    expect(gameReady(left('games'), 0, 1e9, 5000)).toBe(false);
+    expect(gameReady(left('music'), 0, 4999, 5000)).toBe(false);
+    expect(gameReady(left('music'), 0, 5000, 5000)).toBe(true);
+  });
+
+  it('the menu is never stuck: it can end after the timeout even with steps left', () => {
     const steps: StepStatus[] = [{ id: 'scenes', done: false, since: 0 }];
     expect(canFinish(steps, 0, 1000, 5000)).toBe(false);
     expect(canFinish(steps, 0, 5000, 5000)).toBe(true);

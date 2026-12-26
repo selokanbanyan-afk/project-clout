@@ -10,6 +10,7 @@ import { startUiSettings } from './app/uiSettings';
 import { startAudio } from './audio/director';
 import { installSmoothIcons } from './components/smoothIcons';
 import { startSaving } from './game/save';
+import { mendPictures } from './utils/download';
 import './styles/tokens.css';
 import './styles/base.css';
 // M9: the E · Y2K Netspace skin. Loaded LAST, after every component stylesheet
@@ -34,6 +35,8 @@ startSaving();
 // Theme and background motion (stored outside the save).
 startUiSettings();
 installSmoothIcons();
+// A picture whose download fails is asked for again (v0.9, ADR-091).
+mendPictures();
 // Sound effects (v0.9, ADR-068): unlocked by the first tap; settings are outside the save.
 startAudio();
 

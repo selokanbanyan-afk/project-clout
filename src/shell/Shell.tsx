@@ -28,6 +28,7 @@ import { Icon, type IconName } from '../components/Icon';
 import { DAYS_PER_SEASON, HEAT_BANDS, HEAT_MAX, TROUBLE_TYPES } from '../config/gameConfig';
 import { findHome } from '../data/homes';
 import { calendar, getFollowers, getHeat, getHeatBand, getTier, haterShare, royalties, tierFor, tierProgress } from '../game/selectors';
+import { tutorialActive } from '../game/tutorial';
 import type { GameState } from '../game/types';
 import { formatCompact, formatMoney, formatMoneyChange, formatNumber, formatPercent } from '../utils/format';
 import { dueTonight, livingCostsToday } from './cashLedger';
@@ -299,7 +300,7 @@ export function Hud({ request, onOpen, onOpenDetail = onOpen, menuOpen, onMenu }
           <span className="gl">Goals</span>
           {waiting > 0 && <span className="rdy">{waiting} message</span>}
         </button>
-        <button type="button" className="menu" aria-haspopup="dialog" aria-expanded={menuOpen} onClick={onMenu}>
+        <button type="button" className="menu" data-tut="status.menu" aria-haspopup="dialog" aria-expanded={menuOpen} onClick={onMenu}>
           <i />Menu{waiting > 0 && <span className="dotg" aria-label="A goal message is waiting" />}
         </button>
       </section>
@@ -324,7 +325,9 @@ export function MenuSheet({ onOpen, close, leaving }: { onOpen: Open; close: () 
     return () => window.removeEventListener('keydown', onKey, true);
   }, [close, leaving]);
   // A page opened from the Menu shows "‹ Menu": Back, X and Escape bring the Menu back.
-  const go = (r: PanelRequest) => { close(); onOpen({ ...r, from: 'menu' }); };
+  // (Not while Brian shows the way: the Menu would only be in front of his next step.)
+  const guided = state.tutorial.tips && tutorialActive(state);
+  const go = (r: PanelRequest) => { close(); onOpen(guided ? r : { ...r, from: 'menu' }); };
   const theme = THEMES.find((t) => t.id === ui.theme)?.name;
   const motion = MOTION_OPTIONS.find((m) => m.id === ui.motion)?.name;
 
@@ -334,7 +337,7 @@ export function MenuSheet({ onOpen, close, leaving }: { onOpen: Open; close: () 
     <section className="panel win half menu-sheet" aria-label="Menu" data-leaving={leaving || undefined} inert={leaving || undefined}>
       <header className="wh">
         <h2>Menu</h2>
-        <button type="button" className="x" onClick={close} aria-label="Close" />
+        <button type="button" className="x" data-tut="menu.close" onClick={close} aria-label="Close" />
       </header>
       <div className="wb" style={{ gap: 6 }}>
         <button type="button" className="mrow" onClick={() => go({ id: 'profile' })}>

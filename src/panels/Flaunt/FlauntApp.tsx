@@ -131,7 +131,7 @@ function Messages({ onOpenThread }: { onOpenThread: (from: string) => void }) {
   if (!list.length) return <Empty title="No messages yet" line="Creators write to you here. You answer by picking a reply." />;
   return (
     <div className="fz-list">
-      {list.map((t) => <Row key={t.from} pic={<PersonPic id={t.from} />} title={findCreator(t.from)?.handle ?? t.from} sub={t.last.answer ?? t.last.text} tone={t.unread ? 'new' : undefined} onOpen={() => onOpenThread(t.from)} end={<span className="fz-state">{t.unread && <i aria-label="Unread" />}Day {t.last.day}</span>} />)}
+      {list.map((t) => <Row key={t.from} tut={t.last.kind === 'tutorialInvite' && !t.last.picked ? 'inbox.thread' : undefined} pic={<PersonPic id={t.from} />} title={findCreator(t.from)?.handle ?? t.from} sub={t.last.answer ?? t.last.text} tone={t.unread ? 'new' : undefined} onOpen={() => onOpenThread(t.from)} end={<span className="fz-state">{t.unread && <i aria-label="Unread" />}Day {t.last.day}</span>} />)}
     </div>
   );
 }

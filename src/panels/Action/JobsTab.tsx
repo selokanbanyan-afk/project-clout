@@ -97,7 +97,7 @@ function JobDetail({ job, onBack, onCommitted }: { job: JobDef; onBack: () => vo
         )}
         {noSlots && !locked && <p className="action-notice small">Not enough slots left today.</p>}
       </div>
-      <ActionButtons miniGame={job.miniGame} disabled={Boolean(locked) || noSlots} onManual={() => commit('manual')} onAuto={() => commit('auto')} />
+      <div data-tut="action.job.go"><ActionButtons miniGame={job.miniGame} disabled={Boolean(locked) || noSlots} onManual={() => commit('manual')} onAuto={() => commit('auto')} /></div>
     </>
   );
 }

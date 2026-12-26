@@ -16,7 +16,7 @@
 // stream. What it gives the game: the D1-8 story card, the scripted first
 // comments, the day-2 gift, Brian's invite (D2-6), and the copies of Brian's
 // runs in his Inbox thread. With Brian's tips off the story still plays (the
-// card, the invite, the chapter card); only the pop-ups, pointers and lock go.
+// card, the invite, the chapter card); only the pop-ups, pointers and the dark go.
 // ─────────────────────────────────────────────────────────────
 
 import { findAction } from '../data/actions';
@@ -44,11 +44,6 @@ export function currentStep(state: GameState) {
 /** The day a step shows on. Chapter 1's card comes after day 3's tally, so on day 4's morning. */
 function stepDay(id: TutorialStepId): number {
   return id === 'd3.chapter' ? 4 : findTutorialStep(id)!.day;
-}
-
-/** The lock before the first post (plan, Locks): only the Photo row, the Studio and the Today card. Tips on only. */
-export function firstPostLock(state: GameState): boolean {
-  return tutorialActive(state) && state.tutorial.tips && state.player.day === 1 && !state.story.firstPost;
 }
 
 /** Is Brian saying something, or about to (a run of lines not read yet, or the chapter card)? Other things wait their turn. */

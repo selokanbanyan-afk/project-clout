@@ -80,6 +80,7 @@
   --color-world-room: #0B1A4A;          /* the mat behind the room */
   --room-aspect: 4 / 3;
   --room-max-width: 960px;
+  --color-tutorial-dark: rgba(6, 8, 24, 0.74); /* everything but the tutorial's next step */
   --color-scrim: rgba(11, 26, 74, 0.62);
   --color-backdrop: #A9B9F2;            /* solid backdrop behind full-screen panels */
 

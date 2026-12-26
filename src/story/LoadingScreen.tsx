@@ -12,14 +12,15 @@
 //   out over the title. A tap while it is still loading is remembered.
 // - GameLoader: after New Game or Continue from the title (the front
 //   'loading'): a phone charging, one icon per step (music, places,
-//   story, room) that lights up when it is ready, and one bar. It goes on
-//   by itself when all is ready, or after gameTimeoutMs.
+//   story, room, mini-games) that lights up when it is ready, and one bar.
+//   It goes on by itself when all of it is really here (ADR-091). After
+//   gameTimeoutMs it says the line is slow and offers "Play anyway".
 // Pictures, not words (ADR-011): the only text is a pixel label.
 // ─────────────────────────────────────────────────────────────
 
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { bootToTitle, finishLoading, useBootShown, useFront } from '../app/front';
-import { canFinish, overall, type StepStatus } from '../app/loadProgress';
+import { canFinish, gameReady, overall, type StepStatus } from '../app/loadProgress';
 import { currentGameLoad, startMenuLoad, type LoadRun } from '../app/preload';
 import { Icon, type IconName } from '../components/Icon';
 import { LOADING, type LoadStepId } from '../config/loadingConfig';
@@ -33,15 +34,16 @@ const STEP_LOOK: Record<LoadStepId, { icon: IconName; label: string }> = {
   scenes: { icon: 'town', label: 'Places' },
   story: { icon: 'clip', label: 'Story' },
   room: { icon: 'home', label: 'Room' },
+  games: { icon: 'game', label: 'Mini-games' },
 };
 
 /** Reads a run every tick: the bar (0 to 1), each step, and whether it can end. */
-function useRun(run: LoadRun | null, timeoutMs: number): { p: number; steps: StepStatus[]; done: boolean } {
+function useRun(run: LoadRun | null, timeoutMs: number, ends: typeof canFinish): { p: number; steps: StepStatus[]; done: boolean } {
   const read = () => {
     if (!run) return { p: 1, steps: [] as StepStatus[], done: true };
     const now = performance.now();
     const steps = run.status();
-    const done = canFinish(steps, run.startedAt, now, timeoutMs);
+    const done = ends(steps, run.startedAt, now, timeoutMs);
     return { p: done && steps.every((s) => s.done) ? 1 : overall(steps, now), steps, done };
   };
   const [view, setView] = useState(read);
@@ -77,7 +79,7 @@ export function MenuLoader() {
 
 function MenuLoaderView({ leaving }: { leaving: boolean }) {
   const run = useMemo(() => startMenuLoad(), []);
-  const { p, done } = useRun(run, LOADING.menuTimeoutMs);
+  const { p, done } = useRun(run, LOADING.menuTimeoutMs, canFinish);
   const early = useRef(false);
   const start = () => { if (leaving) return; if (done) bootToTitle(); else early.current = true; };
   const startRef = useRef(start);
@@ -110,7 +112,8 @@ function MenuLoaderView({ leaving }: { leaving: boolean }) {
 
 export function GameLoader() {
   const run = useMemo(() => currentGameLoad(), []);
-  const { p, steps, done } = useRun(run, LOADING.gameTimeoutMs);
+  const { p, steps, done } = useRun(run, LOADING.gameTimeoutMs, gameReady);
+  const slow = !done && !!run && performance.now() - run.startedAt >= LOADING.gameTimeoutMs;
   const shownAt = useRef(performance.now());
   // Done: on to the cold open or the game, but never before it has been up for gameMinMs (no flicker).
   useEffect(() => {
@@ -142,7 +145,8 @@ export function GameLoader() {
           })}
         </ol>
         <Bar p={p} />
-        <span className="ld-label">Loading</span>
+        <span className="ld-label">{slow ? 'Slow connection' : 'Loading'}</span>
+        {slow && <button type="button" className="ld-anyway" onClick={finishLoading}>Play anyway</button>}
       </div>
     </div>
   );

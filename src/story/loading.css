@@ -61,6 +61,10 @@
   clip-path: polygon(0 50%, 20% 30%, 40% 55%, 80% 10%, 100% 30%, 40% 90%); transition: opacity var(--motion-tab) var(--motion-ease-out); }
 .ld-step[data-state='done'] .ld-step__tick { opacity: 1; }
 
+/* A line so slow that the wait is offered to be cut short. */
+.ld-anyway { min-height: 44px; padding: 0 var(--space-3); color: inherit; font: inherit; letter-spacing: inherit; text-transform: inherit; background: var(--story-night); box-shadow: 0 0 0 2px var(--story-phone-rim); cursor: pointer; }
+.ld-anyway:focus-visible { outline: 2px solid var(--color-action); outline-offset: 4px; }
+
 /* The game loader fades out in the plain fade-through into the game (motion-front.css 'clear');
    into the cold open the night curtain covers it. */
 

@@ -17,12 +17,13 @@ import type { GameState } from '../../game/types';
 type RowProps = {
   pic: ReactNode; title: ReactNode; sub: ReactNode;
   onOpen?: () => void; end?: ReactNode; tone?: 'new' | 'quiet'; tip?: string;
+  /** A target for Brian's tutorial (data-tut). */ tut?: string;
 };
 
-export function Row({ pic, title, sub, onOpen, end, tone, tip }: RowProps) {
+export function Row({ pic, title, sub, onOpen, end, tone, tip, tut }: RowProps) {
   const body = <>{pic}<span className="fz-row__text"><b>{title}</b><span>{sub}</span></span></>;
   return (
-    <div className={`fz-row ${tone ? `fz-row--${tone}` : ''}`} title={tip}>
+    <div className={`fz-row ${tone ? `fz-row--${tone}` : ''}`} title={tip} data-tut={tut}>
       {onOpen ? <button type="button" className="fz-row__main" onClick={onOpen}>{body}</button> : <div className="fz-row__main">{body}</div>}
       {end && <div className="fz-row__end">{end}</div>}
     </div>

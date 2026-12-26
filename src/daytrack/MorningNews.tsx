@@ -20,7 +20,7 @@ import { Icon, type IconName } from '../components/Icon';
 import { NAV_MS, motionLevel, usePresence } from '../components/navMotion';
 import { morningNews, type NewsItem } from '../game/morningNews';
 import { PostPicture, hasPicture } from '../world/PostPicture';
-import { brianTalking } from '../game/tutorial';
+import { brianTalking, tutorialActive } from '../game/tutorial';
 import type { GameState } from '../game/types';
 import { setMorning, useMorning } from './morningState';
 import './MorningNews.css';
@@ -63,6 +63,8 @@ export function MorningNews({ studio, onOpen }: { studio: boolean; onOpen: (requ
     const before = evening.current;
     if (!before) return;
     evening.current = null;
+    // The first three mornings are Brian's (ADR-091): one thing at a time. The same news waits in the Inbox and Goals.
+    if (state.tutorial.tips && tutorialActive(state) && day <= 3) return;
     const items = morningNews(before, state);
     if (!items.length) return;
     setMorning({ news: true });

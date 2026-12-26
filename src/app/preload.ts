@@ -9,28 +9,32 @@
 //     music  – the track where the player lands (the Studio by day or
 //              night, or an event), decoded. New Game: the Studio's day
 //              track, for after the story (the cold open is silent).
-//     scenes – the scene engine (world/scene.ts sceneReady)
+//     scenes – the scene engine (world/scene.ts sceneReady) and the
+//              small pictures of the places
 //     story  – New Game only: the cold open's pictures (cinema/cards.ts)
-//     room   – the player's home unpacked for the time of day
+//     games  – every mini-game's files (flow/minigames/packageFiles.ts)
+//     room   – the player's home unpacked for the whole day
 //              (prepareHome) and the theme's background pictures. The
 //              characters are drawn by code (the rig): nothing to load.
 //
 // Every job runs once and is remembered, so a second Continue finds it
-// all ready and skips the loader. Nothing here ever blocks for good: a
-// failed job counts as finished (the game copes: plain stages, no music)
-// and is tried again next time.
+// all ready and skips the loader. A failed or stalled download is asked
+// for again until it is here (utils/download.ts): it never counts as
+// finished (ADR-091). On a very slow line the loader offers "Play anyway".
 // ─────────────────────────────────────────────────────────────
 
 import { getAudioSettings } from '../audio/audioSettings';
 import { musicArrived, musicPrimed, primeMusic } from '../audio/music';
 import { musicFor } from '../audio/musicContext';
 import type { MusicId } from '../config/audioConfig';
-import type { LoadStepId } from '../config/loadingConfig';
+import { LOADING, type LoadStepId } from '../config/loadingConfig';
 import { findHome } from '../data/homes';
 import { createInitialState, getState } from '../game/store';
 import type { GameState } from '../game/types';
 import { allSets, makeCards } from '../story/cinema/cards';
-import { prepareHome, sceneReady } from '../world/scene';
+import { packageArrived, preloadPackage } from '../flow/minigames/packageFiles';
+import { bytesOf, downloadPicture, inMemory } from '../utils/download';
+import { ENGINE_URL, prepareHome, sceneReady } from '../world/scene';
 import { homePlace } from '../world/StudioScene';
 import { getFront, hideTitle, showColdOpen, showLoading } from './front';
 import { gameSteps, menuSteps, type StepStatus } from './loadProgress';
@@ -55,33 +59,56 @@ const jobDone = (key: string): boolean => jobs.get(key)?.done ?? false;
 
 /** Pictures kept referenced, so the browser keeps them decoded. */
 const pictures = new Map<string, HTMLImageElement>();
-function loadPicture(url: string): Promise<void> {
-  return new Promise((ok) => {
-    if (pictures.get(url)?.complete) { ok(); return; }
-    const img = new Image();
-    img.decoding = 'async';
-    img.onload = () => { (img.decode ? img.decode() : Promise.resolve()).then(() => ok(), () => ok()); };
-    img.onerror = () => ok();
-    img.src = url;
-    pictures.set(url, img);
-  });
+/** Downloads and decodes a picture, however many tries it takes (utils/download.ts). A missing file is let go. */
+async function loadPicture(url: string): Promise<void> {
+  if (pictures.has(url)) return;
+  try { pictures.set(url, await downloadPicture(url)); } catch (e) { console.warn('Picture left out', e); }
 }
 const loadPictures = (urls: string[]) => Promise.all(urls.map(loadPicture));
 
-/** The theme's background pictures as the stylesheet has them now (the scene layers and the backdrop). */
+// ── The theme's background ──
+
+const BG = ['backgroundImage', 'maskImage', 'webkitMaskImage'] as const;
+const FILE = /url\(["']?([^"')]+)["']?\)/g;
+const layers = () => (typeof document === 'undefined' ? [] : [...document.querySelectorAll<HTMLElement>('.e2, .e2 > .scene > .scene__layer, .e2 > .bg > i')]);
+/** A layer's pictures as the stylesheet has them (our own copies taken off first). */
+function sheetValues(el: HTMLElement): [(typeof BG)[number], string][] {
+  for (const k of BG) if (el.style[k]) el.style[k] = '';
+  const cs = getComputedStyle(el);
+  return BG.map((k) => [k, cs[k] ?? '']);
+}
+const filesIn = (value: string): string[] => [...value.matchAll(FILE)].map((m) => m[1]).filter((u) => !/^(data|blob):/.test(u));
+
+/** The background pictures of the theme that is on (with the sizes and masks of its layers). */
+let themeFiles: { theme: string; urls: string[] } | null = null;
+const themeName = () => document.documentElement.getAttribute('data-theme') ?? '';
 function themePictures(): string[] {
   if (typeof document === 'undefined') return [];
-  const urls = new Set<string>();
-  for (const el of document.querySelectorAll<HTMLElement>('.e2, .e2 > .scene > .scene__layer, .e2 > .bg > i')) {
-    const cs = getComputedStyle(el);
-    for (const value of [cs.backgroundImage, cs.getPropertyValue('mask-image'), cs.getPropertyValue('-webkit-mask-image')]) {
-      for (const m of (value ?? '').matchAll(/url\(["']?([^"')]+)["']?\)/g)) if (!m[1].startsWith('data:')) urls.add(m[1]);
+  if (themeFiles?.theme !== themeName()) themeFiles = { theme: themeName(), urls: [...new Set(layers().flatMap((el) => sheetValues(el).flatMap(([, v]) => filesIn(v))))] };
+  return themeFiles.urls;
+}
+
+/**
+ * The stylesheet asks for a background picture once, and one that failed stays blank until the page is reloaded. So
+ * each layer is given our own copy, which is certainly here.
+ */
+function paintTheme(): void {
+  for (const el of layers()) {
+    for (const [k, value] of sheetValues(el)) {
+      const urls = filesIn(value);
+      if (urls.length && urls.every(inMemory)) el.style[k] = value.replace(FILE, (all, u: string) => (inMemory(u) ? `url("${inMemory(u)}")` : all));
     }
   }
-  return [...urls];
 }
-const themeJob = (): Promise<void> => { const urls = themePictures(); return job(`look|${urls.join('|')}`, () => loadPictures(urls)); };
+function themeJob(): Promise<void> {
+  const theme = themeName(), urls = themePictures();
+  return job(`look|${urls.join('|')}`, () => loadPictures(urls)).then(() => { if (themeName() === theme) paintTheme(); });
+}
 const themeReady = (): boolean => jobDone(`look|${themePictures().join('|')}`);
+/** Another theme picked in the game: its background is looked after in the same way. */
+if (typeof MutationObserver !== 'undefined' && typeof document !== 'undefined') {
+  new MutationObserver(() => { if (themeFiles) { for (const el of layers()) sheetValues(el); void themeJob(); } }).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+}
 
 /** The fonts the title and the loaders use (the wordmark, the text, the pixel labels). */
 function fontsJob(): Promise<void> {
@@ -103,7 +130,18 @@ function musicStep(id: MusicId): Step {
   return { id: 'music', key: `music|${id}`, run: () => job(`music|${id}`, () => primeMusic(id)), ready: () => musicPrimed(id), part: () => musicArrived(id) * 0.8 };
 }
 
-const scenesStep = (): Step => ({ id: 'scenes', key: 'scenes', run: () => job('scenes', sceneReady), ready: () => jobDone('scenes') });
+/** The scene engine (it draws every place), and the small pictures of the places on the Action cards. */
+const scenesStep = (): Step => ({
+  id: 'scenes', key: 'scenes',
+  run: () => job('scenes', async () => {
+    const api = await sceneReady();
+    await loadPictures(api.LOCATIONS.map((l) => `${import.meta.env.BASE_URL}places/${l.id}.webp`));
+  }),
+  ready: () => jobDone('scenes'), part: () => bytesOf(ENGINE_URL) / LOADING.engineBytes,
+});
+
+/** Every mini-game's files (about 0.9 MB): they used to be asked for when a game was first played. */
+const gamesStep = (): Step => ({ id: 'games', key: 'games', run: () => job('games', () => preloadPackage()), ready: () => jobDone('games'), part: packageArrived });
 
 /** The story's pictures: every layer of every set the cold open's cards use. */
 let storyUrls: string[] | null = null;
@@ -123,7 +161,8 @@ function roomStep(state: GameState): Step {
   return {
     id: 'room', key, after: 'scenes',
     run: () => job(key, () => Promise.all([
-      place.kind === 'home' ? prepareHome(place.home, place.light, place.look) : Promise.resolve(),
+      // The time of day it is now first, then the rest of the day, so no slot opens on an empty room.
+      ...(place.kind === 'home' ? [0, 1, 2, 3].map((n) => prepareHome(place.home, (place.light + n) % 4, place.look)) : []),
       themeJob(),
     ])),
     ready: () => jobDone(key) && themeReady(),
@@ -162,7 +201,7 @@ function gamePlanSteps(kind: 'new' | 'continue', state: GameState): Step[] {
   // Where the player lands: a new game wakes up in the Studio on a fresh Day 1 morning after the story.
   const landing = kind === 'new' ? createInitialState('new') : state;
   const track = musicFor(null, null, landing).track ?? 'studio-day';
-  return gameSteps(kind, musicOn()).map((id) => (id === 'music' ? musicStep(track) : id === 'scenes' ? scenesStep() : id === 'story' ? storyStep() : roomStep(landing)));
+  return gameSteps(kind, musicOn()).map((id) => (id === 'music' ? musicStep(track) : id === 'scenes' ? scenesStep() : id === 'story' ? storyStep() : id === 'games' ? gamesStep() : roomStep(landing)));
 }
 
 /**

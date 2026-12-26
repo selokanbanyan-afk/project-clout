@@ -22,6 +22,7 @@
 // ─────────────────────────────────────────────────────────────
 
 import { playCue } from '../../audio/engine';
+import { downloadPicture } from '../../utils/download';
 import type { Sfx } from './sound';
 
 export type Ctx = CanvasRenderingContext2D;
@@ -105,6 +106,8 @@ const DT = 1000 / 60;
 const MAX_CANVAS = 16_000_000;
 /** A made picture gets this long (ms) before its stand-in is used, so a card never waits on it. */
 const MAKE_MS = 6000;
+/** The longest a cutscene waits for its own pictures before it starts without them (they still come in when they arrive; ms). */
+const LATE_MS = 8000;
 
 /** v0.9 (mobile): the stages made so far (weakly held: a stage nobody keeps goes away as before). */
 const stages = new Set<WeakRef<Stage>>();
@@ -178,9 +181,9 @@ export class Stage {
     }));
     await Promise.all(layers.map(async (l) => {
       if (!l.src || this.images.has(l.src) || (l.spare && this.made.has(l.spare))) return;
-      const img = new Image();
-      this.images.set(l.src, img);
-      await new Promise<void>((ok) => { img.onload = () => ok(); img.onerror = () => ok(); img.src = l.src!; });
+      // A failed or stalled picture is asked for again (utils/download.ts); the scene waits for it at most LATE_MS.
+      const got = downloadPicture(l.src).then((img) => { this.images.set(l.src!, img); }, () => undefined);
+      await Promise.race([got, new Promise((ok) => setTimeout(ok, LATE_MS))]);
     }));
   }
 

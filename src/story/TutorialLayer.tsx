@@ -5,15 +5,16 @@
 //                  the Studio window, his face popping out over the card;
 //                  the line types itself, a click (or Enter) finishes it,
 //                  the next goes on, the last closes it (no Next or Got
-//                  it buttons: the only buttons are replies); replies are full-width choices; Skip and Skip
-//                  tips sit in a ⋯ menu
+//                  it buttons: the only buttons are replies); replies are full-width choices
 //   Guide          the tip while the player does the thing: a speech
 //                  bubble whose tail points at the target, one line per
 //                  stop, never a line he just said
 //   Ring           an outline drawn on the target itself (data-tut="…"),
 //                  so it scrolls with the menu exactly
-//   Lock           before the first post only: everything but the Photo
-//                  row, the Studio and the Today card is dimmed
+//   Dark           ADR-091: everything but the next thing to tap is dark and
+//                  can't be tapped (tutorialAim.ts finds it), until the step
+//                  is done or the player presses Skip tutorial, which is
+//                  always in Brian's card and bubble
 //   Chapter card   after day 3's tally
 //
 // Which step is on, and what ends it, is game/tutorial.ts. This file
@@ -22,7 +23,7 @@
 // ─────────────────────────────────────────────────────────────
 
 import { speak } from '../audio/engine';
-import { useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode, type RefObject } from 'react';
+import { useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode, type RefObject } from 'react';
 import { useGameState } from '../app/useGameState';
 import { rootZoom } from '../app/viewportFix';
 import { askConfirm } from '../components/ConfirmDialog';
@@ -33,12 +34,13 @@ import { setTutorialTips, tutorialSignal } from '../game/commands';
 import { useMorning } from '../daytrack/morningState';
 import { getFollowers } from '../game/selectors';
 import { bestFriendPerson, castText } from '../game/social';
-import { currentStep, firstPostLock, stepLines, tutorialActive } from '../game/tutorial';
+import { currentStep, stepLines, tutorialActive } from '../game/tutorial';
 import type { GameState } from '../game/types';
 import { formatNumber } from '../utils/format';
 import { isTouch } from '../utils/touch';
 import { chapterMoment } from './moments';
 import { StoryCard } from './StoryCard';
+import { aimAt, cssBox, stopsOf, visibleBox, type Aim } from './tutorialAim';
 import './story.css';
 
 /** Next is ready after this long, so a double-tap never skips a line unread (plan rule 7). */
@@ -48,47 +50,9 @@ const CALM = new Set(['idle', 'moderation']);
 /** Letters a second while Brian's line types itself (the cutscene's pace). */
 const TYPE_RATE = 55;
 
-// ── Finding targets ──
-
-/** Targets inside the town map's own (shadow) page: the module is never edited, so they are found by their text. */
-const SHADOW_TARGETS: Record<string, { host: string; selector: string; text: string }> = {
-  'map.clothing': { host: '[data-tut-shadow="map"] > div', selector: 'button.tag', text: 'Clothing store' },
-};
-
-function findTarget(id: string): Element | null {
-  const shadow = SHADOW_TARGETS[id];
-  if (shadow) {
-    const root = document.querySelector(shadow.host)?.shadowRoot;
-    return [...(root?.querySelectorAll(shadow.selector) ?? [])].find((el) => el.textContent?.trim() === shadow.text) ?? null;
-  }
-  for (const el of document.querySelectorAll(`[data-tut="${id}"]`)) {
-    if (boxOf(el)) return el;
-  }
-  return null;
-}
-
-/** A box in CSS pixels. Under the Desktop-site fix's page zoom (app/viewportFix.ts) measured boxes are in
- *  screen pixels, and the pop-ups' left/top would be multiplied by the zoom again. */
-function cssBox(r: DOMRect): DOMRect {
-  const z = rootZoom();
-  return z === 1 ? r : new DOMRect(r.x / z, r.y / z, r.width / z, r.height / z);
-}
 /** The window's size in CSS pixels (see cssBox). */
 const viewW = () => window.innerWidth / rootZoom();
 const viewH = () => window.innerHeight / rootZoom();
-
-/** A target's box on screen, or null when it isn't showing (a wrapper's first child stands in for it). */
-function boxOf(el: Element): DOMRect | null {
-  let r = el.getBoundingClientRect();
-  if ((!r.width || !r.height) && el.firstElementChild) r = el.firstElementChild.getBoundingClientRect();
-  return r.width && r.height ? cssBox(r) : null;
-}
-
-/** The deepest target of a step that is on screen (the pointer moves on as the player goes in). */
-function pickTarget(ids: string[] | undefined): string | null {
-  for (const id of [...(ids ?? [])].reverse()) if (findTarget(id)) return id;
-  return null;
-}
 
 /**
  * Re-read the screen: on every frame something scrolls or the window resizes (so the ring and the
@@ -108,29 +72,27 @@ function useTick(ms = 150): number {
   return n;
 }
 
-/** The part of a target that its scroll boxes actually show (null when it is scrolled out of sight). */
-function visibleBox(el: Element): DOMRect | null {
-  const r = boxOf(el);
-  if (!r) return null;
-  let { left, top, right, bottom } = r;
-  for (let a = el.parentElement; a && a !== document.body; a = a.parentElement) {
-    const o = getComputedStyle(a);
-    if (!/(auto|scroll|hidden)/.test(o.overflowY + o.overflowX)) continue;
-    const c = cssBox(a.getBoundingClientRect());
-    left = Math.max(left, c.left); top = Math.max(top, c.top); right = Math.min(right, c.right); bottom = Math.min(bottom, c.bottom);
-  }
-  return right - left > 2 && bottom - top > 2 ? new DOMRect(left, top, right - left, bottom - top) : null;
-}
-
-/** A new target that is scrolled out of sight is brought into view once (smoothly, unless motion is off). */
-function useBringIntoView(id: string | null) {
+/** A new target that is cut off or scrolled out of sight is brought into view (smoothly, unless motion is off). */
+function useBringIntoView(el: Element | null) {
+  const last = useRef<{ el: Element | null; at: number }>({ el: null, at: 0 });
   useEffect(() => {
-    const el = id ? findTarget(id) : null;
-    if (!el || visibleBox(el)) return;
-    const still = document.documentElement.dataset.motion === 'off';
-    el.scrollIntoView({ block: 'nearest', inline: 'nearest', behavior: still ? 'auto' : 'smooth' });
-  }, [id]);
+    if (!el) return;
+    const fresh = last.current.el !== el, now = performance.now();
+    const seen = visibleBox(el), whole = cssBox(el.getBoundingClientRect());
+    const cut = fresh ? !seen || seen.height < Math.min(whole.height, viewH() / 2) - 2 || seen.width < Math.min(whole.width, viewW() / 2) - 2 : !seen;
+    if (!cut || (!fresh && now - last.current.at < 700)) { if (fresh) last.current = { el, at: 0 }; return; }
+    last.current = { el, at: now };
+    el.scrollIntoView({ block: 'nearest', inline: 'nearest', behavior: isStill() ? 'auto' : 'smooth' });
+  });
 }
+const isStill = () => document.documentElement.dataset.motion === 'off';
+
+const askSkip = () => askConfirm({
+  title: 'Skip the tutorial?',
+  body: 'The whole game opens up at once. The story still plays, and Settings › Guide brings Brian back.',
+  confirm: 'Skip tutorial', keep: 'Keep going',
+  onConfirm: () => setTutorialTips(false),
+});
 
 // ── The layer ──
 
@@ -138,7 +100,6 @@ export function TutorialLayer() {
   const state = useGameState();
   useTick();
   const { night } = useMorning();
-  const lockTip = useLock(state) ? <div className="tut-lock-tip" role="status">After your first post!</div> : null;
   // Brian waits until the night is over (ADR-076): nothing is said, or clicked away, behind the dark.
   if (!tutorialActive(state) || night) return null;
 
@@ -147,7 +108,7 @@ export function TutorialLayer() {
 
   // Chapter 1's card, with or without tips.
   if (step?.id === 'd3.chapter') return phase === 'idle' ? <ChapterCard state={state} /> : null;
-  if (!state.tutorial.tips) return lockTip;
+  if (!state.tutorial.tips) return null;
 
   const filed = (ref: string) => (state.social.inbox ?? []).some((m) => m.kind === 'tutorial' && m.ref === ref);
   const after = state.tutorial.after;
@@ -159,14 +120,13 @@ export function TutorialLayer() {
     if (ok) run = { id: step.id, after: false };
   }
   // The steps waiting for a pop-up's turn show nothing yet.
-  if (after && !filed(`${after}:after`) && !run) return lockTip;
+  if (after && !filed(`${after}:after`) && !run) return null;
 
-  const target = run ? null : pickTarget(step?.pointer);
   return (
     <>
       {run && <TalkCard key={`${run.id}:${run.after}`} state={state} stepId={run.id} after={run.after} />}
-      {!run && step && <Guide key={step.id} state={state} stepId={step.id} target={target} />}
-      {lockTip}
+      {run && <Dark aim={() => null} talking />}
+      {!run && step && <Guide key={step.id} state={state} stepId={step.id} />}
     </>
   );
 }
@@ -179,13 +139,13 @@ function cardPlace(): CSSProperties {
   const screenBox = stage?.getBoundingClientRect();
   // What is on top there, leaving out the tutorial's own layer (the card itself sits on that spot).
   // elementsFromPoint takes screen pixels; the card's place below is in CSS pixels (cssBox).
-  const hit = screenBox && document.elementsFromPoint(screenBox.left + screenBox.width / 2, screenBox.bottom - 40 * rootZoom()).find((el) => !el.closest('.tl-card, .tl-tip'));
+  const hit = screenBox && document.elementsFromPoint(screenBox.left + screenBox.width / 2, screenBox.bottom - 40 * rootZoom()).find((el) => !el.closest('.tl-dark, .tl-card, .tl-tip'));
   const r = screenBox && cssBox(screenBox);
   const open = r && r.width > 300 && hit && stage!.contains(hit);
   if (open) {
-    const width = Math.min(560, r.width - 24);
-    // Above the Studio's corner shortcuts (Style, Home, Equipment), which stay usable.
-    return { left: r.left + (r.width - width) / 2, width, bottom: viewH() - r.bottom + 50 };
+    // A phone held sideways has a narrow Studio: the card may be wider than it.
+    const width = Math.min(560, Math.max(r.width - 24, Math.min(420, viewW() - r.left - 24)));
+    return { left: Math.max(r.left + 12, r.left + (r.width - width) / 2), width, bottom: viewH() - r.bottom + 50 };
   }
   const navBox = document.querySelector('.e2 .nav')?.getBoundingClientRect();
   const nav = navBox && cssBox(navBox);
@@ -213,7 +173,6 @@ function TalkCard({ state, stepId, after }: { state: GameState; stepId: Tutorial
   const [answer, setAnswer] = useState<{ reply: string; text: string } | null>(null);
   const [typed, setTyped] = useState(false);
   const [ready, setReady] = useState(false);
-  const [menu, setMenu] = useState(false);
   /** Focus goes to the card (Enter moves on) or to the first reply. */
   const next = useRef<HTMLElement>(null);
   const last = i >= lines.length - 1;
@@ -265,23 +224,16 @@ function TalkCard({ state, stepId, after }: { state: GameState; stepId: Tutorial
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (e.key === 'Enter' || e.key === ' ') {
-        if ((e.target as HTMLElement)?.closest?.('.tl-replies, .tl-menu')) return;
+        if ((e.target as HTMLElement)?.closest?.('.tl-replies, .tl-skip, .modal-win')) return;
         e.preventDefault(); e.stopImmediatePropagation(); advance();
       } else if (e.key === 'Escape') {
+        if (document.querySelector('.modal-win')) return;
         e.preventDefault(); e.stopImmediatePropagation();
-        if (menu) return setMenu(false);
         if (replies.length && !answer) { setI(lines.length - 1); setTyped(true); } else finish(answer?.reply);
       }
     };
     window.addEventListener('keydown', onKey, true);
     return () => window.removeEventListener('keydown', onKey, true);
-  });
-
-  const askSkipTips = () => askConfirm({
-    title: 'Skip the rest of Brian\'s tips?',
-    body: 'No more pop-ups or pointers. The story still plays, and Settings › Guide turns them back on.',
-    confirm: 'Skip tips', keep: 'Keep them',
-    onConfirm: () => setTutorialTips(false),
   });
 
   return (
@@ -294,13 +246,7 @@ function TalkCard({ state, stepId, after }: { state: GameState; stepId: Tutorial
           {lines.map((_, n) => <i key={n} className={n < i ? 'done' : n === i ? 'on' : ''} />)}
         </span>
         <span className="tl-grow" />
-        <button type="button" className="tl-more" aria-label="More" aria-expanded={menu} onClick={() => setMenu(!menu)}>⋯</button>
-        {menu && (
-          <div className="tl-menu" role="menu">
-            {!last && !answer && <button type="button" role="menuitem" onClick={() => { setMenu(false); setI(lines.length - 1); setTyped(true); }}>Skip to the end</button>}
-            <button type="button" role="menuitem" onClick={() => { setMenu(false); askSkipTips(); }}>Turn off Brian's tips</button>
-          </div>
-        )}
+        <button type="button" className="tl-skip" onClick={askSkip}>Skip tutorial</button>
       </header>
       <p className="tl-card__line"><Typed key={`${i}:${answer?.reply ?? ''}`} text={line.text} done={typed} /></p>
       {showReplies ? (
@@ -324,83 +270,191 @@ function TalkCard({ state, stepId, after }: { state: GameState; stepId: Tutorial
 
 // ── The callout and the ring ──
 
-/** The bubble sits above its target (below when there is no room, beside a tall rail), with its tail on that side. */
-function calloutPlace(r: DOMRect | null): { style: CSSProperties; side: 'above' | 'below' | 'right' | 'free'; tail: number } {
-  const width = Math.min(360, viewW() - 16);
+type Place = { style: CSSProperties; side: 'above' | 'below' | 'left' | 'right' | 'free'; tail: number };
+/** The bubble's width beside a target may shrink to this (px). */
+const SIDE_MIN = 220;
+
+/**
+ * The bubble sits above its target, or below, left or right of it: the first side where all of it is on screen (it
+ * holds Skip tutorial and Next) and none of the choices are under it. `h` is how tall the bubble is.
+ */
+function calloutPlace(aim: Aim | null, h: number): Place {
+  const W = viewW(), H = viewH(), width = Math.min(360, W - 16);
+  const r = aim && visibleBox(aim.el);
   if (!r) {
     const navBox = document.querySelector('.e2 .nav')?.getBoundingClientRect();
     const nav = navBox && cssBox(navBox);
-    const bottom = nav && nav.width > nav.height ? viewH() - nav.top + 14 : 16;
-    return { style: { left: (viewW() - width) / 2, bottom, width }, side: 'free', tail: 0 };
+    const bottom = nav && nav.width > nav.height ? H - nav.top + 14 : 16;
+    return { style: { left: (W - width) / 2, bottom, width }, side: 'free', tail: 0 };
   }
-  const cx = r.left + r.width / 2;
-  if (r.height > r.width * 0.8 && r.left < 120 && r.right + width + 24 < viewW()) {
-    return { style: { left: r.right + 18, top: Math.max(8, r.top + r.height / 2 - 30), width }, side: 'right', tail: 30 };
-  }
-  const left = Math.max(8, Math.min(viewW() - width - 8, cx - width / 2));
-  const tail = Math.max(18, Math.min(width - 18, cx - left));
-  return r.top > 110
-    ? { style: { left, bottom: viewH() - r.top + 26, width }, side: 'above', tail }
-    : { style: { left, top: r.bottom + 26, width }, side: 'below', tail };
+  // Everything that may be tapped (a composer tool and its tray), in one box.
+  const all = [r, ...aim.go.map(visibleBox).filter((b): b is DOMRect => !!b)];
+  const l = Math.min(...all.map((b) => b.left)), t = Math.min(...all.map((b) => b.top));
+  const rt = Math.max(...all.map((b) => b.right)), bt = Math.max(...all.map((b) => b.bottom));
+  const left = Math.max(8, Math.min(W - width - 8, r.left + r.width / 2 - width / 2));
+  const tail = Math.max(18, Math.min(width - 18, r.left + r.width / 2 - left));
+  const GAP = 26, SIDE = 18;
+  const top = Math.max(8, Math.min(H - h - 8, r.top + r.height / 2 - 30));
+  const sideTail = Math.max(18, Math.min(h - 18, r.top + r.height / 2 - top));
+  const above: Place = { style: { left, bottom: H - r.top + GAP, width }, side: 'above', tail };
+  const below: Place = { style: { left, top: r.bottom + GAP, width }, side: 'below', tail };
+  const roomL = l - SIDE - 8, roomR = W - rt - SIDE - 8;
+  const toLeft: Place = { style: { left: l - SIDE - Math.min(width, roomL), top, width: Math.min(width, roomL) }, side: 'left', tail: sideTail };
+  const toRight: Place = { style: { left: rt + SIDE, top, width: Math.min(width, roomR) }, side: 'right', tail: sideTail };
+  const fitsAbove = r.top - GAP - h >= 8, fitsBelow = r.bottom + GAP + h <= H - 8;
+  // A tall rail of buttons at the screen's edge: beside it.
+  if (r.height > r.width * 0.8 && r.left < 120 && roomR >= width && H < 480) return toRight;
+  if (fitsAbove && t >= r.top - 1) return above;
+  if (fitsBelow && bt <= r.bottom + 1) return below;
+  if (roomL >= SIDE_MIN) return toLeft;
+  if (roomR >= SIDE_MIN) return toRight;
+  if (fitsAbove) return above;
+  if (fitsBelow) return below;
+  // No side has room (a big target on a low screen): over the target's own top, all on screen.
+  return { style: { left: Math.max(8, W - width - 8), top: 8, width }, side: 'free', tail: 0 };
 }
+/** The bubble's height before it has been measured. */
+const TIP_H = 110;
 
-function Guide({ state, stepId, target }: { state: GameState; stepId: TutorialStepId; target: string | null }) {
+function Guide({ state, stepId }: { state: GameState; stepId: TutorialStepId }) {
   const def = findTutorialStep(stepId)!;
   const [hidden, setHidden] = useState(false);
-  const [tipIndex, setTipIndex] = useState(0);
-  const tips = def.tips ?? [];
-  const cycling = (stepId === 'd1.composer' || stepId === 'd1.tally') && tips.length > 1;
-  const tip = cycling
-    ? tips[Math.min(tipIndex, tips.length - 1)]
-    : tips.find((t) => t.at && t.at === target) ?? tips.find((t) => t.at && findTarget(t.at)) ?? tips.find((t) => !t.at);
-  // One line per stop; a stop with no tip of its own, or a tip he just said, shows only the highlight.
-  const said = new Set(stepLines(state, stepId).map((l) => l.text));
-  const tipText = tip ? castText(state, tip.text) : null;
-  const text = tipText && !said.has(tipText) ? tipText : null;
-  const pointAt = tip?.at && findTarget(tip.at) ? tip.at : target;
-  useBringIntoView(pointAt);
+  /** Which of the composer's tools (or the tally's parts) he is at. */
+  const [stop, setStop] = useState(0);
+  const stops = stopsOf(def);
   const phase = state.flow.phase;
-  const calm = CALM.has(phase) || (stepId === 'd1.tally' && phase === 'tally');
-  const el = pointAt ? findTarget(pointAt) : null;
-  const r = el ? visibleBox(el) : null;
+  const calm = stepId === 'd1.tally' ? phase === 'tally' : CALM.has(phase);
+  const aim = calm ? aimAt(def, stop) : null;
+  const tips = def.tips ?? [];
+  // A target's own line, or the step's line that belongs to no target (unless he just said it).
+  const said = new Set(stepLines(state, stepId).map((l) => l.text));
+  const loose = aim ? undefined : tips.find((t) => !t.at);
+  const line = aim?.text ?? (aim ? tips.find((t) => t.at === aim.id)?.text : loose && !said.has(castText(state, loose.text)) ? loose.text : undefined);
+  const text = line ? castText(state, line) : aim ? 'This one.' : null;
+  const paged = aim && stops.includes(aim.id) && !(stepId === 'd1.composer' && stop >= stops.length - 1);
+  useBringIntoView(aim?.el ?? null);
+  // Next opens the tool he talks about, so its choices are lit at once.
+  const tool = stepId === 'd1.composer' && paged ? aim.el : null;
+  useEffect(() => { if (tool?.getAttribute('aria-selected') === 'false') (tool as HTMLElement).click(); }, [tool]);
   const brian = bestFriendPerson(state);
-  const place = calloutPlace(r);
-  // The callout moves in the same frame as the scroll (set directly, not through a re-render).
+  // The callout moves in the same frame as what it points at (set directly, not through a re-render).
   const tipRef = useRef<HTMLDivElement>(null);
-  useLayoutEffect(() => {
-    const follow = () => {
-      const node = tipRef.current;
-      if (!node) return;
-      const target = pointAt ? findTarget(pointAt) : null;
-      const p = calloutPlace(target ? visibleBox(target) : null);
-      const st = p.style as Record<string, string | number | undefined>;
-      for (const k of ['left', 'top', 'bottom', 'width']) { const v = st[k]; node.style.setProperty(k, v === undefined ? '' : `${v}px`); }
-      node.style.setProperty('--tail', `${p.tail}px`);
-      node.className = `tl-tip tl-tip--${p.side}`;
-    };
-    window.addEventListener('scroll', follow, true);
-    return () => window.removeEventListener('scroll', follow, true);
-  }, [pointAt]);
+  const place = calloutPlace(aim, tipRef.current?.offsetHeight ?? TIP_H);
+  const follow = (at: Aim | null) => {
+    const node = tipRef.current;
+    if (!node || !at) return;
+    const p = calloutPlace(at, node.offsetHeight || TIP_H);
+    const st = p.style as Record<string, string | number | undefined>;
+    for (const k of ['left', 'top', 'bottom', 'width']) { const v = st[k]; node.style.setProperty(k, v === undefined ? '' : `${v}px`); }
+    node.style.setProperty('--tail', `${p.tail}px`);
+    node.className = `tl-tip tl-tip--${p.side}`;
+  };
 
   return (
     <>
-      {calm && el && <Ring el={el} />}
-      {calm && text && !hidden && (
+      {aim && <Dark aim={() => aimAt(def, stop)} follow={follow} onBlocked={() => { if (!isStill()) tipRef.current?.animate([{ transform: 'none' }, { transform: 'translateX(-6px)' }, { transform: 'translateX(6px)' }, { transform: 'none' }], 220); }} />}
+      {aim && <Ring el={aim.el} />}
+      {calm && text && (aim || !hidden) && (
         <div ref={tipRef} key={text} className={`tl-tip tl-tip--${place.side}`} role="status" style={{ ...place.style, ['--tail' as string]: `${place.tail}px` }}>
           <PersonFace id={brian.id} expression="smile" scale={1} className="tl-tip__face" />
-          <span className="tl-tip__text">{text}</span>
-          {cycling && (
-            <span className="tl-tip__pager">
-              <span className="tl-tip__count">{tipIndex + 1}/{tips.length}</span>
-              {tipIndex < tips.length - 1 && <button type="button" className="tl-tip__btn" onClick={() => setTipIndex(tipIndex + 1)} aria-label="Next tip">›</button>}
-            </span>
-          )}
-          <button type="button" className="tl-tip__btn tl-tip__x" onClick={() => setHidden(true)} aria-label="Hide Brian's tip">×</button>
+          <span className="tl-tip__text">
+            {text}
+            {aim && (
+              <span className="tl-tip__foot">
+                <button type="button" className="tl-skip" onClick={askSkip}>Skip tutorial</button>
+                {paged && <button type="button" className="tl-tip__next" onClick={() => setStop(stop + 1)}>{stop < stops.length - 1 ? `Next ${stop + 1}/${stops.length}` : 'Got it'}</button>}
+              </span>
+            )}
+          </span>
+          {!aim && <button type="button" className="tl-tip__btn tl-tip__x" onClick={() => setHidden(true)} aria-label="Hide Brian's tip">×</button>}
         </div>
       )}
     </>
   );
 }
+
+// ── The dark ──
+
+/** Room around a lit target (px). */
+const PAD = 5;
+/** With nothing lit for this long, the dark lifts: the player is never stuck behind it (ms). */
+const LOST_MS = 2500;
+/** What may always be tapped: Brian's own card and bubble, and a confirmation in front of everything. */
+const ALWAYS = '.tl-card, .tl-tip, .modal-win, .scrim--modal';
+
+type Box = { l: number; t: number; r: number; b: number };
+const meets = (a: Box, b: Box) => a.l < b.r && b.l < a.r && a.t < b.b && b.t < a.b;
+/** The lit boxes, never overlapping (an overlap would turn dark again): those that meet become one. */
+function lights(els: Element[]): Box[] {
+  const boxes = els.map(visibleBox).filter((r): r is DOMRect => !!r);
+  const grow = (pad: number): Box[] => boxes.map((r) => ({ l: r.left - pad, t: r.top - pad, r: r.right + pad, b: r.bottom + pad }));
+  const padded = grow(PAD);
+  let out = padded.some((a, i) => padded.some((b, k) => k > i && meets(a, b))) ? grow(0) : padded;
+  for (let i = 0; i < out.length; i++) {
+    const k = out.findIndex((b, n) => n > i && meets(out[i], b));
+    if (k < 0) continue;
+    const a = out[i], b = out[k];
+    out = [{ l: Math.min(a.l, b.l), t: Math.min(a.t, b.t), r: Math.max(a.r, b.r), b: Math.max(a.b, b.b) }, ...out.filter((_, n) => n !== i && n !== k)];
+    i = -1;
+  }
+  return out;
+}
+/** The whole screen with rounded holes in it. */
+function darkPath(holes: Box[]): string {
+  const hole = ({ l, t, r, b }: Box) => {
+    const q = Math.min(12, (r - l) / 2, (b - t) / 2);
+    return `M${l + q} ${t}H${r - q}Q${r} ${t} ${r} ${t + q}V${b - q}Q${r} ${b} ${r - q} ${b}H${l + q}Q${l} ${b} ${l} ${b - q}V${t + q}Q${l} ${t} ${l + q} ${t}Z`;
+  };
+  return `path(evenodd, "M-9 -9H${Math.ceil(viewW()) + 9}V${Math.ceil(viewH()) + 9}H-9Z${holes.map(hole).join('')}")`;
+}
+
+/**
+ * Darkens everything but the target, and lets only the target be used: taps (and Enter) anywhere else do nothing but
+ * shake Brian's bubble; while he talks they move him on. Follows its target on every frame (panels slide, lists scroll).
+ */
+function Dark({ aim, follow, onBlocked, talking = false }: { aim: () => Aim | null; follow?: (at: Aim | null) => void; onBlocked?: () => void; talking?: boolean }) {
+  const node = useRef<HTMLDivElement>(null);
+  const now = useRef({ aim, follow, onBlocked });
+  now.current = { aim, follow, onBlocked };
+  useEffect(() => {
+    let frame = 0, path = '', lost = 0, up = true;
+    let at: Aim | null = null;
+    const look = () => {
+      frame = requestAnimationFrame(look);
+      const el = node.current;
+      if (!el) return;
+      at = now.current.aim();
+      const holes = at ? lights([...at.go, ...at.show]) : [];
+      if (holes.length || talking) lost = 0; else lost ||= performance.now();
+      up = !lost || performance.now() - lost < LOST_MS;
+      el.toggleAttribute('data-lost', !up);
+      const next = darkPath(holes);
+      if (next !== path) { path = next; el.style.clipPath = next; now.current.follow?.(at); }
+    };
+    look();
+    const click = (e: MouseEvent) => {
+      if (!up) return;
+      const way = e.composedPath();
+      const target = way[0] as Element;
+      at = now.current.aim(); // the step may have moved on since the last frame
+      if (target?.closest?.(ALWAYS) || at?.go.some((g) => way.includes(g))) return;
+      e.preventDefault(); e.stopImmediatePropagation();
+      if (talking) document.querySelector<HTMLElement>('.tl-card')?.click(); else now.current.onBlocked?.();
+    };
+    // Escape would close the panel the step is about. (While Brian talks, his card has the keys.)
+    const key = (e: KeyboardEvent) => {
+      if (e.key !== 'Escape' || talking || !up || document.querySelector('.modal-win')) return;
+      e.preventDefault(); e.stopImmediatePropagation();
+      if (at && /\.close$/.test(at.id)) (at.el as HTMLElement).click(); else now.current.onBlocked?.();
+    };
+    window.addEventListener('click', click, true);
+    window.addEventListener('keydown', key, true);
+    return () => { cancelAnimationFrame(frame); window.removeEventListener('click', click, true); window.removeEventListener('keydown', key, true); };
+  }, [talking]);
+  return <div ref={node} className="tl-dark" aria-hidden="true" />;
+}
+
+// ── The ring ──
 
 /** The highlight is drawn on the target itself (data-tut-ring, styled in src/story/story.css), so it scrolls with it exactly. */
 function Ring({ el }: { el: Element }) {
@@ -418,33 +472,6 @@ function Ring({ el }: { el: Element }) {
     return () => host.removeAttribute('data-tut-ring');
   }, [host]);
   return null;
-}
-
-// ── The lock before the first post ──
-
-const LOCKED = [
-  '[data-tut="nav.flaunt"]', '[data-tut="nav.map"]', '[data-tut="nav.team"]',
-  '[data-tut^="action.tab."]:not([data-tut="action.tab.content"])',
-  '[data-tut^="action.content."]:not([data-tut="action.content.photo"])',
-].join(',');
-
-function useLock(state: GameState): boolean {
-  const locked = firstPostLock(state);
-  const [said, setSaid] = useState(false);
-  useEffect(() => {
-    const root = document.documentElement;
-    root.toggleAttribute('data-tut-lock', locked);
-    if (!locked) return;
-    const onClick = (e: MouseEvent) => {
-      if (!(e.target as Element)?.closest?.(LOCKED)) return;
-      e.preventDefault(); e.stopImmediatePropagation();
-      setSaid(true);
-      window.setTimeout(() => setSaid(false), 1800);
-    };
-    document.addEventListener('click', onClick, true);
-    return () => { document.removeEventListener('click', onClick, true); root.removeAttribute('data-tut-lock'); };
-  }, [locked]);
-  return said;
 }
 
 // ── Chapter 1 ──

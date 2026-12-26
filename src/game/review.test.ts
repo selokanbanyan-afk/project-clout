@@ -32,6 +32,9 @@ describe('review fixes', () => {
   it('every tutorial pointer and tip uses a known target name', () => {
     const ids = TUTORIAL_STEPS.flatMap((s) => [...(s.pointer ?? []), ...(s.tips ?? []).map((t) => t.at)]);
     expect(ids).not.toContain('flaunt.followers');
-    expect(ids).toContain('status.followers');
+    // Everything else is dark (ADR-091), so each step must start from something that is always on screen, wherever the player is.
+    for (const s of TUTORIAL_STEPS) if (s.pointer) expect(s.pointer[0], s.id).toMatch(/^(nav\.|status\.|studio\.|day\.)/);
+    // Every stop has a line of its own.
+    for (const s of TUTORIAL_STEPS) for (const id of s.pointer ?? []) if (!/^action\.tab|^composer/.test(id)) expect((s.tips ?? []).map((t) => t.at), s.id).toContain(id);
   });
 });

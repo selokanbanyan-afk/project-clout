@@ -90,6 +90,7 @@ export function HangoutsTab({ onCommitted, initialPerson }: { onCommitted: () =>
               key={spot.id}
               type="button"
               className="job-card lockable"
+              data-tut={!date && bookedWith(state, who)?.spot === spot.id ? 'action.hangout.spot' : undefined}
               disabled={!can.ok}
               onClick={() => {
                 if (!can.ok) return;

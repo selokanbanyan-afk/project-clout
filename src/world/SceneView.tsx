@@ -242,11 +242,13 @@ export function SceneView({ place, actors, motion, label, onActorClick, walkOnCl
       }
       s.dirty = true;
     };
+    // v0.9 (ADR-091): a room that could not be unpacked (a phone short of memory) is tried again, not left empty.
+    const tryEnter = (n = 0) => { enter().catch((e) => { console.warn('Place failed, trying again', e); if (n < 5) window.setTimeout(() => tryEnter(n + 1), 500 * (n + 1)); }); };
     s.place = place;
     // v0.8 (M13-1): only the view on top may switch the engine's place. A covered Studio whose slot changed
     // (Afternoon → Evening while a hangout shows) used to switch the engine to its night room under the hangout.
-    if (!s.owner) s.owner = claim(() => { void enter(); });
-    if (isTop(s.owner)) void enter();
+    if (!s.owner) s.owner = claim(() => tryEnter());
+    if (isTop(s.owner)) tryEnter();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [api, key, shown]);
 

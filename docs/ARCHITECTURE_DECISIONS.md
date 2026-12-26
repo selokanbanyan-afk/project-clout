@@ -917,3 +917,21 @@ Status values: **Accepted** (team agreed), **Proposed** (awaiting team agreement
 - **Known and left alone:** the late game is faster than the design's targets (everyday play reaches Icon around day 612, the target is 1,000; it was already about 711 before steps 1 to 4). Automatic-only play is very slow. Late-game money piles up.
 - **Limits:** one niche (Fashion), simulated players, and careers vary, so differences under about 15% mean little.
 - **Save:** `flaunt.cooking`, `cooked` and `collabedOn` are optional, so the save version stays 18.
+
+## ADR-091: The tutorial leads by the hand, and nothing loads halfway (v0.9)
+- **Status:** Accepted pending review (Dec 26, 2026). The lead's request.
+
+**The tutorial**
+- During days 1 to 3 everything except the next thing to tap is dark and can't be used (tap, Enter or Escape). While Brian talks the whole screen is dark, and a tap anywhere moves him on.
+- `story/tutorialAim.ts` finds the target from the step's `pointer` list (`data/story/tutorial.ts`): the deepest one on screen. Each list starts with something always on screen, so a reload or backing out leads back in. If a panel or the Menu is in front, closing that is the step.
+- Some things are lit to read and scroll, but not to tap (the first post in Flaunt, the clothing store).
+- **Skip tutorial** is always in Brian's card and bubble (it turns his tips off; Settings › Guide turns them on again).
+- Free slots stay free ("This slot's all yours"). Nobody can be stuck: with no target, or only a greyed-out one, the dark lifts.
+- The old lock before the first post is gone: the dark does its job. The morning news waits until day 4 for a guided player.
+
+**Loading**
+- Why things stayed missing until a refresh: the browser asks for a file once, and a request that failed or hung was never repeated. The loader counted a failed picture as finished, went on after 25 s whatever was missing, and never loaded the mini-games at all.
+- `utils/download.ts` asks again after a failure, after 10 s without new bytes, and at once when the phone is back online. What arrived stays in memory.
+- New Game and Continue wait for the scene engine, the places' small pictures, the theme's background, the home at all four times of day and every mini-game (`flow/minigames/packageFiles.ts`). Only the music may be late. After 25 s the loader says "Slow connection" and offers "Play anyway".
+- Still loaded when first opened: the shops' pictures (4.3 MB), the town map, other tracks. A picture that fails there is asked for again by itself (`mendPictures`).
+- `public/_headers`: pictures keep for an hour. Code is always checked, so a new build never mixes with an old one.

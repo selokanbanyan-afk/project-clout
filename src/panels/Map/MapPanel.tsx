@@ -140,7 +140,7 @@ export function MapPanel({ request, onOpen }: PanelProps) {
         {/* Phones, upright (ADR-088): the town is wider than the screen, so every shop is also one tap away here. */}
         <nav className="town__shops" aria-label="Shops">
           {DESTINATIONS.map((d) => (
-            <button key={d.id} type="button" onClick={() => { setAt(d.town); setStore(d.id); }}><Icon name={d.icon} size={24} /><span>{d.chip}</span></button>
+            <button key={d.id} type="button" data-tut={`map.chip.${d.id}`} onClick={() => { setAt(d.town); setStore(d.id); }}><Icon name={d.icon} size={24} /><span>{d.chip}</span></button>
           ))}
         </nav>
       </div>
