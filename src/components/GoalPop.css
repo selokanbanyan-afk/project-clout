@@ -1,0 +1,35 @@
+/* Goal reached (GoalPop.tsx, ADR-096): a green card at the top of the screen. */
+.e2 .goal-pop {
+  position: absolute; z-index: 31; left: 50%; top: calc(var(--sat, 0px) + var(--space-5)); translate: -50% 0;
+  display: flex; align-items: center; gap: var(--space-3); width: max-content; max-width: min(440px, calc(100% - 24px));
+  padding: var(--space-3) var(--space-4); border: 0; border-radius: var(--radius); text-align: left; cursor: pointer;
+  background: color-mix(in srgb, var(--gain) 22%, var(--surface)); color: var(--ink);
+  box-shadow: 0 0 0 2px var(--gain), 0 10px 26px var(--shadow);
+  animation: goal-pop-in .5s cubic-bezier(.3, 1.5, .5, 1) backwards;
+}
+.goal-pop__check { flex: none; display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; background: var(--gain); color: var(--surface); }
+.goal-pop__text { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.goal-pop__cap { font-size: var(--font-size-small); font-weight: 700; color: var(--gain); }
+.goal-pop__next { font-size: var(--font-size-small); color: var(--mu); }
+.goal-pop__pay { flex: none; font-family: var(--num); color: var(--gain); }
+@keyframes goal-pop-in { from { opacity: 0; transform: translateY(-24px) scale(.94); } to { opacity: 1; transform: none; } }
+
+/* The same goal where goals are listed: all green, with a check. */
+.e2 .is-goal-done { background: color-mix(in srgb, var(--gain) 18%, var(--surface)); box-shadow: inset 0 0 0 2px var(--gain); }
+.goal-card__check { display: inline-grid; place-items: center; vertical-align: middle; width: 22px; height: 22px; margin-right: var(--space-2); border-radius: 50%; background: var(--gain); color: var(--surface); }
+.goal-card__bar { display: block; flex: none !important; margin: var(--space-1) 0; }
+.reward-chip--goal { background: color-mix(in srgb, var(--gain) 18%, var(--card)); box-shadow: inset 0 0 0 2px var(--gain); }
+
+/* On a result: how far the followers went towards the next tier. */
+.grow { position: relative; display: flex; flex-direction: column; gap: var(--space-1); }
+.grow__row { display: flex; justify-content: space-between; align-items: baseline; gap: var(--space-2); font-size: var(--font-size-small); }
+.grow__row b { font-family: var(--num); }
+.e2 .grow .meter { position: relative; flex: none; height: 12px; border-radius: 6px; }
+.e2 .grow .meter i { position: absolute; left: 0; top: 0; bottom: 0; border: 0; border-radius: 6px; background: var(--gain); animation: grow-bar .9s var(--motion-ease-out) backwards; }
+.e2 .grow .meter i.was { background: var(--sel); animation: none; }
+@keyframes grow-bar { from { width: var(--was); } }
+.result-likes { position: relative; }
+.result-likes .stat--big .stat__value { font-family: var(--num); }
+
+html:is([data-motion='off'], [data-motion='reduced']) .e2 :is(.goal-pop, .grow .meter i) { animation: none; }
+@media (prefers-reduced-motion: reduce) { .e2 :is(.goal-pop, .grow .meter i) { animation: none; } }

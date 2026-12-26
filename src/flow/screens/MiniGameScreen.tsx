@@ -7,7 +7,7 @@
 // "Back out" leaves before starting, without spending a slot.
 // ─────────────────────────────────────────────────────────────
 
-import { useMemo } from 'react';
+import { useLayoutEffect, useMemo, useRef } from 'react';
 import { Button } from '../../components/Button';
 import { findAction } from '../../data/actions';
 import { jobTitle } from '../../data/jobGrades';
@@ -28,9 +28,11 @@ import type { FilmedFind, GameContext } from '../minigames/kit';
 import { boxToFilm, filmedFind } from '../../game/shopping';
 import { VAN_POOL } from '../../data/vanPool.js';
 import { FlowFrame } from '../FlowFrame';
+import { settleCard } from '../steadyCard';
+import { picture } from '../../utils/picturePack';
 import '../minigames/minigames.css';
 
-const shopUrl = (path: string) => `${import.meta.env.BASE_URL}shops/${path}`;
+const shopUrl = (path: string) => picture(`${import.meta.env.BASE_URL}shops/${path}`);
 
 /** The find in the box being filmed, as the Mystery Box shows it (the same roll the action then makes). */
 function findFor(state: GameState, boxId?: string): FilmedFind | undefined {
@@ -81,9 +83,13 @@ function GameRunner({ game, title, started, onStart, onDone, onBack }: { game: G
   // The duel explains (and is as wide as) this week's contest.
   const contest = contestOf(game, weekOf(state.player.day));
   const tips = usePackageTips(contest);
+  // The game takes the intro's place: the card is placed for it once (a package game says so itself, once it is drawn).
+  const mark = useRef<HTMLSpanElement>(null);
+  useLayoutEffect(() => { if (started && !PACKAGE_GAMES[contest]) settleCard(mark.current); }, [started, contest]);
 
   return (
     <FlowFrame kicker={`${GAMES[game].name}${contest !== game ? ` · ${GAMES[contest].name}` : ''}${twist ? ` · ${TWISTS[twist].name}` : ''}`} title={title} size={PACKAGE_GAMES[contest] ? 'wide' : 'large'}>
+      <span ref={mark} hidden />
       {!started ? (
         <div className="mg-intro">
           <p>{contest !== game ? `${GAMES[game].how} This week: ` : ''}{GAMES[contest].how}</p>

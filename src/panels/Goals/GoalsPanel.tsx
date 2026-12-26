@@ -8,6 +8,8 @@
 import type { PanelProps } from '../../app/panelTypes';
 import { useGameState } from '../../app/useGameState';
 import { Chip } from '../../components/Bits';
+import { goalReward } from '../../components/GoalPop';
+import { Icon } from '../../components/Icon';
 import { findCreator } from '../../data/creators';
 import { ACHIEVEMENTS, BRIEFS, GOALS, MILESTONES, REQUESTS } from '../../data/goals';
 import { GAMES, type GameId } from '../../data/minigames';
@@ -50,20 +52,29 @@ export function GoalsPanel({ onOpen }: PanelProps) {
 
       <section className="stack" style={{ gap: 'var(--space-2)' }}>
         <h3 className="section-title">Career goals</h3>
+        {/* Reached today: all green, with a check, until the next morning (ADR-096). */}
+        {GOALS.filter((g) => p.goalsDone[g.id] === state.player.day).map((g) => (
+          <div key={g.id} className="reward is-goal-done">
+            <span className="row" style={{ justifyContent: 'space-between' }}><strong><span className="goal-card__check"><Icon name="check" size={16} /></span>{g.text}</strong><span className="small">+{goalReward(g)}</span></span>
+            <span className="meter goal-card__bar"><i style={{ width: '100%' }} /></span>
+            <span className="small">Done today</span>
+          </div>
+        ))}
         {openGoals(state).map((g) => {
           const v = Math.min(g.target, g.value(state));
-          const reward = [g.reward.money && formatMoney(g.reward.money), g.reward.tokens && `${g.reward.tokens} tokens`].filter(Boolean).join(' + ');
           const card = (
             <>
-              <span className="row" style={{ justifyContent: 'space-between' }}><strong>{g.text}</strong><span className="small">{reward}</span></span>
-              <span className="small muted">{formatNumber(v)} / {formatNumber(g.target)} · {g.hint}</span>
+              <span className="row" style={{ justifyContent: 'space-between' }}><strong>{g.text}</strong><span className="small">{goalReward(g)}</span></span>
+              <span className="meter goal-card__bar"><i style={{ width: `${Math.round((v / g.target) * 100)}%` }} /></span>
+              <span className="small">{g.hint}</span>
+              <span className="small muted">{formatNumber(v)} of {formatNumber(g.target)}</span>
             </>
           );
           const to = g.goesTo;
           // A goal that names a place opens it.
           return to ? <button key={g.id} type="button" className="reward goes" onClick={() => onOpen(to)}>{card}</button> : <div key={g.id} className="reward">{card}</div>;
         })}
-        <span className="small muted">{Object.keys(p.goalsDone).length} of {GOALS.length} done. No timers, no streaks.</span>
+        <span className="small muted">{Object.keys(p.goalsDone).length} of {GOALS.length} goals reached. Take as long as you like.</span>
       </section>
 
       <section className="stack" style={{ gap: 'var(--space-2)' }}>

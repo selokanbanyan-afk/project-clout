@@ -362,7 +362,7 @@ function Guide({ state, stepId }: { state: GameState; stepId: TutorialStepId }) 
             {aim && (
               <span className="tl-tip__foot">
                 <button type="button" className="tl-skip" onClick={askSkip}>Skip tutorial</button>
-                {paged && <button type="button" className="tl-tip__next" onClick={() => setStop(stop + 1)}>{stop < stops.length - 1 ? `Next ${stop + 1}/${stops.length}` : 'Got it'}</button>}
+                {paged && <button type="button" className="tl-tip__next" onClick={() => { if (stepId === 'd1.bar' && stop >= stops.length - 1) tutorialSignal('bar'); else setStop(stop + 1); }}>{stop < stops.length - 1 ? `Next ${stop + 1}/${stops.length}` : 'Got it'}</button>}
               </span>
             )}
           </span>

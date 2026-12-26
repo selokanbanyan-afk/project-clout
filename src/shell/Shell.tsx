@@ -24,6 +24,7 @@ import { MOTION_OPTIONS, THEMES, useUiSettings } from '../app/uiSettings';
 import { useGameState } from '../app/useGameState';
 import { rootZoom } from '../app/viewportFix';
 import { Avatar } from '../components/Avatar';
+import { GLOSSARY } from '../data/glossary';
 import { Icon, type IconName } from '../components/Icon';
 import { DAYS_PER_SEASON, HEAT_BANDS, HEAT_MAX, TROUBLE_TYPES } from '../config/gameConfig';
 import { findHome } from '../data/homes';
@@ -115,7 +116,7 @@ function FollowersWell(props: WellProps) {
   const { shown, chip, ring } = useChangeFeedback(followers, tierFor, useHoldChips());
   const progress = tierProgress(player);
   return (
-    <button data-tut="status.followers" className={`well big ${ring ? `hit ${ring}` : ''}`} {...wellButton('followers', props, `Followers ${formatNumber(followers)}. Show the detail`)}>
+    <button data-tut="status.followers" data-tip="Followers" className={`well big ${ring ? `hit ${ring}` : ''}`} {...wellButton('followers', props, `Followers ${formatNumber(followers)}. Show the detail`)}>
       <WellIcon name="followers" big />
       <span className="cap">Followers</span>
       <span className="val num">{formatCompact(shown)}<Delta chip={chip} /></span>
@@ -134,7 +135,7 @@ function CashWell(props: WellProps) {
   const inDebt = player.debt.since !== null || player.money < 0;
   const due = dueTonight(state).total;
   return (
-    <button className={`well big ${inDebt ? 'warn' : ''} ${ring ? `hit ${ring}` : ''}`} {...wellButton('cash', props, `Cash ${formatMoney(player.money)}. Show the detail`)}>
+    <button data-tut="status.cash" data-tip="Cash" className={`well big ${inDebt ? 'warn' : ''} ${ring ? `hit ${ring}` : ''}`} {...wellButton('cash', props, `Cash ${formatMoney(player.money)}. Show the detail`)}>
       <WellIcon name="money" big />
       <span className="cap">Cash</span>
       <span className="val num">{shown < 0 ? `−$${formatCompact(-shown)}` : `$${formatCompact(shown)}`}<Delta chip={chip} money /></span>
@@ -151,7 +152,7 @@ function HeatWell(props: WellProps) {
   const heat = getHeat(player);
   const index = HEAT_BANDS.findIndex((b) => b.name === band);
   return (
-    <button className="well mid" {...wellButton('heat', props, `Heat ${band}. Show the detail`)}>
+    <button data-tut="status.heat" data-tip="Heat" className="well mid" {...wellButton('heat', props, `Heat ${band}. Show the detail`)}>
       <WellIcon name="heat" />
       <span className="cap">Heat</span>
       <span className="val num">{band}</span>
@@ -172,7 +173,7 @@ function DayWell() {
   // v0.9: a new day's number rises into place (after the night wipe); the first one shown just sits there.
   const first = useRef(player.day);
   return (
-    <div className="well min" title={`${date.label} · week day ${date.dayOfWeek} of 7`}>
+    <div data-tut="status.day" className="well min" title={`${date.label} · week day ${date.dayOfWeek} of 7`}>
       <WellIcon name="calendar" />
       <span className="cap"><span className="lg">{date.season} · Year {date.year}</span><span className="sh">{date.season}</span></span>
       <span className="val num"><span key={player.day} className={`lcd ${player.day !== first.current ? 'is-new' : ''}`}>DAY {player.day}</span></span>
@@ -227,7 +228,7 @@ function PopoverBody({ id, go }: { id: WellId; go: (r: PanelRequest) => void }) 
       <h3><Icon name="heat" size={16} /> Heat · {getHeatBand(player)}</h3>
       <PopRow label="Total" value={formatNumber(getHeat(player))} />
       {TROUBLE_TYPES.map((t) => <PopRow key={t} label={t} value={formatNumber(player.trouble[t])} />)}
-      <div className="mu">Moderate tonight to cool it.</div>
+      <div className="mu">{GLOSSARY.Heat}</div>
     </>
   );
 }

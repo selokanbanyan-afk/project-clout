@@ -1,0 +1,165 @@
+// ─────────────────────────────────────────────────────────────
+// FIRST TIMES (v0.9, ADR-097): the tutorial ends on day 3, but new
+// things keep arriving. The first time the player meets one, a small
+// window explains it once: what it is, why it is worth doing, how it
+// works. Never again after that, and never with Brian's tips off.
+//
+//   title   what it is called in the game
+//   what    one or two sentences: what it is and why the player wants it
+//   how     two or three short rows, each with its icon
+//
+// Shown by components/FirstTime.tsx: firstTime('out') where it happens.
+// Remembered in the save as "first:<id>" in tutorial.seen.
+// PLACEHOLDER text; SAFE TO EDIT. Say only what the game really does.
+// ─────────────────────────────────────────────────────────────
+
+import type { IconName } from '../../components/Icon';
+
+export type FirstTimeCard = { title: string; what: string; how: { icon: IconName; text: string }[]; button?: string };
+
+export const FIRST_TIMES = {
+  mood: {
+    title: 'The time of day matters now',
+    what: 'From today, each part of the day is best for one kind of action. Do things at the right time and you get more out of them.',
+    how: [
+      { icon: 'duo', text: 'Morning: hangouts bring you closer to people.' },
+      { icon: 'money', text: 'Afternoon: jobs pay more. Evening: posts reach more people.' },
+      { icon: 'dice', text: 'Night: posts are a gamble. About half do badly and half do very well.' },
+    ],
+  },
+  hangouts: {
+    title: 'Hangouts',
+    what: 'Spend a slot with someone you know. You don\'t gain followers from it, but friends make everything else easier.',
+    how: [
+      { icon: 'bond', text: 'Your bond goes up. Close friends do you favours, like sending their followers to your post.' },
+      { icon: 'camera', text: 'If you post right after, your friend can be in it, and more people see it.' },
+      { icon: 'heat', text: 'It lowers Burnout, the Heat you get from working and posting too much.' },
+    ],
+  },
+  out: {
+    title: 'Going out',
+    what: 'Go somewhere without a plan and see who is there. It\'s the best way to meet new people, and there is no mini-game.',
+    how: [
+      { icon: 'town', text: 'Pick one of three places. They change with every part of the day.' },
+      { icon: 'profile', text: 'A dark figure is someone you haven\'t met yet. Go there to find out who it is.' },
+      { icon: 'dice', text: 'Something happens and you choose what to do. It can bring followers, money or a new friend.' },
+    ],
+  },
+  series: {
+    title: 'Series',
+    what: 'A series is one story told over three posts. People who saw part 1 come back for the next parts, so each part reaches more people than a normal post.',
+    how: [
+      { icon: 'clip', text: 'Post part 1 today. It works like any other post.' },
+      { icon: 'pin', text: 'Then choose what part 2 is about. Your choice decides where or when you have to film it.' },
+      { icon: 'views', text: 'Part 2 reaches 20% more new people and part 3 reaches 50% more. Take as long as you need: after a few days people lose a little interest, that\'s all.' },
+    ],
+  },
+  trend: {
+    title: 'Trends',
+    what: 'One topic is trending on Flaunt right now. Posts that fit it are shown to more people.',
+    how: [
+      { icon: 'trend', text: 'The trend bar in the post settings shows how well your post fits.' },
+      { icon: 'check', text: 'Look for the green marks: a place, a look or a style that fits the trend.' },
+      { icon: 'calendar', text: 'A trend lasts three days. The Studio tells you which one comes next.' },
+    ],
+  },
+  special: {
+    title: 'Special actions',
+    what: 'Something that happened to you opened a one-off action. It pays more than a normal post or job.',
+    how: [
+      { icon: 'slot', text: 'It uses slots like everything else, and it always has a mini-game.' },
+      { icon: 'star', text: 'Once you\'ve done it, it\'s gone until something opens it again.' },
+    ],
+  },
+  offers: {
+    title: 'Brand offers',
+    what: 'Brands pay you, or send you things, to post about them. This is how creators earn real money.',
+    how: [
+      { icon: 'mail', text: 'Apply for an offer. Brands look at your followers, your niche and your reputation.' },
+      { icon: 'calendar', text: 'If they say yes, make the post before the day they give you.' },
+      { icon: 'warning', text: 'If you\'re late, you lose some fans and the brand stops working with you for a while.' },
+    ],
+  },
+  team: {
+    title: 'Your team',
+    what: 'Hire people to do part of the work for you. You pay them once to start, then every week.',
+    how: [
+      { icon: 'star', text: 'Editors make your posts better.' },
+      { icon: 'money', text: 'Managers get you better pay.' },
+      { icon: 'comment', text: 'Moderators handle your comments every night, so your Night slot is free.' },
+    ],
+  },
+  'store:clothing': {
+    title: 'Clothing store',
+    what: 'What you wear shows up in every post you make. Clothes that fit a trend get your post seen by more people.',
+    how: [
+      { icon: 'style', text: 'Each piece has a style, like vintage or sporty. Trends ask for a style.' },
+      { icon: 'home', text: 'What you buy goes to your wardrobe. Tap your character in the Studio to get dressed.' },
+    ],
+  },
+  'store:equipment': {
+    title: 'Electronics store',
+    what: 'Better equipment makes better posts, and better posts bring more followers. It works on every post you make from then on.',
+    how: [
+      { icon: 'camera', text: 'There are four kinds: camera, light, sound and editing.' },
+      { icon: 'money', text: 'Better gear also costs a little to keep. You see the price before you buy.' },
+    ],
+  },
+  'store:furniture': {
+    title: 'Furniture store',
+    what: 'Every piece you put in your room makes all your posts a little better, and your room is in the picture when you post from home.',
+    how: [
+      { icon: 'home', text: 'Tap something in your room in the Studio to change it later.' },
+      { icon: 'info', text: 'Tap an item to see what it does before you buy it.' },
+    ],
+  },
+  'store:realestate': {
+    title: 'Real-estate office',
+    what: 'A bigger home has room for more furniture, and furniture makes your posts better. It also looks better in the picture.',
+    how: [
+      { icon: 'money', text: 'You pay once to move. After that the home has its own costs. You see them before you buy.' },
+      { icon: 'warning', text: 'Don\'t move with your last money: if you fall into debt you can lose the home.' },
+    ],
+  },
+  'store:van': {
+    title: 'The mystery van',
+    what: 'Yin and Yang, two cats, sell boxes from their van. You don\'t know what is inside until you open one.',
+    how: [
+      { icon: 'box', text: 'Boxes hold clothes, furniture and things for pets, from common to very rare.' },
+      { icon: 'star', text: 'If you already have the item, you get tokens. Tokens also come from goals.' },
+      { icon: 'play', text: 'Keep a box closed and you can open it in an Unboxing video.' },
+    ],
+  },
+  'carry:uniform': {
+    title: 'Straight from work',
+    what: 'You just finished a shift and you\'re still wearing your work clothes. Followers like to see a creator\'s real day.',
+    how: [{ icon: 'views', text: 'Post in this slot and more people see it.' }, { icon: 'duo', text: 'Or meet a friend: they laugh about the outfit and you get closer.' }, { icon: 'slot', text: 'It only counts for this slot. After that you\'ve changed.' }],
+  },
+  'carry:buzz': {
+    title: 'People recognise you',
+    what: 'You just posted, and people in town have seen it. If you go to work now, some customers know who you are.',
+    how: [{ icon: 'money', text: 'Do a job in this slot and you earn more in tips.' }, { icon: 'slot', text: 'It only counts for this slot.' }],
+  },
+  'carry:friend': {
+    title: 'Your friend stays with you',
+    what: 'You just hung out with someone, and they\'re happy to be in your next post.',
+    how: [{ icon: 'views', text: 'Post in this slot: they\'re in the picture, and their followers see it too.' }, { icon: 'slot', text: 'It only counts for this slot. After that they go home.' }],
+  },
+  'carry:coffee': {
+    title: 'You had coffee',
+    what: 'You\'re wide awake, so the next mini-game is a little easier.',
+    how: [{ icon: 'star', text: 'A good moment for a post or a job where you want three stars.' }, { icon: 'slot', text: 'It only counts for this slot.' }],
+  },
+  'carry:notes': {
+    title: 'You read all your comments',
+    what: 'You just moderated, so you know what annoys people about your posts.',
+    how: [{ icon: 'hater', text: 'Post in this slot and you get about half the new haters you normally would.' }, { icon: 'slot', text: 'It only counts for this slot.' }],
+  },
+  'carry:high': {
+    title: 'People are still watching',
+    what: 'You just did something big and people are still on your profile.',
+    how: [{ icon: 'viral', text: 'Post in this slot for a better chance of a Popular post.' }, { icon: 'slot', text: 'It only counts for this slot.' }],
+  },
+} satisfies Record<string, FirstTimeCard>;
+
+export type FirstTimeId = keyof typeof FIRST_TIMES;

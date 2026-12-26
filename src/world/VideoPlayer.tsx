@@ -126,7 +126,7 @@ export function videoFor(state: GameState, post: FeedPost, api: Parameters<typeo
   const niche = player ? state.player.niche : findPerson(post.author)?.account.niche;
   const slot = Math.max(0, DAY_SLOTS.indexOf(post.slot));
   const seed = player ? playerClipSeed(post.day, slot) : post.id;
-  const clip = clipFor({ kind: post.kind, actionId: post.actionId, niche, at: post.shot?.at, seed });
+  const clip = clipFor({ kind: post.kind, actionId: post.actionId, niche, at: post.shot?.at, seed, move: post.move });
   let alt = character;
   if (clip.beats.some((b) => b.swap)) {
     if (player) {

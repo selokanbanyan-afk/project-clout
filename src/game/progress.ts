@@ -133,6 +133,21 @@ export function openGoals(state: GameState) {
 }
 
 /**
+ * v0.9 (ADR-096): goals are paid the moment they are reached. Actions check them with the rest (checkProgress);
+ * this one runs after every other change (game/store.ts), so buying, hiring or making a friend counts at once.
+ */
+export function settleGoals(state: GameState): GameState {
+  let next = state;
+  for (let guard = 0; guard < GOALS.length; guard++) {
+    const done = openGoals(next).find((g) => g.value(next) >= g.target);
+    if (!done) break;
+    next = withProgress(next, { goalsDone: { ...next.progress.goalsDone, [done.id]: next.player.day } });
+    next = giveReward(next, done.reward).state;
+  }
+  return next;
+}
+
+/**
  * Pay out everything just completed. Returns the state and the lines
  * to show; a reached milestone waits in `pendingMilestone`.
  */

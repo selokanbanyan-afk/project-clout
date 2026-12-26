@@ -20,7 +20,7 @@
 // ─────────────────────────────────────────────────────────────
 
 export type TutorialStepId =
-  | 'd1.wake' | 'd1.action' | 'd1.firstPost' | 'd1.composer' | 'd1.minigame' | 'd1.flaunt' | 'd1.reading'
+  | 'd1.wake' | 'd1.bar' | 'd1.action' | 'd1.firstPost' | 'd1.composer' | 'd1.minigame' | 'd1.flaunt' | 'd1.reading'
   | 'd1.job' | 'd1.card' | 'd1.free' | 'd1.night' | 'd1.tally'
   | 'd2.goals' | 'd2.gift' | 'd2.map' | 'd2.follow' | 'd2.free' | 'd2.invite'
   | 'd3.hangout' | 'd3.notBooked' | 'd3.letGo' | 'd3.chapter';
@@ -57,6 +57,18 @@ export const TUTORIAL_STEPS: TutorialStep[] = [
     ],
     skippedFirst: { text: 'Morning, sunshine. Quick recap since you were half drowned: Royale\'s yacht, the champagne, you, over the rail. Someone filmed it.' },
     replies: [{ id: 'go', label: 'Let\'s do it.' }, { id: 'sleep', label: 'Can I go back to sleep?', answer: 'Absolutely not. Up. UP.' }],
+  },
+  {
+    // v0.9 (ADR-097): the numbers at the top, one by one, with the bubble's Next.
+    id: 'd1.bar', day: 1, title: 'Your numbers', done: 'bar',
+    pointer: ['status.followers', 'status.cash', 'status.heat', 'status.day'],
+    lines: [],
+    tips: [
+      { at: 'status.followers', text: 'Followers: everyone who sees your posts. Fans like you, haters don\'t. More followers open better jobs, places and deals.' },
+      { at: 'status.cash', text: 'Cash: what you live on. Every part of the day costs a little, so earn some with jobs. Below zero, you\'re in debt.' },
+      { at: 'status.heat', text: 'Heat: how much trouble you\'re in. Spicy posts raise it, answering comments at night cools it. If it gets too high, things go wrong.' },
+      { at: 'status.day', text: 'The day. You have four parts to fill: Morning, Afternoon, Evening and Night.' },
+    ],
   },
   {
     id: 'd1.action', day: 1, title: 'Your day', done: 'open:action', pointer: ['nav.action'],

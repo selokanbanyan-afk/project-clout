@@ -14,7 +14,7 @@
 // - Each card has a key; a new key is a new card. The old card leaves
 //   as a still copy that fades out while the new one rises in (a
 //   cross-fade), and the last card fades out with the scrim.
-// - The card's height changes smoothly (useSmoothHeight).
+// - A card is placed once and stays there (useSteadyCard, ADR-094).
 // - Background motion Off: no copies, no waiting; cards just swap.
 // ─────────────────────────────────────────────────────────────
 
@@ -34,6 +34,7 @@ import { ResultCard } from './screens/ResultCard';
 import { TallyScreen } from './screens/TallyScreen';
 import { setMorning } from '../daytrack/morningState';
 import { NightWipe } from './NightWipe';
+import { useSteadyCard } from './steadyCard';
 
 const T = MOTION.transitions_v09;
 
@@ -195,7 +196,7 @@ export function FlowLayer({ onOpen }: { onOpen: (request: PanelRequest | null) =
 
 /**
  * One card. Hands a copy of itself to the layer when it goes (its layout effect's cleanup runs
- * before React takes its elements off the page), and keeps its height changes smooth.
+ * before React takes its elements off the page), and stays where it first appeared.
  */
 function FlowCard({ phase, onLeave, children }: { phase: string; onLeave: (card: HTMLElement) => void; children: ReactNode }) {
   const box = useRef<HTMLDivElement>(null);
@@ -208,84 +209,6 @@ function FlowCard({ phase, onLeave, children }: { phase: string; onLeave: (card:
       if (card) leave.current(card);
     };
   }, []);
-  useSmoothHeight(box);
+  useSteadyCard(box);
   return <div ref={box} className="flow-card" data-flow={phase}>{children}</div>;
-}
-
-/**
- * The card's height changes over --motion-flow instead of in one frame (an event's outcome
- * appearing, a mini-game's tips arriving). A card that shrinks keeps its height for a moment
- * first, so a mini-game that is still loading after Start doesn't collapse and grow back.
- * Reduced and Off: the height just changes.
- */
-function useSmoothHeight(box: React.RefObject<HTMLDivElement | null>) {
-  useLayoutEffect(() => {
-    let card: HTMLElement | null = null;
-    let shown = 0;
-    let anim: Animation | null = null;
-    let wait = 0;
-    let ro: ResizeObserver | null = null;
-    let mo: MutationObserver | null = null;
-
-    const animate = (from: number, to: number) => {
-      if (!card) return;
-      anim?.cancel();
-      const el = card;
-      el.classList.add('is-sizing');
-      anim = el.animate([{ height: `${from}px` }, { height: `${to}px` }], { duration: T.flow_ms - 40, easing: 'cubic-bezier(0.2, 0.8, 0.2, 1)' });
-      const done = anim;
-      done.onfinish = () => {
-        if (anim !== done) return;
-        anim = null;
-        el.classList.remove('is-sizing');
-        const now = el.offsetHeight;
-        shown = to;
-        if (Math.abs(now - to) > 3) animate(to, now); else shown = now;
-      };
-      done.oncancel = () => { if (anim === done) { anim = null; el.classList.remove('is-sizing'); } };
-    };
-
-    const onResize = () => {
-      if (!card || anim) return;
-      const h = card.offsetHeight;
-      if (!shown || Math.abs(h - shown) <= 3 || motionNow() !== 'full') { if (!wait) shown = h; return; }
-      if (h > shown) {
-        // Growing (or growing back while held): from what was shown to the new height.
-        if (wait) { window.clearTimeout(wait); wait = 0; card.style.minHeight = ''; }
-        const to = card.offsetHeight;
-        animate(shown, to);
-        return;
-      }
-      if (wait) return;
-      // Shrinking: hold the old height a moment; something may be loading.
-      card.style.minHeight = `${shown}px`;
-      wait = window.setTimeout(() => {
-        wait = 0;
-        if (!card) return;
-        card.style.minHeight = '';
-        const to = card.offsetHeight;
-        if (Math.abs(to - shown) > 3 && motionNow() === 'full') animate(shown, to); else shown = to;
-      }, 700);
-    };
-
-    const attach = () => {
-      const next = box.current?.querySelector<HTMLElement>(':scope > .flow') ?? null;
-      if (next === card) return;
-      ro?.disconnect();
-      anim?.cancel();
-      if (wait) { window.clearTimeout(wait); wait = 0; }
-      if (card) card.style.minHeight = '';
-      card = next;
-      shown = card?.offsetHeight ?? 0;
-      if (card) { ro = new ResizeObserver(onResize); ro.observe(card); }
-    };
-    attach();
-    // The screen inside may swap its whole card (rare): follow it.
-    if (box.current) { mo = new MutationObserver(attach); mo.observe(box.current, { childList: true }); }
-    return () => {
-      ro?.disconnect(); mo?.disconnect(); anim?.cancel();
-      if (wait) window.clearTimeout(wait);
-      if (card) card.style.minHeight = '';
-    };
-  }, [box]);
 }

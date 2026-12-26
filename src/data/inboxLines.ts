@@ -144,9 +144,6 @@ export const REPLIES: Record<MessageKind, ReplyDef[]> = {
   ],
 };
 
-/** A note under a finished conversation. */
-export const NO_REPLY_NEEDED = 'No reply needed.';
-
 // ── S4 ──
 
 export const HANGOUT_NO = ['ugh not today. rain check?', 'can\'t today sorry!!', 'maybe another day? i\'m dead tired'];

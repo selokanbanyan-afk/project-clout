@@ -11,7 +11,7 @@
 // steps can't say how far they are), then jumps to full when it is done.
 // ─────────────────────────────────────────────────────────────
 
-export type LoadStepId = 'look' | 'music' | 'scenes' | 'story' | 'room' | 'games';
+export type LoadStepId = 'look' | 'music' | 'scenes' | 'story' | 'room' | 'games' | 'shops';
 
 /** weight: its part of the bar; expectMs: how long it usually takes on a phone on 4G (only paces the creep). */
 export const LOAD_STEPS: Record<LoadStepId, { weight: number; expectMs: number }> = {
@@ -21,6 +21,7 @@ export const LOAD_STEPS: Record<LoadStepId, { weight: number; expectMs: number }
   story: { weight: 1, expectMs: 1200 },
   room: { weight: 2, expectMs: 1200 },
   games: { weight: 2, expectMs: 2500 },
+  shops: { weight: 3, expectMs: 3500 },
 };
 
 export const LOADING = {
@@ -34,6 +35,10 @@ export const LOADING = {
   gameMinMs: 700,
   /** A creeping step never goes past this part of its share before it is really done. */
   creepMax: 0.9,
+  /** A window whose pictures aren't here yet gets a loading cover after this long, so a quick one never flickers (ms). */
+  veilAfterMs: 120,
+  /** With nothing left to download, a window isn't covered longer than this (ms). */
+  veilMaxMs: 8000,
   /** How often the bar is redrawn (ms). */
   tickMs: 100,
 } as const;

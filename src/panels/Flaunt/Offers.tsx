@@ -2,6 +2,7 @@
 // terms and Apply; a brand's post in the feed opens the same window, so applying
 // never leaves the feed. The rules are the game's (game/flaunt.ts, selectors.ts).
 
+import { useFirstTime } from '../../components/FirstTime';
 import { createPortal } from 'react-dom';
 import { Button } from '../../components/Button';
 import { Facts } from '../../components/ItemCard';
@@ -38,6 +39,7 @@ export function offerLabel(state: GameState, id: string): string {
 
 export function OfferList({ onSee, onMake }: { onSee: (id: string) => void; onMake: () => void }) {
   const state = useGameState();
+  useFirstTime('offers');
   const order = (o: OfferDef) => { const s = offerStatus(state, o.id); return s === 'accepted' || s === 'active' ? 0 : s === 'open' ? (blocked(state, o) ? 3 : 1) : s === 'applied' ? 2 : 4; };
   return (
     <div className="fz-list">

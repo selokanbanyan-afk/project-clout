@@ -201,8 +201,8 @@ const CORE_EVENTS: GameEvent[] = [
   },
   {
     id: 'bills-overdue', category: 'stat', title: 'Bills overdue', cast: 'A stack of envelopes',
-    expression: 'Upset', story: 'Your balance is below zero. This is a warning, not a rescue.', sticky: true,
-    choices: [{ label: 'Read the warning', outcome: 'From day 3 in debt, followers start to leave.', change: {} }],
+    expression: 'Upset', story: 'You have less than $0. After three days in debt, followers start to leave every night. After a week you start to lose your things. The quickest way out is a job.', sticky: true,
+    choices: [{ label: 'Got it', outcome: 'From day 3 in debt, followers start to leave.', change: {} }],
   },
   {
     id: 'lifeline', category: 'stat', title: 'A last-ditch lifeline', cast: 'Whoever still picks up',

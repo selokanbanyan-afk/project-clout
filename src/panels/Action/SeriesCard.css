@@ -22,3 +22,7 @@
 .series__idea:hover { box-shadow: 0 0 0 2px var(--color-action-dark); }
 .series__idea .place-pic { width: 100%; height: 64px; object-fit: cover; }
 .series__idea strong { padding: 0 6px; }
+/* How a series works, in three steps, over the ideas (ADR-097). */
+.series__steps { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-2); margin: 0; padding: 0; list-style: none; font-size: var(--font-size-small); text-align: center; }
+.series__steps li { display: flex; flex-direction: column; gap: 2px; padding: var(--space-2) var(--space-1); border-radius: 10px; background: var(--surface2); }
+.series__steps li + li span { color: var(--gain); font-weight: 700; }

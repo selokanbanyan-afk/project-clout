@@ -21,6 +21,7 @@
 // ─────────────────────────────────────────────────────────────
 
 import type { ToneId } from './actions';
+import { findMove } from './contentMoves';
 import { captionFor } from './captions';
 import { findLocation, type LocationId } from './locations';
 
@@ -245,6 +246,8 @@ export type ClipContext = {
   at?: string;
   /** Picks among the clips that fit: the post id for creators, `playerClipSeed` for the player. */
   seed: string;
+  /** What the player picked to happen in it (data/contentMoves.ts). */
+  move?: string;
 };
 
 /** The player's seed: the day and slot of the post, known both in the composer and once posted. */
@@ -254,6 +257,14 @@ export const playerClipSeed = (day: number, slotIndex: number): string => `playe
 export const isVideoKind = (kind: string): boolean => kind === 'video' || kind === 'stream';
 
 export function clipFor(c: ClipContext): Clip {
+  const move = findMove(c.actionId, c.move);
+  const clip = move?.clip ? CLIPS[move.clip] : ownClip(c);
+  if (!move?.end && !move?.captions) return clip;
+  return { ...clip, beats: move.end ? [...clip.beats.slice(0, -1), ...move.end] : clip.beats, captions: move.captions ?? clip.captions };
+}
+
+/** The clip a post plays when the player didn't pick one. */
+function ownClip(c: ClipContext): Clip {
   if (c.kind === 'stream') return CLIPS.live;
   const byAction = c.actionId ? BY_ACTION[c.actionId] : undefined;
   if (byAction) return CLIPS[byAction];
@@ -264,10 +275,13 @@ export function clipFor(c: ClipContext): Clip {
   return CLIPS[pool[hash(c.seed) % pool.length]];
 }
 
+/** Places that don't read well as "at the …". */
+const AT: Record<string, string> = { street: 'on the street', rooftop: 'on the rooftop', camping: 'on our camping trip', stores: 'at the shops', garden: 'in the garden' };
+
 /** "at the beach", "at home". */
 export function atPhrase(at: string | undefined): string {
   if (!at || at === 'home') return 'at home';
-  return `at the ${findLocation(at as LocationId).name.toLowerCase()}`;
+  return AT[at] ?? `at the ${findLocation(at as LocationId).name.toLowerCase()}`;
 }
 
 /** "the beach", "my place". */
@@ -298,7 +312,7 @@ export function videoCaption(c: ClipContext, tone: ToneId): string {
  * The caption of the player's content post: a video's is written for its clip (above), a picture's comes from
  * the place (data/captions.ts). The composer and the posted post use the same one.
  */
-export function contentCaption(o: { actionId: string; video: boolean; niche: string; at: LocationId; seed: string }, tone: ToneId): string {
+export function contentCaption(o: { actionId: string; video: boolean; niche: string; at: LocationId; seed: string; move?: string }, tone: ToneId): string {
   if (!o.video) return captionFor(o.at, tone);
-  return videoCaption({ kind: o.actionId === 'livestream' ? 'stream' : 'video', actionId: o.actionId, niche: o.niche, at: o.at, seed: o.seed }, tone);
+  return videoCaption({ kind: o.actionId === 'livestream' ? 'stream' : 'video', actionId: o.actionId, niche: o.niche, at: o.at, seed: o.seed, move: o.move }, tone);
 }

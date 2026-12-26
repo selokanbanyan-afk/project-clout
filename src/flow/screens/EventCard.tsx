@@ -18,7 +18,7 @@ import { Button } from '../../components/Button';
 import { ChangeList } from '../../components/ChangeList';
 import { Icon } from '../../components/Icon';
 import { EVENT_CATEGORY_LABEL, findEvent } from '../../data/events';
-import { chooseEventOption, continueAfterEvent } from '../../game/commands';
+import { chooseEventOption, closeNotice, continueAfterEvent, isNotice } from '../../game/commands';
 import { choiceAvailable, choiceHints, getTier } from '../../game/selectors';
 import type { EventResult } from '../../game/types';
 import { FlowFrame } from '../FlowFrame';
@@ -60,7 +60,7 @@ export function EventCard({ eventId, chosen, result, onOpen }: Props) {
             const need = [choice.requires?.join(' / '), choice.heatMin !== undefined ? `Heat ${choice.heatMin}+` : '', choice.heatMax !== undefined ? `Heat under ${choice.heatMax + 1}` : ''].filter(Boolean).join(' · ');
             return (
               <div key={choice.label} className="choice">
-                <button type="button" className={`btn lg event__choice ${locked ? 'off' : ''}`} disabled={locked} onClick={() => chooseEventOption(i)}>{t(choice.label)}</button>
+                <button type="button" className={`btn lg event__choice ${locked ? 'off' : ''}`} disabled={locked} onClick={() => (isNotice(event) ? closeNotice() : chooseEventOption(i))}>{t(choice.label)}</button>
                 <span className="hints">
                   {locked ? <span className="stat"><Icon name="lock" size={16} /> {need}</span> : choiceHints(choice).map((h) => <span key={h} className="stat">{h}</span>)}
                 </span>
@@ -78,8 +78,8 @@ export function EventCard({ eventId, chosen, result, onOpen }: Props) {
             {picked.clearDebt && <p className="small">Balance back to $0.</p>}
             {(result?.followUp || result?.feedPost) && (
               <span className="row small muted" style={{ gap: 'var(--space-3)' }}>
-                {result?.followUp && <span title="Something will follow">↻ To be continued</span>}
-                {result?.feedPost && <span title="Posted to the Flaunt feed"><Icon name="flaunt" size={12} /> In the feed</span>}
+                {result?.followUp && <span title="What you chose will come back in a later event">↻ This will come up again</span>}
+                {result?.feedPost && <span title="Your post about this is on Flaunt"><Icon name="flaunt" size={12} /> You posted about it</span>}
               </span>
             )}
           </div>
