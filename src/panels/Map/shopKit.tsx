@@ -24,13 +24,14 @@ import { Icon } from '../../components/Icon';
 import { SHOP_SCENE, type ShopStageSpec } from '../../data/shopStages';
 import type { IconName } from '../../components/Icon';
 import { formatMoney } from '../../utils/format';
+import { picture } from '../../utils/picturePack';
 import { findFurniture } from '../../data/furniture';
 import { SHOP_PICTURES } from '../../data/shopPictures.js';
 import './shops.css';
 import './shops-layout.css';
 
 /** A picture's address (paths in data/shopPictures.js are under public/shops/). */
-export const shopUrl = (path: string): string => `${import.meta.env.BASE_URL}shops/${path}`;
+export const shopUrl = (path: string): string => picture(`${import.meta.env.BASE_URL}shops/${path}`);
 
 /**
  * A pixel picture, as large as fits the box at a whole-number scale (up to `cap`), or shrunk if it doesn't fit

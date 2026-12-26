@@ -24,6 +24,7 @@ import { MOTION_OPTIONS, THEMES, useUiSettings } from '../app/uiSettings';
 import { useGameState } from '../app/useGameState';
 import { rootZoom } from '../app/viewportFix';
 import { Avatar } from '../components/Avatar';
+import { GLOSSARY } from '../data/glossary';
 import { Icon, type IconName } from '../components/Icon';
 import { DAYS_PER_SEASON, HEAT_BANDS, HEAT_MAX, TROUBLE_TYPES } from '../config/gameConfig';
 import { findHome } from '../data/homes';
@@ -118,7 +119,7 @@ function FollowersWell(props: WellProps) {
   const { shown, chip, ring } = useChangeFeedback(followers, tierFor, useHoldChips());
   const progress = tierProgress(player);
   return (
-    <button data-tut="status.followers" className={`well big ${ring ? `hit ${ring}` : ''}`} {...wellButton('followers', props, `Followers ${formatNumber(followers)}. ${tx('Show the detail', 'Lihat rinciannya')}`)}>
+    <button data-tut="status.followers" data-tip="Followers" className={`well big ${ring ? `hit ${ring}` : ''}`} {...wellButton('followers', props, `Followers ${formatNumber(followers)}. ${tx('Show the detail', 'Lihat rinciannya')}`)}>
       <WellIcon name="followers" big />
       <span className="cap">{tx('Followers', 'Followers')}</span>
       <span className="val num">{formatCompact(shown)}<Delta chip={chip} /></span>
@@ -137,7 +138,7 @@ function CashWell(props: WellProps) {
   const inDebt = player.debt.since !== null || player.money < 0;
   const due = dueTonight(state).total;
   return (
-    <button className={`well big ${inDebt ? 'warn' : ''} ${ring ? `hit ${ring}` : ''}`} {...wellButton('cash', props, `${tx('Cash', 'Uang')} ${formatMoney(player.money)}. ${tx('Show the detail', 'Lihat rinciannya')}`)}>
+    <button data-tut="status.cash" data-tip={tx('Cash', 'Saldo')} className={`well big ${inDebt ? 'warn' : ''} ${ring ? `hit ${ring}` : ''}`} {...wellButton('cash', props, `${tx('Cash', 'Uang')} ${formatMoney(player.money)}. ${tx('Show the detail', 'Lihat rinciannya')}`)}>
       <WellIcon name="money" big />
       <span className="cap">{tx('Cash', 'Uang')}</span>
       <span className="val num">{shown < 0 ? `−$${formatCompact(-shown)}` : `$${formatCompact(shown)}`}<Delta chip={chip} money /></span>
@@ -154,7 +155,7 @@ function HeatWell(props: WellProps) {
   const heat = getHeat(player);
   const index = HEAT_BANDS.findIndex((b) => b.name === band);
   return (
-    <button className="well mid" {...wellButton('heat', props, `Heat: ${term(band)}. ${tx('Show the detail', 'Lihat rinciannya')}`)}>
+    <button data-tut="status.heat" data-tip="Heat" className="well mid" {...wellButton('heat', props, `Heat: ${term(band)}. ${tx('Show the detail', 'Lihat rinciannya')}`)}>
       <WellIcon name="heat" />
       <span className="cap">{tx('Heat', 'Heat')}</span>
       <span className="val num">{term(band)}</span>
@@ -175,7 +176,7 @@ function DayWell() {
   // v0.9: a new day's number rises into place (after the night wipe); the first one shown just sits there.
   const first = useRef(player.day);
   return (
-    <div className="well min" title={`${term(date.season)} ${date.dayOfSeason}, ${tx('year', 'tahun')} ${date.year} · ${tx(`day ${date.dayOfWeek} of the week`, `hari ke-${date.dayOfWeek} minggu ini`)}`}>
+    <div data-tut="status.day" className="well min" title={`${term(date.season)} ${date.dayOfSeason}, ${tx('year', 'tahun')} ${date.year} · ${tx(`day ${date.dayOfWeek} of the week`, `hari ke-${date.dayOfWeek} minggu ini`)}`}>
       <WellIcon name="calendar" />
       <span className="cap"><span className="lg">{term(date.season)} · {tx('Year', 'Tahun')} {date.year}</span><span className="sh">{term(date.season)}</span></span>
       <span className="val num"><span key={player.day} className={`lcd ${player.day !== first.current ? 'is-new' : ''}`}>{tx('DAY', 'HARI')} {player.day}</span></span>
@@ -230,7 +231,7 @@ function PopoverBody({ id, go }: { id: WellId; go: (r: PanelRequest) => void }) 
       <h3><Icon name="heat" size={16} /> Heat · {term(getHeatBand(player))}</h3>
       <PopRow label={tx('Total', 'Total')} value={formatNumber(getHeat(player))} />
       {TROUBLE_TYPES.map((t) => <PopRow key={t} label={term(t)} value={formatNumber(player.trouble[t])} />)}
-      <div className="mu">{tx('Moderate your comments tonight to bring it down.', 'Moderasi komentarmu malam ini supaya turun.')}</div>
+      <div className="mu">{GLOSSARY.Heat}</div>
     </>
   );
 }
@@ -298,7 +299,7 @@ export function Hud({ request, onOpen, onOpenDetail = onOpen, menuOpen, onMenu }
           <CashWell {...wells} />
           <HeatWell {...wells} />
         </div>
-        <button type="button" className="goals" data-tut="status.goals" onClick={() => onOpen(request?.id === 'goals' ? null : { id: 'goals' })} aria-pressed={request?.id === 'goals'} aria-label={`${tx(tx('Goals', 'Target'), 'Target')}${waiting ? `, ${tx(`${waiting} message waiting`, `${waiting} pesan menunggu`)}` : ''}`}>
+        <button type="button" className="goals" data-tut="status.goals" onClick={() => onOpen(request?.id === 'goals' ? null : { id: 'goals' })} aria-pressed={request?.id === 'goals'} aria-label={`${tx('Goals', 'Target')}${waiting ? `, ${tx(`${waiting} message waiting`, `${waiting} pesan menunggu`)}` : ''}`}>
           <Icon name="trophy" size={16} />
           <span className="gl">{tx('Goals', 'Target')}</span>
           {waiting > 0 && <span className="rdy">{waiting} {tx('message', 'pesan')}</span>}

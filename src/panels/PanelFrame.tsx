@@ -21,6 +21,7 @@
 import { useEffect, useLayoutEffect, useRef, type ReactNode } from 'react';
 import type { PanelPresentation } from '../app/panelTypes';
 import { BackButton } from '../components/BackButton';
+import { PanelVeil } from './PanelVeil';
 import './PanelFrame.css';
 import { tx } from '../text/language';
 
@@ -76,6 +77,8 @@ export function PanelFrame({ title, presentation, onClose, back, enter = 'open',
         <button type="button" className="x" data-tut="panel.close" onClick={onClose} aria-label={back ? tx(`Close, back to ${back}`, `Tutup, kembali ke ${back}`) : tx('Close', 'Tutup')} />
       </header>
       <div className="wb panel-frame__body">{children}</div>
+      {/* A shop inside the Map is a new title in the same frame: look again. */}
+      {!leaving && <PanelVeil key={title} />}
     </section>
   );
 }

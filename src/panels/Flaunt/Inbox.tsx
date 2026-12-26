@@ -10,7 +10,7 @@ import { tx } from '../../text/language';
 import { useEffect, useRef, type ReactNode } from 'react';
 import { useGameState } from '../../app/useGameState';
 import { PersonPic } from '../../character/PersonPic';
-import { NO_REPLY_NEEDED, REPLIES } from '../../data/inboxLines';
+import { REPLIES } from '../../data/inboxLines';
 import { readThread, replyToMessage, repliesFor, threads } from '../../game/inbox';
 import type { InboxMessage } from '../../game/types';
 import { term } from '../../text/terms';
@@ -37,7 +37,6 @@ export function Conversation({ from }: { from: string }) {
           <MessageView key={m.id} m={m} day={day} />
         );
       })}
-      {newest?.picked && <p className="msg-note">{NO_REPLY_NEEDED}</p>}
       <div ref={end} />
     </div>
   );

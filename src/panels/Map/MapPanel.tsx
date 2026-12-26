@@ -35,6 +35,7 @@ import { Icon, type IconName } from '../../components/Icon';
 import { tutorialSignal } from '../../game/commands';
 import type { PanelProps, StoreId } from '../../app/panelTypes';
 import { useGameState } from '../../app/useGameState';
+import { useFirstTime } from '../../components/FirstTime';
 import { useUiSettings } from '../../app/uiSettings';
 import { DAY_SLOTS } from '../../config/gameConfig';
 import { calendar } from '../../game/selectors';
@@ -79,6 +80,7 @@ export function MapPanel({ request, onOpen }: PanelProps) {
   const motion = useUiSettings().motion !== 'off';
   // The store comes from the request (the address bar, Back and Escape read it too; same panel: no remount).
   const store = request.store ?? null;
+  useFirstTime(store && `store:${store}`);
   const setStore = (next: StoreId | null) => onOpen(next ? { id: 'map', store: next } : { id: 'map' });
   const shop = usePresence(store, NAV_MS.sheetClose);
   // Where the character stands on the town: the last store visited (at first the town's own start,

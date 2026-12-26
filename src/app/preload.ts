@@ -10,9 +10,11 @@
 //              night, or an event), decoded. New Game: the Studio's day
 //              track, for after the story (the cold open is silent).
 //     scenes – the scene engine (world/scene.ts sceneReady) and the
-//              small pictures of the places
+//              small pictures of the places (in the picture pack)
 //     story  – New Game only: the cold open's pictures (cinema/cards.ts)
 //     games  – every mini-game's files (flow/minigames/packageFiles.ts)
+//     shops  – every shop's pictures in one file (utils/picturePack.ts),
+//              the shops' insides for the time of day, the town map
 //     room   – the player's home unpacked for the whole day
 //              (prepareHome) and the theme's background pictures. The
 //              characters are drawn by code (the rig): nothing to load.
@@ -35,7 +37,10 @@ import type { GameState } from '../game/types';
 import { allSets, makeCards } from '../story/cinema/cards';
 import { packageArrived, preloadPackage } from '../flow/minigames/packageFiles';
 import { bytesOf, download, downloadPicture, inMemory, waitBefore } from '../utils/download';
-import { ENGINE_URL, prepareHome, sceneReady } from '../world/scene';
+import { openPicturePack, packArrived } from '../utils/picturePack';
+import { ENGINE_URL, lightFor, prepareHome, preparePlace, sceneReady } from '../world/scene';
+import { STORE_SCENE } from '../data/sceneMap';
+import { paintTown } from '../panels/Map/townPreload';
 import { homePlace } from '../world/StudioScene';
 import { hideTitle, showColdOpen, showLoading } from './front';
 import { gameSteps, menuSteps, type StepStatus } from './loadProgress';
@@ -149,18 +154,31 @@ function musicStep(id: MusicId): Step {
   return { id: 'music', key: `music|${id}`, run: () => job(`music|${id}`, () => waitForMusic(id)), ready: () => musicPrimed(id), part: () => musicArrived(id) * 0.8 };
 }
 
-/** The scene engine (it draws every place), and the small pictures of the places on the Action cards. */
+/** The scene engine (it draws every place). */
 const scenesStep = (): Step => ({
   id: 'scenes', key: 'scenes',
   run: () => job('scenes', async () => {
-    const api = await sceneReady();
-    await loadPictures(api.LOCATIONS.map((l) => `${import.meta.env.BASE_URL}places/${l.id}.webp`));
+    await sceneReady();
   }),
   ready: () => jobDone('scenes'), part: () => bytesOf(ENGINE_URL) / LOADING.engineBytes,
 });
 
 /** Every mini-game's files (about 0.9 MB): they used to be asked for when a game was first played. */
 const gamesStep = (): Step => ({ id: 'games', key: 'games', run: () => job('games', () => preloadPackage()), ready: () => jobDone('games'), part: packageArrived });
+
+/** The shops: all their pictures (and the places' small ones), their insides as they are now, and the town map (ADR-100). */
+function shopsStep(state: GameState): Step {
+  const time = Math.min(3, state.day.slotIndex);
+  const key = `shops|${time}`;
+  return {
+    id: 'shops', key, part: () => packArrived() * 0.6, ready: () => jobDone(key),
+    run: () => job(key, async () => {
+      await job('pictures', () => openPicturePack().catch((e) => { console.warn('No picture pack: pictures come one by one', e); }));
+      for (const id of Object.values(STORE_SCENE)) await preparePlace(id, lightFor(null, { kind: 'location', id }, time));
+      await paintTown(state.player.day).catch(() => {});
+    }),
+  };
+}
 
 /** The story's pictures: every layer of every set the cold open's cards use. */
 let storyUrls: string[] | null = null;
@@ -221,7 +239,7 @@ function gamePlanSteps(kind: 'new' | 'continue', state: GameState): Step[] {
   // Where the player lands: a new game wakes up in the Studio on a fresh Day 1 morning after the story.
   const landing = kind === 'new' ? createInitialState('new') : state;
   const track = musicFor(null, null, landing).track ?? 'studio-day';
-  return gameSteps(kind, musicOn()).map((id) => (id === 'music' ? musicStep(track) : id === 'scenes' ? scenesStep() : id === 'story' ? storyStep() : id === 'games' ? gamesStep() : roomStep(landing)));
+  return gameSteps(kind, musicOn()).map((id) => (id === 'music' ? musicStep(track) : id === 'scenes' ? scenesStep() : id === 'story' ? storyStep() : id === 'games' ? gamesStep() : id === 'shops' ? shopsStep(landing) : roomStep(landing)));
 }
 
 /**

@@ -22,7 +22,7 @@
 import { tx } from '../../text/language';
 
 export type TutorialStepId =
-  | 'd1.wake' | 'd1.action' | 'd1.firstPost' | 'd1.composer' | 'd1.minigame' | 'd1.flaunt' | 'd1.reading'
+  | 'd1.wake' | 'd1.bar' | 'd1.action' | 'd1.firstPost' | 'd1.composer' | 'd1.minigame' | 'd1.flaunt' | 'd1.reading'
   | 'd1.job' | 'd1.card' | 'd1.free' | 'd1.night' | 'd1.tally'
   | 'd2.goals' | 'd2.gift' | 'd2.map' | 'd2.follow' | 'd2.free' | 'd2.invite'
   | 'd3.hangout' | 'd3.notBooked' | 'd3.letGo' | 'd3.chapter';
@@ -59,6 +59,18 @@ export const TUTORIAL_STEPS: TutorialStep[] = [
     ],
     skippedFirst: { text: tx('Morning, sunshine. Quick recap: Royale\'s yacht, champagne everywhere, you over the rail. Someone filmed it.', 'Pagi! Rangkuman singkat: yacht-nya Royale, sampanye di mana-mana, kamu terbang lewat pagar. Dan ada yang ngerekam.') },
     replies: [{ id: 'go', label: tx('Let\'s do it.', 'Ayo mulai.') }, { id: 'sleep', label: tx('Can I go back to sleep?', 'Boleh tidur lagi nggak?'), answer: tx('You can sleep tonight. There\'s warm bread down here. Up!', 'Tidurnya nanti malam. Di bawah ada roti hangat. Ayo, bangun!') }],
+  },
+  {
+    // v0.9 (ADR-098): the numbers at the top, one by one, with the bubble's Next.
+    id: 'd1.bar', day: 1, title: tx('Your numbers', 'Angka-angkamu'), done: 'bar',
+    pointer: ['status.followers', 'status.cash', 'status.heat', 'status.day'],
+    lines: [],
+    tips: [
+      { at: 'status.followers', text: tx('Followers: everyone who sees your posts. Fans like you, haters really don\'t. The more you have, the better your jobs, places and deals.', 'Followers: semua orang yang lihat post-mu. Fans suka kamu, haters jelas nggak. Makin banyak, makin bagus kerjaan, tempat, dan deal-nya.') },
+      { at: 'status.cash', text: tx('Cash: what you live on. Every part of the day costs a little, so pick up some jobs. Below zero means debt.', 'Uang: buat hidup. Tiap bagian hari ada biayanya, jadi ambil kerjaan juga. Di bawah nol artinya utang.') },
+      { at: 'status.heat', text: tx('Heat: how much trouble you\'re in. Spicy posts raise it, answering comments at night cools it. Too high and things go wrong.', 'Heat: seberapa gawat situasimu. Post pedas bikin naik, balas komentar malam-malam bikin turun. Kalau ketinggian, ada aja masalahnya.') },
+      { at: 'status.day', text: tx('And the day. Four parts to fill: morning, afternoon, evening, night.', 'Terus harinya. Ada empat bagian buat diisi: pagi, siang, sore, malam.') },
+    ],
   },
   {
     id: 'd1.action', day: 1, title: tx('Your day', 'Harimu'), done: 'open:action', pointer: ['nav.action'],

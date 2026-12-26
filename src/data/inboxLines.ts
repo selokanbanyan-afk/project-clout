@@ -133,9 +133,6 @@ export const REPLIES: Record<MessageKind, ReplyDef[]> = {
   ],
 };
 
-/** A note under a finished conversation. */
-export const NO_REPLY_NEEDED = tx('No reply needed.', 'Nggak perlu dibalas.');
-
 // ── S4 ──
 
 export const HANGOUT_NO = [tx('not today 😭 another day?', 'jangan hari ini 😭 lain hari ya?'), tx('can\'t today, sorry!!', 'hari ini nggak bisa, maaf!!'), tx('i\'m so tired i\'d fall asleep in my drink. soon tho?', 'gue capek banget, bisa ketiduran di minuman. nanti-nanti ya?')];

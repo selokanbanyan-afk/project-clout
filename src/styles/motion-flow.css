@@ -20,15 +20,13 @@
 .e2 .flow-ghosts > [data-leaving] { animation: flow-card-out var(--motion-flow-close) var(--motion-ease-in) forwards; pointer-events: none; }
 /* The copy is a still picture of the card: nothing inside it plays again (stars, rises, a video). */
 .e2 .flow-ghosts > [data-leaving] * { animation: none !important; transition: none !important; }
-/* While the card's height changes (FlowLayer useSmoothHeight), its body never shows a scrollbar. */
-.e2 .flow.is-sizing > .wb { overflow: hidden; }
 
-/* An event's outcome rises in after the choice, while the card grows to fit it. */
+/* An event's outcome fades in after the choice; the card itself stays where it is (flow/steadyCard.ts). */
 .e2 .flow .reward { animation: flow-rise calc(var(--motion-flow) - 40ms) var(--motion-ease-out) backwards; }
 /* A mini-game's tips arrive from its package a moment after the card: they fade in. */
 .e2 .flow .mg-tips { animation: flow-fade-in var(--motion-flow) ease backwards; }
 /* A package mini-game after Start: a quiet placeholder keeps the card's size until the game is drawn, then the game fades in. */
-.e2 .flow .mg-package:not([data-ready]) { min-height: 300px; border-radius: var(--radius); background: linear-gradient(100deg, var(--surface2) 40%, color-mix(in srgb, var(--surface2) 60%, var(--card)) 50%, var(--surface2) 60%) 0 0 / 300% 100%; animation: flow-wait 1.2s linear infinite; }
+.e2 .flow .mg-package:not([data-ready]) { height: 120px; overflow: hidden; border-radius: var(--radius); background: linear-gradient(100deg, var(--surface2) 40%, color-mix(in srgb, var(--surface2) 60%, var(--card)) 50%, var(--surface2) 60%) 0 0 / 300% 100%; animation: flow-wait 1.2s linear infinite; }
 .e2 .flow .mg-package[data-ready] { animation: flow-fade-in var(--motion-flow) ease backwards; }
 @keyframes flow-wait { from { background-position: 100% 0; } to { background-position: -50% 0; } }
 /* The event scene: the place fades up once the engine has drawn it (EventScene waits --motion-flow before its people walk in). */

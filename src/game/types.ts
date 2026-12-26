@@ -44,7 +44,7 @@ export type PlayerStats = {
   /** Engagement multiplier, ×0.7 to ×1.5, measured from the last 7 days of posts (SD 2.13, D-05). */
   engagement: number;
   /** Debt (SD 8.4): the day the balance first ended a night below $0 (null = not in debt), the last lifeline, the asset rotation. */
-  debt: { since: number | null; lastLifelineDay: number | null; assetTurn: number };
+  debt: { since: number | null; lastLifelineDay: number | null; assetTurn: number; /** The day the debt warning last showed (v0.9). */ warnedDay?: number };
   /** Starting trait (Milestone 6, data/traits.ts). */
   trait: string;
   /** Secondary niche, chosen through the Expansion special (SD 4.9; Milestone 6). */
@@ -370,6 +370,8 @@ export type ComposerOptions = {
   nicheChoice?: string;
   /** M10 expansion: the Character v0.6 pose (data/look.ts POSE_FAMILIES); `pose` holds its trend name. Cosmetic. */
   rigPose?: string;
+  /** v0.9 (ADR-096): what happens in a video, stream or collab (data/contentMoves.ts), in place of a pose. */
+  move?: string;
   /** M10 expansion: the face in this post (one of the 13 expressions). Cosmetic. */
   expression?: string;
   /** Unboxing: which box from storage to open on camera (data/van.ts tier id). */
@@ -493,7 +495,7 @@ export type TutorialState = {
   /** Show Brian's tips: pop-ups, pointers and the first-post lock (C3; Settings › Guide). */
   tips: boolean;
   /** Steps reached, in order (Settings › Guide lists them). */
-  seen: TutorialStepId[];
+  seen: (TutorialStepId | `first:${string}`)[];
   /** A step whose closing lines are still to be shown (D1-5, D1-8, D1-11, D3-1). */
   after?: TutorialStepId;
   /** How many people the player followed when D2-4 started. */

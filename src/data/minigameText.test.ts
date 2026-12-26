@@ -1,4 +1,4 @@
-// The mini-game package's words (ADR-095): every swap still fits the package's files,
+// The mini-game package's words (ADR-102): every swap still fits the package's files,
 // and the files still parse with either language in them.
 
 import { describe, expect, it } from 'vitest';

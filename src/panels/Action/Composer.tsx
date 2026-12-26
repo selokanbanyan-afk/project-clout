@@ -4,8 +4,8 @@
 //   Step 1 · Content type: the list of content types, each with its
 //            Automatic estimate (D-04). Clicking a row opens step 2
 //            (Manual). Each row also has Automatic ("Reduced rewards"):
-//            posts right away with the default settings Neutral ·
-//            Stand · Home, skipping step 2 (D-01). Short video is
+//            posts right away with random, Heat-free settings
+//            (game/autoPost.ts), skipping step 2. Short video is
 //            Automatic only for now (D-07).
 //   Step 2 · Customise (v0.9, like a camera app): the Studio on the
 //            left becomes the post's preview; on phones, where the
@@ -39,13 +39,16 @@ import { findClothing } from '../../data/clothing';
 import { findBrand } from '../../data/creators';
 import { findCreator } from '../../data/creators';
 import { findLocation } from '../../data/locations';
-import { POSE_FAMILIES, poseName } from '../../data/look';
+import { poseName } from '../../data/look';
 import { EXPRESSIONS } from '../../data/character';
 import { ComposerScene } from '../../world/ComposerScene';
 import { setStudioPreview } from '../../app/studioPreview';
 import { findNiche } from '../../data/niches';
 import { topicsFor } from '../../data/trends';
 import { findBoxTier } from '../../data/van';
+import { useFirstTime } from '../../components/FirstTime';
+import { autoOptions, safePicks } from '../../game/autoPost';
+import { findMove, moveOptions, movesFor } from '../../data/contentMoves';
 import { DEFAULT_OPTIONS, startAction, tutorialSignal } from '../../game/commands';
 import { boxToFilm } from '../../game/shopping';
 import { assessPost, type Assessment } from '../../game/performance';
@@ -56,7 +59,7 @@ import { clearComposerDraft, composerDraft, saveComposerDraft } from './composer
 import { CONTENT_ICON } from './actionIcons';
 import { SeriesCard } from './SeriesCard';
 import { carriesSeries, partFor, partProblem, seriesCaption, seriesTitle } from '../../game/series';
-import { ToolDock, Tray, TrendMeter, placesFor, shootTools, type ToolId } from './ShootTools';
+import { ToolDock, Tray, TrendMeter, shootTools, type ToolId } from './ShootTools';
 import { formatPercent, formatRange } from '../../utils/format';
 import { itemName } from '../../text/items';
 import { tx } from '../../text/language';
@@ -67,10 +70,11 @@ type ComposerProps = {
   onOpen: (request: PanelRequest | null) => void;
 };
 
-/** Every content type, always (ADR-079: locked ones stay, greyed). The other niches' own come last. */
+/** The content of the player's own niches and what anybody can make; what can be posted now comes first, locked ones after, greyed (ADR-096). */
 function contentList(state: GameState): ContentDef[] {
-  const other = (c: ContentDef) => Number(Boolean(c.niche) && c.niche !== state.player.niche && c.niche !== state.player.niche2);
-  return [...CONTENT].sort((a, b) => other(a) - other(b));
+  const mine = (c: ContentDef) => !c.niche || c.niche === state.player.niche || c.niche === state.player.niche2;
+  const stuck = (c: ContentDef) => (contentLock(state, c) ? 2 : c.slots > slotsLeft(state) ? 1 : 0);
+  return CONTENT.filter(mine).sort((a, b) => stuck(a) - stuck(b));
 }
 
 /** Where a locked content type can be sorted out. */
@@ -92,6 +96,7 @@ function blockedReason(state: GameState, content: ContentDef, offerId?: string):
 
 export function Composer({ onCommitted, onOpen }: ComposerProps) {
   const state = useGameState();
+  useFirstTime(Boolean(state.trend.tag) && 'trend');
   // v0.9: a draft left for Style (Change outfit) reopens on step 2 (composerDraft.ts).
   const [contentId, setContentId] = useState<string | null>(() => composerDraft(state.player.day, state.day.slotIndex)?.contentId ?? null);
   const picked = CONTENT.find((c) => c.id === contentId);
@@ -122,7 +127,9 @@ function ContentPicker({ onPick, onCommitted, onOpen }: { onPick: (id: string) =
           const offerFor = c.id === 'brand-deal' ? firstContract : firstOffer;
           const blocked = blockedReason(state, c, offerFor);
           const autoOnly = c.manual === false;
-          const auto = lock ? null : assessPost(state, c.id, { ...DEFAULT_OPTIONS, offerId: offerFor }, { kind: 'auto' });
+          // Auto-post picks the place, topic, pose and tone itself (never anything with Heat); the estimate is for those picks.
+          const picks = autoOptions(state, c, { ...DEFAULT_OPTIONS, offerId: offerFor });
+          const auto = lock ? null : assessPost(state, c.id, picks, { kind: 'auto' });
           const fit = niche.affinity[c.affinityKind];
           if (lock) {
             const face = (
@@ -168,10 +175,10 @@ function ContentPicker({ onPick, onCommitted, onOpen }: { onPick: (id: string) =
                   type="button"
                   className={`btn sm ${blocked ? 'off' : ''}`}
                   disabled={Boolean(blocked)}
-                  title={blocked ?? tx('Posts right away for you. Smaller results.', 'Langsung diposting. Hasilnya lebih kecil.')}
+                  title={blocked ?? tx('Posts right away with a random place, look and caption. No mini-game, so the result is smaller.', 'Langsung diposting dengan tempat, gaya, dan caption acak. Tanpa mini-game, jadi hasilnya lebih kecil.')}
                   onClick={() => {
                     onCommitted();
-                    startAction(c.id, 'auto', { ...DEFAULT_OPTIONS, offerId: offerFor });
+                    startAction(c.id, 'auto', picks);
                   }}
                 >
                   Auto-post
@@ -196,7 +203,13 @@ function Customize({ content, onBack, onCommitted, onOpen }: CustomizeProps) {
   const offers = content.id === 'brand-deal' ? activeContracts(state) : acceptedOffers(state);
   const kept = composerDraft(state.player.day, state.day.slotIndex);
   const resume = kept?.contentId === content.id ? kept : null;
-  const [options, setOptions] = useState<ComposerOptions>(() => resume?.options ?? { ...DEFAULT_OPTIONS, offerId: offers[0]?.id, boxId: content.id === 'unboxing' ? boxToFilm(state) ?? undefined : undefined, topic: content.options.includes('topic') ? topicsFor(content.niche ?? state.player.niche)[0] : undefined });
+  const [options, setOptions] = useState<ComposerOptions>(() => {
+    // A video, stream or collab starts on its first choice (data/contentMoves.ts).
+    const first = movesFor(content.id)?.moves[0];
+    const start = first ? moveOptions(first) : {};
+    if (resume) return first && !findMove(content.id, resume.options.move) ? { ...resume.options, ...start } : resume.options;
+    return { ...DEFAULT_OPTIONS, ...start, offerId: offers[0]?.id, boxId: content.id === 'unboxing' ? boxToFilm(state) ?? undefined : undefined, topic: content.options.includes('topic') ? topicsFor(content.niche ?? state.player.niche, content.topics)[0] : undefined };
+  });
   const [spins, setSpins] = useState(0);
   const set = (change: Partial<ComposerOptions>) => setOptions((o) => ({ ...o, ...change }));
 
@@ -220,7 +233,7 @@ function Customize({ content, onBack, onCommitted, onOpen }: CustomizeProps) {
   const expression = options.expression ?? 'calm';
   const offer = offers.find((o) => o.id === options.offerId);
   // A video's three captions follow what it shows (its clip, data/videoClips.ts); a picture's follow the place.
-  const placeCaption = (tone: ToneId) => contentCaption({ actionId: content.id, video: Boolean(content.views) || content.id === 'livestream', niche: state.player.niche, at: location.id, seed: playerClipSeed(state.player.day, state.day.slotIndex) }, tone);
+  const placeCaption = (tone: ToneId) => contentCaption({ actionId: content.id, video: Boolean(content.views) || content.id === 'livestream', niche: state.player.niche, at: location.id, seed: playerClipSeed(state.player.day, state.day.slotIndex), move: options.move }, tone);
   const caption = part ? seriesCaption(state, part)
     : content.id === 'gifted' && offer ? tx(`thank you ${findBrand(offer.brandId)?.name}!! i actually love it 💖`, `makasih ${findBrand(offer.brandId)?.name}!! beneran suka 💖`)
     : content.id === 'brand-deal' && offer ? tx(`they pay me but i'd say it anyway 🫶 #ad ${findBrand(offer.brandId)?.name}`, `dibayar sih, tapi emang bagus 🫶 #ad ${findBrand(offer.brandId)?.name}`)
@@ -233,8 +246,8 @@ function Customize({ content, onBack, onCommitted, onOpen }: CustomizeProps) {
   const draft = useMemo<FeedPost | undefined>(() => (isVideo ? {
     id: 'draft', author: 'player', kind: content.id === 'livestream' ? 'stream' : 'video', day: state.player.day,
     slot: DAY_SLOTS[Math.min(state.day.slotIndex, DAY_SLOTS.length - 1)], caption, likes: 0, reach: 'ordinary', comments: [],
-    actionId: content.id, shot: { at: options.location }, partner: content.id === 'collab' ? state.flaunt.collab?.creatorId : undefined,
-  } : undefined), [isVideo, content.id, state.player.day, state.day.slotIndex, caption, options.location, state.flaunt.collab?.creatorId]);
+    actionId: content.id, move: options.move, shot: { at: options.location }, partner: content.id === 'collab' ? state.flaunt.collab?.creatorId : undefined,
+  } : undefined), [isVideo, content.id, state.player.day, state.day.slotIndex, caption, options.location, options.move, state.flaunt.collab?.creatorId]);
 
   // The Studio shows this post while the composer is open.
   useEffect(() => {
@@ -244,16 +257,10 @@ function Customize({ content, onBack, onCommitted, onOpen }: CustomizeProps) {
   // M13: Brian's tutorial notices the composer opening (D1-3).
   useEffect(() => { tutorialSignal('open:composer'); }, []);
 
-  /** The dice: a surprise place (a safe one: no Heat), pose and face. Everything else stays as chosen. */
+  /** The dice: everything about the post at random, without anything that adds Heat. A part of a series keeps what it needs. */
   function surprise() {
-    const pick = <T,>(list: T[]) => list[Math.floor(Math.random() * list.length)];
-    const places = placesFor(content).filter((l) => !l.heat && l.id !== options.location);
-    const family = pick(POSE_FAMILIES);
-    set({
-      ...(places.length && content.options.includes('location') ? { location: pick(places).id } : {}),
-      ...(content.options.includes('pose') ? { rigPose: pick(family.poses), pose: family.trend } : {}),
-      expression: pick(EXPRESSIONS).id,
-    });
+    const picks = safePicks(state, content, Math.random);
+    set(part ? { ...picks, location: options.location, tone: options.tone } : picks);
     setSpins((n) => n + 1);
   }
 
@@ -272,7 +279,7 @@ function Customize({ content, onBack, onCommitted, onOpen }: CustomizeProps) {
         <Icon name={CONTENT_ICON[content.id] ?? 'star'} size={16} />
         <strong title={part ? seriesTitle(state, part.def) : undefined}>{part ? tx(`Part ${part.part}/3`, `Bagian ${part.part}/3`) : content.name}</strong>
         <Stat icon="slot" value={content.slots} label={tx('Slots', 'Slot')} tone="muted" />
-        <button type="button" className="shoot-dice" onClick={surprise} title={tx('Surprise me: a random safe place, pose and face', 'Pilihkan acak: tempat aman, pose, dan ekspresi')} aria-label={tx('Surprise me', 'Pilihkan acak')}>
+        <button type="button" className="shoot-dice" onClick={surprise} title={tx('Surprise me: a random place, topic, look and caption, without Heat', 'Pilihkan acak: tempat, topik, gaya, dan caption, tanpa Heat')} aria-label={tx('Surprise me', 'Pilihkan acak')}>
           <span key={spins} className={spins ? 'is-rolling' : ''}><Icon name="dice" size={32} /></span>
         </button>
       </div>
@@ -281,10 +288,10 @@ function Customize({ content, onBack, onCommitted, onOpen }: CustomizeProps) {
       <div className="composer__stage" aria-label={tx('Post preview', 'Pratinjau post')}>
         {/* ADR-088: what this slot is good at lies on the picture here, so the choices keep the room. */}
         <SlotStrip state={state} />
-        <ComposerScene location={options.location} label={`${location.name}: ${tx('your character', 'karaktermu')}, ${poseName(rigPose)}, ${EXPRESSIONS.find((e) => e.id === expression)?.name ?? ''}`} pose={rigPose} expression={expression} video={draft} />
+        <ComposerScene location={options.location} label={`${location.name}: ${tx('your character', 'karaktermu')}, ${findMove(content.id, options.move)?.name ?? poseName(rigPose)}, ${EXPRESSIONS.find((e) => e.id === expression)?.name ?? ''}`} pose={rigPose} expression={expression} video={draft} />
       </div>
 
-      <TrendMeter state={state} match={match} />
+      <TrendMeter state={state} match={match} contentId={content.id} />
 
       {/* v0.9: like a camera app: one row of tools, and the open tool's tray of pictures (ShootTools.tsx). */}
       <ToolDock tools={tools} active={tool.id} onPick={setTool} />

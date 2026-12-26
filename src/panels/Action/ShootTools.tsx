@@ -5,7 +5,8 @@
 //               a # = something in there would fit it
 //   Tray        the open tool's choices, as pictures:
 //                 Place   small pictures of the places
-//                 Pose    the player's own character in each pose
+//                 Pose    the player's own character in each pose (photos)
+//                 Move    what happens in a video, stream or collab (data/contentMoves.ts)
 //                 Face    the player's own face, each expression
 //                 Vibe    the caption's tone, with what it does
 //                 Outfit  what is worn and the saved outfits
@@ -20,11 +21,12 @@ import { FACE_VIEW, LookThumb } from '../../character/LookThumb';
 import type { RigCharacter } from '../../character/characterAssets';
 import { Icon, type IconName } from '../../components/Icon';
 import { PlacePic } from '../../components/PlacePic';
+import { picture } from '../../utils/picturePack';
 import { SOUND, TREND_WEIGHTS } from '../../config/contentConfig';
 import { CAPTION_TONES, type ContentDef, type ToneId } from '../../data/actions';
 import { EXPRESSIONS, kitWardrobe, rigCharacter } from '../../data/character';
 import { findBrand } from '../../data/creators';
-import { LOCATIONS, LOCATION_GROUPS, findLocation, reachArrows, type LocationDef, type LocationGroup } from '../../data/locations';
+import { LOCATION_GROUPS, findLocation, reachArrows, type LocationGroup } from '../../data/locations';
 import { POSE_FAMILIES, poseFamily, poseName } from '../../data/look';
 import { locationScene } from '../../data/sceneMap';
 import { carriesSeries } from '../../game/series';
@@ -35,6 +37,8 @@ import { VAN_POOL } from '../../data/vanPool.js';
 import { liveFavour } from '../../game/social';
 import { TOPIC_HEAT, findTrend, topicsFor } from '../../data/trends';
 import type { TrendCompat } from '../../game/performance';
+import { placesFor } from '../../game/autoPost';
+import { findMove, moveOptions, movesFor } from '../../data/contentMoves';
 import { newsOpen } from '../../game/morningNews';
 import { heatArrows, locationFitsTrend, nextTrendDay, outfitStyle, poseFitsTrend, trendTopic, type acceptedOffers } from '../../game/selectors';
 import { keptBoxes } from '../../game/shopping';
@@ -50,14 +54,9 @@ import { itemName } from '../../text/items';
 import { tx } from '../../text/language';
 import { term } from '../../text/terms';
 
-export type ToolId = 'place' | 'pose' | 'face' | 'vibe' | 'outfit' | 'topic' | 'sound' | 'offer' | 'niche' | 'box';
+export type ToolId = 'place' | 'pose' | 'move' | 'face' | 'vibe' | 'outfit' | 'topic' | 'sound' | 'offer' | 'niche' | 'box';
 /** `fit`: 'yes' this choice fits today's trend, 'could' another one here would, undefined = no trend to fit. */
 type Tool = { id: ToolId; name: string; icon: IconName; tut?: string; value: string; fit?: 'yes' | 'could' };
-
-/** The places a content type can be shot at. */
-export function placesFor(content: ContentDef): LocationDef[] {
-  return LOCATIONS.filter((l) => !l.needs || content.options.includes(l.needs));
-}
 
 const TONE_ICON: Record<ToneId, IconName> = { wholesome: 'sweet', neutral: 'chill', spicy: 'spicy' };
 const GROUP_ICON: Record<LocationGroup, IconName> = { outdoors: 'outdoors', town: 'town', indoors: 'indoors', shops: 'shops' };
@@ -68,13 +67,16 @@ export function shootTools(state: GameState, content: ContentDef, options: Compo
   const trend = match.content ? findTrend(state.player.niche, state.trend.tag) : undefined;
   const fit = (yes: boolean, could = true) => (trend ? (yes ? 'yes' as const : could ? 'could' as const : undefined) : undefined);
   const tone = CAPTION_TONES.find((t) => t.id === options.tone)!;
+  // A photo has a pose and a face; a video, stream or collab has something that happens in it (data/contentMoves.ts).
+  const moves = movesFor(content.id);
   const list: (Tool | false)[] = [
     has('topic') && { id: 'topic', name: tx('Topic', 'Topik'), icon: NICHE_ICON[content.niche ?? state.player.niche] ?? 'star', value: term(options.topic ?? ''), fit: trendTopic(state) ? fit(match.main) : undefined },
     content.id === 'unboxing' && { id: 'box', name: tx('Box', 'Kotak'), icon: 'box', value: itemName(findBoxTier(options.boxId ?? '').name) },
     has('offer') && { id: 'offer', name: tx('Offer', 'Tawaran'), icon: 'deal', value: '' },
     placesFor(content).length > 1 && { id: 'place', name: tx('Place', 'Tempat'), icon: 'map', tut: 'composer.place', value: findLocation(options.location).name, fit: fit(match.location) },
-    has('pose') && { id: 'pose', name: 'Pose', icon: 'pose', tut: 'composer.pose', value: poseName(options.rigPose ?? 'stand'), fit: fit(match.pose) },
-    { id: 'face', name: tx('Face', 'Wajah'), icon: 'face', tut: 'composer.face', value: EXPRESSIONS.find((e) => e.id === (options.expression ?? 'calm'))?.name ?? '' },
+    Boolean(moves) && { id: 'move', name: moves!.tool, icon: moves!.icon, value: findMove(content.id, options.move)?.name ?? '', fit: fit(match.pose) },
+    !moves && has('pose') && { id: 'pose', name: 'Pose', icon: 'pose', tut: 'composer.pose', value: poseName(options.rigPose ?? 'stand'), fit: fit(match.pose) },
+    !moves && { id: 'face', name: tx('Face', 'Wajah'), icon: 'face', tut: 'composer.face', value: EXPRESSIONS.find((e) => e.id === (options.expression ?? 'calm'))?.name ?? '' },
     { id: 'vibe', name: tx('Vibe', 'Nada'), icon: 'vibe', tut: 'composer.tone', value: tone.label },
     { id: 'outfit', name: 'Outfit', icon: 'swap', value: outfitStyle(state) ? `#${outfitStyle(state)}` : tx('No style', 'Tanpa gaya'), fit: trend?.kind === 'style' ? fit(match.outfit) : undefined },
     has('music') && { id: 'sound', name: tx('Sound', 'Suara'), icon: 'sound', value: options.music ? tx('Trending', 'Lagi tren') : tx('Your own', 'Punyamu') },
@@ -84,14 +86,14 @@ export function shootTools(state: GameState, content: ContentDef, options: Compo
 }
 
 /** Today's trend and how much of it this post rides: outfit (or topic) 60%, place 20%, pose 20%. */
-export function TrendMeter({ state, match }: { state: GameState; match: TrendCompat }) {
+export function TrendMeter({ state, match, contentId }: { state: GameState; match: TrendCompat; contentId: string }) {
   if (!state.trend.tag && !newsOpen(state)) return null;
   if (!state.trend.tag) return <div className="trend-meter is-none small muted"><Icon name="trend" size={16} /> {state.trend.next ? <><strong>#{state.trend.next}</strong> {tx('starts on day', 'mulai hari')} {nextTrendDay(state)}</> : <>{tx('No trend right now · next on day', 'Belum ada tren · berikutnya hari')} {nextTrendDay(state)}</>}</div>;
   const pct = Math.round(match.score * 100);
   const parts: [string, number, boolean][] = [
     [trendTopic(state) ? `${tx('Topic', 'Topik')}: ${term(trendTopic(state)!)}` : 'Outfit', TREND_WEIGHTS.main, match.main],
     [tx('Place', 'Tempat'), TREND_WEIGHTS.location, match.location],
-    ['Pose', TREND_WEIGHTS.pose, match.pose],
+    [movesFor(contentId)?.tool ?? 'Pose', TREND_WEIGHTS.pose, match.pose],
   ];
   return (
     <div className={`trend-meter ${pct >= 100 ? 'is-full' : ''}`} title={`${tx('Trend match', 'Cocok tren')}: ${parts.map(([n, w, on]) => `${on ? '✓' : '✗'} ${n} ${Math.round(w * 100)}%`).join(' · ')}\n${tx(`Day ${state.trend.dayOfTrend} of the trend.`, `Hari ke-${state.trend.dayOfTrend} tren ini.`)}`}>
@@ -137,6 +139,7 @@ export function Tray(p: TrayProps) {
   switch (p.tool) {
     case 'place': return <PlaceTray {...p} />;
     case 'pose': return <PoseTray {...p} />;
+    case 'move': return <MoveTray {...p} />;
     case 'face': return <FaceTray {...p} />;
     case 'vibe': return <VibeTray {...p} />;
     case 'outfit': return <OutfitTray {...p} />;
@@ -261,6 +264,26 @@ function PoseTray({ state, options, set }: TrayProps) {
   );
 }
 
+/** What happens in the video, stream or collab: your own character doing it, and what viewers see. */
+function MoveTray({ state, content, options, set }: TrayProps) {
+  const me = useMe(state);
+  const tool = movesFor(content.id);
+  if (!tool) return null;
+  const now = findMove(content.id, options.move);
+  return (
+    <>
+      <p className="shoot-ask small"><strong>{tool.ask}</strong>{now && <span className="muted"> {now.does}.</span>}</p>
+      <Cards label={tool.ask} kind="pose" show={content.id}>
+        {tool.moves.map((m) => (
+          <Card key={m.id} name={m.name} title={`${m.name}: ${m.does}`} on={m.id === options.move} onPick={() => set(moveOptions(m))} hot={poseFitsTrend(state, m.trend) ? `#${state.trend.tag}` : undefined}>
+            <LookThumb character={me} pose={m.pose} expression={m.face} />
+          </Card>
+        ))}
+      </Cards>
+    </>
+  );
+}
+
 function FaceTray({ state, options, set }: TrayProps) {
   const me = useMe(state);
   return (
@@ -340,7 +363,7 @@ function TopicPicture({ topic }: { topic: string }) {
 function TopicTray({ state, content, options, set }: TrayProps) {
   return (
     <Cards label={tx('Topic', 'Topik')} kind="tile" show="topic">
-      {topicsFor(content.niche ?? state.player.niche).map((t) => {
+      {topicsFor(content.niche ?? state.player.niche, content.topics).map((t) => {
         const heat = TOPIC_HEAT[t];
         return (
           <Card key={t} name={term(t)} on={options.topic === t} onPick={() => set({ topic: t })} hot={trendTopic(state) === t ? `#${state.trend.tag}` : undefined}
@@ -387,7 +410,7 @@ function BoxTray({ state, options, set }: TrayProps) {
         const box = VAN_POOL.boxes.find((b) => b.id === id)!;
         return (
           <Card key={id} name={itemName(box.name)} on={options.boxId === id} onPick={() => set({ boxId: id })} title={`${itemName(box.name)}: ${state.van.boxes[id]} ${tx('in storage', 'di gudang')}`} note={<b>×{state.van.boxes[id]}</b>}>
-            <img className="shoot-card__box" src={`${import.meta.env.BASE_URL}shops/${box.picture}`} alt="" draggable={false} />
+            <img className="shoot-card__box" src={picture(`${import.meta.env.BASE_URL}shops/${box.picture}`)} alt="" draggable={false} />
           </Card>
         );
       })}

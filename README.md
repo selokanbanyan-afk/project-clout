@@ -52,7 +52,7 @@ Each day has four time slots (**Morning, Afternoon, Evening, Night**), spent one
 
 ### Systems at a glance
 
-- **Actions:** content creation (photos, short videos, livestreams, collabs, brand deals, unboxings and each niche's own post), jobs, night moderation and special actions. Every action can resolve **automatically** for reduced rewards, or **manually** through one of **thirty-two mini-games** scored from zero to three stars (twelve from the mini-game package in `public/minigames/`, ADR-061).
+- **Actions:** content creation (photos, short videos, livestreams, collabs, brand deals, unboxings and each niche's own post), jobs, night moderation and special actions. Every action can resolve **automatically** for reduced rewards, or **manually** through one of **mini-games, one for almost every action** scored from zero to three stars (some from the mini-game package in `public/minigames/`, ADR-061; the rest our own, `public/minigames-ct/`).
 - **The composer:** caption tone (wholesome, neutral, spicy), pose, shooting location, Sound and partner, with an estimate before you commit. Today's trend is never chosen; the game scores the match from main tag (60%), place (20%) and pose (20%).
 - **Flaunt:** the game's own, fictional social media app. Posts, likes that climb through the day, going viral, a rival for every niche, other creators and rapport, brand offers and contracts.
 - **Audience and reputation:** followers are fans plus haters. Five reputation bands (Beloved, Relatable, Controversial, Infamous, Notorious) by hater share, moving slowly.
@@ -69,7 +69,7 @@ Each day has four time slots (**Morning, Afternoon, Evening, Night**), spent one
 
 ## What the prototype does today
 
-The prototype was built in milestones. Each is recorded in [`docs/ARCHITECTURE_DECISIONS.md`](docs/ARCHITECTURE_DECISIONS.md) (ADR-001 to ADR-095).
+The prototype was built in milestones. Each is recorded in [`docs/ARCHITECTURE_DECISIONS.md`](docs/ARCHITECTURE_DECISIONS.md) (ADR-001 to ADR-102).
 
 | Milestone | What it added |
 |---|---|
@@ -196,7 +196,7 @@ idle ──(Action panel)──► mini-game (manual) or straight on (automatic)
 ├── CLAUDE.md             Working notes for AI-assisted development sessions
 ├── docs/
 │   ├── GAME_DESIGN_DOCUMENT.md      The vision (v0.5)
-│   └── ARCHITECTURE_DECISIONS.md    ADR-001 to ADR-095
+│   └── ARCHITECTURE_DECISIONS.md    ADR-001 to ADR-102
 ├── scripts/              Simulations (content model, events, economy); scripts/character/ installs the
 │                         character package and generates the clothing catalogue
 ├── art-source/           Editable source art (.aseprite) will live here
@@ -295,7 +295,7 @@ After changing balance values, run `npm test` and the simulations to see the eff
 | **Game Design Document v0.7** | The vision: concept, pillars, core loop, systems in summary | Selokan's design workspace |
 | **Systems Design v0.7** | Every rule, number and system; the source of truth for gameplay | Selokan's design workspace |
 | **Visual & Interface Design Bible v0.7** | Art direction, characters and rig, environments, interface | Selokan's design workspace |
-| **Architecture decisions** | ADR-001 to ADR-095: stack, structure and each milestone | [`docs/ARCHITECTURE_DECISIONS.md`](docs/ARCHITECTURE_DECISIONS.md) |
+| **Architecture decisions** | ADR-001 to ADR-102: stack, structure and each milestone | [`docs/ARCHITECTURE_DECISIONS.md`](docs/ARCHITECTURE_DECISIONS.md) |
 
 Where documents disagree, Systems Design wins for gameplay.
 

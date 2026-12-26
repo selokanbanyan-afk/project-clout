@@ -54,6 +54,9 @@ import { GameLoader, MenuLoader } from '../story/LoadingScreen';
 import { BRIDGE } from '../data/story/coldOpen';
 import { hideTitle } from './front';
 import { playCue } from '../audio/engine';
+import { FirstTimeHost } from '../components/FirstTime';
+import { PopTips } from '../components/PopTips';
+import { GoalPop } from '../components/GoalPop';
 import { setOpenPanel } from '../audio/director';
 import { tutorialSignal } from '../game/commands';
 import { tx } from '../text/language';
@@ -296,8 +299,11 @@ export function App() {
       {front === 'title' && <TitleScreen onOpen={open} />}
       {front === 'coldOpen' && <ColdOpen onOpen={open} />}
       {front === 'bridge' && <Bridge card={BRIDGE} onNext={() => hideTitle()} />}
+      <PopTips />
       {/* v0.9: the fade-through between front screens (app/front.ts). */}
       <FrontCurtain />
+      {front === null && request?.id !== 'creator' && <GoalPop />}
+      {front === null && request?.id !== 'creator' && <FirstTimeHost />}
       {front === null && request?.id !== 'creator' && <TutorialLayer />}
 
       {/* The day flow waits behind the title and story screens (a reload mid-result opened it over the title). */}

@@ -36,6 +36,16 @@ package's `minigames.css`. **Unlike the package, these files are ours: safe to e
 - `src/copycat.js`: Dance-off, and some duels.
 - `src/merch-drop.js`: Merch drop.
 - `src/storyboard.js`: Storyboard (Brand deal). Tap the ad's shuffled pictures in story order; no reading. New stories go in `STORY`.
+- `src/cut-along.js`: Cut Along (Thrift flip, Fashion from Rising): hold to cut and steer the scissors along the chalk line; `PIECES` holds the three garments.
+- `src/bead-by-bead.js`: Bead by Bead (Couture reveal, Fashion from Influencer): link beads of one colour to sew the gown; `NEED` is how many of each.
+- `src/pie-fight.js`: Pie Fight (Pie fight sketch, Comedy from Rising): pie whoever pops up, never Grandma.
+- `src/keep-it-spinning.js`: Keep It Spinning (Comedy special, Comedy from Influencer): tap plates that wobble; `SIZE` sets how fast each slows.
+- `src/ice-run.js`: Ice Run (Speedrun, Gaming from Rising): slide on ice to the flag; rooms are made at random and checked. `STEPS` is how long each is.
+- `src/final-boss.js`: Final Boss (Boss fight, Gaming from Influencer): dodge and shoot; `PHASE` lists the attacks.
+- `src/pack-it-in.js`: Pack It In (Pack with me, Travel from Rising): turn and fit pieces into a case; `CASES` holds the sizes.
+- `src/grand-tour.js`: Grand Tour (City in a day, Travel from Influencer): one line through every stop; `MAPS` holds the sizes.
+- `src/keepy-uppy.js`: Keepy-Uppy (Keepy-uppy challenge, Sport from Rising): tap the ball; where you touch it decides where it goes.
+- `src/summit.js`: Summit (Summit climb, Sport from Influencer): climb from hold to hold before your grip runs out; `REACH` and `TOP`.
 - `minigames-ct.css`: the few extra rules (`ct-` names, all under `.mg-host`).
 
 **Text is in two languages** (ADR for the language option): write every line the player sees as `TX('English', 'Indonesian')`. `TX` is `window.CT_TX`,

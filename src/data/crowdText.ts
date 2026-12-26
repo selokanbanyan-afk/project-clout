@@ -1,5 +1,5 @@
 // ─────────────────────────────────────────────────────────────
-// BACKGROUND PEOPLE in Indonesian (ADR-095). The scene engine
+// BACKGROUND PEOPLE in Indonesian (ADR-102). The scene engine
 // (public/scene/ct-scene.js) is never edited, so its lines and roles
 // are looked up here as they are shown. A line that isn't in the list
 // (a newer engine) stays English. SAFE TO EDIT: the right-hand side.

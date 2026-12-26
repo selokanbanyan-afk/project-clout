@@ -1,4 +1,4 @@
-// LANGUAGE (ADR-095): English or Bahasa Indonesia. In Settings and on the title
+// LANGUAGE (ADR-102): English or Bahasa Indonesia. In Settings and on the title
 // screen. Each language is named in itself, so either reader finds the way back.
 
 import { LANGUAGE, LANGUAGES, changeLanguage, tx } from '../../text/language';

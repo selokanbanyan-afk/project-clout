@@ -1,5 +1,5 @@
 // ─────────────────────────────────────────────────────────────
-// WORDS OF THE MINI-GAME PACKAGE (ADR-095). The package's files in
+// WORDS OF THE MINI-GAME PACKAGE (ADR-102). The package's files in
 // public/minigames/src/ are never edited: flow/minigames/packageFiles.ts
 // reads each one, swaps the words listed here, and runs the result.
 //

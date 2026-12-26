@@ -20,6 +20,7 @@ import { SERIES } from '../config/outingConfig';
 import { CONTENT, type ContentDef } from '../data/actions';
 import { findLocation } from '../data/locations';
 import { findPerson } from '../data/people';
+import { atPhrase } from '../data/videoClips';
 import { SERIES_LIST, findSeries, type SeriesDef, type SeriesNeed } from '../data/series';
 import { contentLock } from './selectors';
 import { slotsMatter } from './slots';
@@ -55,17 +56,17 @@ export function seriesOpening(def: SeriesDef): SeriesPart {
 export function partFor(state: GameState, options: ComposerOptions): SeriesPart | undefined {
   if (!options.series) return undefined;
   const running = seriesPart(state);
-  if (state.series?.now) return running?.def.id === options.series ? running : undefined;
+  if (findSeries(state.series?.now?.id)) return running?.def.id === options.series ? running : undefined;
   const def = findSeries(options.series);
   return def && !newSeriesLock(state) ? seriesOpening(def) : undefined;
 }
 
 /** What a part needs, in a few words. */
 export function needWords(need: SeriesNeed): string {
-  if (need.place) return findLocation(need.place).name;
-  if (need.slot) return need.slot;
-  if (need.tone) return tx(`${need.tone[0].toUpperCase()}${need.tone.slice(1)} vibe`, `Vibe ${need.tone === 'neutral' ? 'Netral' : need.tone[0].toUpperCase() + need.tone.slice(1)}`);
-  if (need.friend) return tx(`${findPerson(need.friend)?.name} there`, `Ada ${findPerson(need.friend)?.name}`);
+  if (need.place) return tx(`Film it ${atPhrase(need.place)}`, `Rekam ${atPhrase(need.place)}`);
+  if (need.slot) return need.slot === 'Night' ? tx('Film it at night', 'Rekam malam hari') : tx(`Film it in the ${need.slot.toLowerCase()}`, `Rekam ${term(need.slot).toLowerCase()} hari`);
+  if (need.tone) return tx(`Film it with a ${need.tone} caption`, `Pakai caption ${need.tone === 'neutral' ? 'netral' : need.tone}`);
+  if (need.friend) return tx(`Film it with ${findPerson(need.friend)?.name}`, `Rekam bareng ${findPerson(need.friend)?.name}`);
   return 'Anywhere';
 }
 
@@ -86,7 +87,8 @@ export function partProblem(state: GameState, p: SeriesPart, options: ComposerOp
 /** Why a new series can't start (null = it can). */
 export function newSeriesLock(state: GameState): string | null {
   if (!slotsMatter(state)) return tx('After your first days', 'Setelah hari-hari pertamamu');
-  if (state.series?.now) return tx('One at a time', 'Satu-satu dulu');
+  // A story that no longer exists (its data was replaced) doesn't hold up a new one.
+  if (state.series?.now && findSeries(state.series.now.id)) return tx('One at a time', 'Satu-satu dulu');
   const last = Math.max(0, ...Object.values(state.series?.done ?? {}));
   return last && state.player.day < last + SERIES.restDays ? tx(`Again on Day ${last + SERIES.restDays}`, `Bisa lagi Hari ${last + SERIES.restDays}`) : null;
 }
@@ -131,6 +133,19 @@ export function cliffsOpen(state: GameState): string[] | undefined {
   const now = state.series?.now;
   if (!now || now.picks.length >= now.made) return undefined;
   return findSeries(now.id)?.turns[now.made - 1].map((t) => castText(state, t.cliff));
+}
+
+/** The same two endings with what each asks of the next part and how much further that part reaches, so the pick is a real choice. */
+export function cliffChoices(state: GameState): { text: string; need: SeriesNeed; lock: string | null; part: number; reach: number }[] | undefined {
+  const cliffs = cliffsOpen(state);
+  const now = state.series?.now;
+  const def = findSeries(now?.id);
+  if (!cliffs || !now || !def) return undefined;
+  return def.turns[now.made - 1].map((_, i) => {
+    const next = seriesPart({ ...state, series: { ...state.series, now: { ...now, picks: [...now.picks, i] } } })!;
+    // The time of day is no lock here: it is for another slot anyway.
+    return { text: cliffs[i], need: next.need, lock: next.need.friend ? seriesLock(state, next) : null, part: next.part, reach: SERIES.reach[next.part - 1] };
+  });
 }
 
 /** The last line of a story that has been told: it goes by the second pick. */

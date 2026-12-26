@@ -5,7 +5,7 @@
 // never opens blank. If one were ever missing, the game
 // waits for its own files, which keep being asked for.
 //
-// Their words (ADR-095): the package's files are never edited, so the
+// Their words (ADR-102): the package's files are never edited, so the
 // texts in them are swapped for ours, in the player's language, as each
 // one runs (data/minigameText.ts). Our own games hold both languages
 // and ask for the right one with window.CT_TX('English', 'Indonesian').

@@ -9,9 +9,9 @@ describe('loading progress', () => {
   });
 
   it('the game loader: the story only before a new game; no music step with music off', () => {
-    expect(gameSteps('new', true)).toEqual(['music', 'scenes', 'story', 'room', 'games']);
-    expect(gameSteps('continue', true)).toEqual(['music', 'scenes', 'room', 'games']);
-    expect(gameSteps('continue', false)).toEqual(['scenes', 'room', 'games']);
+    expect(gameSteps('new', true)).toEqual(['music', 'scenes', 'story', 'room', 'games', 'shops']);
+    expect(gameSteps('continue', true)).toEqual(['music', 'scenes', 'room', 'games', 'shops']);
+    expect(gameSteps('continue', false)).toEqual(['scenes', 'room', 'games', 'shops']);
   });
 
   it('a step creeps but never reaches full until it is done', () => {
@@ -34,7 +34,7 @@ describe('loading progress', () => {
 
   it('the game never opens half loaded, however long it takes', () => {
     const left = (id: StepStatus['id']): StepStatus[] => [{ id, done: false, since: 0 }, { id: 'room', done: true, since: 0 }];
-    for (const id of ['scenes', 'games', 'music', 'story'] as const) expect(gameReady(left(id)), id).toBe(false);
+    for (const id of ['scenes', 'games', 'music', 'story', 'shops'] as const) expect(gameReady(left(id)), id).toBe(false);
     expect(gameReady([{ id: 'room', done: true, since: 0 }])).toBe(true);
   });
 

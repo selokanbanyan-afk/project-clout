@@ -34,12 +34,12 @@ import { buyBox, buyVanSpecial, clearLastPull, keptBoxes, openBox, PET_ACCESSORI
 import { VAN_GUARANTEE, VAN_SWAP_COST, shinyOneIn } from '../../game/vanRules.js';
 import { formatMoney } from '../../utils/format';
 import { SHOP_STAGES } from '../../data/shopStages';
-import { Gel, Glass, Pill, Seg, ShopHeader, ShopPic, ShopStage, money } from './shopKit';
+import { Gel, Glass, Pill, Seg, ShopHeader, ShopPic, ShopStage, money, shopUrl } from './shopKit';
 
 type Tab = 'Boxes' | 'Van Specials' | 'Collection' | 'Pets';
 const RARITIES: VanRarity[] = ['Common', 'Rare', 'Epic', 'Legendary'];
 /** Preview 17: the van at the day slot's time: shut with the twins asleep on the roof, open with the seller at night. */
-const BACKDROP = ['morning', 'afternoon', 'evening', 'night'].map((t) => `${import.meta.env.BASE_URL}shops/scenes/van-${t}.png`);
+const backdrop = (time: number): string => shopUrl(`scenes/van-${['morning', 'afternoon', 'evening', 'night'][time]}.png`);
 const boxOf = (id: string) => VAN_POOL.boxes.find((b) => b.id === id)!;
 const boxesFor = (r: VanRarity) => VAN_POOL.boxes.filter((b) => b.odds[r] > 0);
 const span = (r: VanRarity) => { const l = boxesFor(r); return l.length ? `${tx('Box', 'Kotak')} ${l[0].index}${l.length > 1 ? `–${l[l.length - 1].index}` : ''}` : ''; };
@@ -195,7 +195,7 @@ export function VanStore({ onBack }: { onBack: () => void }) {
     body = (
       <>
         <div className={`cs-win cs-left ${open ? '' : 'cs-shut'}`}>
-          <ShopStage src={BACKDROP[slot]} spec={SHOP_STAGES.van} actor={{ look: state.look, wardrobe: kitWardrobe(state.wardrobe.equipped), label: tx('You at the van', 'Kamu di depan van') }}>
+          <ShopStage src={backdrop(slot)} spec={SHOP_STAGES.van} actor={{ look: state.look, wardrobe: kitWardrobe(state.wardrobe.equipped), label: tx('You at the van', 'Kamu di depan van') }}>
             {open && <div className="cs-say cs-twins"><span className={`cs-who ${line === TWINS.yin ? 'cs-yin' : 'cs-yang'}`}>{line.name}</span><p>{line.line}</p></div>}
           </ShopStage>
           <div className="cs-body" style={{ gap: 8 }}>

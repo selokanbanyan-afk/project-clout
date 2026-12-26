@@ -202,8 +202,8 @@ const CORE_EVENTS: GameEvent[] = [
   },
   {
     id: 'bills-overdue', category: 'stat', title: tx('Bills overdue', 'Tagihan menunggak'), cast: tx('A stack of envelopes', 'Setumpuk amplop'),
-    expression: 'Upset', story: tx('Your balance is below zero. Nothing has been taken yet. Get back above $0 before it is.', 'Saldomu di bawah nol. Belum ada yang disita. Naikkan lagi ke atas $0 sebelum terlambat.'), sticky: true,
-    choices: [{ label: tx('Read the warning', 'Baca peringatannya'), outcome: tx('From day 3 in debt, followers start to leave.', 'Mulai hari ke-3 berutang, followers mulai pergi.'), change: {} }],
+    expression: 'Upset', story: tx('Your balance is below $0. After three days in debt, followers start leaving every night. After a week, your things start going too. The quickest way out is a job.', 'Saldomu di bawah $0. Setelah tiga hari berutang, followers mulai pergi tiap malam. Setelah seminggu, barang-barangmu ikut pergi. Jalan keluar tercepat: kerja.'), sticky: true,
+    choices: [{ label: tx('Got it', 'Oke'), outcome: tx('From day 3 in debt, followers start to leave.', 'Mulai hari ke-3 berutang, followers mulai pergi.'), change: {} }],
   },
   {
     id: 'lifeline', category: 'stat', title: tx('A last-ditch lifeline', 'Pertolongan terakhir'), cast: tx('Whoever still picks up', 'Siapa pun yang masih angkat telepon'),

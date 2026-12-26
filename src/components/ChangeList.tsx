@@ -16,6 +16,8 @@ import type { StatChange } from '../data/actions';
 import { heatArrows } from '../game/selectors';
 import { formatChange, formatMoneyChange } from '../utils/format';
 import { Stat } from './Bits';
+import { Icon } from './Icon';
+import './GoalPop.css';
 import './ChangeList.css';
 import { tx } from '../text/language';
 import { term } from '../text/terms';
@@ -33,7 +35,7 @@ type ChangeListProps = {
 };
 
 /** A hero number counting up from 0 to `value` once, `delay` ms after it first shows (Full motion only). */
-function useCountUp(value: number, delay: number, on = true): number {
+export function useCountUp(value: number, delay: number, on = true): number {
   const full = on && typeof document !== 'undefined' && !['off', 'reduced'].includes(document.documentElement.getAttribute('data-motion') ?? '');
   const [shown, setShown] = useState(full ? 0 : value);
   useEffect(() => {
@@ -93,11 +95,13 @@ export function MoneyStat({ amount, label, countDelay }: { amount: number; label
  * (a creator's thanks) show whole.
  */
 export function RewardChip({ line }: { line: string }) {
+  const isGoal = line.startsWith(`${tx('Goal', 'Target')}:`);
   const cut = line.lastIndexOf(' · ');
   const name: ReactNode = cut > 0 ? line.slice(0, cut) : line;
   const amount = cut > 0 ? line.slice(cut + 3) : '';
   return (
-    <span className="reward-chip" title={line}>
+    <span className={`reward-chip ${isGoal ? 'reward-chip--goal' : ''}`} title={line}>
+      {isGoal && <span className="goal-card__check"><Icon name="check" size={16} /></span>}
       <span className="reward-chip__name">{name}</span>
       {amount && <b className="reward-chip__num">{amount}</b>}
     </span>

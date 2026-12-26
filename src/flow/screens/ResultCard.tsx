@@ -12,7 +12,9 @@ import { useGameState } from '../../app/useGameState';
 import { PlayerShot } from '../../character/PersonPic';
 import { Button } from '../../components/Button';
 import { Chip, Stat } from '../../components/Bits';
-import { ChangeList, RewardChip } from '../../components/ChangeList';
+import { Burst } from '../../components/Burst';
+import { ChangeList, RewardChip, useCountUp } from '../../components/ChangeList';
+import '../../components/GoalPop.css';
 import { SlotNews } from '../../components/SlotChips';
 import { actionName } from '../../data/actions';
 import { jobTitle } from '../../data/jobGrades';
@@ -21,9 +23,9 @@ import { continueAfterResult } from '../../game/commands';
 import { hangoutWaits } from '../../game/hangouts';
 import { CliffPicks } from '../../components/CliffPicks';
 import { cliffsOpen, seriesEnding } from '../../game/series';
-import { getTier, heatArrows } from '../../game/selectors';
-import type { ActionResult } from '../../game/types';
-import { formatCompact, formatMoneyChange } from '../../utils/format';
+import { getFollowers, getTier, heatArrows, tierProgress } from '../../game/selectors';
+import type { ActionResult, GameState } from '../../game/types';
+import { formatCompact, formatMoneyChange, formatNumber } from '../../utils/format';
 import { FlowFrame } from '../FlowFrame';
 import { HangoutBond, HangoutScene, hangoutTitle } from './HangoutScene';
 import { PostPicture, hasPicture, placeTags, postPlace } from '../../world/PostPicture';
@@ -31,7 +33,7 @@ import { VideoPlayer, playable } from '../../world/VideoPlayer';
 import { tx } from '../../text/language';
 import { term } from '../../text/terms';
 
-const REACH_BANNER = { ordinary: '', popular: tx('Popular!', 'Ramai!'), viral: tx('VIRAL!', 'VIRAL!'), mega: tx('MEGA-VIRAL!', 'VIRAL BANGET!') } as const;
+const REACH_BANNER = { ordinary: '', popular: tx('Popular! More people than usual are seeing this', 'Ramai! Yang lihat lebih banyak dari biasanya'), viral: tx('VIRAL! Everyone is sharing your post', 'VIRAL! Semua orang nge-share post-mu'), mega: tx('MEGA-VIRAL! The whole internet is watching', 'VIRAL BANGET! Seisi internet lagi nonton') } as const;
 
 export function ResultCard({ result, onOpen }: { result: ActionResult; onOpen: (r: PanelRequest | null) => void }) {
   const state = useGameState();
@@ -58,14 +60,14 @@ export function ResultCard({ result, onOpen }: { result: ActionResult; onOpen: (
       {result.hangout && <HangoutScene scene={result.hangout} />}
       {post && (
         <div className="result-post">
-          {REACH_BANNER[post.reach] && <div className="result-post__banner">{REACH_BANNER[post.reach]}</div>}
+          {REACH_BANNER[post.reach] && <div className="result-post__banner">{REACH_BANNER[post.reach]}<Burst kind="confetti" n={post.reach === 'popular' ? 18 : 44} delay={500} /></div>}
           {/* v0.8 (M13-4): the post as it was shot: the place, its light, the pose, the face and the outfit. */}
           <div className="result-post__image">
             {shown && playable(shown) ? <VideoPlayer post={shown} urgent fallback={plain} /> : shown && hasPicture(shown) ? <PostPicture post={shown} urgent fallback={plain} /> : plain}
             {shown && <span className="fz-tags">{placeTags(postPlace(shown)).map((t) => <i key={t}>{t}</i>)}</span>}
           </div>
           <div className="row" style={{ gap: 'var(--space-3)' }} title={tx('Likes keep climbing until the end of the day', 'Likes terus naik sampai hari berakhir')}>
-            <Stat icon="heart" value={`${formatCompact(post.likesShown)} ▲`} label={tx('Likes, still climbing', 'Likes, masih naik')} />
+            <PostLikes likes={post.likesShown} reach={post.reach} />
             {post.views && <Stat icon="views" value={formatCompact(post.views)} label="Views" />}
             <Stat icon="comment" value={formatCompact(post.commentCount ?? post.comments.length)} label={tx('Comments', 'Komentar')} />
             {post.trendTag && <span className="post__tag">{post.trendTag}</span>}
@@ -85,6 +87,7 @@ export function ResultCard({ result, onOpen }: { result: ActionResult; onOpen: (
         {result.hangout && !hangoutWaits(result.hangout) && <HangoutBond scene={result.hangout} />}
         {/* v0.9: the numbers count up once the stars have popped (rstar-pop: .15 s + .18 s a star, .45 s each). */}
         <ChangeList change={{ ...result.change, money: net }} moneyLabel={moneyLabel} hero countDelay={result.mode === 'auto' || result.hangout ? 200 : STAR_POP_MS.first + STAR_POP_MS.step * Math.max(0, (result.stars ?? 0) - 1) + STAR_POP_MS.finish} />
+        <Growth state={state} fans={result.change.fans ?? 0} haters={result.change.haters ?? 0} />
         {result.heat && result.heat.length > 0 && (
           <div className="change-row">
             {result.heat.map((h, i) => (
@@ -115,6 +118,35 @@ export function ResultCard({ result, onOpen }: { result: ActionResult; onOpen: (
         )}
       </div>
     </FlowFrame>
+  );
+}
+
+/** The post's likes, counting up, with hearts flying off them. */
+function PostLikes({ likes, reach }: { likes: number; reach: 'ordinary' | 'popular' | 'viral' | 'mega' }) {
+  const shown = useCountUp(likes, 250);
+  return (
+    <span className="result-likes">
+      <Stat icon="heart" value={`${formatCompact(shown)} ▲`} label="Likes" size="big" />
+      <Burst kind="hearts" n={{ ordinary: 7, popular: 14, viral: 26, mega: 40 }[reach]} delay={250} />
+    </span>
+  );
+}
+
+/** What the new followers mean: how much closer the next tier is. */
+function Growth({ state, fans, haters }: { state: GameState; fans: number; haters: number }) {
+  const gained = fans + haters;
+  const now = tierProgress(state.player);
+  if (gained <= 0 || !now.next) return null;
+  const before = tierProgress({ ...state.player, fans: Math.max(0, state.player.fans - fans), haters: Math.max(0, state.player.haters - haters) });
+  const pct = (n: number) => `${Math.round(n * 100)}%`;
+  // Crossed into a new tier: the bar starts again from the left.
+  const was = before.next === now.next ? before.fraction : 0;
+  return (
+    <div className="grow">
+      <span className="grow__row"><span>{formatNumber(getFollowers(state.player))} followers</span><span><b>{formatNumber(now.needed)}</b> {tx('more to become', 'lagi untuk jadi')} {term(now.next)}</span></span>
+      <span className="meter"><i style={{ width: pct(now.fraction), ['--was' as string]: pct(was) }} /><i className="was" style={{ width: pct(was) }} /></span>
+      <Burst kind="fans" n={Math.min(16, 3 + Math.round(Math.log2(gained + 1)))} delay={700} />
+    </div>
   );
 }
 

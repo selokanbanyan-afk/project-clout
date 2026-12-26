@@ -115,7 +115,7 @@ const GROUP = /\btwo\b|\bthree\b|\bfour\b|forty|sixty|hundred|thousand|twelve|tw
 /** What kind of cast a card has, and how many people. */
 export function castOf(event: GameEvent): { kind: CastKind; count: 1 | 2 } {
   const o = EVENT_STAGING[event.id];
-  const cast = englishOf(event.cast); // these rules read the English line (ADR-095)
+  const cast = englishOf(event.cast); // these rules read the English line (ADR-102)
   let kind: CastKind;
   if (/best friend/i.test(cast)) kind = 'person';
   // A handle (or the rival's) is someone online, unless they turn up at your job (@nova.void buying gum).

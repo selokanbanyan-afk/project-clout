@@ -28,4 +28,8 @@ export const GAME_COMPONENTS: Record<GameId, ComponentType<GameProps>> = {
   soundAlike: packageGame('soundAlike'), sneakIn: packageGame('sneakIn'), hereKitty: packageGame('hereKitty'),
   doubleAct: packageGame('doubleAct'), freshCoat: packageGame('freshCoat'), copycat: packageGame('copycat'),
   merchDrop: packageGame('merchDrop'), storyboard: packageGame('storyboard'),
+  // Dec 26: each niche's middle and high content (ADR-095).
+  cutAlong: packageGame('cutAlong'), beadByBead: packageGame('beadByBead'), pieFight: packageGame('pieFight'), keepItSpinning: packageGame('keepItSpinning'),
+  iceRun: packageGame('iceRun'), finalBoss: packageGame('finalBoss'), packItIn: packageGame('packItIn'), grandTour: packageGame('grandTour'),
+  keepyUppy: packageGame('keepyUppy'), summit: packageGame('summit'),
 };

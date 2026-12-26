@@ -133,8 +133,8 @@ export const NICHE_TRENDS: Record<string, TrendDef[]> = Object.fromEntries(['Fas
  * Topics a niche content action offers. Fashion's own post is about the outfit's style,
  * so it has none; the others come from their topic trends.
  */
-export function topicsFor(niche: string): string[] {
-  return [...new Set(trendsOf(niche).filter((t) => t.kind === 'topic').map((t) => t.main))];
+export function topicsFor(niche: string, only?: string[]): string[] {
+  return [...new Set(trendsOf(niche).filter((t) => t.kind === 'topic' && (!only || only.includes(t.main))).map((t) => t.main))];
 }
 
 /** Any trend, from any niche (today's trend may come from another niche). The niche argument is kept for old callers. */

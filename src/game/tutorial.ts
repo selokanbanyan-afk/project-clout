@@ -102,6 +102,9 @@ function arrive(state: GameState, id: TutorialStepId): GameState {
       // Tips off: D1-1 arrives as a message instead of a pop-up (skip table).
       if (!state.tutorial.tips) return enter(fileRun(next, 'd1.wake'), nextId(next, id));
       break;
+    case 'd1.bar':
+      if (!state.tutorial.tips) return enter(next, nextId(next, id));
+      break;
     case 'd1.free':
       // Skipped when the job took the Evening too (no slot left before Night).
       if (state.day.slotIndex >= NIGHT_INDEX) return enter(next, 'd1.night');
@@ -135,6 +138,11 @@ export function tutorialSignal(state: GameState, signal: string): GameState {
     if (part === 'after' && next.tutorial.after === id) next = { ...next, tutorial: { ...next.tutorial, after: undefined } };
     if (part !== 'after' && next.tutorial.step === id && findTutorialStep(id)?.done === 'run') next = complete(next);
     return next;
+  }
+  // The tour of the top bar ends with its last Next, or when the player gets on with the game anyway (tips turned off half-way).
+  if (next.tutorial.step === 'd1.bar' && (signal === 'bar' || signal === 'open:action' || signal === 'action' || signal === 'post' || signal === 'job')) {
+    next = complete(next);
+    if (signal === 'bar') return next;
   }
   // A new morning: finish a step that ends with the day, drop what was left of earlier days, start today's.
   if (signal === 'day') {

@@ -22,6 +22,7 @@
 
 import type { ToneId } from './actions';
 import { captionFor, pickCaption } from './captions';
+import { findMove } from './contentMoves';
 import { tx } from '../text/language';
 import { findLocation, type LocationId } from './locations';
 
@@ -54,7 +55,8 @@ export type Beat = {
   partner?: string | string[];
 };
 
-export type ClipId = 'dance' | 'workout' | 'outfit' | 'strut' | 'taste' | 'vlog' | 'unboxing' | 'prank' | 'gaming' | 'collab' | 'live';
+export type ClipId = 'dance' | 'workout' | 'outfit' | 'strut' | 'taste' | 'vlog' | 'unboxing' | 'prank' | 'gaming' | 'collab' | 'live'
+  | 'flip' | 'gown' | 'pie' | 'special' | 'speedrun' | 'boss' | 'packing' | 'tour' | 'keepy' | 'climb';
 
 export type Clip = {
   id: ClipId;
@@ -228,12 +230,156 @@ export const CLIPS: Record<ClipId, Clip> = {
       [tx('live {at}. chat needed three mods', 'live {at}. adminnya sampe tiga'), tx('said some things. it\'s all in the replay', 'ada yang keceplosan. cek aja replay-nya')],
     ],
   },
+  // Dec 26 (ADR-095): each niche's middle and high content.
+  flip: {
+    id: 'flip', name: tx('Thrift flip', 'Rombak baju bekas'),
+    beats: [
+      { s: 1.2, pose: 'hold', face: 'bored' },
+      { s: 1.4, pose: ['wipeA', 'wipeB'], face: 'calm', every: 0.25 },
+      { s: 0.7, pose: 'clap', face: 'hyped' },
+      { s: 1.4, pose: 'model', face: 'smug', swap: true, flash: true },
+      { s: 1, pose: 'hair_flip', face: 'wink' },
+    ],
+    captions: [
+      [tx('old clothes, second chance {at} ♻️', 'baju lama, kesempatan kedua {at} ♻️')],
+      [tx('thrift flip {at}', 'rombak baju bekas {at}')],
+      [tx('$4 and it beats your whole wardrobe', '$4 doang, isi lemari lo kalah semua')],
+    ],
+  },
+  gown: {
+    id: 'gown', name: tx('Couture reveal', 'Pamer gaun'),
+    beats: [
+      { s: 1.2, pose: 'over_shoulder', face: 'calm' },
+      { s: 0.8, pose: 'chin_up', face: 'smug' },
+      { s: 1.6, pose: 'model', face: 'happy', swap: true, flash: true },
+      { s: 1.2, pose: 'hair_flip', face: 'smile' },
+      { s: 1, pose: 'blow_kiss', face: 'kiss' },
+    ],
+    captions: [
+      [tx('every bead by hand, finally showing it {at} 🤍', 'tiap manik dijahit tangan, akhirnya dipamerin {at} 🤍')],
+      [tx('the gown is finally done', 'gaunnya akhirnya jadi')],
+      [tx('museum quality. they can call me', 'kualitas museum. silakan hubungi gue')],
+    ],
+  },
+  pie: {
+    id: 'pie', name: tx('Pie fight', 'Perang pai'),
+    beats: [
+      { s: 1, pose: 'tray', face: 'smug' },
+      { s: 0.8, pose: 'point', face: 'silly' },
+      { s: 0.8, pose: 'jump', face: 'shocked', hop: 8, every: 0.3 },
+      { s: 1.4, pose: 'clap', face: ['silly', 'happy'], every: 0.25 },
+    ],
+    captions: [
+      [tx('pie fight {at}, everyone got one 🥧', 'perang pai {at}, semua kebagian 🥧')],
+      [tx('pie fight {at}', 'perang pai {at}')],
+      [tx('grandma threw first', 'nenek yang mulai duluan')],
+    ],
+  },
+  special: {
+    id: 'special', name: tx('Comedy special', 'Comedy special'),
+    beats: [
+      { s: 1, pose: 'wave', face: 'happy' },
+      { s: 2, pose: 'vlog', face: ['smile', 'silly', 'happy', 'smug'], every: 0.2 },
+      { s: 0.8, pose: 'shrug', face: 'neutral' },
+      { s: 1.4, pose: 'salute', face: 'hyped' },
+    ],
+    captions: [
+      [tx('my first special, filmed {at} 🎤', 'special pertama gue, direkam {at} 🎤')],
+      [tx('the special, live {at}', 'special-nya, live {at}')],
+      [tx('an hour of jokes. nobody is safe', 'sejam ngelawak. nggak ada yang aman')],
+    ],
+  },
+  speedrun: {
+    id: 'speedrun', name: tx('Speedrun', 'Speedrun'),
+    beats: [
+      { s: 1.4, pose: 'phone', face: 'neutral' },
+      { s: 1.2, pose: 'phone', face: ['shocked', 'angry'], every: 0.3 },
+      { s: 1.2, pose: 'fist_pump', face: 'hyped' },
+      { s: 0.8, pose: 'finger_guns', face: 'smug' },
+    ],
+    captions: [
+      [tx('new best time!! thank you chat 🏁', 'rekor pribadi baru!! makasih chat 🏁')],
+      [tx('speedrun {at}', 'speedrun {at}')],
+      [tx('world record. check the clock', 'rekor dunia. cek aja jamnya')],
+    ],
+  },
+  boss: {
+    id: 'boss', name: tx('Boss fight', 'Lawan bos'),
+    beats: [
+      { s: 1.2, pose: 'crossed', face: 'angry' },
+      { s: 1.2, pose: 'phone', face: ['shocked', 'angry'], every: 0.25 },
+      { s: 0.8, pose: 'jump', face: 'hyped', hop: 8, every: 0.3 },
+      { s: 1.4, pose: 'flex', face: 'smug' },
+    ],
+    captions: [
+      [tx('we beat it together 💜', 'kita kalahin bareng 💜')],
+      [tx('final boss down', 'bos terakhir tumbang')],
+      [tx('that boss? too easy', 'bos itu? gampang banget')],
+    ],
+  },
+  packing: {
+    id: 'packing', name: tx('Pack with me', 'Packing bareng'),
+    beats: [
+      { s: 1.2, pose: 'hold', face: 'smile' },
+      { s: 1.2, pose: 'think', face: 'neutral' },
+      { s: 1, pose: 'present', face: 'happy' },
+      { s: 1.2, pose: 'double_peace', face: 'hyped' },
+    ],
+    captions: [
+      [tx('pack with me {at} 🧳', 'packing bareng gue {at} 🧳')],
+      [tx('one bag, packed', 'satu tas, beres')],
+      [tx('you all pack wrong. watch', 'cara packing kalian salah semua. nih')],
+    ],
+  },
+  tour: {
+    id: 'tour', name: tx('City in a day', 'Sehari keliling kota'),
+    beats: [
+      { s: 1.4, pose: 'vlog', face: ['smile', 'happy'], every: 0.2, go: 0.6 },
+      { s: 0.9, pose: 'point', face: 'shocked' },
+      { s: 0.9, pose: 'selfie', face: 'happy' },
+      { s: 1.4, pose: 'vlog', face: ['happy', 'smile'], every: 0.2, go: 0.42 },
+      { s: 1, pose: 'peace', face: 'wink' },
+    ],
+    captions: [
+      [tx('the whole city in a day, last stop {at} 🗺️', 'keliling kota seharian, terakhir {at} 🗺️')],
+      [tx('city in a day', 'sehari keliling kota')],
+      [tx('did your whole holiday in one day', 'liburan lo seminggu, gue kelar sehari')],
+    ],
+  },
+  keepy: {
+    id: 'keepy', name: tx('Keepy-uppy', 'Juggling bola'),
+    beats: [
+      { s: 1, pose: 'hips', face: 'smug' },
+      { s: 2, pose: ['runA', 'runB'], face: 'hyped', every: 0.3, hop: 5 },
+      { s: 1.2, pose: 'cheer', face: 'happy' },
+    ],
+    captions: [
+      [tx('keepy-uppies {at}, count with me ⚽', 'juggling {at}, hitung bareng ya ⚽')],
+      [tx('keepy-uppy challenge {at}', 'tantangan juggling {at}')],
+      [tx('bet you can’t do ten', 'taruhan, sepuluh aja lo nggak bisa')],
+    ],
+  },
+  climb: {
+    id: 'climb', name: tx('Summit climb', 'Naik ke puncak'),
+    beats: [
+      { s: 1, pose: 'stretch', face: 'calm' },
+      { s: 1.4, pose: ['stretch', 'cheer'], face: 'angry', every: 0.45 },
+      { s: 0.8, pose: 'power', face: 'hyped' },
+      { s: 1.4, pose: 'cheer', face: 'happy', flash: true },
+    ],
+    captions: [
+      [tx('we made it to the top 🏔️ telling you all about it {at}', 'sampai puncak!! 🏔️ ceritanya {at}')],
+      [tx('summit climb', 'naik ke puncak')],
+      [tx('the mountain blinked first', 'gunungnya yang nyerah duluan')],
+    ],
+  },
 };
 
 /** The action that made the post decides first (SD content actions; data/actions.ts ids). */
 const BY_ACTION: Record<string, ClipId> = {
   'outfit-transition': 'outfit', 'workout-challenge': 'workout', 'taste-test': 'taste', 'prank-video': 'prank',
   'game-clip': 'gaming', collab: 'collab', unboxing: 'unboxing', livestream: 'live',
+  'thrift-flip': 'flip', 'couture-reveal': 'gown', 'pie-fight': 'pie', 'comedy-special': 'special', 'speedrun': 'speedrun', 'boss-fight': 'boss', 'pack-with-me': 'packing', 'city-in-a-day': 'tour', 'keepy-uppy': 'keepy', 'summit-climb': 'climb',
 };
 
 /** What fits each place (places not listed: vlog, dance or strut). */
@@ -290,6 +436,8 @@ export type ClipContext = {
   at?: string;
   /** Picks among the clips that fit: the post id for creators, `playerClipSeed` for the player. */
   seed: string;
+  /** What the player picked to happen in it (data/contentMoves.ts). */
+  move?: string;
 };
 
 /** The player's seed: the day and slot of the post, known both in the composer and once posted. */
@@ -299,6 +447,14 @@ export const playerClipSeed = (day: number, slotIndex: number): string => `playe
 export const isVideoKind = (kind: string): boolean => kind === 'video' || kind === 'stream';
 
 export function clipFor(c: ClipContext): Clip {
+  const move = findMove(c.actionId, c.move);
+  const clip = move?.clip ? CLIPS[move.clip] : ownClip(c);
+  if (!move?.end && !move?.captions) return clip;
+  return { ...clip, beats: move.end ? [...clip.beats.slice(0, -1), ...move.end] : clip.beats, captions: move.captions ? [[move.captions[0]], [move.captions[1]], [move.captions[2]]] : clip.captions };
+}
+
+/** The clip a post plays when the player didn't pick one. */
+function ownClip(c: ClipContext): Clip {
   if (c.kind === 'stream') return CLIPS.live;
   const byAction = c.actionId ? BY_ACTION[c.actionId] : undefined;
   if (byAction) return CLIPS[byAction];
@@ -311,7 +467,7 @@ export function clipFor(c: ClipContext): Clip {
 
 /** Places English says differently: [at…, the place itself]. The rest are "at the beach" and "the beach". */
 const PLACE_WORDS: Partial<Record<LocationId, [string, string]>> = {
-  home: ['at home', 'my place'], street: ['downtown', 'this street'], stores: ['downtown', 'this street'],
+  home: ['at home', 'my place'], garden: ['in the garden', 'the garden'], street: ['downtown', 'this street'], stores: ['downtown', 'this street'],
   camping: ['at the campsite', 'the campsite'], waterfront: ['by the water', 'the waterfront'], rooftop: ['on the roof', 'this roof'],
 };
 
@@ -351,7 +507,7 @@ export function videoCaption(c: ClipContext, tone: ToneId): string {
  * The caption of the player's content post: a video's is written for its clip (above), a picture's comes from
  * the place (data/captions.ts). The composer and the posted post use the same one.
  */
-export function contentCaption(o: { actionId: string; video: boolean; niche: string; at: LocationId; seed: string }, tone: ToneId): string {
+export function contentCaption(o: { actionId: string; video: boolean; niche: string; at: LocationId; seed: string; move?: string }, tone: ToneId): string {
   if (!o.video) return captionFor(o.at, tone, o.seed);
-  return videoCaption({ kind: o.actionId === 'livestream' ? 'stream' : 'video', actionId: o.actionId, niche: o.niche, at: o.at, seed: o.seed }, tone);
+  return videoCaption({ kind: o.actionId === 'livestream' ? 'stream' : 'video', actionId: o.actionId, niche: o.niche, at: o.at, seed: o.seed, move: o.move }, tone);
 }

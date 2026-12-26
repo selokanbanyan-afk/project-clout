@@ -1,0 +1,10 @@
+/* The bubble that explains an icon or a number (PopTips.tsx, ADR-099). Over everything, never in the way of a tap. */
+.e2 .pop-tip {
+  position: fixed; z-index: 1000; display: flex; flex-direction: column; gap: 2px; width: max-content; max-width: min(260px, calc(100% - 16px));
+  padding: var(--space-2) var(--space-3); border-radius: 10px; background: var(--ink); color: var(--surface);
+  font-size: var(--font-size-small); line-height: 1.35; pointer-events: none; animation: pop-tip-in .14s ease-out;
+}
+@keyframes pop-tip-in { from { opacity: 0; } }
+html[data-motion='off'] .pop-tip { animation: none; }
+/* Holding something to read about it must not select its text or open the phone's own menu. */
+.e2.touch :is([title], [data-tip]) { -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }

@@ -28,7 +28,9 @@ export type GameId =
   | 'popUpPanic' | 'onTheGrill' | 'exactChange' | 'outrun' | 'damageControl' | 'soundAlike' | 'sneakIn'
   | 'hereKitty' | 'doubleAct' | 'freshCoat' | 'copycat' | 'merchDrop'
   // Dec 22: the brand deal, told in pictures instead of captions (ADR-073).
-  | 'storyboard';
+  | 'storyboard'
+  // Dec 26: a middle and a high content type for every niche (ADR-095).
+  | 'cutAlong' | 'beadByBead' | 'pieFight' | 'keepItSpinning' | 'iceRun' | 'finalBoss' | 'packItIn' | 'grandTour' | 'keepyUppy' | 'summit';
 
 export const GAMES: Record<GameId, { name: string; how: string }> = {
   shot: { name: tx('Perfect Shot', 'Jepretan Pas'), how: tx('You get one tap. Take it when the subject is inside the frame.', 'Kamu cuma punya satu ketukan. Tekan saat objeknya masuk bingkai.') },
@@ -92,12 +94,23 @@ export const GAMES: Record<GameId, { name: string; how: string }> = {
   freshCoat: { name: tx('Fresh Coat', 'Cat Baru'), how: tx('Your patch starts in the top-left corner. Pick a color and it takes every neighbor of that color. Cover the whole billboard before the paint runs out. White plus signs give extra paint.', 'Areamu mulai dari pojok kiri atas. Pilih warna, dan semua kotak sebelah yang warnanya sama jadi milikmu. Penuhi papannya sebelum cat habis. Tanda plus putih memberi cat ekstra.') },
   copycat: { name: tx('Copycat', 'Ikuti Gayanya'), how: tx('Watch the routine, dance it back to the same beat, then add one move of your own. It gets longer every round.', 'Lihat gerakannya, ulangi sesuai ketukan, lalu tambah satu gerakanmu sendiri. Tiap ronde makin panjang.') },
   merchDrop: { name: tx('Merch Drop', 'Rilis Merch'), how: tx('Tap a switch to turn it, and send every parcel to the van with its color and shape. NEXT shows what’s coming. Sparkling parcels are faster and worth three.', 'Ketuk tuas untuk mengubah arah. Kirim tiap paket ke van dengan warna dan bentuk yang sama. NANTI menunjukkan paket berikutnya. Paket berkilau lebih cepat dan nilainya tiga.') },
+  cutAlong: { name: tx('Cut Along', 'Gunting Lurus'), how: tx('Hold to cut and slide up or down to steer. Keep the scissors on the chalk line, through all three pieces.', 'Tahan untuk menggunting, geser ke atas atau bawah untuk mengarahkan. Ikuti garis kapurnya sampai ketiga potong selesai.') },
+  beadByBead: { name: tx('Bead by Bead', 'Manik demi Manik'), how: tx('Draw a line through three or more touching beads of the same color to sew them on. Finish all three parts of the gown.', 'Tarik garis lewat tiga manik atau lebih yang bersebelahan dan sewarna untuk menjahitnya. Selesaikan ketiga bagian gaunnya.') },
+  pieFight: { name: tx('Pie Fight', 'Perang Pai'), how: tx('Someone pops up in a window? Pie them! But never, ever Grandma. If they’re holding a pie, get them before they throw it.', 'Ada yang nongol di jendela? Lempar pai! Tapi jangan pernah kena Nenek. Kalau dia pegang pai, dahului sebelum dilempar ke kamu.') },
+  keepItSpinning: { name: tx('Keep It Spinning', 'Putar Terus'), how: tx('Tap a plate when it starts to wobble to spin it up again. Don’t let any fall. More plates join as you go.', 'Ketuk piring yang mulai goyang supaya berputar lagi. Jangan sampai ada yang jatuh. Piringnya makin lama makin banyak.') },
+  iceRun: { name: tx('Ice Run', 'Lari di Es'), how: tx('The floor is ice. Swipe to push off, and you slide until something stops you. Reach the flag in every room before time runs out.', 'Lantainya es. Usap untuk meluncur, dan kamu baru berhenti kalau ada yang menahan. Capai bendera di tiap ruangan sebelum waktu habis.') },
+  finalBoss: { name: tx('Final Boss', 'Bos Terakhir'), how: tx('Drag anywhere to steer your ship. It fires by itself. Dodge the pink shots, and stay level with the boss to hurt it.', 'Geser di mana saja untuk mengarahkan pesawat. Tembakannya otomatis. Hindari peluru pink, dan sejajarkan diri dengan bos untuk melukainya.') },
+  packItIn: { name: tx('Pack It In', 'Muat Semua'), how: tx('Drag everything into the suitcase and leave no gaps. Tap an item to turn it. Close all three cases before the taxi comes.', 'Geser semua barang ke koper tanpa celah. Ketuk barang untuk memutarnya. Tutup ketiga koper sebelum taksi datang.') },
+  grandTour: { name: tx('Grand Tour', 'Keliling Kota'), how: tx('Start at the pink hotel and draw one line through every stop. You can’t cross your own line or visit a stop twice.', 'Mulai dari hotel pink dan tarik satu garis lewat semua tempat. Garisnya tidak boleh bersilangan, dan tiap tempat cuma sekali.') },
+  keepyUppy: { name: tx('Keepy-Uppy', 'Juggling Bola'), how: tx('Tap the ball before it lands. Hit its left side and it flies right. Hit its right side and it flies left. Aim for the stars.', 'Ketuk bolanya sebelum jatuh. Kena sisi kiri, bola terbang ke kanan. Kena sisi kanan, bola terbang ke kiri. Incar bintangnya.') },
+  summit: { name: tx('Summit', 'Puncak'), how: tx('Tap a hold within reach to climb to it. Your grip runs out while you hang, so keep moving and pick a good way up.', 'Ketuk pegangan yang terjangkau untuk memanjat. Tenagamu habis selama bergantung, jadi terus bergerak dan pilih jalur yang bagus.') },
 };
 
 /** Which game each action plays. Find the pet searches the streets (OPEN: no game was designed for it). */
 /** v0.8: the twelve actions of the mini-game package play its games; every other action keeps its own until the package's variants arrive. */
 export const ACTION_GAME: Record<string, GameId> = {
   photo: 'perfectShot', 'short-video': 'editBay', 'outfit-transition': 'quickChange', 'game-clip': 'gameClip', 'prank-video': 'gotcha', 'taste-test': 'tasteTest', 'workout-challenge': 'lastRep', livestream: 'goingLive', collab: 'inSync', 'brand-deal': 'storyboard', gifted: 'flatLay', unboxing: 'mysteryBox',
+  'thrift-flip': 'cutAlong', 'couture-reveal': 'beadByBead', 'pie-fight': 'pieFight', 'comedy-special': 'keepItSpinning', 'speedrun': 'iceRun', 'boss-fight': 'finalBoss', 'pack-with-me': 'packItIn', 'city-in-a-day': 'grandTour', 'keepy-uppy': 'keepyUppy', 'summit-climb': 'summit',
   'convenience-store': 'shelfMemory', 'waiting-tables': 'tableService', factory: 'qualityControl', 'boutique-shift': 'returnsRail', 'paid-photoshoot': 'strikeAPose',
   'lookbook-shoot': 'artDirector', 'charity-drive': 'stackUp', 'festival-crew': 'liveWire', 'flyer-promo': 'flyerRun', 'casino-promo': 'pushYourLuck',
   'open-mic': 'highNote', 'internet-cafe': 'popUpPanic', 'gym-front-desk': 'towelToss', 'street-food-stall': 'onTheGrill',
@@ -126,6 +139,7 @@ export const GAME_TWISTS: Partial<Record<GameId, TwistId[]>> = {
   outrun: ['rush'], damageControl: ['rush'], soundAlike: ['rush'], sneakIn: ['rush'], hereKitty: ['rush'],
   doubleAct: ['rush'], freshCoat: ['rush'], copycat: ['rush'], merchDrop: ['rush'], storyboard: ['rush'],
   gameClip: ['rush'], flatLay: ['rush'], lastRep: ['rush'], tasteTest: ['rush'],
+  cutAlong: ['rush'], beadByBead: ['rush'], pieFight: ['rush'], keepItSpinning: ['rush'], iceRun: ['rush'], finalBoss: ['rush'], packItIn: ['rush'], grandTour: ['rush'], keepyUppy: ['rush'], summit: ['rush'],
 };
 
 /** The weekly Flaunt Duel: three contests that take turns. SAFE TO EDIT (package games or ours). */
@@ -192,6 +206,16 @@ export const PACKAGE_GAMES: Partial<Record<GameId, { global: string; file: strin
   copycat: { global: 'copycat', file: 'copycat', own: true },
   merchDrop: { global: 'merchDrop', file: 'merch-drop', own: true },
   storyboard: { global: 'storyboard', file: 'storyboard', own: true },
+  cutAlong: { global: 'cutAlong', file: 'cut-along', own: true },
+  beadByBead: { global: 'beadByBead', file: 'bead-by-bead', own: true },
+  pieFight: { global: 'pieFight', file: 'pie-fight', own: true },
+  keepItSpinning: { global: 'keepItSpinning', file: 'keep-it-spinning', own: true },
+  iceRun: { global: 'iceRun', file: 'ice-run', own: true },
+  finalBoss: { global: 'finalBoss', file: 'final-boss', own: true },
+  packItIn: { global: 'packItIn', file: 'pack-it-in', own: true },
+  grandTour: { global: 'grandTour', file: 'grand-tour', own: true },
+  keepyUppy: { global: 'keepyUppy', file: 'keepy-uppy', own: true },
+  summit: { global: 'summit', file: 'summit', own: true },
 };
 
 /**
@@ -244,6 +268,7 @@ export const PACKAGE_BACKDROP: Partial<Record<GameId, { pic: string; at: string;
   tasteTest: { pic: 'ct-post-place', at: 'post' },
   gotcha: { pic: 'ct-post-place', at: 'post' },
   lastRep: { pic: 'ct-post-place', at: 'post' },
+  keepyUppy: { pic: 'ct-post-place', at: 'post' },
   // jobs, weekly things and one-offs: each at its own place (pop-ups, waves, the museum board and the two roads draw their own)
   strikeAPose: { pic: 'ct-strike-a-pose', at: 'museum' },
   artDirector: { pic: 'ct-art-director', at: 'boutique' },

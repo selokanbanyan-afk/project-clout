@@ -17,6 +17,7 @@ import { Chip, LockOverlay, Stat } from '../../components/Bits';
 import { askConfirm } from '../../components/ConfirmDialog';
 import { PlacePic } from '../../components/PlacePic';
 import './shoot.css';
+import { useFirstTime } from '../../components/FirstTime';
 import { findCreator } from '../../data/creators';
 import { HANGOUT_SPOTS } from '../../data/hangouts';
 import { ROMANCE } from '../../config/socialConfig';
@@ -33,6 +34,7 @@ import { term } from '../../text/terms';
 
 export function HangoutsTab({ onCommitted, initialPerson }: { onCommitted: () => void; initialPerson?: string }) {
   const state = useGameState();
+  useFirstTime('hangouts');
   const people = hangoutPeople(state);
   const [who, setWho] = useState<string>(initialPerson && people.includes(initialPerson) ? initialPerson : people[0]);
   const [asDate, setAsDate] = useState(false);
@@ -82,8 +84,7 @@ export function HangoutsTab({ onCommitted, initialPerson }: { onCommitted: () =>
       <FavourCard key={who} id={who} />
 
       <div className="job-grid">
-        {HANGOUT_SPOTS.filter((s) => !date || s.date).map((spot) => {
-          const can = spotState(state, who, spot, date);
+        {HANGOUT_SPOTS.filter((s) => !date || s.date).map((spot) => ({ spot, can: spotState(state, who, spot, date) })).sort((a, b) => Number(!a.can.ok) - Number(!b.can.ok)).map(({ spot, can }) => {
           // A long hangout can run into the Night that tonight's moderation needs: allowed, but warned.
           const usesNight = can.ok && spot.slots > slotsLeft(state);
           const go = () => { onCommitted(); askHangout(who, spot.id, date); };

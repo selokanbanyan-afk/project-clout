@@ -8,12 +8,14 @@
 import { useState } from 'react';
 import { useGameState } from '../../app/useGameState';
 import { LockOverlay } from '../../components/Bits';
+import { useFirstTime } from '../../components/FirstTime';
 import { CliffPicks } from '../../components/CliffPicks';
 import { askConfirm } from '../../components/ConfirmDialog';
 import { Icon } from '../../components/Icon';
 import { PlacePic } from '../../components/PlacePic';
 import type { LocationId } from '../../data/locations';
 import { locationScene } from '../../data/sceneMap';
+import { SERIES } from '../../config/outingConfig';
 import { DEFAULT_OPTIONS } from '../../game/commands';
 import { slotsLeft } from '../../game/selectors';
 import { cliffsOpen, endSeries, needWords, newSeriesLock, seriesContent, seriesIdeas, seriesLock, seriesOpening, seriesPart, seriesReach, seriesTitle, type SeriesPart } from '../../game/series';
@@ -30,6 +32,7 @@ function Pic({ at }: { at: LocationId }) {
 export function SeriesCard({ onStart }: { onStart: (contentId: string, options: ComposerOptions) => void }) {
   const state = useGameState();
   const [picking, setPicking] = useState(false);
+  useFirstTime((picking || Boolean(state.series?.now)) && 'series');
   const noSlot = slotsLeft(state) < 1 ? tx('No slots left', 'Slot habis') : null;
   const film = (p: SeriesPart) => onStart(seriesContent(state), {
     ...DEFAULT_OPTIONS, series: p.def.id, location: p.need.place ?? p.def.scene, tone: p.need.tone ?? DEFAULT_OPTIONS.tone,
@@ -63,10 +66,15 @@ export function SeriesCard({ onStart }: { onStart: (contentId: string, options: 
     <section className="series" aria-label={tx('Series', 'Serial')}>
       <button type="button" className="series__card lockable" disabled={Boolean(why)} aria-expanded={picking} onClick={() => setPicking(!picking)} title={why ?? tx('Tell a story in three posts. Each part reaches more people.', 'Ceritakan sesuatu dalam tiga post. Tiap bagian menjangkau lebih banyak orang.')}>
         <span className="series__icon"><Icon name="clip" size={32} /></span>
-        <span className="series__text"><strong>{tx('Start a series', 'Mulai serial')}</strong><span className="series__need"><span>{tx('3 parts', '3 bagian')}</span><span className="up"><Icon name="views" size={16} />▲ {tx('each part', 'tiap bagian')}</span></span></span>
+        <span className="series__text"><strong>{tx('Start a series', 'Mulai serial')}</strong><span className="series__need"><span>{tx('One story in 3 posts. Each part reaches more people.', 'Satu cerita dalam 3 post. Tiap bagian menjangkau lebih banyak orang.')}</span></span></span>
         {why ? <LockOverlay why={why} /> : <span className="series__go">{picking ? tx('Close', 'Tutup') : tx('Ideas', 'Ide')}</span>}
       </button>
       {picking && !why && (
+        <>
+        <ol className="series__steps" aria-label={tx('How a series works', 'Cara kerja serial')}>
+          {SERIES.reach.map((r, i) => <li key={i}><b>{tx('Part', 'Bagian')} {i + 1}</b><span>{r > 1 ? `+${Math.round((r - 1) * 100)}% ${tx('reach', 'jangkauan')}` : tx('Normal reach', 'Jangkauan biasa')}</span></li>)}
+        </ol>
+        <strong className="series__ask">{tx('What is your series about?', 'Serialmu tentang apa?')}</strong>
         <div className="series__ideas">
           {seriesIdeas(state).map((def) => (
             <button key={def.id} type="button" className="series__idea" onClick={() => film(seriesOpening(def))}>
@@ -75,6 +83,7 @@ export function SeriesCard({ onStart }: { onStart: (contentId: string, options: 
             </button>
           ))}
         </div>
+        </>
       )}
     </section>
   );

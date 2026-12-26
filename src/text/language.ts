@@ -1,5 +1,5 @@
 // ─────────────────────────────────────────────────────────────
-// LANGUAGE (ADR-095): English or Bahasa Indonesia.
+// LANGUAGE (ADR-102): English or Bahasa Indonesia.
 //
 //   tx('Save', 'Simpan')   the text in the player's language. Both
 //                          languages sit side by side, so whoever edits

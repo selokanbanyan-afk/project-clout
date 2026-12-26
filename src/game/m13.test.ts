@@ -162,3 +162,28 @@ describe('v0.8 · our own games in the package style', () => {
     }
   });
 });
+
+describe('Dec 26 · every niche grows (ADR-101)', () => {
+  it('has a content type of its own from the start, from Rising and from Influencer, each with its own clip and topics', async () => {
+    const { CONTENT } = await import('../data/actions');
+    const { NICHES } = await import('../data/niches');
+    const { topicsFor } = await import('../data/trends');
+    const { clipFor } = await import('../data/videoClips');
+    const { movesFor } = await import('../data/contentMoves');
+    const { EQUIPMENT_WEIGHTS, TREND_CONTENT } = await import('../config/contentConfig');
+    const clips = new Set<string>();
+    for (const n of NICHES) {
+      const own = CONTENT.filter((c) => c.niche === n.id);
+      expect(own.map((c) => c.requires?.tier), n.id).toEqual([undefined, 'Rising', 'Influencer']);
+      for (const c of own) {
+        clips.add(clipFor({ kind: 'video', actionId: c.id, niche: n.id, at: 'home', seed: 'x' }).id);
+        const w = EQUIPMENT_WEIGHTS[c.id];
+        expect(w.camera + w.lighting + w.audio + w.editing, c.id).toBeCloseTo(1);
+        expect(TREND_CONTENT, c.id).toContain(c.id);
+        expect(new Set(movesFor(c.id)?.moves.map((m) => m.trend)).size, c.id).toBe(4);
+        for (const t of c.topics ?? []) expect(topicsFor(n.id), `${c.id}: ${t}`).toContain(t);
+      }
+    }
+    expect(clips.size).toBe(NICHES.length * 3);
+  });
+});

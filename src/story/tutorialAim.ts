@@ -128,13 +128,15 @@ function build(id: string, found: Element[], text?: string): Aim | null {
 /** The composer's tools and the tally's parts are taken one by one, with the bubble's Next. */
 export function stopsOf(step: TutorialStep): string[] {
   if (step.id === 'd1.composer') return (step.pointer ?? []).filter((id) => id.startsWith('composer.'));
+  // Only the wells this screen shows.
+  if (step.id === 'd1.bar') return (step.pointer ?? []).filter((id) => findAll(id).some((el) => visibleBox(el)));
   if (step.id === 'd1.tally') return (step.tips ?? []).map((t) => t.at!).filter(Boolean);
   return [];
 }
 
 export function aimAt(step: TutorialStep, stop: number): Aim | null {
   const stops = stopsOf(step);
-  if (step.id === 'd1.tally') {
+  if (step.id === 'd1.tally' || step.id === 'd1.bar') {
     const id = stops[stop], el = id ? findAll(id)[0] : undefined;
     return el ? { id, el, go: [], show: [el] } : null;
   }

@@ -1,4 +1,4 @@
-// The two languages (ADR-095): what a translation must never break.
+// The two languages (ADR-102): what a translation must never break.
 
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { LANGUAGE_KEY } from './language';

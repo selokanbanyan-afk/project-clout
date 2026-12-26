@@ -60,6 +60,8 @@ export type TierName = (typeof FOLLOWER_TIERS)[number]['name'];
 export const DEBT = {
   /** From this day in debt, followers fall each night; fans leave faster than haters. OPEN shares. */
   lossFromDay: 3,
+  /** The "You're in debt" warning shows again only after this many days. OPEN. */
+  warnAgainDays: 14,
   fanLossShare: 0.02,
   haterLossShare: 0.01,
   /** The lifeline arrives on this day, if none was offered in the last four seasons (112 days). */

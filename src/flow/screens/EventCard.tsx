@@ -18,7 +18,7 @@ import { Button } from '../../components/Button';
 import { ChangeList } from '../../components/ChangeList';
 import { Icon } from '../../components/Icon';
 import { EVENT_CATEGORY_LABEL, findEvent } from '../../data/events';
-import { chooseEventOption, continueAfterEvent } from '../../game/commands';
+import { chooseEventOption, closeNotice, continueAfterEvent, isNotice } from '../../game/commands';
 import { choiceAvailable, choiceHints, getTier } from '../../game/selectors';
 import type { EventResult } from '../../game/types';
 import { FlowFrame } from '../FlowFrame';
@@ -62,7 +62,7 @@ export function EventCard({ eventId, chosen, result, onOpen }: Props) {
             const need = [choice.requires?.map(term).join(' / '), choice.heatMin !== undefined ? `Heat ${choice.heatMin}+` : '', choice.heatMax !== undefined ? tx(`Heat under ${choice.heatMax + 1}`, `Heat di bawah ${choice.heatMax + 1}`) : ''].filter(Boolean).join(' · ');
             return (
               <div key={choice.label} className="choice">
-                <button type="button" className={`btn lg event__choice ${locked ? 'off' : ''}`} disabled={locked} onClick={() => chooseEventOption(i)}>{t(choice.label)}</button>
+                <button type="button" className={`btn lg event__choice ${locked ? 'off' : ''}`} disabled={locked} onClick={() => (isNotice(event) ? closeNotice() : chooseEventOption(i))}>{t(choice.label)}</button>
                 <span className="hints">
                   {locked ? <span className="stat"><Icon name="lock" size={16} /> {need}</span> : choiceHints(choice).map((h) => <span key={h} className="stat">{h}</span>)}
                 </span>
@@ -80,8 +80,8 @@ export function EventCard({ eventId, chosen, result, onOpen }: Props) {
             {picked.clearDebt && <p className="small">{tx('Your debt is gone. You’re back at $0.', 'Utangmu lunas. Saldomu kembali ke $0.')}</p>}
             {(result?.followUp || result?.feedPost) && (
               <span className="row small muted" style={{ gap: 'var(--space-3)' }}>
-                {result?.followUp && <span title={tx('This isn’t over', 'Ini belum selesai')}>↻ {tx('To be continued', 'Bersambung')}</span>}
-                {result?.feedPost && <span title={tx('Posted to the Flaunt feed', 'Diposting ke feed Flaunt')}><Icon name="flaunt" size={12} /> {tx('In the feed', 'Ada di feed')}</span>}
+                {result?.followUp && <span title={tx('What you chose will come back in a later event', 'Pilihanmu akan muncul lagi di event lain')}>↻ {tx('This will come up again', 'Ini bakal muncul lagi')}</span>}
+                {result?.feedPost && <span title={tx('Your post about this is on Flaunt', 'Post-mu soal ini ada di Flaunt')}><Icon name="flaunt" size={12} /> {tx('You posted about it', 'Kamu posting soal ini')}</span>}
               </span>
             )}
           </div>

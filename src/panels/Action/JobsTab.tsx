@@ -29,9 +29,10 @@ export function JobsTab({ onCommitted }: { onCommitted: () => void }) {
   const selected = JOBS.find((j) => j.id === selectedId);
   // v0.9: Escape goes back to the jobs, like "‹ Jobs".
   useBackKey(Boolean(selected), () => setSelectedId(null));
-  // Every job, always; the other niches' own come last, locked (ADR-079).
-  const other = (j: JobDef) => Number(Boolean(j.niche) && j.niche !== state.player.niche && j.niche !== state.player.niche2);
-  const jobs = [...JOBS].sort((a, b) => other(a) - other(b));
+  // The jobs of the player's own niches and the ones for everybody; what can be done now comes first, locked ones after (ADR-096).
+  const mine = (j: JobDef) => !j.niche || j.niche === state.player.niche || j.niche === state.player.niche2;
+  const stuck = (j: JobDef) => Number(Boolean(actionBlockedReason(state, j.id)) || j.slots > slotsLeft(state));
+  const jobs = JOBS.filter(mine).sort((a, b) => stuck(a) - stuck(b));
 
   if (selected) return <JobDetail job={selected} onBack={() => setSelectedId(null)} onCommitted={onCommitted} />;
 

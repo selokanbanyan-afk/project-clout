@@ -10,6 +10,7 @@ import { CARRIES, NIGHT_WORDS, SLOT_MOODS } from '../data/slots';
 import { carryName, carryNow, moodNow } from '../game/slots';
 import { slotsLeft } from '../game/selectors';
 import type { ActionResult, GameState } from '../game/types';
+import { useFirstTime } from './FirstTime';
 import { Icon, type IconName } from './Icon';
 import './SlotChips.css';
 import { tx } from '../text/language';
@@ -28,6 +29,9 @@ function SlotChip({ icon, name, does, tone = 'mood', locked }: ChipProps) {
 export function SlotStrip({ state }: { state: GameState }) {
   const mood = moodNow(state);
   const carry = carryNow(state);
+  const on = slotsLeft(state) > 0;
+  useFirstTime(on && mood && 'mood');
+  useFirstTime(on && carry && `carry:${carry.kind}`);
   if (!mood || slotsLeft(state) < 1) return null;
   return (
     <div className="slot-strip" aria-label={tx('This slot', 'Slot ini')}>
