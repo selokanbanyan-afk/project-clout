@@ -27,6 +27,9 @@ import { findBrand } from '../../data/creators';
 import { LOCATIONS, LOCATION_GROUPS, findLocation, reachArrows, type LocationDef, type LocationGroup } from '../../data/locations';
 import { POSE_FAMILIES, poseFamily, poseName } from '../../data/look';
 import { locationScene } from '../../data/sceneMap';
+import { carriesSeries } from '../../game/series';
+import { beatsRival } from '../../game/rivalMove';
+import { rivalPerson } from '../../game/social';
 import { findBoxTier } from '../../data/van';
 import { VAN_POOL } from '../../data/vanPool.js';
 import { liveFavour } from '../../game/social';
@@ -191,7 +194,8 @@ function useMe(state: GameState): RigCharacter {
 }
 
 /** The player's own home, drawn by the engine as it is furnished now. */
-function HomePic({ state }: { state: GameState }) {
+/** The player's own home, drawn small (the other places have a file in public/places/). */
+export function HomePic({ state }: { state: GameState }) {
   const api = useSceneApi();
   const [pic, setPic] = useState<Picture | null>(null);
   const place = api ? playerPlace(state, 'home', 1, api) : null;
@@ -218,10 +222,12 @@ function PlaceTray({ state, content, options, set }: TrayProps) {
       <Cards label="Place" kind="place" show={group}>
         {places.filter((l) => l.group === group).map((l) => {
           const arrows = reachArrows(l.reach);
+          // ADR-089: the rival said they will be here: be first.
+          const first = carriesSeries(content) && beatsRival(state, l.id);
           return (
             <Card key={l.id} name={l.name} on={l.id === options.location} onPick={() => set({ location: l.id })} hot={locationFitsTrend(state, l.id) ? tag : undefined}
-              title={[l.name, arrows && `Reach ${arrows}`, l.heat && `Heat ${heatArrows(l.heat.points)} ${l.heat.trouble}`].filter(Boolean).join(' · ')}
-              note={(arrows || l.heat) && <>{arrows && <span className="is-reach">{arrows}</span>}{l.heat && <Icon name="heat" size={16} />}</>}>
+              title={[l.name, first && `Get here before ${rivalPerson(state).name}`, arrows && `Reach ${arrows}`, l.heat && `Heat ${heatArrows(l.heat.points)} ${l.heat.trouble}`].filter(Boolean).join(' · ')}
+              note={(first || arrows || l.heat) && <>{first && <b className="is-first">Be first</b>}{arrows && <span className="is-reach">{arrows}</span>}{l.heat && <Icon name="heat" size={16} />}</>}>
               {l.id === 'home' ? <HomePic state={state} /> : <PlacePic scene={locationScene(l.id)} />}
             </Card>
           );

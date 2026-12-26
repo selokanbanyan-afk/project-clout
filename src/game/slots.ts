@@ -19,7 +19,7 @@ import { CARRIES, JOB_ITEM, SLOT_MOODS, type CarryKind, type SlotUse } from '../
 import type { Carry, GameState } from './types';
 
 type ActionKind = AnyAction['kind'];
-const USE: Partial<Record<ActionKind, SlotUse>> = { content: 'content', job: 'jobs', hangout: 'hangouts' };
+const USE: Partial<Record<ActionKind, SlotUse>> = { content: 'content', job: 'jobs', hangout: 'hangouts', outing: 'hangouts' };
 
 /** The first days stay simple: Brian explains the day before its slots differ. */
 export function slotsMatter(state: GameState): boolean {
@@ -85,8 +85,11 @@ export function leftBy(state: GameState, action: AnyAction, who?: string): LeftB
     action.kind === 'job' ? [{ kind: 'uniform', job: action.def.id }]
     : action.kind === 'content' ? [{ kind: 'buzz' }]
     : action.kind === 'hangout' ? [...(action.def.id === 'coffee' ? [{ kind: 'coffee' as const }] : []), { kind: 'friend', who }]
+    // Only someone who likes how it went comes along.
+    : action.kind === 'outing' ? (who ? [{ kind: 'friend', who }] : [])
     : action.kind === 'moderation' ? [{ kind: 'notes' }]
     : [{ kind: 'high' }];
   const ready = list.find((c) => restingUntil(state, c.kind) === undefined);
+  if (!list.length) return undefined;
   return ready ?? { ...list[0], again: restingUntil(state, list[0].kind) };
 }

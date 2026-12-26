@@ -53,6 +53,8 @@ import type { ComposerOptions, GameState } from '../../game/types';
 import { BackButton, useBackKey } from '../../components/BackButton';
 import { clearComposerDraft, composerDraft, saveComposerDraft } from './composerDraft';
 import { CONTENT_ICON } from './actionIcons';
+import { SeriesCard } from './SeriesCard';
+import { carriesSeries, partFor, partProblem, seriesCaption, seriesTitle } from '../../game/series';
 import { ToolDock, Tray, TrendMeter, placesFor, shootTools, type ToolId } from './ShootTools';
 import { formatPercent, formatRange } from '../../utils/format';
 
@@ -108,6 +110,7 @@ function ContentPicker({ onPick, onCommitted, onOpen }: { onPick: (id: string) =
 
   return (
     <>
+      <SeriesCard onStart={(id, options) => { saveComposerDraft({ contentId: id, options, day: state.player.day, slot: state.day.slotIndex }); onPick(id); }} />
       {/* The Action list as on the design boards: a row opens the composer; Auto-post is the row's secondary. */}
       <ul className="rows" aria-label="Content type">
         {contentList(state).map((c) => {
@@ -195,7 +198,9 @@ function Customise({ content, onBack, onCommitted, onOpen }: CustomiseProps) {
 
   const estimate = assessPost(state, content.id, options, { kind: 'manual' });
   const match = estimate.trend;
-  const blocked = blockedReason(state, content, options.offerId);
+  // ADR-089: this post is a part of a series: it has its caption, and what the part needs must fit.
+  const part = carriesSeries(content) ? partFor(state, options) : undefined;
+  const blocked = blockedReason(state, content, options.offerId) ?? (part ? partProblem(state, part, options) : null);
 
   const location = findLocation(options.location);
   const tools = shootTools(state, content, options, match);
@@ -212,10 +217,11 @@ function Customise({ content, onBack, onCommitted, onOpen }: CustomiseProps) {
   const offer = offers.find((o) => o.id === options.offerId);
   // A video's three captions follow what it shows (its clip, data/videoClips.ts); a picture's follow the place.
   const placeCaption = (tone: ToneId) => contentCaption({ actionId: content.id, video: Boolean(content.views) || content.id === 'livestream', niche: state.player.niche, at: location.id, seed: playerClipSeed(state.player.day, state.day.slotIndex) }, tone);
-  const caption = content.id === 'gifted' && offer ? `Thank you ${findBrand(offer.brandId)?.name}! 💖`
+  const caption = part ? seriesCaption(state, part)
+    : content.id === 'gifted' && offer ? `Thank you ${findBrand(offer.brandId)?.name}! 💖`
     : content.id === 'brand-deal' && offer ? `#ad ${findBrand(offer.brandId)?.name} partner post`
     : placeCaption(options.tone);
-  const ownCaption = (content.id === 'gifted' || content.id === 'brand-deal') && Boolean(offer);
+  const ownCaption = Boolean(part) || (content.id === 'gifted' || content.id === 'brand-deal') && Boolean(offer);
 
   // v0.8: a video post being composed plays in the preview: a draft of the post (its place, action, day and
   // slot decide its clip, data/videoClips.ts).
@@ -260,7 +266,7 @@ function Customise({ content, onBack, onCommitted, onOpen }: CustomiseProps) {
       <div className="composer__head">
         <BackButton to="Content" onBack={onBack} />
         <Icon name={CONTENT_ICON[content.id] ?? 'star'} size={16} />
-        <strong>{content.name}</strong>
+        <strong title={part ? seriesTitle(state, part.def) : undefined}>{part ? `Part ${part.part}/3` : content.name}</strong>
         <Stat icon="slot" value={content.slots} label="Slots" tone="muted" />
         <button type="button" className="shoot-dice" onClick={surprise} title="Surprise me: a random safe place, pose and face" aria-label="Surprise me">
           <span key={spins} className={spins ? 'is-rolling' : ''}><Icon name="dice" size={32} /></span>

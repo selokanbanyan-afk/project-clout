@@ -1,0 +1,16 @@
+/* Go out (ADR-089): three places, one under the other; who is there stands in the picture. */
+.outs { display: grid; gap: var(--space-3); }
+.e2.e2 .out-card { position: relative; display: block; width: 100%; height: 132px; padding: 0; overflow: hidden; border: 0; border-radius: 14px; background: var(--surface2); box-shadow: 0 0 0 1.5px var(--line); color: var(--ink); text-align: left; cursor: pointer; }
+.e2.e2 .out-card:hover:not(:disabled) { box-shadow: 0 0 0 3px var(--color-action-dark); }
+.e2.e2 .out-card:disabled { cursor: default; }
+.out-card .place-pic { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.out-card__who { position: absolute; right: 8%; top: 2px; }
+.out-card.is-stranger .out-card__who { filter: brightness(0) drop-shadow(0 0 1px var(--card)) drop-shadow(0 0 2px var(--card)); }
+.out-card__text { position: absolute; left: 8px; bottom: 8px; display: flex; flex-direction: column; gap: 2px; max-width: calc(92% - 124px); padding: 7px 12px; border-radius: 12px; background: var(--card); line-height: 1.2; box-shadow: 0 1px 4px var(--drop); }
+.out-card__text > span { font-size: var(--font-size-small); }
+.out-card__slot { position: absolute; left: 8px; top: 8px; padding: 2px 8px; border-radius: var(--radius-pill); background: var(--card); }
+.e2.e2 .out-card:disabled > :is(.place-pic, .out-card__who) { filter: brightness(0.45); }
+.e2.e2 .out-card.is-stranger:disabled > .out-card__who { filter: brightness(0) drop-shadow(0 0 1px var(--card)) drop-shadow(0 0 2px var(--card)); }
+.e2.e2 .out-card > .lock-overlay { position: absolute; top: 8px; right: 8px; left: auto; bottom: auto; margin: 0; translate: none; width: max-content; }
+/* A phone on its side, and wide panels: side by side would be too narrow for the words, so they only get lower. */
+@container app (max-height: 479px) and (orientation: landscape) { .e2.e2 .out-card { height: 104px; } }

@@ -29,6 +29,7 @@ import { EventCard } from './screens/EventCard';
 import { MiniGameScreen, ModerationScreen } from './screens/MiniGameScreen';
 import { MilestoneScreen } from './screens/MilestoneScreen';
 import { ModerationPrompt } from './screens/ModerationPrompt';
+import { OutingCard } from './screens/OutingCard';
 import { ResultCard } from './screens/ResultCard';
 import { TallyScreen } from './screens/TallyScreen';
 import { setMorning } from '../daytrack/morningState';
@@ -40,7 +41,9 @@ const T = MOTION.transitions_v09;
 export function flowKey(flow: FlowState): string {
   switch (flow.phase) {
     case 'minigame': return `minigame:${flow.actionId}`;
-    case 'result': return `result:${flow.result.actionId}:${flow.result.slots.join('+')}`;
+    // Going out: the choice and what came of it are one card.
+    case 'outing': return `outing:${flow.outing}`;
+    case 'result': return flow.result.outing ? `outing:${flow.result.outing.id}` : `result:${flow.result.actionId}:${flow.result.slots.join('+')}`;
     case 'celebration': return `celebration:${flow.tier}`;
     case 'event': return `event:${flow.eventId}`;
     case 'milestone': return `milestone:${flow.index}`;
@@ -53,8 +56,10 @@ function screenFor(flow: FlowState, onOpen: (request: PanelRequest | null) => vo
   switch (flow.phase) {
     case 'minigame':
       return <MiniGameScreen actionId={flow.actionId} />;
+    case 'outing':
+      return <OutingCard id={flow.outing} />;
     case 'result':
-      return <ResultCard result={flow.result} onOpen={onOpen} />;
+      return flow.result.outing ? <OutingCard id={flow.result.outing.id} result={flow.result} /> : <ResultCard result={flow.result} onOpen={onOpen} />;
     case 'celebration':
       return <CelebrationScreen tier={flow.tier} />;
     case 'event':

@@ -18,11 +18,14 @@ import { actionName } from '../../data/actions';
 import { jobTitle } from '../../data/jobGrades';
 import { postPose } from '../../data/look';
 import { continueAfterResult } from '../../game/commands';
+import { hangoutWaits } from '../../game/hangouts';
+import { CliffPicks } from '../../components/CliffPicks';
+import { cliffsOpen, seriesEnding } from '../../game/series';
 import { getTier, heatArrows } from '../../game/selectors';
 import type { ActionResult } from '../../game/types';
 import { formatCompact, formatMoneyChange } from '../../utils/format';
 import { FlowFrame } from '../FlowFrame';
-import { HangoutBond, HangoutScene, hangoutTitle, hangoutWaits } from './HangoutScene';
+import { HangoutBond, HangoutScene, hangoutTitle } from './HangoutScene';
 import { PostPicture, hasPicture, placeTags, postPlace } from '../../world/PostPicture';
 import { VideoPlayer, playable } from '../../world/VideoPlayer';
 
@@ -36,6 +39,9 @@ export function ResultCard({ result, onOpen }: { result: ActionResult; onOpen: (
   // The money that actually moved: pay, the slot's living cost and any reward money, in one number.
   const net = result.cash ?? (result.change.money ?? 0) - result.livingCost;
   const moneyLabel = `Cash change${result.livingCost ? ` (includes living cost ${formatMoneyChange(-result.livingCost)})` : ''}`;
+
+  // ADR-089: the player picks how this part of a series ends before going on.
+  const cliff = Boolean(result.series && cliffsOpen(state));
 
   // The character on a plain background: shown until the scene's picture is ready, so the card is never empty.
   const plain = post && <PlayerShot look={state.look} outfitIds={shown?.outfitIds} fallback={state.wardrobe.equipped} pose={postPose(shown?.rigPose)} expression={shown?.expression} postId={post.id} />;
@@ -95,11 +101,13 @@ export function ResultCard({ result, onOpen }: { result: ActionResult; onOpen: (
         )}
       </div>
 
+      {result.series && (cliff ? <CliffPicks /> : result.series.part === 3 && <p className="cliff__end"><q>{seriesEnding(state, result.series.id)}</q></p>)}
+
       <div className="row" style={{ gap: 'var(--space-2)', flexWrap: 'wrap' }}>
         {/* A hangout waits for the player's reaction, a date with the partner for its ending. */}
-        <Button variant="primary" onClick={continueAfterResult} disabled={Boolean(result.hangout && hangoutWaits(result.hangout))}>Continue</Button>
+        <Button variant="primary" onClick={continueAfterResult} disabled={cliff || Boolean(result.hangout && hangoutWaits(result.hangout))}>Continue</Button>
         {post && (
-          <Button variant="secondary" onClick={() => { continueAfterResult(); onOpen({ id: 'flaunt', tab: 'mine' }); }}>
+          <Button variant="secondary" disabled={cliff} onClick={() => { continueAfterResult(); onOpen({ id: 'flaunt', tab: 'mine' }); }}>
             Open in Flaunt
           </Button>
         )}

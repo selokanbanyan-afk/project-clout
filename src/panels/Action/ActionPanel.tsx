@@ -1,7 +1,7 @@
 // ─────────────────────────────────────────────────────────────
 // ACTION: where the day's slots are spent (SD chapter 1).
-// Five groups: Content (the post composer), Jobs, Moderation,
-// Special, Hangouts (M11 S4). Committing an action closes the panel and the day
+// Six groups: Content (the post composer), Jobs, Moderation,
+// Special, Hangouts (M11 S4), Go out (ADR-089). Committing an action closes the panel and the day
 // flow takes over (mini-game → result → events).
 // ─────────────────────────────────────────────────────────────
 
@@ -16,14 +16,15 @@ import { slotsLeft } from '../../game/selectors';
 import { carryName, carryNow, moodNow } from '../../game/slots';
 import { clearComposerDraft } from './composerDraft';
 import { Composer } from './Composer';
+import { GoOutTab } from './GoOutTab';
 import { HangoutsTab } from './HangoutsTab';
 import { JobsTab } from './JobsTab';
 import { ModerationTab } from './ModerationTab';
 import { SpecialTab } from './SpecialTab';
 import './ActionPanel.css';
 
-type Group = 'content' | 'jobs' | 'moderation' | 'special' | 'hangouts';
-const ORDER: Group[] = ['content', 'jobs', 'moderation', 'special', 'hangouts'];
+type Group = 'content' | 'jobs' | 'moderation' | 'special' | 'hangouts' | 'out';
+const ORDER: Group[] = ['content', 'jobs', 'moderation', 'special', 'hangouts', 'out'];
 
 export function ActionPanel({ request, onOpen }: PanelProps) {
   const state = useGameState();
@@ -48,6 +49,7 @@ export function ActionPanel({ request, onOpen }: PanelProps) {
           { key: 'moderation', label: 'Moderate', icon: 'comment' },
           { key: 'special', label: 'Special', icon: 'star', count: state.specials.length },
           { key: 'hangouts', label: 'Hangouts', icon: 'duo', mark: mark('hangouts') },
+          { key: 'out', label: 'Go out', icon: 'town', mark: mark('hangouts') },
         ]}
         active={group}
         onChange={(g) => { setGroup(g); if (g === 'hangouts') tutorialSignal('open:hangouts'); }}
@@ -60,6 +62,7 @@ export function ActionPanel({ request, onOpen }: PanelProps) {
         {group === 'moderation' && <ModerationTab onCommitted={close} />}
         {group === 'special' && <SpecialTab onCommitted={close} />}
         {group === 'hangouts' && <HangoutsTab onCommitted={close} initialPerson={request.person} />}
+        {group === 'out' && <GoOutTab onCommitted={close} />}
       </TabBody>
     </>
   );

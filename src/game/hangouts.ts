@@ -149,6 +149,11 @@ export function pickMoment(state: GameState, who: string, spotId: string): Hango
     ?? fits.filter((m) => state.player.day - seen[m.id] >= HANGOUT.momentAgainDays).sort((a, b) => seen[a.id] - seen[b.id])[0];
 }
 
+/** Whether a hangout still waits for the player: a reaction, or a date's ending. */
+export function hangoutWaits(scene: NonNullable<ActionResult['hangout']>): boolean {
+  return Boolean((scene.endings && !scene.ending) || (findMoment(scene.moment) && scene.pick === undefined));
+}
+
 /** The player reacts to the moment: the bond moves by how it lands, and the player learns something about them. */
 export function reactToMoment(index: number): void {
   updateState((state) => {

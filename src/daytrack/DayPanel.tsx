@@ -45,7 +45,9 @@ import { coverFriend, favourGot } from '../game/favours';
 import '../components/SlotChips.css';
 import { CARRIES, SLOT_MOODS } from '../data/slots';
 import { carryName, carryNow, slotsMatter } from '../game/slots';
-import { liveFavour } from '../game/social';
+import { liveFavour, rivalPerson } from '../game/social';
+import { rivalHere, rivalPlan, rivalWhen } from '../game/rivalMove';
+import { findLocation } from '../data/locations';
 import { NIGHT_INDEX, comingTrendDay, getTier, hasReachedTier, slotsLeft, tierProgress, nextTrendDay } from '../game/selectors';
 import type { GameState } from '../game/types';
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
@@ -148,6 +150,8 @@ export function DayPanel({ onNextAction, onOpen }: { onNextAction: () => void; o
   const [asking, setAsking] = useState(false);
   const favours = (['raid', 'pass', 'pep'] as const).flatMap((kind) => { const f = liveFavour(state, kind); return f && left > 0 ? [{ kind, ...f }] : []; });
   const carry = carryNow(state);
+  // ADR-089: where the rival said they would be, until it has happened.
+  const plan = left > 0 ? rivalPlan(state) : undefined;
   const dayDone = left === 0 && !nightModeration;
   const current = DAY_SLOTS[day.slotIndex];
   const goal = openGoals(state)[0];
@@ -236,6 +240,11 @@ export function DayPanel({ onNextAction, onOpen }: { onNextAction: () => void; o
             <span className="mu">Action → Hangouts</span>
           </Note>
         ))}
+        {!newsUp && plan && (
+          <Note late={late} index={n++} tone={plan.beat ? undefined : 'alert'} icon="pin" cap={`${rivalPerson(state).name} · ${rivalWhen(state, plan)}`} title={findLocation(plan.place).name} onClick={() => onOpen({ id: 'action', tab: rivalHere(state) ? 'out' : 'content' })}>
+            <span className="mu">{plan.beat ? 'You got there first' : rivalHere(state) ? 'Join in, or let it be' : 'Post there first, or join in'}</span>
+          </Note>
+        )}
         {/* v0.9 (ADR-087): what the last action left, for this slot only. */}
         {carry && left > 0 && (
           <Note key={carry.kind} late={late} index={n++} icon={CARRIES[carry.kind].icon} cap="This slot only" title={carryName(carry)} onClick={() => onOpen({ id: 'action', tab: CARRIES[carry.kind].helps[0] })}>

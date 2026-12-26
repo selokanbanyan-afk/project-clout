@@ -179,7 +179,9 @@ export function morningFeed(state: GameState, rng: Rng): GameState {
   const [low, high] = CREATOR_POSTS_PER_DAY;
   next = { ...next, flaunt: { ...next.flaunt, creatorQuota: { day: next.player.day, left: low + Math.floor(rng() * (high - low + 1)) } } };
   const last = next.flaunt.creators[rivalFor(next).id]?.lastPostDay ?? 0;
-  if (next.player.day - last >= 2 || rng() < RIVAL_POST_CHANCE) next = rivalPost(next, rng);
+  // ADR-089: on the day of an announced plan, that is the rival's post.
+  const planned = next.social.rivalMove?.plan?.day === next.player.day;
+  if (!planned && (next.player.day - last >= 2 || rng() < RIVAL_POST_CHANCE)) next = rivalPost(next, rng);
   next = nextOtherPost(next, rng);
   return checkRivalPassed(next);
 }

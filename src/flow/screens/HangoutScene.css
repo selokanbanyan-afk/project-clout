@@ -30,3 +30,5 @@
   .hmoment__line { padding: var(--space-1) var(--space-2); font-size: var(--font-size-small); }
   .hmoment__pick { min-height: 76px; padding: var(--space-1); }
 }
+/* A short upright phone: the picture gives way, so the choices are in sight (ADR-088). */
+@container app (max-width: 599px) and (max-height: 580px) and (orientation: portrait) { .hscene:not(:only-child) { height: 132px; } }

@@ -28,7 +28,7 @@ import { Icon } from '../components/Icon';
 import { kitWardrobe } from '../data/character';
 import { resetGame } from '../game/commands';
 import { createInitialState } from '../game/store';
-import { beginSaving, hasSave } from '../game/save';
+import { beginSaving, hasSave, resumeGame } from '../game/save';
 import MOTION from '../assets/ui/motion.json';
 import { calendar, getTier } from '../game/selectors';
 import './title.css';
@@ -83,7 +83,7 @@ export function TitleScreen({ onOpen }: { onOpen: (r: PanelRequest | null) => vo
   // v0.9: each one fades through (app/front.ts); what changes the game happens at the switch, out of sight.
   // ADR-081: through the game loader first, unless everything it needs is already there (app/preload.ts).
   const newGame = () => confirmNewGame(() => enterGame('new', () => onOpen(null)));
-  const resume = () => enterGame('continue', () => onOpen(null));
+  const resume = () => enterGame('continue', () => { resumeGame(); onOpen(null); });
   const demo = () => enterGame('continue', () => { resetGame('demo'); beginSaving(); onOpen(null); }, createInitialState('demo'));
   const primary = saved ? resume : newGame;
 

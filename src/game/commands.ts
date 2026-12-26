@@ -97,6 +97,9 @@ import { FIRST_DAYS, FITNESS_RULES, TREND_ROTATION, TREND_TIMING } from '../conf
 import { bumpStat, checkProgress, morningProgress, trackAction } from './progress';
 import { specialOutcome, weeklySpecials } from './specials';
 import { findPerson } from '../data/people';
+import { findOuting, outingChoiceLock, outingOutcome } from './outings';
+import { beatsRival, markBeat, markJoined, rivalAfter, rivalMorning } from './rivalMove';
+import { carriesSeries, partFor, partProblem, seriesCaption, seriesPosted } from './series';
 import { closeSmallShow, doFavour, friendNight, spendFavours } from './favours';
 import { DAY_IN_LIFE } from '../data/slots';
 import { carryFor, carryName, jobPayFactor, leftBy, moodFor } from './slots';
@@ -141,6 +144,16 @@ export function askHangout(personId: string, spotId: string, asDate: boolean): v
   updateState((s) => resolveAction(s, hangoutActionId(spot.id), 'auto', { ...DEFAULT_OPTIONS, withPerson: personId, date: asDate }));
 }
 
+/** Out somewhere (ADR-089): the player picks one of the two choices. This spends the slot. */
+export function chooseOuting(pick: number): void {
+  updateState((state) => {
+    if (state.flow.phase !== 'outing') return state;
+    const choice = findOuting(state, state.flow.outing)?.choices[pick];
+    if (!choice || outingChoiceLock(state, choice)) return state;
+    return resolveAction(state, `out-${state.flow.outing}`, 'auto', { ...DEFAULT_OPTIONS, pick });
+  });
+}
+
 /**
  * The mini-game is over (Milestone 6): its score (0–1) becomes 0–3
  * stars. A number above 1 is read as stars (the old placeholder,
@@ -162,6 +175,11 @@ export function beginMiniGame(): void {
 /** Leave a mini-game without doing the action. No slot is spent. */
 export function cancelMiniGame(): void {
   updateState((state) => afterTurn(state));
+}
+
+/** A game saved or left in the middle of an activity: as it was before it (ADR-089). Anything else is unchanged. */
+export function stepBack(state: GameState): GameState {
+  return ['minigame', 'moderating', 'outing'].includes(state.flow.phase) ? afterTurn(state) : state;
 }
 
 /** Manual moderation's outcome, worked out by the mini-game (cooling and haters turned into fans). */
@@ -194,6 +212,12 @@ function resolveAction(state: GameState, actionId: string, mode: ActionMode, opt
   let specialText: string | undefined;
   let bandwagonChance = 0;
   let hangoutScene: ActionResult['hangout'];
+  let outingScene: ActionResult['outing'];
+  // ADR-089: this post is a part of a series, or gets somewhere before the rival.
+  const part = action.kind === 'content' && carriesSeries(action.def) ? partFor(state, options) : undefined;
+  const series = part && !partProblem(state, part, options) ? part : undefined;
+  const first = action.kind === 'content' && carriesSeries(action.def) && beatsRival(state, options.location);
+  let cameAlong: string | undefined;
   // ADR-087: what the last action left, if this one uses it, and the slot's mood.
   const usedCarry = carryFor(state, action.kind, mode === 'manual');
   const mood = moodFor(state, action.kind);
@@ -266,6 +290,11 @@ function resolveAction(state: GameState, actionId: string, mode: ActionMode, opt
       if (usedCarry.kind === 'uniform') caption = DAY_IN_LIFE.replace('{item}', carryName(usedCarry).toLowerCase());
       if (usedCarry.kind === 'friend') { withFriend = usedCarry.who; caption = `${caption} (with ${findCreator(withFriend ?? '')?.handle ?? 'a friend'})`; }
     }
+    // ADR-089: a part of a series has its own caption, and the friend it needs is in the picture.
+    if (series) {
+      caption = seriesCaption(state, series);
+      withFriend = series.need.friend ?? withFriend;
+    }
     night = roll.night;
     // ADR-086: a raid, a landmark pass or a second wind is used up by the post it helped.
     next = spendFavours(next, content.id, location.id);
@@ -328,6 +357,17 @@ function resolveAction(state: GameState, actionId: string, mode: ActionMode, opt
     change = outcome.change;
     hangoutScene = outcome.scene;
     tags = ['hangout'];
+    cameAlong = hangoutScene.with;
+  } else if (action.kind === 'outing') {
+    // ADR-089: going out: what the choice did.
+    const def = findOuting(state, action.def.id)!;
+    const pick = options.pick ?? 0;
+    const outcome = outingOutcome(next, def, pick);
+    next = def.id === 'rival-meet' ? markJoined(outcome.state) : outcome.state;
+    change = outcome.change;
+    outingScene = outcome.scene;
+    if (def.choices[pick].bond === 'up') cameAlong = def.who;
+    tags = ['outing'];
   } else if (action.kind === 'special') {
     const reward = action.def.reward;
     change = { ...reward, fans: reward.fans ? Math.round(reward.fans * multiplier) : undefined };
@@ -376,7 +416,7 @@ function resolveAction(state: GameState, actionId: string, mode: ActionMode, opt
   };
   // ADR-087: what was left is used up or gone; this action leaves its own for the next slot.
   if (usedCarry) next = { ...next, progress: { ...next.progress, carryUsed: { ...next.progress.carryUsed, [usedCarry.kind]: state.player.day } } };
-  const left = leftBy(next, action, hangoutScene?.with);
+  const left = leftBy(next, action, cameAlong);
   next = { ...next, day: { ...next.day, carry: left && !left.again ? left : undefined } };
   next = rememberTags(next, tags);
 
@@ -395,6 +435,10 @@ function resolveAction(state: GameState, actionId: string, mode: ActionMode, opt
     if (post.engagementSample !== undefined) next = { ...next, player: { ...next.player, engagement: measureEngagement(next) } };
   }
   next = afterActionFeed(next, defaultRng);
+  // ADR-089: the series moves on; the rival's plan happens once its slot has passed.
+  if (series) next = seriesPosted(next, series);
+  if (first) next = markBeat(next);
+  next = rivalAfter(next);
 
   // Milestone 6: practice (mastery), lifetime counters, the creator request, then goals, briefs, milestones, achievements.
   if (mode === 'manual' && game) next = { ...next, progress: { ...next.progress, mastery: recordPlay(next.progress.mastery, game, stars ?? 0) } };
@@ -425,6 +469,8 @@ function resolveAction(state: GameState, actionId: string, mode: ActionMode, opt
     tierReached,
     pull,
     hangout: hangoutScene,
+    outing: outingScene,
+    series: series ? { id: series.def.id, part: series.part } : undefined,
     slotNews: { mood, night, used: usedCarry, left },
     post: post ? { id: post.id, likesShown: post.likes, likesFinal: post.likesFinal ?? post.likes, views: post.views, reach: post.reach, comments: post.comments, commentCount: post.commentCount, trendTag: post.trendTag } : undefined,
   };
@@ -675,6 +721,8 @@ function endOfDay(state: GameState): GameState {
     if (next.day.moderation === 'friend') next = friendNight(next);
     // TM-04: a botched night is reported.
     if (staffNight?.mistake) next = { ...next, toast: `${staffInRole(next, 'Moderator')?.name ?? 'Your moderator'} botched tonight's moderation: blocked the wrong people (${staffNight.misblocked} fans annoyed).` };
+    // ADR-089: the rival went where they said, even if the player slept through it.
+    next = rivalAfter({ ...next, day: { ...next.day, slotIndex: DAY_SLOTS.length } });
     // Brand contracts pay every night they run; the goal is checked on the last night (Milestone 5).
     next = settleContracts(next);
     // v0.9 (ADR-082): old posts keep earning a little, from 5K followers.
@@ -954,6 +1002,8 @@ export function morningOf(state: GameState, day: number): GameState {
   next = morningNetwork(next);
   // M11 S4: the Best Friend (posts, check-ins, story) and invites.
   next = morningSocial(next);
+  // ADR-089: about twice a week the rival says where the next post will be.
+  next = rivalMorning(next);
 
   // Milestone 6: this week's briefs, a creator request, and the weekly specials.
   next = morningProgress(next);

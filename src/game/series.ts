@@ -1,0 +1,152 @@
+// ─────────────────────────────────────────────────────────────
+// SERIES (v0.9, ADR-089): a story told in three posts. Each part ends on
+// one of two cliffhangers the player picks; the pick decides what the next
+// part needs. No deadline and nothing is lost by waiting: the audience only
+// cools a little (this is not a streak).
+//
+//   seriesPart    the part that can be made next, and what it needs
+//   seriesLock    why it can't be made right now
+//   seriesReach   how much further it reaches
+//   seriesPosted  the part is out (commands.resolveAction)
+//   chooseCliff   the player picks how it ends
+// Words: data/series.ts. Numbers: config/outingConfig.ts SERIES.
+// ─────────────────────────────────────────────────────────────
+
+import { BOND_LEVELS } from '../config/socialConfig';
+import { DAY_SLOTS } from '../config/gameConfig';
+import { SERIES } from '../config/outingConfig';
+import { CONTENT, type ContentDef } from '../data/actions';
+import { findLocation } from '../data/locations';
+import { findPerson } from '../data/people';
+import { SERIES_LIST, findSeries, type SeriesDef, type SeriesNeed } from '../data/series';
+import { contentLock } from './selectors';
+import { slotsMatter } from './slots';
+import { bondScore, castText, rivalPerson } from './social';
+import { updateState } from './store';
+import type { ComposerOptions, GameState } from './types';
+
+const FRIEND = BOND_LEVELS.find((l) => l.name === 'Friend')!.min;
+
+export type SeriesPart = { def: SeriesDef; /** 1 to 3. */ part: number; caption: string; need: SeriesNeed };
+
+/** Which kinds of post can carry a story: made at a place the player picks. */
+export function carriesSeries(content: ContentDef): boolean {
+  return content.options.includes('location');
+}
+
+/** The next part of the running series; undefined with none running, or while a cliffhanger is still to be picked. */
+export function seriesPart(state: GameState): SeriesPart | undefined {
+  const now = state.series?.now;
+  const def = findSeries(now?.id);
+  if (!now || !def || now.picks.length < now.made) return undefined;
+  const turn = def.turns[now.made - 1][now.picks[now.made - 1]];
+  const need = turn.need.friend === 'rival' ? { friend: rivalPerson(state).id } : turn.need;
+  return { def, part: now.made + 1, caption: castText(state, turn.next), need };
+}
+
+/** Part 1 of a new one. */
+export function seriesOpening(def: SeriesDef): SeriesPart {
+  return { def, part: 1, caption: def.opening, need: {} };
+}
+
+/** The part this post would be (its composer said so), if it still fits the running series. */
+export function partFor(state: GameState, options: ComposerOptions): SeriesPart | undefined {
+  if (!options.series) return undefined;
+  const running = seriesPart(state);
+  if (state.series?.now) return running?.def.id === options.series ? running : undefined;
+  const def = findSeries(options.series);
+  return def && !newSeriesLock(state) ? seriesOpening(def) : undefined;
+}
+
+/** What a part needs, in a few words. */
+export function needWords(need: SeriesNeed): string {
+  if (need.place) return findLocation(need.place).name;
+  if (need.slot) return need.slot;
+  if (need.tone) return `${need.tone[0].toUpperCase()}${need.tone.slice(1)} vibe`;
+  if (need.friend) return `${findPerson(need.friend)?.name} there`;
+  return 'Anywhere';
+}
+
+/** Why the part can't be made in this slot, whatever the composer says (null = it can). */
+export function seriesLock(state: GameState, p: SeriesPart): string | null {
+  if (p.need.slot && DAY_SLOTS[state.day.slotIndex] !== p.need.slot) return `Only in the ${p.need.slot}`.replace('in the Night', 'at Night');
+  if (p.need.friend && bondScore(state, p.need.friend) < FRIEND) return `Be ${findPerson(p.need.friend)?.name}'s friend first`;
+  return null;
+}
+
+/** Why this post isn't the part yet: the lock, or a setting that doesn't fit. */
+export function partProblem(state: GameState, p: SeriesPart, options: ComposerOptions): string | null {
+  return seriesLock(state, p)
+    ?? (p.need.place && options.location !== p.need.place ? `Part ${p.part} is at the ${findLocation(p.need.place).name}` : null)
+    ?? (p.need.tone && options.tone !== p.need.tone ? `Part ${p.part} needs a ${p.need.tone} vibe` : null);
+}
+
+/** Why a new series can't start (null = it can). */
+export function newSeriesLock(state: GameState): string | null {
+  if (!slotsMatter(state)) return 'After your first days';
+  if (state.series?.now) return 'One at a time';
+  const last = Math.max(0, ...Object.values(state.series?.done ?? {}));
+  return last && state.player.day < last + SERIES.restDays ? `Again on Day ${last + SERIES.restDays}` : null;
+}
+
+/** The ideas to start from: the ones not told yet, three at most; when all are told, the oldest again. */
+export function seriesIdeas(state: GameState): SeriesDef[] {
+  const done = state.series?.done ?? {};
+  return [...SERIES_LIST].sort((a, b) => (done[a.id] ?? 0) - (done[b.id] ?? 0)).slice(0, 3);
+}
+
+/** How much further this part reaches: more with every part, a little less the longer the audience waits. */
+export function seriesReach(state: GameState, part: number): number {
+  const full = SERIES.reach[part - 1] ?? 1;
+  const gap = state.player.day - (state.series?.now?.day ?? state.player.day);
+  return part === 1 ? full : Math.max(SERIES.least, full - Math.max(0, gap - SERIES.freshDays) * SERIES.coolPerDay);
+}
+
+/** The kind of post a part opens with in the composer: a short video if it is unlocked, else a photo. */
+export function seriesContent(state: GameState): string {
+  const video = CONTENT.find((c) => c.id === 'short-video')!;
+  return video.manual !== false && !contentLock(state, video) ? 'short-video' : 'photo';
+}
+
+export function seriesTitle(state: GameState, def: SeriesDef): string {
+  return castText(state, def.title);
+}
+
+export function seriesCaption(state: GameState, p: SeriesPart): string {
+  return `${seriesTitle(state, p.def)}, part ${p.part}: ${p.caption}`;
+}
+
+/** The part is out. After part 3 the story is told; before that a cliffhanger is to be picked. */
+export function seriesPosted(state: GameState, p: SeriesPart): GameState {
+  const { day } = state.player;
+  if (p.part >= SERIES.reach.length) return { ...state, series: { done: { ...state.series?.done, [p.def.id]: day }, lastPick: state.series?.now?.picks[1] ?? 0 } };
+  const picks = state.series?.now?.picks ?? [];
+  return { ...state, series: { ...state.series, now: { id: p.def.id, made: p.part, picks, day } } };
+}
+
+/** The two ways the last part can end, while the player hasn't picked one. */
+export function cliffsOpen(state: GameState): string[] | undefined {
+  const now = state.series?.now;
+  if (!now || now.picks.length >= now.made) return undefined;
+  return findSeries(now.id)?.turns[now.made - 1].map((t) => castText(state, t.cliff));
+}
+
+/** The last line of a story that has been told: it goes by the second pick. */
+export function seriesEnding(state: GameState, id: string): string | undefined {
+  const def = findSeries(id);
+  return def && castText(state, def.ends[state.series?.lastPick ?? 0]);
+}
+
+/** On the result: how this part ends. */
+export function chooseCliff(index: number): void {
+  updateState((state) => {
+    const now = state.series?.now;
+    if (!now || now.picks.length >= now.made || !findSeries(now.id)?.turns[now.made - 1][index]) return state;
+    return { ...state, series: { ...state.series, now: { ...now, picks: [...now.picks, index] } } };
+  });
+}
+
+/** Leave the story there. It counts as told, so another can start. */
+export function endSeries(): void {
+  updateState((state) => (state.series?.now ? { ...state, series: { done: { ...state.series.done, [state.series.now.id]: state.player.day } } } : state));
+}

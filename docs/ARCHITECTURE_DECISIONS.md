@@ -888,3 +888,14 @@ Status values: **Accepted** (team agreed), **Proposed** (awaiting team agreement
 - **Mini-games** (`fitStage` in `PackageGame.tsx`): the picture shrinks to 140 px, then the whole game is scaled down (to 0.55 at the least) so its buttons are on screen. The package's files are not edited: its games read touches from the picture's size on screen, so scaling is safe.
 - **Fingers:** 44 px swatches and tabs, no text selection on a long press, "Tap" in place of "Click", no keyboard hints (`utils/touch.ts`).
 - **Not tested on real phones:** checked in Chromium at phone sizes with touch. iPhone Safari needs a look by hand.
+
+## ADR-089: Go out, the rival's next move, series; Continue starts the slot again (v0.9)
+- **Status:** Accepted pending review (Dec 26, 2026). Step 4 of the lead's plan after slots that matter (ADR-087). All text and numbers are placeholder (`config/outingConfig.ts`).
+- **Go out** (`data/outings.ts`, `game/outings.ts`): one slot, no mini-game. A sixth Action tab shows three places and who is there *before* the choice, so it isn't a random event; people not met yet are a dark shape. There, two choices: one brings you closer, the other gets you something. One of the two is always free. The three are fixed for the slot, and a meeting rests 12 days. It counts as a hangout for the Morning, and someone who liked it tags along to the next post.
+- **The rival's next move** (`data/rivalMoves.ts`, `game/rivalMove.ts`): about twice a week from Day 6 the rival names a place for the next Evening. Post there first (x1.2 reach, bond down, theirs looks like the copy), join in through Go out (bond up, a mention), or leave it. The next tease answers the last outcome; beaten, they come earlier. No tease when a story card is due that day or the next. It doesn't touch the feud story.
+- **Series** (`data/series.ts`, `game/series.ts`): three posts; parts 1 and 2 end on one of two cliffhangers, and the pick decides what the next part needs (a place, a time, a vibe, or a friend). Reach x1, x1.2, x1.5.
+- **Not a streak:** a series has no deadline and no penalty. After 3 days the extra reach shrinks slowly and never below x1.05. It isn't in the Today column, so it never nags.
+- **Continue:** the save used to keep the exact screen, a mini-game included. Now nothing is saved while an activity is being played (`midActivity` in `game/save.ts`), so Continue finds the start of that slot. Once an action is over and paid (its result card), it counts. Old saves from inside a mini-game step back too.
+- **Known trade-off:** leaving in the middle of an activity gives another try at it.
+- **Developer tools:** "Rival: tease a plan", "Series: start fresh".
+- **Save:** `series` and `social.rivalMove` are optional, so the save version stays 18.

@@ -224,12 +224,30 @@ export type Social = {
     live?: Partial<Record<'raid' | 'pass' | 'pep', { who: string; until: number }>>;
     small?: string[];
   };
+  /** v0.9 (ADR-089): the rival's next move. `plan`: where and when (a day and a slot); `last`: how the one before went. */
+  rivalMove?: RivalMove;
   /** S4: hangouts booked through invites (for one day each). */
   booked?: { who: string; day: number; spot: string }[];
   /** S4: dating. */
   romance?: Romance;
   /** S4: the Best Friend's story beat (0–5) and the check-ins already sent. */
   bff?: { beat: number; beatDay: number; said: string[] };
+};
+
+/** v0.9 (ADR-089): what the rival announced, and what the player did about it (game/rivalMove.ts). */
+export type RivalMove = {
+  plan?: { place: LocationId; day: number; slot: number; teased: number; beat?: boolean; joined?: boolean };
+  last?: 'beat' | 'join' | 'ignored';
+  lastPlace?: LocationId;
+};
+
+/** v0.9 (ADR-089): the story being told in three posts (game/series.ts), and the day each one was finished. */
+export type SeriesState = {
+  /** `made`: parts posted. `picks`: the cliffhanger picked after each; one fewer than `made` = still to pick. */
+  now?: { id: string; made: number; picks: number[]; day: number };
+  done?: Record<string, number>;
+  /** The second cliffhanger of the story just told: its last line follows it. */
+  lastPick?: number;
 };
 
 /** M11 S4: romance (kissing is the limit). One partner at a time. */
@@ -354,6 +372,9 @@ export type ComposerOptions = {
   /** M11 S4: a hangout's person, and whether it is a date. */
   withPerson?: string;
   date?: boolean;
+  /** v0.9 (ADR-089): the choice picked on an outing, and the series this post is a part of. */
+  pick?: number;
+  series?: string;
 };
 
 export type ActionResult = {
@@ -374,6 +395,10 @@ export type ActionResult = {
   post?: { id: string; likesShown: number; likesFinal: number; views?: number; reach: Reach; comments: FeedComment[]; commentCount?: number; trendTag?: string };
   /** v0.9 (ADR-087): the slot's mood and the carry-over that helped, what the night did, and what is left for the next slot. */
   slotNews?: { mood?: DaySlot; night?: 'fly' | 'flop'; used?: Carry; left?: Carry & { again?: number } };
+  /** v0.9 (ADR-089): an outing: which meeting, where, the choice picked and what it did. */
+  outing?: { id: string; at: LocationId; pick: number; slot: number; bondFrom: number; bondTo: number; item?: string };
+  /** v0.9 (ADR-089): the part of a series this post was. */
+  series?: { id: string; part: number };
   /** Heat the action added, one entry per source and trouble type (SD 3.7). */
   heat?: { points: number; trouble: TroubleType; label: string }[];
   pull?: Van['lastPull'];
@@ -417,6 +442,7 @@ export type DayTally = {
  *   result      → what an action did (and its post in Flaunt)
  *   celebration → a follower tier was crossed
  *   event       → an event card (chosen = picked choice, once picked)
+ *   outing      → out somewhere: a small choice before the slot is spent (ADR-089)
  *   moderation  → tonight's moderation: manual, automatic or skip
  *   moderating  → the Block / Reply / Like mini-game
  *   tally       → end-of-day summary
@@ -428,6 +454,7 @@ export type FlowState =
   | { phase: 'celebration'; tier: string }
   | { phase: 'milestone'; index: number }
   | { phase: 'event'; eventId: string; chosen: number | null; result?: EventResult }
+  | { phase: 'outing'; outing: string }
   | { phase: 'moderation' }
   | { phase: 'moderating'; comments: FeedComment[]; index: number; correct: number }
   | { phase: 'tally'; tally: DayTally };
@@ -486,6 +513,8 @@ export type GameState = {
   flaunt: Flaunt;
   /** M11: follows and bonds with named people. */
   social: Social;
+  /** v0.9 (ADR-089). Optional: older saves have none. */
+  series?: SeriesState;
   trend: TrendState;
   day: DayState;
   flow: FlowState;

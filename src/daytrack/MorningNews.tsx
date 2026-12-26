@@ -34,7 +34,7 @@ const STEP_MS = 420;
 const STAY_MS = 4500;
 const STAY_PER_CARD_MS = 1500;
 
-const ICON: Record<NewsItem['kind'], IconName> = { message: 'mail', brand: 'mail', trend: 'trend', special: 'star', follow: 'profile', briefs: 'trophy' };
+const ICON: Record<NewsItem['kind'], IconName> = { message: 'mail', brand: 'mail', trend: 'trend', special: 'star', follow: 'profile', briefs: 'trophy', rival: 'pin' };
 
 function placeOf(item: NewsItem): PanelRequest {
   switch (item.kind) {
@@ -43,6 +43,7 @@ function placeOf(item: NewsItem): PanelRequest {
     case 'trend': return { id: 'action', tab: 'content' };
     case 'special': return { id: 'action', tab: 'special' };
     case 'follow': return { id: 'flaunt', tab: 'feed' };
+    case 'rival': return { id: 'flaunt', tab: 'feed' };
     case 'briefs': return { id: 'goals' };
   }
 }

@@ -11,10 +11,12 @@
 // ─────────────────────────────────────────────────────────────
 
 import { findSpot, type HangoutSpot } from './hangouts';
+import { findLocation } from './locations';
+import { OUTINGS } from './outings';
 import type { ReputationBand, TierName, TroubleType } from '../config/gameConfig';
 import type { ContentKind } from './niches';
 
-export type ActionKind = 'content' | 'job' | 'moderation' | 'special' | 'hangout';
+export type ActionKind = 'content' | 'job' | 'moderation' | 'special' | 'hangout' | 'outing';
 export type ActionMode = 'auto' | 'manual';
 export type Level = 'Low' | 'Medium' | 'High' | 'Very high';
 
@@ -170,7 +172,8 @@ export type AnyAction =
   | { kind: 'job'; def: JobDef }
   | { kind: 'moderation'; def: typeof MODERATION }
   | { kind: 'special'; def: SpecialDef }
-  | { kind: 'hangout'; def: HangoutSpot };
+  | { kind: 'hangout'; def: HangoutSpot }
+  | { kind: 'outing'; def: { id: string; name: string; slots: number } };
 
 export function findAction(id: string): AnyAction | undefined {
   const content = CONTENT.find((c) => c.id === id);
@@ -183,6 +186,11 @@ export function findAction(id: string): AnyAction | undefined {
   // M11 S4: a hangout at a spot ("hangout-park").
   const spot = id.startsWith('hangout-') ? findSpot(id.slice('hangout-'.length)) : undefined;
   if (spot) return { kind: 'hangout', def: spot };
+  // v0.9 (ADR-089): an outing ("out-jacket"), named after its place.
+  if (id.startsWith('out-')) {
+    const outing = OUTINGS.find((o) => o.id === id.slice('out-'.length));
+    return { kind: 'outing', def: { id: id.slice('out-'.length), name: outing ? findLocation(outing.at).name : 'Went out', slots: 1 } };
+  }
   return undefined;
 }
 

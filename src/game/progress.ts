@@ -90,6 +90,7 @@ export function trackAction(state: GameState, info: ActionInfo): GameState {
   if (info.kind === 'job') { inc('jobs'); inc(`j_${info.actionId}`); }
   if (info.kind === 'moderation' && info.mode === 'manual') inc('mods');
   if (info.kind === 'special') inc('specials');
+  if (info.kind === 'outing') inc('outings');
   if (info.kind === 'hangout') { inc('hangouts'); if (info.options.date) inc('dates'); }
   const stats = { ...state.progress.stats };
   for (const [k, n] of Object.entries(add)) stats[k] = (stats[k] ?? 0) + n;

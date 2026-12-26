@@ -3,6 +3,9 @@
 // two-shot build:
 //   - Autosave: the game is written to the browser after every
 //     change, so closing the tab never loses more than a click.
+//   - Not in the middle of an activity (ADR-089): while a mini-game, a
+//     hangout or an outing is being played, the save stays as it was
+//     before it, so Continue goes back to the start of the slot.
 //   - Morning backup: when a new day starts, the previous save is
 //     kept as a backup ("Load this morning's backup" undoes a day).
 //   - Save codes: the whole game as one line of text to copy and
@@ -16,7 +19,8 @@
 import { MAYA_LOOK, lookFromLegacy, lookFromV06, normalizeLook } from '../data/character';
 import { DEMO_CREATOR } from '../config/gameConfig';
 import { getState, initialSocial, subscribe, updateState, withDefaults } from './store';
-import { resetGame } from './commands';
+import { loadGame, resetGame, stepBack } from './commands';
+import { hangoutWaits } from './hangouts';
 import { grantPull } from './shopping';
 import { VAN_POOL } from '../data/vanPool.js';
 import { firstSkin, poolItem, vanItemId } from '../data/vanItems';
@@ -290,7 +294,8 @@ export function deserialize(text: string): GameState | null {
     if (file.v > SAVE_VERSION) return null;
     const state = migrate(file).state;
     if (!state.player || typeof state.player.day !== 'number') return null;
-    return withTonightStaffed(withDefaults(state));
+    // A save from before ADR-089, or a save code, can be from the middle of a mini-game: back to the start of its slot.
+    return withTonightStaffed(stepBack(withDefaults(state)));
   } catch {
     return null;
   }
@@ -302,10 +307,28 @@ let lastDaySaved: number | null = null;
 let lastWriteOk = true;
 
 /**
+ * Is an activity being played right now: a mini-game, moderating by hand, an outing's or a hangout's choice?
+ * Once it is over and paid (the result card), it counts.
+ */
+export function midActivity(state: GameState): boolean {
+  const { flow } = state;
+  return flow.phase === 'minigame' || flow.phase === 'moderating' || flow.phase === 'outing'
+    || (flow.phase === 'result' && Boolean(flow.result.hangout && hangoutWaits(flow.result.hangout)));
+}
+
+/** The title screen's Continue: a game left in the middle of an activity goes back to the start of that slot. */
+export function resumeGame(): void {
+  if (!midActivity(getState())) return;
+  loadGame(loadSave() ?? stepBack(getState()));
+}
+
+/**
  * Write the game. On the first save of a new day, the save that was
  * there (last night's) becomes the backup first.
  */
 export function autosave(state: GameState): boolean {
+  // The last save is the start of this slot: leave it (ADR-089).
+  if (midActivity(state)) return lastWriteOk;
   const day = state.player.day;
   if (lastDaySaved !== null && day > lastDaySaved) {
     const previous = storage.get(SAVE_KEY);

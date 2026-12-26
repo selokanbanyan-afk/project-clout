@@ -14,7 +14,8 @@ import { findSpot } from '../data/hangouts';
 import { findPerson } from '../data/people';
 import { formatCompact } from '../utils/format';
 import { scheduledFor } from './events';
-import { castText } from './social';
+import { castText, rivalPerson } from './social';
+import { findLocation } from '../data/locations';
 import { nextTrendDay, tierProgress } from './selectors';
 import type { GameState } from './types';
 
@@ -40,6 +41,8 @@ export function tomorrowHooks(state: GameState): TomorrowHook[] {
   for (const b of (state.social.booked ?? []).filter((x) => x.day === day)) {
     list.push({ id: `hangout-${b.who}`, person: b.who, title: name(b.who), sub: findSpot(b.spot)?.name ?? 'Hangout', own: true });
   }
+  const plan = state.social.rivalMove?.plan;
+  if (plan?.day === day) list.push({ id: 'rival', person: rivalPerson(state).id, title: rivalPerson(state).name, sub: findLocation(plan.place).name });
   // A past choice coming back: why, never what.
   for (const b of state.booked.filter((x) => x.day <= day).slice(0, 1)) {
     list.push({ id: `back-${b.id}`, icon: 'mail', title: '?', sub: castText(state, findEvent(b.id)?.because ?? 'Something you started'), own: true });

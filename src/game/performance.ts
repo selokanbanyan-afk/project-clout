@@ -73,8 +73,11 @@ import { findTrait, traitValue } from '../data/traits';
 import { findCreator } from '../data/creators';
 import { FAVOUR, PARTNER_EFFECT } from '../config/socialConfig';
 import { CARRY, SLOT_MOOD } from '../config/slotConfig';
+import { RIVAL_MOVE } from '../config/outingConfig';
 import { NIGHT_WORDS, SLOT_MOODS } from '../data/slots';
-import { liveFavour } from './social';
+import { liveFavour, rivalPerson } from './social';
+import { beatsRival } from './rivalMove';
+import { carriesSeries, partFor, partProblem, seriesReach } from './series';
 import { carryFor, carryName, moodFor } from './slots';
 import { TOPIC_HEAT, findTrend } from '../data/trends';
 import type { Rng } from './rng';
@@ -436,6 +439,12 @@ export function assessPost(state: GameState, contentId: string, options: Compose
   const carryReach = carry?.kind === 'uniform' ? CARRY.uniform.reach : carry?.kind === 'friend' ? CARRY.friend.reach : 1;
   const fCarry = carry && carryReach !== 1 ? add({ id: 'carry', label: carryName(carry), value: carryReach, acts: 'discovery' }) : 1;
 
+  // ADR-089: there before the rival, and the part of a series people waited for.
+  const fFirst = carriesSeries(content) && beatsRival(state, options.location) ? add({ id: 'first', label: `There before ${rivalPerson(state).name}`, value: RIVAL_MOVE.beatReach, acts: 'discovery' }) : 1;
+  const part = carriesSeries(content) ? partFor(state, options) : undefined;
+  const partLift = part && !partProblem(state, part, options) ? seriesReach(state, part.part) : 1;
+  const fSeries = partLift !== 1 ? add({ id: 'series', label: `Part ${part!.part} of 3`, value: partLift, acts: 'discovery' }) : 1;
+
   // Content, tone and sound act on the whole post.
   const fContent = content.likes !== 1 ? add({ id: 'content', label: content.name, value: content.likes, acts: 'all' }) : content.likes;
   const fTone = tone.likes !== 1 ? add({ id: 'tone', label: `${options.tone[0].toUpperCase()}${options.tone.slice(1)} caption`, value: tone.likes, acts: 'all' }) : 1;
@@ -452,7 +461,7 @@ export function assessPost(state: GameState, contentId: string, options: Compose
 
   const fans = player.fans;
   const followerPart = fans * followerReach(followers) * FAN_LIKE_RATE;
-  const discoveryPart = discoveryBaseLikes(followers) * fAffinity * fEquipment * fGrade * fRepeat * fTrend * fLocation * fHome * fEditor * fHybrid * fTrait * fFatigue * fPartner * fRaid * fSlot * fCarry;
+  const discoveryPart = discoveryBaseLikes(followers) * fAffinity * fEquipment * fGrade * fRepeat * fTrend * fLocation * fHome * fEditor * fHybrid * fTrait * fFatigue * fPartner * fRaid * fSlot * fCarry * fFirst * fSeries;
   const whole = fContent * fTone * fSound * fEngagement * fBuzz;
   const likes = (followerPart + discoveryPart) * whole;
   const newFollowers = discoveryPart * followerConversion(followers) * content.fans * followerBonus * rebuilding * fTone * fEngagement * fBuzz;

@@ -10,11 +10,13 @@
 import { FIRST_DAYS } from '../config/contentConfig';
 import { SPECIALS } from '../data/actions';
 import { findBrand, findCreator, findOffer } from '../data/creators';
+import { findLocation } from '../data/locations';
+import { rivalPerson } from './social';
 import type { GameState } from './types';
 
 export type NewsItem = {
   id: string;
-  kind: 'message' | 'brand' | 'trend' | 'special' | 'follow' | 'briefs';
+  kind: 'message' | 'brand' | 'trend' | 'special' | 'follow' | 'briefs' | 'rival';
   /** Who it is from (a message, a new follower): their face is on the card. */
   who?: string;
   cap: string;
@@ -33,6 +35,10 @@ export function morningNews(evening: GameState, morning: GameState): NewsItem[] 
 
   // A new trend first: it is rare, and it can change the day's plan.
   if (morning.trend.tag && morning.trend.dayOfTrend === 1) list.push({ id: `trend-${morning.trend.tag}`, kind: 'trend', cap: 'New trend', title: `#${morning.trend.tag}` });
+
+  // ADR-089: where the rival will be tomorrow.
+  const plan = morning.social.rivalMove?.plan;
+  if (plan?.teased === day) list.push({ id: 'rival', kind: 'rival', who: rivalPerson(morning).id, cap: `${rivalPerson(morning).name} · tomorrow`, title: findLocation(plan.place).name });
 
   // Messages written overnight or this morning, one card a person (the newest is first in the list).
   const seen = new Set<string>();
