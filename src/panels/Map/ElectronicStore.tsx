@@ -96,8 +96,8 @@ export function ElectronicStore({ onBack }: { onBack: () => void }) {
         <Glass icon="home">{tx(`Studio in ${home.name}`, `Studio di ${home.name}`)}</Glass>
       </ShopHeader>
       <div className="cs-main">
-        <div className="cs-win cs-left">{left}</div>
-        <div className="cs-win cs-right">
+        <div className="cs-win cs-left" data-tut="store.look">{left}</div>
+        <div className="cs-win cs-right" data-tut="store.items">
           <div className="cs-body cs-gear">
             <div className="cs-row cs-gearrow"><div className="cs-lh cs-mu cs-sm">{tx('Quality', 'Kualitas')}</div>{EQUIPMENT_QUALITY.map((q, i) => <div key={i} className="cs-qh">×{q.toFixed(2)}</div>)}</div>
             {EQUIPMENT_LINES.map((l) => (

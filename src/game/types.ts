@@ -401,6 +401,8 @@ export type ActionResult = {
   slots: DaySlot[];
   post?: { id: string; likesShown: number; likesFinal: number; views?: number; reach: Reach; comments: FeedComment[]; commentCount?: number; trendTag?: string };
   /** v0.9 (ADR-087): the slot's mood and the carry-over that helped, what the night did, and what is left for the next slot. */
+  /** v0.9 (ADR-103): what fans tipped for this post (part of `change.money`). */
+  tips?: number;
   slotNews?: { mood?: DaySlot; night?: 'fly' | 'flop'; used?: Carry; left?: Carry & { again?: number } };
   /** v0.9 (ADR-089): an outing: which meeting, where, the choice picked and what it did. */
   outing?: { id: string; at: LocationId; pick: number; slot: number; bondFrom: number; bondTo: number; item?: string };

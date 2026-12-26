@@ -60,7 +60,7 @@ const viewH = () => window.innerHeight / rootZoom();
  * strip stay on their target while a list scrolls), and a few times a second for targets that
  * come and go as panels open.
  */
-function useTick(ms = 150): number {
+export function useTick(ms = 150): number {
   const [n, setN] = useState(0);
   useEffect(() => {
     let frame = 0;
@@ -74,7 +74,7 @@ function useTick(ms = 150): number {
 }
 
 /** A new target that is cut off or scrolled out of sight is brought into view (smoothly, unless motion is off). */
-function useBringIntoView(el: Element | null) {
+export function useBringIntoView(el: Element | null) {
   const last = useRef<{ el: Element | null; at: number }>({ el: null, at: 0 });
   useEffect(() => {
     if (!el) return;
@@ -86,7 +86,7 @@ function useBringIntoView(el: Element | null) {
     el.scrollIntoView({ block: 'nearest', inline: 'nearest', behavior: isStill() ? 'auto' : 'smooth' });
   });
 }
-const isStill = () => document.documentElement.dataset.motion === 'off';
+export const isStill = () => document.documentElement.dataset.motion === 'off';
 
 const askSkip = () => askConfirm({
   title: tx('Skip the tutorial?', 'Lewati tutorialnya?'),
@@ -278,7 +278,7 @@ function TalkCard({ state, stepId, after }: { state: GameState; stepId: Tutorial
 
 // ── The callout and the ring ──
 
-type Place = { style: CSSProperties; side: 'above' | 'below' | 'left' | 'right' | 'free'; tail: number };
+export type Place = { style: CSSProperties; side: 'above' | 'below' | 'left' | 'right' | 'free'; tail: number };
 /** The bubble's width beside a target may shrink to this (px). */
 const SIDE_MIN = 220;
 
@@ -286,7 +286,7 @@ const SIDE_MIN = 220;
  * The bubble sits above its target, or below, left or right of it: the first side where all of it is on screen (it
  * holds Skip tutorial and Next) and none of the choices are under it. `h` is how tall the bubble is.
  */
-function calloutPlace(aim: Aim | null, h: number): Place {
+export function calloutPlace(aim: Aim | null, h: number): Place {
   const W = viewW(), H = viewH(), width = Math.min(360, W - 16);
   const r = aim && visibleBox(aim.el);
   if (!r) {
@@ -322,7 +322,18 @@ function calloutPlace(aim: Aim | null, h: number): Place {
   return { style: { left: Math.max(8, W - width - 8), top: 8, width }, side: 'free', tail: 0 };
 }
 /** The bubble's height before it has been measured. */
-const TIP_H = 110;
+export const TIP_H = 110;
+
+/** Moves the bubble to its place next to the target, in the same frame (no re-render). */
+export function placeTip(node: HTMLElement, at: Aim): void {
+  const p = calloutPlace(at, node.offsetHeight || TIP_H);
+  const st = p.style as Record<string, string | number | undefined>;
+  for (const k of ['left', 'top', 'bottom', 'width']) { const v = st[k]; node.style.setProperty(k, v === undefined ? '' : `${v}px`); }
+  node.style.setProperty('--tail', `${p.tail}px`);
+  node.className = `tl-tip tl-tip--${p.side}`;
+}
+/** A tap on the dark: the bubble shakes. */
+export const shakeTip = (node: HTMLElement | null) => { if (!isStill()) node?.animate([{ transform: 'none' }, { transform: 'translateX(-6px)' }, { transform: 'translateX(6px)' }, { transform: 'none' }], 220); };
 
 function Guide({ state, stepId }: { state: GameState; stepId: TutorialStepId }) {
   const def = findTutorialStep(stepId)!;
@@ -351,16 +362,12 @@ function Guide({ state, stepId }: { state: GameState; stepId: TutorialStepId }) 
   const follow = (at: Aim | null) => {
     const node = tipRef.current;
     if (!node || !at) return;
-    const p = calloutPlace(at, node.offsetHeight || TIP_H);
-    const st = p.style as Record<string, string | number | undefined>;
-    for (const k of ['left', 'top', 'bottom', 'width']) { const v = st[k]; node.style.setProperty(k, v === undefined ? '' : `${v}px`); }
-    node.style.setProperty('--tail', `${p.tail}px`);
-    node.className = `tl-tip tl-tip--${p.side}`;
+    placeTip(node, at);
   };
 
   return (
     <>
-      {aim && <Dark aim={() => aimAt(def, stop)} follow={follow} onBlocked={() => { if (!isStill()) tipRef.current?.animate([{ transform: 'none' }, { transform: 'translateX(-6px)' }, { transform: 'translateX(6px)' }, { transform: 'none' }], 220); }} />}
+      {aim && <Dark aim={() => aimAt(def, stop)} follow={follow} onBlocked={() => shakeTip(tipRef.current)} />}
       {aim && <Ring el={aim.el} />}
       {calm && text && (aim || !hidden) && (
         <div ref={tipRef} key={text} className={`tl-tip tl-tip--${place.side}`} role="status" style={{ ...place.style, ['--tail' as string]: `${place.tail}px` }}>
@@ -420,7 +427,7 @@ function darkPath(holes: Box[]): string {
  * Darkens everything but the target, and lets only the target be used: taps (and Enter) anywhere else do nothing but
  * shake Brian's bubble; while he talks they move him on. Follows its target on every frame (panels slide, lists scroll).
  */
-function Dark({ aim, follow, onBlocked, talking = false }: { aim: () => Aim | null; follow?: (at: Aim | null) => void; onBlocked?: () => void; talking?: boolean }) {
+export function Dark({ aim, follow, onBlocked, talking = false, stay = false }: { aim: () => Aim | null; follow?: (at: Aim | null) => void; onBlocked?: () => void; talking?: boolean; /** Dark even with nothing lit (an explanation with its own way out). */ stay?: boolean }) {
   const node = useRef<HTMLDivElement>(null);
   const now = useRef({ aim, follow, onBlocked });
   now.current = { aim, follow, onBlocked };
@@ -433,7 +440,7 @@ function Dark({ aim, follow, onBlocked, talking = false }: { aim: () => Aim | nu
       if (!el) return;
       at = now.current.aim();
       const holes = at ? lights([...at.go, ...at.show]) : [];
-      if (holes.length || talking) lost = 0; else lost ||= performance.now();
+      if (holes.length || talking || stay) lost = 0; else lost ||= performance.now();
       up = !lost || performance.now() - lost < LOST_MS;
       el.toggleAttribute('data-lost', !up);
       const next = darkPath(holes);
@@ -458,14 +465,14 @@ function Dark({ aim, follow, onBlocked, talking = false }: { aim: () => Aim | nu
     window.addEventListener('click', click, true);
     window.addEventListener('keydown', key, true);
     return () => { cancelAnimationFrame(frame); window.removeEventListener('click', click, true); window.removeEventListener('keydown', key, true); };
-  }, [talking]);
+  }, [talking, stay]);
   return <div ref={node} className="tl-dark" aria-hidden="true" />;
 }
 
 // ── The ring ──
 
 /** The highlight is drawn on the target itself (data-tut-ring, styled in src/story/story.css), so it scrolls with it exactly. */
-function Ring({ el }: { el: Element }) {
+export function Ring({ el }: { el: Element }) {
   const host = !el.getBoundingClientRect().width && el.firstElementChild ? el.firstElementChild : el;
   useEffect(() => {
     if (!(host instanceof HTMLElement)) return;

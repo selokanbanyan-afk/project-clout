@@ -34,6 +34,7 @@ import { useUiSettings } from '../app/uiSettings';
 import { kitWardrobe, rigCharacter } from '../data/character';
 import { ReputationSign } from '../components/ReputationSign';
 import { SceneView, type ActorSpec } from './SceneView';
+import { PhoneLikes } from './PhoneLikes';
 import { homeFurniture, lightFor, useSceneApi, type PlaceSpec, type SceneApi } from './scene';
 import { tx } from '../text/language';
 
@@ -113,6 +114,7 @@ export function StudioScene({ state, home, onSelect, activity = { kind: 'idle' }
           label={preview ? `${preview.label}: ${tx('your character', 'karaktermu')}, ${poseName(preview.pose)}` : `${home.name}: ${tx('your character walking around', 'karaktermu jalan-jalan')}`}
           onActorClick={() => onSelect({ kind: 'character' })}>
           <span className="set__where">{preview ? preview.label : home.name}</span>
+          {!preview && <PhoneLikes state={state} />}
           {!preview && <ReputationSign band={state.player.reputationBand} onClick={() => onSelect({ kind: 'reputation' })} />}
         </SceneView>
         {/* v0.8: composing a video, the Studio plays it (its place, its clip). */}

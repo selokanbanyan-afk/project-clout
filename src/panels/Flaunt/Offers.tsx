@@ -44,7 +44,7 @@ export function OfferList({ onSee, onMake }: { onSee: (id: string) => void; onMa
   useFirstTime('offers');
   const order = (o: OfferDef) => { const s = offerStatus(state, o.id); return s === 'accepted' || s === 'active' ? 0 : s === 'open' ? (blocked(state, o) ? 3 : 1) : s === 'applied' ? 2 : 4; };
   return (
-    <div className="fz-list">
+    <div className="fz-list" data-tut="offers.list">
       {[...OFFERS].sort((a, b) => order(a) - order(b)).map((o) => {
         const entry = state.flaunt.offers[o.id];
         const s = offerStatus(state, o.id);
@@ -54,7 +54,7 @@ export function OfferList({ onSee, onMake }: { onSee: (id: string) => void; onMa
           : s === 'accepted' ? `${term(o.type)} · ${tx('due Day', 'tenggat Hari')} ${entry?.dueDay}`
           : `${term(o.type)} · ${pays(state, o)}`;
         return (
-          <Row key={o.id} pic={<Badge letter={findBrand(o.brandId)?.name.slice(0, 1)} />} title={findBrand(o.brandId)?.name} sub={sub} tip={FIT[offerFit(state, o)]}
+          <Row key={o.id} tut={s === 'open' && !why ? 'offers.open' : due ? 'offers.due' : undefined} pic={<Badge letter={findBrand(o.brandId)?.name.slice(0, 1)} />} title={findBrand(o.brandId)?.name} sub={sub} tip={FIT[offerFit(state, o)]}
             tone={due ? 'new' : why || (s !== 'open' && s !== 'applied') ? 'quiet' : undefined} onOpen={() => onSee(o.id)}
             end={due ? <Act kind="main" onClick={onMake}>{tx('Make post', 'Bikin post')}</Act> : s === 'open' && !why ? <Act onClick={() => onSee(o.id)}>{tx('See offer', 'Lihat tawaran')}</Act> : <span className="fz-state">{why ?? STATUS[s]}</span>} />
         );

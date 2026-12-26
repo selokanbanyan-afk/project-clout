@@ -1,0 +1,15 @@
+/* Likes rising from the phone at the bottom left of the Studio (PhoneLikes.tsx, ADR-103). `set` is the scene's container. */
+.phone-likes { position: absolute; z-index: 3; left: clamp(6px, 3.5cqh, 26px); bottom: 34cqh; display: grid; justify-items: center; pointer-events: none; }
+.phone-likes__count { display: flex; align-items: center; gap: 4px; padding: 2px 8px; border-radius: 999px; background: var(--surface); color: var(--ink); font: 800 13px/1.4 var(--num); box-shadow: 0 0 0 2px var(--color-action), 0 3px 8px var(--drop); animation: phone-likes-bump .28s var(--motion-ease-out); }
+.phone-likes__count .icon, .phone-likes__pop .icon { color: var(--color-action); }
+.phone-likes__pop { position: absolute; bottom: 60%; display: flex; align-items: center; gap: 2px; white-space: nowrap; color: #fff; font: 800 14px/1 var(--num); text-shadow: 0 1px 3px rgba(0, 0, 0, .75); filter: drop-shadow(0 1px 2px rgba(0, 0, 0, .45)); animation: phone-likes-rise 1.7s ease-out forwards; }
+@keyframes phone-likes-rise {
+  0% { opacity: 0; transform: translate(0, 6px) scale(.5); }
+  15% { opacity: 1; transform: translate(calc(var(--x) * .3), -10px) scale(1.2); }
+  35% { transform: translate(calc(var(--x) * .6), -28px) scale(1); }
+  100% { opacity: 0; transform: translate(var(--x), -92px) scale(.9); }
+}
+@keyframes phone-likes-bump { 40% { transform: scale(1.14); } }
+html:is([data-motion='off'], [data-motion='reduced']) .phone-likes__pop { display: none; }
+html:is([data-motion='off'], [data-motion='reduced']) .phone-likes__count { animation: none; }
+@media (prefers-reduced-motion: reduce) { .phone-likes__pop { display: none; } .phone-likes__count { animation: none; } }

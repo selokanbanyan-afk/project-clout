@@ -34,7 +34,7 @@ export function SlotStrip({ state }: { state: GameState }) {
   useFirstTime(on && carry && `carry:${carry.kind}`);
   if (!mood || slotsLeft(state) < 1) return null;
   return (
-    <div className="slot-strip" aria-label={tx('This slot', 'Slot ini')}>
+    <div className="slot-strip" data-tut="slot.now" aria-label={tx('This slot', 'Slot ini')}>
       <SlotChip key={mood} icon={SLOT_MOODS[mood].icon} name={SLOT_MOODS[mood].name} does={SLOT_MOODS[mood].does} />
       {carry && <SlotChip key={carry.kind} tone="carry" icon={CARRIES[carry.kind].icon} name={carryName(carry)} does={CARRIES[carry.kind].next} />}
     </div>

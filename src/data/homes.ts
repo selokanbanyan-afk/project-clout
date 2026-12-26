@@ -124,7 +124,7 @@ export const HOMES: HomeDef[] = [
     petSlots: 0, customisation: [], blurb: tx('Brian\'s spare room. No rent, and it always smells of bread.', 'Kamar kosong Brian. Tanpa sewa, dan selalu wangi roti.'),
   },
   {
-    id: 'rented-room', blurb: tx('A room in a shared apartment. The cat had it first.', 'Kamar di apartemen bersama. Kucingnya sudah lebih dulu di sana.'), tier: 2, name: tx('Rented room', 'Kamar kos'), pricedFor: 'Nobody', price: 680, dailyCost: 8,
+    id: 'rented-room', blurb: tx('A room in a shared apartment. The cat had it first.', 'Kamar di apartemen bersama. Kucingnya sudah lebih dulu di sana.'), tier: 2, name: tx('Rented room', 'Kamar kos'), pricedFor: 'Nobody', price: 720, dailyCost: 8,
     slots: furnished(HOME_DRAWING[1]),
     petSlots: petCount(HOME_DRAWING[1]), customisation: [tx('Wall color', 'Warna dinding')],
   },
@@ -168,7 +168,7 @@ export const HOMES: HomeDef[] = [
 type Variant = { id: string; tier: number; name: string; blurb: string; price: number; dailyCost: number; taxRate?: number; perk?: HomePerk };
 const VARIANTS: Variant[] = [
   // Lead, Dec 18: the Bedroom corner (the first home until v0.8) and the Room above a bakery swapped places.
-  { id: 'bedroom-corner', tier: 2, name: tx('Bedroom corner', 'Kamar masa kecil'), blurb: tx('Your old attic bedroom. Cramped, but cheaper than renting.', 'Kamar lotengmu dulu. Sempit, tapi lebih murah daripada ngekos.'), price: 520, dailyCost: 7 },
+  { id: 'bedroom-corner', tier: 2, name: tx('Bedroom corner', 'Kamar masa kecil'), blurb: tx('Your old attic bedroom. Cramped, but cheaper than renting.', 'Kamar lotengmu dulu. Sempit, tapi lebih murah daripada ngekos.'), price: 650, dailyCost: 7 },
   { id: 'attic-room', tier: 2, name: tx('Attic room with a skylight', 'Kamar loteng berjendela atap'), blurb: tx('Mind your head. The light is perfect.', 'Awas kepala. Cahayanya sempurna.'), price: 820, dailyCost: 9, perk: { kind: 'photo', value: 0.04, label: tx('Skylight: photos +4%', 'Jendela atap: foto +4%') } },
   { id: 'trainline-studio', tier: 3, name: tx('Studio apartment by the train line', 'Studio pinggir rel kereta'), blurb: tx('The room shakes every eleven minutes. That\'s why it\'s cheap.', 'Tiap sebelas menit kamarnya bergetar. Makanya murah.'), price: 950, dailyCost: 12, taxRate: 0.006 },
   { id: 'garden-flat', tier: 3, name: tx('Garden-level apartment', 'Apartemen lantai dasar bertaman'), blurb: tx('A tiny garden, and nobody stomping overhead.', 'Taman mungil, dan tidak ada yang hentak-hentak di atas.'), price: 1_500, dailyCost: 16, perk: { kind: 'quiet', value: 1, label: tx('Quiet: Heat −1 each night', 'Tenang: Heat −1 tiap malam') } },

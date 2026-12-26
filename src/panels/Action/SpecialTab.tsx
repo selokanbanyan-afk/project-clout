@@ -42,7 +42,7 @@ export function SpecialTab({ onCommitted }: { onCommitted: () => void }) {
   return (
     <>
       {open.map((s) => (
-        <div key={s.id} className="reward">
+        <div key={s.id} className="reward" data-tut="special.card">
           <span className="row" style={{ justifyContent: 'space-between' }}>
             <strong className="special-name"><Icon name={SPECIAL_ICON[s.id] ?? 'star'} size={32} />{s.name}</strong>
             <Stat icon="slot" value={slotsOf(s.slots)} label={tx('Slots', 'Slot')} tone="muted" />

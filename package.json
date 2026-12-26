@@ -12,6 +12,7 @@
     "simulate": "tsx scripts/simulate.ts",
     "simulate:events": "tsx scripts/simulateEvents.ts",
     "simulate:economy": "tsx scripts/simulateEconomy.ts",
+    "simulate:start": "tsx scripts/simulateStart.ts",
     "simulate:styles": "tsx scripts/simulateStyles.ts"
   },
   "dependencies": {

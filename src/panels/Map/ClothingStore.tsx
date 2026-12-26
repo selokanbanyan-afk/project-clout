@@ -97,7 +97,7 @@ export function ClothingStore({ onBack }: { onBack: () => void }) {
         {state.trend.tag && <Glass icon="star">{tx('Trending', 'Lagi tren')} <span className="cs-tag cs-hot">#{state.trend.tag}</span></Glass>}
       </ShopHeader>
       <div className="cs-main">
-        <div className="cs-win cs-left">
+        <div className="cs-win cs-left" data-tut="store.look">
           <ShopScene place={STORE_SCENE.clothing} label={tryOn ? tx('You, trying this on in the boutique', 'Kamu, lagi coba baju ini di butik') : tx('You in the boutique', 'Kamu di butik')} pose={TRY_ON.pose} offset={TRY_ON.offset} wardrobe={worn}>
             <div className="cs-over" style={{ left: 12, top: 12 }}><Glass icon="star">{tryOn ? tx('Trying on', 'Lagi dicoba') : tx('Your outfit', 'Bajumu')}</Glass></div>
           </ShopScene>
@@ -124,7 +124,7 @@ export function ClothingStore({ onBack }: { onBack: () => void }) {
 
         <div className="cs-win cs-right">
           <div className="cs-body">
-            <div className="cs-tabs" role="tablist" aria-label={tx('Categories', 'Kategori')}>
+            <div className="cs-tabs" data-tut="store.kinds" role="tablist" aria-label={tx('Categories', 'Kategori')}>
               {WARDROBE_SLOTS.map((s) => (
                 <button key={s} type="button" role="tab" aria-selected={cat === s && filter !== 'New in' && !f} className={`cs-it cs-tab ${cat === s && filter !== 'New in' && !f ? 'cs-sel' : ''}`} onClick={() => { setCat(s); setPart('All'); setFind(''); if (filter === 'New in') setFilter('All'); }}>
                   <span className="cs-tp"><ShopPic path={clothesPic(TAB_PIC[s])} w={60} h={40} /></span>
@@ -149,7 +149,7 @@ export function ClothingStore({ onBack }: { onBack: () => void }) {
               <span className="cs-sp" />
               <Pill on={everything} onClick={() => setEverything(!everything)} count={everything ? forSale.length : undefined}>{everything ? tx('Showing every piece', 'Semua baju') : tx('In stock this week', 'Stok minggu ini')}</Pill>
             </div>
-            <div className="cs-scr">
+            <div className="cs-scr" data-tut="store.items">
               <div className="cs-grid cs-auto">
                 {list.map((c) => {
                   const on = Object.values(worn).includes(c.id);

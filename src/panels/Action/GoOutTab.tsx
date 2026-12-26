@@ -20,12 +20,12 @@ export function GoOutTab({ onCommitted }: { onCommitted: () => void }) {
   const state = useGameState();
   useFirstTime('out');
   return (
-    <div className="outs">
+    <div className="outs" data-tut="out.list">
       {[...outingsNow(state)].sort((a, b) => Number(Boolean(a.locked)) - Number(Boolean(b.locked))).map(({ def, known, locked }) => {
         const who = known ? findPerson(def.who)?.name ?? '' : tx('Someone', 'Seseorang');
         const place = findLocation(def.at).name;
         return (
-          <button key={def.id} type="button" className={`out-card lockable ${known ? '' : 'is-stranger'}`} disabled={Boolean(locked)} onClick={() => { onCommitted(); goOut(def.id); }} title={locked ?? `${place}: ${who}`}>
+          <button key={def.id} type="button" data-tut={known ? 'out.known' : 'out.stranger'} className={`out-card lockable ${known ? '' : 'is-stranger'}`} disabled={Boolean(locked)} onClick={() => { onCommitted(); goOut(def.id); }} title={locked ?? `${place}: ${who}`}>
             <PlacePic scene={locationScene(def.at)} night={state.day.slotIndex >= 3} />
             <span className="out-card__who"><PersonFigure id={def.who} /></span>
             <span className="out-card__text">

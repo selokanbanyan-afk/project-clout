@@ -35,7 +35,8 @@ The look is **Netspace Smooth** (ADR-048): `src/styles/netspace.css`, loaded las
 - Auto-post picks a random place, look and tool each time, never something that raises Heat (`game/autoPost.ts`, ADR-096).
 - A pop-up card is placed once and never moves (`flow/steadyCard.ts`, ADR-095). Don't centre it again when its content changes.
 - Goals pay the moment they are reached (`settleGoals`, run by `updateState`, ADR-097).
-- Something new gets a one-time card where it first happens: `useFirstTime(id)`, words in `data/story/firstTimes.ts` (ADR-098).
+- Something new is explained once where it first happens, told like Brian's tutorial (dark, red ring, his bubble): `useFirstTime(id)`, words and `data-tut` targets in `data/story/firstTimes.ts` (ADR-098, ADR-103).
+- Career goals go in stages that introduce the game part by part (`data/goals.ts`); show progress with `GoalBar`. Early money is tuned with `npm run simulate:start` (ADR-103).
 - Every icon or number that isn't obvious has a `title` or `data-tip`: `PopTips` shows it on hover, tap or hold, and `data/glossary.ts` adds what it means (ADR-099).
 - Pictures in `public/shops` and `public/places` come in one pack; show them through `picture(url)` or `shopUrl` (`utils/picturePack.ts`, ADR-100).
 - Locked items use `<LockOverlay why="…" />` on a `lockable` parent: greyed layer, centred lock, short requirement; never shift the layout.
@@ -59,7 +60,7 @@ Testers play on Cloudflare (the Worker `project-clout-playtest`, static files fr
 
 ## Stack
 
-React 19 + TypeScript + Vite. Plain CSS with design tokens. No router, no state library, no CSS framework, no Phaser (the character uses the package runtime on a canvas). Vitest for tests. Decisions are in `docs/ARCHITECTURE_DECISIONS.md` (ADR-001 to ADR-102).
+React 19 + TypeScript + Vite. Plain CSS with design tokens. No router, no state library, no CSS framework, no Phaser (the character uses the package runtime on a canvas). Vitest for tests. Decisions are in `docs/ARCHITECTURE_DECISIONS.md` (ADR-001 to ADR-103).
 
 ## Rules
 

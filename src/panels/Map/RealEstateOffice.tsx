@@ -78,7 +78,7 @@ export function RealEstateOffice({ onBack }: { onBack: () => void }) {
         <Glass icon="home">{tx('You live in', 'Tempat tinggalmu')}: {current.name}</Glass>
       </ShopHeader>
       <div className="cs-main">
-        <div className="cs-win cs-left cs-wide">
+        <div className="cs-win cs-left cs-wide" data-tut="store.look">
           {/* The office itself until the player picks a home; then a walk around that home. */}
           {browsing ? (
             <ShopScene place={STORE_SCENE.realestate} label={tx('You in the real-estate office', 'Kamu di kantor properti')}>
@@ -119,7 +119,7 @@ export function RealEstateOffice({ onBack }: { onBack: () => void }) {
                 ))}
               </div>
             )}
-            <div className="cs-row cs-actions" style={{ gap: 10 }}>
+            <div className="cs-row cs-actions" data-tut="store.pay" style={{ gap: 10 }}>
               {live ? <><span className="cs-mu">{tx('This is your home.', 'Ini rumahmu.')}</span><span className="cs-sp" /></> : (
                 <div className="cs-row cs-sum">
                   <div>{tx('New home', 'Rumah baru')}<br /><span className="cs-num">{money(h.price)}</span></div>
@@ -139,7 +139,7 @@ export function RealEstateOffice({ onBack }: { onBack: () => void }) {
               <Pill on={perk === 'all'} onClick={() => setPerk('all')} count={LISTINGS.length}>{tx('All homes', 'Semua rumah')}</Pill>
               {([['photo', tx('Photos', 'Foto')], ['video', 'Video'], ['quiet', tx('Quiet', 'Tenang')]] as const).map(([k, n]) => <Pill key={k} on={perk === k} onClick={() => setPerk(k)}><Icon name={PERK_ICON[k]} size={15} />{n}</Pill>)}
             </div>
-            <div className="cs-scr">
+            <div className="cs-scr" data-tut="store.items">
               <div className="cs-grid cs-auto" style={{ ['--cell' as string]: '150px' }}>
                 {list.map((q) => (
                   <button key={q.id} type="button" className={`cs-it ${q.id === h.id ? 'cs-sel' : ''}`} aria-pressed={q.id === h.id} onClick={() => { setBrowsing(false); setPicked(q.id); }}>

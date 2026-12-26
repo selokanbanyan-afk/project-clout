@@ -49,7 +49,7 @@ export function Stats() {
           {progress.next && <span className="small muted"> · {formatCompact(progress.needed)} {tx('to', 'lagi ke')} {term(progress.next)}</span>}
         </span>
         <div className="meter" aria-hidden="true">
-          <span style={{ width: `${progress.fraction * 100}%` }} />
+          <i style={{ width: `${progress.fraction * 100}%` }} />
         </div>
       </section>
 

@@ -49,7 +49,7 @@ export function HangoutsTab({ onCommitted, initialPerson }: { onCommitted: () =>
 
   return (
     <div className="hang">
-      <div className="hang-people" role="listbox" aria-label={tx('Who', 'Siapa')}>
+      <div className="hang-people" data-tut="hang.people" role="listbox" aria-label={tx('Who', 'Siapa')}>
         {people.map((id) => {
           const c = findCreator(id);
           const tag = roleOf(state, id) === 'bestFriend' ? tx('Best friend', 'Sahabat') : isPartner(state, id) ? tx('Partner', 'Pacar') : term(bondLevel(bondScore(state, id)));
@@ -83,7 +83,7 @@ export function HangoutsTab({ onCommitted, initialPerson }: { onCommitted: () =>
 
       <FavourCard key={who} id={who} />
 
-      <div className="job-grid">
+      <div className="job-grid" data-tut="hang.spots">
         {HANGOUT_SPOTS.filter((s) => !date || s.date).map((spot) => ({ spot, can: spotState(state, who, spot, date) })).sort((a, b) => Number(!a.can.ok) - Number(!b.can.ok)).map(({ spot, can }) => {
           // A long hangout can run into the Night that tonight's moderation needs: allowed, but warned.
           const usesNight = can.ok && spot.slots > slotsLeft(state);

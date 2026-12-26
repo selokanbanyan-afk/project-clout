@@ -135,6 +135,7 @@ The web playtest build (for testers) is described in `docs/PLAYTEST_HOSTING.md`.
 | `npm run simulate` | Checks the content model against the likes table and pacing targets (`-- --fit` re-fits the calibration) |
 | `npm run simulate:events` | Simulates a year of events for strong, typical and reckless players |
 | `npm run simulate:economy` | Simulates four years of the full economy for a range of play styles |
+| `npm run simulate:start` | Plays the first month as seven kinds of new players: money, goals and the day they can move out |
 | `npm run simulate:styles` | Compares twelve ways of playing over whole careers, to see if one wins too easily |
 
 **Stack:** React 19 + TypeScript + Vite, plain CSS with design tokens, Vitest for tests, tsx for the simulation scripts. No router, no state library, no backend. The character is drawn by the character package's own runtime (`src/character/rig6.js`) on a canvas; Phaser is not used (ADR-033).

@@ -40,7 +40,7 @@ import { BRAND_PIECE, FIRST_DAYS, GAMING_DONATIONS, TRAVEL_RULES, TREND_TIMING }
 import { findPet } from '../data/pets';
 import { staffInRole, managerPay, staffWage } from './staff';
 import { JOB_GRADES } from '../data/jobGrades';
-import { AD_REVENUE, CONTRACTS, FAME_PAY, JOB_PAY_BY_TIER, JOB_PAY_FLOOR, LIVING_COST_PER_SLOT, MONETISATION_FROM, ROYALTIES, SHOUTOUT_PAY_PER_FOLLOWER, TAX_RATE_BY_HOME_TIER } from '../config/economyConfig';
+import { AD_REVENUE, CONTRACTS, FAME_PAY, FAN_TIPS, JOB_PAY_BY_TIER, JOB_PAY_FLOOR, LIVING_COST_PER_SLOT, MONETISATION_FROM, ROYALTIES, SHOUTOUT_PAY_PER_FOLLOWER, TAX_RATE_BY_HOME_TIER } from '../config/economyConfig';
 import type { EventChoice } from '../data/events';
 
 /** Does a band meet a requirement list? Notorious counts as Infamous (Milestone 4, decided Dec 14). */
@@ -294,6 +294,13 @@ export function royalties(state: GameState): number {
 export function adRevenue(state: GameState, views: number | undefined): number {
   if (!views || !isMonetised(state.player)) return 0;
   return Math.round((views / 1000) * AD_REVENUE.perThousandViews);
+}
+
+/** v0.9 (ADR-103): what fans tip for a post while the account earns no ad money yet. `stars` undefined = Auto-post. */
+export function fanTips(state: GameState, stars: number | undefined, reach: 'ordinary' | 'popular' | 'viral' | 'mega' = 'ordinary'): number {
+  if (isMonetised(state.player)) return 0;
+  const base = stars === undefined ? FAN_TIPS.auto : FAN_TIPS.byStars[stars] ?? 0;
+  return Math.round(base * (reach === 'ordinary' ? 1 : reach === 'popular' ? FAN_TIPS.popular : FAN_TIPS.viral));
 }
 
 /** Donations on every stream, from 5K followers, by the stream's hearts. Gaming's strength (Milestone 6) is its better rate. */

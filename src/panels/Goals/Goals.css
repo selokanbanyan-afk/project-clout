@@ -1,0 +1,27 @@
+/* The Goals panel's board (GoalsPanel.tsx, ADR-103). */
+.goals-board { gap: var(--space-2); }
+.goals__stage { display: flex; flex-direction: column; gap: 2px; padding-bottom: var(--space-1); }
+.goals__stage h3 { margin: 0; font-size: 19px; line-height: 1.2; }
+.goals__cap { font-size: var(--font-size-small); font-weight: 700; color: var(--mu); }
+.goals__steps { display: flex; flex-wrap: wrap; gap: 6px; margin-top: var(--space-1); }
+.goals__steps i { display: grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; background: var(--surface2); color: var(--surface); box-shadow: inset 0 0 0 2px var(--line); }
+.goals__steps i.is-on { background: var(--gain); box-shadow: none; }
+.goals__next { display: flex; align-items: center; gap: var(--space-1); }
+
+.e2 .goal { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 6px var(--space-2); align-items: center; width: 100%; padding: var(--space-3); border: 0; border-radius: var(--radius); background: var(--card); color: var(--ink); font: inherit; text-align: left; box-shadow: inset 0 0 0 1px var(--line); }
+.goal > * { grid-column: 1 / -1; }
+.goal > strong { grid-column: 1; font-size: 15px; line-height: 1.25; }
+.goal > .goal__pay { grid-column: 2; align-self: start; color: var(--gain); font-family: var(--num); white-space: nowrap; }
+.goal__why { font-size: 13px; line-height: 1.4; }
+.goal__bar { display: flex; align-items: center; gap: var(--space-2); }
+.goal__bar > b { flex: none; font: 700 12px/1 var(--num); }
+.goal__bar > .goal-bar { flex: 1 1 0; }
+.goal__how { display: flex; align-items: center; gap: var(--space-1); font-size: var(--font-size-small); color: var(--mu); }
+.goal__how i { margin-left: auto; font-style: normal; font-size: 18px; line-height: 1; }
+.e2 .goal--goes { cursor: pointer; }
+@media (hover: hover) { .e2 .goal--goes:hover { background: var(--surface2); } }
+.e2 .goal.is-ready { background: color-mix(in srgb, var(--gain) 12%, var(--surface)); box-shadow: inset 0 0 0 2px var(--gain); }
+.e2 .goal.is-goal-done { grid-template-columns: auto minmax(0, 1fr) auto; }
+.goal.is-goal-done > strong { grid-column: 2; }
+.goal.is-goal-done > .goal__pay { grid-column: 3; align-self: center; }
+.goal__check { grid-column: 1 !important; display: grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; background: var(--gain); color: var(--surface); }

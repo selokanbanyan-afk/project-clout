@@ -166,9 +166,6 @@ html[data-motion='reduced'] .e2 .well.hit, html[data-motion='off'] .e2 .well.hit
 .e2.touch .tab { height: 44px; }
 .e2.touch .hot.keep { min-height: 28px; }
 
-/* base.css has an older .meter (a bordered bar with a threshold mark): inside the E shell the boards' meter wins */
-.e2 :is(.well, .ctxc, .pop) .meter { border: 0; position: static; }
-.e2 :is(.well, .ctxc, .pop) .meter i { position: static; border: 0; top: auto; bottom: auto; }
 .e2 .av .avatar--character { display: block; }
 .e2 .av .avatar--character img { width: 64px; height: 64px; }
 .icon { display: inline-block; }
@@ -244,7 +241,6 @@ html[data-motion="reduced"] .e2.e2[data-presentation] :is(.side, .stage, .hud) {
 .e2 .ncard.alert .nic { background: color-mix(in srgb, var(--pri) 20%, var(--surface)); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--pri) 55%, var(--line)); }
 .e2 .ncard .nb { display: flex; flex-direction: column; gap: 5px; min-width: 0; }
 .e2 .ncard .nb b { font-size: 14px; line-height: 1.2; overflow-wrap: anywhere; }
-.e2 .ncard .nb .meter { flex: none; }
 .e2 .ncard .go { align-self: center; color: var(--mu); font-size: 18px; line-height: 1; transition: transform .18s ease, color .18s ease; }
 
 /* ── Studio: a plain stage with the character (no room art until each home has its own) ── */

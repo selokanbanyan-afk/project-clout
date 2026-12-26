@@ -89,7 +89,7 @@ export function TeamPanel({ request }: PanelProps) {
         SECTIONS.map(({ role, title }) => {
           const hired = team.filter((c) => c.role === role);
           return (
-            <section key={role} className="team-section" aria-label={title}>
+            <section key={role} className="team-section" data-tut={`team.${role}`} aria-label={title}>
               <header className="team-section__head">
                 <h3 className="section-title">{title}</h3>
                 <span className="small muted">{hired.length}</span>

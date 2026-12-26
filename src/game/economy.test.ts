@@ -160,13 +160,13 @@ describe('the Real-Estate Office (decided Dec 14)', () => {
 
   it('moving pays the new price minus half the old one; furniture that no longer fits goes to storage', () => {
     let s = at(500, 100, (x) => ({ ...x, player: { ...x.player, money: 2_000 } }));
-    expect(moveCost(s, 'rented-room')).toBe(680);
+    expect(moveCost(s, 'rented-room')).toBe(findHome('rented-room').price);
     s = moveHomeState(s, 'rented-room');
     expect(s.owned.homeId).toBe('rented-room');
-    expect(s.player.money).toBe(2_000 - 680);
+    expect(s.player.money).toBe(2_000 - findHome('rented-room').price);
     s = { ...s, owned: { ...s.owned, placed: { ...s.owned.placed, wallC: 'clothes-rail' } } };
     const back = moveHomeState(s, 'bakery-room');
-    expect(back.player.money).toBe(s.player.money + Math.round(680 * HOME_RESALE_SHARE));
+    expect(back.player.money).toBe(s.player.money + Math.round(findHome('rented-room').price * HOME_RESALE_SHARE));
     expect(back.owned.storage).toContain('clothes-rail');
   });
 

@@ -96,7 +96,7 @@ export function TrendMeter({ state, match, contentId }: { state: GameState; matc
     [movesFor(contentId)?.tool ?? 'Pose', TREND_WEIGHTS.pose, match.pose],
   ];
   return (
-    <div className={`trend-meter ${pct >= 100 ? 'is-full' : ''}`} title={`${tx('Trend match', 'Cocok tren')}: ${parts.map(([n, w, on]) => `${on ? '✓' : '✗'} ${n} ${Math.round(w * 100)}%`).join(' · ')}\n${tx(`Day ${state.trend.dayOfTrend} of the trend.`, `Hari ke-${state.trend.dayOfTrend} tren ini.`)}`}>
+    <div data-tut="composer.trend" className={`trend-meter ${pct >= 100 ? 'is-full' : ''}`} title={`${tx('Trend match', 'Cocok tren')}: ${parts.map(([n, w, on]) => `${on ? '✓' : '✗'} ${n} ${Math.round(w * 100)}%`).join(' · ')}\n${tx(`Day ${state.trend.dayOfTrend} of the trend.`, `Hari ke-${state.trend.dayOfTrend} tren ini.`)}`}>
       <Icon name="trend" size={16} />
       <strong>#{state.trend.tag}</strong>
       {match.content ? (

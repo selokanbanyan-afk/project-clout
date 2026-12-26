@@ -25,7 +25,7 @@ import { CliffPicks } from '../../components/CliffPicks';
 import { cliffsOpen, seriesEnding } from '../../game/series';
 import { getFollowers, getTier, heatArrows, tierProgress } from '../../game/selectors';
 import type { ActionResult, GameState } from '../../game/types';
-import { formatCompact, formatMoneyChange, formatNumber } from '../../utils/format';
+import { formatCompact, formatMoney, formatMoneyChange, formatNumber } from '../../utils/format';
 import { FlowFrame } from '../FlowFrame';
 import { HangoutBond, HangoutScene, hangoutTitle } from './HangoutScene';
 import { PostPicture, hasPicture, placeTags, postPlace } from '../../world/PostPicture';
@@ -88,6 +88,7 @@ export function ResultCard({ result, onOpen }: { result: ActionResult; onOpen: (
         {/* v0.9: the numbers count up once the stars have popped (rstar-pop: .15 s + .18 s a star, .45 s each). */}
         <ChangeList change={{ ...result.change, money: net }} moneyLabel={moneyLabel} hero countDelay={result.mode === 'auto' || result.hangout ? 200 : STAR_POP_MS.first + STAR_POP_MS.step * Math.max(0, (result.stars ?? 0) - 1) + STAR_POP_MS.finish} />
         <Growth state={state} fans={result.change.fans ?? 0} haters={result.change.haters ?? 0} />
+        {result.tips && <div className="change-row"><Stat icon="money" value={`+${formatMoney(result.tips)} ${tx('in tips', 'dari tip')}`} label={tx('Fans tip your posts while you are small. From 5K followers, ads pay you instead.', 'Fans kasih tip selama kamu masih kecil. Mulai 5K followers, kamu dibayar iklan.')} tone="good" /></div>}
         {result.heat && result.heat.length > 0 && (
           <div className="change-row">
             {result.heat.map((h, i) => (

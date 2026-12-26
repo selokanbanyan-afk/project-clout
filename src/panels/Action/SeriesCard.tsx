@@ -46,7 +46,7 @@ export function SeriesCard({ onStart }: { onStart: (contentId: string, options: 
     const title = seriesTitle(state, running.def);
     const reach = Math.round((seriesReach(state, running.part) - 1) * 100);
     return (
-      <section className="series series--on" aria-label={tx('Your series', 'Serialmu')}>
+      <section className="series series--on" data-tut="series.card" aria-label={tx('Your series', 'Serialmu')}>
         <button type="button" className="series__card lockable" disabled={Boolean(why)} onClick={() => film(running)} title={why ?? tx(`Film part ${running.part}`, `Rekam bagian ${running.part}`)}>
           <span className="series__pic"><Pic at={running.need.place ?? running.def.scene} /></span>
           <span className="series__text">
@@ -63,7 +63,7 @@ export function SeriesCard({ onStart }: { onStart: (contentId: string, options: 
 
   const why = newSeriesLock(state) ?? noSlot;
   return (
-    <section className="series" aria-label={tx('Series', 'Serial')}>
+    <section className="series" data-tut="series.card" aria-label={tx('Series', 'Serial')}>
       <button type="button" className="series__card lockable" disabled={Boolean(why)} aria-expanded={picking} onClick={() => setPicking(!picking)} title={why ?? tx('Tell a story in three posts. Each part reaches more people.', 'Ceritakan sesuatu dalam tiga post. Tiap bagian menjangkau lebih banyak orang.')}>
         <span className="series__icon"><Icon name="clip" size={32} /></span>
         <span className="series__text"><strong>{tx('Start a series', 'Mulai serial')}</strong><span className="series__need"><span>{tx('One story in 3 posts. Each part reaches more people.', 'Satu cerita dalam 3 post. Tiap bagian menjangkau lebih banyak orang.')}</span></span></span>
@@ -71,11 +71,11 @@ export function SeriesCard({ onStart }: { onStart: (contentId: string, options: 
       </button>
       {picking && !why && (
         <>
-        <ol className="series__steps" aria-label={tx('How a series works', 'Cara kerja serial')}>
+        <ol className="series__steps" data-tut="series.steps" aria-label={tx('How a series works', 'Cara kerja serial')}>
           {SERIES.reach.map((r, i) => <li key={i}><b>{tx('Part', 'Bagian')} {i + 1}</b><span>{r > 1 ? `+${Math.round((r - 1) * 100)}% ${tx('reach', 'jangkauan')}` : tx('Normal reach', 'Jangkauan biasa')}</span></li>)}
         </ol>
         <strong className="series__ask">{tx('What is your series about?', 'Serialmu tentang apa?')}</strong>
-        <div className="series__ideas">
+        <div className="series__ideas" data-tut="series.ideas">
           {seriesIdeas(state).map((def) => (
             <button key={def.id} type="button" className="series__idea" onClick={() => film(seriesOpening(def))}>
               <Pic at={def.scene} />

@@ -16,8 +16,6 @@
 
 /* The same goal where goals are listed: all green, with a check. */
 .e2 .is-goal-done { background: color-mix(in srgb, var(--gain) 18%, var(--surface)); box-shadow: inset 0 0 0 2px var(--gain); }
-.goal-card__check { display: inline-grid; place-items: center; vertical-align: middle; width: 22px; height: 22px; margin-right: var(--space-2); border-radius: 50%; background: var(--gain); color: var(--surface); }
-.goal-card__bar { display: block; flex: none !important; margin: var(--space-1) 0; }
 .reward-chip--goal { background: color-mix(in srgb, var(--gain) 18%, var(--card)); box-shadow: inset 0 0 0 2px var(--gain); }
 
 /* On a result: how far the followers went towards the next tier. */

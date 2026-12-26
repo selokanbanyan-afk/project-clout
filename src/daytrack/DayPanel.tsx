@@ -34,6 +34,8 @@ import { findTrend } from '../data/trends';
 import { commentsToModerate, goToSleep, moderateAutomatically, moderateManually, skipTonightsModeration } from '../game/commands';
 import { goalReward, useGoalDone } from '../components/GoalPop';
 import { openGoals } from '../game/progress';
+import { savingFor } from '../game/saving';
+import { GoalBar } from '../components/GoalBar';
 import { FIRST_DAYS } from '../config/contentConfig';
 import { threads } from '../game/inbox';
 import { useMorning } from './morningState';
@@ -53,7 +55,7 @@ import { findLocation } from '../data/locations';
 import { NIGHT_INDEX, comingTrendDay, getTier, hasReachedTier, slotsLeft, tierProgress, nextTrendDay } from '../game/selectors';
 import type { GameState } from '../game/types';
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
-import { formatNumber } from '../utils/format';
+import { formatMoney, formatNumber } from '../utils/format';
 import { tx } from '../text/language';
 import { term } from '../text/terms';
 
@@ -160,6 +162,7 @@ export function DayPanel({ onNextAction, onOpen }: { onNextAction: () => void; o
   const dayDone = left === 0 && !nightModeration;
   const current = DAY_SLOTS[day.slotIndex];
   const goal = openGoals(state)[0];
+  const home = savingFor(state).find((x) => x.kind === 'home');
   // The goal just reached stays for a moment, all green, before the next one takes its place (ADR-097).
   const reached = useGoalDone();
   const tier = tierProgress(player);
@@ -289,21 +292,28 @@ export function DayPanel({ onNextAction, onOpen }: { onNextAction: () => void; o
         )}
         {reached ? (
           <Note key={reached.id} late index={n++} tone="is-goal-done" icon="check" cap={tx('Goal reached', 'Target tercapai')} title={reached.text} onClick={() => onOpen({ id: 'goals' })}>
-            <span className="meter"><i style={{ width: '100%' }} /></span>
+            <GoalBar value={1} target={reached.target} done />
             <span className="mu">+{goalReward(reached)}</span>
           </Note>
         ) : guided ? null : goal ? (
           <Note late={late} index={n++} icon="trophy" cap={tx('Next goal', 'Target berikutnya')} title={goal.text} onClick={() => onOpen({ id: 'goals' })}>
-            <span className="meter"><i style={{ width: `${Math.min(100, Math.round((goal.value(state) / goal.target) * 100))}%` }} /></span>
-            <span className="mu">{goal.hint}</span>
+            <GoalBar value={goal.value(state)} target={goal.target} />
+            <span className="mu">{goal.hint}{goal.target > 1 ? ` · ${formatNumber(Math.min(goal.target, goal.value(state)))}/${formatNumber(goal.target)}` : ''}</span>
           </Note>
         ) : tier.next ? (
           <Note late={late} index={n++} icon="trophy" cap={tx('Next goal', 'Target berikutnya')} title={tx(`Reach ${tier.next}`, `Capai ${term(tier.next)}`)} onClick={() => onOpen({ id: 'goals' })}>
-            <span className="meter"><i style={{ width: `${Math.round(tier.fraction * 100)}%` }} /></span>
+            <GoalBar value={tier.fraction * 100} target={100} />
             <span className="mu">{formatNumber(tier.needed)} {tx('followers to go', 'followers lagi')}</span>
           </Note>
         ) : (
           <Note late={late} index={n++} icon="trophy" cap={tx('Next goal', 'Target berikutnya')} title={tx('Top tier reached', 'Sudah di tier tertinggi')} />
+        )}
+        {/* ADR-103: what the money is for. Quiet while saving; it lights up when the next home can be paid. */}
+        {!guided && home && (
+          <Note late={late} index={n++} tone={home.ready ? 'alert' : undefined} icon="home" cap={home.ready ? tx('You can afford it', 'Uangmu cukup') : tx('Saving for a home', 'Menabung untuk rumah')} title={home.goal?.text ?? home.name} onClick={() => onOpen(home.goesTo)}>
+            <GoalBar value={home.have} target={home.price} done={home.ready} />
+            <span className="mu">{formatMoney(home.have)} / {formatMoney(home.price)} · {home.name}</span>
+          </Note>
         )}
         {news && offers.length > 0 && (
           <Note late={late} index={n++} icon="mail" cap={tx('Brand offers', 'Tawaran brand')} title={tx(`${offers.length} open to you`, `${offers.length} tersedia`)} onClick={() => onOpen({ id: 'flaunt', tab: 'offers' })}>

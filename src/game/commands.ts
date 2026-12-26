@@ -67,6 +67,7 @@ import {
   getArchetype,
   activeContracts,
   adRevenue,
+  fanTips,
   contractFee,
   contractSlots,
   getDailyFixedCosts,
@@ -227,6 +228,7 @@ function resolveAction(state: GameState, actionId: string, mode: ActionMode, opt
   const mood = moodFor(state, action.kind);
   let withFriend: string | undefined;
   let night: 'fly' | 'flop' | undefined;
+  let tips = 0;
   if (action.kind === 'content') {
     const content = action.def;
     const postMode: PostMode = mode === 'auto' ? { kind: 'auto' } : { kind: 'manual', stars: (stars ?? 2) as 0 | 1 | 2 | 3, bonus: extra };
@@ -264,6 +266,9 @@ function resolveAction(state: GameState, actionId: string, mode: ActionMode, opt
     // Ad revenue (Milestone 5): video posts only, from 5K followers, by views.
     const ads = adRevenue(state, roll.views);
     if (ads > 0) change = sumChanges(change, { money: ads });
+    // Before that, fans tip a post of your own (ADR-103); a brand's post is paid by the brand.
+    tips = content.id === 'gifted' || content.id === 'brand-deal' ? 0 : fanTips(state, mode === 'auto' ? undefined : stars ?? 2, roll.reach);
+    if (tips > 0) change = sumChanges(change, { money: tips });
     // Milestone 6 niche rules: Gaming donations on streams; Travel pays to make every post.
     const donations = content.id === 'livestream' ? streamDonations(state, roll.likesFinal) : 0;
     if (donations > 0) change = sumChanges(change, { money: donations });
@@ -477,6 +482,7 @@ function resolveAction(state: GameState, actionId: string, mode: ActionMode, opt
     hangout: hangoutScene,
     outing: outingScene,
     series: series ? { id: series.def.id, part: series.part } : undefined,
+    tips: tips || undefined,
     slotNews: { mood, night, used: usedCarry, left },
     post: post ? { id: post.id, likesShown: post.likes, likesFinal: post.likesFinal ?? post.likes, views: post.views, reach: post.reach, comments: post.comments, commentCount: post.commentCount, trendTag: post.trendTag } : undefined,
   };

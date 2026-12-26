@@ -187,26 +187,21 @@ ul {
   text-align: center;
 }
 
-/* A simple progress meter; an <i> inside marks a threshold */
+/* A progress bar: the track, and an <i> inside as wide as how far it is. One look everywhere (ADR-103). */
 .meter {
+  display: block;
   position: relative;
   height: 8px;
-  border: var(--border-width) solid var(--color-border);
-  border-radius: 2px;
+  overflow: hidden;
+  border-radius: 4px;
   background: var(--color-surface);
 }
 
-.meter span {
+.meter i {
   display: block;
   height: 100%;
+  border-radius: inherit;
   background: var(--color-accent);
-}
-
-.meter i {
-  position: absolute;
-  top: -3px;
-  bottom: -3px;
-  border-left: 2px solid var(--color-text);
 }
 
 /* Pills: small toggle/choice buttons used across panels */

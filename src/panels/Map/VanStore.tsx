@@ -76,7 +76,7 @@ export function VanStore({ onBack }: { onBack: () => void }) {
     <ShopHeader title={tx('Yin and Yang Van', 'Van Yin dan Yang')} onBack={onBack}>
       <Seg label="Van" value={tab} onChange={setTab} options={(['Boxes', 'Van Specials', 'Collection', 'Pets'] as Tab[]).map((t) => [t, tabName(t)])} />
       {!open && <span className="cs-shutchip"><Icon name="night" size={16} />{tx('Closed', 'Tutup')}</span>}
-      <span className="cs-lcd cs-sm" aria-label={tx('Tokens', 'Token')}><Icon name="star" size={20} />{van.tokens.toLocaleString('en-US')} {tx('tokens', 'token')}</span>
+      <span className="cs-lcd cs-sm" data-tut="store.tokens" aria-label={tx('Tokens', 'Token')}><Icon name="star" size={20} />{van.tokens.toLocaleString('en-US')} {tx('tokens', 'token')}</span>
     </ShopHeader>
   );
 
@@ -194,7 +194,7 @@ export function VanStore({ onBack }: { onBack: () => void }) {
     const last = [...van.collection].reverse().slice(opening?.phase === 'shake' ? 1 : 0).slice(0, 5);
     body = (
       <>
-        <div className={`cs-win cs-left ${open ? '' : 'cs-shut'}`}>
+        <div data-tut="store.look" className={`cs-win cs-left ${open ? '' : 'cs-shut'}`}>
           <ShopStage src={backdrop(slot)} spec={SHOP_STAGES.van} actor={{ look: state.look, wardrobe: kitWardrobe(state.wardrobe.equipped), label: tx('You at the van', 'Kamu di depan van') }}>
             {open && <div className="cs-say cs-twins"><span className={`cs-who ${line === TWINS.yin ? 'cs-yin' : 'cs-yang'}`}>{line.name}</span><p>{line.line}</p></div>}
           </ShopStage>
@@ -228,7 +228,7 @@ export function VanStore({ onBack }: { onBack: () => void }) {
             )}
           </div>
         </div>
-        <div className={`cs-win cs-right ${open ? '' : 'cs-shut'}`}>{!open && <ShutLock />}<div className="cs-body cs-scr" style={{ gap: 9 }}>
+        <div data-tut="store.items" className={`cs-win cs-right ${open ? '' : 'cs-shut'}`}>{!open && <ShutLock />}<div className="cs-body cs-scr" style={{ gap: 9 }}>
           <div className="cs-grid cs-auto" style={{ ['--cell' as string]: '150px', gap: 9 }}>
             {VAN_POOL.boxes.map((b) => (
               <button key={b.id} type="button" className={`cs-it cs-vbox ${b.id === boxId ? 'cs-sel' : ''}`} aria-pressed={b.id === boxId} onClick={() => setBoxId(b.id)}>

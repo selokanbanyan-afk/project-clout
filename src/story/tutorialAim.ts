@@ -125,6 +125,12 @@ function build(id: string, found: Element[], text?: string): Aim | null {
   return { id, el, go, show, text };
 }
 
+/** What an explanation outside the tutorial points at (components/FirstTime.tsx): lit to look at, never tapped. */
+export function lookAt(id: string): Aim | null {
+  const el = findAll(id).find((x) => visibleBox(x) && !covered(x)) ?? findAll(id)[0];
+  return el ? { id, el, go: [], show: [el] } : null;
+}
+
 /** The composer's tools and the tally's parts are taken one by one, with the bubble's Next. */
 export function stopsOf(step: TutorialStep): string[] {
   if (step.id === 'd1.composer') return (step.pointer ?? []).filter((id) => id.startsWith('composer.'));

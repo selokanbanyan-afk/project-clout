@@ -52,7 +52,7 @@ import { findMove, moveOptions, movesFor } from '../../data/contentMoves';
 import { DEFAULT_OPTIONS, startAction, tutorialSignal } from '../../game/commands';
 import { boxToFilm } from '../../game/shopping';
 import { assessPost, type Assessment } from '../../game/performance';
-import { acceptedOffers, activeContracts, heatArrows, contentLock, slotsLeft, type ContentLock } from '../../game/selectors';
+import { acceptedOffers, activeContracts, fanTips, heatArrows, contentLock, slotsLeft, type ContentLock } from '../../game/selectors';
 import type { ComposerOptions, GameState } from '../../game/types';
 import { BackButton, useBackKey } from '../../components/BackButton';
 import { clearComposerDraft, composerDraft, saveComposerDraft } from './composerDraft';
@@ -96,7 +96,6 @@ function blockedReason(state: GameState, content: ContentDef, offerId?: string):
 
 export function Composer({ onCommitted, onOpen }: ComposerProps) {
   const state = useGameState();
-  useFirstTime(Boolean(state.trend.tag) && 'trend');
   // v0.9: a draft left for Style (Change outfit) reopens on step 2 (composerDraft.ts).
   const [contentId, setContentId] = useState<string | null>(() => composerDraft(state.player.day, state.day.slotIndex)?.contentId ?? null);
   const picked = CONTENT.find((c) => c.id === contentId);
@@ -199,6 +198,7 @@ type CustomizeProps = { content: ContentDef; onBack: () => void; onCommitted: ()
 
 function Customize({ content, onBack, onCommitted, onOpen }: CustomizeProps) {
   const state = useGameState();
+  useFirstTime(Boolean(state.trend.tag) && 'trend');
   // Gifted posts use accepted one-off offers; Brand deal posts use running contracts (Milestone 5).
   const offers = content.id === 'brand-deal' ? activeContracts(state) : acceptedOffers(state);
   const kept = composerDraft(state.player.day, state.day.slotIndex);
@@ -309,7 +309,7 @@ function Customize({ content, onBack, onCommitted, onOpen }: CustomizeProps) {
       {/* The estimate and CREATE stay at the sheet's foot while the options scroll. */}
       <div className="composer__foot">
         {/* Manual estimate (D-04): the range covers every Perfect Shot result, 1★ to 3★ */}
-        <EstimateRow estimate={estimate} />
+        <EstimateRow estimate={estimate} tips={content.id === 'gifted' || content.id === 'brand-deal' ? undefined : [fanTips(state, 1), fanTips(state, 3)]} />
 
         {blocked && <p className="action-notice small">{blocked}</p>}
 
@@ -324,7 +324,7 @@ function Customize({ content, onBack, onCommitted, onOpen }: CustomizeProps) {
 }
 
 /** The estimate row and, under it, the factors that moved it. */
-function EstimateRow({ estimate }: { estimate: Assessment }) {
+function EstimateRow({ estimate, tips }: { estimate: Assessment; /** What fans tip for one star and for three; 0 once ads pay. */ tips?: [number, number] }) {
   const heatTotal = estimate.heat.reduce((sum, h) => sum + h.points, 0);
   const viral = estimate.chances.viral;
   return (
@@ -336,6 +336,7 @@ function EstimateRow({ estimate }: { estimate: Assessment }) {
         <Stat icon="heart" value={formatRange(estimate.range.likes)} label={tx('Likes', 'Like')} />
         {estimate.range.views && <Stat icon="views" value={formatRange(estimate.range.views)} label={tx('Views', 'Tayangan')} />}
         <Stat icon="viral" value={viral[0] === viral[1] ? formatPercent(viral[0]) : `${formatPercent(viral[0])}–${formatPercent(viral[1])}`} label={tx(`Chance to go viral. Three stars raise it. Popular: ${formatPercent(estimate.chances.popular[0])}`, `Peluang viral. Bintang tiga menaikkannya. Populer: ${formatPercent(estimate.chances.popular[0])}`)} />
+        {tips && tips[1] > 0 && <Stat icon="money" value={`+$${tips[0]}–${tips[1]}`} label={tx('Tips from fans. More stars, more tips.', 'Tip dari fans. Makin banyak bintang, makin besar tip-nya.')} tone="good" />}
         {heatTotal > 0 && <Stat icon="heat" value={heatArrows(heatTotal)} label={`Heat: ${estimate.heat.map((h) => `${h.label} (${term(h.trouble)})`).join(', ')}`} tone="bad" />}
       </div>
       <details className="estimate__why">

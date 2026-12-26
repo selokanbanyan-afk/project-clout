@@ -101,7 +101,7 @@ export function FurnitureStore({ onBack }: { onBack: () => void }) {
         <Glass icon="home">{home.name}</Glass>
       </ShopHeader>
       <div className="cs-main">
-        <div className="cs-win cs-left">
+        <div className="cs-win cs-left" data-tut="store.look">
           {/* The store itself until the player picks a piece; then the piece in their own room. */}
           {browsing ? (
             <ShopScene place={STORE_SCENE.furniture} label={tx('You in the furniture store', 'Kamu di toko furnitur')}>
@@ -154,7 +154,7 @@ export function FurnitureStore({ onBack }: { onBack: () => void }) {
 
         <div className="cs-win cs-right">
           <div className="cs-body">
-            <div className="cs-tabs" role="tablist" aria-label={tx('Categories', 'Kategori')}>
+            <div className="cs-tabs" data-tut="store.kinds" role="tablist" aria-label={tx('Categories', 'Kategori')}>
               {FURNITURE_CATEGORIES.map((c) => (
                 <button key={c} type="button" role="tab" aria-selected={category === c} className={`cs-it cs-tab ${category === c ? 'cs-sel' : ''}`} onClick={() => { setCategory(c); setPicked(FURNITURE.find((f) => f.category === c)?.id ?? picked); }}>
                   <span className="cs-tp"><ShopPic path={furniturePic(TAB_PIC[c])} w={70} h={40} /></span>
@@ -162,7 +162,7 @@ export function FurnitureStore({ onBack }: { onBack: () => void }) {
                 </button>
               ))}
             </div>
-            <div className="cs-scr">
+            <div className="cs-scr" data-tut="store.items">
               {grouped
                 ? niches.map((n) => (
                   <div key={n}>

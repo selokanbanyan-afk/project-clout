@@ -31,6 +31,13 @@ export const JOB_PAY_FLOOR = 2.1;
  * likes, so a viral video pays more and a flop pays less.
  */
 export const AD_REVENUE = { perThousandViews: 2 };
+/**
+ * v0.9 (ADR-103): before MONETISATION_FROM, fans tip a post made on your own account (not for a brand):
+ * dollars by its stars (0 to 3; Auto-post has one amount), and several times that when it goes Popular or
+ * better. So a creator who mostly posts can save for a first home too. Ads and royalties take over at 5K.
+ * Tuned with `npm run simulate:start`.
+ */
+export const FAN_TIPS = { byStars: [4, 9, 13, 18], auto: 9, popular: 2.5, viral: 6 };
 /** Paid shout-outs pay the larger of their base fee and this much per follower. */
 export const SHOUTOUT_PAY_PER_FOLLOWER = 0.012;
 

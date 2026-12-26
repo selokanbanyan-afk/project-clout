@@ -128,10 +128,15 @@ function checkRequest(state: GameState, info: ActionInfo): GameState {
 
 // ── Goals, briefs, milestones, achievements ──────────────────
 
-/** The three goals on the board now. */
+const undone = (state: GameState) => GOALS.filter((g) => !state.progress.goalsDone[g.id]);
+
+/** The three goals on the board now. (Moving out waits in Saving up for instead: game/saving.ts.) */
 export function openGoals(state: GameState) {
-  return GOALS.filter((g) => !state.progress.goalsDone[g.id]).slice(0, 3);
+  return undone(state).filter((g) => !g.saving).slice(0, 3);
 }
+
+/** The next goal that is reached: from the board, or one the player has been saving for. */
+const reached = (state: GameState) => [...openGoals(state), ...undone(state).filter((g) => g.saving)].find((g) => g.value(state) >= g.target);
 
 /**
  * v0.9 (ADR-097): goals are paid the moment they are reached. Actions check them with the rest (checkProgress);
@@ -140,7 +145,7 @@ export function openGoals(state: GameState) {
 export function settleGoals(state: GameState): GameState {
   let next = state;
   for (let guard = 0; guard < GOALS.length; guard++) {
-    const done = openGoals(next).find((g) => g.value(next) >= g.target);
+    const done = reached(next);
     if (!done) break;
     next = withProgress(next, { goalsDone: { ...next.progress.goalsDone, [done.id]: next.player.day } });
     next = giveReward(next, done.reward).state;
@@ -159,7 +164,7 @@ export function checkProgress(state: GameState): { state: GameState; news: strin
 
   // Goals: a finished goal frees its place for the next one, so check until nothing more is done.
   for (let guard = 0; guard < GOALS.length; guard++) {
-    const done = openGoals(next).find((g) => g.value(next) >= g.target);
+    const done = reached(next);
     if (!done) break;
     next = withProgress(next, { goalsDone: { ...next.progress.goalsDone, [done.id]: next.player.day } });
     pay(done.reward, `${tx('Goal', 'Target')}: ${done.text}`);
