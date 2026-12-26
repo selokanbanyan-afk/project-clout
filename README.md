@@ -52,7 +52,7 @@ Each day has four time slots (**Morning, Afternoon, Evening, Night**), spent one
 
 ### Systems at a glance
 
-- **Actions:** content creation (photos, short videos, livestreams, collabs, brand deals, unboxings and each niche's own post), jobs, night moderation and special actions. Every action can resolve **automatically** for reduced rewards, or **manually** through one of **thirty-two mini-games** scored from zero to three stars (twelve from the mini-game package in `public/minigames/`, ADR-061).
+- **Actions:** content creation (photos, short videos, livestreams, collabs, brand deals, unboxings and each niche's own post), jobs, night moderation and special actions. Every action can resolve **automatically** for reduced rewards, or **manually** through one of **mini-games, one for almost every action** scored from zero to three stars (some from the mini-game package in `public/minigames/`, ADR-061; the rest our own, `public/minigames-ct/`).
 - **The composer:** caption tone (wholesome, neutral, spicy), pose, shooting location, Sound and partner, with an estimate before you commit. Today's trend is never chosen; the game scores the match from main tag (60%), place (20%) and pose (20%).
 - **Flaunt:** the game's own, fictional social media app. Posts, likes that climb through the day, going viral, a rival for every niche, other creators and rapport, brand offers and contracts.
 - **Audience and reputation:** followers are fans plus haters. Five reputation bands (Beloved, Relatable, Controversial, Infamous, Notorious) by hater share, moving slowly.

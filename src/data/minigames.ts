@@ -26,7 +26,9 @@ export type GameId =
   | 'popUpPanic' | 'onTheGrill' | 'exactChange' | 'outrun' | 'damageControl' | 'soundAlike' | 'sneakIn'
   | 'hereKitty' | 'doubleAct' | 'freshCoat' | 'copycat' | 'merchDrop'
   // Dec 22: the brand deal, told in pictures instead of captions (ADR-073).
-  | 'storyboard';
+  | 'storyboard'
+  // Dec 26: a middle and a high content type for every niche (ADR-095).
+  | 'cutAlong' | 'beadByBead' | 'pieFight' | 'keepItSpinning' | 'iceRun' | 'finalBoss' | 'packItIn' | 'grandTour' | 'keepyUppy' | 'summit';
 
 export const GAMES: Record<GameId, { name: string; how: string }> = {
   shot: { name: 'Perfect Shot', how: 'One tap. Catch the moving subject inside the frame.' },
@@ -90,12 +92,23 @@ export const GAMES: Record<GameId, { name: string; how: string }> = {
   freshCoat: { name: 'Fresh Coat', how: 'Your patch starts in the top-left corner. Pick a colour and it takes every neighbour of that colour. Reach a white plus for extra paint. Cover the whole billboard before it runs out.' },
   copycat: { name: 'Copycat', how: 'Watch the routine, dance it back in the same rhythm, then add a move of your own. It keeps growing, so keep the beat.' },
   merchDrop: { name: 'Merch Drop', how: 'Tap a switch to turn it. Send every parcel to the van with its colour and shape. The NEXT sign shows what drops next. Sparkling ones are express: a bit faster, and worth three.' },
+  cutAlong: { name: 'Cut Along', how: 'Hold to cut and slide up or down to steer. Keep the scissors on the chalk line, through all three pieces.' },
+  beadByBead: { name: 'Bead by Bead', how: 'Draw a line through three or more touching beads of the same colour to sew them on. Finish all three parts of the gown.' },
+  pieFight: { name: 'Pie Fight', how: 'Someone pops up in a window? Pie them! But never, ever Grandma. If they hold a pie, get them before they throw it at you.' },
+  keepItSpinning: { name: 'Keep It Spinning', how: 'Tap a plate when it starts to wobble, and it spins again. Don’t let any fall: more plates join the show.' },
+  iceRun: { name: 'Ice Run', how: 'It’s all ice: swipe to push off, and you slide until something stops you. Reach the flag in every room before the timer ends.' },
+  finalBoss: { name: 'Final Boss', how: 'Drag anywhere to steer your ship; it fires by itself. Dodge the pink shots and stay level with the boss to hurt it.' },
+  packItIn: { name: 'Pack It In', how: 'Drag everything into the suitcase and leave no gaps. Tap a piece to turn it. Close all three cases before the taxi comes.' },
+  grandTour: { name: 'Grand Tour', how: 'Start at the pink hotel and draw one line through every stop. You can’t cross your own line or visit a stop twice.' },
+  keepyUppy: { name: 'Keepy-Uppy', how: 'Tap the ball before it lands. Touch it on the left and it flies right, touch it on the right and it flies left. Aim for the stars.' },
+  summit: { name: 'Summit', how: 'Tap a hold inside your reach to climb to it. Your grip runs out while you hang, so keep moving and pick a good way up.' },
 };
 
 /** Which game each action plays. Find the pet searches the streets (OPEN: no game was designed for it). */
 /** v0.8: the twelve actions of the mini-game package play its games; every other action keeps its own until the package's variants arrive. */
 export const ACTION_GAME: Record<string, GameId> = {
   photo: 'perfectShot', 'short-video': 'editBay', 'outfit-transition': 'quickChange', 'game-clip': 'gameClip', 'prank-video': 'gotcha', 'taste-test': 'tasteTest', 'workout-challenge': 'lastRep', livestream: 'goingLive', collab: 'inSync', 'brand-deal': 'storyboard', gifted: 'flatLay', unboxing: 'mysteryBox',
+  'thrift-flip': 'cutAlong', 'couture-reveal': 'beadByBead', 'pie-fight': 'pieFight', 'comedy-special': 'keepItSpinning', 'speedrun': 'iceRun', 'boss-fight': 'finalBoss', 'pack-with-me': 'packItIn', 'city-in-a-day': 'grandTour', 'keepy-uppy': 'keepyUppy', 'summit-climb': 'summit',
   'convenience-store': 'shelfMemory', 'waiting-tables': 'tableService', factory: 'qualityControl', 'boutique-shift': 'returnsRail', 'paid-photoshoot': 'strikeAPose',
   'lookbook-shoot': 'artDirector', 'charity-drive': 'stackUp', 'festival-crew': 'liveWire', 'flyer-promo': 'flyerRun', 'casino-promo': 'pushYourLuck',
   'open-mic': 'highNote', 'internet-cafe': 'popUpPanic', 'gym-front-desk': 'towelToss', 'street-food-stall': 'onTheGrill',
@@ -124,6 +137,7 @@ export const GAME_TWISTS: Partial<Record<GameId, TwistId[]>> = {
   outrun: ['rush'], damageControl: ['rush'], soundAlike: ['rush'], sneakIn: ['rush'], hereKitty: ['rush'],
   doubleAct: ['rush'], freshCoat: ['rush'], copycat: ['rush'], merchDrop: ['rush'], storyboard: ['rush'],
   gameClip: ['rush'], flatLay: ['rush'], lastRep: ['rush'], tasteTest: ['rush'],
+  cutAlong: ['rush'], beadByBead: ['rush'], pieFight: ['rush'], keepItSpinning: ['rush'], iceRun: ['rush'], finalBoss: ['rush'], packItIn: ['rush'], grandTour: ['rush'], keepyUppy: ['rush'], summit: ['rush'],
 };
 
 /** The weekly Flaunt Duel: three contests that take turns. SAFE TO EDIT (package games or ours). */
@@ -190,6 +204,16 @@ export const PACKAGE_GAMES: Partial<Record<GameId, { global: string; file: strin
   copycat: { global: 'copycat', file: 'copycat', own: true },
   merchDrop: { global: 'merchDrop', file: 'merch-drop', own: true },
   storyboard: { global: 'storyboard', file: 'storyboard', own: true },
+  cutAlong: { global: 'cutAlong', file: 'cut-along', own: true },
+  beadByBead: { global: 'beadByBead', file: 'bead-by-bead', own: true },
+  pieFight: { global: 'pieFight', file: 'pie-fight', own: true },
+  keepItSpinning: { global: 'keepItSpinning', file: 'keep-it-spinning', own: true },
+  iceRun: { global: 'iceRun', file: 'ice-run', own: true },
+  finalBoss: { global: 'finalBoss', file: 'final-boss', own: true },
+  packItIn: { global: 'packItIn', file: 'pack-it-in', own: true },
+  grandTour: { global: 'grandTour', file: 'grand-tour', own: true },
+  keepyUppy: { global: 'keepyUppy', file: 'keepy-uppy', own: true },
+  summit: { global: 'summit', file: 'summit', own: true },
 };
 
 /**
@@ -242,6 +266,7 @@ export const PACKAGE_BACKDROP: Partial<Record<GameId, { pic: string; at: string;
   tasteTest: { pic: 'ct-post-place', at: 'post' },
   gotcha: { pic: 'ct-post-place', at: 'post' },
   lastRep: { pic: 'ct-post-place', at: 'post' },
+  keepyUppy: { pic: 'ct-post-place', at: 'post' },
   // jobs, weekly things and one-offs: each at its own place (pop-ups, waves, the museum board and the two roads draw their own)
   strikeAPose: { pic: 'ct-strike-a-pose', at: 'museum' },
   artDirector: { pic: 'ct-art-director', at: 'boutique' },

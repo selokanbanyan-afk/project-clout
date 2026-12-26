@@ -63,10 +63,15 @@ type ComposerProps = {
   onOpen: (request: PanelRequest | null) => void;
 };
 
-/** Every content type, always (ADR-079: locked ones stay, greyed). The other niches' own come last. */
+/**
+ * Every content type (ADR-079: locked ones stay, greyed). Photo first, then the creator's own niche, then the rest.
+ * The other niches' own come last, and only the one each
+ * starts with (ADR-095): their later ones would fill the list with things this creator can't make.
+ */
 function contentList(state: GameState): ContentDef[] {
   const other = (c: ContentDef) => Number(Boolean(c.niche) && c.niche !== state.player.niche && c.niche !== state.player.niche2);
-  return [...CONTENT].sort((a, b) => other(a) - other(b));
+  const place = (c: ContentDef) => (c.id === 'photo' ? 0 : other(c) ? 3 : c.niche ? 1 : 2);
+  return CONTENT.filter((c) => !(other(c) && c.requires)).sort((a, b) => place(a) - place(b));
 }
 
 /** Where a locked content type can be sorted out. */
@@ -192,7 +197,7 @@ function Customise({ content, onBack, onCommitted, onOpen }: CustomiseProps) {
   const offers = content.id === 'brand-deal' ? activeContracts(state) : acceptedOffers(state);
   const kept = composerDraft(state.player.day, state.day.slotIndex);
   const resume = kept?.contentId === content.id ? kept : null;
-  const [options, setOptions] = useState<ComposerOptions>(() => resume?.options ?? { ...DEFAULT_OPTIONS, offerId: offers[0]?.id, boxId: content.id === 'unboxing' ? boxToFilm(state) ?? undefined : undefined, topic: content.options.includes('topic') ? topicsFor(content.niche ?? state.player.niche)[0] : undefined });
+  const [options, setOptions] = useState<ComposerOptions>(() => resume?.options ?? { ...DEFAULT_OPTIONS, offerId: offers[0]?.id, boxId: content.id === 'unboxing' ? boxToFilm(state) ?? undefined : undefined, topic: content.options.includes('topic') ? topicsFor(content.niche ?? state.player.niche, content.topics)[0] : undefined });
   const [spins, setSpins] = useState(0);
   const set = (change: Partial<ComposerOptions>) => setOptions((o) => ({ ...o, ...change }));
 

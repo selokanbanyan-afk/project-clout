@@ -53,7 +53,8 @@ export type Beat = {
   partner?: string | string[];
 };
 
-export type ClipId = 'dance' | 'workout' | 'outfit' | 'strut' | 'taste' | 'vlog' | 'unboxing' | 'prank' | 'gaming' | 'collab' | 'live';
+export type ClipId = 'dance' | 'workout' | 'outfit' | 'strut' | 'taste' | 'vlog' | 'unboxing' | 'prank' | 'gaming' | 'collab' | 'live'
+  | 'flip' | 'gown' | 'pie' | 'special' | 'speedrun' | 'boss' | 'packing' | 'tour' | 'keepy' | 'climb';
 
 export type Clip = {
   id: ClipId;
@@ -183,12 +184,116 @@ export const CLIPS: Record<ClipId, Clip> = {
     ],
     captions: ['live {at}! thank you for hanging out 🫶', 'live {at}', 'live {at}. the chat cannot handle me'],
   },
+  // Dec 26 (ADR-095): each niche's middle and high content.
+  flip: {
+    id: 'flip', name: 'Thrift flip',
+    beats: [
+      { s: 1.2, pose: 'hold', face: 'bored' },
+      { s: 1.4, pose: ['wipeA', 'wipeB'], face: 'calm', every: 0.25 },
+      { s: 0.7, pose: 'clap', face: 'hyped' },
+      { s: 1.4, pose: 'model', face: 'smug', swap: true, flash: true },
+      { s: 1, pose: 'hair_flip', face: 'wink' },
+    ],
+    captions: ['old clothes, second chance {at} ♻️', 'thrift flip {at}', '$4 and it beats your whole wardrobe {at}'],
+  },
+  gown: {
+    id: 'gown', name: 'Couture reveal',
+    beats: [
+      { s: 1.2, pose: 'over_shoulder', face: 'calm' },
+      { s: 0.8, pose: 'chin_up', face: 'smug' },
+      { s: 1.6, pose: 'model', face: 'happy', swap: true, flash: true },
+      { s: 1.2, pose: 'hair_flip', face: 'smile' },
+      { s: 1, pose: 'blow_kiss', face: 'kiss' },
+    ],
+    captions: ['every bead by hand, shown {at} 🤍', 'the gown, finally {at}', 'museum quality {at}. they can call me'],
+  },
+  pie: {
+    id: 'pie', name: 'Pie fight',
+    beats: [
+      { s: 1, pose: 'tray', face: 'smug' },
+      { s: 0.8, pose: 'point', face: 'silly' },
+      { s: 0.8, pose: 'jump', face: 'shocked', hop: 8, every: 0.3 },
+      { s: 1.4, pose: 'clap', face: ['silly', 'happy'], every: 0.25 },
+    ],
+    captions: ['pie fight {at}, everyone got one 🥧', 'pie fight {at}', 'grandma threw first {at}'],
+  },
+  special: {
+    id: 'special', name: 'Comedy special',
+    beats: [
+      { s: 1, pose: 'wave', face: 'happy' },
+      { s: 2, pose: 'vlog', face: ['smile', 'silly', 'happy', 'smug'], every: 0.2 },
+      { s: 0.8, pose: 'shrug', face: 'neutral' },
+      { s: 1.4, pose: 'salute', face: 'hyped' },
+    ],
+    captions: ['my first special, filmed {at} 🎤', 'the special, live {at}', 'an hour of jokes {at}. nobody is safe'],
+  },
+  speedrun: {
+    id: 'speedrun', name: 'Speedrun',
+    beats: [
+      { s: 1.4, pose: 'phone', face: 'neutral' },
+      { s: 1.2, pose: 'phone', face: ['shocked', 'angry'], every: 0.3 },
+      { s: 1.2, pose: 'fist_pump', face: 'hyped' },
+      { s: 0.8, pose: 'finger_guns', face: 'smug' },
+    ],
+    captions: ['new best time {at}, thank you chat 🏁', 'speedrun {at}', 'world record {at}. check the clock'],
+  },
+  boss: {
+    id: 'boss', name: 'Boss fight',
+    beats: [
+      { s: 1.2, pose: 'crossed', face: 'angry' },
+      { s: 1.2, pose: 'phone', face: ['shocked', 'angry'], every: 0.25 },
+      { s: 0.8, pose: 'jump', face: 'hyped', hop: 8, every: 0.3 },
+      { s: 1.4, pose: 'flex', face: 'smug' },
+    ],
+    captions: ['we beat it together {at} 💜', 'final boss down {at}', 'that boss {at}? too easy'],
+  },
+  packing: {
+    id: 'packing', name: 'Pack with me',
+    beats: [
+      { s: 1.2, pose: 'hold', face: 'smile' },
+      { s: 1.2, pose: 'think', face: 'neutral' },
+      { s: 1, pose: 'present', face: 'happy' },
+      { s: 1.2, pose: 'double_peace', face: 'hyped' },
+    ],
+    captions: ['pack with me {at} 🧳', 'one bag, packed {at}', 'you all pack wrong. watch, {at}'],
+  },
+  tour: {
+    id: 'tour', name: 'City in a day',
+    beats: [
+      { s: 1.4, pose: 'vlog', face: ['smile', 'happy'], every: 0.2, go: 0.6 },
+      { s: 0.9, pose: 'point', face: 'shocked' },
+      { s: 0.9, pose: 'selfie', face: 'happy' },
+      { s: 1.4, pose: 'vlog', face: ['happy', 'smile'], every: 0.2, go: 0.42 },
+      { s: 1, pose: 'peace', face: 'wink' },
+    ],
+    captions: ['the whole city in a day, last stop {at} 🗺️', 'city in a day {at}', 'did your holiday in one day {at}'],
+  },
+  keepy: {
+    id: 'keepy', name: 'Keepy-uppy',
+    beats: [
+      { s: 1, pose: 'hips', face: 'smug' },
+      { s: 2, pose: ['runA', 'runB'], face: 'hyped', every: 0.3, hop: 5 },
+      { s: 1.2, pose: 'cheer', face: 'happy' },
+    ],
+    captions: ['keepy-uppies {at}, count with me ⚽', 'keepy-uppy challenge {at}', 'bet you can’t do ten {at}'],
+  },
+  climb: {
+    id: 'climb', name: 'Summit climb',
+    beats: [
+      { s: 1, pose: 'stretch', face: 'calm' },
+      { s: 1.4, pose: ['stretch', 'cheer'], face: 'angry', every: 0.45 },
+      { s: 0.8, pose: 'power', face: 'hyped' },
+      { s: 1.4, pose: 'cheer', face: 'happy', flash: true },
+    ],
+    captions: ['we made it to the top, story {at} 🏔️', 'summit climb {at}', 'the mountain blinked first. me {at}'],
+  },
 };
 
 /** The action that made the post decides first (SD content actions; data/actions.ts ids). */
 const BY_ACTION: Record<string, ClipId> = {
   'outfit-transition': 'outfit', 'workout-challenge': 'workout', 'taste-test': 'taste', 'prank-video': 'prank',
   'game-clip': 'gaming', collab: 'collab', unboxing: 'unboxing', livestream: 'live',
+  'thrift-flip': 'flip', 'couture-reveal': 'gown', 'pie-fight': 'pie', 'comedy-special': 'special', 'speedrun': 'speedrun', 'boss-fight': 'boss', 'pack-with-me': 'packing', 'city-in-a-day': 'tour', 'keepy-uppy': 'keepy', 'summit-climb': 'climb',
 };
 
 /** What fits each place (places not listed: vlog, dance or strut). */

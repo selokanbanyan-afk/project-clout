@@ -337,7 +337,7 @@ function TopicPicture({ topic }: { topic: string }) {
 function TopicTray({ state, content, options, set }: TrayProps) {
   return (
     <Cards label="Topic" kind="tile" show="topic">
-      {topicsFor(content.niche ?? state.player.niche).map((t) => {
+      {topicsFor(content.niche ?? state.player.niche, content.topics).map((t) => {
         const heat = TOPIC_HEAT[t];
         return (
           <Card key={t} name={t} on={options.topic === t} onPick={() => set({ topic: t })} hot={trendTopic(state) === t ? `#${state.trend.tag}` : undefined}

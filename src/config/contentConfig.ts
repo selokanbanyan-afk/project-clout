@@ -94,6 +94,17 @@ export const EQUIPMENT_WEIGHTS: Record<string, { camera: number; lighting: numbe
   'prank-video': { camera: 0.35, lighting: 0.1, audio: 0.25, editing: 0.3 },
   'taste-test': { camera: 0.35, lighting: 0.2, audio: 0.2, editing: 0.25 },
   'workout-challenge': { camera: 0.35, lighting: 0.15, audio: 0.15, editing: 0.35 },
+  // Dec 26 (ADR-095). PLACEHOLDER splits.
+  'thrift-flip': { camera: 0.3, lighting: 0.2, audio: 0.1, editing: 0.4 },
+  'couture-reveal': { camera: 0.4, lighting: 0.35, audio: 0.05, editing: 0.2 },
+  'pie-fight': { camera: 0.35, lighting: 0.15, audio: 0.2, editing: 0.3 },
+  'comedy-special': { camera: 0.25, lighting: 0.25, audio: 0.4, editing: 0.1 },
+  'speedrun': { camera: 0.05, lighting: 0.1, audio: 0.3, editing: 0.55 },
+  'boss-fight': { camera: 0.05, lighting: 0.1, audio: 0.35, editing: 0.5 },
+  'pack-with-me': { camera: 0.35, lighting: 0.25, audio: 0.1, editing: 0.3 },
+  'city-in-a-day': { camera: 0.45, lighting: 0.1, audio: 0.1, editing: 0.35 },
+  'keepy-uppy': { camera: 0.4, lighting: 0.15, audio: 0.1, editing: 0.35 },
+  'summit-climb': { camera: 0.5, lighting: 0.1, audio: 0.15, editing: 0.25 },
 };
 
 // ── Trend compatibility (SD 2.5, 4.6, D-02, D-10) ──
@@ -103,7 +114,8 @@ export const EQUIPMENT_WEIGHTS: Record<string, { camera: number; lighting: numbe
  * which are photos). A post whose content type isn't listed never
  * rides the trend.
  */
-export const TREND_CONTENT: string[] = ['photo', 'short-video', 'gifted', 'outfit-transition', 'game-clip', 'prank-video', 'taste-test', 'workout-challenge'];
+export const TREND_CONTENT: string[] = ['photo', 'short-video', 'gifted', 'outfit-transition', 'game-clip', 'prank-video', 'taste-test', 'workout-challenge',
+  'thrift-flip', 'couture-reveal', 'pie-fight', 'comedy-special', 'speedrun', 'boss-fight', 'pack-with-me', 'city-in-a-day', 'keepy-uppy', 'summit-climb'];
 /**
  * How a trend match adds up (v0.5, decided Dec 15): the main tag (the outfit's style, or the
  * topic of a niche's own content action) 60%, the place 20%, the pose 20%. Replaces D-02.

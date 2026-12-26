@@ -959,3 +959,13 @@ Status values: **Accepted** (team agreed), **Proposed** (awaiting team agreement
 - **Path:** rimmed beads in the towel's colour with an arrowhead, over a place that dims while you aim. The first throws show the whole path; after five towels it is shorter.
 - **It grows:** baskets start to roll after four towels and swap colours twice, only while nothing is in the air. A gold towel counts double and fits any basket. The wrong basket costs half a towel.
 - **Checks:** tests, types and build; scripted players at the easiest and hardest level; looked at in the real game at desktop and phone width. Not yet tried by a person.
+
+## ADR-095: Every niche grows: two more content types each, ten new mini-games (v0.9)
+
+- **Status:** Accepted (Dec 26, 2026; the team chose all ten). Each niche had one content type of its own, open from day one, and nothing new after it.
+- **Now three each:** from the start, from Rising (10K, one slot) and from Influencer (100K, two slots). Influencer and not Celebrity, so testers reach them.
+- **The games** (`public/minigames-ct/`): Cut Along and Bead by Bead (Fashion), Pie Fight and Keep It Spinning (Comedy), Ice Run and Final Boss (Gaming), Pack It In and Grand Tour (Travel), Keepy-Uppy and Summit (Sport). The ones made at random (Ice Run, Pack It In, Grand Tour, Summit) are built so there is always a way.
+- **Wired like the first ones:** trends, topics (`ContentDef.topics` keeps only those that suit), equipment, a video clip with captions, five event cards each. No new saved data.
+- **The list:** Photo, then your own niche's three, then the rest. Of the other niches only their first is shown, locked.
+- **Placeholders:** the reward multipliers, equipment splits and event texts.
+- **Checks:** tests, types and build; scripted players of four kinds (good, average, mashing, idle), most at three difficulty levels; every game looked at in the real game on a phone. Not yet tried by a person.
