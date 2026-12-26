@@ -1,0 +1,54 @@
+# Writing guide
+
+How Clout Tycoon sounds, in English and Indonesian. Read this before changing any text.
+
+## How text works
+
+- `tx('English', 'Indonesian')` from `src/text/language.ts`: both languages side by side, wherever text is written. Change one, check the other.
+- `term('Morning')` from `src/text/terms.ts`: words the code also uses as ids. **Never translate the id**, only show it through `term()`.
+- `{tokens}` (`{rival}`, `{name}`, `{player.handle}`…) must survive in both languages. English may use `{rival.she}` / `{rival.his}`; Indonesian doesn't need them: write *dia* or *-nya*.
+- Mini-game package files are never edited; their text is swapped as they load (`src/data/minigameText.ts`).
+
+## Voices
+
+| Where | English | Indonesian |
+|---|---|---|
+| **Cutscenes, chapter cards** | Cinematic, second person, present tense. Short sentences, one image each. | *Kamu*, standard but warm. No slang in the narration. |
+| **Event cards** (narration) | Dry, observant, second person. The joke is in what happens, not in a comment about it. | *Kamu*, everyday spoken Indonesian. |
+| **Brian** | Kind, practical, a bit silly. Says the useful thing first, then maybe one joke. | **aku / kamu**, *nggak, udah, sama*. Never gue/lo. |
+| **Flaunt** (comments, captions, messages) | Real people typing: lowercase, uneven, specific, about *this* post. | **gue / lo**, real Indonesian internet: *wkwk, spill, gemes, kak, bestie, ngakak*. Localize the joke, don't translate it. |
+| **Royale** | Always performing. | Mixes English in, Jaksel style. |
+| **Characters in dialogue** | Each their own way of talking. A cashier isn't a fan. | Match age and role: *Mbak, Mas, Kak, Bu, Pak*. |
+| **Mini-games** | Quick and useful: the rule in one breath, feedback in a few words. | *Kamu*, short. |
+| **Buttons, menus, tooltips, toasts** | Plain. Say what happens. No jokes where the player needs an answer. | *Kamu*, short verbs: *Simpan, Beli, Tutup*. |
+
+## Rules
+
+1. **Clear first.** If the player must act on it, the instruction comes before the joke.
+2. **One joke per line**, and only if it's specific. Watch for these worn shapes: "X. Probably.", "X. Allegedly.", "Not X. Y.", "Technically.", "You will know.", three-item lists that end on a twist.
+3. **Comments must make sense under any post** unless they are picked for that post. Never mention a colour, garment or place the post may not have.
+4. **Comments aren't all jokes.** Real sections have short ones, typos, questions, people talking to each other, and someone who missed the point.
+5. **Funny, not cruel.** No jokes about bodies, race, religion or gender. No real people, brands or apps.
+6. **American spelling** in English (*favorite, color, mom, cozy*). A character may have their own slang.
+7. **No em dashes** in dialogue or posts. No semicolons on Flaunt.
+8. Keep each line about as long as the one it replaces. Indonesian runs longer: cut words, not meaning.
+
+## Glossary
+
+Kept in English in both languages: Studio, Action, Flaunt, Map, Team, Heat, Followers, Fans, Haters, Bot, Burnout, Feed, Inbox, Post, Livestream, Collab, Brand deal, Mini-game, Slot, Tier, Trend, Manual, Auto-post, the Van.
+
+| English | Indonesian | English | Indonesian |
+|---|---|---|---|
+| Automatic | Otomatis | Create | Buat |
+| Content | Konten | Jobs | Kerja |
+| Hangouts | Nongkrong | Specials | Spesial |
+| Goals | Target | Cash / Money | Uang |
+| Settings | Pengaturan | Profile | Profil |
+| Discover | Jelajahi | Offers | Tawaran |
+| Reduced rewards | Hasil berkurang | Moderate | Moderasi |
+| Next / Continue | Lanjut | Close / Cancel | Tutup / Batal |
+| Buy / Sell | Beli / Jual | Wear / Equip | Pakai |
+| Home | Rumah | Equipment | Peralatan |
+| Wholesome / Neutral / Spicy | Wholesome / Netral / Spicy | Reputation | Reputasi |
+| Bond | Kedekatan | Upkeep / living costs | Biaya rawat / biaya hidup |
+| Offline, rest, sleep | Istirahat, tidur | Tokens | Token |

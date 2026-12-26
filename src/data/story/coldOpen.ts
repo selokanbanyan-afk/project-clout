@@ -13,9 +13,11 @@
 // `backdrop` and `person` are for the plain StoryCard (the bridge and the
 // story cards in the tutorial); the cold open doesn't use them.
 //
-// SAFE TO EDIT: every text here is a PLACEHOLDER (the lead writes the story).
+// SAFE TO EDIT: any text (English first, then Indonesian). The lead owns the story.
 // The cutscene package may replace how these are shown (lead, Dec 18).
 // ─────────────────────────────────────────────────────────────
+
+import { tx } from '../../text/language';
 
 export type StoryBackdrop = { place: string; night: boolean; zoom?: 'wide' | 'close'; flash?: boolean } | 'post' | 'dark';
 
@@ -35,28 +37,44 @@ export type StoryCardDef = {
 
 export const COLD_OPEN: StoryCardDef[] = [
   { id: 'overboard-1', backdrop: 'dark',
-    text: '**The last night of winter.** Out on the water, the *Clout Nine* is lit up like a phone screen at 3 a.m. It\'s Royale\'s end-of-season party. Thirty million followers are watching.' },
+    text: tx(
+      '**The last night of winter.** The *Clout Nine* glows on black water like a phone at 3 a.m. Royale is closing the season with a party. Thirty million people are watching. None of them were invited.',
+      '**Malam terakhir musim dingin.** *Clout Nine* menyala di laut yang gelap, seperti layar HP jam 3 pagi. Royale menutup musim dengan pesta. Tiga puluh juta orang menonton. Tidak satu pun diundang.') },
   { id: 'overboard-2', backdrop: 'dark',
-    text: 'You\'re not a guest. You\'re a temp waiter, carrying a tower of champagne. Your phone is full of videos you\'ve never posted. *One day*, you tell yourself. Not tonight.' },
+    text: tx(
+      'Neither were you. You\'re the temp with the champagne tower. In your pocket, a phone full of videos you never posted. *One day*, you keep telling yourself. Tonight you carry glasses.',
+      'Kamu juga tidak. Kamu cuma pelayan harian yang membawa menara sampanye. Di sakumu ada HP penuh video yang tak pernah kamu posting. *Suatu hari nanti*, katamu terus. Malam ini, kamu bawa gelas dulu.') },
   { id: 'overboard-3', backdrop: 'dark', screen: ['live'],
-    text: 'Royale is live. Royale is *always* live. The chat is flying: *"MOTHER"*, *"who\'s the waiter lol"*. You step around the ring light, and your foot finds the livestream cable.' },
+    text: tx(
+      'Royale is live. Royale is *always* live. The chat flies past: *"MOTHER"*, *"drop the jacket link"*, *"who\'s the waiter lol"*. You step around the ring light. Your foot finds the cable.',
+      'Royale sedang live. Royale *selalu* live. Chat-nya ngebut: *"IBU NEGARA"*, *"spill jaketnya kak"*, *"pelayannya siapa wkwk"*. Kamu menghindari ring light. Kakimu malah ketemu kabelnya.') },
   { id: 'overboard-4', backdrop: 'dark', screen: ['live', 'boom'],
-    text: 'Thirty glasses of champagne. Most of it lands on Royale. The stream goes silent. Then Royale looks into the camera and smiles: ^^"Content!"^^' },
+    text: tx(
+      'Thirty glasses go up. Royale is where they come down. For one second, even the chat stops. Then Royale finds the camera, dripping, and smiles: ^^"Content!"^^',
+      'Tiga puluh gelas melayang. Mendaratnya di Royale. Satu detik penuh, chat pun ikut diam. Lalu Royale mencari kamera, basah kuyup, dan tersenyum: ^^"Konten!"^^') },
   { id: 'overboard-5', backdrop: 'dark',
-    text: 'Security doesn\'t even put down their drinks. You go over the rail. The water is very, very cold.' },
-  { id: 'overboard-6', backdrop: 'post', screen: ['phone'], post: { handle: '{rival.handle}', caption: 'yacht waiter gets YEETED 💀', views: '40M' },
-    text: '{rival} got it all on camera, and posted it first. ***yacht waiter gets YEETED 💀*** By morning: 40 million views. Top comment: *"LMFAOOO what an idiot!"* You\'re fired, unpaid, and your phone has a crack right across the middle.' },
+    text: tx(
+      'Security doesn\'t even put down their drinks. The rail goes by. Then the stars. Then the water, which is very, very cold.',
+      'Petugas keamanan bahkan tidak menaruh minumannya. Pagar kapal lewat. Lalu bintang-bintang. Lalu air laut, yang dinginnya bukan main.') },
+  { id: 'overboard-6', backdrop: 'post', screen: ['phone'], post: { handle: '{rival.handle}', caption: tx('yacht waiter gets YEETED 💀', 'pelayan yacht DILEMPAR ke laut 💀'), views: '40M' },
+    text: tx(
+      '{rival} filmed the whole thing, and posted it before you hit the dock. By morning: 40 million views. Top comment: *"LMFAOOO what an idiot"*. You\'re fired. You\'re unpaid. Your phone is cracked straight across, and still playing it.',
+      '{rival} merekam semuanya, dan mempostingnya sebelum kamu sampai dermaga. Paginya: 40 juta views. Komentar teratas: *"WKWKWK tolol banget"*. Kamu dipecat. Tidak dibayar. Layar HP-mu retak dari ujung ke ujung, dan videonya masih terputar.') },
   { id: 'overboard-7', backdrop: 'dark',
-    text: '3 a.m. on the dock. Soaked. Nowhere to go. Then a voice: *"…Bro?? It IS you. Good god, you\'re soaked. Come on, I\'ve got a spare room above a bakery. Smells amazing, floor\'s a bit warm."* It\'s Brian. You haven\'t talked in years.' },
+    text: tx(
+      '3 a.m. on the dock. Soaked, with nowhere to go. Then a voice you haven\'t heard in years: *"…Bro? It IS you. Okay. Come on, up. I\'ve got a spare room over a bakery. It smells amazing and nobody there has a yacht."* It\'s Brian.',
+      'Jam 3 pagi di dermaga. Basah kuyup, tanpa tujuan. Lalu suara yang sudah bertahun-tahun tidak kamu dengar: *"…Lho? Ini beneran KAMU? Oke. Ayo, bangun. Aku punya kamar kosong di atas toko roti. Wanginya enak, dan di sana nggak ada yang punya yacht."* Itu Brian.') },
 ];
 
 /** After card 7: the title card, then the creator. */
-/** The title line is "small: big" ("But first:" over "who are you?"). */
-export const WHO_ARE_YOU: StoryCardDef = { id: 'who-are-you', backdrop: 'dark', text: 'But first: who are you?', button: 'Create your character' };
+/** The title line is "small: big" ("But first:" over "who are you?"). Keep the colon. */
+export const WHO_ARE_YOU: StoryCardDef = { id: 'who-are-you', backdrop: 'dark', text: tx('But first: who are you?', 'Tapi sebelum itu: siapa kamu?'), button: tx('Create your character', 'Buat karaktermu') };
 
 /** After Start Day 1, over the Studio. Its button starts D1-1. */
 export const BRIDGE: StoryCardDef = {
   id: 'bridge', backdrop: { place: 'home', night: false },
-  text: '**Spring 1, year 1.** You wake up in Brian\'s spare room. The radiator clanks. Downstairs, someone is already making bread. Your phone buzzes. Then it buzzes again. Then it doesn\'t stop.',
-  button: 'Check phone',
+  text: tx(
+    '**Spring 1, year 1.** Brian\'s spare room. The radiator clanks. Downstairs, someone is already making bread. On the nightstand your phone buzzes. Then it buzzes again. Then it doesn\'t stop.',
+    '**Musim Semi 1, tahun 1.** Kamar kosong di tempat Brian. Pemanas ruangan berkelontang. Di bawah, sudah ada yang membuat roti. Di meja samping kasur, HP-mu bergetar. Lalu bergetar lagi. Lalu tidak berhenti.'),
+  button: tx('Check phone', 'Lihat HP'),
 };

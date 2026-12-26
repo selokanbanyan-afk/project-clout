@@ -12,11 +12,13 @@
 // Faces are rig expressions (data/character.ts EXPRESSIONS); unset = 'smile'.
 // Tokens: {player.handle}, {rival}, {rival.handle}, {player.she}…, {yacht}.
 //
-// SAFE TO EDIT: every line is a PLACEHOLDER (the lead writes Brian).
+// SAFE TO EDIT: any line (English first, then Indonesian; Brian says aku/kamu).
 // One line per stop: a step with several pointer targets gives each its own
 // tip (`at`), so Brian never repeats himself as the player moves on.
 // Ids, `done` and `pointer` are read by code: change them with the developer.
 // ─────────────────────────────────────────────────────────────
+
+import { tx } from '../../text/language';
 
 export type TutorialStepId =
   | 'd1.wake' | 'd1.action' | 'd1.firstPost' | 'd1.composer' | 'd1.minigame' | 'd1.flaunt' | 'd1.reading'
@@ -46,174 +48,174 @@ export type TutorialStep = {
 export const TUTORIAL_STEPS: TutorialStep[] = [
   // ── Day 1 ──
   {
-    id: 'd1.wake', day: 1, title: 'Wake up', done: 'reply',
+    id: 'd1.wake', day: 1, title: tx('Wake up', 'Bangun'), done: 'reply',
     lines: [
-      { text: 'Good god, what the heck happened?? I was chilling and saw that crazy clip of you. Are you good bro??', face: 'shocked' },
-      { text: 'Don\'t open the comments. …you opened the comments.', face: 'pout' },
-      { text: '40 MILLION views. 40 million people know your face and not your name. Iconic. Terrible, but iconic.' },
-      { text: 'And the one who posted it? {rival.handle}. Made 10K followers off your swim.', face: 'bored' },
-      { text: 'So here\'s the plan: we make them watch something YOU made. Comeback tour starts now.', face: 'happy' },
+      { text: tx('You\'re awake! You slept for eleven hours. I checked you were breathing. Twice.', 'Akhirnya bangun! Kamu tidur sebelas jam. Aku sampai ngecek kamu masih napas. Dua kali.'), face: 'shocked' },
+      { text: tx('Whatever you do, don\'t read the comments. …You\'re reading the comments.', 'Pokoknya jangan baca komentarnya. …Kamu lagi baca komentarnya, ya.'), face: 'pout' },
+      { text: tx('Okay, so: 40 million views. Everybody knows your face. Nobody knows your name.', 'Oke, jadi gini: 40 juta views. Semua orang kenal wajahmu. Nggak ada yang tahu namamu.') },
+      { text: tx('{rival.handle} does, and didn\'t tag you. Got 10K new followers off your swim, too.', '{rival.handle} tahu, tapi nggak nge-tag kamu. Malah dapat 10K followers baru dari acara renangmu.'), face: 'bored' },
+      { text: tx('So let\'s give people something YOU made. You\'ve got years of ideas on that phone. Start today?', 'Makanya, ayo kasih mereka sesuatu yang KAMU bikin. Ide di HP itu udah numpuk bertahun-tahun. Mulai hari ini?'), face: 'happy' },
     ],
-    skippedFirst: { text: 'Morning, sunshine. Quick recap since you were half drowned: Royale\'s yacht, the champagne, you, over the rail. Someone filmed it.' },
-    replies: [{ id: 'go', label: 'Let\'s do it.' }, { id: 'sleep', label: 'Can I go back to sleep?', answer: 'Absolutely not. Up. UP.' }],
+    skippedFirst: { text: tx('Morning, sunshine. Quick recap: Royale\'s yacht, champagne everywhere, you over the rail. Someone filmed it.', 'Pagi! Rangkuman singkat: yacht-nya Royale, sampanye di mana-mana, kamu terbang lewat pagar. Dan ada yang ngerekam.') },
+    replies: [{ id: 'go', label: tx('Let\'s do it.', 'Ayo mulai.') }, { id: 'sleep', label: tx('Can I go back to sleep?', 'Boleh tidur lagi nggak?'), answer: tx('You can sleep tonight. There\'s warm bread down here. Up!', 'Tidurnya nanti malam. Di bawah ada roti hangat. Ayo, bangun!') }],
   },
   {
-    id: 'd1.action', day: 1, title: 'Your day', done: 'open:action', pointer: ['nav.action'],
-    lines: [{ text: 'Every day has four slots: Morning, Afternoon, Evening, Night. Everything you do eats one. Hit Action.' }],
+    id: 'd1.action', day: 1, title: tx('Your day', 'Harimu'), done: 'open:action', pointer: ['nav.action'],
+    lines: [{ text: tx('You get four slots a day: morning, afternoon, evening, night. Almost everything costs one. Open Action, let\'s spend the first.', 'Sehari kamu punya empat slot: pagi, siang, sore, malam. Hampir semua kegiatan makan satu. Buka Action, kita pakai yang pertama.') }],
   },
   {
-    id: 'd1.firstPost', day: 1, title: 'Your first post', done: 'open:composer', pointer: ['action.content.photo'],
-    lines: [{ text: 'Content makes posts. Posts make followers. Start with a Photo, it\'s one slot.' }],
-    tips: [{ at: 'action.content.photo', text: 'Photo. Tap it. Trust the process.' }],
+    id: 'd1.firstPost', day: 1, title: tx('Your first post', 'Post pertamamu'), done: 'open:composer', pointer: ['action.content.photo'],
+    lines: [{ text: tx('Content is how you get followers. A Photo is the easiest way in, and it only takes one slot.', 'Followers datangnya dari konten. Paling gampang mulai dari Foto, cuma makan satu slot.') }],
+    tips: [{ at: 'action.content.photo', text: tx('This one. Tap Photo to set it up.', 'Yang ini. Ketuk Foto buat mulai.') }],
   },
   {
-    id: 'd1.composer', day: 1, title: 'Making a post', done: 'create',
+    id: 'd1.composer', day: 1, title: tx('Making a post', 'Bikin post'), done: 'create',
     pointer: ['composer.place', 'composer.pose', 'composer.face', 'composer.tone', 'composer.create'],
     lines: [],
     tips: [
-      { at: 'composer.place', text: 'Where you shoot changes who sees it. Home\'s fine. The bakery smell is free branding.' },
-      { at: 'composer.pose', text: 'Click again for another pose from the same family. Find your angle.' },
-      { at: 'composer.face', text: 'Pick a face. Not the drowning one.' },
-      { at: 'composer.tone', text: 'Wholesome, neutral or spicy. Spicy goes further… and brings the haters.' },
-      { at: 'composer.create', text: 'Happy? Smash Create.' },
+      { at: 'composer.place', text: tx('Pick where you shoot. It changes who sees the post. Home is fine for a first one.', 'Pilih tempat fotonya. Ini ngaruh ke siapa yang lihat. Buat yang pertama, di rumah aja cukup.') },
+      { at: 'composer.pose', text: tx('Pick a pose. Tap it again to see another version.', 'Pilih pose. Ketuk lagi buat lihat versi lainnya.') },
+      { at: 'composer.face', text: tx('Now a face. Any face. They\'ve only seen you screaming.', 'Sekarang ekspresinya. Bebas. Selama ini mereka cuma lihat kamu teriak.') },
+      { at: 'composer.tone', text: tx('Wholesome is safe. Spicy spreads further, but brings haters with it.', 'Wholesome itu aman. Spicy nyebarnya lebih jauh, tapi haters-nya ikut datang.') },
+      { at: 'composer.create', text: tx('Looks good to me. Hit Create.', 'Udah bagus kok. Tekan Buat.') },
     ],
   },
   {
-    id: 'd1.minigame', day: 1, title: 'The mini-game', done: 'result',
-    lines: [{ text: 'Mini-game! Tap when it lines up. You can\'t fail, you just do better or worse. Like life.' }],
-    after: [{ text: 'Stars = how well it went. Auto-post skips the game for a bit less. No judgement. Some judgement.' }],
+    id: 'd1.minigame', day: 1, title: tx('The mini-game', 'Mini-game'), done: 'result',
+    lines: [{ text: tx('Your turn. Read the rule, then play. You can\'t fail, a better round just earns more.', 'Giliranmu. Baca aturannya, terus main. Nggak bisa gagal kok, main bagus cuma bikin hasilnya lebih banyak.') }],
+    after: [{ text: tx('Stars show how well you did. In a hurry? Auto-post skips the game, but earns less.', 'Bintang nunjukin seberapa bagus mainmu. Lagi buru-buru? Auto-post ngelewatin game-nya, tapi hasilnya lebih sedikit.') }],
   },
   {
-    id: 'd1.flaunt', day: 1, title: 'It\'s up', done: 'open:flaunt', pointer: ['nav.flaunt'],
-    lines: [{ text: 'IT\'S UP. Go look! I liked it first, obviously. Day one fan.', face: 'delighted' }],
+    id: 'd1.flaunt', day: 1, title: tx('It\'s up', 'Udah naik'), done: 'open:flaunt', pointer: ['nav.flaunt'],
+    lines: [{ text: tx('It\'s UP! Go look, it\'s on Flaunt. The first like is me. The second is my work phone.', 'Udah NAIK! Lihat deh di Flaunt. Like pertama itu aku. Yang kedua HP kerjaku.'), face: 'delighted' }],
   },
   {
-    id: 'd1.reading', day: 1, title: 'Reading Flaunt', done: 'close:flaunt', pointer: ['status.followers', 'panel.close'],
-    lines: [{ text: 'Fans, haters and bots. You\'ll sort them out tonight.' }],
+    id: 'd1.reading', day: 1, title: tx('Reading Flaunt', 'Baca Flaunt'), done: 'close:flaunt', pointer: ['status.followers', 'panel.close'],
+    lines: [{ text: tx('Three kinds of people comment: fans, haters and bots. You\'ll deal with them tonight.', 'Yang komentar ada tiga jenis: fans, haters, sama bot. Kita urus mereka nanti malam.') }],
     tips: [
-      { at: 'status.followers', text: 'Followers: the big number. The one we\'re feeding.' },
-      { at: 'panel.close', text: 'Seen enough? Close Flaunt up here.' },
+      { at: 'status.followers', text: tx('Your followers. Fans and haters both count, so it\'s never all good news.', 'Ini followers-mu. Fans dan haters sama-sama dihitung, jadi jangan senang dulu.') },
+      { at: 'panel.close', text: tx('Seen enough? Close Flaunt up here.', 'Udah puas lihatnya? Tutup Flaunt di sini.') },
     ],
   },
   {
-    id: 'd1.job', day: 1, title: 'Your first job', done: 'job', pointer: ['nav.action', 'action.tab.jobs', 'action.job.first'],
+    id: 'd1.job', day: 1, title: tx('Your first job', 'Kerja pertamamu'), done: 'job', pointer: ['nav.action', 'action.tab.jobs', 'action.job.first'],
     lines: [
-      { text: 'Rent\'s free, I\'m not charging you. Food though? Food costs money.' },
-      { text: 'Living costs come out every slot. Jobs pay. Posts mostly don\'t. Yet.' },
+      { text: tx('You\'re not paying me rent, so don\'t ask. But food and the bus still cost money, every slot.', 'Soal sewa, nggak usah bayar, jangan dibahas. Tapi makan sama ongkos tetap keluar uang, tiap slot.') },
+      { text: tx('Posts don\'t pay much yet. A shift does. Let\'s find you one.', 'Post belum banyak hasilin uang. Kerja iya. Yuk, cari shift.') },
     ],
     tips: [
-      { at: 'nav.action', text: 'Back to Action. We\'re getting you paid.' },
-      { at: 'action.tab.jobs', text: 'Jobs tab. Not the temp agency though. You\'re… not on their list anymore.' },
-      { at: 'action.job.first', text: 'Manual plays a mini-game and pays a bit more. Automatic is quick.' },
+      { at: 'nav.action', text: tx('Back to Action.', 'Balik ke Action.') },
+      { at: 'action.tab.jobs', text: tx('Jobs are in here. I took the yacht agency off the list for you.', 'Kerjaan ada di sini. Agensi yacht-nya udah aku coret dari daftar.') },
+      { at: 'action.job.first', text: tx('Manual plays a mini-game and pays more. Automatic is quicker and pays less.', 'Manual itu main mini-game, bayarannya lebih besar. Otomatis lebih cepat, tapi lebih kecil.') },
     ],
   },
   {
-    id: 'd1.card', day: 1, title: 'A story card', done: 'card',
+    id: 'd1.card', day: 1, title: tx('A story card', 'Kartu cerita'), done: 'card',
     lines: [],
-    tips: [{ text: 'Shift\'s done. Something always happens after one. Keep going.' }],
-    after: [{ text: 'That\'s a story card. Stuff like that pops up between actions. Two or three choices, and the arrows show which way things go.' }],
+    tips: [{ text: tx('Shift\'s over! Keep going, someone wants a word with you.', 'Shift selesai! Lanjut, ada yang mau ngomong sama kamu.') }],
+    after: [{ text: tx('Things like that happen between actions. The arrows show what each choice pushes up or down.', 'Kejadian kayak tadi muncul di sela-sela kegiatan. Panahnya nunjukin tiap pilihan bikin apa yang naik atau turun.') }],
   },
   {
-    id: 'd1.free', day: 1, title: 'A free slot', done: 'slot',
-    lines: [{ text: 'This slot\'s all yours. Post again, nap, whatever. I\'m not your mom.' }],
+    id: 'd1.free', day: 1, title: tx('A free slot', 'Slot bebas'), done: 'slot',
+    lines: [{ text: tx('This slot is yours. Post again, take another shift, or just rest. All fair choices.', 'Slot ini bebas. Mau posting lagi, ambil shift lagi, atau istirahat juga boleh.') }],
   },
   {
-    id: 'd1.night', day: 1, title: 'Night', done: 'moderated', pointer: ['day.moderate'],
+    id: 'd1.night', day: 1, title: tx('Night', 'Malam'), done: 'moderated', pointer: ['day.moderate'],
     lines: [
-      { text: 'Night. Comments pile up while you sleep. It\'s a whole thing.' },
-      { text: 'Moderate = block the haters, reply to the fans, like the nice ones. Keeps Heat down.' },
+      { text: tx('Last thing before bed: your comments. Leave them alone and things get heated.', 'Satu lagi sebelum tidur: komentarmu. Kalau dibiarin, suasananya bisa panas.') },
+      { text: tx('Like the fans. Reply to the critics, some come around. Block the bots, they never do.', 'Fans, kasih like. Yang ngritik, balas, kadang mereka luluh. Bot, blokir aja, nggak bakal luluh.') },
     ],
-    tips: [{ at: 'day.moderate', text: 'Moderate\'s here. Auto does it for less. Skip it and the haters multiply.' }],
+    tips: [{ at: 'day.moderate', text: tx('Moderate is here. Automatic works too, it just does less.', 'Moderasi di sini. Otomatis juga bisa, cuma hasilnya lebih sedikit.') }],
   },
   {
-    id: 'd1.tally', day: 1, title: 'The tally', done: 'day',
+    id: 'd1.tally', day: 1, title: tx('The tally', 'Rekap hari ini'), done: 'day',
     lines: [],
     tips: [
-      { at: 'tally.followers', text: 'The number that matters.' },
-      { at: 'tally.cash', text: 'Money in, minus living costs. Stay above zero. Please.' },
-      { at: 'tally.heat', text: 'How much people are talking. Too much = trouble.' },
+      { at: 'tally.followers', text: tx('Everyone you gained and lost today.', 'Semua yang datang dan pergi hari ini.') },
+      { at: 'tally.cash', text: tx('What you earned, minus what the day cost you. Keep it above zero.', 'Pendapatanmu, dikurangi biaya hidup hari ini. Jangan sampai minus.') },
+      { at: 'tally.heat', text: tx('Heat is how much trouble you\'re in. High Heat makes bad things likelier.', 'Heat itu seberapa gawat situasimu. Makin tinggi, makin gampang kena masalah.') },
     ],
-    after: [{ text: 'Proud of you, fr. Sleep. Tomorrow we make you look less like a drowned waiter.', face: 'happy' }],
+    after: [{ text: tx('One day, one post, zero yachts. I\'m proud of you. Sleep, I\'ll find you something dry to wear.', 'Satu hari, satu post, nol yacht. Aku bangga. Tidur sana, aku cariin baju yang kering.'), face: 'happy' }],
   },
 
   // ── Day 2: the things that cost no slots ──
   {
-    id: 'd2.goals', day: 2, title: 'Goals', done: 'close:goals', pointer: ['status.goals', 'panel.close'],
-    lines: [{ text: 'Morning!! New thing: we have goals now. Very responsible of us.', face: 'happy' }],
+    id: 'd2.goals', day: 2, title: tx('Goals', 'Target'), done: 'close:goals', pointer: ['status.goals', 'panel.close'],
+    lines: [{ text: tx('Morning! I made us a list of goals. Half of mine were just \'breakfast\'.', 'Pagi! Aku bikin daftar target buat kita. Setengahnya ternyata cuma \'sarapan\'.'), face: 'happy' }],
     tips: [
-      { at: 'status.goals', text: 'Goals, up top. There\'s always a few to chase.' },
-      { at: 'panel.close', text: 'Got it? Close it, let\'s move.' },
+      { at: 'status.goals', text: tx('Goals are up here. Finish one and you get a reward.', 'Target ada di atas sini. Tiap selesai satu, ada hadiahnya.') },
+      { at: 'panel.close', text: tx('Pick one you like, then close this.', 'Pilih satu yang kamu suka, terus tutup.') },
     ],
   },
   {
-    id: 'd2.gift', day: 2, title: 'A gift', done: 'giftWorn', pointer: ['studio.character', 'style.gift.slot', 'style.gift'],
+    id: 'd2.gift', day: 2, title: tx('A gift', 'Hadiah'), done: 'giftWorn', pointer: ['studio.character', 'style.gift.slot', 'style.gift'],
     lines: [
-      { text: 'Also. I got you something from the thrift shop.' },
-      { text: 'It\'s not cursed. Probably.', face: 'smug' },
+      { text: tx('I promised you something dry. Went to the thrift shop before work.', 'Aku kan janji cariin baju kering. Tadi mampir ke toko thrift sebelum kerja.') },
+      { text: tx('It was this or a T-shirt that said WORLD\'S BEST SAILOR.', 'Pilihannya ini, atau kaus tulisan PELAUT TERBAIK SEDUNIA.'), face: 'smug' },
     ],
     tips: [
-      { at: 'studio.character', text: 'Tap yourself to change. Yes, you.' },
-      { at: 'style.gift.slot', text: 'This one. Open it.' },
-      { at: 'style.gift', text: 'THERE it is. Put it on.' },
-      { at: 'style.wardrobe', text: 'Everything you own lives here. Buying happens at the shops.' },
+      { at: 'studio.character', text: tx('Tap yourself to change clothes.', 'Ketuk karaktermu buat ganti baju.') },
+      { at: 'style.gift.slot', text: tx('It\'s in this one. Open it.', 'Ada di bagian ini. Buka.') },
+      { at: 'style.gift', text: tx('There it is. Try it on!', 'Nah, itu dia. Coba pakai!') },
+      { at: 'style.wardrobe', text: tx('Everything you own is kept here. New clothes come from the shops.', 'Semua bajumu ada di sini. Kalau mau yang baru, beli di toko.') },
     ],
   },
   {
-    id: 'd2.map', day: 2, title: 'The Map', done: 'close:store:clothing', pointer: ['nav.map', 'map.clothing'],
-    lines: [{ text: 'Shops are on the Map. Just look, you don\'t have to buy anything.' }],
+    id: 'd2.map', day: 2, title: tx('The Map', 'Map'), done: 'close:store:clothing', pointer: ['nav.map', 'map.clothing'],
+    lines: [{ text: tx('Want to see the shops? Looking around is free and doesn\'t use a slot.', 'Mau lihat-lihat toko? Gratis, dan nggak makan slot.') }],
     tips: [
-      { at: 'nav.map', text: 'Map. Bottom bar.' },
-      { at: 'map.clothing', text: 'Clothing store. Window shopping is free.' },
-      { at: 'store.grades', text: 'Basic, Trendy, Designer… Designer is for later. MUCH later.' },
+      { at: 'nav.map', text: tx('The Map is down here.', 'Map ada di bawah sini.') },
+      { at: 'map.clothing', text: tx('Let\'s try the clothing store.', 'Coba masuk ke toko baju.') },
+      { at: 'store.grades', text: tx('Better grades make better posts, and cost a lot more. Basic is fine for now.', 'Makin tinggi kelasnya, makin bagus post-mu, makin mahal juga. Sekarang Basic dulu aja.') },
     ],
   },
   {
-    id: 'd2.follow', day: 2, title: 'Following people', done: 'follow2', pointer: ['nav.flaunt', 'flaunt.tab.discover', 'flaunt.follow'],
+    id: 'd2.follow', day: 2, title: tx('Following people', 'Follow orang'), done: 'follow2', pointer: ['nav.flaunt', 'flaunt.tab.discover', 'flaunt.follow'],
     lines: [
-      { text: 'Last thing: people. Follow a couple of creators.' },
-      { text: 'Follow someone and they might follow back. Follow each other = mutuals, and mutuals like each other\'s posts.' },
+      { text: tx('One more thing. You can\'t do this with only me liking your posts.', 'Satu lagi. Nggak bisa kalau yang nge-like post-mu cuma aku.') },
+      { text: tx('Follow two creators. If they follow back you\'re mutuals, and mutuals like each other\'s posts.', 'Follow dua kreator. Kalau mereka follow balik, kalian jadi mutual, dan mutual saling nge-like.') },
     ],
     tips: [
-      { at: 'nav.flaunt', text: 'Open Flaunt.' },
-      { at: 'flaunt.tab.discover', text: 'Discover tab.' },
-      { at: 'flaunt.follow', text: 'Try these two. They\'re nice. Mostly.' },
+      { at: 'nav.flaunt', text: tx('Open Flaunt.', 'Buka Flaunt.') },
+      { at: 'flaunt.tab.discover', text: tx('New people are under Discover.', 'Orang baru ada di Jelajahi.') },
+      { at: 'flaunt.follow', text: tx('These two are nice. One of them will tell you about protein.', 'Dua orang ini baik. Yang satu pasti bakal bahas protein.') },
     ],
   },
   {
-    id: 'd2.free', day: 2, title: 'Your day', done: 'tally',
-    lines: [{ text: 'That\'s it for today. Slots are yours. Go wild (responsibly).' }],
+    id: 'd2.free', day: 2, title: tx('Your day', 'Harimu'), done: 'tally',
+    lines: [{ text: tx('That\'s all I had. The rest of today is yours. I\'ve got a shift.', 'Dari aku segitu dulu. Sisa hari ini terserah kamu. Aku ada shift.') }],
   },
   {
-    id: 'd2.invite', day: 2, title: 'An invite', done: 'inviteReply', pointer: ['nav.flaunt', 'flaunt.tab.inbox', 'inbox.reply'],
+    id: 'd2.invite', day: 2, title: tx('An invite', 'Ajakan'), done: 'inviteReply', pointer: ['nav.flaunt', 'flaunt.tab.inbox', 'inbox.reply'],
     lines: [],
     tips: [
-      { at: 'nav.flaunt', text: 'I sent you something 👀 Open Flaunt.' },
-      { at: 'flaunt.tab.inbox', text: 'Inbox. Right there.' },
-      { at: 'inbox.reply', text: 'Say yes. I mean, you can say no. Say yes.' },
+      { at: 'nav.flaunt', text: tx('I sent you a message 👀 It\'s on Flaunt.', 'Aku kirim pesan 👀 Cek di Flaunt.') },
+      { at: 'flaunt.tab.inbox', text: tx('Messages land in your Inbox.', 'Pesan masuknya ke Inbox.') },
+      { at: 'inbox.reply', text: tx('Pick an answer. You can say no, I\'ll only sulk a little.', 'Pilih jawabannya. Boleh nolak kok, paling aku ngambek dikit.') },
     ],
   },
 
   // ── Day 3: hangouts, then let go ──
   {
-    id: 'd3.hangout', day: 3, title: 'Hanging out', done: 'hangout', pointer: ['nav.action', 'action.tab.hangouts', 'action.hangout.booked'],
-    lines: [{ text: 'Hangouts: a slot with someone. No followers, it\'s life, not content. Bonds go up, Burnout goes down.' }],
+    id: 'd3.hangout', day: 3, title: tx('Hanging out', 'Nongkrong'), done: 'hangout', pointer: ['nav.action', 'action.tab.hangouts', 'action.hangout.booked'],
+    lines: [{ text: tx('Park day! A hangout takes a slot and earns no followers. It lowers Burnout and brings people closer.', 'Hari ini ke taman! Nongkrong makan satu slot dan nggak nambah followers. Tapi Burnout turun, dan kita makin dekat.') }],
     tips: [
-      { at: 'nav.action', text: 'Action again.' },
-      { at: 'action.tab.hangouts', text: 'Hangouts tab.' },
-      { at: 'action.hangout.booked', text: 'That\'s us! Park walk. Pastries are on me.' },
+      { at: 'nav.action', text: tx('It\'s under Action.', 'Adanya di Action.') },
+      { at: 'action.tab.hangouts', text: tx('Then Hangouts.', 'Terus Nongkrong.') },
+      { at: 'action.hangout.booked', text: tx('That\'s us! I have pastries. I may have started without you.', 'Itu kita! Aku bawa kue. Mungkin udah aku makan duluan sebagian.') },
     ],
-    after: [{ text: 'See? Not everything has to be a post.', face: 'happy' }],
+    after: [{ text: tx('You didn\'t check your phone once. I counted.', 'Kamu nggak ngecek HP sama sekali. Aku hitung, lho.'), face: 'happy' }],
   },
   {
-    id: 'd3.notBooked', day: 3, title: 'Hanging out', done: 'open:hangouts',
-    lines: [{ text: 'Hangouts: a slot with someone. No followers, it\'s life, not content. Bonds go up, Burnout goes down.' }],
+    id: 'd3.notBooked', day: 3, title: tx('Hanging out', 'Nongkrong'), done: 'open:hangouts',
+    lines: [{ text: tx('When you want a break, try Hangouts. No followers, but Burnout drops and you get closer to someone.', 'Kalau butuh istirahat, coba Nongkrong. Nggak nambah followers, tapi Burnout turun dan kamu makin dekat sama orang.') }],
   },
   {
-    id: 'd3.letGo', day: 3, title: 'On your own', done: 'run',
-    lines: [{ text: 'Alright. I\'ll stop hovering. You know where to find me (the kitchen).' }],
+    id: 'd3.letGo', day: 3, title: tx('On your own', 'Jalan sendiri'), done: 'run',
+    lines: [{ text: tx('You know everything I know now. If you need me, I\'m downstairs, near the bread.', 'Sekarang kamu udah tahu semua yang aku tahu. Kalau butuh apa-apa, aku di bawah, dekat roti.') }],
   },
   {
-    id: 'd3.chapter', day: 3, title: 'Chapter 1', done: 'chapter',
+    id: 'd3.chapter', day: 3, title: tx('Chapter 1', 'Bab 1'), done: 'chapter',
     lines: [],
   },
 ];
@@ -225,21 +227,21 @@ export function findTutorialStep(id: string): TutorialStep | undefined {
 /** Brian's invite at the end of day 2 (D2-6): a park walk on day 3. */
 export const TUTORIAL_INVITE = {
   spot: 'park',
-  text: 'park walk tomorrow? free. you need air that isn\'t seawater lol',
+  text: tx('park walk tomorrow? it\'s free and there\'s no water deeper than a duck', 'besok jalan ke taman yuk? gratis, dan airnya cuma sedalam bebek'),
   replies: [
-    { id: 'in', label: 'I\'m in', answer: 'yay. bring your appetite, i\'m bringing pastries', book: true },
-    { id: 'notTomorrow', label: 'Not tomorrow', answer: 'Fine. More pastries for me.' },
+    { id: 'in', label: tx('I\'m in', 'Ikut!'), answer: tx('YES. come hungry, i\'m bringing pastries', 'ASIK. jangan makan dulu, aku bawa kue'), book: true },
+    { id: 'notTomorrow', label: tx('Not tomorrow', 'Jangan besok'), answer: tx('ok! offer stays open. the pastries don\'t, i\'m eating those', 'oke! ajakannya tetap berlaku. kuenya nggak, itu aku makan') },
   ],
 };
 
 /** The scripted first comments on the player's first post (D1-6); they replace the first generated ones. */
 export const FIRST_POST_COMMENTS = [
-  { author: '@just.a.stranger', kind: 'fan' as const, text: 'WAIT is this {yacht}?? 😭😭' },
-  { author: '@grow.fast.now', kind: 'bot' as const, text: '10K followers, check bio' },
+  { author: '@just.a.stranger', kind: 'fan' as const, text: tx('WAIT is this {yacht}?? 😭😭', 'BENTAR ini {yacht} bukan sih?? 😭😭') },
+  { author: '@grow.fast.now', kind: 'bot' as const, text: tx('10K followers, check bio', '10K followers murah kak, cek bio') },
 ];
 
 /** The day-2 gift (D2-2, decision 6): one Basic piece for each body, "from the thrift shop". PLACEHOLDER picks. */
 export const TUTORIAL_GIFT: Record<string, string> = { feminine: 'sundress', masculine: 'cardigan-vest', neutral: 'hoodie' };
 
 /** {yacht} by body (decision 7: "Yacht Kid" is a placeholder; the lead names it). */
-export const YACHT_NAME: Record<string, string> = { masculine: 'Yacht Guy', feminine: 'Yacht Girl', neutral: 'Yacht Kid' };
+export const YACHT_NAME: Record<string, string> = { masculine: tx('Yacht Guy', 'Cowok Yacht'), feminine: tx('Yacht Girl', 'Cewek Yacht'), neutral: tx('Yacht Kid', 'Bocah Yacht') };

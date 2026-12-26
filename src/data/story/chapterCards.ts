@@ -1,10 +1,15 @@
 // Chapter cards (M13, plan D3-3): Chapter 1's card after day 3's tally. Text only.
 // {memory} is one line from what happened; {followers} is the player's follower count.
-// SAFE TO EDIT: PLACEHOLDER text.
+// SAFE TO EDIT: any line (English first, then Indonesian).
+
+import { tx } from '../../text/language';
 
 export const CHAPTER_1 = {
-  title: 'Chapter 1 · Day One',
-  memory: { ownedTheMeme: 'You signed the receipt.', saidNo: 'You said no. Fair.' },
-  line: '40 million people know your face. {followers} know your name.',
-  button: 'Day 4',
+  title: tx('Chapter 1 · Day One', 'Bab 1 · Hari Pertama'),
+  memory: {
+    ownedTheMeme: tx('You signed the receipt.', 'Kamu tanda tangani struknya.'),
+    saidNo: tx('You said no, and meant it.', 'Kamu bilang tidak, dan kamu serius.'),
+  },
+  line: tx('40 million people know your face. {followers} know your name.', '40 juta orang kenal wajahmu. {followers} orang tahu namamu.'),
+  button: tx('Day 4', 'Hari 4'),
 };

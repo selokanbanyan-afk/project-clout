@@ -1,6 +1,6 @@
 // ─────────────────────────────────────────────────────────────
 // SETTINGS (M9 scope, decided Dec 15): exactly these rows, in order:
-//   Save and load · New game · Appearance · Background motion
+//   Save and load · New game · Language · Appearance · Background motion
 // then, below a divider, PROTOTYPE TOOLS: shortcuts
 // to moments that are slow to reach by playing (events, tier-ups,
 // Summer 1 for pets, debt, Heat bands). Not game features.
@@ -14,6 +14,7 @@ import { EVENTS } from '../../data/events';
 import { addMoney, jumpToDay, setHeat, setReputation, sparkWithJune, triggerEvent, triggerNextTier } from '../../game/tools';
 import { useGameState } from '../../app/useGameState';
 import { SavesSection } from './SavesSection';
+import { LanguageControl } from './LanguageControl';
 import { MotionControl } from './MotionControl';
 import { THEMES, useUiSettings } from '../../app/uiSettings';
 
@@ -25,6 +26,11 @@ export function SettingsPanel({ onOpen }: PanelProps) {
   return (
     <>
       <SavesSection close={close} onOpen={onOpen} />
+
+      <section className="settings-row" aria-label="Language / Bahasa">
+        <h3 className="settings-row__title">Language / Bahasa</h3>
+        <LanguageControl />
+      </section>
 
       <section className="settings-row" aria-label="Appearance">
         <h3 className="settings-row__title">Appearance</h3>

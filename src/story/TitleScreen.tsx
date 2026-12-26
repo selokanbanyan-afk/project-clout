@@ -23,6 +23,7 @@ import type { PanelRequest } from '../app/panelTypes';
 import { CharacterView } from '../character/CharacterView';
 import { Avatar } from '../components/Avatar';
 import { Icon } from '../components/Icon';
+import { LanguageButtons } from '../panels/Settings/LanguageControl';
 import { kitWardrobe } from '../data/character';
 import { resetGame } from '../game/commands';
 import { beginSaving, hasSave } from '../game/save';
@@ -121,6 +122,7 @@ export function TitleScreen({ onOpen }: { onOpen: (r: PanelRequest | null) => vo
               {saved && <button type="button" className="btn tt-grow" onClick={newGame}><Icon name="star" size={16} />New Game</button>}
               <button type="button" className="btn tt-grow" onClick={() => onOpen({ id: 'settings' })}><Icon name="settings" size={16} />Settings</button>
             </div>
+            <div className="tt-lang"><LanguageButtons /></div>
             {import.meta.env.DEV && <button type="button" className="btn ter tt-demo" onClick={demo}>Demo (Day 6)</button>}
           </section>
         </div>

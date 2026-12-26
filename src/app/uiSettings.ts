@@ -21,6 +21,7 @@
 // ─────────────────────────────────────────────────────────────
 
 import { useSyncExternalStore } from 'react';
+import { LANGUAGE } from '../text/language';
 
 export const THEMES = [
   // Dec 17: Nebula replaces Netspace (dark theme candidates). Netspace's colours stay as Netspace Classic.
@@ -97,6 +98,7 @@ const listeners = new Set<() => void>();
 function apply(): void {
   const root = globalThis.document?.documentElement;
   if (!root) return;
+  root.lang = LANGUAGE;
   const theme: string = current.preview ?? current.theme;
   // A "-classic" theme is its base theme's colours (data-theme) with the original patterns and no
   // scene (data-variant="classic", e2-scenes.css). Netspace is the default token set: no attribute.
