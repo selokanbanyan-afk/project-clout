@@ -1,4 +1,4 @@
-/* Goal reached (GoalPop.tsx, ADR-096): a green card at the top of the screen. */
+/* Goal reached (GoalPop.tsx, ADR-097): a green card at the top of the screen. */
 .e2 .goal-pop {
   position: absolute; z-index: 31; left: 50%; top: calc(var(--sat, 0px) + var(--space-5)); translate: -50% 0;
   display: flex; align-items: center; gap: var(--space-3); width: max-content; max-width: min(440px, calc(100% - 24px));

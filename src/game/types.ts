@@ -370,7 +370,7 @@ export type ComposerOptions = {
   nicheChoice?: string;
   /** M10 expansion: the Character v0.6 pose (data/look.ts POSE_FAMILIES); `pose` holds its trend name. Cosmetic. */
   rigPose?: string;
-  /** v0.9 (ADR-095): what happens in a video, stream or collab (data/contentMoves.ts), in place of a pose. */
+  /** v0.9 (ADR-096): what happens in a video, stream or collab (data/contentMoves.ts), in place of a pose. */
   move?: string;
   /** M10 expansion: the face in this post (one of the 13 expressions). Cosmetic. */
   expression?: string;

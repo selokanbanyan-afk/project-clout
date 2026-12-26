@@ -235,7 +235,7 @@ export function updateState(change: (current: GameState) => GameState): void {
   const prev = state;
   // M13: Brian's tutorial notices what happened (game/tutorial.ts); it does nothing once the tutorial is done.
   const next = watchTutorial(prev, change(prev));
-  // Between actions, a goal is done the moment it is reached (ADR-096).
+  // Between actions, a goal is done the moment it is reached (ADR-097).
   state = next.flow.phase === 'idle' && prev.flow.phase === 'idle' && next !== prev ? settleGoals(next) : next;
   listeners.forEach((listener) => listener());
 }

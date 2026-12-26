@@ -1,4 +1,4 @@
-/* The one-time explanation window (FirstTime.tsx, ADR-097). */
+/* The one-time explanation window (FirstTime.tsx, ADR-098). */
 .first { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: var(--space-3); align-items: center; }
 .first__what { margin: 0; font-weight: 600; line-height: 1.45; }
 .first__how { grid-column: 1 / -1; display: flex; flex-direction: column; gap: var(--space-2); margin: 0; padding: 0; list-style: none; }

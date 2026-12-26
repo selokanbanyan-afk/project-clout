@@ -59,7 +59,7 @@ export const TUTORIAL_STEPS: TutorialStep[] = [
     replies: [{ id: 'go', label: 'Let\'s do it.' }, { id: 'sleep', label: 'Can I go back to sleep?', answer: 'Absolutely not. Up. UP.' }],
   },
   {
-    // v0.9 (ADR-097): the numbers at the top, one by one, with the bubble's Next.
+    // v0.9 (ADR-098): the numbers at the top, one by one, with the bubble's Next.
     id: 'd1.bar', day: 1, title: 'Your numbers', done: 'bar',
     pointer: ['status.followers', 'status.cash', 'status.heat', 'status.day'],
     lines: [],

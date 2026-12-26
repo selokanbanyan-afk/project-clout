@@ -1,5 +1,5 @@
 // ─────────────────────────────────────────────────────────────
-// PICTURE PACK (v0.9, ADR-099): the shops' and places' pictures come as
+// PICTURE PACK (v0.9, ADR-100): the shops' and places' pictures come as
 // one file (vite.config.ts makes it from public/), so the loading screen
 // brings all of them at once and no shop has to wait for its shelves.
 // Each picture is then found in memory under its usual address

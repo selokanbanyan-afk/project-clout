@@ -952,37 +952,37 @@ Status values: **Accepted** (team agreed), **Proposed** (awaiting team agreement
 - The main-menu loader still reaches the title after 8 s: nothing can be played there.
 - Fixed along the way: the theme's background was never waited for. The loader read its list of pictures before the page had drawn the background's layers, found none, and counted that as finished.
 
-## ADR-094: Pop-up cards never move (v0.9)
+## ADR-095: Pop-up cards never move (v0.9)
 - **Status:** Accepted pending review (Dec 26, 2026). The lead's request.
 - A card used to be centred again each time its height changed, so a hint in a mini-game moved the whole window. Now it is placed once (`flow/steadyCard.ts`): its top stays where it is, it never gets shorter, and it can only grow downwards.
 - It is placed again only for a new screen size, or when a mini-game takes the intro's place.
 - A mini-game is fitted to its card once, out of sight, before it is shown (`PackageGame.tsx`).
 
-## ADR-095: Content actions that fit what they are (v0.9)
+## ADR-096: Content actions that fit what they are (v0.9)
 - **Status:** Accepted pending review (Dec 26, 2026). The lead's request.
 - Content of another niche is hidden. What the player can do now comes first in Content, Jobs, Hangouts and Go out; locked things stay below, darkened (changes ADR-079's order).
 - Videos, streams and collabs no longer ask for a pose and a face. Each has one tool of its own (`data/contentMoves.ts`): a short video a Format, a livestream what the Stream is, a prank its Ending. It changes what the clip shows and its captions, not the numbers. Photo, gifted and brand posts keep Pose and Face.
 - Auto-post picks everything at random (`game/autoPost.ts`), leaving out whatever raises Heat: spicy captions, risky places, topics and sounds. The dice follows the same rule.
 
-## ADR-096: You see it when something goes well (v0.9)
+## ADR-097: You see it when something goes well (v0.9)
 - **Status:** Accepted pending review (Dec 26, 2026). The lead's request.
 - A goal is paid the moment it is reached, not at the end of the day (`settleGoals`, from `updateState`). A green card drops in, the Studio's goal turns green for a few seconds and then shows the next one.
 - The result of a post counts its likes up with hearts, and shows how far the next follower level is. A Popular or Viral post gets confetti. With motion off the numbers are just there.
 - The debt warning was one event in two windows (the story, then its outcome). It is one now, and it comes back at most every 14 days (`DEBT.warnAgainDays`).
 
-## ADR-097: Explained where it first happens (v0.9)
+## ADR-098: Explained where it first happens (v0.9)
 - **Status:** Accepted pending review (Dec 26, 2026). The lead's request.
 - Days 1 to 3 stay short. Everything later gets one card, once, where it first happens: hangouts, going out, series, trends, special actions, brand offers, the team, each shop, the time of day, and what one action leaves for the next slot (`data/story/firstTimes.ts`, `useFirstTime`). They are kept in the save (`tutorial.seen`, `first:…`) and are off with Brian's tips.
 - The tutorial has a new first step: the numbers in the top bar, one by one (`d1.bar`), only those the screen shows.
 - A series says what it is before it starts (three parts, how much further each reaches). After a part, the player is asked what happens in the next one; each choice says what it needs.
 - A series in a save whose story no longer exists doesn't block a new one.
 
-## ADR-098: What an icon means (v0.9)
+## ADR-099: What an icon means (v0.9)
 - **Status:** Accepted pending review (Dec 26, 2026). The lead's request.
 - `PopTips` is one layer for the whole game. It shows an element's `title` or `data-tip` in our own bubble: on hover with a mouse, on a tap for something that isn't a button, and by holding a button (which then isn't pressed).
 - `data/glossary.ts` adds what the thing is ("Haters", "Bond", "Popular"…), by the label it already has.
 
-## ADR-099: The loading screen brings the shops too (v0.9)
+## ADR-100: The loading screen brings the shops too (v0.9)
 - **Status:** Accepted pending review (Dec 26, 2026). The lead's request; changes "Still loaded when first opened" in ADR-091.
 - The shops and places are about 870 small pictures (2 MB). Asked for one by one they take a phone very long, so `vite.config.ts` puts them in one file each time the game is built (`packs/pictures.bin`). Nothing to keep up to date by hand. `utils/picturePack.ts` opens it; each picture is then in memory under its usual address.
 - The game's loading screen has a new step, Shops: the pack, the insides of the shops for the time of day, and the town map.

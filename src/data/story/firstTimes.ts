@@ -1,5 +1,5 @@
 // ─────────────────────────────────────────────────────────────
-// FIRST TIMES (v0.9, ADR-097): the tutorial ends on day 3, but new
+// FIRST TIMES (v0.9, ADR-098): the tutorial ends on day 3, but new
 // things keep arriving. The first time the player meets one, a small
 // window explains it once: what it is, why it is worth doing, how it
 // works. Never again after that, and never with Brian's tips off.

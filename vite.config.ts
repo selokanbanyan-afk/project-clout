@@ -3,7 +3,7 @@ import { join } from 'node:path';
 import { defineConfig, type Plugin } from 'vite';
 import react from '@vitejs/plugin-react';
 
-// ── The picture pack (v0.9, ADR-099) ──
+// ── The picture pack (v0.9, ADR-100) ──
 // The shops and places are about 870 small pictures. Asking for them one by one takes a phone very long, so
 // the game's loading screen downloads them as ONE file, packs/pictures.bin, made here from public/ every time
 // the game is built (and on the fly by `npm run dev`). Nothing to update by hand: add a picture to public/shops

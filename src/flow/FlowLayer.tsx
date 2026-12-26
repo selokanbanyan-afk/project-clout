@@ -14,7 +14,7 @@
 // - Each card has a key; a new key is a new card. The old card leaves
 //   as a still copy that fades out while the new one rises in (a
 //   cross-fade), and the last card fades out with the scrim.
-// - A card is placed once and stays there (useSteadyCard, ADR-094).
+// - A card is placed once and stays there (useSteadyCard, ADR-095).
 // - Background motion Off: no copies, no waiting; cards just swap.
 // ─────────────────────────────────────────────────────────────
 

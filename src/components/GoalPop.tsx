@@ -1,5 +1,5 @@
 // ─────────────────────────────────────────────────────────────
-// GOAL REACHED (v0.9, ADR-096): the moment a goal is done, a green card
+// GOAL REACHED (v0.9, ADR-097): the moment a goal is done, a green card
 // drops in at the top with a check, what it paid and the next goal.
 // It never blocks anything: it leaves by itself, or on a tap.
 //

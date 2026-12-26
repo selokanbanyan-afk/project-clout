@@ -1,5 +1,5 @@
 // ─────────────────────────────────────────────────────────────
-// PANEL VEIL (v0.9, ADR-099): a window that opens before its pictures are
+// PANEL VEIL (v0.9, ADR-100): a window that opens before its pictures are
 // here is covered by a small loading screen until they are, so nothing
 // pops in piece by piece. Normally it never shows: the game's loading
 // screen has already brought everything. PanelFrame mounts it.

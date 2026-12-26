@@ -1,5 +1,5 @@
 // ─────────────────────────────────────────────────────────────
-// FIRST TIME (v0.9, ADR-097): the one-time explanation of something new
+// FIRST TIME (v0.9, ADR-098): the one-time explanation of something new
 // (words: data/story/firstTimes.ts). The place where it happens asks for it:
 //
 //   useFirstTime('out');                        the Go out tab

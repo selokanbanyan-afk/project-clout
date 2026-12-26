@@ -1,5 +1,5 @@
 // ─────────────────────────────────────────────────────────────
-// AUTO-POST (v0.9, ADR-095): what the game picks when the player lets it
+// AUTO-POST (v0.9, ADR-096): what the game picks when the player lets it
 // make the post: the place, the topic, the pose or what happens in the
 // video, the face and the caption's tone. Never anything that adds Heat
 // (a spicy caption, a trending sound, a place or a topic with Heat):

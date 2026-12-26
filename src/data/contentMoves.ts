@@ -1,5 +1,5 @@
 // ─────────────────────────────────────────────────────────────
-// CONTENT MOVES (v0.9, ADR-095): what a video, stream or collab is set
+// CONTENT MOVES (v0.9, ADR-096): what a video, stream or collab is set
 // up with instead of a pose. A photo has a pose; a video has something
 // that happens in it, so each kind of content asks its own question.
 //
