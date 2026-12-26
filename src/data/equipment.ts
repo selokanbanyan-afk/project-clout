@@ -4,6 +4,7 @@
 // prices and upkeep vary per line and per tier (Milestone 5). SAFE TO EXPERIMENT.
 // ─────────────────────────────────────────────────────────────
 
+import { tx } from '../text/language';
 export type EquipmentLineId = 'camera' | 'lighting' | 'audio' | 'editing';
 
 export type EquipmentTier = { name: string; price: number; upkeep: number };
@@ -31,38 +32,38 @@ const t = (name: string, price: number, upkeep: number): EquipmentTier => ({ nam
 export const EQUIPMENT_LINES: EquipmentLine[] = [
   {
     id: 'camera',
-    name: 'Camera',
-    helps: 'Mostly Photo',
+    name: tx('Camera', 'Kamera'),
+    helps: tx('Photos', 'Foto'),
     tiers: [
-      t('Cracked phone', 0, 0), t('Secondhand phone', 220, 1), t('New phone + tripod', 750, 4), t('Compact vlog camera', 1_100, 7),
-      t('Mirrorless kit', 2_600, 16), t('Pro mirrorless + lenses', 11_000, 70), t('Cinema camera', 52_000, 235), t('Cinema rig', 210_000, 630),
+      t(tx('Cracked phone', 'HP retak'), 0, 0), t(tx('Secondhand phone', 'HP bekas'), 220, 1), t(tx('New phone + tripod', 'HP baru + tripod'), 750, 4), t(tx('Compact vlog camera', 'Kamera vlog saku'), 1_100, 7),
+      t(tx('Mirrorless kit', 'Paket mirrorless'), 2_600, 16), t(tx('Pro mirrorless + lenses', 'Mirrorless pro + lensa'), 11_000, 70), t(tx('Cinema camera', 'Kamera sinema'), 52_000, 235), t(tx('Cinema rig', 'Rig sinema'), 210_000, 630),
     ],
   },
   {
     id: 'lighting',
-    name: 'Lighting',
-    helps: 'Everything a little',
+    name: tx('Lighting', 'Lampu'),
+    helps: tx('A bit of everything', 'Serbaguna'),
     tiers: [
-      t('Window light', 0, 0), t('Desk lamp', 35, 0), t('Ring light', 140, 1), t('Twin LED panels', 480, 3),
-      t('Softbox kit', 1_000, 6), t('RGB studio set', 5_200, 35), t('Studio rig', 26_000, 117), t('Film-set lighting', 140_000, 420),
+      t(tx('Window light', 'Cahaya jendela'), 0, 0), t(tx('Desk lamp', 'Lampu meja'), 35, 0), t('Ring light', 140, 1), t(tx('Twin LED panels', 'Dua panel LED'), 480, 3),
+      t(tx('Softbox kit', 'Paket softbox'), 1_000, 6), t(tx('RGB studio set', 'Set studio RGB'), 5_200, 35), t(tx('Studio rig', 'Rig studio'), 26_000, 117), t(tx('Film-set lighting', 'Lampu set film'), 140_000, 420),
     ],
   },
   {
     id: 'audio',
     name: 'Audio',
-    helps: 'Mostly Livestream and video',
+    helps: tx('Livestreams and video', 'Livestream dan video'),
     tiers: [
-      t('Phone mic', 0, 0), t('Earbud mic', 45, 0), t('Clip-on mic', 110, 1), t('USB mic', 300, 2),
-      t('Shotgun mic', 800, 5), t('Wireless kit', 3_500, 22), t('Vocal booth', 21_000, 95), t('Sound stage', 290_000, 870),
+      t(tx('Phone mic', 'Mik HP'), 0, 0), t(tx('Earbud mic', 'Mik earphone'), 45, 0), t(tx('Clip-on mic', 'Mik klip'), 110, 1), t(tx('USB mic', 'Mik USB'), 300, 2),
+      t(tx('Shotgun mic', 'Mik shotgun'), 800, 5), t(tx('Wireless kit', 'Paket wireless'), 3_500, 22), t(tx('Vocal booth', 'Bilik vokal'), 21_000, 95), t(tx('Sound stage', 'Studio suara'), 290_000, 870),
     ],
   },
   {
     id: 'editing',
-    name: 'Editing',
-    helps: 'Mostly Short video',
+    name: tx('Editing', 'Editing'),
+    helps: tx('Short videos', 'Video pendek'),
     tiers: [
-      t('Free phone app', 0, 0), t('Paid phone app', 70, 2), t('Old laptop', 520, 4), t('Laptop + pro software', 2_100, 18),
-      t('Desktop workstation', 4_000, 30), t('Dual-monitor suite', 9_500, 70), t('Edit suite', 40_000, 180), t('Render farm', 350_000, 1_050),
+      t(tx('Free phone app', 'Aplikasi HP gratis'), 0, 0), t(tx('Paid phone app', 'Aplikasi HP berbayar'), 70, 2), t(tx('Old laptop', 'Laptop lama'), 520, 4), t(tx('Laptop + pro software', 'Laptop + software pro'), 2_100, 18),
+      t(tx('Desktop workstation', 'PC workstation'), 4_000, 30), t(tx('Dual-monitor suite', 'Set dua monitor'), 9_500, 70), t(tx('Edit suite', 'Ruang editing'), 40_000, 180), t('Render farm', 350_000, 1_050),
     ],
   },
 ];

@@ -18,6 +18,7 @@
 // sets off walking there.
 // ─────────────────────────────────────────────────────────────
 
+import { tx } from '../../text/language';
 import { useEffect, useRef, useState } from 'react';
 import { tutorialSignal } from '../../game/commands';
 import type { PanelProps, StoreId } from '../../app/panelTypes';
@@ -38,11 +39,11 @@ import './Map.css';
 type Destination = { id: StoreId; name: string; short: string; sells: string; town: TownPlaceId };
 
 const DESTINATIONS: Destination[] = [
-  { id: 'furniture', name: 'Home furniture store', short: 'Furniture store', sells: 'Furniture, niche items, signature pieces', town: 'furniture-store' },
-  { id: 'equipment', name: 'Equipment electronic store', short: 'Equipment store', sells: 'Camera, lighting, audio, editing', town: 'electronics-store' },
-  { id: 'van', name: 'Yin and Yang Van', short: 'Yin and Yang Van', sells: 'Mystery boxes, Van Specials', town: 'van' },
-  { id: 'clothing', name: 'Clothing Stores', short: 'Clothing store', sells: 'Basic, Trendy, Designer, Couture', town: 'boutique' },
-  { id: 'realestate', name: 'Real-Estate Office', short: 'Real-Estate Office', sells: 'Homes: move up, or down', town: 'real-estate-office' },
+  { id: 'furniture', name: tx('Home furniture store', 'Toko furnitur'), short: tx('Furniture store', 'Toko furnitur'), sells: tx('Furniture, niche items, signature pieces', 'Furnitur, barang niche, barang andalan'), town: 'furniture-store' },
+  { id: 'equipment', name: tx('Equipment store', 'Toko peralatan'), short: tx('Equipment store', 'Toko peralatan'), sells: tx('Camera, lighting, audio, editing', 'Kamera, lampu, audio, editing'), town: 'electronics-store' },
+  { id: 'van', name: tx('Yin and Yang Van', 'Van Yin dan Yang'), short: tx('Yin and Yang Van', 'Van Yin dan Yang'), sells: tx('Mystery boxes, Van Specials', 'Kotak misteri, Spesial Van'), town: 'van' },
+  { id: 'clothing', name: tx('Clothing Stores', 'Toko baju'), short: tx('Clothing store', 'Toko baju'), sells: tx('Basic, Trendy, Designer, Couture', 'Basic, Trendy, Desainer, Couture'), town: 'boutique' },
+  { id: 'realestate', name: tx('Real-Estate Office', 'Kantor properti'), short: tx('Real-Estate Office', 'Kantor properti'), sells: tx('Homes: move up, or down', 'Rumah: naik kelas, atau turun'), town: 'real-estate-office' },
 ];
 
 export const STORE_NAMES: Record<StoreId, string> = Object.fromEntries(DESTINATIONS.map((d) => [d.id, d.name])) as Record<StoreId, string>;
@@ -97,7 +98,7 @@ export function MapPanel({ request, onOpen }: PanelProps) {
 
   return (
     <div className="town">
-      <div className="town__map" role="group" aria-label="Town map">
+      <div className="town__map" role="group" aria-label={tx('Town map', 'Peta kota')}>
         <TownMap
           calendar={townDay}
           time={time}

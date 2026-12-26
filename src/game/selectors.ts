@@ -1,3 +1,5 @@
+import { tx } from '../text/language';
+import { term } from '../text/terms';
 import { UNDRESSED_HEAT } from '../config/contentConfig';
 // ─────────────────────────────────────────────────────────────
 // SELECTORS: values worked out from the state, not stored in it.
@@ -136,7 +138,7 @@ export function calendar(day: number) {
     dayOfSeason,
     dayOfWeek,
     seasonFraction: dayOfSeason / DAYS_PER_SEASON,
-    label: `${SEASONS[seasonIndex]} ${dayOfSeason}, Year ${year}`,
+    label: `${term(SEASONS[seasonIndex])} ${dayOfSeason}, ${tx('Year', 'Tahun')} ${year}`,
     weeklyCostsDue: dayOfWeek === DAYS_PER_WEEK,
   };
 }
@@ -166,10 +168,10 @@ export function contentRequirements(player: PlayerStats, content: { id: string; 
 }
 
 export function describeRequirements(requires?: Requirements): string {
-  if (!requires) return 'None';
+  if (!requires) return tx('None', 'Nggak ada');
   const parts: string[] = [];
-  if (requires.tier) parts.push(`${requires.tier}+`);
-  if (requires.reputation) parts.push(requires.reputation.join(' or '));
+  if (requires.tier) parts.push(`${term(requires.tier)}+`);
+  if (requires.reputation) parts.push(requires.reputation.map(term).join(tx(' or ', ' atau ')));
   return parts.join(' · ');
 }
 
@@ -180,17 +182,17 @@ export function describeRequirements(requires?: Requirements): string {
  */
 export function actionBlockedReason(state: GameState, actionId: string): string | null {
   const action = findAction(actionId);
-  if (!action) return 'Unknown action';
+  if (!action) return tx('Unknown action', 'Kegiatan nggak dikenal');
   const ownNiche = (niche?: string) => !niche || niche === state.player.niche || niche === state.player.niche2;
   if (action.kind === 'content') {
-    if (!ownNiche(action.def.niche)) return `${action.def.niche} only`;
+    if (!ownNiche(action.def.niche)) return tx(`${action.def.niche} only`, `Khusus ${term(action.def.niche ?? '')}`);
     const requires = contentRequirements(state.player, action.def);
     if (!meetsRequirements(state.player, requires)) return describeRequirements(requires);
   } else if (action.kind === 'job') {
-    if (!ownNiche(action.def.niche)) return `${action.def.niche} only`;
+    if (!ownNiche(action.def.niche)) return tx(`${action.def.niche} only`, `Khusus ${term(action.def.niche ?? '')}`);
     if (!meetsRequirements(state.player, action.def.requires)) return describeRequirements(action.def.requires);
   } else if (action.kind === 'special') {
-    if (!state.specials.includes(actionId)) return 'Not open';
+    if (!state.specials.includes(actionId)) return tx('Not open yet', 'Belum terbuka');
   }
   return null;
 }
@@ -428,16 +430,16 @@ export function choiceHints(choice: EventChoice): string[] {
   if (choice.fanLossShare) hints.push('Fans ▼');
   if (choice.share?.followers) hints.push('Followers ▼▼');
   if (choice.share?.haters) hints.push('Haters ▲▲');
-  if (choice.share?.money) hints.push('Money ▼▼');
-  if (c.money) hints.push(c.money < 0 ? `Money −$${(-c.money).toLocaleString('en-US')}` : `Money +$${c.money.toLocaleString('en-US')}`);
+  if (choice.share?.money) hints.push(`${tx('Money', 'Uang')} ▼▼`);
+  if (c.money) hints.push(c.money < 0 ? `${tx('Money', 'Uang')} −$${(-c.money).toLocaleString('en-US')}` : `${tx('Money', 'Uang')} +$${c.money.toLocaleString('en-US')}`);
   if (choice.moneyRange) {
     const fmt = (v: number) => (v < 0 ? `−$${(-v).toLocaleString('en-US')}` : `$${v.toLocaleString('en-US')}`);
-    hints.push(`Money ${fmt(choice.moneyRange[0])} to ${fmt(choice.moneyRange[1])}`);
+    hints.push(`${tx('Money', 'Uang')} ${fmt(choice.moneyRange[0])} ${tx('to', 'sampai')} ${fmt(choice.moneyRange[1])}`);
   }
-  if (c.heat) hints.push(`Heat ${dir(c.heat, sizeOfHeat(c.heat))}${c.heat > 0 && c.trouble ? ` ${c.trouble}` : ''}`);
+  if (c.heat) hints.push(`Heat ${dir(c.heat, sizeOfHeat(c.heat))}${c.heat > 0 && c.trouble ? ` ${term(c.trouble)}` : ''}`);
   if (choice.rolled) hints.push('?');
   if (choice.followUp) hints.push('↻');
-  if (choice.opensSpecial) hints.push('Opens a special action');
+  if (choice.opensSpecial) hints.push(tx('Opens a special action', 'Membuka kegiatan spesial'));
   return hints;
 }
 
@@ -447,9 +449,9 @@ export function choiceHints(choice: EventChoice): string[] {
 export function checkHandle(raw: string): { handle: string; error: string | null } {
   const name = raw.trim().replace(/^@+/, '');
   const handle = `@${name}`;
-  if (name.length < 3) return { handle, error: 'At least 3 characters.' };
-  if (name.length > 20) return { handle, error: 'At most 20 characters.' };
-  if (!/^[A-Za-z0-9._]+$/.test(name)) return { handle, error: 'Only letters, numbers, "." and "_".' };
+  if (name.length < 3) return { handle, error: tx('At least 3 characters.', 'Minimal 3 karakter.') };
+  if (name.length > 20) return { handle, error: tx('At most 20 characters.', 'Maksimal 20 karakter.') };
+  if (!/^[A-Za-z0-9._]+$/.test(name)) return { handle, error: tx('Only letters, numbers, "." and "_".', 'Cuma huruf, angka, "." dan "_".') };
   return { handle, error: null };
 }
 
@@ -485,6 +487,6 @@ export function undressed(state: GameState): 'topless' | 'underwear' | 'both' | 
 export function undressedHeat(state: GameState): { points: number; trouble: 'Legal'; label: string } | null {
   const u = undressed(state);
   if (!u) return null;
-  const label = u === 'both' ? 'Out in your underwear, topless' : u === 'topless' ? 'Out topless' : 'Out in your underwear';
+  const label = u === 'both' ? tx('Out in your underwear, no top', 'Keluar pakai dalaman, tanpa atasan') : u === 'topless' ? tx('Out without a top', 'Keluar tanpa atasan') : tx('Out in your underwear', 'Keluar pakai dalaman');
   return { points: UNDRESSED_HEAT[u], trouble: UNDRESSED_HEAT.trouble, label };
 }

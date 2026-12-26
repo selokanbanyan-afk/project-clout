@@ -13,9 +13,10 @@ import { findLocation, type LocationId } from '../../data/locations';
 import type { TrendCompat } from '../../game/performance';
 import { outfitStyle } from '../../game/selectors';
 import type { ComposerOptions } from '../../game/types';
+import { tx } from '../../text/language';
 
 /** Placeholder captions by tone (the caption itself is OPEN). */
-const CAPTIONS = { wholesome: 'grateful for every one of you ✨', neutral: "today's look", spicy: 'not everyone can pull this off 💅' } as const;
+const CAPTIONS = { wholesome: tx('grateful for every one of you ✨', 'makasih buat kalian semua ✨'), neutral: tx('today\'s look', 'ootd hari ini'), spicy: tx('not everyone can pull this off 💅', 'nggak semua orang bisa pake ini 💅') } as const;
 
 type Props = { content: ContentDef; options: ComposerOptions; match: TrendCompat };
 
@@ -29,7 +30,7 @@ export function PostPreview({ content, options, match }: Props) {
   const caption = offer && (content.id === 'gifted' || content.id === 'brand-deal') ? `Thank you ${findBrand(offer.brandId)?.name}! 💖` : CAPTIONS[options.tone];
 
   return (
-    <figure className="preview" aria-label="Post preview">
+    <figure className="preview" aria-label={tx('Post preview', 'Pratinjau post')}>
       <div className={`preview__frame preview__frame--${options.location}`}>
         <Backdrop location={options.location} />
         <span className="preview__loc">{findLocation(options.location).name}</span>
@@ -38,10 +39,10 @@ export function PostPreview({ content, options, match }: Props) {
         </span>
         <span className="preview__figure" title={pieces.join(' · ')}>
           <Figure pose={options.pose} />
-          <span className="preview__outfit">{style ? `#${style}` : 'no outfit'}</span>
+          <span className="preview__outfit">{style ? `#${style}` : tx('no outfit', 'tanpa outfit')}</span>
           <span className="preview__pose">{pose}</span>
         </span>
-        <span className={`preview__trend ${match.rides ? 'is-match' : ''}`} title={match.rides ? 'Matches the trend' : 'Not on trend'}>
+        <span className={`preview__trend ${match.rides ? 'is-match' : ''}`} title={match.rides ? tx('Matches the trend', 'Cocok dengan tren') : tx('Not on trend', 'Tidak ikut tren')}>
           #{state.trend.tag} {match.rides ? '✓' : '✗'}
         </span>
       </div>

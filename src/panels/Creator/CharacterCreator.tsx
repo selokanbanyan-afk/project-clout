@@ -21,7 +21,7 @@ import {
 } from '../../data/character';
 import { FaceFields, HairFields } from './LookFields';
 import { findClothing } from '../../data/clothing';
-import { NICHES } from '../../data/niches';
+import { NICHES, nicheLabel } from '../../data/niches';
 import { TRAITS } from '../../data/traits';
 import { resetGame } from '../../game/commands';
 import { beginSaving } from '../../game/save';
@@ -30,11 +30,12 @@ import { coldOpenResult, showBridge } from '../../app/front';
 import { randomHandle } from '../../data/handleWords';
 import { checkHandle } from '../../game/selectors';
 import './CharacterCreator.css';
+import { tx } from '../../text/language';
 
 type Tab = 'body' | 'face' | 'hair' | 'outfit' | 'identity' | 'review';
 const TABS: { key: Tab; label: string }[] = [
-  { key: 'body', label: 'Body' }, { key: 'face', label: 'Face' }, { key: 'hair', label: 'Hair' },
-  { key: 'outfit', label: 'Outfit' }, { key: 'identity', label: 'Identity' }, { key: 'review', label: 'Review' },
+  { key: 'body', label: tx('Body', 'Badan') }, { key: 'face', label: tx('Face', 'Wajah') }, { key: 'hair', label: tx('Hair', 'Rambut') },
+  { key: 'outfit', label: tx('Outfit', 'Outfit') }, { key: 'identity', label: tx('Identity', 'Identitas') }, { key: 'review', label: tx('Review', 'Cek lagi') },
 ];
 
 export function CharacterCreator({ onOpen }: PanelProps) {
@@ -72,28 +73,28 @@ export function CharacterCreator({ onOpen }: PanelProps) {
 
   return (
     <div className="creator">
-      <section className="creator__stage" aria-label="Your character">
+      <section className="creator__stage" aria-label={tx('Your character', 'Karaktermu')}>
         <div className="creator__set">
           {/* Lead, Dec 17: on the Body step the character is shown in their undergarments. */}
-          <CharacterView look={look} wardrobe={tab === 'body' ? [] : wardrobe} activity={{ kind: 'pose', pose: 'stand', expression: expr }} className="creator__figure" label="Your character" />
+          <CharacterView look={look} wardrobe={tab === 'body' ? [] : wardrobe} activity={{ kind: 'pose', pose: 'stand', expression: expr }} className="creator__figure" label={tx('Your character', 'Karaktermu')} />
         </div>
         <div className="creator__tools">
-          <div className="seg" role="radiogroup" aria-label="Preview expression">
+          <div className="seg" role="radiogroup" aria-label={tx('Preview expression', 'Ekspresi pratinjau')}>
             {PREVIEW_EXPRESSIONS.map((e) => (
               <button key={e.id} type="button" role="radio" aria-checked={expr === e.id} className={`segb ${expr === e.id ? 'on' : ''}`} onClick={() => setExpr(e.id)}>{e.name}</button>
             ))}
           </div>
-          <Button variant="secondary" onClick={randomise} title="A random body, face, hair and outfit. Your name, niche and trait stay.">Randomise look</Button>
+          <Button variant="secondary" onClick={randomise} title={tx('A random body, face, hair and outfit. Your name, niche and trait stay.', 'Badan, wajah, rambut, dan outfit acak. Nama, niche, dan sifatmu tetap.')}>{tx('Randomize', 'Acak')}</Button>
         </div>
       </section>
 
-      <section className="creator__panel" aria-label="Choices">
-        <ol className="csteps" role="tablist" aria-label="Steps">
+      <section className="creator__panel" aria-label={tx('Choices', 'Pilihan')}>
+        <ol className="csteps" role="tablist" aria-label={tx('Steps', 'Langkah')}>
           {TABS.map((t, i) => {
             const state = i === index ? 'now' : i <= reached ? 'done' : 'next';
             return (
               <li key={t.key} className={`cstep cstep--${state}`}>
-                <button type="button" role="tab" aria-selected={i === index} disabled={i > reached} onClick={() => setTab(t.key)} title={i > reached ? 'Finish the steps before this one first' : undefined}>
+                <button type="button" role="tab" aria-selected={i === index} disabled={i > reached} onClick={() => setTab(t.key)} title={i > reached ? tx('Finish the earlier steps first', 'Selesaikan langkah sebelumnya dulu') : undefined}>
                   <span className="cstep__n" aria-hidden="true">{state === 'done' && i < reached ? '✓' : i + 1}</span>
                   <span className="cstep__l">{t.label}</span>
                 </button>
@@ -104,14 +105,14 @@ export function CharacterCreator({ onOpen }: PanelProps) {
         <div ref={body} className="creator__body">
           {tab === 'body' && (
             <>
-              <p className="creator__lead mu">Body, build and skin can't change once you start.</p>
-              <Row label="Body type" note="Sets your pronouns">
+              <p className="creator__lead mu">{tx('These three can\'t be changed once you start.', 'Tiga hal ini tidak bisa diubah setelah mulai.')}</p>
+              <Row label={tx('Body type', 'Tipe badan')} note={tx('Also sets your pronouns', 'Juga menentukan kata gantimu dalam bahasa Inggris')}>
                 <BodyThumbs options={BODIES} value={look.body} look={(body) => ({ ...look, body })} onPick={(body) => setLook((l) => ({ ...l, body }))} />
               </Row>
-              <Row label="Build">
+              <Row label={tx('Build', 'Postur')}>
                 <BodyThumbs options={BUILDS} value={look.build} look={(build) => ({ ...look, build })} onPick={(build) => setLook((l) => ({ ...l, build }))} />
               </Row>
-              <Row label="Skin tone">
+              <Row label={tx('Skin tone', 'Warna kulit')}>
                 <Swatches options={SKIN_TONES} value={look.skin} onPick={(skin) => setLook((l) => ({ ...l, skin }))} />
               </Row>
             </>
@@ -121,7 +122,7 @@ export function CharacterCreator({ onOpen }: PanelProps) {
 
           {tab === 'hair' && <HairFields look={look} onLook={setLook} />}
 
-          {tab === 'outfit' && <p className="creator__lead mu">More clothes in the Clothing Stores.</p>}
+          {tab === 'outfit' && <p className="creator__lead mu">{tx('You can buy more clothes at the shops.', 'Baju lainnya bisa dibeli di toko.')}</p>}
           {tab === 'outfit' && STARTER_CHOICES.map((c) => (
             <Row key={c.slot} label={c.label}>
               <div className="creator__thumbs creator__thumbs--wide">
@@ -142,21 +143,21 @@ export function CharacterCreator({ onOpen }: PanelProps) {
 
           {tab === 'identity' && (
             <>
-              <Row label="Handle">
+              <Row label={tx('Handle', 'Handle')}>
                 <label className="creator__handle">
                   <span aria-hidden="true">@</span>
-                  <input className="text-input" value={handle} onChange={(e) => setHandle(e.target.value)} placeholder="your.name" maxLength={21} aria-label="Handle" />
+                  <input className="text-input" value={handle} onChange={(e) => setHandle(e.target.value)} placeholder={tx('your.name', 'nama.kamu')} maxLength={21} aria-label={tx('Handle', 'Handle')} />
                   {/* M13 C1: a die fills a valid handle, so the first post can come without typing. */}
-                  <button type="button" className="creator__die" onClick={() => setHandle(randomHandle())} aria-label="Roll a random handle" title="Roll a random handle">🎲</button>
+                  <button type="button" className="creator__die" onClick={() => setHandle(randomHandle())} aria-label={tx('Roll a random handle', 'Pilihkan handle acak')} title={tx('Roll a random handle', 'Pilihkan handle acak')}>🎲</button>
                 </label>
-                {!handle && <span className="small creator__die-hint">Stuck? Roll one.</span>}
-                <span className={handleCheck.error && handle ? 'inline-error' : 'small muted'}>{handle ? (handleCheck.error ?? `You'll be ${handleCheck.handle}`) : '3 to 20 letters, numbers, "." or "_".'}</span>
+                {!handle && <span className="small creator__die-hint">{tx('Can\'t think of one? Roll the die.', 'Bingung? Kocok dadunya.')}</span>}
+                <span className={handleCheck.error && handle ? 'inline-error' : 'small muted'}>{handle ? (handleCheck.error ?? tx(`You'll be ${handleCheck.handle}`, `Kamu jadi ${handleCheck.handle}`)) : tx('3 to 20 letters, numbers, "." or "_".', '3 sampai 20 huruf, angka, "." atau "_".')}</span>
               </Row>
-              <Row label="Niche">
+              <Row label={tx('Niche', 'Niche')}>
                 <div className="tgrid creator__cards">
                   {NICHES.map((n) => (
                     <button key={n.id} type="button" className={`tcard ${niche === n.id ? 'sel' : ''}`} aria-pressed={niche === n.id} onClick={() => setNiche(n.id)}>
-                      <span className="nm">{n.name}<span className="pick">PICKED</span></span>
+                      <span className="nm">{nicheLabel(n.id)}<span className="pick">{tx(tx('PICKED', 'DIPILIH'), 'DIPILIH')}</span></span>
                       <span className="ds">{n.fantasy}</span>
                       <span className="ds">+ {n.strength}</span>
                       <span className="ds">− {n.weakness}</span>
@@ -164,15 +165,15 @@ export function CharacterCreator({ onOpen }: PanelProps) {
                   ))}
                 </div>
               </Row>
-              <Row label="Trait">
+              <Row label={tx('Trait', 'Sifat')}>
                 <div className="tgrid creator__cards">
                   <button type="button" className={`tcard ${trait === 'random' ? 'sel' : ''}`} aria-pressed={trait === 'random'} onClick={() => setTrait('random')}>
-                    <span className="nm">Surprise me<span className="pick">PICKED</span></span>
-                    <span className="ds">A random trait when you start</span>
+                    <span className="nm">{tx(tx('Surprise me', 'Terserah nasib'), 'Terserah nasib')}<span className="pick">{tx(tx('PICKED', 'DIPILIH'), 'DIPILIH')}</span></span>
+                    <span className="ds">{tx('You find out when you start', 'Ketahuan setelah mulai')}</span>
                   </button>
                   {TRAITS.map((t) => (
                     <button key={t.id} type="button" className={`tcard ${trait === t.id ? 'sel' : ''}`} aria-pressed={trait === t.id} onClick={() => setTrait(t.id)}>
-                      <span className="nm">{t.name}<span className="pick">PICKED</span></span>
+                      <span className="nm">{t.name}<span className="pick">{tx(tx('PICKED', 'DIPILIH'), 'DIPILIH')}</span></span>
                       <span className="ds">{t.note}</span>
                     </button>
                   ))}
@@ -183,29 +184,29 @@ export function CharacterCreator({ onOpen }: PanelProps) {
 
           {tab === 'review' && (
             <div className="creator__review">
-              <div className="creator__portrait"><CharacterView look={look} wardrobe={wardrobe} activity={{ kind: 'still', expression: 'happy' }} view="head" scale={3} label="Profile picture" /></div>
+              <div className="creator__portrait"><CharacterView look={look} wardrobe={wardrobe} activity={{ kind: 'still', expression: 'happy' }} view="head" scale={3} label={tx('Profile picture', 'Foto profil')} /></div>
               <dl className="creator__facts">
-                <Fact label="Handle" to={() => setTab('identity')}>{handleOk ? handleCheck.handle : <span className="inline-error">Choose a handle</span>}</Fact>
-                <Fact label="Niche" to={() => setTab('identity')}>{NICHES.find((n) => n.id === niche)?.name}</Fact>
-                <Fact label="Trait" to={() => setTab('identity')}>{trait === 'random' ? 'Surprise me' : TRAITS.find((t) => t.id === trait)?.name}</Fact>
-                <Fact label="Body" to={() => setTab('body')}>{BODIES.find((b) => b.id === look.body)?.name}, {BUILDS.find((b) => b.id === look.build)?.name}, {SKIN_TONES.find((t) => t.id === look.skin)?.name}</Fact>
-                <Fact label="Hair" to={() => setTab('hair')}>{HAIRSTYLES.find((h) => h.id === look.hair.id)?.name}, {HAIR_COLOURS.find((c) => c.id === look.hair.color)?.name}</Fact>
-                <Fact label="Outfit" to={() => setTab('outfit')}>{Object.values(outfit).map((id) => findClothing(id!)?.name).join(', ')}</Fact>
+                <Fact label={tx('Handle', 'Handle')} to={() => setTab('identity')}>{handleOk ? handleCheck.handle : <span className="inline-error">{tx('Choose a handle', 'Pilih handle')}</span>}</Fact>
+                <Fact label={tx('Niche', 'Niche')} to={() => setTab('identity')}>{nicheLabel(niche)}</Fact>
+                <Fact label={tx('Trait', 'Sifat')} to={() => setTab('identity')}>{trait === 'random' ? tx('Surprise me', 'Terserah nasib') : TRAITS.find((t) => t.id === trait)?.name}</Fact>
+                <Fact label={tx('Body', 'Badan')} to={() => setTab('body')}>{BODIES.find((b) => b.id === look.body)?.name}, {BUILDS.find((b) => b.id === look.build)?.name}, {SKIN_TONES.find((t) => t.id === look.skin)?.name}</Fact>
+                <Fact label={tx('Hair', 'Rambut')} to={() => setTab('hair')}>{HAIRSTYLES.find((h) => h.id === look.hair.id)?.name}, {HAIR_COLOURS.find((c) => c.id === look.hair.color)?.name}</Fact>
+                <Fact label={tx('Outfit', 'Outfit')} to={() => setTab('outfit')}>{Object.values(outfit).map((id) => findClothing(id!)?.name).join(', ')}</Fact>
               </dl>
-              <p className="small muted">Body and skin tone stay as they are. Hair, face and makeup can change later in Style.</p>
+              <p className="small muted">{tx('Happy with your body and skin tone? They\'re set from here. Hair, face and makeup can change later in Style.', 'Sudah cocok dengan badan dan warna kulitnya? Setelah ini tidak bisa diubah. Rambut, wajah, dan makeup bisa diganti nanti di Gaya.')}</p>
               {/* M13 C3: off = no pop-ups, pointers or lock; the story still plays. */}
-              <label className="creator__tips"><input type="checkbox" checked={tips} onChange={(e) => setTips(e.target.checked)} /> Show Brian's tips</label>
+              <label className="creator__tips"><input type="checkbox" checked={tips} onChange={(e) => setTips(e.target.checked)} /> {tx('Show Brian\'s tips', 'Tampilkan tips Brian')}</label>
             </div>
           )}
         </div>
 
         <footer className="creator__foot">
-          <Button variant="tertiary" onClick={backToTitle}>Back to title</Button>
-          <span className="creator__steps">{index + 1} of {TABS.length}</span>
-          {index > 0 && <Button variant="secondary" onClick={() => setTab(TABS[index - 1].key)}>Back</Button>}
+          <Button variant="tertiary" onClick={backToTitle}>{tx('Back to title', 'Layar judul')}</Button>
+          <span className="creator__steps">{index + 1} / {TABS.length}</span>
+          {index > 0 && <Button variant="secondary" onClick={() => setTab(TABS[index - 1].key)}>{tx('Back', 'Kembali')}</Button>}
           {tab !== 'review'
-            ? <Button onClick={next} disabled={!canNext} sub={canNext ? undefined : 'Choose a handle first'}>Next: {TABS[index + 1].label}</Button>
-            : <Button onClick={start} disabled={!handleOk} sub={handleOk ? undefined : 'Choose a handle first'}>Start Day 1</Button>}
+            ? <Button onClick={next} disabled={!canNext} sub={canNext ? undefined : tx('Choose a handle first', 'Pilih handle dulu')}>{tx('Next', 'Lanjut')}: {TABS[index + 1].label}</Button>
+            : <Button onClick={start} disabled={!handleOk} sub={handleOk ? undefined : tx('Choose a handle first', 'Pilih handle dulu')}>{tx('Start Day 1', 'Mulai Hari 1')}</Button>}
         </footer>
       </section>
     </div>
@@ -260,7 +261,7 @@ function Fact({ label, children, to }: { label: string; children: ReactNode; to:
     <div className="creator__fact">
       <dt>{label}</dt>
       <dd>{children}</dd>
-      <button type="button" className="link" onClick={to}>Change</button>
+      <button type="button" className="link" onClick={to}>{tx('Change', 'Ubah')}</button>
     </div>
   );
 }

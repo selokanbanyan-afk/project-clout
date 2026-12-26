@@ -16,10 +16,11 @@
 // cards that existed before M4; the new library is data/eventLibrary.ts,
 // each job's own cards are in data/jobEvents.ts and each content type's
 // in data/contentEvents.ts.
-// SAFE TO EXPERIMENT with the text.
+// SAFE TO EDIT: any text, both languages (docs/WRITING_GUIDE.md).
 // ─────────────────────────────────────────────────────────────
 
 import { DEBT, SKIP_RISK, type HeatBand, type ReputationBand, type TierName, type TroubleType } from '../config/gameConfig';
+import { tx } from '../text/language';
 import type { StatChange } from './actions';
 import { EVENT_LIBRARY } from './eventLibrary';
 import { JOB_EVENTS } from './jobEvents';
@@ -28,7 +29,7 @@ import { CONTENT_EVENTS } from './contentEvents';
 export type EventCategory = 'scheduled' | 'stat' | 'chance';
 
 export const EVENT_PRIORITY: Record<EventCategory, number> = { scheduled: 1, stat: 2, chance: 3 };
-export const EVENT_CATEGORY_LABEL: Record<EventCategory, string> = { scheduled: 'Scheduled', stat: 'Stat-triggered', chance: 'Chance' };
+export const EVENT_CATEGORY_LABEL: Record<EventCategory, string> = { scheduled: tx('Scheduled', 'Terjadwal'), stat: tx('Stat-triggered', 'Dari statistik'), chance: tx('Chance', 'Kebetulan') };
 
 /** Fans and haters as sizes: 1 small, 2 medium, 3 large; negative is a loss (▼). */
 export type OutcomeSize = { fans?: number; haters?: number };
@@ -108,152 +109,152 @@ export type GameEvent = {
 const CORE_EVENTS: GameEvent[] = [
   // ── Scheduled ──
   {
-    id: 'welcome', category: 'scheduled', title: 'Welcome to Flaunt', cast: 'Flaunt mascot',
-    expression: 'Delighted', story: 'Your account is live. The internet is watching. Barely.',
+    id: 'welcome', category: 'scheduled', title: tx('Welcome to Flaunt', 'Selamat Datang di Flaunt'), cast: tx('Flaunt mascot', 'Maskot Flaunt'),
+    expression: 'Delighted', story: tx('Your account is live. "Complete your profile to be seen!" says the mascot. Nobody has seen it yet.', 'Akunmu sudah aktif. "Lengkapi profil biar dilihat orang!" kata maskotnya. Belum ada yang lihat.'),
     choices: [
-      { label: 'Post an intro', outcome: 'Three strangers reply "hiii". One is a bot.', change: {}, size: { fans: 1 } },
-      { label: 'Stay mysterious', outcome: 'Nobody notices. Very mysterious. Very quiet.', change: {} },
+      { label: tx('Post an intro', 'Posting perkenalan'), outcome: tx('Three strangers reply "hiii". Two of them are people.', 'Tiga orang asing membalas "haiii". Dua di antaranya manusia.'), change: {}, size: { fans: 1 } },
+      { label: tx('Stay mysterious', 'Tetap misterius'), outcome: tx('You leave the bio empty. The mascot sends a reminder.', 'Bio kamu kosongkan. Maskotnya mengirim pengingat.'), change: {} },
     ],
   },
   // M13 (plan D1-8): the story card after the first job of a new game. Never drawn by chance and never in
   // SCHEDULE; game/tutorial.ts queues it. Flags starting "story:" go to the story's own flags.
   {
-    id: 'yacht-receipt', category: 'scheduled', title: 'Are you {yacht}?', cast: 'A customer',
-    expression: 'Shocked', story: 'A customer stares at you all shift. Then they turn their phone around. It\'s the clip.',
+    id: 'yacht-receipt', category: 'scheduled', title: tx('Are you {yacht}?', 'Kamu {yacht}, ya?'), cast: tx('A customer', 'Seorang pelanggan'),
+    expression: 'Shocked', story: tx('A customer keeps looking at you, then at their phone, then at you. They turn the screen around. It\'s the clip.', 'Seorang pelanggan melihatmu, lalu HP-nya, lalu kamu lagi. Dia membalik layarnya. Itu klipnya.'),
     choices: [
-      { label: 'Smile and say no', outcome: 'They squint, unconvinced, and tip you anyway.', change: {}, flag: 'story:saidNo' },
-      { label: 'Sign their receipt', outcome: 'You sign it "{yacht}". They post it before you hand back the pen.', change: {}, size: { fans: 1 }, flag: 'story:ownedTheMeme' },
+      { label: tx('Smile and say no', 'Senyum, bilang bukan'), outcome: tx('"Huh. You really look like them." They leave a tip, just in case.', '"Hmm. Mirip banget, lho." Dia tetap kasih tip, buat jaga-jaga.'), change: {}, flag: 'story:saidNo' },
+      { label: tx('Sign their receipt', 'Tanda tangani struknya'), outcome: tx('You sign it "{yacht}". They\'ve posted it before you hand back the pen.', 'Kamu tulis "{yacht}". Belum sempat pulpennya kamu kembalikan, fotonya sudah diposting.'), change: {}, size: { fans: 1 }, flag: 'story:ownedTheMeme' },
     ],
   },
   {
-    id: 'valentines', category: 'scheduled', title: "Valentine's Day", cast: 'Couples in the feed',
-    expression: 'Happy', story: 'Spring 14. The feed is wall-to-wall couples in matching hoodies.',
+    id: 'valentines', category: 'scheduled', title: tx("Valentine's Day", "Hari Valentine"), cast: tx('Couples in the feed', 'Pasangan-pasangan di feed'),
+    expression: 'Happy', story: tx('Spring 14. The feed is couples in matching hoodies, as far as you can scroll.', 'Musim Semi 14. Isi feed cuma pasangan pakai hoodie kembar, sejauh jempol menggulir.'),
     choices: [
-      { label: 'Post self-love', outcome: 'It lands. Top reply: "needed this tbh".', change: {}, size: { fans: 2 } },
-      { label: 'Roast the couples', outcome: 'Funny. Several couples are, oddly, not laughing.', change: { heat: 10, trouble: 'Outrage' }, size: { fans: 1, haters: 2 } },
+      { label: tx('Post self-love', 'Posting self-love'), outcome: tx('You, a cake for two, one fork. "needed this tbh".', 'Kamu, kue buat berdua, satu garpu. "butuh banget lihat ini".'), change: {}, size: { fans: 2 } },
+      { label: tx('Roast the couples', 'Roasting para pasangan'), outcome: tx('Very funny. Then the couples start replying, in pairs.', 'Lucu banget. Lalu para pasangan mulai membalas, berdua-dua.'), change: { heat: 10, trouble: 'Outrage' }, size: { fans: 1, haters: 2 } },
     ],
   },
 
   // ── The rival's feud chain ({rival} is Sasha or Simon, M11) (SD 9.11) ──
   {
-    id: 'sasha-copy', category: 'chance', mood: 'trouble', trouble: 'Outrage', title: '{rival} says you copied {rival.him}', cast: '{rival.handle} (rival)',
-    expression: 'Shocked', story: '{rival.handle} says your fit is a copy of {rival.hers}. {rival.His} followers are already in your comments.',
-    causePost: { authorId: 'sasha', caption: 'copy my fit harder bestie 🙄 #Y2K' },
+    id: 'sasha-copy', category: 'chance', mood: 'trouble', trouble: 'Outrage', title: tx('{rival} says you copied {rival.him}', '{rival} bilang kamu meniru dia'), cast: tx('{rival.handle} (rival)', '{rival.handle} (rival)'),
+    expression: 'Shocked', story: tx('{rival.handle} says your fit is a copy of {rival.hers}. {rival.His} followers are already in your comments.', '{rival.handle} bilang outfit-mu jiplakan punya dia. Followers-nya sudah menyerbu komentarmu.'),
+    causePost: { authorId: 'sasha', caption: tx('copy my fit harder bestie 🙄 #Y2K', 'niru outfit gue yang niat dikit dong bestie 🙄 #Y2K') },
     reactsTo: ['trend:'], niche: 'Fashion', repeat: 'once', weight: 3,
     choices: [
-      { label: 'Apologise publicly', outcome: 'The drama fizzles. {rival} seems… weirdly pleased?', change: { heat: -8 }, size: { fans: -1 }, followUp: 'sasha-collab', followUpDays: 3, feedPost: 'hey {rival.handle} genuinely didn\'t mean to copy, sorry if it came off that way 💕' },
-      { label: 'Clap back online', outcome: 'It works. Everyone has picked a side and some popcorn.', change: { heat: 10, trouble: 'Outrage' }, size: { fans: 2, haters: 3 }, followUp: 'sasha-receipts', followUpDays: 3, flag: 'feud:sasha', feedPost: 'wore it first. posted it first. but go off i guess 💅' },
-      { label: 'Duet {rival.his} post', outcome: 'You duet {rival.his} accusation wearing the exact fit, eating popcorn. The internet picks you.', change: { heat: 8, trouble: 'Outrage' }, size: { fans: 3, haters: 2 }, requires: ['Infamous'], flag: 'feud:sasha' },
+      { label: tx('Apologize publicly', 'Minta maaf terbuka'), outcome: tx('It blows over. {rival} likes your apology, then pins it.', 'Dramanya reda. {rival} nge-like permintaan maafmu, lalu menyematkannya.'), change: { heat: -8 }, size: { fans: -1 }, followUp: 'sasha-collab', followUpDays: 3, feedPost: tx('hey {rival.handle} genuinely didn\'t mean to copy, sorry if it came off that way 💕', 'hai {rival.handle} sumpah nggak niat niru, maaf ya kalau kesannya gitu 💕') },
+      { label: tx('Clap back online', 'Serang balik'), outcome: tx('Everyone picks a side. Someone makes a chart of who\'s on which.', 'Semua orang memilih kubu. Ada yang bikin tabel siapa di pihak siapa.'), change: { heat: 10, trouble: 'Outrage' }, size: { fans: 2, haters: 3 }, followUp: 'sasha-receipts', followUpDays: 3, flag: 'feud:sasha', feedPost: tx('wore it first. posted it first. but go off i guess 💅', 'gue yang pake duluan. gue yang posting duluan. tapi yaudah lanjut aja 💅') },
+      { label: tx('Duet {rival.his} post', 'Duet post-nya'), outcome: tx('You duet {rival.his} accusation in the exact fit, eating popcorn, saying nothing. The internet picks you.', 'Kamu duet tuduhannya dengan outfit yang sama persis, makan popcorn, tanpa bicara. Internet memihakmu.'), change: { heat: 8, trouble: 'Outrage' }, size: { fans: 3, haters: 2 }, requires: ['Infamous'], flag: 'feud:sasha' },
     ],
   },
   {
-    id: 'sasha-receipts', category: 'stat', trouble: 'Outrage', title: '{rival} posts receipts', cast: '{rival.handle} (rival)',
-    expression: 'Shocked', story: '{rival} posted a slideshow of "proof": nine blurry photos and a red circle. It\'s trending.',
-    causePost: { authorId: 'sasha', caption: 'since some of u wanted receipts 🧾 ➡️' },
+    id: 'sasha-receipts', category: 'stat', trouble: 'Outrage', title: tx('{rival} posts receipts', '{rival} keluarkan bukti'), cast: tx('{rival.handle} (rival)', '{rival.handle} (rival)'),
+    expression: 'Shocked', story: tx('{rival} posted a slideshow of "proof": nine blurry photos and one red circle around a sleeve. It\'s trending.', '{rival} posting slideshow "bukti": sembilan foto buram dan satu lingkaran merah di lengan baju. Trending pula.'),
+    causePost: { authorId: 'sasha', caption: tx('since some of u wanted receipts 🧾 ➡️', 'nih yang kemarin minta bukti 🧾 ➡️') },
     choices: [
-      { label: 'Go live, explain', outcome: 'A damage-control livestream is now open in Action → Special.', change: {}, opensSpecial: 'damage-control' },
-      { label: 'Stay quiet', outcome: 'Top reply: "the silence is LOUD".', change: { heat: 4, trouble: 'Outrage' }, size: { fans: -2 } },
+      { label: tx('Go live, explain', 'Live, jelaskan'), outcome: tx('A damage-control livestream is now open in Action → Special.', 'Livestream klarifikasi sekarang terbuka di Action → Spesial.'), change: {}, opensSpecial: 'damage-control' },
+      { label: tx('Stay quiet', 'Diam saja'), outcome: tx('"the silence is LOUD". People stop waiting for your side of it.', '"diemnya BERISIK banget". Orang berhenti menunggu versimu.'), change: { heat: 4, trouble: 'Outrage' }, size: { fans: -2 } },
     ],
   },
   {
-    id: 'sasha-collab', category: 'stat', title: '{rival} offers a collab', cast: '{rival.handle} (rival)',
-    expression: 'Smug', story: 'After your apology, {rival} slides into your DMs: "ok no hard feelings. collab? u could use my audience lol 👀"',
+    id: 'sasha-collab', category: 'stat', title: tx('{rival} offers a collab', '{rival} ngajak collab'), cast: tx('{rival.handle} (rival)', '{rival.handle} (rival)'),
+    expression: 'Smug', story: tx('After your apology, {rival} is in your DMs: "ok no hard feelings. collab? u could use my audience lol 👀"', 'Setelah kamu minta maaf, {rival} masuk DM: "oke damai. collab yuk? lumayan lo numpang audiens gue wkwk 👀"'),
     choices: [
-      { label: 'Accept {rival.his} offer', outcome: '{rival} is now a Friend: collabs with {rival.him} are easy.', change: {}, size: { fans: 2 }, flag: 'ally:sasha' },
-      { label: 'Politely decline', outcome: '{rival.She} leaves you on read. Classic.', change: {} },
+      { label: tx('Accept {rival.his} offer', 'Terima ajakannya'), outcome: tx('{rival} is now a Friend: collabs with {rival.him} are easy. {rival.She} already has notes on your outfit.', '{rival} sekarang Teman: collab dengannya jadi gampang. Dia sudah punya catatan soal outfit-mu.'), change: {}, size: { fans: 2 }, flag: 'ally:sasha' },
+      { label: tx('Politely decline', 'Tolak baik-baik'), outcome: tx('"seen, 4:02 p.m."', '"dilihat, 16.02"'), change: {} },
     ],
   },
 
   // ── Chance events from before M4 ──
   {
-    id: 'fan-shows-up', category: 'chance', mood: 'trouble', trouble: 'Obsession', title: 'A fan keeps showing up', cast: 'A very dedicated fan',
-    expression: 'Shocked', story: 'The same fan has appeared at your last three filming spots. They brought snacks. Labelled with your name.',
+    id: 'fan-shows-up', category: 'chance', mood: 'trouble', trouble: 'Obsession', title: tx('A fan keeps showing up', 'Fans yang selalu muncul'), cast: tx('A very dedicated fan', 'Fans yang sangat setia'),
+    expression: 'Shocked', story: tx('The same fan has been at your last three filming spots. They brought snacks, labeled with your name.', 'Fans yang sama muncul di tiga lokasi syuting terakhirmu. Dia bawa camilan, ada label namamu.'),
     reactsTo: ['risk:location'],
     choices: [
-      { label: 'Change your routine', outcome: 'You lose them, for now. You also lose the snacks.', change: { heat: -4 }, size: { fans: -1 } },
-      { label: 'Post location anyway', outcome: 'Great content. Top reply: "bestie that\'s a stalker".', change: { heat: 10, trouble: 'Obsession' }, size: { fans: 2 }, rolled: { bad: { outcome: 'Twelve more fans show up. One of them brought a tent.', change: { heat: 14, trouble: 'Obsession' }, size: { fans: -1 } }, unique: { outcome: 'The fan turns out to be a fashion-school stylist. Free styling for a week.', size: { fans: 3 } } } },
+      { label: tx('Change your routine', 'Ubah rutinitasmu'), outcome: tx('They lose your trail. You post less for a few days, and you do miss the snacks.', 'Dia kehilangan jejakmu. Beberapa hari kamu jarang posting, dan agak kangen camilannya.'), change: { heat: -4 }, size: { fans: -1 } },
+      { label: tx('Post location anyway', 'Tetap bagikan lokasi'), outcome: tx('Great content. Top reply: "bestie that\'s a stalker".', 'Kontennya bagus. Balasan teratas: "bestie itu mah stalker".'), change: { heat: 10, trouble: 'Obsession' }, size: { fans: 2 }, rolled: { bad: { outcome: tx('Twelve more fans show up. One has brought a tent.', 'Dua belas fans lagi datang. Satu bawa tenda.'), change: { heat: 14, trouble: 'Obsession' }, size: { fans: -1 } }, unique: { outcome: tx('The fan turns out to be a stylist, still in fashion school. You get a week of free styling.', 'Ternyata fans itu stylist yang masih kuliah fashion. Kamu dapat styling gratis seminggu.'), size: { fans: 3 } } } },
     ],
   },
   {
-    id: 'followers-for-sale', category: 'chance', mood: 'trouble', trouble: 'Legal', title: 'Followers for sale', cast: 'Yin and Yang',
-    expression: 'Smug', story: 'Yang purrs: "Grow slowly, grow true." Yin pushes a bag across the table: "Or don\'t."',
+    id: 'followers-for-sale', category: 'chance', mood: 'trouble', trouble: 'Legal', title: tx('Followers for sale', 'Jual followers'), cast: tx('Yin and Yang', 'Yin dan Yang'),
+    expression: 'Smug', story: tx('Yang purrs: "Grow slowly, grow true." Yin pushes a bag across the table: "Or by Friday."', 'Yang mendengkur: "Tumbuh pelan, tumbuh sejati." Yin menyodorkan kantong: "Atau hari Jumat sudah jadi."'),
     repeat: 'season',
     choices: [
-      { label: "Take Yang's advice", outcome: 'Yang smiles. That is all you get. It is a nice smile.', change: {} },
-      { label: "Buy Yin's followers", outcome: 'Numbers up, and nobody can tell. Yet.', change: { money: -40 }, size: { fans: 3 }, rolled: { bad: { outcome: 'They are bots, and the platform purges them. Plus a few real fans who noticed.', change: { money: -40, heat: 8, trouble: 'Legal' }, size: { fans: -2 } } } },
+      { label: tx("Take Yang's advice", "Ikuti saran Yang"), outcome: tx('Yang smiles at you for a while. Yin takes the bag back.', 'Yang tersenyum lama padamu. Yin menarik lagi kantongnya.'), change: {} },
+      { label: tx("Buy Yin's followers", "Beli followers dari Yin"), outcome: tx('The number jumps. One of them comments "Nice Post Dear" on your oldest photo.', 'Angkanya melonjak. Satu di antaranya komentar "Bagus Sekali Kak" di foto paling lamamu.'), change: { money: -40 }, size: { fans: 3 }, rolled: { bad: { outcome: tx('They were bots, and Flaunt purges them all in one night. Some real fans saw it happen.', 'Ternyata bot, dan Flaunt menghapus semuanya dalam semalam. Beberapa fans asli melihatnya.'), change: { money: -40, heat: 8, trouble: 'Legal' }, size: { fans: -2 } } } },
     ],
   },
 
   // ── Stat-triggered (SD 9.7, 8.4) ──
   {
-    id: 'friends-warning', category: 'stat', title: "A friend's warning", cast: 'An old friend',
-    expression: 'Upset', story: 'Heat just passed 50. A friend texts: "hey u good?? ur name is all over my feed and not in a fun way"',
+    id: 'friends-warning', category: 'stat', title: tx("A friend's warning", "Peringatan teman"), cast: tx('An old friend', 'Teman lama'),
+    expression: 'Upset', story: tx('Heat just passed 50. A friend texts: "hey u good?? ur name is all over my feed and not in a fun way"', 'Heat baru lewat 50. Seorang teman kirim pesan: "eh lo gapapa?? nama lo di feed gue semua, dan bukan yang bagus-bagus"'),
     choices: [
-      { label: 'Take a break', outcome: 'You log off for an evening. It helps.', change: { heat: -10 } },
-      { label: 'Ignore it', outcome: 'You keep posting. The replies keep getting worse.', change: {}, size: { haters: 1 } },
+      { label: tx('Take a break', 'Rehat dulu'), outcome: tx('You cook dinner with the phone in another room. It helps.', 'Kamu masak makan malam, HP di kamar lain. Lumayan membantu.'), change: { heat: -10 } },
+      { label: tx('Ignore it', 'Abaikan'), outcome: tx('You keep posting. The replies keep getting worse.', 'Kamu lanjut posting. Balasannya makin parah.'), change: {}, size: { haters: 1 } },
     ],
   },
   {
-    id: 'bills-overdue', category: 'stat', title: 'Bills overdue', cast: 'A stack of envelopes',
-    expression: 'Upset', story: 'Your balance is below zero. This is a warning, not a rescue.', sticky: true,
-    choices: [{ label: 'Read the warning', outcome: 'From day 3 in debt, followers start to leave.', change: {} }],
+    id: 'bills-overdue', category: 'stat', title: tx('Bills overdue', 'Tagihan menunggak'), cast: tx('A stack of envelopes', 'Setumpuk amplop'),
+    expression: 'Upset', story: tx('Your balance is below zero. Nothing has been taken yet. Get back above $0 before it is.', 'Saldomu di bawah nol. Belum ada yang disita. Naikkan lagi ke atas $0 sebelum terlambat.'), sticky: true,
+    choices: [{ label: tx('Read the warning', 'Baca peringatannya'), outcome: tx('From day 3 in debt, followers start to leave.', 'Mulai hari ke-3 berutang, followers mulai pergi.'), change: {} }],
   },
   {
-    id: 'lifeline', category: 'stat', title: 'A last-ditch lifeline', cast: 'Depends on who you are',
-    expression: 'Upset', story: 'Five days in debt. One way out appears; who offers it depends on your reputation and Heat.', sticky: true, hideLocked: true,
+    id: 'lifeline', category: 'stat', title: tx('A last-ditch lifeline', 'Pertolongan terakhir'), cast: tx('Whoever still picks up', 'Siapa pun yang masih angkat telepon'),
+    expression: 'Upset', story: tx('Five days in debt. Someone is willing to help. Who it is depends on your reputation and your Heat.', 'Lima hari berutang. Ada yang mau menolong. Siapa orangnya tergantung reputasi dan Heat-mu.'), sticky: true, hideLocked: true,
     choices: [
-      { label: 'Call friends and family', outcome: 'Debt cleared. They will want a favour later.', change: {}, clearDebt: true, flag: 'favour:family', requires: ['Beloved', 'Relatable'] },
-      { label: 'Start a fan fundraiser', outcome: 'Fans chip in. A small drift towards Controversial.', change: {}, size: { haters: 1 }, clearDebt: true, requires: ['Beloved', 'Relatable'], heatMax: 74 },
-      { label: "Take Yin's shady deal", outcome: 'Yin clears the debt. He will ask for something dodgy in return.', change: {}, clearDebt: true, flag: 'favour:yin', requires: ['Controversial', 'Infamous'] },
-      { label: 'Call a loan shark', outcome: 'Cash now, with interest. They will come to collect.', change: { heat: DEBT.loanSharkLegalHeat, trouble: 'Legal' }, clearDebt: true, flag: 'loan:shark', requires: ['Controversial', 'Infamous'], heatMin: 50 },
-      { label: 'Sell your story', outcome: 'A tabloid tell-all. Money now, and the internet is furious.', change: { heat: DEBT.sellStoryOutrage, trouble: 'Outrage' }, clearDebt: true, requires: ['Infamous'], heatMin: 50 },
-      { label: 'Refuse help', outcome: 'A refused lifeline counts as used.', change: {} },
+      { label: tx('Call friends and family', 'Hubungi teman dan keluarga'), outcome: tx('Debt cleared. Nobody makes you feel bad about it. They\'ll want a favor later.', 'Utang lunas. Tak ada yang menyindir. Nanti mereka akan minta tolong balik.'), change: {}, clearDebt: true, flag: 'favour:family', requires: ['Beloved', 'Relatable'] },
+      { label: tx('Start a fan fundraiser', 'Buka donasi fans'), outcome: tx('Debt cleared: fans chip in. Others ask where the money went, and some of them stay to keep asking.', 'Utang lunas berkat patungan fans. Yang lain tanya uangnya ke mana, dan sebagian betah bertanya terus.'), change: {}, size: { haters: 1 }, clearDebt: true, requires: ['Beloved', 'Relatable'], heatMax: 74 },
+      { label: tx("Take Yin's shady deal", "Ambil tawaran Yin"), outcome: tx('Debt cleared. "We\'ll talk," says Yin, about what you owe him now.', 'Utang lunas. "Nanti kita ngobrol," kata Yin, soal utang budimu.'), change: {}, clearDebt: true, flag: 'favour:yin', requires: ['Controversial', 'Infamous'] },
+      { label: tx('Call a loan shark', 'Pinjam ke rentenir'), outcome: tx('Debt cleared, with interest to come. They didn\'t ask for your address. They read it to you.', 'Utang lunas, bunganya menyusul. Mereka tidak tanya alamatmu. Mereka yang menyebutkannya.'), change: { heat: DEBT.loanSharkLegalHeat, trouble: 'Legal' }, clearDebt: true, flag: 'loan:shark', requires: ['Controversial', 'Infamous'], heatMin: 50 },
+      { label: tx('Sell your story', 'Jual ceritamu'), outcome: tx('Debt cleared by a tabloid tell-all. Everyone in it is furious, and everyone else is reading it.', 'Utang lunas dari wawancara buka-bukaan. Semua yang disebut marah, sisanya sibuk membaca.'), change: { heat: DEBT.sellStoryOutrage, trouble: 'Outrage' }, clearDebt: true, requires: ['Infamous'], heatMin: 50 },
+      { label: tx('Refuse help', 'Tolak bantuan'), outcome: tx('You\'re on your own. A refused lifeline counts as used.', 'Kamu jalan sendiri. Bantuan yang ditolak tetap dihitung terpakai.'), change: {} },
     ],
   },
   {
-    id: 'rival-passed', category: 'stat', title: 'You passed {rival.handle}', cast: '{rival.handle} (rival)',
-    expression: 'Delighted', story: 'Months of rivalry, and today your follower count is bigger than {rival.hers}. {rival.She} has posted a picture of the sunset captioned "some of us have peace".',
+    id: 'rival-passed', category: 'stat', title: tx('You passed {rival.handle}', 'Kamu menyalip {rival.handle}'), cast: tx('{rival.handle} (rival)', '{rival.handle} (rival)'),
+    expression: 'Delighted', story: tx('As of today you have more followers than {rival}. {rival.She} has posted a sunset, captioned "some of us have peace".', 'Mulai hari ini followers-mu lebih banyak dari {rival}. Dia posting matahari terbenam, caption-nya "yang penting hati tenang".'),
     choices: [
-      { label: 'Celebrate quietly', outcome: 'You screenshot it. Just for you. You look at it eleven times.', change: {}, size: { fans: 1 } },
-      { label: 'Post about it', outcome: 'The internet loves a comeback; {rival} does not.', change: { heat: 4, trouble: 'Outrage' }, size: { fans: 2, haters: 1 }, feedPost: 'no thoughts just numbers going up 🏆' },
+      { label: tx('Celebrate quietly', 'Rayakan diam-diam'), outcome: tx('You screenshot both numbers. You look at them eleven times before bed.', 'Kamu screenshot kedua angkanya. Sebelum tidur kamu lihat sebelas kali.'), change: {}, size: { fans: 1 } },
+      { label: tx('Post about it', 'Posting soal itu'), outcome: tx('Your fans throw a party in the comments. {rival} posts another sunset.', 'Fans-mu pesta di kolom komentar. {rival} posting matahari terbenam lagi.'), change: { heat: 4, trouble: 'Outrage' }, size: { fans: 2, haters: 1 }, feedPost: tx('no thoughts just numbers going up 🏆', 'nggak mau komentar, angkanya aja yang naik 🏆') },
     ],
   },
   {
-    id: 'sasha-fan', category: 'stat', title: '{rival} thinks you are a fan now', cast: '{rival.handle} (rival)',
-    expression: 'Smug', story: 'You liked {rival.his} post. {rival.She} noticed, screenshotted it, and pinned it.',
+    id: 'sasha-fan', category: 'stat', title: tx('{rival} thinks you are a fan now', '{rival} mengira kamu fans-nya'), cast: tx('{rival.handle} (rival)', '{rival.handle} (rival)'),
+    expression: 'Smug', story: tx('You liked {rival.his} post. {rival.She} screenshotted it, circled your name, and pinned it.', 'Kamu nge-like post-nya. Dia screenshot, namamu dilingkari, lalu disematkan.'),
     choices: [
-      { label: 'Play along', outcome: 'You reply "biggest fan fr". Both fandoms lose it.', change: {}, size: { fans: 1 } },
-      { label: 'Deny everything', outcome: 'The denial is funnier than the like. Mostly to other people.', change: {}, size: { haters: 1 } },
+      { label: tx('Play along', 'Ikuti saja'), outcome: tx('You reply "can i get a signed photo". Both fandoms lose it. {rival.She} mails you one.', 'Kamu balas "minta foto bertanda tangan dong". Kedua fandom heboh. Fotonya beneran dikirim.'), change: {}, size: { fans: 1 } },
+      { label: tx('Deny everything', 'Bantah semuanya'), outcome: tx('"my thumb slipped". "sure it did 🙂", says everyone.', '"kepencet". "iya deh percaya 🙂", kata semua orang.'), change: {}, size: { haters: 1 } },
     ],
   },
   // M11 S4: dating privately carries a small chance of a rumour (game/hangouts.ts nightSocial).
   {
-    id: 'dating-rumour', category: 'stat', title: 'Dating rumours', cast: 'A gossip account',
-    expression: 'Shocked', story: 'Someone posted a blurry photo of you on a date. The comments: "WHO IS THAT" "zoom in on the hand??"',
+    id: 'dating-rumour', category: 'stat', title: tx('Dating rumors', 'Gosip pacaran'), cast: tx('A gossip account', 'Akun gosip'),
+    expression: 'Shocked', story: tx('Someone posted a blurry photo of you on a date. The comments: "WHO IS THAT" "zoom in on the hand??"', 'Ada yang posting foto buram kamu lagi kencan. Komentarnya: "ITU SIAPA" "zoom tangannya dong??"'),
     choices: [
-      { label: 'Confirm it', outcome: 'The replies are pure keysmash. You\'re officially a public couple.', change: { heat: 6, trouble: 'Obsession' }, size: { fans: 1 }, flag: 'romance:public' },
-      { label: 'No comment', outcome: 'Detectives zoom in on a sleeve for three days.', change: { heat: 3, trouble: 'Obsession' } },
+      { label: tx('Confirm it', 'Akui'), outcome: tx('"I KNEW IT". You\'re officially a public couple, and somebody has already made the edit.', '"TUH KAN BENER". Kalian resmi go public, dan sudah ada yang bikin video editannya.'), change: { heat: 6, trouble: 'Obsession' }, size: { fans: 1 }, flag: 'romance:public' },
+      { label: tx('No comment', 'No comment'), outcome: tx('They spend three days on a sleeve.', 'Mereka membahas satu lengan baju selama tiga hari.'), change: { heat: 3, trouble: 'Obsession' } },
     ],
   },
   {
-    id: 'rival-took-deal', category: 'stat', title: '{rival} took your deal', cast: '{rival.handle} (rival)',
-    expression: 'Upset', story: 'You missed the due day. The brand went to {rival} instead, and {rival.she} made sure everyone saw.',
+    id: 'rival-took-deal', category: 'stat', title: tx('{rival} took your deal', '{rival} mengambil deal-mu'), cast: tx('{rival.handle} (rival)', '{rival.handle} (rival)'),
+    expression: 'Upset', story: tx('You missed the due day. The brand went to {rival} instead, and {rival.she} tagged you in the post.', 'Kamu lewat tenggat. Brand-nya pindah ke {rival}, dan kamu di-tag di post-nya.'),
     choices: [
-      { label: 'Let it go', outcome: 'Quiet, but followers drift to {rival.him}.', change: {}, fanLossShare: 0.04 },
-      { label: 'Call it out', outcome: 'Fewer leave, but the quote posts get nasty.', change: { heat: 6, trouble: 'Outrage' }, size: { haters: 1 }, fanLossShare: 0.02 },
+      { label: tx('Let it go', 'Relakan'), outcome: tx('You say nothing. Some of your fans go over there to look, and stay.', 'Kamu diam. Sebagian fans-mu mampir ke sana buat lihat, lalu betah.'), change: {}, fanLossShare: 0.04 },
+      { label: tx('Call it out', 'Sindir balik'), outcome: tx('Fewer people leave, but "you missed the deadline tho" follows you around all day.', 'Yang pergi lebih sedikit, tapi "kan lo yang telat" mengikutimu seharian.'), change: { heat: 6, trouble: 'Outrage' }, size: { haters: 1 }, fanLossShare: 0.02 },
     ],
   },
   {
-    id: 'debt-asset', category: 'stat', title: 'Something has to go', cast: 'A repo van outside',
-    expression: 'Upset', story: 'Seven days in debt. One of your things is taken to cover what you owe. What is lost can come back later.', sticky: true,
-    choices: [{ label: 'Let it go', outcome: 'It is gone, for now.', change: {} }],
+    id: 'debt-asset', category: 'stat', title: tx('Something has to go', 'Ada yang harus dilepas'), cast: tx('A repo van outside', 'Mobil sita di depan rumah'),
+    expression: 'Upset', story: tx('Seven days in debt. One of your things is being taken to cover what you owe. You can get it back later.', 'Tujuh hari berutang. Satu barangmu disita untuk menutup utang. Nanti bisa kamu dapatkan lagi.'), sticky: true,
+    choices: [{ label: tx('Let it go', 'Relakan'), outcome: tx('They were polite about it. They even closed the door.', 'Mereka sopan. Pintunya sampai ditutupkan.'), change: {} }],
   },
   {
-    id: 'unmoderated', category: 'stat', trouble: 'Obsession', title: 'Unmoderated comments', cast: 'A scam bot in your comments',
-    expression: 'Shocked', story: 'Nobody checked the comments last night. A scam bot posted under your name, and some fans fell for it.',
+    id: 'unmoderated', category: 'stat', trouble: 'Obsession', title: tx('Unmoderated comments', 'Komentar tak dimoderasi'), cast: tx('A scam bot in your comments', 'Bot penipu di komentarmu'),
+    expression: 'Shocked', story: tx('Nobody checked the comments last night. A scam bot posted under your name, and some fans sent it money.', 'Semalam tidak ada yang mengecek komentar. Bot penipu memakai namamu, dan beberapa fans mengirim uang.'),
     choices: [
-      { label: 'Refund the fans', outcome: 'Expensive, but they stay.', change: { money: -SKIP_RISK.refund } },
-      { label: 'Ignore it', outcome: 'Some fans leave. Haters: "imagine getting scammed by a bot lmao".', change: {}, size: { fans: -1, haters: 1 } },
+      { label: tx('Refund the fans', 'Ganti uang mereka'), outcome: tx('It\'s not cheap. "you didn\'t have to do that 🥹" They stay.', 'Nggak murah. "padahal nggak perlu lho kak 🥹" Mereka bertahan.'), change: { money: -SKIP_RISK.refund } },
+      { label: tx('Ignore it', 'Abaikan'), outcome: tx('The ones who paid leave. "imagine getting scammed by a bot lmao".', 'Yang telanjur bayar pergi. "bisa-bisanya ketipu bot wkwk".'), change: {}, size: { fans: -1, haters: 1 } },
     ],
   },
 ];

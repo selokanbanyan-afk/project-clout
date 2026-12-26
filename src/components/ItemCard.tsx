@@ -12,11 +12,12 @@ import { LockOverlay } from './Bits';
 import { Icon } from './Icon';
 import { formatMoney } from '../utils/format';
 import './ItemCard.css';
+import { tx } from '../text/language';
 
 type ItemCardProps = {
   name: string;
   price?: number;
-  /** Custom price text, e.g. "Free" or "40 tokens". */
+  /** Custom price text, e.g. tx('Free', 'Gratis') or "40 tokens". */
   priceLabel?: string;
   badge?: ReactNode;
   state: 'buy' | 'owned' | 'locked' | 'max';
@@ -38,7 +39,7 @@ type ItemCardProps = {
 export function ItemCard({ name, price, priceLabel, badge, state, why, count, canAfford = true, muted, wide, picture, children, onOpen, onBuy, buyLabel }: ItemCardProps) {
   return (
     <article className={`item lockable ${wide ? 'item--wide' : ''} ${muted ? 'is-unavailable' : ''}`}>
-      <button type="button" className="item__open" onClick={onOpen} aria-label={`${name}: details`}>
+      <button type="button" className="item__open" onClick={onOpen} aria-label={`${name}: ${tx('details', 'detail')}`}>
         <span className="item__pic" aria-hidden="true">
           {picture}
           {state === 'owned' && <span className="item__owned"><Icon name="check" size={14} /></span>}
@@ -49,13 +50,13 @@ export function ItemCard({ name, price, priceLabel, badge, state, why, count, ca
         {children}
       </button>
       <div className="item__foot">
-        <strong className="item__price">{priceLabel ?? (price === undefined ? '' : price === 0 ? 'Free' : formatMoney(price))}</strong>
-        {state === 'owned' && <span className="small muted">Owned</span>}
-        {state === 'max' && <span className="small muted">Max</span>}
+        <strong className="item__price">{priceLabel ?? (price === undefined ? '' : price === 0 ? tx('Free', 'Gratis') : formatMoney(price))}</strong>
+        {state === 'owned' && <span className="small muted">{tx('Owned', 'Punya')}</span>}
+        {state === 'max' && <span className="small muted">{tx('Max', 'Maks')}</span>}
         {state === 'locked' && <span className="item__buy-spacer" />}
         {state === 'buy' && onBuy && (
-          <button type="button" className="item__buy" disabled={!canAfford} onClick={onBuy} title={canAfford ? '' : 'Not enough money'}>
-            {buyLabel ?? 'Buy'}
+          <button type="button" className="item__buy" disabled={!canAfford} onClick={onBuy} title={canAfford ? '' : tx('Not enough money', 'Uangmu kurang')}>
+            {buyLabel ?? tx('Buy', 'Beli')}
           </button>
         )}
       </div>

@@ -3,6 +3,7 @@
 // character's look. Buying clothes is separate (shopping.ts).
 // ─────────────────────────────────────────────────────────────
 
+import { tx } from '../text/language';
 import { findClothing, fitsBody, wearKey } from '../data/clothing';
 import { updateState } from './store';
 import { normalizeLook } from '../data/character';
@@ -38,7 +39,7 @@ export function saveOutfit(index: number): void {
   updateState((state) => {
     const outfits = [...state.wardrobe.outfits];
     outfits[index] = { ...state.wardrobe.equipped };
-    return { ...state, wardrobe: { ...state.wardrobe, outfits }, toast: `Saved as outfit ${index + 1}.` };
+    return { ...state, wardrobe: { ...state.wardrobe, outfits }, toast: tx(`Saved as outfit ${index + 1}.`, `Disimpan sebagai outfit ${index + 1}.`) };
   });
 }
 

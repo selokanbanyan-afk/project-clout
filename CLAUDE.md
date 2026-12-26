@@ -41,13 +41,14 @@ Testers play on Cloudflare (the Worker `project-clout-playtest`, static files fr
 
 ## Stack
 
-React 19 + TypeScript + Vite. Plain CSS with design tokens. No router, no state library, no CSS framework, no Phaser (the character uses the package runtime on a canvas). Vitest for tests. Decisions are in `docs/ARCHITECTURE_DECISIONS.md` (ADR-001 to ADR-065).
+React 19 + TypeScript + Vite. Plain CSS with design tokens. No router, no state library, no CSS framework, no Phaser (the character uses the package runtime on a canvas). Vitest for tests. Decisions are in `docs/ARCHITECTURE_DECISIONS.md` (ADR-001 to ADR-066).
 
 ## Rules
 
 - `src/game/`, `src/data/`, `src/config/` never import interface code (`app/`, `world/`, `daytrack/`, `hud/`, `dock/`, `panels/`, `flow/`, `components/`) and never import React.
 - The interface changes game state only through functions in `src/game/commands.ts`.
 - Numbers and lists live in `config/` or `data/`, never hard-coded in panels.
+- **Every text the player sees is in two languages (ADR-066):** `tx('English', 'Indonesian')` from `src/text/language.ts`, side by side where it is used. Words that are also ids (slots, bands, tiers…) are shown with `term()` (`src/text/terms.ts`) and never translated in place. No rule may compare a translated text. Voices, rules and glossary: `docs/WRITING_GUIDE.md` (in Indonesian Brian says aku/kamu; Flaunt says gue/lo). Mini-game package text is swapped as it loads (`src/data/minigameText.ts`).
 - Which panels exist and where they appear is defined only in `src/app/panels.ts`.
 - Colours, spacing and fonts only through `var(--token)` from `src/styles/tokens.css`.
 - Container queries use `or`, never a comma list (UI packages keep reintroducing the comma form; it breaks the build).

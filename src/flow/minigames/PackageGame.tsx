@@ -3,8 +3,10 @@
 // mini-game package, installed unchanged in public/minigames/.
 //
 // They are plain scripts that attach to window.MiniGames, so they are
-// loaded on demand with <script> tags, in the package's order: core.js,
-// props.js, then the game. They draw with the same rig the game uses
+// loaded on demand and run as page scripts, in the package's order: core.js,
+// props.js, then the game. On the way their words are swapped for ours, in
+// the player's language (data/minigameText.ts, ADR-066); if that fails, the
+// file runs as it is. They draw with the same rig the game uses
 // (window.CTRig), so the player, their pet and a collab partner appear
 // as themselves. The package reports { score 0..1, stars }; the score
 // goes to the same done() as every other mini-game, so rewards,
@@ -26,10 +28,12 @@ import { CT, toNeon, type RigCharacter } from '../../character/characterAssets';
 import { kitWardrobe, rigCharacter } from '../../data/character';
 import type { LocationId } from '../../data/locations';
 import { PACKAGE_ART, PACKAGE_BACKDROP, PACKAGE_GAMES, PACKAGE_PLACE, type GameId } from '../../data/minigames';
+import { packageSource } from '../../data/minigameText';
 import { findPerson, personCharacter } from '../../data/people';
 import type { GameState, OwnedPet } from '../../game/types';
 import { capture } from '../../world/capture';
 import { playerPlace } from '../../world/PostPicture';
+import { tx } from '../../text/language';
 import { lightFor, loadScene, type PlaceSpec } from '../../world/scene';
 import type { GameContext, GameProps } from './kit';
 
@@ -86,19 +90,45 @@ const BASE = `${import.meta.env.BASE_URL}minigames/`;
 const loaded = new Map<string, Promise<void>>();
 const win = globalThis as unknown as { CTRig?: unknown; MiniGames?: MiniGamesGlobal; MG_ART?: Record<string, string> };
 
-/** Loads a classic script once (later calls share the same promise). */
+/** Runs a package file as it is, with a <script> tag. */
+function runOriginal(src: string): Promise<void> {
+  return new Promise<void>((ok, fail) => {
+    const tag = document.createElement('script');
+    tag.src = src;
+    tag.async = false;
+    tag.onload = () => ok();
+    tag.onerror = () => fail(new Error(`Could not load ${src}`));
+    document.head.append(tag);
+  });
+}
+
+/** Reads a package file and swaps its words (data/minigameText.ts); null when that can't be done. */
+async function reworded(file: string, src: string): Promise<string | null> {
+  try {
+    const answer = await fetch(src);
+    // A missing file can come back as the app's own page: only a script counts.
+    if (!answer.ok || !/javascript/.test(answer.headers.get('content-type') ?? '')) return null;
+    const text = packageSource(file, await answer.text());
+    // Only checks that it still parses; it runs below, as a page script.
+    new Function(text);
+    return text;
+  } catch {
+    return null;
+  }
+}
+
+/** Loads a package file once (later calls share the same promise), with its words in the player's language. */
 function script(file: string): Promise<void> {
   const src = `${BASE}src/${file}.js`;
   let hit = loaded.get(src);
   if (!hit) {
-    hit = new Promise<void>((ok, fail) => {
+    hit = reworded(file, src).then((text) => {
+      if (text === null) return runOriginal(src);
       const tag = document.createElement('script');
-      tag.src = src;
-      tag.async = false;
-      tag.onload = () => ok();
-      tag.onerror = () => { loaded.delete(src); fail(new Error(`Could not load ${src}`)); };
-      document.head.append(tag);
+      tag.textContent = `${text}\n//# sourceURL=${src}`;
+      document.head.append(tag); // an inline script runs as it is added
     });
+    hit.catch(() => loaded.delete(src));
     loaded.set(src, hit);
   }
   return hit;
@@ -173,7 +203,8 @@ export function packageGame(game: GameId) {
           level,
           character: rigLook(rigCharacter(state.look, kitWardrobe(state.wardrobe.equipped)) as RigCharacter),
           pet: petFor(state.owned.pets[0]),
-          partner: partner ? rigLook(personCharacter(partner) as RigCharacter) : undefined,
+          // The package shows the partner's name, and tells the two dancers apart by it.
+          partner: partner ? { ...(rigLook(personCharacter(partner) as RigCharacter) as object), name: partner.name } : undefined,
           // Content games take their picture by name: ours when the engine drew it, else the package's nearest
           // (job games ask for their own picture names and ignore this).
           place: backdrop?.pic ?? (ctx.location ? PACKAGE_PLACE[ctx.location] : undefined),
@@ -193,8 +224,8 @@ export function packageGame(game: GameId) {
     if (error) {
       return (
         <div className="mg-intro">
-          <p>The mini-game could not load ({error}).</p>
-          <button type="button" className="btn pri" onClick={() => doneRef.current(0.5)}>Continue with an average result</button>
+          <p>{tx('The mini-game didn’t load', 'Mini-game gagal dimuat')} ({error}).</p>
+          <button type="button" className="btn pri" onClick={() => doneRef.current(0.5)}>{tx('Continue with an average result', 'Lanjut dengan hasil rata-rata')}</button>
         </div>
       );
     }

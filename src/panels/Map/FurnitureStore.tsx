@@ -6,6 +6,8 @@
 // grouped by niche. Buy and store, or buy and place it at once.
 // Pictures: public/shops/furniture (data/shopPictures.js).
 
+import { tx } from '../../text/language';
+import { term } from '../../text/terms';
 import { useMemo, useState } from 'react';
 import { useGameState } from '../../app/useGameState';
 import { useUiSettings } from '../../app/uiSettings';
@@ -74,21 +76,21 @@ export function FurnitureStore({ onBack }: { onBack: () => void }) {
     if (slot) placeItem(slot.id, item.id);
   };
 
-  const note = item.niche && !mine ? `Counts only for ${item.niche} creators. Your niche is ${state.player.niche}.`
-    : here ? 'This is in your home now.'
-      : replaced ? `Replaces your ${replaced.name}, which goes to storage.`
-        : slot ? 'This spot is free.'
-          : 'It stays in storage until you move somewhere with room for it.';
+  const note = item.niche && !mine ? tx(`Only helps ${item.niche} creators. Your niche is ${state.player.niche}.`, `Cuma berguna untuk kreator ${term(item.niche)}. Niche-mu ${term(state.player.niche)}.`)
+    : here ? tx('This is in your home now.', 'Ini sudah ada di rumahmu.')
+      : replaced ? tx(`Takes the place of your ${replaced.name}, which goes to storage.`, `Menggantikan ${replaced.name}, yang akan masuk gudang.`)
+        : slot ? tx('This spot is free.', 'Tempatnya masih kosong.')
+          : tx('No room at home yet. It waits in storage until you move.', 'Belum muat di rumahmu. Disimpan di gudang sampai kamu pindah.');
 
   const card = (f: FurnitureItem) => (
     <button key={f.id} type="button" className={`cs-it ${f.id === item.id ? 'cs-sel' : ''} ${owns(f.id) ? 'cs-own' : ''}`} aria-pressed={f.id === item.id} onClick={() => setPicked(f.id)}>
       <div className="cs-pic" style={{ ['--pic' as string]: '100px' }}>
         <ShopPic path={furniturePic(f.id)} w={120} h={90} />
-        {f.step && <div className="cs-corner"><span className="cs-tag">Step {f.step}</span></div>}
+        {f.step && <div className="cs-corner"><span className="cs-tag">{tx('Step', 'Tahap')} {f.step}</span></div>}
       </div>
       <div className="cs-nm">{f.name}</div>
-      <div className="cs-stl">{furnitureBonus(f) ? <b className="cs-gain">+{pct(furnitureBonus(f))}%</b> : 'No bonus'}{f.upkeep ? ` · $${f.upkeep}/day` : ''}</div>
-      <div className="cs-ft"><span className="cs-pr">{owns(f.id) ? <><Icon name="check" size={13} />Owned</> : money(price(f))}</span></div>
+      <div className="cs-stl">{furnitureBonus(f) ? <b className="cs-gain">+{pct(furnitureBonus(f))}%</b> : tx('No bonus', 'Tanpa bonus')}{f.upkeep ? ` · $${f.upkeep}${tx('/day', '/hari')}` : ''}</div>
+      <div className="cs-ft"><span className="cs-pr">{owns(f.id) ? <><Icon name="check" size={13} />{tx('Owned', 'Punya')}</> : money(price(f))}</span></div>
     </button>
   );
   const grouped = category === 'Niche items' || category === 'Signature pieces';
@@ -96,28 +98,28 @@ export function FurnitureStore({ onBack }: { onBack: () => void }) {
 
   return (
     <>
-      <ShopHeader title="Home Store" onBack={onBack}>
+      <ShopHeader title={tx('Home Store', 'Toko furnitur')} onBack={onBack}>
         <SaleNote store="furniture" />
         <Glass icon="home">{home.name}</Glass>
       </ShopHeader>
       <div className="cs-main">
         <div className="cs-win cs-left">
           <div className="cs-stage">
-            <SceneView place={place} actors={actors} motion={motion} label={`${item.name} in your ${home.name}`} fit="cover" className="cs-room" />
+            <SceneView place={place} actors={actors} motion={motion} label={tx(`${item.name} in your ${home.name}`, `${item.name} di ${home.name}`)} fit="cover" className="cs-room" />
             <div className="cs-over" style={{ left: 12, top: 12 }}>
-              <Seg label="Room" value={room} onChange={setRoom} options={[['empty', 'Empty room'], ['mine', 'With my things']]} />
+              <Seg label={tx('Room', 'Ruangan')} value={room} onChange={setRoom} options={[['empty', tx('Empty room', 'Kosong')], ['mine', tx('With my things', 'Dengan barangku')]]} />
             </div>
           </div>
           <div className="cs-body" style={{ gap: 7 }}>
             <div className="cs-row"><h2>{item.name}</h2><span className="cs-sp" /><span className="cs-num" style={{ fontSize: 18 }}>{money(price(item))}</span></div>
             <div className="cs-row">
-              <Fact label="Goes in">{slot ? slot.label : 'No slot in this home'}</Fact>
-              <Fact label="Post quality"><b className="cs-gain">+{pct(furnitureBonus(item))}%</b></Fact>
-              <Fact label="Upkeep"><b>${item.upkeep}/day</b></Fact>
+              <Fact label={tx('Goes in', 'Tempat')}>{slot ? slot.label : tx('No slot in this home', 'Tidak ada slot di rumah ini')}</Fact>
+              <Fact label={tx('Post quality', 'Kualitas post')}><b className="cs-gain">+{pct(furnitureBonus(item))}%</b></Fact>
+              <Fact label={tx('Upkeep', 'Biaya rawat')}><b>${item.upkeep}{tx('/day', '/hari')}</b></Fact>
             </div>
             <div>
               <div className="cs-row cs-sm" style={{ marginBottom: 5 }}>
-                <span>Home bonus</span><span className="cs-sp" />
+                <span>{tx('Home bonus', 'Bonus rumah')}</span><span className="cs-sp" />
                 <span className="cs-num">{pct(now)}%{next !== now && <> <span className={next > now ? 'cs-gain' : 'cs-loss'}>{next > now ? '+' : '−'}{Math.abs(pct(next - now))}%</span></>} <span className="cs-mu">/ {pct(cap)}%</span></span>
               </div>
               <div className="cs-mtr"><i style={{ width: `${(Math.min(now, next) / cap) * 100}%` }} /><u style={{ width: `${(Math.max(0, next - now) / cap) * 100}%` }} /></div>
@@ -125,7 +127,7 @@ export function FurnitureStore({ onBack }: { onBack: () => void }) {
             <div className="cs-sm cs-mu">{note}</div>
             {others.length > 0 && (
               <div className="cs-row" style={{ gap: 6 }}>
-                <span style={{ width: 64, fontSize: 13, lineHeight: 1.15 }}>Also fits here</span>
+                <span style={{ width: 64, fontSize: 13, lineHeight: 1.15 }}>{tx('Also fits here', 'Muat juga')}</span>
                 {others.map((f) => (
                   <button key={f.id} type="button" className="cs-it" style={{ flex: 1 }} title={f.name} aria-label={f.name} onClick={() => { setCategory(f.category); setPicked(f.id); }}>
                     <div className="cs-pic" style={{ ['--pic' as string]: '40px', padding: 3 }}><ShopPic path={furniturePic(f.id)} w={80} h={36} /></div>
@@ -135,10 +137,10 @@ export function FurnitureStore({ onBack }: { onBack: () => void }) {
             )}
             <div className="cs-row cs-actions">
               {inStorage || here
-                ? <Gel onClick={() => slot && placeItem(slot.id, item.id)} disabled={here || !slot || !inStorage}>{here ? 'In your home' : 'Place it'}</Gel>
+                ? <Gel onClick={() => slot && placeItem(slot.id, item.id)} disabled={here || !slot || !inStorage}>{here ? tx('In your home', 'Sudah di rumah') : tx('Place it', 'Pasang')}</Gel>
                 : <>
-                  {slot && <Pill big onClick={() => buyFurniture(item.id)} disabled={price(item) > state.player.money}>Buy and store</Pill>}
-                  <Gel onClick={slot ? buyAndPlace : () => buyFurniture(item.id)} disabled={price(item) > state.player.money} price={price(item)}>{slot ? 'Buy and place' : 'Buy and store'}</Gel>
+                  {slot && <Pill big onClick={() => buyFurniture(item.id)} disabled={price(item) > state.player.money}>{tx('Buy and store', 'Beli, simpan')}</Pill>}
+                  <Gel onClick={slot ? buyAndPlace : () => buyFurniture(item.id)} disabled={price(item) > state.player.money} price={price(item)}>{slot ? tx('Buy and place', 'Beli dan pasang') : tx('Buy and store', 'Beli dan simpan')}</Gel>
                 </>}
             </div>
           </div>
@@ -146,11 +148,11 @@ export function FurnitureStore({ onBack }: { onBack: () => void }) {
 
         <div className="cs-win cs-right">
           <div className="cs-body">
-            <div className="cs-tabs" role="tablist" aria-label="Categories">
+            <div className="cs-tabs" role="tablist" aria-label={tx('Categories', 'Kategori')}>
               {FURNITURE_CATEGORIES.map((c) => (
                 <button key={c} type="button" role="tab" aria-selected={category === c} className={`cs-it cs-tab ${category === c ? 'cs-sel' : ''}`} onClick={() => { setCategory(c); setPicked(FURNITURE.find((f) => f.category === c)?.id ?? picked); }}>
                   <span className="cs-tp"><ShopPic path={furniturePic(TAB_PIC[c])} w={70} h={40} /></span>
-                  <span style={{ fontSize: 12.5 }}>{c.replace(' items', '').replace(' pieces', '')} <span className="cs-cnt">{FURNITURE.filter((f) => f.category === c).length}</span></span>
+                  <span style={{ fontSize: 12.5 }}>{term(c.replace(' items', '').replace(' pieces', ''))} <span className="cs-cnt">{FURNITURE.filter((f) => f.category === c).length}</span></span>
                 </button>
               ))}
             </div>
@@ -158,7 +160,7 @@ export function FurnitureStore({ onBack }: { onBack: () => void }) {
               {grouped
                 ? niches.map((n) => (
                   <div key={n}>
-                    <div className="cs-sec"><h3>{n}</h3>{(n === state.player.niche || n === state.player.niche2) && <span className="cs-tag cs-hot">Your niche</span>}</div>
+                    <div className="cs-sec"><h3>{term(n)}</h3>{(n === state.player.niche || n === state.player.niche2) && <span className="cs-tag cs-hot">{tx('Your niche', 'Niche-mu')}</span>}</div>
                     <div className="cs-grid cs-auto">{shelf.filter((f) => f.niche === n).map(card)}</div>
                   </div>
                 ))

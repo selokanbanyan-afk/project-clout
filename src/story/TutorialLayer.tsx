@@ -35,6 +35,7 @@ import type { GameState } from '../game/types';
 import { formatNumber } from '../utils/format';
 import { StoryCard } from './StoryCard';
 import './story.css';
+import { tx } from '../text/language';
 
 /** Next is ready after this long, so a double-tap never skips a line unread (plan rule 7). */
 const NEXT_DELAY_MS = 250;
@@ -46,15 +47,15 @@ const TYPE_RATE = 55;
 // ── Finding targets ──
 
 /** Targets inside the town map's own (shadow) page: the module is never edited, so they are found by their text. */
-const SHADOW_TARGETS: Record<string, { host: string; selector: string; text: string }> = {
-  'map.clothing': { host: '[data-tut-shadow="map"] > div', selector: 'button.tag', text: 'Clothing store' },
+const SHADOW_TARGETS: Record<string, { host: string; selector: string; text: string[] }> = {
+  'map.clothing': { host: '[data-tut-shadow="map"] > div', selector: 'button.tag', text: ['Clothing store', 'Toko baju'] },
 };
 
 function findTarget(id: string): Element | null {
   const shadow = SHADOW_TARGETS[id];
   if (shadow) {
     const root = document.querySelector(shadow.host)?.shadowRoot;
-    return [...(root?.querySelectorAll(shadow.selector) ?? [])].find((el) => el.textContent?.trim() === shadow.text) ?? null;
+    return [...(root?.querySelectorAll(shadow.selector) ?? [])].find((el) => shadow.text.includes(el.textContent?.trim() ?? '')) ?? null;
   }
   for (const el of document.querySelectorAll(`[data-tut="${id}"]`)) {
     if (boxOf(el)) return el;
@@ -122,7 +123,7 @@ function useBringIntoView(id: string | null) {
 export function TutorialLayer() {
   const state = useGameState();
   useTick();
-  const lockTip = useLock(state) ? <div className="tut-lock-tip" role="status">After your first post!</div> : null;
+  const lockTip = useLock(state) ? <div className="tut-lock-tip" role="status">{tx('After your first post!', 'Nanti, habis post pertamamu!')}</div> : null;
   if (!tutorialActive(state)) return null;
 
   const step = currentStep(state);
@@ -253,27 +254,27 @@ function TalkCard({ state, stepId, after }: { state: GameState; stepId: Tutorial
   });
 
   const askSkipTips = () => askConfirm({
-    title: 'Skip the rest of Brian\'s tips?',
-    body: 'No more pop-ups or pointers. The story still plays, and Settings › Guide turns them back on.',
-    confirm: 'Skip tips', keep: 'Keep them',
+    title: tx('Skip the rest of Brian\'s tips?', 'Lewati sisa tips Brian?'),
+    body: tx('No more pop-ups or pointers. The story still plays.', 'Tidak ada pop-up dan penunjuk lagi. Ceritanya tetap jalan.'),
+    confirm: tx('Skip tips', 'Lewati tips'), keep: tx('Keep them', 'Tetap tampilkan'),
     onConfirm: () => setTutorialTips(false),
   });
 
   return (
-    <section ref={next as RefObject<HTMLElement>} tabIndex={-1} className="tl-card" style={cardPlace()} aria-live="polite" aria-label={`${brian.name} says`}
+    <section ref={next as RefObject<HTMLElement>} tabIndex={-1} className="tl-card" style={cardPlace()} aria-live="polite" aria-label={`${brian.name} ${tx('says', 'bilang')}`}
       onClick={(e) => { if (!(e.target as HTMLElement).closest('button')) advance(); }}>
       <div className="tl-card__face"><PersonFace id={brian.id} expression={line.face ?? 'smile'} scale={3} /></div>
       <header className="tl-card__head">
         <span className="tl-card__name">{brian.name}</span>
-        <span className="tl-card__steps" aria-label={`Line ${i + 1} of ${lines.length}`}>
+        <span className="tl-card__steps" aria-label={`${i + 1} / ${lines.length}`}>
           {lines.map((_, n) => <i key={n} className={n < i ? 'done' : n === i ? 'on' : ''} />)}
         </span>
         <span className="tl-grow" />
-        <button type="button" className="tl-more" aria-label="More" aria-expanded={menu} onClick={() => setMenu(!menu)}>⋯</button>
+        <button type="button" className="tl-more" aria-label={tx('More', 'Lainnya')} aria-expanded={menu} onClick={() => setMenu(!menu)}>⋯</button>
         {menu && (
           <div className="tl-menu" role="menu">
-            {!last && !answer && <button type="button" role="menuitem" onClick={() => { setMenu(false); setI(lines.length - 1); setTyped(true); }}>Skip to the end</button>}
-            <button type="button" role="menuitem" onClick={() => { setMenu(false); askSkipTips(); }}>Turn off Brian's tips</button>
+            {!last && !answer && <button type="button" role="menuitem" onClick={() => { setMenu(false); setI(lines.length - 1); setTyped(true); }}>{tx('Skip to the end', 'Langsung ke akhir')}</button>}
+            <button type="button" role="menuitem" onClick={() => { setMenu(false); askSkipTips(); }}>{tx('Turn off Brian\'s tips', 'Matikan tips Brian')}</button>
           </div>
         )}
       </header>
@@ -290,7 +291,7 @@ function TalkCard({ state, stepId, after }: { state: GameState; stepId: Tutorial
         <footer className="tl-card__foot">
           {/* No Next or Got it (lead, Dec 18): a click anywhere on the card, or Enter, moves on. The only
               buttons in his dialogue are replies to him. */}
-          <span className="tl-hint">{!typed ? 'Click to skip ahead' : closing ? 'Click to close' : 'Click to continue'}</span>
+          <span className="tl-hint">{!typed ? tx('Click to skip ahead', 'Klik untuk percepat') : closing ? tx('Click to close', 'Klik untuk menutup') : tx('Click to continue', 'Klik untuk lanjut')}</span>
         </footer>
       )}
     </section>
@@ -366,10 +367,10 @@ function Guide({ state, stepId, target }: { state: GameState; stepId: TutorialSt
           {cycling && (
             <span className="tl-tip__pager">
               <span className="tl-tip__count">{tipIndex + 1}/{tips.length}</span>
-              {tipIndex < tips.length - 1 && <button type="button" className="tl-tip__btn" onClick={() => setTipIndex(tipIndex + 1)} aria-label="Next tip">›</button>}
+              {tipIndex < tips.length - 1 && <button type="button" className="tl-tip__btn" onClick={() => setTipIndex(tipIndex + 1)} aria-label={tx('Next tip', 'Tips berikutnya')}>›</button>}
             </span>
           )}
-          <button type="button" className="tl-tip__btn tl-tip__x" onClick={() => setHidden(true)} aria-label="Hide Brian's tip">×</button>
+          <button type="button" className="tl-tip__btn tl-tip__x" onClick={() => setHidden(true)} aria-label={tx('Hide Brian\'s tip', 'Sembunyikan tips Brian')}>×</button>
         </div>
       )}
     </>

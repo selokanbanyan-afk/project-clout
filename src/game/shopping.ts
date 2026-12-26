@@ -8,10 +8,12 @@
 // Prices are placeholders; buying never uses a time slot (OPEN).
 // ─────────────────────────────────────────────────────────────
 
+import { tx } from '../text/language';
+import { itemName } from '../text/items';
 import { findClothing, fitsBody } from '../data/clothing';
 import { equipmentTier, type EquipmentLineId } from '../data/equipment';
 import { findFurniture } from '../data/furniture';
-import { VAN_OPEN_SLOTS, VAN_SPECIALS, findBoxTier } from '../data/van';
+import { BOX_TIERS, VAN_OPEN_SLOTS, VAN_SPECIALS, findBoxTier } from '../data/van';
 import { MEGA_SALE } from '../config/economyConfig';
 import { findHome } from '../data/homes';
 import { STUDIO_SET_MIN_HOME_TIER, findStudioSet } from '../data/studioSets';
@@ -48,10 +50,10 @@ export function buyClothing(id: string): void {
   updateState((state) => {
     const item = findClothing(id);
     if (!item || state.wardrobe.owned.includes(id)) return state;
-    if (!fitsBody(item, state.look.body)) return withToast(state, `${item.name} isn't made for your body.`);
+    if (!fitsBody(item, state.look.body)) return withToast(state, tx(`${item.name} isn't made for your body.`, `${item.name} nggak ada ukuran untuk tubuhmu.`));
     const paid = pay(state, storePrice(state, 'clothing', item.price));
-    if (!paid) return withToast(state, 'Not enough money.');
-    return withToast(bumpStat({ ...paid, wardrobe: { ...paid.wardrobe, owned: [...paid.wardrobe.owned, id] } }, 'clothes'), `${item.name} is in your wardrobe. Click your character to wear it.`);
+    if (!paid) return withToast(state, tx('Not enough money.', 'Uangnya belum cukup.'));
+    return withToast(bumpStat({ ...paid, wardrobe: { ...paid.wardrobe, owned: [...paid.wardrobe.owned, id] } }, 'clothes'), tx(`${item.name} is in your wardrobe. Click your character to wear it.`, `${item.name} masuk ke lemarimu. Klik karaktermu untuk memakainya.`));
   });
 }
 
@@ -60,8 +62,8 @@ export function buyFurniture(id: string): void {
     const item = findFurniture(id);
     if (!item) return state;
     const paid = pay(state, storePrice(state, 'furniture', item.price));
-    if (!paid) return withToast(state, 'Not enough money.');
-    return withToast({ ...paid, owned: { ...paid.owned, storage: [...paid.owned.storage, id] } }, `${item.name} is in storage. Click a slot in the Studio to place it.`);
+    if (!paid) return withToast(state, tx('Not enough money.', 'Uangnya belum cukup.'));
+    return withToast({ ...paid, owned: { ...paid.owned, storage: [...paid.owned.storage, id] } }, tx(`${item.name} is in storage. Click a slot in the Studio to place it.`, `${item.name} ada di gudang. Klik slot di Studio untuk memasangnya.`));
   });
 }
 
@@ -71,8 +73,8 @@ export function buyEquipment(line: EquipmentLineId): void {
     const next = equipmentTier(line, current + 1);
     if (!next) return state;
     const paid = pay(state, storePrice(state, 'equipment', next.price));
-    if (!paid) return withToast(state, 'Not enough money.');
-    return withToast(bumpStat({ ...paid, owned: { ...paid.owned, equipment: { ...paid.owned.equipment, [line]: current + 1 } } }, 'gear'), 'New gear is at the filming spot.');
+    if (!paid) return withToast(state, tx('Not enough money.', 'Uangnya belum cukup.'));
+    return withToast(bumpStat({ ...paid, owned: { ...paid.owned, equipment: { ...paid.owned.equipment, [line]: current + 1 } } }, 'gear'), tx('Your new gear is set up in the Studio.', 'Alat barumu sudah terpasang di Studio.'));
   });
 }
 
@@ -81,11 +83,11 @@ export function buyStudioSetState(state: GameState, id: string): GameState {
   const set = findStudioSet(id);
   if (!set || (state.owned.sets ?? []).includes(id)) return state;
   const paid = pay(state, storePrice(state, 'equipment', set.price));
-  if (!paid) return withToast(state, 'Not enough money.');
+  if (!paid) return withToast(state, tx('Not enough money.', 'Uangnya belum cukup.'));
   const sets = [...(paid.owned.sets ?? []), id];
   const roomy = findHome(paid.owned.homeId).tier >= STUDIO_SET_MIN_HOME_TIER;
   const owned = { ...paid.owned, sets, setUp: roomy && !paid.owned.setUp ? id : paid.owned.setUp ?? null };
-  return withToast({ ...paid, owned }, roomy ? `${set.name} bought. Put it up or swap it at the Equipment store.` : `${set.name} bought. It goes up once you live somewhere with room for a set.`);
+  return withToast({ ...paid, owned }, roomy ? tx(`${set.name} bought. Put it up or swap it at the Equipment store.`, `${set.name} terbeli. Pasang atau tukar di Toko peralatan.`) : tx(`${set.name} bought. You need a bigger home to put it up.`, `${set.name} terbeli. Butuh rumah yang lebih besar untuk memasangnya.`));
 }
 
 export function buyStudioSet(id: string): void {
@@ -94,16 +96,16 @@ export function buyStudioSet(id: string): void {
 
 /** Whether the twins are selling right now (only at night, VAN_OPEN_SLOTS). */
 export const vanOpen = (state: GameState): boolean => VAN_OPEN_SLOTS.includes(state.day.slotIndex);
-const SHUT = 'The van is shut until tonight.';
+const SHUT = tx('The van is shut until tonight.', 'Van-nya tutup sampai nanti malam.');
 
 export function buyBox(tierId: string): void {
   updateState((state) => {
     if (!vanOpen(state)) return withToast(state, SHUT);
     const tier = findBoxTier(tierId);
     const paid = pay(state, tier.price);
-    if (!paid) return withToast(state, 'Not enough money.');
+    if (!paid) return withToast(state, tx('Not enough money.', 'Uangnya belum cukup.'));
     const boxes = { ...paid.van.boxes, [tierId]: (paid.van.boxes[tierId] ?? 0) + 1 };
-    return withToast({ ...paid, van: { ...paid.van, boxes } }, `A ${tier.name} box. Open it here, or film it as Unboxing content.`);
+    return withToast({ ...paid, van: { ...paid.van, boxes } }, tx(`You got a ${tier.name} box. Open it here, or film it as Unboxing content.`, `Kamu dapat kotak ${tier.name}. Buka di sini, atau rekam jadi konten Unboxing.`));
   });
 }
 
@@ -112,11 +114,11 @@ export function buyVanSpecialState(state: GameState, id: string): GameState {
   const special = VAN_SPECIALS.find((s) => s.id === id);
   if (!special) return state;
   if (!vanOpen(state)) return withToast(state, SHUT);
-  if (special.gives === 'clothing' && state.wardrobe.owned.includes(id)) return withToast(state, `You already own the ${special.name.toLowerCase()}.`);
+  if (special.gives === 'clothing' && state.wardrobe.owned.includes(id)) return withToast(state, tx(`You already own the ${special.name.toLowerCase()}.`, `Kamu sudah punya ${special.name.toLowerCase()}.`));
   const paid = pay(state, special.price);
-  if (!paid) return withToast(state, 'Not enough money.');
-  if (special.gives === 'clothing') return withToast({ ...paid, wardrobe: { ...paid.wardrobe, owned: [...paid.wardrobe.owned, id] } }, `${special.name} is in your wardrobe. Yang purrs. Yin says nothing.`);
-  return withToast({ ...paid, owned: { ...paid.owned, storage: [...paid.owned.storage, id] } }, `${special.name} is in storage. Yang purrs. Yin says nothing.`);
+  if (!paid) return withToast(state, tx('Not enough money.', 'Uangnya belum cukup.'));
+  if (special.gives === 'clothing') return withToast({ ...paid, wardrobe: { ...paid.wardrobe, owned: [...paid.wardrobe.owned, id] } }, tx(`${special.name} is in your wardrobe. Yang waves goodbye. Yin counts the money.`, `${special.name} masuk ke lemarimu. Yang melambai. Yin menghitung uangnya.`));
+  return withToast({ ...paid, owned: { ...paid.owned, storage: [...paid.owned.storage, id] } }, tx(`${special.name} is in storage. Yang waves goodbye. Yin counts the money.`, `${special.name} ada di gudang. Yang melambai. Yin menghitung uangnya.`));
 }
 
 export function buyVanSpecial(id: string): void {
@@ -178,10 +180,9 @@ export function grantFind(state: GameState, find: VanFind, tierName: string): Ga
 
 /** Open one box with the new rules (the box is already paid for or taken from the unopened ones). */
 export function openFindState(state: GameState, tierId: string, rng: () => number = Math.random): GameState {
-  const tier = findBoxTier(tierId);
   const counter = state.van.counters[tierId] ?? { sinceEpic: 0, sinceLegendary: 0 };
   const find = rollVanBox(tierId, counter, vanOwned(state), rng);
-  const next = grantFind(state, find, tier.name);
+  const next = grantFind(state, find, BOX_TIERS.find((t) => t.id === tierId)?.name ?? '');
   return { ...next, van: { ...next.van, counters: { ...next.van.counters, [tierId]: find.counter } } };
 }
 
@@ -198,7 +199,7 @@ export function buyAndOpenBox(tierId: string): void {
   updateState((state) => {
     if (!vanOpen(state)) return withToast(state, SHUT);
     const paid = pay(state, findBoxTier(tierId).price);
-    if (!paid) return withToast(state, 'Not enough money.');
+    if (!paid) return withToast(state, tx('Not enough money.', 'Uangnya belum cukup.'));
     return openFindState(paid, tierId);
   });
 }
@@ -211,12 +212,12 @@ export function swapForFind(id: string): void {
     // The twins make swaps themselves, so they wait for the night too.
     if (!vanOpen(state)) return withToast(state, SHUT);
     const cost = VAN_SWAP_COST[item.rarity];
-    if (state.van.tokens < cost) return withToast(state, 'Not enough tokens.');
+    if (state.van.tokens < cost) return withToast(state, tx('Not enough tokens.', 'Token-nya belum cukup.'));
     const owned = vanOwned(state);
     const got = item.group === 'pet' ? rollPet(item, owned.pets) : { pet: null, duplicate: owned.ids.includes(item.id), newSkin: false };
-    if (got.duplicate) return withToast(state, 'You have every skin of that one.');
+    if (got.duplicate) return withToast(state, tx('You already have every skin of this pet.', 'Semua skin peliharaan ini sudah kamu punya.'));
     const paid = { ...state, van: { ...state.van, tokens: state.van.tokens - cost } };
-    return withToast(grantFind(paid, { item, rarity: item.rarity, ...got, tokens: 0, counter: { sinceEpic: 0, sinceLegendary: 0 } }, 'Collection'), `${item.name} is yours.`);
+    return withToast(grantFind(paid, { item, rarity: item.rarity, ...got, tokens: 0, counter: { sinceEpic: 0, sinceLegendary: 0 } }, 'Collection'), tx(`${itemName(item.name)} is yours.`, `${itemName(item.name)} jadi milikmu.`));
   });
 }
 
@@ -252,7 +253,7 @@ export function filmBox(tierId: string): void {
   updateState((state) => {
     if (!state.van.boxes[tierId] || state.van.toFilm) return state;
     const boxes = { ...state.van.boxes, [tierId]: state.van.boxes[tierId] - 1 };
-    return withToast({ ...state, van: { ...state.van, boxes, toFilm: tierId } }, 'Ready to film: Action → Content → Unboxing.');
+    return withToast({ ...state, van: { ...state.van, boxes, toFilm: tierId } }, tx('Ready to film: Action → Content → Unboxing.', 'Siap direkam: Action → Konten → Unboxing.'));
   });
 }
 

@@ -10,6 +10,9 @@
 // (save v12).
 // ─────────────────────────────────────────────────────────────
 
+import { tx } from '../text/language';
+import { itemName } from '../text/items';
+import { term } from '../text/terms';
 import { ENGINE_PETS } from './homeSlots';
 
 export type PetTier = 'common' | 'rare' | 'epic' | 'legendary';
@@ -26,20 +29,20 @@ export type PetDef = {
 
 /** By rarity: from which home tier, and the weekly food. PLACEHOLDERS. */
 export const PET_TIER_RULES: Record<PetTier, { fromHome: number; weeklyFood: number; label: string }> = {
-  common: { fromHome: 2, weeklyFood: 6, label: 'Common' },
-  rare: { fromHome: 3, weeklyFood: 12, label: 'Rare' },
-  epic: { fromHome: 5, weeklyFood: 25, label: 'Epic' },
-  legendary: { fromHome: 7, weeklyFood: 40, label: 'Legendary' },
+  common: { fromHome: 2, weeklyFood: 6, label: term('Common') },
+  rare: { fromHome: 3, weeklyFood: 12, label: term('Rare') },
+  epic: { fromHome: 5, weeklyFood: 25, label: term('Epic') },
+  legendary: { fromHome: 7, weeklyFood: 40, label: term('Legendary') },
 };
 
 /** One line each (SD 7.5's characters for the older five; the rest are PLACEHOLDERS). */
 const CHARACTER: Record<string, string> = {
-  hamster: 'The cheap starter pet; small, steady growth',
-  bunny: 'Boosts cosy content; quiet, but chews cables',
-  cat: 'Boosts photos; prone to random viral moments',
-  dog: 'Boosts videos; unlocks outdoor content',
-  parrot: 'Boosts engagement; might start a catchphrase trend',
-  axolotl: 'A big boost, with Legal trouble attached',
+  hamster: tx('Small, cheap to feed, steady growth', 'Kecil, makannya murah, bikin tumbuh pelan-pelan'),
+  bunny: tx('Good for cozy posts. Chews cables', 'Cocok buat post santai. Suka gigit kabel'),
+  cat: tx('Good for photos. Goes viral when it feels like it', 'Cocok buat foto. Viral kalau lagi mood'),
+  dog: tx('Good for videos. Always wants to go outside', 'Cocok buat video. Maunya jalan-jalan terus'),
+  parrot: tx('Good for engagement. Repeats what you say off camera', 'Cocok buat engagement. Suka meniru omonganmu di luar kamera'),
+  axolotl: tx('A big boost, and some Legal trouble', 'Efeknya besar, tapi bawa masalah Hukum'),
 };
 
 /**
@@ -50,7 +53,7 @@ export const VAN_PETS: [string, string, string][] = [['minipig', 'Mini pig', 'ep
 
 export const PETS: PetDef[] = [...ENGINE_PETS, ...VAN_PETS].map(([id, name, tier]) => {
   const t = (tier in PET_TIER_RULES ? tier : 'common') as PetTier;
-  return { id, name, tier: t, character: CHARACTER[id] ?? `${PET_TIER_RULES[t].label} pet`, weeklyFood: PET_TIER_RULES[t].weeklyFood, fromHome: PET_TIER_RULES[t].fromHome };
+  return { id, name: itemName(name), tier: t, character: CHARACTER[id] ?? tx(`${PET_TIER_RULES[t].label} pet`, `Peliharaan ${PET_TIER_RULES[t].label.toLowerCase()}`), weeklyFood: PET_TIER_RULES[t].weeklyFood, fromHome: PET_TIER_RULES[t].fromHome };
 });
 
 export function findPet(id: string): PetDef | undefined {

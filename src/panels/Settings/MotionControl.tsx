@@ -2,6 +2,7 @@
 // has the same control. Both change the one setting (app/uiSettings).
 
 import { MOTION_OPTIONS, setMotion, useUiSettings } from '../../app/uiSettings';
+import { tx } from '../../text/language';
 
 export function MotionControl() {
   const { motion } = useUiSettings();
@@ -9,7 +10,7 @@ export function MotionControl() {
   return (
     <div className="setrow">
       <span className="mu">{note}.</span>
-      <span className="seg" role="radiogroup" aria-label="Background motion">
+      <span className="seg" role="radiogroup" aria-label={tx('Background motion', 'Gerakan latar')}>
         {MOTION_OPTIONS.map((m) => (
           <button key={m.id} type="button" role="radio" aria-checked={motion === m.id} className={`segb ${motion === m.id ? 'on' : ''}`} onClick={() => setMotion(m.id)}>{m.name}</button>
         ))}

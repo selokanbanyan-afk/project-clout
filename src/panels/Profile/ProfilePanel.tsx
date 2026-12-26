@@ -16,17 +16,19 @@ import { askConfirm } from '../../components/ConfirmDialog';
 import { Icon } from '../../components/Icon';
 import { resetGame } from '../../game/commands';
 import { findTrait } from '../../data/traits';
-import { hybridTag } from '../../data/niches';
+import { hybridTag, nicheLabel } from '../../data/niches';
 import { getArchetype, getDailyFixedCosts, getHouseholdTax, getTier, getWeeklyCosts, livingCostPerSlot, tierProgress } from '../../game/selectors';
 import { formatCompact, formatMoney } from '../../utils/format';
 import { ProfileEditor } from './ProfileEditor';
+import { tx } from '../../text/language';
+import { term } from '../../text/terms';
 
 /** Both replace the game being played, so they ask first. */
 function askReset(kind: 'demo' | 'new', done: () => void) {
   const demo = kind === 'demo';
   askConfirm({
-    title: demo ? 'Restart the demo?' : 'Start a new creator?', body: 'This replaces the game you are playing.',
-    confirm: demo ? 'Restart' : 'Start over', keep: 'Keep playing', onConfirm: () => { resetGame(kind); done(); },
+    title: demo ? tx('Restart the demo?', 'Ulangi demo?') : tx('Start a new creator?', 'Mulai kreator baru?'), body: tx('This replaces your current game.', 'Ini menggantikan game yang sekarang.'),
+    confirm: demo ? tx('Restart', 'Ulangi') : tx('Start over', 'Mulai dari awal'), keep: tx('Keep playing', 'Lanjut main'), onConfirm: () => { resetGame(kind); done(); },
   });
 }
 
@@ -39,14 +41,14 @@ export function ProfilePanel({ onOpen }: PanelProps) {
 
   const progress = tierProgress(player);
   const creator: [string, string][] = [
-    ['Reputation', player.reputationBand],
-    ['Next tier', progress.next ? `${progress.next} · ${formatCompact(progress.needed)} to go` : 'Top tier'],
+    [tx('Reputation', 'Reputasi'), term(player.reputationBand)],
+    [tx('Next tier', 'Tier berikutnya'), progress.next ? `${term(progress.next)} · ${tx(`${formatCompact(progress.needed)} to go`, `${formatCompact(progress.needed)} lagi`)}` : tx('Top tier', 'Tier tertinggi')],
   ];
   const money: [string, string][] = [
-    ['Per slot used', formatMoney(livingCostPerSlot(state))],
-    ['Per night', formatMoney(getDailyFixedCosts(state))],
-    ['Household tax', `${formatMoney(getHouseholdTax(state))}/night`],
-    ['Per week', formatMoney(getWeeklyCosts(state))],
+    [tx('Per slot used', 'Per slot'), formatMoney(livingCostPerSlot(state))],
+    [tx('Per night', 'Per malam'), formatMoney(getDailyFixedCosts(state))],
+    [tx('Household tax', 'Pajak rumah tangga'), `${formatMoney(getHouseholdTax(state))}${tx('/night', '/malam')}`],
+    [tx('Per week', 'Per minggu'), formatMoney(getWeeklyCosts(state))],
   ];
 
   return (
@@ -56,26 +58,26 @@ export function ProfilePanel({ onOpen }: PanelProps) {
         <div className="stack" style={{ gap: 'var(--space-1)', flex: 1 }}>
           <strong style={{ fontSize: 'var(--font-size-heading)' }}>{player.handle}</strong>
           <span className="small">
-            <Chip tone="dark">{getTier(player)}</Chip> <Chip>{player.niche}{player.niche2 ? ` + ${player.niche2}` : ''}</Chip> <Chip>{getArchetype(player)}{hybridTag(player.niche, player.niche2) ? ` · ${hybridTag(player.niche, player.niche2)}` : ''}</Chip> {findTrait(player.trait) && <Chip>{findTrait(player.trait)!.name}</Chip>}
+            <Chip tone="dark">{term(getTier(player))}</Chip> <Chip>{nicheLabel(player.niche)}{player.niche2 ? ` + ${nicheLabel(player.niche2)}` : ''}</Chip> <Chip>{getArchetype(player)}{hybridTag(player.niche, player.niche2) ? ` · ${hybridTag(player.niche, player.niche2)}` : ''}</Chip> {findTrait(player.trait) && <Chip>{findTrait(player.trait)!.name}</Chip>}
           </span>
         </div>
       </div>
       <div className="row" style={{ gap: 'var(--space-2)' }}>
-        <Button variant="secondary" onClick={() => setEditing(true)}>Edit profile</Button>
-        <Button variant="secondary" onClick={() => onOpen({ id: 'flaunt', tab: 'stats' })}>Stats</Button>
+        <Button variant="secondary" onClick={() => setEditing(true)}>{tx('Edit profile', 'Ubah profil')}</Button>
+        <Button variant="secondary" onClick={() => onOpen({ id: 'flaunt', tab: 'stats' })}>{tx('Stats', 'Statistik')}</Button>
       </div>
 
-      <Rows title="Creator" rows={creator} />
-      <Rows title="Costs" rows={money} />
+      <Rows title={tx('Creator', 'Kreator')} rows={creator} />
+      <Rows title={tx('Costs', 'Biaya')} rows={money} />
 
       <div className="row" style={{ gap: 'var(--space-2)', flexWrap: 'wrap' }}>
         <Button variant="secondary" onClick={() => onOpen({ id: 'settings' })}>
           <span className="row" style={{ gap: 'var(--space-1)' }}>
-            <Icon name="settings" size={16} /> Settings
+            <Icon name="settings" size={16} /> {tx('Settings', 'Pengaturan')}
           </span>
         </Button>
-        <Button variant="secondary" onClick={() => askReset('demo', () => onOpen(null))} title="Maya, Day 6">Restart demo</Button>
-        <Button variant="secondary" onClick={() => askReset('new', () => onOpen(null))} title="Day 1">New creator</Button>
+        <Button variant="secondary" onClick={() => askReset('demo', () => onOpen(null))} title={tx('Maya, Day 6', 'Maya, hari 6')}>{tx('Restart demo', 'Ulangi demo')}</Button>
+        <Button variant="secondary" onClick={() => askReset('new', () => onOpen(null))} title={tx('Day 1', 'Hari 1')}>{tx('New creator', 'Kreator baru')}</Button>
       </div>
     </>
   );

@@ -6,6 +6,7 @@
 // Replying uses no time.
 // ─────────────────────────────────────────────────────────────
 
+import { tx } from '../../text/language';
 import { useEffect, useRef, type ReactNode } from 'react';
 import { useGameState } from '../../app/useGameState';
 import { PersonPic } from '../../character/PersonPic';
@@ -66,8 +67,8 @@ export function Replies({ from }: { from: string }) {
   const choices = newest ? repliesFor(state, newest) : [];
   if (!newest || !choices.length) return null;
   return (
-    <div className="replies" role="group" aria-label="Reply">
-      <p className="replies__label">Pick a reply</p>
+    <div className="replies" role="group" aria-label={tx('Reply', 'Balas')}>
+      <p className="replies__label">{tx('Pick a reply', 'Pilih balasan')}</p>
       {choices.map((r) => (
         <button key={r.id} type="button" className="reply" data-tut="inbox.reply" onClick={() => replyToMessage(newest.id, r.id)}>{r.label}</button>
       ))}

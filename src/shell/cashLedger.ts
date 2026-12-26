@@ -11,6 +11,7 @@ import { DAY_SLOTS, DAYS_PER_WEEK } from '../config/gameConfig';
 import { actionName } from '../data/actions';
 import { calendar, getDailyFixedCosts, getHouseholdTax, getWeeklyCosts, livingCostPerSlot } from '../game/selectors';
 import type { GameState } from '../game/types';
+import { tx } from '../text/language';
 
 export type LedgerRow = { label: string; amount: number; kind: 'plain' | 'change' | 'total' };
 
@@ -39,26 +40,26 @@ export function livingCostsToday(state: GameState): { paid: number; total: numbe
 /** Start of day → each earning → costs so far → now. "Other" covers shopping, events and the rest. */
 export function cashLedger(state: GameState): LedgerRow[] {
   const { day, player } = state;
-  const rows: LedgerRow[] = [{ label: 'Start of day', amount: day.start.money, kind: 'plain' }];
+  const rows: LedgerRow[] = [{ label: tx('Start of day', 'Awal hari'), amount: day.start.money, kind: 'plain' }];
   let accounted = day.start.money;
   for (const entry of day.log) {
     if (!entry.money) continue;
-    rows.push({ label: `${actionName(entry.actionId)}${entry.mode === 'auto' ? ' · auto' : ''}`, amount: entry.money, kind: 'change' });
+    rows.push({ label: `${actionName(entry.actionId)}${entry.mode === 'auto' ? tx(' · auto', ' · otomatis') : ''}`, amount: entry.money, kind: 'change' });
     accounted += entry.money;
   }
   if (day.contractPay) {
-    rows.push({ label: 'Brand contracts', amount: day.contractPay, kind: 'change' });
+    rows.push({ label: tx('Brand contracts', 'Kontrak brand'), amount: day.contractPay, kind: 'change' });
     accounted += day.contractPay;
   }
-  rows.push({ label: 'Living costs so far', amount: day.livingCosts ? -day.livingCosts : 0, kind: 'change' });
+  rows.push({ label: tx('Living costs so far', 'Biaya hidup sejauh ini'), amount: day.livingCosts ? -day.livingCosts : 0, kind: 'change' });
   accounted -= day.livingCosts;
   if (day.settledCosts) {
     const settled = day.settledCosts.fixed + day.settledCosts.weekly + day.settledCosts.tax;
-    if (settled) rows.push({ label: "Tonight's costs", amount: -settled, kind: 'change' });
+    if (settled) rows.push({ label: tx('Tonight\'s costs', 'Biaya malam ini'), amount: -settled, kind: 'change' });
     accounted -= settled;
   }
   const other = player.money - accounted;
-  if (other !== 0) rows.push({ label: 'Goals, events, shopping and other', amount: other, kind: 'change' });
-  rows.push({ label: 'Now', amount: player.money, kind: 'total' });
+  if (other !== 0) rows.push({ label: tx('Goals, events, shopping and other', 'Target, event, belanja, dan lainnya'), amount: other, kind: 'change' });
+  rows.push({ label: tx('Now', 'Sekarang'), amount: player.money, kind: 'total' });
   return rows;
 }

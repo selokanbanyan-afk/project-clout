@@ -1,52 +1,52 @@
 // ─────────────────────────────────────────────────────────────
 // SOCIAL LINES (M11 S2): the words the relationship panel uses.
-// PLACEHOLDER text in the voice of the Social v1 boards (S-D10);
-// the team rewrites it when ready. SAFE TO EDIT: any line.
+// English first, then Indonesian. SAFE TO EDIT: any line.
 // ─────────────────────────────────────────────────────────────
 
+import { tx } from '../text/language';
 import type { BondLevel } from '../config/socialConfig';
 import type { Stance } from '../game/types';
 
 /** What the next level brings, by the current level (the panel's line under the bond bar). */
 export const NEXT_LEVEL: Record<BondLevel, string> = {
-  Enemy: 'Disliked at −29. Right now they work against you when they can.',
-  Disliked: 'Stranger at −4. Enemy at −30: another clash could push it there.',
-  Stranger: 'Acquainted at +5. Like their posts on different days.',
-  Acquainted: 'Friend at +15. A collab, a request done for them, or siding with them gets you there.',
-  Friend: 'Close friend at +30. Collabs stay likely yes while your Heat is below Danger.',
-  'Close friend': 'As close as it gets. They have your back.',
+  Enemy: tx('Disliked at −29. Until then they work against you when they can.', 'Nggak Suka di −29. Sebelum itu, mereka bakal ngejegal kamu kalau bisa.'),
+  Disliked: tx('Stranger at −4, Enemy at −30. Another clash could push it there.', 'Orang Asing di −4, Musuh di −30. Satu ribut lagi bisa sampai ke sana.'),
+  Stranger: tx('Acquainted at +5. Like their posts on different days.', 'Kenal di +5. Like post mereka di hari yang berbeda.'),
+  Acquainted: tx('Friend at +15. Do a collab, finish a request, or take their side.', 'Teman di +15. Collab bareng, penuhi permintaannya, atau bela mereka.'),
+  Friend: tx('Close friend at +30. They\'ll usually say yes to collabs while your Heat is below Danger.', 'Teman Dekat di +30. Biasanya mau diajak collab selama Heat-mu di bawah Bahaya.'),
+  'Close friend': tx('This is as close as it gets. They have your back.', 'Ini udah paling dekat. Mereka selalu belain kamu.'),
 };
 
 /** One line per stance. */
 export const STANCE_LINE: Record<Stance, string> = {
-  feud: "You're feuding. Every clash is public.",
-  ally: 'You made peace. They back you up in comments.',
-  frenemy: "Friends in public, rivals in private. It's complicated.",
-  nemesis: 'They want you to fail, and they say so.',
+  feud: tx('You\'re feuding. Every clash is public.', 'Kalian lagi perang terbuka. Semua orang nonton.'),
+  ally: tx('You made peace. They defend you in the comments.', 'Kalian udah damai. Mereka belain kamu di komentar.'),
+  frenemy: tx('Rivals in public, friends in private. Nobody would believe you.', 'Di depan umum rival, di belakang teman. Nggak bakal ada yang percaya.'),
+  nemesis: tx('They want you to fail, and they say so.', 'Mereka mau kamu gagal, dan mereka bilang terang-terangan.'),
 };
 
 /** "Right now": one line in their voice, picked by what's going on. The first match wins. */
 export const RIGHT_NOW = {
-  bestFriend: ['proud of u. also eat something today', 'call me after ur shoot??', 'saw your post. screamed. 10/10 no notes'],
-  feud: ['some people should get their own ideas. just saying', 'not mad. just noticing things 👀', 'wore it first. again. as usual'],
-  ally: ['ok fine that fit was good. don\'t make it weird', 'we should shoot together sometime fr', 'your comments are WILD today lmao'],
-  danger: ['ur comments look scary rn…', 'maybe log off for a bit?', 'not touching this drama sorry bestie'],
-  hot: ['things are getting spicy for you huh', 'u ok? the comments are a lot rn'],
-  Enemy: ['can\'t stand you honestly', 'blocked you twice in my head'],
-  Disliked: ['meh', 'still not over that tbh'],
-  Stranger: ['who?', 'have we met?', 'cute feed i guess'],
-  Acquainted: ['your last post?? yes', 'ur edits are getting good', 'you keep showing up on my fyp lol'],
-  Friend: ['we should shoot together sometime', 'saving that fit idea for us. don\'t steal it', 'your last post made my whole day'],
-  'Close friend': ['you and me, next week, coffee. no excuses', 'anything you need. literally anything', 'proud of you. like actually'],
+  bestFriend: [tx('proud of you. have you eaten', 'bangga sama kamu. udah makan belum'), tx('call me when you\'re done shooting?', 'telepon aku kalau udah selesai syuting ya?'), tx('saw your post, showed it to a customer', 'lihat post-mu, langsung aku tunjukin ke pembeli')],
+  feud: [tx('some people should get their own ideas', 'ada orang yang perlu nyari ide sendiri'), tx('not mad. just noticing things 👀', 'nggak marah. cuma merhatiin aja 👀'), tx('check the dates. that\'s all i\'ll say', 'cek tanggalnya. gitu aja dari gue')],
+  ally: [tx('ok that last one was good. don\'t make it weird', 'oke yang terakhir itu bagus. biasa aja ya'), tx('we should shoot together sometime', 'kapan-kapan syuting bareng yuk'), tx('fought someone in your comments. you\'re welcome', 'abis ribut sama orang di komen lo. sama-sama')],
+  danger: [tx('your comments are scary rn, you ok?', 'komen lo serem banget, lo nggak apa-apa?'), tx('maybe log off for a bit?', 'mending off dulu deh?'), tx('i\'m staying out of this one, sorry', 'gue nggak ikutan ya, maaf')],
+  hot: [tx('getting loud over there huh', 'lagi rame ya di situ'), tx('you ok? your comments are a lot', 'lo aman? komennya banyak banget')],
+  Enemy: [tx('i muted you and i still hear about you', 'udah gue mute, masih aja kedengeran'), tx('no', 'nggak')],
+  Disliked: [tx('i remember what you said', 'gue inget ya lo pernah ngomong apa'), tx('we\'re not doing this', 'nggak usah sok akrab')],
+  Stranger: [tx('sorry, have we met?', 'maaf, kita kenal?'), tx('oh you\'re the yacht one', 'oh lo yang di yacht itu')],
+  Acquainted: [tx('your last post?? yes', 'post terakhir lo?? iya banget'), tx('you\'re getting better at this', 'makin jago lo'), tx('you keep showing up on my page lol', 'lo muncul terus di beranda gue wkwk')],
+  Friend: [tx('we should shoot something soon', 'kapan nih syuting bareng'), tx('saved an idea for us. don\'t steal it', 'gue simpen ide buat kita. jangan dicolong'), tx('your last post made my whole day', 'post terakhir lo bikin gue seneng seharian')],
+  'Close friend': [tx('coffee next week. i\'m not asking', 'minggu depan ngopi. ini bukan nanya'), tx('whatever you need, i\'m in', 'butuh apa aja, bilang ke gue'), tx('proud of you. i don\'t say it enough', 'bangga sama lo. gue jarang bilang ya')],
 };
 
 /** The words for collab odds (never percentages): by the chance they say no. */
-export const ODDS_WORDS = { yes: 'Likely yes', maybe: 'Might say no', no: "Won't right now" };
+export const ODDS_WORDS = { yes: tx('Likely yes', 'Kemungkinan mau'), maybe: tx('Might say no', 'Bisa jadi nolak'), no: tx('Won\'t right now', 'Lagi nggak mau') };
 /** The decline chance at or below which a collab reads "Likely yes", and above which it reads "Won't right now". */
 export const ODDS_LINES = { yes: 0.15, no: 0.6 };
 
-/** Archetype names by niche and reputation band (SD 4.7). Unnamed combinations show "niche · band". PLACEHOLDER. */
+/** Archetype names by niche and reputation band (SD 4.7). Unnamed combinations show "niche · band". */
 export const ARCHETYPES: Record<string, string> = {
-  'Fashion|Beloved': 'Style Sweetheart',
-  'Fashion|Controversial': 'Trend Villain',
+  'Fashion|Beloved': tx('Style Sweetheart', 'Kesayangan Fashion'),
+  'Fashion|Controversial': tx('Trend Villain', 'Villain Tren'),
 };

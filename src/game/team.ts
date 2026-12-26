@@ -5,6 +5,8 @@
 // Wages, growth and role effects are in game/staff.ts.
 // ─────────────────────────────────────────────────────────────
 
+import { tx } from '../text/language';
+import { term } from '../text/terms';
 import { CANDIDATES_PER_ROLE, ROLE_MIN_STAFF_TIER, STAFF_SKILL, STAFF_TIER_OPENS, type StaffTier } from '../config/economyConfig';
 import { MOD_BOT_NAMES, MOD_BOT_NOTES, STAFF_NAMES, STAFF_NOTES, type StaffMember, type TeamRole } from '../data/team';
 import { seededRng } from './rng';
@@ -62,17 +64,17 @@ export function candidatesFor(state: GameState, role: TeamRole): StaffMember[] {
 /** Hire a candidate: pays the fee; one person per role (let the current one go first). */
 export function hireStaff(state: GameState, candidate: StaffMember): GameState {
   if (state.owned.team.some((m) => m.id === candidate.id)) return state;
-  if (candidate.tier > openStaffTier(state.player)) return { ...state, toast: 'That staff tier isn\'t open at your follower tier yet.' };
+  if (candidate.tier > openStaffTier(state.player)) return { ...state, toast: tx('You need a higher follower tier to hire them.', 'Tier followers-mu belum cukup buat rekrut mereka.') };
   if (candidate.tier < ROLE_MIN_STAFF_TIER[candidate.role]) return state;
-  if (staffInRole(state, candidate.role)) return { ...state, toast: `You already have a ${candidate.role.toLowerCase()}. Let them go first.` };
+  if (staffInRole(state, candidate.role)) return { ...state, toast: tx(`You already have a ${candidate.role.toLowerCase()}. Let them go first.`, `Kamu udah punya ${term(candidate.role).toLowerCase()}. Berhentikan dulu yang sekarang.`) };
   const fee = hiringFee(candidate);
-  if (state.player.money < fee) return { ...state, toast: 'Not enough money for the hiring fee.' };
+  if (state.player.money < fee) return { ...state, toast: tx('Not enough money for the hiring fee.', 'Uangnya kurang buat biaya rekrut.') };
   const member = { ...candidate, hiredDay: state.player.day };
   return {
     ...state,
     player: { ...state.player, money: state.player.money - fee },
     owned: { ...state.owned, team: [...state.owned.team, member] },
-    toast: `${member.name} joined as ${member.role} (tier ${member.tier}). Fee paid; wages are weekly.`,
+    toast: tx(`${member.name} joined as your ${member.role.toLowerCase()} (tier ${member.tier}). Wages are due every week.`, `${member.name} jadi ${term(member.role).toLowerCase()}-mu (tier ${member.tier}). Gaji dibayar tiap minggu.`),
   };
 }
 

@@ -1,6 +1,6 @@
 // ─────────────────────────────────────────────────────────────
 // DOCK: the bottom-centred main navigation.
-//   Studio · Action · Flaunt · Map · Team   (SD "Main navigation")
+//   Studio · Action · Flaunt · Map · Team   (SD tx('Main navigation', 'Navigasi utama'))
 //
 // The dock doesn't know which panels exist. App gives it a list
 // of items and tells it which one is active; the dock just draws
@@ -9,6 +9,7 @@
 // ─────────────────────────────────────────────────────────────
 
 import { Icon, type IconName } from '../components/Icon';
+import { tx } from '../text/language';
 
 export type DockItem = {
   key: string;
@@ -27,7 +28,7 @@ export function Dock({ items, activeKey, onSelect }: DockProps) {
   // E navigation (styles/e2.css): a taskbar across the whole bottom on wide screens, a bottom bar on
   // phones, a rail on a phone held sideways. Five items, always labelled, always in the same order.
   return (
-    <nav className="nav" aria-label="Main navigation" style={{ ['--i' as string]: Math.max(0, items.findIndex((item) => item.key === activeKey)) }}>
+    <nav className="nav" aria-label={tx('Main navigation', 'Navigasi utama')} style={{ ['--i' as string]: Math.max(0, items.findIndex((item) => item.key === activeKey)) }}>
       {/* The selection is one plate that slides between the five items */}
       <span className="ind" aria-hidden="true" />
       {items.map((item) => {
@@ -36,7 +37,7 @@ export function Dock({ items, activeKey, onSelect }: DockProps) {
           <button key={item.key} type="button" className={`navi ${active ? 'on' : ''}`} data-tut={`nav.${item.key}`} aria-current={active ? 'page' : undefined} onClick={() => onSelect(item.key)}>
             <Icon name={item.icon} size={32} />
             <span>{item.label}</span>
-            {item.badge ? <span className="cnt" aria-label={`${item.badge} new`}>{item.badge > 9 ? '9+' : item.badge}</span> : null}
+            {item.badge ? <span className="cnt" aria-label={`${item.badge} ${tx('new', 'baru')}`}>{item.badge > 9 ? '9+' : item.badge}</span> : null}
           </button>
         );
       })}

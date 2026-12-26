@@ -9,6 +9,7 @@
 // ─────────────────────────────────────────────────────────────
 
 import './ActionButtons.css';
+import { tx } from '../text/language';
 
 type ActionButtonsProps = {
   /** Mini-game name for the manual version; null = no manual version. */
@@ -25,13 +26,13 @@ export function ActionButtons({ miniGame, manualOnly = false, disabled = false, 
     <div className="action-buttons">
       {miniGame && (
         <button type="button" className="action-button action-button--manual" disabled={disabled} onClick={onManual} title={`Mini-game: ${miniGame}`}>
-          <span className="action-button__title">Manual</span>
+          <span className="action-button__title">{tx('Manual', 'Manual')}</span>
         </button>
       )}
       {!manualOnly && (
         <button type="button" className="action-button action-button--auto" disabled={disabled} onClick={onAuto}>
-          <span className="action-button__title">Automatic</span>
-          <span className="action-button__sub">Reduced rewards</span>
+          <span className="action-button__title">{tx('Automatic', 'Otomatis')}</span>
+          <span className="action-button__sub">{tx('Reduced rewards', 'Hasil berkurang')}</span>
         </button>
       )}
     </div>

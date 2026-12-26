@@ -6,6 +6,7 @@
 // the new room goes to storage.
 // ─────────────────────────────────────────────────────────────
 
+import { tx } from '../text/language';
 import { firstSkin } from '../data/vanItems';
 import { HOME_BONUS, HOME_RESALE_SHARE } from '../config/economyConfig';
 import { findFurniture, type FurnitureItem } from '../data/furniture';
@@ -34,10 +35,10 @@ export function fitsSlot(item: FurnitureItem | undefined, slot: HomeSlot | undef
 
 /** Why a piece can't go in a slot ('' = it can): for the Home screen's greyed rows. */
 export function whyNot(item: FurnitureItem | undefined, slot: HomeSlot, home: HomeDef): string {
-  if (!item || item.kind !== slot.kind || !item.fits || !slotCats(slot).includes(item.fits)) return 'Wrong slot';
-  if (item.size === 'large' && slot.size === 'small') return 'Needs a large slot';
-  if (home.tier < minHomeTier(item)) return `Needs a tier ${minHomeTier(item)} home`;
-  if (!(slot.fits ?? []).includes(item.piece ?? '')) return 'Too big for this slot';
+  if (!item || item.kind !== slot.kind || !item.fits || !slotCats(slot).includes(item.fits)) return tx('Wrong slot', 'Slot tidak cocok');
+  if (item.size === 'large' && slot.size === 'small') return tx('Needs a large slot', 'Butuh slot besar');
+  if (home.tier < minHomeTier(item)) return tx(`Needs a tier ${minHomeTier(item)} home`, `Butuh rumah tier ${minHomeTier(item)}`);
+  if (!(slot.fits ?? []).includes(item.piece ?? '')) return tx('Too big for this slot', 'Terlalu besar untuk slot ini');
   return '';
 }
 
@@ -83,7 +84,7 @@ export function refitRoom(owned: Owned, home: HomeDef): Owned {
 export function putUpStudioSetState(state: GameState, setId: string | null): GameState {
   if (setId === null) return { ...state, owned: { ...state.owned, setUp: null } };
   if (!(state.owned.sets ?? []).includes(setId)) return state;
-  if (findHome(state.owned.homeId).tier < STUDIO_SET_MIN_HOME_TIER) return { ...state, toast: `No room for a set here: it needs the ${HOMES[STUDIO_SET_MIN_HOME_TIER - 1]?.name} or bigger.` };
+  if (findHome(state.owned.homeId).tier < STUDIO_SET_MIN_HOME_TIER) return { ...state, toast: tx(`No room for a set here. You need the ${HOMES[STUDIO_SET_MIN_HOME_TIER - 1]?.name} or bigger.`, `Di sini nggak muat set. Butuh ${HOMES[STUDIO_SET_MIN_HOME_TIER - 1]?.name} atau yang lebih besar.`) };
   return { ...state, owned: { ...state.owned, setUp: setId } };
 }
 
@@ -107,9 +108,9 @@ export function moveHomeState(state: GameState, homeId: string): GameState {
   if (target.id !== homeId || state.owned.homeId === homeId) return state;
   const cost = moveCost(state, homeId);
   const refund = resaleValue(state) - target.price;
-  if (state.player.money < cost) return { ...state, toast: 'Not enough money for this move.' };
+  if (state.player.money < cost) return { ...state, toast: tx('Not enough money for this move.', 'Uangnya belum cukup untuk pindah.') };
   const money = state.player.money - cost + Math.max(0, refund);
-  return { ...state, player: { ...state.player, money }, owned: refitRoom(state.owned, target), toast: `You moved into the ${target.name}. Anything that didn't fit is in storage.` };
+  return { ...state, player: { ...state.player, money }, owned: refitRoom(state.owned, target), toast: tx(`You moved into the ${target.name}. Anything that didn't fit is in storage.`, `Kamu pindah ke ${target.name}. Yang nggak muat ada di gudang.`) };
 }
 
 export function moveHome(homeId: string): void {
@@ -122,7 +123,7 @@ export function placeItemState(state: GameState, slotId: string, itemId: string)
   const slot = home.slots.find((s) => s.id === slotId);
   if (!slot || !state.owned.storage.includes(itemId)) return state;
   if (!fitsSlot(findFurniture(itemId), slot, home)) return state;
-  if (slot.on && !state.owned.placed[slot.on]) return { ...state, toast: `Place a ${home.slots.find((s) => s.id === slot.on)?.label.toLowerCase() ?? slot.on} first.` };
+  if (slot.on && !state.owned.placed[slot.on]) return { ...state, toast: tx(`Place a ${home.slots.find((s) => s.id === slot.on)?.label.toLowerCase() ?? slot.on} first.`, `Pasang ${home.slots.find((s) => s.id === slot.on)?.label.toLowerCase() ?? slot.on} dulu.`) };
   const storage = [...state.owned.storage];
   storage.splice(storage.indexOf(itemId), 1);
   const old = state.owned.placed[slotId];

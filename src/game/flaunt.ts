@@ -3,6 +3,7 @@
 // to offers use no time slots (SD 2.2).
 // ─────────────────────────────────────────────────────────────
 
+import { tx } from '../text/language';
 import { traitValue } from '../data/traits';
 import { COLLAB, RIVAL_FAN_EVENT_CHANCE } from '../config/flauntConfig';
 import { BOND_SET, LIKE_BOND } from '../config/socialConfig';
@@ -33,7 +34,7 @@ export function toggleLike(postId: string): void {
       // During a feud, liking the rival calms things a little (Heat −2 Outrage, once a day, SD 2.8).
       // (M11: the player's own rival, Sasha or Simon; the feud's flags keep the name "sasha".)
       const isRival = roleOf(state, creator.id) === 'rival';
-      if (isRival && state.flags.includes('feud:sasha')) next = { ...next, player: applyChange(next.player, { heat: -2, trouble: 'Outrage' }), toast: `Liking ${rivalPerson(state).name} during the feud calmed things a little.` };
+      if (isRival && state.flags.includes('feud:sasha')) next = { ...next, player: applyChange(next.player, { heat: -2, trouble: 'Outrage' }), toast: tx(`You liked ${rivalPerson(state).name}'s post mid-feud. Things cooled a little.`, `Kamu nge-like post ${rivalPerson(state).name} di tengah ribut. Suasana agak adem.`) };
       // Outside a feud it can start a comic event, once (SD 2.8).
       else if (isRival && !state.flags.includes('sasha-fan') && Math.random() < RIVAL_FAN_EVENT_CHANCE) next = { ...queueEvent(next, 'sasha-fan'), flags: [...next.flags, 'sasha-fan'] };
     }
@@ -47,11 +48,11 @@ export function applyToOffer(offerId: string): void {
     const offer = findOffer(offerId);
     if (!offer || state.flaunt.offers[offerId]) return state;
     // A brand paused after a missed due day doesn't take applications (SD 2.10).
-    if ((state.flaunt.brandPausedUntil[offer.brandId] ?? 0) > state.player.day) return { ...state, toast: 'That brand paused your offers for a season.' };
+    if ((state.flaunt.brandPausedUntil[offer.brandId] ?? 0) > state.player.day) return { ...state, toast: tx('That brand won\'t send you offers this season.', 'Brand itu nggak kirim tawaran musim ini.') };
     return {
       ...state,
       flaunt: { ...state.flaunt, offers: { ...state.flaunt.offers, [offerId]: { status: 'applied' } } },
-      toast: 'Applied. The brand answers next Morning.',
+      toast: tx('Applied. The brand answers tomorrow morning.', 'Terkirim. Brand-nya jawab besok pagi.'),
     };
   });
 }
@@ -62,21 +63,21 @@ export function markFeedSeen(): void {
 }
 
 /** Whether a creator would collab, and how likely a refusal is (SD 2.9; decided Dec 14, amounts OPEN). */
-export function collabOdds(state: GameState, creatorId: string): { allowed: boolean; decline: number; reason: string } {
+export function collabOdds(state: GameState, creatorId: string): { allowed: boolean; decline: number; reason: string; lock?: string } {
   const creator = findCreator(creatorId);
   const points = bondScore(state, creatorId);
-  if (!creator) return { allowed: false, decline: 1, reason: 'Unknown creator' };
-  if (!hasReachedTier(state.player, 'Rising')) return { allowed: false, decline: 1, reason: 'Collabs unlock at Rising' };
+  if (!creator) return { allowed: false, decline: 1, reason: tx('Unknown creator', 'Kreator nggak dikenal') };
+  if (!hasReachedTier(state.player, 'Rising')) return { allowed: false, decline: 1, reason: tx('Collabs unlock at Rising', 'Collab terbuka di Naik Daun'), lock: tx('Needs Rising', 'Butuh Naik Daun') };
   // M11 S2 (brief): ask a mutual follow or a Friend.
   const friend = points >= BOND_SET.collab;
-  if (!friend && !isMutual(state, creatorId)) return { allowed: false, decline: 1, reason: 'Needs Mutual or Friend' };
-  if (state.flaunt.collabAskedOn[creatorId] === state.player.day) return { allowed: false, decline: 1, reason: 'Already asked today' };
+  if (!friend && !isMutual(state, creatorId)) return { allowed: false, decline: 1, reason: tx('Needs Mutual or Friend', 'Butuh Mutual atau Teman'), lock: tx('Needs Mutual or Friend', 'Butuh Mutual atau Teman') };
+  if (state.flaunt.collabAskedOn[creatorId] === state.player.day) return { allowed: false, decline: 1, reason: tx('Already asked today', 'Udah diajak hari ini'), lock: tx('Asked today', 'Udah diajak hari ini') };
   const band = getHeatBand(state.player);
   const followers = Math.max(1, getFollowers(state.player));
   const haterShare = state.player.haters / followers;
   // S-D6: in Danger Heat everyone says no, a Close friend included; the player can still ask, and the no comes as a message.
-  if (band === 'Danger') return { allowed: true, decline: 1, reason: 'your Heat' };
-  if (haterShare >= COLLAB.impossibleHaterShare) return { allowed: false, decline: 1, reason: 'Your comments are a warzone: nobody will collab' };
+  if (band === 'Danger') return { allowed: true, decline: 1, reason: tx('your Heat', 'Heat-mu') };
+  if (haterShare >= COLLAB.impossibleHaterShare) return { allowed: false, decline: 1, reason: tx('Your comments are too hostile. Nobody will collab.', 'Komentarmu terlalu panas. Nggak ada yang mau collab.') };
   // M11 S4: the partner says yes (outside Danger).
   if (state.social.romance?.partner === creatorId) return { allowed: true, decline: 0, reason: '' };
   const decline = Math.min(1, (friend ? COLLAB.declineFriend : COLLAB.declineMutual) + COLLAB.heatAdds[band] + Math.max(0, haterShare - COLLAB.haterShareFrom) * COLLAB.haterShareWeight);
@@ -96,9 +97,9 @@ export function requestCollab(creatorId: string): void {
       // Friends only decline with a good reason; the player's Heat or haters are the usual one.
       const why = band === 'Danger' ? 'danger' : band === 'Hot' ? 'hot' : state.player.haters / Math.max(1, getFollowers(state.player)) > COLLAB.haterShareFrom ? 'haters' : friend ? 'booked' : 'unsure';
       const next = sendMessage({ ...state, flaunt: { ...state.flaunt, collabAskedOn: asked } }, creatorId, 'collabNo', COLLAB_NO[why]);
-      return { ...next, toast: `${creator.handle} answered in your Inbox.` };
+      return { ...next, toast: tx(`${creator.handle} answered in your Inbox.`, `${creator.handle} udah balas di Inbox.`) };
     }
     const next = sendMessage({ ...state, flaunt: { ...state.flaunt, collabAskedOn: asked, collab: { creatorId, untilDay: state.player.day + COLLAB.validDays } } }, creatorId, 'collabYes', COLLAB_YES);
-    return { ...next, toast: `${creator.handle} is in! Collab is ready in the Action tab.` };
+    return { ...next, toast: tx(`${creator.handle} said yes! Start the collab from Action.`, `${creator.handle} mau! Mulai collab-nya dari Action.`) };
   });
 }

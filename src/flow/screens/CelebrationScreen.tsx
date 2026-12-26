@@ -6,16 +6,18 @@ import { Placeholder } from '../../components/Placeholder';
 import { FOLLOWER_TIERS } from '../../config/gameConfig';
 import { continueAfterCelebration } from '../../game/commands';
 import { FlowFrame } from '../FlowFrame';
+import { tx } from '../../text/language';
+import { term } from '../../text/terms';
 
 export function CelebrationScreen({ tier }: { tier: string }) {
   const info = FOLLOWER_TIERS.find((t) => t.name === tier);
   return (
-    <FlowFrame kicker="New tier" title={`You're ${tier}!`}>
-      <Placeholder label="Celebration animation (confetti, the character cheering)" height={140} />
-      {info && <p>From {info.minFollowers.toLocaleString('en-US')} followers. <strong>Opens:</strong> {info.opens}</p>}
-      <p className="small muted">A headline post went up in Flaunt.</p>
+    <FlowFrame kicker={tx('New tier', 'Tier baru')} title={tx(`You’re ${term(tier)}!`, `Kamu sekarang ${term(tier)}!`)}>
+      <Placeholder label={tx('Celebration animation (confetti, the character cheering)', 'Animasi perayaan (konfeti, karakter bersorak)')} height={140} />
+      {info && <p>{tx(`You passed ${info.minFollowers.toLocaleString('en-US')} followers.`, `Followers-mu tembus ${info.minFollowers.toLocaleString('en-US')}.`)} <strong>{tx('Now open:', 'Sekarang terbuka:')}</strong> {info.opens}</p>}
+      <p className="small muted">{tx('Flaunt is already talking about it.', 'Di Flaunt udah ramai dibahas.')}</p>
       <div>
-        <Button variant="primary" onClick={continueAfterCelebration}>Keep going</Button>
+        <Button variant="primary" onClick={continueAfterCelebration}>{tx('Keep going', 'Lanjut')}</Button>
       </div>
     </FlowFrame>
   );

@@ -29,6 +29,8 @@ import { resetGame } from '../game/commands';
 import { beginSaving, hasSave } from '../game/save';
 import { calendar, getTier } from '../game/selectors';
 import './title.css';
+import { tx } from '../text/language';
+import { term } from '../text/terms';
 
 /** The working title. Change it here and the wordmark follows (first word large, the rest spaced below). */
 const GAME_NAME = 'Clout Tycoon';
@@ -87,40 +89,40 @@ export function TitleScreen({ onOpen }: { onOpen: (r: PanelRequest | null) => vo
       <div className="tt-glow" aria-hidden="true" />
       <header className="bar tt-bar">
         <span className="logo">{GAME_NAME}</span>
-        <span className="url" aria-label="Address: sign on"><b>flaunt.net</b><span className="mu">/ sign on</span></span>
+        <span className="url" aria-label={tx('Address: sign on', 'Alamat: masuk')}><b>flaunt.net</b><span className="mu">/ {tx('sign on', 'masuk')}</span></span>
         <button type="button" className={`tool th ${themes ? 'on' : ''}`} aria-pressed={themes} onClick={() => setThemes(!themes)}>
           <span className="knob"><span className="sw" /></span>
-          <span className="tl">Theme</span>
+          <span className="tl">{tx('Theme', 'Tema')}</span>
         </button>
       </header>
 
       <main className="tt-main">
         <div className="tt-col">
           <Wordmark name={GAME_NAME} />
-          <p className="tt-tag">a life sim about the business of attention</p>
+          <p className="tt-tag">{tx('a life sim about getting famous online', 'simulasi hidup soal jadi terkenal di internet')}</p>
 
-          <section className="tt-card" aria-label="Main menu">
+          <section className="tt-card" aria-label={tx('Main menu', 'Menu utama')}>
             {saved ? (
               <>
                 <button type="button" className="btn pri lg tt-continue" onClick={resume} autoFocus>
-                  <span>Continue</span><kbd className="tt-key" aria-hidden="true">Enter</kbd>
+                  <span>{tx('Continue', 'Lanjutkan')}</span><kbd className="tt-key" aria-hidden="true">Enter</kbd>
                 </button>
                 <div className="tt-save">
                   <span className="tt-save__av"><SaveFace /></span>
                   <b>{state.player.handle}</b><span className="tt-dot" />
-                  <span>{tier}</span><span className="tt-dot" />
-                  <span>{cal.season} {cal.dayOfSeason}, year {cal.year}</span>
+                  <span>{term(tier)}</span><span className="tt-dot" />
+                  <span>{term(cal.season)} {cal.dayOfSeason}, {tx('year', 'tahun')} {cal.year}</span>
                 </div>
               </>
             ) : (
               // A first launch: New Game is the big button, alone on its row.
               <button type="button" className="btn pri lg tt-continue" onClick={newGame} autoFocus>
-                <span>New Game</span><kbd className="tt-key" aria-hidden="true">Enter</kbd>
+                <span>{tx('New Game', 'Game Baru')}</span><kbd className="tt-key" aria-hidden="true">Enter</kbd>
               </button>
             )}
             <div className="tt-row">
-              {saved && <button type="button" className="btn tt-grow" onClick={newGame}><Icon name="star" size={16} />New Game</button>}
-              <button type="button" className="btn tt-grow" onClick={() => onOpen({ id: 'settings' })}><Icon name="settings" size={16} />Settings</button>
+              {saved && <button type="button" className="btn tt-grow" onClick={newGame}><Icon name="star" size={16} />{tx(tx('New Game', 'Game Baru'), 'Game Baru')}</button>}
+              <button type="button" className="btn tt-grow" onClick={() => onOpen({ id: 'settings' })}><Icon name="settings" size={16} />{tx(tx('Settings', 'Pengaturan'), 'Pengaturan')}</button>
             </div>
             <div className="tt-lang"><LanguageButtons /></div>
             {import.meta.env.DEV && <button type="button" className="btn ter tt-demo" onClick={demo}>Demo (Day 6)</button>}
@@ -132,7 +134,7 @@ export function TitleScreen({ onOpen }: { onOpen: (r: PanelRequest | null) => vo
 
       {/* Theme: the bar's own button, as in the game. */}
       {themes && (
-        <div className="tt-pop win" role="dialog" aria-label="Theme">
+        <div className="tt-pop win" role="dialog" aria-label={tx('Theme', 'Tema')}>
           {THEMES.map((t) => (
             <button key={t.id} type="button" className={`tt-theme ${ui.theme === t.id ? 'on' : ''}`} onClick={() => applyTheme(t.id)}>
               <span className={`tt-theme__sw ${TH_CLASS[t.id] ?? ''}`} />{t.name}

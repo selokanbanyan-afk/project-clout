@@ -6,7 +6,7 @@
 import { traitValue } from '../data/traits';
 import { HEAT_MAX, TROUBLE_TYPES, type TroubleType } from '../config/gameConfig';
 import type { StatChange, ToneId } from '../data/actions';
-import { COMMENT_TEMPLATES, type CommentKind } from '../data/comments';
+import { ABOUT_PLAYER, COMMENTERS, COMMENTS, SITUATIONS, situationsFor, type CommentContext, type CommentKind } from '../data/comments';
 import { type FeedComment, type FeedPost } from '../data/feed';
 import { EVENT_PRIORITY, findEvent } from '../data/events';
 import { getHeat } from './selectors';
@@ -70,12 +70,31 @@ function pick<T>(list: T[], seed: number): T {
   return list[Math.abs(seed) % list.length];
 }
 
-/** Comments for a new post: the tone decides the mix (SD 2.12). */
-export function makeComments(tone: ToneId, count = 4): FeedComment[] {
+/**
+ * Comments for a new post: the tone decides the mix (SD 2.12), and what the post is (`about`: its place,
+ * its kind, an ad…) decides which lines fit. Every other comment comes from the lines written for that
+ * situation. One roll for the whole set, however many comments there are.
+ */
+export function makeComments(tone: ToneId, count = 4, about: CommentContext = {}): FeedComment[] {
   const kinds: CommentKind[] =
     tone === 'spicy' ? ['hater', 'hater', 'fan', 'bot', 'hater'] : tone === 'wholesome' ? ['fan', 'fan', 'bot', 'fan', 'hater'] : ['fan', 'hater', 'bot', 'fan', 'hater'];
-  const seed = Math.floor(Math.random() * 100);
-  return kinds.slice(0, count).map((kind, i) => ({ ...pick(COMMENT_TEMPLATES[kind], seed + i), kind }));
+  const roll = Math.floor(Math.random() * 1_000_000);
+  const fitting = situationsFor(about);
+  const used = new Set<string>();
+  /** The first line from the roll's place in the list that isn't under this post yet. */
+  const fresh = (list: string[], seed: number): string => {
+    for (let n = 0; n < list.length; n++) {
+      const line = pick(list, seed + n);
+      if (!used.has(line)) { used.add(line); return line; }
+    }
+    return pick(list, seed);
+  };
+  return kinds.slice(0, count).map((kind, i) => {
+    const seed = Math.floor(roll / (i + 1)) + i * 7;
+    const special = kind === 'bot' || !fitting.length ? [] : SITUATIONS[pick(fitting, seed)][kind];
+    const text = fresh(special.length && (about.milestone || (roll + i) % 2 === 0) ? special : about.player && kind !== 'bot' ? [...COMMENTS[kind], ...ABOUT_PLAYER[kind]] : COMMENTS[kind], seed);
+    return { author: fresh(COMMENTERS[kind], seed + 3), text, kind };
+  });
 }
 
 /** Put events in priority order: scheduled, then stat, then chance (SD 9.5). */

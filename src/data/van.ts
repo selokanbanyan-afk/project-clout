@@ -5,6 +5,9 @@
 // Systems Design's. In-game money only. SAFE TO EXPERIMENT.
 // ─────────────────────────────────────────────────────────────
 
+import { tx } from '../text/language';
+import { itemName } from '../text/items';
+
 export type Rarity = 'Common' | 'Rare' | 'Epic' | 'Legendary';
 
 /** The same odds in every tier, always shown (SD 6.10). */
@@ -55,7 +58,7 @@ export const BOX_TIERS: BoxTier[] = [
 ];
 
 /** What a box holds (SD 6.10): about 50% outfit pieces, 35% furniture, 15% pet items. */
-export const CONTENTS_SPLIT = 'About 50% outfit pieces · 35% furniture · 15% pet items';
+export const CONTENTS_SPLIT = tx('About 50% outfit pieces · 35% furniture · 15% pet items', 'Sekitar 50% baju · 35% furnitur · 15% barang peliharaan');
 
 /** Each week the twins sell three of these at fixed prices, no randomness (SD 6.12). Prices are placeholders. */
 /**
@@ -67,12 +70,12 @@ export const CONTENTS_SPLIT = 'About 50% outfit pieces · 35% furniture · 15% p
  * PLACEHOLDER numbers (config/economyConfig.ts VAN_SPECIAL_EFFECTS).
  */
 export const VAN_SPECIALS = [
-  { id: 'haunted-ring-light', name: 'Haunted ring light', what: 'A small light for the room: +1%, and +10% in Halloween week', catch: 'Bonus at Halloween; startles the pet', price: 90, gives: 'furniture' as const },
-  { id: 'used-crown', name: 'Slightly used crown', what: 'Headwear that counts as Designer grade', catch: 'Nobody asks who used it', price: 45, gives: 'clothing' as const },
-  { id: 'cheap-designer-bag', name: 'Suspiciously cheap designer bag', what: 'A bag that counts as Designer grade, at a tenth of the price', catch: 'Worn on camera, a fan may spot the fake (Legal)', price: 160, gives: 'clothing' as const },
-  { id: 'follower-fertiliser', name: 'Follower fertiliser', what: 'A potted plant: somewhere between +0% and +4% a day', catch: 'Does nothing. Results may vary', price: 30, gives: 'furniture' as const },
-  { id: 'cursed-wheel', name: 'Cursed hamster wheel', what: 'A small piece for the room: +1%', catch: 'The hamster runs all night: a noise complaint now and then', price: 40, gives: 'furniture' as const },
-  { id: 'half-mirror', name: 'Half-and-half mirror', what: 'Wall decor: +3% on odd days, nothing on even days', catch: 'Shows a slightly different reflection in each half', price: 75, gives: 'furniture' as const },
+  { id: 'haunted-ring-light', name: itemName('Haunted ring light'), what: tx('A small light for your room: +1%, and +10% in Halloween week', 'Lampu kecil buat kamarmu: +1%, dan +10% di minggu Halloween'), catch: tx('Turns itself on at night. Your pet has noticed', 'Suka nyala sendiri malam-malam. Peliharaanmu sudah sadar'), price: 90, gives: 'furniture' as const },
+  { id: 'used-crown', name: itemName('Slightly used crown'), what: tx('Headwear that counts as Designer grade', 'Topi yang dihitung kelas Desainer'), catch: tx('Still warm when you pick it up', 'Masih hangat waktu kamu pegang'), price: 45, gives: 'clothing' as const },
+  { id: 'cheap-designer-bag', name: itemName('Suspiciously cheap designer bag'), what: tx('A bag that counts as Designer grade, at a tenth of the price', 'Tas yang dihitung kelas Desainer, harganya sepersepuluh'), catch: tx('Wear it in a post and a fan may spot the fake (Legal)', 'Kalau dipakai di post, fans bisa sadar ini palsu (Hukum)'), price: 160, gives: 'clothing' as const },
+  { id: 'follower-fertiliser', name: itemName('Follower fertiliser'), what: tx('A potted plant: +0% to +4%, different every day', 'Tanaman pot: +0% sampai +4%, beda tiap hari'), catch: tx('Some days it just stands there', 'Kadang seharian cuma berdiri di situ'), price: 30, gives: 'furniture' as const },
+  { id: 'cursed-wheel', name: itemName('Cursed hamster wheel'), what: tx('A small piece for your room: +1%', 'Barang kecil buat kamarmu: +1%'), catch: tx('The hamster never stops. Sometimes the neighbors complain', 'Hamsternya nggak pernah berhenti. Kadang tetangga protes'), price: 40, gives: 'furniture' as const },
+  { id: 'half-mirror', name: itemName('Half-and-half mirror'), what: tx('Wall decor: +3% on odd days, nothing on even days', 'Hiasan dinding: +3% di hari ganjil, nol di hari genap'), catch: tx('Each half shows a slightly different you', 'Tiap sisi memantulkan kamu yang agak berbeda'), price: 75, gives: 'furniture' as const },
 ];
 
 /**
@@ -82,12 +85,14 @@ export const VAN_SPECIALS = [
 export const VAN_OPEN_SLOTS: readonly number[] = [3];
 
 export const TWINS = {
-  yin: { name: 'Yin', look: 'A black cat with one white whisker', manner: 'Speaks in riddles; drives the hard bargains', line: '"Everything has a price. Most things have two."' },
-  yang: { name: 'Yang', look: 'A white cat with one black whisker', manner: 'Purrs, smiles, offers "a little gift"', line: '"Balance, little creator. Balance."' },
+  yin: { name: 'Yin', look: tx('A black cat with one white whisker', 'Kucing hitam dengan satu kumis putih'), manner: tx('Talks in riddles and never lowers a price', 'Bicaranya teka-teki, harganya nggak pernah turun'), line: tx('"Everything has a price. Most things have two."', '"Semua ada harganya. Kebanyakan malah punya dua."') },
+  yang: { name: 'Yang', look: tx('A white cat with one black whisker', 'Kucing putih dengan satu kumis hitam'), manner: tx('Purrs, smiles, offers you "a little gift"', 'Mendengkur, tersenyum, menawarkan "hadiah kecil"'), line: tx('"A little gift, just for you. The bill is just for you too."', '"Hadiah kecil, khusus buatmu. Tagihannya juga khusus buatmu."') },
 };
 
+/** A box, with its name in the player's language (BOX_TIERS keeps the names saves and ids use). */
 export function findBoxTier(id: string): BoxTier {
-  return BOX_TIERS.find((t) => t.id === id) ?? BOX_TIERS[0];
+  const tier = BOX_TIERS.find((t) => t.id === id) ?? BOX_TIERS[0];
+  return { ...tier, name: itemName(tier.name) };
 }
 
 /** Placeholder names for what a pull is, per rarity (only Common and Legendary examples are in the docs). */

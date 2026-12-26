@@ -660,3 +660,14 @@ Status values: **Accepted** (team agreed), **Proposed** (awaiting team agreement
 - **Homes:** the package's tier 1 is the Rented room and tier 2 the Bedroom corner, as the game already had (M13-D20), so saves don't change. Tier 2 now has the redrawn Bedroom corner's slots (bed and desk, a niche, a signature, a pet). The sofa slot can take a bed; those beds are sold as beds only.
 - **The Van at night:** the twins sell boxes, Van Specials and token swaps only in the Night slot (`VAN_OPEN_SLOTS`, `vanOpen`). Otherwise the page shows the shut van with the twins asleep on the roof, the sales carry a lock ("Opens at night"), and kept boxes can still be opened or filmed. The page's picture is the package's still for the slot's time.
 - **Checks:** 238 tests (three new); build; the Studio at four times; the Loft (600 wide) panning on desktop and a phone; the camera corner; the Van by day and by night; the photo and waiting-tables mini-games; a video; the Flaunt feed; every shop.
+
+## ADR-066: Two languages, and the game's text rewritten
+- **Status:** Accepted (Dec 26, 2026: the plan and voices agreed with the lead; Brian says aku/kamu in Indonesian).
+- **Decision:** the game is in English and Bahasa Indonesia. Both texts sit side by side in the code: `tx('English', 'Indonesian')` (`src/text/language.ts`). Words the code uses as ids (Morning, Rising, Outrage…) stay English in saves and rules, and are shown with `term()` (`src/text/terms.ts`). Voices, rules and the glossary are in `docs/WRITING_GUIDE.md`.
+- **Switching:** in Settings and on the title screen. The choice has its own browser key, outside the save, and the page reloads so every list is built in the new language. English is the default. Posts and messages already in a save keep the language they were written in.
+- **Comments fit their post:** a post's place and kind (gym, food, stream, ad, a new tier…) decide which lines can appear, about half of them written for that situation; lines about the player never appear under other creators (`data/comments.ts`, `makeComments`). Still one random roll per post.
+- **Captions vary:** home pictures and video clips have several captions per tone, picked by the day and slot, never rolled. Every other picture by a photo creator uses that creator's own words, written to fit any place. This refines ADR-062 and the Dec 17 rule that a creator's caption follows its place.
+- **The mini-game package** is still never edited: its text is replaced as the files load (`data/minigameText.ts`), and a test fails if a new package no longer matches.
+- **Rejected:** a translation library or separate language files. Another dependency, and lines that drift apart because nobody sees both.
+- **Cost:** both languages are downloaded. A third language would need a different shape.
+- **Checks:** `src/text/language.test.ts`: tokens match in both languages, Brian never says gue/lo, and two weeks of the game play in Indonesian.

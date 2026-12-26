@@ -3,6 +3,8 @@
 // archetype, Heat with its four trouble sub-totals, and the EXACT
 // Heat number (shown only here).
 
+import { tx } from '../../text/language';
+import { term } from '../../text/terms';
 import { useGameState } from '../../app/useGameState';
 import { Stat } from '../../components/Bits';
 import { HeatMeter } from '../../components/HeatMeter';
@@ -26,7 +28,7 @@ export function Stats() {
   return (
     <div className="flaunt__detail">
       <section className="stat-block">
-        <h3 className="section-title">Audience</h3>
+        <h3 className="section-title">{tx('Audience', 'Penonton')}</h3>
         <strong className="stat-big">{formatNumber(getFollowers(player))} followers</strong>
         <div className="split-bar" aria-label={`${formatPercent(1 - share)} fans, ${formatPercent(share)} haters`}>
           <span className="split-bar__fans" style={{ width: `${(1 - share) * 100}%` }} />
@@ -36,7 +38,7 @@ export function Stats() {
           <Stat icon="fan" value={formatNumber(player.fans)} label="Fans" tone="good" /> <Stat icon="hater" value={`${formatNumber(player.haters)} (${formatPercent(share)})`} label="Haters" tone="bad" />
         </span>
         <span className="small" title="×0.7 to ×1.5, measured from your last 7 days of posts: likes and comments against an ordinary post. Drama raises it; three posts of the same type in a row, or a repeated outfit, lower it.">
-          Engagement ×{player.engagement.toFixed(2)} <span className="muted">· {recent} post{recent === 1 ? '' : 's'} in the last 7 days</span>
+          {tx('Engagement', 'Engagement')} ×{player.engagement.toFixed(2)} <span className="muted">· {recent} {tx(recent === 1 ? 'post in the last 7 days' : 'posts in the last 7 days', 'post dalam 7 hari terakhir')}</span>
         </span>
       </section>
 
@@ -52,24 +54,24 @@ export function Stats() {
       </section>
 
       <section className="stat-block">
-        <h3 className="section-title">Reputation</h3>
+        <h3 className="section-title">{tx('Reputation', 'Reputasi')}</h3>
         <strong>{player.reputationBand} · {getArchetype(player)}</strong>
         {/* The score follows the hater share slowly; the band moves only once the score is past a line (Milestone 4). */}
-        <div className="rep-bar" aria-label={`Reputation score ${formatPercent(player.reputationScore)}`}>
+        <div className="rep-bar" aria-label={`${tx('Reputation score', 'Skor reputasi')} ${formatPercent(player.reputationScore)}`}>
           {REPUTATION_LINES.map((l, i) => {
             const from = i === 0 ? 0 : REPUTATION_LINES[i - 1].below;
             const to = Math.min(1, l.below);
-            return <span key={l.band} className={`rep-bar__band ${l.band === player.reputationBand ? 'is-current' : ''}`} style={{ width: `${(to - from) * 100}%` }} title={`${l.band}: ${Math.round(from * 100)}–${Math.round(to * 100)}% haters`}>{l.band}</span>;
+            return <span key={l.band} className={`rep-bar__band ${l.band === player.reputationBand ? 'is-current' : ''}`} style={{ width: `${(to - from) * 100}%` }} title={`${term(l.band)}: ${Math.round(from * 100)}–${Math.round(to * 100)}% haters`}>{term(l.band)}</span>;
           })}
-          <i className="rep-bar__marker" style={{ left: `${Math.min(1, player.reputationScore) * 100}%` }} title="Your reputation score" />
+          <i className="rep-bar__marker" style={{ left: `${Math.min(1, player.reputationScore) * 100}%` }} title={tx('Your reputation score', 'Skor reputasimu')} />
         </div>
-        <span className="small muted">Score {formatPercent(player.reputationScore)} · hater share today {formatPercent(share)}</span>
+        <span className="small muted">{tx('Score', 'Skor')} {formatPercent(player.reputationScore)} · {tx('haters today', 'haters hari ini')} {formatPercent(share)}</span>
       </section>
 
       <section className="stat-block">
         <h3 className="section-title">Heat</h3>
         <span>
-          <strong>{getHeatBand(player)}</strong> <span title="Calm 0–24 · Buzzing 25–49 · Hot 50–74 · Danger 75–99 · Meltdown at 100"><HeatMeter heat={heat} width={160} showNumber /></span> <span className="small muted">/ 100</span>
+          <strong>{term(getHeatBand(player))}</strong> <span title={`${term('Calm')} 0–24 · ${term('Buzzing')} 25–49 · ${term('Hot')} 50–74 · ${term('Danger')} 75–99 · ${tx('Meltdown at 100', 'Meltdown di 100')}`}><HeatMeter heat={heat} width={160} showNumber /></span> <span className="small muted">/ 100</span>
         </span>
         <ul className="change-list">
           {TROUBLE_TYPES.map((t) => (

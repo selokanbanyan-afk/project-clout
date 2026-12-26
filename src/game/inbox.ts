@@ -8,6 +8,7 @@
 // Lines and replies are data: `data/inboxLines.ts`.
 // ─────────────────────────────────────────────────────────────
 
+import { tx } from '../text/language';
 import { DAY_SLOTS } from '../config/gameConfig';
 import { INBOX_KEPT } from '../config/socialConfig';
 import { REPLIES, type ReplyDef } from '../data/inboxLines';
@@ -78,7 +79,7 @@ export function replyToMessage(messageId: string, replyId: string): void {
     if (!m || !reply) return state;
     const answer = pickLine(reply.answers, `${m.id}:${reply.id}`);
     let next: GameState = { ...state, social: { ...state.social, inbox: (state.social.inbox ?? []).map((x) => (x.id === m.id ? { ...x, picked: reply.id, answer, read: true } : x)) } };
-    if (reply.bond) next = addBond(next, m.from, reply.bond, `You said "${reply.label}"`);
+    if (reply.bond) next = addBond(next, m.from, reply.bond, tx(`You said "${reply.label}"`, `Kamu bilang "${reply.label}"`));
     if (reply.refollow) next = setFollow(next, ME, m.from, true);
     // S4: an invite accepted is booked; a spark answered starts dating talk or stays friends.
     if (reply.book && m.ref) {

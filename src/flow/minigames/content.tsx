@@ -6,6 +6,7 @@
 
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Bar, clamp01, pick, rand, randInt, shuffle, useClock, useFrame, useKeys, useLoop, type GameProps } from './kit';
+import { pickLanguage, tx } from '../../text/language';
 
 // ── PERFECT SHOT: one tap when the moving subject is inside the frame ──
 export function Shot({ level, twist, ctx, done }: GameProps) {
@@ -44,33 +45,38 @@ export function Shot({ level, twist, ctx, done }: GameProps) {
     const q = Math.max(0, (off < 5 ? 1 : Math.max(0, 1 - off / width)) - (bombed ? 0.3 : 0));
     scores.current.push(q);
     z.hold = 0.9;
-    setMsg(bombed ? 'Photobombed!' : q > 0.85 ? 'Perfect' : q > 0.5 ? 'Good frame' : q > 0.2 ? 'A bit of elbow' : 'Mostly wall');
+    setMsg(bombed ? tx('Photobombed!', 'Ada yang nyelonong!') : q > 0.85 ? tx('Perfect', 'Sempurna') : q > 0.5 ? tx('Good frame', 'Bagus') : q > 0.2 ? tx('Half in the frame', 'Cuma setengah badan') : tx('You shot the wall', 'Yang kefoto temboknya'));
   };
   useKeys((k, e) => { if (k === ' ' || k === 'Enter') { e.preventDefault(); fire(); } });
 
   const pos = (x: number) => `${50 + (x / (AMP + 40)) * 50}%`;
   return (
     <div className="mg">
-      <button type="button" className="mg-view mg-shot" onPointerDown={fire} aria-label="Take the shot">
+      <button type="button" className="mg-view mg-shot" onPointerDown={fire} aria-label={tx('Take the shot', 'Ambil foto')}>
         <span className="mg-shot__frame" />
         <span className="mg-shot__subject" style={{ left: pos(s.current.x) }} />
         {level > 0.25 && Math.abs(s.current.bomb) < 160 && <span className="mg-shot__bomb" style={{ left: pos(s.current.bomb) }} />}
         {msg && <span className="mg-flash">{msg}</span>}
       </button>
-      <p className="small muted">{ctx.flavour ?? 'Strike the pose'}: tap or press Space when the subject is inside the frame.{rounds > 1 ? ` Shot ${Math.min(rounds, scores.current.length + 1)} of ${rounds}.` : ''}</p>
+      <p className="small muted">{ctx.flavour ?? tx('Strike the pose', 'Tangkap posenya')}: {tx('tap or press Space when the subject is inside the frame.', 'ketuk atau tekan Spasi saat objeknya masuk bingkai.')}{rounds > 1 ? tx(` Shot ${Math.min(rounds, scores.current.length + 1)} of ${rounds}.`, ` Foto ${Math.min(rounds, scores.current.length + 1)} dari ${rounds}.`) : ''}</p>
     </div>
   );
 }
 
 // ── EDIT BAY: fill the timeline exactly, hook first, payoff last, no duds ──
 type Clip = { id: number; len: number; kind: 'hook' | 'body' | 'payoff' | 'dud'; name: string };
-const CLIP_LABEL = { hook: 'Hook', body: 'Story', payoff: 'Payoff', dud: 'Dud' } as const;
-const CLIP_NAMES = {
-  hook: ['"You won’t believe"', 'Fast zoom', 'Loud entrance'],
-  body: ['Walk and talk', 'Close-up', 'B-roll of hands', 'A cat walks by', 'Outfit spin'],
+const CLIP_LABEL = { hook: 'Hook', body: tx('Story', 'Cerita'), payoff: 'Payoff', dud: tx('Dud', 'Gagal') } as const;
+const CLIP_NAMES = pickLanguage({
+  hook: ['"Wait for it"', 'Fast zoom', 'Loud entrance'],
+  body: ['Walk and talk', 'Close-up', 'Hands doing things', 'A cat walks by', 'Outfit spin'],
   payoff: ['The reveal', 'Big laugh', 'Slow turn'],
-  dud: ['Lens cap on', 'Just breathing', 'Thumb', 'Mum calls'],
-};
+  dud: ['Lens cap on', '40 seconds of floor', 'Your thumb', 'Mom calls'],
+}, {
+  hook: ['"Tonton sampai habis"', 'Zoom kilat', 'Masuk heboh'],
+  body: ['Jalan sambil ngobrol', 'Close-up', 'Tangan lagi sibuk', 'Kucing lewat', 'Muter pamer outfit'],
+  payoff: ['Momen reveal', 'Ketawa ngakak', 'Menoleh pelan'],
+  dud: ['Tutup lensa nempel', '40 detik lantai', 'Jempolmu', 'Mama nelepon'],
+});
 
 export function Edit({ level, twist, done }: GameProps) {
   const L = (twist === 'long' ? 20 : 14) + Math.round(level * 5);
@@ -106,13 +112,13 @@ export function Edit({ level, twist, done }: GameProps) {
       <Bar f={clock.f} tone="warn" />
       <div className="mg-timeline">
         {timeline.map((c, i) => (
-          <button type="button" key={c.id} className={`mg-clip mg-clip--${c.kind}`} style={{ width: `${(c.len / (L + 3)) * 100}%` }} onClick={() => setTimeline(timeline.filter((_, j) => j !== i))} title="Click to remove">{c.len}s</button>
+          <button type="button" key={c.id} className={`mg-clip mg-clip--${c.kind}`} style={{ width: `${(c.len / (L + 3)) * 100}%` }} onClick={() => setTimeline(timeline.filter((_, j) => j !== i))} title={tx('Click to remove', 'Klik untuk melepas')}>{c.len}s</button>
         ))}
         <i className="mg-timeline__target" style={{ left: `${(L / (L + 3)) * 100}%` }} />
       </div>
       <div className="row" style={{ justifyContent: 'space-between' }}>
-        <strong className={sum === L ? 'mg-ok' : sum > L ? 'mg-no' : ''}>{sum}s of {L}s</strong>
-        <span className="small muted">{reversed ? 'Reverse cut: start on the Payoff, end on the Hook' : 'Start on a Hook, end on a Payoff, no Duds'}</span>
+        <strong className={sum === L ? 'mg-ok' : sum > L ? 'mg-no' : ''}>{tx(`${sum}s of ${L}s`, `${sum} dari ${L} detik`)}</strong>
+        <span className="small muted">{reversed ? tx('Backwards today: start on a Payoff, end on a Hook', 'Hari ini dibalik: mulai dari Payoff, tutup dengan Hook') : tx('Start on a Hook, end on a Payoff, no Duds', 'Mulai dari Hook, tutup dengan Payoff, jangan ada Gagal')}</span>
       </div>
       <div className="mg-bin">
         {clips.filter((c) => !timeline.includes(c)).map((c) => (
@@ -121,18 +127,27 @@ export function Edit({ level, twist, done }: GameProps) {
           </button>
         ))}
       </div>
-      <button type="button" className="mg-go" disabled={!timeline.length} onClick={finish}>Export</button>
+      <button type="button" className="mg-go" disabled={!timeline.length} onClick={finish}>{tx('Export', 'Ekspor')}</button>
     </div>
   );
 }
 
 // ── GOING LIVE: keep four meters up, answer the chat's polls ──
-const POLLS: [string, string, string][] = [
-  ['Chat wants a song', 'Hum badly', 'Read the terms'], ['Chat asks for a dance', 'Spin once', 'Stretch a calf'], ['Someone wants the cat', 'Find a cat', 'Explain cats'],
-  ['Chat is cold', 'Put on a hat', 'Describe soup'], ['They demand lore', 'Invent a past', 'Show a receipt'], ['Chat says LOUDER', 'Shout hello', 'Whisper hello'],
-  ['They want quiet', 'Whisper', 'Airhorn'], ['Chat wants honesty', 'Admit a fear', 'Plug a soda'],
-];
-const METERS = ['Chat', 'Show', 'Sound', 'Energy'];
+// [what the chat wants, the answer it likes, the other one]
+const POLLS: [string, string, string][] = pickLanguage<[string, string, string][]>([
+  ['Chat wants a song', 'Sing off-key', 'Read your electric bill'], ['Chat wants a dance', 'Spin once', 'Fix your sock'], ['Someone wants to see a cat', 'Find a cat', 'Describe a cat'],
+  ['Chat says you look cold', 'Put on a hat', 'Open a window'], ['Chat wants a story', 'Tell the yacht story', 'Show a receipt'], ['Chat says LOUDER', 'Shout hello', 'Whisper hello'],
+  ['Chat says too loud', 'Whisper', 'Blow an airhorn'], ['Chat wants the truth', 'Admit a fear', 'Plug a soda'],
+], [
+  ['Chat minta lagu', 'Nyanyi fals', 'Baca tagihan listrik'], ['Chat minta joget', 'Muter sekali', 'Benerin kaus kaki'], ['Ada yang mau lihat kucing', 'Cari kucing', 'Jelaskan kucing'],
+  ['Kata chat kamu kedinginan', 'Pakai topi', 'Buka jendela'], ['Chat minta cerita', 'Cerita soal yacht', 'Tunjukkan struk'], ['Chat bilang KERASIN', 'Teriak halo', 'Bisik halo'],
+  ['Chat bilang berisik', 'Berbisik', 'Bunyikan terompet'], ['Chat minta jujur', 'Akui satu ketakutan', 'Promosi soda'],
+]);
+const METERS = pickLanguage(['Chat', 'Show', 'Sound', 'Energy'], ['Chat', 'Aksi', 'Suara', 'Energi']);
+const CHATTER = pickLanguage(
+  ['W', 'lol', 'sound?', 'hiiii', 'first', 'do the thing', 'is that a lamp', '❤', 'L', 'hello from bed', 'mods??', 'louder', 'so real'],
+  ['gg', 'wkwk', 'suaranya mana', 'haiii', 'pertamax', 'ayo dong kak', 'itu lampu apa', '❤', 'cupu', 'nonton sambil rebahan', 'mod tolong', 'kerasin kak', 'relate'],
+);
 
 export function Live({ level, twist, done }: GameProps) {
   const meters = useRef([70, 70, 70, 70]);
@@ -162,7 +177,7 @@ export function Live({ level, twist, done }: GameProps) {
       if (!poll) { const p = pick(POLLS); const flip = Math.random() < 0.5; setPoll({ q: p[0], a: flip ? [p[1], p[2]] : [p[2], p[1]], ok: flip ? 0 : 1 }); pollTimer.current = 4.5 - level; }
       else { setPoll(null); pollTimer.current = 3; }
     }
-    if (Math.random() < dt * 2.2) chat.current = [...chat.current.slice(-5), pick(['W', 'lol', 'sound?', 'hiiii', 'first', 'do the thing', 'is that a lamp', '❤', 'L', 'hello from bed', 'mods??', 'louder', 'so real'])];
+    if (Math.random() < dt * 2.2) chat.current = [...chat.current.slice(-5), pick(CHATTER)];
     frame();
   });
 
@@ -191,7 +206,7 @@ export function Live({ level, twist, done }: GameProps) {
             <button type="button" key={name} className={`mg-plate${v < 25 ? ' mg-plate--danger' : ''}`} onClick={() => tap(i)}>
               <strong>{name}</strong>
               <Bar f={v / 100} tone={v < 25 ? 'bad' : v < 50 ? 'warn' : 'good'} />
-              <span className="small muted">{twist === 'mirror' ? `fills ${METERS[3 - i]}` : `key ${i + 1}`}</span>
+              <span className="small muted">{twist === 'mirror' ? tx(`fills ${METERS[3 - i]}`, `mengisi ${METERS[3 - i]}`) : tx(`key ${i + 1}`, `tombol ${i + 1}`)}</span>
             </button>
           );
         })}
@@ -202,9 +217,9 @@ export function Live({ level, twist, done }: GameProps) {
             <strong>{poll.q}</strong>
             <div className="row" style={{ gap: 'var(--space-2)' }}>{poll.a.map((a, i) => <button type="button" key={a} className="mg-choice" onClick={() => answer(i)}>{a}</button>)}</div>
           </>
-        ) : <span className="small muted">{chat.current.slice(-4).join('  ·  ') || 'Chat is arriving…'}</span>}
+        ) : <span className="small muted">{chat.current.slice(-4).join('  ·  ') || tx('Chat is arriving…', 'Chat mulai berdatangan…')}</span>}
       </div>
-      <p className="small muted">Tap a meter before it empties (keys 1–4). Give the chat what it asks for (← →).</p>
+      <p className="small muted">{tx('Tap a meter before it empties (keys 1–4). Give the chat what it asks for (← →).', 'Ketuk meter sebelum habis (tombol 1–4). Turuti permintaan chat (← →).')}</p>
     </div>
   );
 }
@@ -274,20 +289,25 @@ export function Duet({ level, twist, done, ctx }: GameProps) {
       </div>
       <div className="mg-lane-keys">{['←', '↓', '↑', '→'].map((a, i) => <button type="button" key={a} onPointerDown={() => hit(i)}>{a}</button>)}</div>
       <div className="row" style={{ justifyContent: 'space-between' }}>
-        <strong>{combo > 2 ? `${combo} in a row` : 'Find the beat'}</strong>
-        <span className="small muted">Arrow keys, D F J K, or tap.{twist === 'mirror' ? ' Lanes are mirrored!' : ''}{ctx.partner ? ` ${ctx.partner} counts you in.` : ''}</span>
+        <strong>{combo > 2 ? tx(`${combo} in a row`, `${combo} beruntun`) : tx('Find the beat', 'Ikuti ketukannya')}</strong>
+        <span className="small muted">{tx('Arrow keys, D F J K, or tap.', 'Tombol panah, D F J K, atau ketuk.')}{twist === 'mirror' ? tx(' The lanes are flipped today!', ' Hari ini jalurnya dibalik!') : ''}{ctx.partner ? tx(` ${ctx.partner} counts you in.`, ` ${ctx.partner} yang kasih aba-aba.`) : ''}</span>
       </div>
     </div>
   );
 }
 
 // ── THE BRIEF: memorise, then deliver ──
-const BRIEF_ROWS: [string, string[]][] = [
+const BRIEF_ROWS: [string, string[]][] = pickLanguage<[string, string[]][]>([
   ['Backdrop', ['Sunrise yellow', 'Deep plum', 'Mint', 'Hot pink', 'Cream']], ['Say the word', ['"crisp"', '"journey"', '"honest"', '"bold"', '"family"']],
-  ['Face', ['Delighted', 'Mysterious', 'Trustworthy', 'Surprised', 'Sleepy']], ['Hold it', ['Left hand', 'Both hands', 'On your head', 'Like a baby', 'At arm’s length']],
-  ['Never mention', ['The recall', 'Wasps', 'Price', 'The old logo', 'Dave']], ['End with', ['A wink', 'A bow', 'Silence', 'The jingle', 'A long look']],
-  ['Music', ['Ukulele', 'Dramatic choir', 'Lo-fi', 'None at all', 'Whales']],
-];
+  ['Face', ['Delighted', 'Mysterious', 'Trustworthy', 'Surprised', 'Sleepy']], ['Hold it', ['In your left hand', 'With both hands', 'On your head', 'Like a baby', 'At arm’s length']],
+  ['Never mention', ['The recall', 'The wasps', 'The price', 'The old logo', 'Dave']], ['End with', ['A wink', 'A bow', 'Silence', 'The jingle', 'A long look']],
+  ['Music', ['Ukulele', 'Dramatic choir', 'Lo-fi', 'None at all', 'Whale song']],
+], [
+  ['Warna latar', ['Kuning fajar', 'Ungu tua', 'Hijau mint', 'Pink menyala', 'Krem']], ['Kata wajib', ['"segar"', '"perjalanan"', '"jujur"', '"berani"', '"keluarga"']],
+  ['Ekspresi', ['Gembira', 'Misterius', 'Bisa dipercaya', 'Kaget', 'Ngantuk']], ['Cara pegang', ['Di tangan kiri', 'Dengan dua tangan', 'Di atas kepala', 'Kayak bayi', 'Dijauhkan dari badan']],
+  ['Jangan disebut', ['Penarikan produk', 'Soal tawon', 'Harganya', 'Logo lama', 'Pak Dedi']], ['Penutup', ['Kedipan mata', 'Membungkuk', 'Hening', 'Jingle-nya', 'Tatapan panjang']],
+  ['Musik', ['Ukulele', 'Paduan suara dramatis', 'Lo-fi', 'Tanpa musik', 'Suara paus']],
+]);
 
 export function Brief({ level, twist, done, ctx }: GameProps) {
   const n = Math.min(7, 4 + Math.floor(level * 3) + (twist === 'long' ? 1 : 0));
@@ -309,12 +329,12 @@ export function Brief({ level, twist, done, ctx }: GameProps) {
 
   return (
     <div className="mg">
-      <strong>{ctx.brand ?? 'The brand'} sent a brief</strong>
+      <strong>{tx(`${ctx.brand ?? 'The brand'} sent a brief`, `${ctx.brand ?? 'Brand-nya'} kirim brief`)}</strong>
       {phase === 'study' ? (
         <>
           <Bar f={left.current / total.current} tone="warn" />
           <dl className="mg-brief">{rows.map((r) => <div key={r.k}><dt>{r.k}</dt><dd>{r.opts[r.a]}</dd></div>)}</dl>
-          <button type="button" className="mg-go" onClick={() => setPhase('answer')}>I’ve got it</button>
+          <button type="button" className="mg-go" onClick={() => setPhase('answer')}>{tx('Got it', 'Sudah hafal')}</button>
         </>
       ) : cur ? (
         <>
@@ -322,8 +342,8 @@ export function Brief({ level, twist, done, ctx }: GameProps) {
           <h3 className="mg-q">{cur.k}?</h3>
           <div className="mg-grid2">{cur.opts.map((o, i) => <button type="button" key={o} className="mg-choice" onClick={() => choose(i)}>{o}</button>)}</div>
         </>
-      ) : <h3 className="mg-q">And… cut.</h3>}
-      <p className="small muted">Memorise the brief, then deliver every line.{twist === 'mirror' ? ' They ask in reverse order today.' : ''}</p>
+      ) : <h3 className="mg-q">{tx('And… cut!', 'Dan… cut!')}</h3>}
+      <p className="small muted">{tx('Memorize the brief, then answer from memory.', 'Hafalkan brief-nya, lalu jawab dari ingatan.')}{twist === 'mirror' ? tx(' Today they ask in reverse order.', ' Hari ini ditanyanya dari bawah.') : ''}</p>
     </div>
   );
 }
@@ -337,7 +357,7 @@ export function Unbox({ level, twist, done }: GameProps) {
   const scores = useRef<number[]>([]);
   const zone = useRef({ a: 0.62, w: 0.16 });
   const lock = useRef(0);
-  const [msg, setMsg] = useState('Hold to lift the lid');
+  const [msg, setMsg] = useState(tx('Hold to lift the lid', 'Tahan untuk mengangkat tutup'));
   const newZone = () => { zone.current = { a: rand(0.5, 0.84), w: 0.17 - level * 0.08 }; };
   useEffect(newZone, []);
   const release = () => {
@@ -348,13 +368,13 @@ export function Unbox({ level, twist, done }: GameProps) {
     const d = Math.abs(z.current - a);
     const q = z.current >= 1 ? 0 : d < w / 2 ? 1 : Math.max(0, 1 - (d - w / 2) * 4);
     scores.current.push(q);
-    setMsg(z.current >= 1 ? 'Ripped the lid off!' : q > 0.8 ? 'The chat gasped' : q > 0.3 ? 'A polite "ooh"' : 'Too early');
+    setMsg(z.current >= 1 ? tx('Too far! The lid flew off', 'Kebablasan! Tutupnya terbang') : q > 0.8 ? tx('Everyone gasped', 'Semua menahan napas') : q > 0.3 ? tx('A polite "ooh"', 'Cuma dapat "oh" sopan') : tx('Not in the zone', 'Belum kena zonanya'));
     lock.current = 0.8;
   };
   useLoop((dt, t) => {
     if (lock.current > 0) {
       lock.current -= dt;
-      if (lock.current <= 0) { z.current = 0; newZone(); setMsg('Hold to lift the lid'); if (scores.current.length >= rounds) done(scores.current.reduce((a, b) => a + b, 0) / rounds); }
+      if (lock.current <= 0) { z.current = 0; newZone(); setMsg(tx('Hold to lift the lid', 'Tahan untuk mengangkat tutup')); if (scores.current.length >= rounds) done(scores.current.reduce((a, b) => a + b, 0) / rounds); }
       return;
     }
     if (holding.current) {
@@ -374,7 +394,7 @@ export function Unbox({ level, twist, done }: GameProps) {
       </button>
       <div className="mg-gauge"><b style={{ width: `${v * 100}%` }} /><i style={{ left: `${(a - w / 2) * 100}%`, width: `${w * 100}%` }} /></div>
       <strong>{msg}</strong>
-      <p className="small muted">Hold the box (or Space), let go in the marked zone. Reveal {Math.min(rounds, scores.current.length + 1)} of {rounds}.</p>
+      <p className="small muted">{tx('Hold the box (or Space), then let go in the marked zone.', 'Tahan kotaknya (atau Spasi), lalu lepas di zona yang ditandai.')} {tx(`Reveal ${Math.min(rounds, scores.current.length + 1)} of ${rounds}.`, `Kotak ${Math.min(rounds, scores.current.length + 1)} dari ${rounds}.`)}</p>
     </div>
   );
 }
@@ -415,16 +435,16 @@ export function Moderate({ level, ctx, done }: GameProps) {
     <div className="mg">
       <Bar f={left.current / per} tone="warn" />
       <div className={`mg-comment${flash ? ` mg-${flash}` : ''}`}>
-        <span className={`mg-tag${show ? ` mg-tag--${c.kind}` : ''}`}>{show ? c.kind : 'who is this?'}</span>
+        <span className={`mg-tag${show ? ` mg-tag--${c.kind}` : ''}`}>{show ? c.kind : tx('who is this?', 'ini siapa?')}</span>
         <strong>{c.author}</strong>
         <p>{c.text}</p>
       </div>
       <div className="mg-grid3">
-        <button type="button" className="mg-choice" onClick={() => go('bot')}>Block<small>bots</small></button>
-        <button type="button" className="mg-choice" onClick={() => go('hater')}>Reply<small>haters</small></button>
+        <button type="button" className="mg-choice" onClick={() => go('bot')}>{tx('Block', 'Blokir')}<small>{tx('bots', 'bot')}</small></button>
+        <button type="button" className="mg-choice" onClick={() => go('hater')}>{tx('Reply', 'Balas')}<small>haters</small></button>
         <button type="button" className="mg-choice" onClick={() => go('fan')}>Like<small>fans</small></button>
       </div>
-      <p className="small muted">{i + 1} of {list.length}. {hideLabels ? 'You know them well enough to go without labels.' : 'Labels fade once you get good at this.'} Keys 1 2 3.</p>
+      <p className="small muted">{tx(`${i + 1} of ${list.length}.`, `${i + 1} dari ${list.length}.`)} {hideLabels ? tx('No labels now. Read closely.', 'Sekarang tanpa label. Baca baik-baik.') : tx('The labels go away as you improve.', 'Labelnya hilang kalau kamu makin jago.')} {tx('Keys 1 2 3.', 'Tombol 1 2 3.')}</p>
     </div>
   );
 }

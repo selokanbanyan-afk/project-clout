@@ -22,6 +22,7 @@ import type { CommentKind } from '../data/comments';
 import { AFFINITY_LABEL } from '../data/niches';
 import { Icon, type IconName } from './Icon';
 import './Bits.css';
+import { tx } from '../text/language';
 
 /** One value in the icon language. `label` becomes the tooltip and the screen-reader name. */
 export function Stat({ icon, value, label, tone, size = 'normal' }: { icon: IconName; value: ReactNode; label: string; tone?: 'good' | 'bad' | 'muted'; size?: 'normal' | 'big' }) {
@@ -36,7 +37,7 @@ export function Stat({ icon, value, label, tone, size = 'normal' }: { icon: Icon
 /** A lock badge. Put the reason in `why`: it shows on hover and in detail views, never as body text. */
 export function Locked({ why }: { why?: string }) {
   return (
-    <span className="locked" title={why ? `Locked · ${why}` : 'Locked'} aria-label={why ? `Locked: ${why}` : 'Locked'}>
+    <span className="locked" title={why ? `${tx('Locked', 'Terkunci')} · ${why}` : tx('Locked', 'Terkunci')} aria-label={why ? `${tx('Locked', 'Terkunci')}: ${why}` : tx('Locked', 'Terkunci')}>
       <Icon name="lock" size={13} />
     </span>
   );
@@ -51,7 +52,7 @@ export function Locked({ why }: { why?: string }) {
  */
 export function LockOverlay({ why, compact = false }: { why?: string; compact?: boolean }) {
   return (
-    <span className={`lock-overlay ${compact ? 'lock-overlay--compact' : ''}`} aria-label={why ? `Locked: ${why}` : 'Locked'} title={why ? `Locked · ${why}` : 'Locked'}>
+    <span className={`lock-overlay ${compact ? 'lock-overlay--compact' : ''}`} aria-label={why ? `${tx('Locked', 'Terkunci')}: ${why}` : tx('Locked', 'Terkunci')} title={why ? `${tx('Locked', 'Terkunci')} · ${why}` : tx('Locked', 'Terkunci')}>
       <Icon name="lock" size={compact ? 14 : 20} />
       {why && <span className="lock-overlay__why">{why}</span>}
     </span>
@@ -61,7 +62,7 @@ export function LockOverlay({ why, compact = false }: { why?: string; compact?: 
 /** Forward-facing 2D portrait placeholder (head and shoulders). */
 export function Portrait({ size = 64, label }: { size?: number; label?: string }) {
   return (
-    <span className="portrait" style={{ width: size, height: size }} aria-label={label ?? 'Portrait'} role="img">
+    <span className="portrait" style={{ width: size, height: size }} aria-label={label ?? tx('Portrait', 'Potret')} role="img">
       <svg viewBox="0 0 40 40" width="100%" height="100%" aria-hidden="true">
         <circle cx="20" cy="15" r="7" fill="none" stroke="currentColor" strokeWidth="1.5" />
         <path d="M8 38 C9 27 31 27 32 38" fill="none" stroke="currentColor" strokeWidth="1.5" />
@@ -73,7 +74,7 @@ export function Portrait({ size = 64, label }: { size?: number; label?: string }
 
 export function AffinityDots({ value }: { value: 1 | 2 | 3 }) {
   return (
-    <span className="affinity" title={`Niche affinity: ${AFFINITY_LABEL[value]}`} aria-label={`Affinity ${AFFINITY_LABEL[value]}`}>
+    <span className="affinity" title={`${tx('Fits your niche', 'Cocok dengan niche-mu')}: ${AFFINITY_LABEL[value]}`} aria-label={`${tx('Fits your niche', 'Cocok dengan niche-mu')}: ${AFFINITY_LABEL[value]}`}>
       {'●'.repeat(value)}
       <span className="affinity__empty">{'●'.repeat(3 - value)}</span>
     </span>

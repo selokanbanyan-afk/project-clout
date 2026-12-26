@@ -4,53 +4,209 @@
 // captions, one for each caption tone, and each fits that place: a
 // spicy beach post doesn't read like a spicy one at home.
 //
-// [wholesome, neutral, spicy]. Neutral is the older fixed caption.
+// [wholesome, neutral, spicy]. A place may have several of each (a list): the
+// post's day and slot pick one, so posting at home every day doesn't repeat.
 // Gifted, brand-deal, collab and unboxing posts keep their own lines
 // (game/commands.ts). SAFE TO EXPERIMENT: rewrite any line freely.
 // ─────────────────────────────────────────────────────────────
 
+import { tx } from '../text/language';
 import type { ToneId } from './actions';
 import type { LocationId } from './locations';
 
-export const CAPTIONS: Record<LocationId, [string, string, string]> = {
-  home: ['slow morning. no notes ☕', 'cozy day in ✨', 'stayed in. ur welcome 😏'],
-  park: ['fresh air + my favourite people 🌿', 'touching grass as requested 🌿', 'the grass is greener where i’m standing'],
-  thrift: ['someone’s old is my new fave 💛', 'thrifted the whole fit', '$12 and still dressed better than u'],
-  street: ['this city fr 🏙️', 'city mode: on 🏙️', 'stopped traffic. literally 🚦'],
-  landmark: ['pinch me i’m actually here 🥹', 'had to get the shot 📸', 'they built it as my backdrop tbh'],
-  'city-park': ['golden hour + gratitude ☀️', 'golden hour stroll', 'golden hour. golden me.'],
-  'public-park': ['picnic w the besties 🧺', 'park day 🌳', 'benches were made for posing'],
-  garden: ['watering the flowers and myself 🌸', 'garden era 🌸', 'the roses are jealous. as they should be 🌹'],
-  beach: ['sandy toes, happy soul 🐚', 'salt in my hair 🌊', 'sun’s out, standards up 👙'],
-  waterfront: ['quiet evening by the water 🌅', 'views for days', 'the view is me. the water is background'],
-  camping: ['marshmallows and stars ⛺', 'off grid (for one night) ⛺', 'roughing it. flawlessly'],
-  stores: ['just looking (for gifts for u) 🛍️', 'window shopping 🛍️', 'the windows were looking at ME'],
-  'cafe-terrace': ['sun + a good book ☕', 'coffee outside ☕', 'iced coffee, icier attitude 🧊'],
-  'night-market': ['eating everything w my besties 🏮', 'snack crawl 🏮', 'spicy food, spicier fit 🌶️'],
-  'mystery-van': ['fingers crossed for u all 🤞', 'what’s in the box 👀', 'the van chose me tbh'],
-  rooftop: ['grateful for this view 🌇', 'above it all 🌇', 'above it all. above u too 🌇'],
-  'shopping-mall': ['got my mum something nice 💐', 'mall rat forever', 'every mirror in this mall agrees'],
-  'convenience-store': ['snacks for the team 🍫', 'midnight snack run', '3am and still the main character'],
-  cafe: ['latte w a friend = best kind of day ☕', 'latte art > me', 'barista wrote their number on it. sorry ☕'],
-  restaurant: ['family dinner, full hearts 🍝', 'dinner is served 🍝', 'dressed better than the menu'],
-  library: ['quiet afternoon, new fave book 📚', 'shh, studying 📚', 'checked out. the book and mentally'],
-  museum: ['art makes me so happy 🖼️', 'museum fit 🖼️', 'they should hang me next 🖼️'],
-  gym: ['proud of today ngl 💪', 'leg day (sadly)', 'came for the gains, stayed for the mirrors'],
-  office: ['love my team fr 💼', 'corporate baddie', 'out-of-office energy, in-office fit'],
-  'real-estate-office': ['one day, a home for my family 🏡', 'manifesting the penthouse', 'tell the penthouse i’m coming'],
-  'hotel-lobby': ['little treat for working hard ✨', 'checked in ✨', 'room service? i am the service'],
-  cinema: ['movie night w the crew 🍿', 'no spoilers pls 🍿', 'the real show was in row F 🍿'],
-  'furniture-store': ['dreaming up a cozy home 🛋️', 'picking my dream couch 🛋️', 'testing every bed in the store 🛏️'],
-  boutique: ['supporting small shops today 👗', 'try-on haul 👗', 'the fitting room has never seen this much heat 🔥'],
-  'electronics-store': ['saving up for this one 🎧', 'new gear who dis', 'upgraded my setup. and my standards'],
-  bakery: ['fresh bread for the neighbours 🥐', 'carbs are self care 🥐', 'fresh out the oven. the bread too 🥐'],
-  florist: ['flowers for my grandma 💐', 'bought myself flowers 💐', 'nobody sends me flowers so i bought the shop'],
-  'pizza-place': ['pizza night w the fam 🍕', 'one slice, two slice 🍕', 'no thoughts just pizza 🍕'],
+type CaptionSet = [string | string[], string | string[], string | string[]];
+
+export const CAPTIONS: Record<LocationId, CaptionSet> = {
+  home: [
+    [
+      tx('slow morning. no notes ☕', 'pagi santai, nggak mau diganggu ☕'),
+      tx('made the bed AND breakfast. who am i', 'beresin kasur DAN bikin sarapan. siapa gue ini'),
+      tx('homebody and proud 🏡', 'anak rumahan garis keras 🏡'),
+    ],
+    [
+      tx('cozy day in ✨', 'rebahan produktif ✨'),
+      tx('canceled plans, best plan', 'batal pergi, malah seneng'),
+      tx('same room, new day', 'kamar yang sama, hari yang beda'),
+    ],
+    [
+      tx('stayed in. you\'re welcome 😏', 'sengaja di rumah biar kalian kangen 😏'),
+      tx('the best view in this house is me', 'pemandangan terbaik di rumah ini ya gue'),
+      tx('too good for outside today', 'hari ini dunia luar belum pantas liat gue'),
+    ],
+  ],
+  park: [
+    tx('fresh air and my favorite people 🌿', 'udara seger bareng orang-orang kesayangan 🌿'),
+    tx('touching grass as requested 🌿', 'keluar rumah sesuai permintaan netizen 🌿'),
+    tx('the grass is greener where i\'m standing', 'rumput tetangga kalah ijo sama yang gue injek'),
+  ],
+  thrift: [
+    tx('someone\'s old thing is my new favorite 💛', 'bekas orang, kesayangan baru gue 💛'),
+    tx('thrifted the whole fit', 'satu badan hasil thrifting'),
+    tx('$12 total and still dressed better than you', 'modal cepek, tetep lebih kece dari lo'),
+  ],
+  street: [
+    tx('i love this city sm 🏙️', 'sayang banget sama kota ini 🏙️'),
+    tx('city mode on 🏙️', 'mode anak kota 🏙️'),
+    tx('stopped traffic. literally, sorry 🚦', 'bikin macet. beneran, maaf 🚦'),
+  ],
+  landmark: [
+    tx('can\'t believe i\'m actually here 🥹', 'nggak nyangka bisa ke sini 🥹'),
+    tx('had to get the shot 📸', 'wajib foto di sini 📸'),
+    tx('they built this as my backdrop tbh', 'ini dibangun buat jadi background gue sih'),
+  ],
+  'city-park': [
+    tx('golden hour and grateful ☀️', 'golden hour, bersyukur dulu ☀️'),
+    tx('one more lap before dark', 'satu putaran lagi sebelum gelap'),
+    tx('the sun is just trying to look at me', 'mataharinya cuma mau ikut liat gue'),
+  ],
+  'public-park': [
+    tx('picnic with the besties 🧺', 'piknik bareng bestie 🧺'),
+    tx('park day 🌳', 'sehari di taman 🌳'),
+    tx('this bench has never looked better', 'bangku ini belum pernah sekeren ini'),
+  ],
+  garden: [
+    tx('watering the flowers and myself 🌸', 'nyiram bunga, sekalian minum 🌸'),
+    tx('garden era 🌸', 'lagi masa berkebun 🌸'),
+    tx('the roses asked for my skincare 🌹', 'mawarnya nanya skincare gue apa 🌹'),
+  ],
+  beach: [
+    tx('sandy toes, happy soul 🐚', 'kaki pasiran, hati senang 🐚'),
+    tx('salt in my hair 🌊', 'rambut lepek kena air laut 🌊'),
+    tx('the tide came in just to see this', 'ombaknya naik cuma mau liat gue'),
+  ],
+  waterfront: [
+    tx('quiet evening by the water 🌅', 'sore yang tenang di pinggir air 🌅'),
+    tx('could stay here for hours', 'betah di sini berjam-jam'),
+    tx('move, water. you\'re in my shot', 'air, minggir. lo masuk frame gue'),
+  ],
+  camping: [
+    tx('marshmallows and stars ⛺', 'marshmallow dan bintang ⛺'),
+    tx('off grid (for one night) ⛺', 'ngilang dari sinyal (semalem doang) ⛺'),
+    tx('no shower, no wifi, still hot', 'nggak mandi, nggak ada wifi, tetep cakep'),
+  ],
+  stores: [
+    tx('looking for a gift for someone special 🛍️', 'nyari kado buat orang spesial 🛍️'),
+    tx('just looking. i said just looking 🛍️', 'liat-liat doang. LIAT-LIAT DOANG 🛍️'),
+    tx('the mannequins took notes', 'manekinnya nyatet gaya gue'),
+  ],
+  'cafe-terrace': [
+    tx('sun and a good book ☕', 'matahari sama buku bagus ☕'),
+    tx('coffee outside ☕', 'ngopi di luar ☕'),
+    tx('iced coffee, colder replies 🧊', 'es kopi, balesan chat lebih dingin 🧊'),
+  ],
+  'night-market': [
+    tx('eating everything with my besties 🏮', 'jajan semuanya bareng bestie 🏮'),
+    tx('came for one snack. it\'s been three hours 🏮', 'niatnya jajan satu. udah tiga jam 🏮'),
+    tx('extra spicy. the food too 🌶️', 'level pedesnya sama kayak gue 🌶️'),
+  ],
+  'mystery-van': [
+    tx('fingers crossed for everyone in line 🤞', 'semoga yang ngantri dapet bagus semua 🤞'),
+    tx('what\'s in the box 👀', 'isinya apa ya 👀'),
+    tx('the van chose me tbh', 'van-nya emang milih gue sih'),
+  ],
+  rooftop: [
+    tx('grateful for this view 🌇', 'bersyukur bisa liat ini 🌇'),
+    tx('above it all 🌇', 'di atas segalanya 🌇'),
+    tx('looking down on all of you, lovingly 🌇', 'mantau kalian dari atas, penuh kasih 🌇'),
+  ],
+  'shopping-mall': [
+    tx('got my mom something nice 💐', 'beliin nyokap sesuatu 💐'),
+    tx('mall rat forever', 'anak mall sejati'),
+    tx('every mirror in this mall agrees', 'semua kaca di mall ini setuju'),
+  ],
+  'convenience-store': [
+    tx('snacks for the team 🍫', 'jajan buat anak-anak 🍫'),
+    tx('came for milk. there is no milk in this bag', 'niat beli susu. nggak ada susu di kantong ini'),
+    tx('looking expensive next to the instant noodles', 'keliatan mahal di sebelah rak mi instan'),
+  ],
+  cafe: [
+    tx('latte with a friend, best kind of day ☕', 'ngopi bareng temen, hari terbaik ☕'),
+    tx('it took me ten minutes to drink the art ☕', 'nggak tega ngerusak latte art-nya ☕'),
+    tx('the barista spelled my name right. they\'re in love', 'baristanya nulis nama gue bener. fix naksir'),
+  ],
+  restaurant: [
+    tx('family dinner, full hearts 🍝', 'makan malam keluarga, hati kenyang 🍝'),
+    tx('dinner is served 🍝', 'makan malam dulu 🍝'),
+    tx('dressed better than the menu', 'lebih rapi dari buku menunya'),
+  ],
+  library: [
+    tx('quiet afternoon, new favorite book 📚', 'siang yang tenang, nemu buku favorit baru 📚'),
+    tx('shh, studying 📚', 'ssst, lagi belajar 📚'),
+    tx('got shushed for being this loud silently', 'diem aja gue ditegur saking hebohnya'),
+  ],
+  museum: [
+    tx('art makes me so happy 🖼️', 'liat karya seni tuh bikin seneng 🖼️'),
+    tx('museum fit 🖼️', 'ootd museum 🖼️'),
+    tx('please don\'t touch the art (me) 🖼️', 'karya seni dilarang disentuh (gue) 🖼️'),
+  ],
+  gym: [
+    tx('proud of today ngl 💪', 'hari ini bangga sama diri sendiri 💪'),
+    tx('leg day. the stairs home are my enemy', 'leg day. tangga rumah jadi musuh'),
+    tx('came for the gains, stayed for the mirrors', 'niat latihan, betah gara-gara kaca'),
+  ],
+  office: [
+    tx('i really do love my team 💼', 'sayang banget sama tim gue 💼'),
+    tx('this could\'ve been an email 💼', 'padahal bisa lewat email 💼'),
+    tx('nobody knows what i do here and i look great', 'nggak ada yang tau kerjaan gue apa, yang penting kece'),
+  ],
+  'real-estate-office': [
+    tx('one day, a home for my whole family 🏡', 'suatu hari, rumah buat sekeluarga 🏡'),
+    tx('manifesting the penthouse', 'manifesting penthouse'),
+    tx('tell the penthouse i\'m coming', 'bilangin penthouse-nya, gue otw'),
+  ],
+  'hotel-lobby': [
+    tx('a little treat for working hard ✨', 'self reward abis kerja keras ✨'),
+    tx('checked in ✨', 'udah check-in ✨'),
+    tx('not a guest here but nobody asked', 'bukan tamu sini, tapi nggak ada yang nanya'),
+  ],
+  cinema: [
+    tx('movie night with the crew 🍿', 'nobar sama anak-anak 🍿'),
+    tx('no spoilers pls 🍿', 'jangan spoiler ya 🍿'),
+    tx('the real show was in row F 🍿', 'tontonan aslinya di baris F 🍿'),
+  ],
+  'furniture-store': [
+    tx('dreaming up a cozy home 🛋️', 'ngayal punya rumah nyaman 🛋️'),
+    tx('sat on every couch. for research 🛋️', 'nyobain semua sofa. demi riset 🛋️'),
+    tx('moved in. they haven\'t noticed yet 🛏️', 'gue udah pindah ke sini. mereka belum sadar 🛏️'),
+  ],
+  boutique: [
+    tx('supporting small shops today 👗', 'dukung toko kecil hari ini 👗'),
+    tx('try-on time 👗', 'sesi nyobain baju 👗'),
+    tx('the fitting room needs a minute after me 🔥', 'kamar pasnya butuh istirahat abis gue pake 🔥'),
+  ],
+  'electronics-store': [
+    tx('saving up for this one 🎧', 'lagi nabung buat yang ini 🎧'),
+    tx('new gear who dis', 'gear baru, siapa ya'),
+    tx('i pressed every button in here', 'semua tombol di sini udah gue pencet'),
+  ],
+  bakery: [
+    tx('fresh bread for the neighbors 🥐', 'roti anget buat tetangga 🥐'),
+    tx('i only came in for the smell 🥐', 'mampir cuma gara-gara wanginya 🥐'),
+    tx('fresh out the oven. the bread too 🥐', 'baru keluar oven. rotinya juga 🥐'),
+  ],
+  florist: [
+    tx('flowers for my grandma 💐', 'bunga buat nenek 💐'),
+    tx('bought myself flowers 💐', 'beli bunga buat diri sendiri 💐'),
+    tx('nobody sends me flowers so i cut out the middleman', 'nggak ada yang ngirimin bunga, ya udah beli sendiri'),
+  ],
+  'pizza-place': [
+    tx('pizza night with the fam 🍕', 'malam pizza sekeluarga 🍕'),
+    tx('one slice, two slice, hello 🍕', 'satu slice, dua slice, eh abis 🍕'),
+    tx('not sharing and not sorry 🍕', 'nggak bagi-bagi dan nggak nyesel 🍕'),
+  ],
 };
 
 const TONE_INDEX: Record<ToneId, number> = { wholesome: 0, neutral: 1, spicy: 2 };
 
+/** One of a caption's versions, chosen by the seed (the same seed always gives the same one). */
+export function pickCaption(lines: string | string[], seed: string): string {
+  if (typeof lines === 'string') return lines;
+  let h = 0;
+  for (let i = 0; i < seed.length; i++) h = (h * 31 + seed.charCodeAt(i)) >>> 0;
+  return lines[h % lines.length];
+}
+
 /** The caption a post at this place gets in this tone. */
-export function captionFor(location: LocationId, tone: ToneId): string {
-  return (CAPTIONS[location] ?? CAPTIONS.home)[TONE_INDEX[tone]];
+export function captionFor(location: LocationId, tone: ToneId, seed = ''): string {
+  return pickCaption((CAPTIONS[location] ?? CAPTIONS.home)[TONE_INDEX[tone]], seed);
 }

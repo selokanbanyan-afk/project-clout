@@ -7,6 +7,8 @@
 // a lock. ★ marks a piece that rides today's trend. Mega Sale Day takes
 // 30% off. Pictures: public/shops/clothes (data/shopPictures.js).
 
+import { tx } from '../../text/language';
+import { term } from '../../text/terms';
 import { useMemo, useState } from 'react';
 import { useGameState } from '../../app/useGameState';
 import { CharacterView } from '../../character/CharacterView';
@@ -84,53 +86,53 @@ export function ClothingStore({ onBack }: { onBack: () => void }) {
     .filter((c) => f || cat !== 'Accessories' || part === 'All' || filter === 'New in' || c.part === part)
     .filter((c) => filter === 'All' || filter === 'Owned' || (filter === 'New in' ? isNew(c) : c.grade === filter))
     .filter((c) => !trendOnly || hot(c))
-    .filter((c) => !f || c.name.toLowerCase().includes(f) || [c.style, ...(c.styles ?? [])].some((s) => s.toLowerCase().includes(f)))
+    .filter((c) => !f || c.name.toLowerCase().includes(f) || [c.style, ...(c.styles ?? [])].some((s) => s.toLowerCase().includes(f) || term(s.toLowerCase()).includes(f)))
     .sort((a, b) => GRADE_ORDER[a.grade] - GRADE_ORDER[b.grade] || a.price - b.price);
   const newCount = forSale.filter(isNew).length;
 
   return (
     <>
-      <ShopHeader title="Clothing Stores" onBack={onBack}>
+      <ShopHeader title={tx('Clothing Stores', 'Toko baju')} onBack={onBack}>
         <SaleNote store="clothing" />
-        <Glass icon="star">Trending <span className="cs-tag cs-hot">#{state.trend.tag}</span></Glass>
+        <Glass icon="star">{tx('Trending', 'Lagi tren')} <span className="cs-tag cs-hot">#{state.trend.tag}</span></Glass>
       </ShopHeader>
       <div className="cs-main">
         <div className="cs-win cs-left">
           <div className="cs-stage">
             <img className="cs-backdrop" style={{ ['--focus' as string]: '32%' }} alt="" src={`${import.meta.env.BASE_URL}shops/scenes/boutique.png`} />
             <div className="cs-figure">
-              <CharacterView look={state.look} wardrobe={kitWardrobe(worn)} activity={{ kind: 'idle' }} scale={1} label={tryOn ? 'You, trying this on' : 'Your outfit'} />
+              <CharacterView look={state.look} wardrobe={kitWardrobe(worn)} activity={{ kind: 'idle' }} scale={1} label={tryOn ? tx('You, trying this on', 'Kamu, lagi coba baju ini') : tx('Your outfit', 'Bajumu')} />
             </div>
-            <div className="cs-over" style={{ left: 12, top: 12 }}><Glass icon="star">{tryOn ? 'Trying on' : 'Your outfit'}</Glass></div>
+            <div className="cs-over" style={{ left: 12, top: 12 }}><Glass icon="star">{tryOn ? tx('Trying on', 'Lagi dicoba') : tx('Your outfit', 'Bajumu')}</Glass></div>
           </div>
           <div className="cs-body">
             <div className="cs-fit">
               {wornItems.length ? wornItems.map((c) => (
-                <button key={c.id} type="button" className={`cs-it cs-g-${c.grade} ${own(c) ? 'cs-own' : ''}`} onClick={() => tryPiece(c)} title={`Take off ${c.name}`}>
+                <button key={c.id} type="button" className={`cs-it cs-g-${c.grade} ${own(c) ? 'cs-own' : ''}`} onClick={() => tryPiece(c)} title={tx(`Take off ${c.name}`, `Lepas ${c.name}`)}>
                   <div className="cs-pic" style={{ ['--pic' as string]: '52px' }}><Picture c={c} body={state.look.body} /></div>
                   <div className="cs-nm cs-one">{c.name}</div>
-                  <div className="cs-ft"><span className="cs-pr">{own(c) ? <><Icon name="check" size={12} />Owned</> : money(price(c))}</span></div>
+                  <div className="cs-ft"><span className="cs-pr">{own(c) ? <><Icon name="check" size={12} />{tx('Owned', 'Punya')}</> : money(price(c))}</span></div>
                 </button>
-              )) : <p className="cs-mu">Pick something to try on.</p>}
+              )) : <p className="cs-mu">{tx('Pick something to try on.', 'Pilih baju untuk dicoba.')}</p>}
             </div>
-            {shut ? <div className="cs-row cs-sm"><Icon name="lock" size={16} />{shut.grade} clothes unlock at {GRADES.find((g) => g.grade === shut.grade)!.minTier}</div>
-              : away ? <div className="cs-row cs-sm">{away.name} isn't in stock this week</div> : null}
+            {shut ? <div className="cs-row cs-sm"><Icon name="lock" size={16} />{tx(`${shut.grade} clothes unlock at ${GRADES.find((g) => g.grade === shut.grade)!.minTier}`, `Baju ${term(shut.grade)} terbuka di tier ${term(GRADES.find((g) => g.grade === shut.grade)!.minTier)}`)}</div>
+              : away ? <div className="cs-row cs-sm">{tx(`${away.name} isn't in stock this week`, `${away.name} lagi kosong minggu ini`)}</div> : null}
             <div className="cs-row cs-actions">
-              <Pill big onClick={() => setTryOn(null)} disabled={!tryOn}>Reset</Pill>
+              <Pill big onClick={() => setTryOn(null)} disabled={!tryOn}>{tx('Reset', 'Ulang')}</Pill>
               {toBuy.length
-                ? <Gel onClick={wear} disabled={!!shut || !!away || total > state.player.money} price={total}>Buy {toBuy.length} {toBuy.length > 1 ? 'pieces' : 'piece'}</Gel>
-                : <Gel onClick={wear} disabled={!tryOn}>{tryOn ? 'Wear this' : 'Wearing this'}</Gel>}
+                ? <Gel onClick={wear} disabled={!!shut || !!away || total > state.player.money} price={total}>{tx(`Buy ${toBuy.length} ${toBuy.length > 1 ? 'pieces' : 'piece'}`, `Beli ${toBuy.length} barang`)}</Gel>
+                : <Gel onClick={wear} disabled={!tryOn}>{tryOn ? tx('Wear this', 'Pakai ini') : tx('Wearing this', 'Lagi dipakai')}</Gel>}
             </div>
           </div>
         </div>
 
         <div className="cs-win cs-right">
           <div className="cs-body">
-            <div className="cs-tabs" role="tablist" aria-label="Categories">
+            <div className="cs-tabs" role="tablist" aria-label={tx('Categories', 'Kategori')}>
               {WARDROBE_SLOTS.map((s) => (
                 <button key={s} type="button" role="tab" aria-selected={cat === s && filter !== 'New in' && !f} className={`cs-it cs-tab ${cat === s && filter !== 'New in' && !f ? 'cs-sel' : ''}`} onClick={() => { setCat(s); setPart('All'); setFind(''); if (filter === 'New in') setFilter('All'); }}>
                   <span className="cs-tp"><ShopPic path={clothesPic(TAB_PIC[s])} w={60} h={40} /></span>
-                  <span>{s} <span className="cs-cnt">{base.filter((c) => c.slot === s).length}</span></span>
+                  <span>{term(s)} <span className="cs-cnt">{base.filter((c) => c.slot === s).length}</span></span>
                 </button>
               ))}
             </div>
@@ -138,18 +140,18 @@ export function ClothingStore({ onBack }: { onBack: () => void }) {
               {FILTERS.map((g) => {
                 const lock = GRADES.find((x) => x.grade === g);
                 const shutG = lock && !hasReachedTier(state.player, lock.minTier);
-                return <Pill key={g} on={filter === g} onClick={() => setFilter(g)} count={g === 'New in' ? newCount : g === 'Owned' ? owned.length : undefined} label={shutG ? `${g}: opens at ${lock.minTier}` : undefined}>{shutG && <Icon name="lock" size={12} />}{g}</Pill>;
+                return <Pill key={g} on={filter === g} onClick={() => setFilter(g)} count={g === 'New in' ? newCount : g === 'Owned' ? owned.length : undefined} label={shutG ? tx(`${g}: opens at ${lock.minTier}`, `${term(g)}: terbuka di tier ${term(lock.minTier)}`) : undefined}>{shutG && <Icon name="lock" size={12} />}{term(g)}</Pill>;
               })}
               <span className="cs-sp" />
-              <Pill on={trendOnly} onClick={() => setTrendOnly(!trendOnly)}><Icon name="star" size={16} />On trend</Pill>
-              <label className="cs-pill cs-search"><Icon name="search" size={15} /><input type="search" aria-label="Search clothes" placeholder="Search" value={find} onChange={(e) => setFind(e.target.value)} /></label>
+              <Pill on={trendOnly} onClick={() => setTrendOnly(!trendOnly)}><Icon name="star" size={16} />{tx('On trend', 'Lagi tren')}</Pill>
+              <label className="cs-pill cs-search"><Icon name="search" size={15} /><input type="search" aria-label={tx('Search clothes', 'Cari baju')} placeholder={tx('Search', 'Cari')} value={find} onChange={(e) => setFind(e.target.value)} /></label>
             </div>
             <div className="cs-row cs-filters">
               {cat === 'Accessories' && !f && filter !== 'New in'
-                ? <div className="cs-row cs-wrap" style={{ gap: 5 }}>{['All', ...ACCESSORY_PARTS].map((p) => <Pill key={p} on={part === p} onClick={() => setPart(p)}>{PART_NAMES[p] ?? 'All'}</Pill>)}</div>
-                : <><h3>{f ? 'Results' : filter === 'New in' ? 'New in this week' : cat}</h3><span className="cs-mu cs-sm">{list.length} pieces</span></>}
+                ? <div className="cs-row cs-wrap" style={{ gap: 5 }}>{['All', ...ACCESSORY_PARTS].map((p) => <Pill key={p} on={part === p} onClick={() => setPart(p)}>{PART_NAMES[p] ?? term('All')}</Pill>)}</div>
+                : <><h3>{f ? tx('Results', 'Hasil') : filter === 'New in' ? tx('New in this week', 'Baru minggu ini') : term(cat)}</h3><span className="cs-mu cs-sm">{tx(`${list.length} ${list.length === 1 ? 'piece' : 'pieces'}`, `${list.length} barang`)}</span></>}
               <span className="cs-sp" />
-              <Pill on={everything} onClick={() => setEverything(!everything)} count={everything ? forSale.length : undefined}>{everything ? 'Showing every piece' : 'In stock this week'}</Pill>
+              <Pill on={everything} onClick={() => setEverything(!everything)} count={everything ? forSale.length : undefined}>{everything ? tx('Showing every piece', 'Semua baju') : tx('In stock this week', 'Stok minggu ini')}</Pill>
             </div>
             <div className="cs-scr">
               <div className="cs-grid cs-auto">
@@ -163,17 +165,17 @@ export function ClothingStore({ onBack }: { onBack: () => void }) {
                         {locked(c) && !own(c) && <span className="cs-lkb"><Icon name="lock" size={15} /></span>}
                       </div>
                       <div className="cs-nm">{c.name}</div>
-                      <div className={`cs-stl ${hot(c) ? 'cs-hot' : ''}`}>#{hot(c) ? state.trend.tag : c.style.toLowerCase()}</div>
+                      <div className={`cs-stl ${hot(c) ? 'cs-hot' : ''}`}>#{hot(c) ? state.trend.tag : term(c.style.toLowerCase())}</div>
                       <div className="cs-ft">
-                        <span className="cs-pr">{own(c) ? <><Icon name="check" size={13} />Owned</> : money(price(c))}</span>
+                        <span className="cs-pr">{own(c) ? <><Icon name="check" size={13} />{tx('Owned', 'Punya')}</> : money(price(c))}</span>
                         <span className="cs-sp" />
-                        {!stocked(c) && !own(c) && <span className="cs-mu" style={{ fontSize: 11 }}>Not this week</span>}
+                        {!stocked(c) && !own(c) && <span className="cs-mu" style={{ fontSize: 11 }}>{tx('Not this week', 'Minggu ini kosong')}</span>}
                       </div>
                     </button>
                   );
                 })}
               </div>
-              {list.length === 0 && <p className="cs-mu">Nothing matches. Try another filter.</p>}
+              {list.length === 0 && <p className="cs-mu">{tx('Nothing here. Try another filter.', 'Nggak ada. Coba filter lain.')}</p>}
             </div>
           </div>
         </div>

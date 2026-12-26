@@ -15,6 +15,7 @@
 // ─────────────────────────────────────────────────────────────
 
 import type { TroubleType } from '../config/gameConfig';
+import { tx } from '../text/language';
 
 /** The first five keep their v0.5 ids (saves and trends use them); places added in M12 use the scene engine's ids. */
 export type LocationId =
@@ -28,10 +29,10 @@ export type LocationId =
 /** The composer's location groups (M12-3): a row of chips above the location grid. */
 export type LocationGroup = 'outdoors' | 'town' | 'indoors' | 'shops';
 export const LOCATION_GROUPS: { id: LocationGroup; name: string }[] = [
-  { id: 'outdoors', name: 'Outdoors' },
-  { id: 'town', name: 'Town' },
-  { id: 'indoors', name: 'Indoors' },
-  { id: 'shops', name: 'Shops' },
+  { id: 'outdoors', name: tx('Outdoors', 'Luar ruangan') },
+  { id: 'town', name: tx('Town', 'Kota') },
+  { id: 'indoors', name: tx('Indoors', 'Dalam ruangan') },
+  { id: 'shops', name: tx('Shops', 'Toko') },
 ];
 
 export type LocationDef = {
@@ -59,40 +60,40 @@ const at = (group: LocationGroup) => (id: LocationId, name: string, trendFit: st
 const out = at('outdoors'), town = at('town'), inside = at('indoors'), shop = at('shops');
 
 export const LOCATIONS: LocationDef[] = [
-  { id: 'home', name: 'Home', group: 'indoors', reach: 1, trendFit: ['minimalist'] },
-  { id: 'park', name: 'Park', group: 'outdoors', reach: 1, trendFit: ['cottagecore', 'sporty'], needs: 'location' },
-  { id: 'thrift', name: 'Thrift shop', group: 'shops', reach: 1, trendFit: ['y2k', 'grunge', 'vintage'], needs: 'location' },
-  { id: 'street', name: 'City street', group: 'town', reach: 1.15, heat: { points: 4, trouble: 'Obsession' }, tag: 'risk:location', trendFit: ['grunge', 'streetwear'], needs: 'location' },
-  { id: 'landmark', name: 'Landmark', group: 'town', reach: 1.35, heat: { points: 20, trouble: 'Legal' }, tag: 'risk:landmark', trendFit: [], needs: 'landmark' },
+  { id: 'home', name: tx('Home', 'Rumah'), group: 'indoors', reach: 1, trendFit: ['minimalist'] },
+  { id: 'park', name: tx('Park', 'Taman'), group: 'outdoors', reach: 1, trendFit: ['cottagecore', 'sporty'], needs: 'location' },
+  { id: 'thrift', name: tx('Thrift shop', 'Toko thrift'), group: 'shops', reach: 1, trendFit: ['y2k', 'grunge', 'vintage'], needs: 'location' },
+  { id: 'street', name: tx('City street', 'Jalanan kota'), group: 'town', reach: 1.15, heat: { points: 4, trouble: 'Obsession' }, tag: 'risk:location', trendFit: ['grunge', 'streetwear'], needs: 'location' },
+  { id: 'landmark', name: tx('Landmark', 'Landmark'), group: 'town', reach: 1.35, heat: { points: 20, trouble: 'Legal' }, tag: 'risk:landmark', trendFit: [], needs: 'landmark' },
   // M12-3: the places drawn in the Neon Editorial package. PLACEHOLDERS (OPEN): every number.
-  out('city-park', 'City park', ['cottagecore', 'sporty'], { trendAs: ['park'] }),
-  out('public-park', 'Public park', ['sporty', 'casual'], { trendAs: ['park'] }),
-  out('garden', 'Garden', ['cottagecore'], { trendAs: ['park'] }),
-  out('beach', 'Beach', ['sporty', 'y2k'], { reach: 1.1, trendAs: ['park'] }),
-  out('waterfront', 'Scenic waterfront', ['minimalist', 'preppy'], { reach: 1.1, trendAs: ['park'] }),
-  out('camping', 'Camping', ['cottagecore', 'sporty'], { reach: 1.1, trendAs: ['park'] }),
-  town('stores', 'High street', ['streetwear', 'preppy'], { reach: 1.05, trendAs: ['street'] }),
-  town('cafe-terrace', 'Café terrace', ['preppy', 'casual'], { trendAs: ['home'] }),
-  town('night-market', 'Night market', ['streetwear', 'y2k'], { reach: 1.15, heat: { points: 4, trouble: 'Obsession' }, tag: 'risk:location', trendAs: ['street'] }),
-  town('mystery-van', 'Mystery Van', ['y2k', 'vintage'], { reach: 1.1, trendAs: ['thrift'] }),
-  town('rooftop', 'Rooftop', ['edgy', 'formal'], { reach: 1.25, heat: { points: 8, trouble: 'Legal' }, tag: 'risk:location', trendAs: ['landmark'] }),
-  inside('shopping-mall', 'Shopping mall', ['streetwear', 'y2k'], { reach: 1.05, trendAs: ['street'] }),
-  inside('cafe', 'Café', ['preppy', 'artsy'], { trendAs: ['home'] }),
-  inside('restaurant', 'Restaurant', ['formal'], { reach: 1.1, trendAs: ['home'] }),
-  inside('library', 'Library', ['preppy', 'vintage'], { trendAs: ['home'] }),
-  inside('museum', 'Gallery', ['artsy', 'minimalist'], { reach: 1.2, trendAs: ['landmark'] }),
-  inside('gym', 'Gym', ['sporty'], { trendAs: ['park'] }),
-  inside('office', 'Office', ['formal', 'minimalist'], { trendAs: ['home'] }),
-  inside('real-estate-office', 'Real-estate office', ['formal'], { trendAs: ['home'] }),
-  inside('hotel-lobby', 'Hotel lobby', ['formal', 'minimalist'], { reach: 1.2, trendAs: ['landmark'] }),
-  inside('cinema', 'Cinema', ['artsy', 'edgy'], { reach: 1.05, trendAs: ['street'] }),
-  shop('convenience-store', 'Corner shop', ['grunge', 'streetwear'], { trendAs: ['street'] }),
-  shop('furniture-store', 'Furniture store', ['minimalist'], { trendAs: ['home'] }),
-  shop('boutique', 'Boutique', ['preppy', 'formal'], { reach: 1.1, trendAs: ['thrift'] }),
-  shop('electronics-store', 'Electronics store', ['y2k'], { trendAs: ['home'] }),
-  shop('bakery', 'Bakery', ['cottagecore', 'vintage'], { trendAs: ['home'] }),
-  shop('florist', 'Florist', ['cottagecore'], { trendAs: ['park'] }),
-  shop('pizza-place', 'Pizza place', ['casual', 'streetwear'], { trendAs: ['street'] }),
+  out('city-park', tx('City park', 'Taman kota'), ['cottagecore', 'sporty'], { trendAs: ['park'] }),
+  out('public-park', tx('Public park', 'Taman umum'), ['sporty', 'casual'], { trendAs: ['park'] }),
+  out('garden', tx('Garden', 'Kebun'), ['cottagecore'], { trendAs: ['park'] }),
+  out('beach', tx('Beach', 'Pantai'), ['sporty', 'y2k'], { reach: 1.1, trendAs: ['park'] }),
+  out('waterfront', tx('Waterfront', 'Tepi air'), ['minimalist', 'preppy'], { reach: 1.1, trendAs: ['park'] }),
+  out('camping', tx('Camping', 'Tempat kemah'), ['cottagecore', 'sporty'], { reach: 1.1, trendAs: ['park'] }),
+  town('stores', tx('Main street', 'Jalan pertokoan'), ['streetwear', 'preppy'], { reach: 1.05, trendAs: ['street'] }),
+  town('cafe-terrace', tx('Café terrace', 'Teras kafe'), ['preppy', 'casual'], { trendAs: ['home'] }),
+  town('night-market', tx('Night market', 'Pasar malam'), ['streetwear', 'y2k'], { reach: 1.15, heat: { points: 4, trouble: 'Obsession' }, tag: 'risk:location', trendAs: ['street'] }),
+  town('mystery-van', tx('Mystery Van', 'Mystery Van'), ['y2k', 'vintage'], { reach: 1.1, trendAs: ['thrift'] }),
+  town('rooftop', tx('Rooftop', 'Rooftop'), ['edgy', 'formal'], { reach: 1.25, heat: { points: 8, trouble: 'Legal' }, tag: 'risk:location', trendAs: ['landmark'] }),
+  inside('shopping-mall', tx('Shopping mall', 'Mal'), ['streetwear', 'y2k'], { reach: 1.05, trendAs: ['street'] }),
+  inside('cafe', tx('Café', 'Kafe'), ['preppy', 'artsy'], { trendAs: ['home'] }),
+  inside('restaurant', tx('Restaurant', 'Restoran'), ['formal'], { reach: 1.1, trendAs: ['home'] }),
+  inside('library', tx('Library', 'Perpustakaan'), ['preppy', 'vintage'], { trendAs: ['home'] }),
+  inside('museum', tx('Gallery', 'Galeri'), ['artsy', 'minimalist'], { reach: 1.2, trendAs: ['landmark'] }),
+  inside('gym', tx('Gym', 'Gym'), ['sporty'], { trendAs: ['park'] }),
+  inside('office', tx('Office', 'Kantor'), ['formal', 'minimalist'], { trendAs: ['home'] }),
+  inside('real-estate-office', tx('Real-estate office', 'Kantor properti'), ['formal'], { trendAs: ['home'] }),
+  inside('hotel-lobby', tx('Hotel lobby', 'Lobi hotel'), ['formal', 'minimalist'], { reach: 1.2, trendAs: ['landmark'] }),
+  inside('cinema', tx('Cinema', 'Bioskop'), ['artsy', 'edgy'], { reach: 1.05, trendAs: ['street'] }),
+  shop('convenience-store', tx('Corner store', 'Minimarket'), ['grunge', 'streetwear'], { trendAs: ['street'] }),
+  shop('furniture-store', tx('Furniture store', 'Toko furnitur'), ['minimalist'], { trendAs: ['home'] }),
+  shop('boutique', tx('Boutique', 'Butik'), ['preppy', 'formal'], { reach: 1.1, trendAs: ['thrift'] }),
+  shop('electronics-store', tx('Electronics store', 'Toko elektronik'), ['y2k'], { trendAs: ['home'] }),
+  shop('bakery', tx('Bakery', 'Toko roti'), ['cottagecore', 'vintage'], { trendAs: ['home'] }),
+  shop('florist', tx('Florist', 'Toko bunga'), ['cottagecore'], { trendAs: ['park'] }),
+  shop('pizza-place', tx('Pizza place', 'Kedai pizza'), ['casual', 'streetwear'], { trendAs: ['street'] }),
 ];
 
 /** The places a location counts as for today's trend: itself, plus its v0.5 stand-ins. */

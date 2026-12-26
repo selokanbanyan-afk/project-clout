@@ -5,6 +5,8 @@
 // slots; this is a small placeholder sample. SAFE TO EXPERIMENT.
 // ─────────────────────────────────────────────────────────────
 
+import { tx } from '../text/language';
+import { itemName } from '../text/items';
 import type { TierName } from '../config/gameConfig';
 import type { Rarity } from './van';
 import { VAN_CLOTHING } from './vanItems';
@@ -29,8 +31,8 @@ type OldSlot = 'Bags' | 'Jewellery' | 'Eyewear';
 /** The Neon rig's slots that are Accessories, in the order Style lists them. */
 export const ACCESSORY_PARTS = ['bag', 'neck', 'ears', 'wrist', 'rings', 'glasses', 'hairacc', 'piercing', 'pin', 'belt', 'gloves', 'warmers', 'wings'] as const;
 export const PART_NAMES: Record<string, string> = {
-  bag: 'Bag', neck: 'Necklace', ears: 'Earrings', wrist: 'Wrist', rings: 'Rings', glasses: 'Glasses', hairacc: 'Hair accessory',
-  piercing: 'Piercing', pin: 'Pin', belt: 'Belt', gloves: 'Gloves', warmers: 'Leg warmers', wings: 'Wings',
+  bag: tx('Bag', 'Tas'), neck: tx('Necklace', 'Kalung'), ears: tx('Earrings', 'Anting'), wrist: tx('Wrist', 'Gelang'), rings: tx('Rings', 'Cincin'), glasses: tx('Glasses', 'Kacamata'), hairacc: tx('Hair accessory', 'Aksesori rambut'),
+  piercing: tx('Piercing', 'Tindik'), pin: 'Pin', belt: tx('Belt', 'Ikat pinggang'), gloves: tx('Gloves', 'Sarung tangan'), warmers: tx('Leg warmers', 'Leg warmer'), wings: tx('Wings', 'Sayap'),
 };
 /** The category for each Neon slot that isn't an accessory. */
 const CATEGORY_OF: Record<string, WardrobeSlot> = { top: 'Tops', outer: 'Outerwear', bottom: 'Bottoms', dress: 'Dresses', socks: 'Legwear', shoes: 'Shoes', hat: 'Headwear' };
@@ -38,10 +40,10 @@ const CATEGORY_OF: Record<string, WardrobeSlot> = { top: 'Tops', outer: 'Outerwe
 export type ClothingGrade = 'Basic' | 'Trendy' | 'Designer' | 'Couture';
 
 export const GRADES: { grade: ClothingGrade; available: string; priceRange: string; minTier: TierName }[] = [
-  { grade: 'Basic', available: 'Always, from Nobody', priceRange: '$15–40', minTier: 'Nobody' },
-  { grade: 'Trendy', available: 'A weekly "New in" rail', priceRange: '$60–200', minTier: 'Nobody' },
-  { grade: 'Designer', available: 'From Influencer', priceRange: '$1,000–5,000', minTier: 'Influencer' },
-  { grade: 'Couture', available: 'From Celebrity', priceRange: '$20,000–100,000', minTier: 'Celebrity' },
+  { grade: 'Basic', available: tx('Always in stock', 'Selalu ada'), priceRange: '$15–40', minTier: 'Nobody' },
+  { grade: 'Trendy', available: tx('A new rail every week', 'Rak baru tiap minggu'), priceRange: '$60–200', minTier: 'Nobody' },
+  { grade: 'Designer', available: tx('From Influencer', 'Mulai Influencer'), priceRange: '$1,000–5,000', minTier: 'Influencer' },
+  { grade: 'Couture', available: tx('From Celebrity', 'Mulai Selebriti'), priceRange: '$20,000–100,000', minTier: 'Celebrity' },
 ];
 
 export type ClothingItem = {
@@ -146,7 +148,8 @@ function file(c: ClothingSource, neonSlot: string | undefined): ClothingItem {
 }
 
 const FILED: ClothingItem[] = [...BASE_CLOTHING, ...KIT_CLOTHING, ...KIT_CLOTHING6].map(withArt);
-export const CLOTHING: ClothingItem[] = FILED.concat(neonClothing(FILED.map((c) => c.kit).filter((k): k is string => Boolean(k))));
+/** The lists keep their own names; what players read comes from text/items.ts. */
+export const CLOTHING: ClothingItem[] = FILED.concat(neonClothing(FILED.map((c) => c.kit).filter((k): k is string => Boolean(k)))).map((c) => ({ ...c, name: itemName(c.name) }));
 
 /** The Neon piece an item is drawn with: [slot, piece], from its own Neon piece or its v0.6 art. */
 export function neonPieceOf(item: Pick<ClothingItem, 'neon' | 'kit'>): [string, string] | undefined {

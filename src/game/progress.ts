@@ -12,6 +12,7 @@
 // Pure functions: state in, state out.
 // ─────────────────────────────────────────────────────────────
 
+import { tx } from '../text/language';
 import { sendMessage } from './inbox';
 import { REFERENCE_DAY_INCOME } from '../config/economyConfig';
 import { ACHIEVEMENTS, ACHIEVEMENT_TOKENS, BRIEFS, BRIEF_REWARD, GOALS, MILESTONES, REQUESTS, REQUEST_RULES, STORY_REQUESTS, type Request, type Reward } from '../data/goals';
@@ -51,7 +52,7 @@ export function giveReward(state: GameState, reward: Reward): { state: GameState
   let next = state;
   const parts: string[] = [];
   if (reward.money) { next = { ...next, player: { ...next.player, money: next.player.money + reward.money } }; parts.push(`+${formatMoney(reward.money)}`); }
-  if (reward.tokens) { next = { ...next, van: { ...next.van, tokens: next.van.tokens + reward.tokens } }; parts.push(`+${reward.tokens} tokens`); }
+  if (reward.tokens) { next = { ...next, van: { ...next.van, tokens: next.van.tokens + reward.tokens } }; parts.push(`+${reward.tokens} ${tx('tokens', 'token')}`); }
   if (reward.fans) {
     const followers = getFollowers(next.player);
     const fans = capGain(next.player, sizeToCount(reward.fans, followers, followers), 0).fans;
@@ -60,7 +61,7 @@ export function giveReward(state: GameState, reward: Reward): { state: GameState
   }
   if (reward.bond) {
     next = addBond(next, reward.bond.creator, reward.bond.points, reward.bond.why);
-    parts.push(`closer to ${findCreator(reward.bond.creator)?.handle ?? reward.bond.creator}`);
+    parts.push(`${tx('closer to', 'makin dekat sama')} ${findCreator(reward.bond.creator)?.handle ?? reward.bond.creator}`);
   }
   return { state: next, text: parts.join(', ') };
 }
@@ -118,7 +119,7 @@ function checkRequest(state: GameState, info: ActionInfo): GameState {
     requestsDone: { ...state.progress.requestsDone, [r.id]: (state.progress.requestsDone[r.id] ?? 0) + 1 },
   });
   next = bumpStat(next, 'reqs');
-  const paid = giveReward(next, { money: waiting.pay, fans: REQUEST_RULES.fans, bond: { creator: r.who, points: REQUEST_RULES.bond, why: 'You did their request' } });
+  const paid = giveReward(next, { money: waiting.pay, fans: REQUEST_RULES.fans, bond: { creator: r.who, points: REQUEST_RULES.bond, why: tx('You did their request', 'Kamu penuhi permintaannya') } });
   next = sendMessage(paid.state, r.who, 'thanks', [r.thanks]);
   return withProgress(next, { news: [...next.progress.news, `${findCreator(r.who)?.handle ?? r.who}: “${r.thanks}” ${paid.text}`] });
 }
@@ -144,7 +145,7 @@ export function checkProgress(state: GameState): { state: GameState; news: strin
     const done = openGoals(next).find((g) => g.value(next) >= g.target);
     if (!done) break;
     next = withProgress(next, { goalsDone: { ...next.progress.goalsDone, [done.id]: next.player.day } });
-    pay(done.reward, `Goal: ${done.text}`);
+    pay(done.reward, `${tx('Goal', 'Target')}: ${done.text}`);
   }
 
   // Briefs: counted from the week's start.
@@ -155,8 +156,8 @@ export function checkProgress(state: GameState): { state: GameState; news: strin
     if ((next.progress.stats[b.stat] ?? 0) - (week.base[b.stat] ?? 0) < b.target) continue;
     next = withProgress(next, { week: { ...next.progress.week, done: [...next.progress.week.done, id] } });
     next = bumpStat(next, 'briefs');
-    pay({ money: Math.round(Math.max(BRIEF_REWARD.minMoney, referenceIncome(next) * BRIEF_REWARD.incomeShare)), tokens: BRIEF_REWARD.tokens }, `Brief: ${b.text}`);
-    if (next.progress.week.done.length === 3) pay(BRIEF_REWARD.allThree, 'All three briefs this week');
+    pay({ money: Math.round(Math.max(BRIEF_REWARD.minMoney, referenceIncome(next) * BRIEF_REWARD.incomeShare)), tokens: BRIEF_REWARD.tokens }, `${tx('Brief', 'Brief')}: ${b.text}`);
+    if (next.progress.week.done.length === 3) pay(BRIEF_REWARD.allThree, tx('All three briefs this week', 'Ketiga brief minggu ini'));
   }
 
   // Milestones: by the most followers ever, so a dip never replays one. One shows at a time.
@@ -173,7 +174,7 @@ export function checkProgress(state: GameState): { state: GameState; news: strin
   for (const a of ACHIEVEMENTS) {
     if (next.progress.achievements.includes(a.id) || !a.done(next)) continue;
     next = withProgress(next, { achievements: [...next.progress.achievements, a.id] });
-    pay({ tokens: ACHIEVEMENT_TOKENS }, `Achievement: ${a.name}`);
+    pay({ tokens: ACHIEVEMENT_TOKENS }, `${tx('Achievement', 'Pencapaian')}: ${a.name}`);
   }
   return { state: next, news };
 }

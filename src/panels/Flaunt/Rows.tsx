@@ -4,6 +4,8 @@
 // picture size and the same button size. Change it here and every list follows.
 // ─────────────────────────────────────────────────────────────
 
+import { tx } from '../../text/language';
+import { term } from '../../text/terms';
 import type { ReactNode } from 'react';
 import { Icon, type IconName } from '../../components/Icon';
 import { PersonPic } from '../../character/PersonPic';
@@ -44,15 +46,15 @@ export function Act({ children, onClick, kind = 'plain', disabled, tip }: ActPro
 export function Follow({ state, id }: { state: GameState; id: string }) {
   const on = follows(state, ME, id);
   const back = follows(state, id, ME);
-  return <span className="fz-follow" data-tut={on ? undefined : 'flaunt.follow'}><Act kind={on ? 'on' : back ? 'main' : 'plain'} onClick={() => toggleFollow(id)}>{on ? 'Following' : back ? 'Follow back' : 'Follow'}</Act></span>;
+  return <span className="fz-follow" data-tut={on ? undefined : 'flaunt.follow'}><Act kind={on ? 'on' : back ? 'main' : 'plain'} onClick={() => toggleFollow(id)}>{on ? tx('Following', 'Following') : back ? tx('Follow back', 'Follow balik') : tx('Follow', 'Follow')}</Act></span>;
 }
 
 /** A creator. `why` replaces the usual second line ("Followed by @…"). */
 export function PersonRow({ state, id, onOpen, why }: { state: GameState; id: string; onOpen: (id: string) => void; why?: string }) {
   const c = findCreator(id);
   if (!c) return null;
-  const tie = isMutual(state, id) ? 'Mutual' : follows(state, id, ME) ? 'Follows you' : c.niche;
-  return <Row pic={<PersonPic id={id} />} title={c.handle} sub={`${tierFor(creatorFollowers(state, id))} · ${why ?? tie}`} onOpen={() => onOpen(id)} end={<Follow state={state} id={id} />} />;
+  const tie = isMutual(state, id) ? tx('Mutual', 'Mutual') : follows(state, id, ME) ? tx('Follows you', 'Follow kamu') : term(c.niche);
+  return <Row pic={<PersonPic id={id} />} title={c.handle} sub={`${term(tierFor(creatorFollowers(state, id)))} · ${why ?? tie}`} onOpen={() => onOpen(id)} end={<Follow state={state} id={id} />} />;
 }
 
 /** Two or three views of one screen, side by side (never a new screen). */

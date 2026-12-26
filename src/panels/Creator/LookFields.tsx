@@ -10,6 +10,7 @@ import {
   type CharacterFace, type CharacterHair, type CharacterLook,
 } from '../../data/character';
 import { Choices, Row, Swatches } from './CharacterCreator';
+import { tx } from '../../text/language';
 
 /** Face shape, eyes, brows, nose, lips, makeup, details and facial hair (the Neon rig's options, M12-4). */
 export function FaceFields({ look, onFace }: { look: CharacterLook; onFace: (change: Partial<CharacterFace>) => void }) {
@@ -17,17 +18,17 @@ export function FaceFields({ look, onFace }: { look: CharacterLook; onFace: (cha
   const toggle = (m: string) => onFace({ marks: f.marks.includes(m) ? f.marks.filter((x) => x !== m) : [...f.marks, m] });
   return (
     <>
-      <Row label="Face shape"><Choices options={FACE_SHAPES} value={f.shape} onPick={(shape) => onFace({ shape })} /></Row>
-      <Row label="Eye shape"><Choices options={EYE_SHAPES} value={f.eyes} onPick={(eyes) => onFace({ eyes })} /></Row>
-      <Row label="Eye colour" note={IRIS_COLOURS.find((c) => c.id === f.iris)?.name}><Swatches options={IRIS_COLOURS} value={f.iris} onPick={(iris) => onFace({ iris })} /></Row>
-      <Row label="Brows"><Choices options={BROW_SHAPES} value={f.brows} onPick={(brows) => onFace({ brows })} /></Row>
-      <Row label="Nose"><Choices options={NOSES} value={f.nose} onPick={(nose) => onFace({ nose })} /></Row>
-      <Row label="Lips"><Choices options={LIP_SHAPES} value={f.lips} onPick={(lips) => onFace({ lips })} /></Row>
-      <Row label="Lip colour" note={LIP_COLOURS.find((c) => c.id === (f.lipColor ?? 'none'))?.name}><Pick options={LIP_COLOURS} value={f.lipColor} onPick={(lipColor) => onFace({ lipColor })} /></Row>
-      <Row label="Eyeliner"><Choices options={EYELINERS} value={f.liner} onPick={(liner) => onFace({ liner })} /></Row>
-      <Row label="Eyeshadow"><Pick options={EYESHADOWS} value={f.shadow} onPick={(shadow) => onFace({ shadow })} /></Row>
-      <Row label="Facial hair"><Choices options={FACIAL_HAIR} value={f.beard} onPick={(beard) => onFace({ beard })} /></Row>
-      <Row label="Details">
+      <Row label={tx('Face shape', 'Bentuk wajah')}><Choices options={FACE_SHAPES} value={f.shape} onPick={(shape) => onFace({ shape })} /></Row>
+      <Row label={tx('Eye shape', 'Bentuk mata')}><Choices options={EYE_SHAPES} value={f.eyes} onPick={(eyes) => onFace({ eyes })} /></Row>
+      <Row label={tx('Eye color', 'Warna mata')} note={IRIS_COLOURS.find((c) => c.id === f.iris)?.name}><Swatches options={IRIS_COLOURS} value={f.iris} onPick={(iris) => onFace({ iris })} /></Row>
+      <Row label={tx('Brows', 'Alis')}><Choices options={BROW_SHAPES} value={f.brows} onPick={(brows) => onFace({ brows })} /></Row>
+      <Row label={tx('Nose', 'Hidung')}><Choices options={NOSES} value={f.nose} onPick={(nose) => onFace({ nose })} /></Row>
+      <Row label={tx('Lips', 'Bibir')}><Choices options={LIP_SHAPES} value={f.lips} onPick={(lips) => onFace({ lips })} /></Row>
+      <Row label={tx('Lip color', 'Warna bibir')} note={LIP_COLOURS.find((c) => c.id === (f.lipColor ?? 'none'))?.name}><Pick options={LIP_COLOURS} value={f.lipColor} onPick={(lipColor) => onFace({ lipColor })} /></Row>
+      <Row label={tx('Eyeliner', 'Eyeliner')}><Choices options={EYELINERS} value={f.liner} onPick={(liner) => onFace({ liner })} /></Row>
+      <Row label={tx('Eyeshadow', 'Eyeshadow')}><Pick options={EYESHADOWS} value={f.shadow} onPick={(shadow) => onFace({ shadow })} /></Row>
+      <Row label={tx('Facial hair', 'Kumis dan janggut')}><Choices options={FACIAL_HAIR} value={f.beard} onPick={(beard) => onFace({ beard })} /></Row>
+      <Row label={tx('Details', 'Detail')}>
         <div className="seg">
           {MARKS.map((m) => (
             <button key={m.id} type="button" className={`segb ${f.marks.includes(m.id) ? 'on' : ''}`} aria-pressed={f.marks.includes(m.id)} onClick={() => toggle(m.id)}>{m.name}</button>
@@ -44,16 +45,16 @@ export function HairFields({ look, onLook }: { look: CharacterLook; onLook: (nex
   const hair = (change: Partial<CharacterHair>) => onLook({ ...look, hair: { ...h, ...change } });
   return (
     <>
-      <Row label="Hair colour" note={HAIR_COLOURS.find((c) => c.id === h.color)?.name}>
+      <Row label={tx('Hair color', 'Warna rambut')} note={HAIR_COLOURS.find((c) => c.id === h.color)?.name}>
         <Swatches options={HAIR_COLOURS} value={h.color} onPick={(color) => hair({ color })} />
       </Row>
-      <Row label="Two-tone"><Choices options={HAIR_FX} value={h.fx} onPick={(fx) => hair({ fx })} /></Row>
+      <Row label={tx('Two-tone', 'Dua warna')}><Choices options={HAIR_FX} value={h.fx} onPick={(fx) => hair({ fx })} /></Row>
       {h.fx !== 'none' && (
-        <Row label="Second colour" note={HAIR_COLOURS.find((c) => c.id === h.color2)?.name}>
+        <Row label={tx('Second color', 'Warna kedua')} note={HAIR_COLOURS.find((c) => c.id === h.color2)?.name}>
           <Swatches options={HAIR_COLOURS} value={h.color2} onPick={(color2) => hair({ color2 })} />
         </Row>
       )}
-      <Row label="Hairstyle" note={HAIRSTYLES.find((s) => s.id === h.id)?.name}>
+      <Row label={tx('Hairstyle', 'Gaya rambut')} note={HAIRSTYLES.find((s) => s.id === h.id)?.name}>
         <div className="creator__thumbs">
           {HAIRSTYLES.map((s) => {
             const on = h.id === s.id;

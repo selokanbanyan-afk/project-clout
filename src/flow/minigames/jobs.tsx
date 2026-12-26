@@ -7,6 +7,7 @@
 
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Bar, clamp01, pick, rand, randInt, shuffle, useClock, useFrame, useKeys, useLoop, type GameProps } from './kit';
+import { pickLanguage, tx } from '../../text/language';
 
 const cents = (n: number) => `$${(n / 100).toFixed(2)}`;
 
@@ -16,7 +17,7 @@ export function Change({ level, twist, done }: GameProps) {
   const coins = [1000, 500, 100, 25, 10, 5].slice(level > 0.2 ? 0 : 1);
   const customers = useMemo(() => Array.from({ length: N }, () => {
     const price = randInt(8, level > 0.25 ? 180 : 90) * 5;
-    return { price, given: [500, 1000, 2000].find((x) => x > price)!, who: pick(['@uncle.reply', '@turbo.gran', '@pigeon.dad', '@lil.puddle', '@wet.sock']), item: pick(['one sad banana', 'a very small cactus', 'batteries (wrong size)', 'four spoons', 'emergency glitter', 'a single egg']) };
+    return { price, given: [500, 1000, 2000].find((x) => x > price)!, who: pick(['@uncle.reply', '@turbo.gran', '@pigeon.dad', '@lil.puddle', '@wet.sock']), item: pick(pickLanguage(['one banana', 'a very small cactus', 'batteries (wrong size)', 'four spoons', 'a birthday card, late', 'a single egg'], ['sebuah pisang', 'kaktus super kecil', 'baterai (salah ukuran)', 'empat sendok', 'kartu ultah, udah telat', 'sebutir telur'])) };
   }), []);
   const [i, setI] = useState(0);
   const [hand, setHand] = useState(0);
@@ -30,7 +31,7 @@ export function Change({ level, twist, done }: GameProps) {
     if (msg) return;
     if (hand === need) right.current += 1;
     else if (Math.abs(hand - need) <= 10) right.current += 0.4;
-    setMsg(hand === need ? 'Exact!' : hand < need ? `Short by ${cents(need - hand)}` : `${cents(hand - need)} too much`);
+    setMsg(hand === need ? tx('Exact!', 'Pas!') : hand < need ? tx(`Short by ${cents(need - hand)}`, `Kurang ${cents(need - hand)}`) : tx(`${cents(hand - need)} too much`, `Lebih ${cents(hand - need)}`));
     window.setTimeout(() => { setMsg(''); setHand(0); if (i + 1 >= N) { clock.stop(); finish(); } else setI(i + 1); }, 700);
   };
 
@@ -38,23 +39,23 @@ export function Change({ level, twist, done }: GameProps) {
     <div className="mg">
       <Bar f={clock.f} tone="warn" />
       <div className="mg-till">
-        <div><span className="small muted">{cur.who} is buying</span><strong>{cur.item}</strong></div>
-        <div><span className="small muted">Price</span><strong>{cents(cur.price)}</strong></div>
-        <div><span className="small muted">{twist === 'mirror' ? 'Change they want' : 'They gave'}</span><strong>{cents(twist === 'mirror' ? need : cur.given)}</strong></div>
+        <div><span className="small muted">{cur.who} {tx('is buying', 'beli')}</span><strong>{cur.item}</strong></div>
+        <div><span className="small muted">{tx('Price', 'Harga')}</span><strong>{cents(cur.price)}</strong></div>
+        <div><span className="small muted">{twist === 'mirror' ? tx('Change they want', 'Minta kembalian') : tx('They gave', 'Uangnya')}</span><strong>{cents(twist === 'mirror' ? need : cur.given)}</strong></div>
       </div>
-      <div className="mg-sum"><span>{msg || 'In your hand'}</span><strong>{cents(hand)}</strong></div>
+      <div className="mg-sum"><span>{msg || tx('In your hand', 'Di tanganmu')}</span><strong>{cents(hand)}</strong></div>
       <div className="mg-coins">{coins.map((c) => <button type="button" key={c} className="mg-choice" onClick={() => setHand(hand + c)}>{c >= 100 ? `$${c / 100}` : `${c}¢`}</button>)}</div>
       <div className="row" style={{ gap: 'var(--space-2)' }}>
-        <button type="button" className="mg-choice" onClick={() => setHand(0)}>Start over</button>
-        <button type="button" className="mg-go" onClick={give}>Hand it over</button>
+        <button type="button" className="mg-choice" onClick={() => setHand(0)}>{tx('Start over', 'Ulang')}</button>
+        <button type="button" className="mg-go" onClick={give}>{tx('Hand it over', 'Serahkan')}</button>
       </div>
-      <p className="small muted">Customer {Math.min(N, i + 1)} of {N}. Give exact change.</p>
+      <p className="small muted">{tx(`Customer ${Math.min(N, i + 1)} of ${N}. Give exact change.`, `Pelanggan ${Math.min(N, i + 1)} dari ${N}. Kembaliannya harus pas.`)}</p>
     </div>
   );
 }
 
 // ── TABLE SERVICE ──
-const DISHES = ['Latte', 'Matcha', 'Croissant', 'Cake'];
+const DISHES = pickLanguage(['Latte', 'Matcha', 'Croissant', 'Cake'], ['Latte', 'Matcha', 'Croissant', 'Kue']);
 export function Cafe({ level, twist, done }: GameProps) {
   type Table = { order: number; t: number; max: number; age: number } | null;
   const tables = useRef<Table[]>([null, null, null, null]);
@@ -90,19 +91,19 @@ export function Cafe({ level, twist, done }: GameProps) {
       <div className="mg-tables">
         {tables.current.map((x, i) => (
           <button type="button" key={i} className="mg-table" onClick={() => serve(i)}>
-            <span className="small muted">Table {i + 1}</span>
-            {x ? <><strong>{!hide || x.age < 1.6 ? DISHES[x.order] : '?'}</strong><Bar f={x.t / x.max} tone={x.t / x.max < 0.35 ? 'bad' : 'good'} height={6} /></> : <span className="small muted">empty</span>}
+            <span className="small muted">{tx('Table', 'Meja')} {i + 1}</span>
+            {x ? <><strong>{!hide || x.age < 1.6 ? DISHES[x.order] : '?'}</strong><Bar f={x.t / x.max} tone={x.t / x.max < 0.35 ? 'bad' : 'good'} height={6} /></> : <span className="small muted">{tx('empty', 'kosong')}</span>}
           </button>
         ))}
       </div>
       <div className="mg-grid4">{DISHES.map((d, k) => <button type="button" key={d} className={`mg-choice${hand === k ? ' mg-on' : ''}`} onClick={() => setHand(k)}>{d}</button>)}</div>
-      <p className="small muted">Served {served.current}, lost {lost.current}. Pick a dish, then its table.{hide ? ' Orders hide after a moment, so remember them.' : ''} Keys Q W E R, then 1–4.</p>
+      <p className="small muted">{tx(`Served ${served.current}, lost ${lost.current}. Pick a dish, then its table.`, `Tersaji ${served.current}, pergi ${lost.current}. Pilih makanan, lalu mejanya.`)}{hide ? tx(' Orders disappear after a moment, so remember them.', ' Pesanannya cepat hilang, jadi ingat-ingat.') : ''} {tx('Keys Q W E R, then 1–4.', 'Tombol Q W E R, lalu 1–4.')}</p>
     </div>
   );
 }
 
 // ── QUALITY CHECK: grab the faulty items as the belts roll ──
-const DEFECTS = ['', 'green', 'backwards', 'no eyes', 'blue beak', 'party hat'];
+const DEFECTS = pickLanguage(['', 'green', 'backwards', 'no eyes', 'blue beak', 'party hat'], ['', 'hijau', 'terbalik', 'tanpa mata', 'paruh biru', 'topi pesta']);
 export function Belt({ level, twist, done }: GameProps) {
   const items = useRef<{ id: number; x: number; defect: number; row: number; hit?: number }[]>([]);
   const nextAt = useRef(0);
@@ -149,11 +150,11 @@ export function Belt({ level, twist, done }: GameProps) {
         ))}
       </div>
       <div className="row" style={{ justifyContent: 'space-between' }}>
-        <span>Caught <strong className="mg-ok">{score.current.good}</strong></span>
-        <span>Good ones grabbed <strong className="mg-no">{score.current.wrong}</strong></span>
-        <span>Slipped by <strong>{score.current.missed}</strong></span>
+        <span>{tx('Caught', 'Ketangkap')} <strong className="mg-ok">{score.current.good}</strong></span>
+        <span>{tx('Good ones grabbed', 'Salah ambil')} <strong className="mg-no">{score.current.wrong}</strong></span>
+        <span>{tx('Slipped by', 'Lolos')} <strong>{score.current.missed}</strong></span>
       </div>
-      <p className="small muted">Tap the faulty ones: green, backwards, no eyes{level > 0.2 ? ', blue beak, party hat' : ''}. Leave the “ok” ones.</p>
+      <p className="small muted">{tx('Tap the faulty ones', 'Ketuk yang cacat')}: {DEFECTS.slice(1, level > 0.2 ? 6 : 4).join(', ')}. {tx('Leave the “ok” ones.', 'Yang “ok” biarkan.')}</p>
     </div>
   );
 }
@@ -228,7 +229,7 @@ export function Pack({ level, twist, done }: GameProps) {
             const x = i % W;
             const y = Math.floor(i / W);
             const p = at(x, y);
-            return <button type="button" key={i} aria-label={`cell ${x + 1},${y + 1}`} className={p ? `mg-cell mg-cell--p${p.id % 6}` : 'mg-cell'} onClick={() => click(x, y)}>{p ? p.id + 1 : ''}</button>;
+            return <button type="button" key={i} aria-label={tx(`cell ${x + 1},${y + 1}`, `kotak ${x + 1},${y + 1}`)} className={p ? `mg-cell mg-cell--p${p.id % 6}` : 'mg-cell'} onClick={() => click(x, y)}>{p ? p.id + 1 : ''}</button>;
           })}
         </div>
         <div className="mg-pieces">
@@ -244,10 +245,10 @@ export function Pack({ level, twist, done }: GameProps) {
         </div>
       </div>
       <div className="row" style={{ gap: 'var(--space-2)' }}>
-        <button type="button" className="mg-choice" onClick={turn} disabled={selected === null}>Rotate (R)</button>
-        <button type="button" className="mg-go" onClick={() => finish()}>Seal the crate · {Math.round(filled * 100)}%</button>
+        <button type="button" className="mg-choice" onClick={turn} disabled={selected === null}>{tx('Rotate (R)', 'Putar (R)')}</button>
+        <button type="button" className="mg-go" onClick={() => finish()}>{tx('Seal the crate', 'Tutup peti')} · {Math.round(filled * 100)}%</button>
       </div>
-      <p className="small muted">Pick a parcel, rotate it, click the crate. Click a packed parcel to take it back.</p>
+      <p className="small muted">{tx('Pick a parcel, turn it, then click the crate. Click a packed parcel to take it out.', 'Pilih paket, putar, lalu klik petinya. Klik paket di dalam peti untuk mengeluarkannya.')}</p>
     </div>
   );
 }
@@ -320,15 +321,15 @@ export function Route({ level, twist, done }: GameProps) {
 
   return (
     <div className="mg">
-      <div className="row" style={{ justifyContent: 'space-between' }}><strong>{map.steps - n} steps left</strong><span>{got.length} of {map.doors.length} doors</span></div>
+      <div className="row" style={{ justifyContent: 'space-between' }}><strong>{tx(`${map.steps - n} steps left`, `Sisa ${map.steps - n} langkah`)}</strong><span>{tx(`${got.length} of ${map.doors.length} doors`, `${got.length} dari ${map.doors.length} pintu`)}</span></div>
       <div className="mg-grid-map" style={{ gridTemplateColumns: `repeat(${W}, 1fr)` }}>
         {Array.from({ length: W * H }, (_, i) => (
-          <button type="button" key={i} aria-label={`street ${i}`} onClick={() => go(i)} className={`mg-square${map.walls.has(i) ? ' mg-square--wall' : ''}${i === guardNext ? ' mg-square--warn' : ''}`}>
-            {i === me ? 'You' : i === guard ? '!' : map.doors.includes(i) ? (got.includes(i) ? '·' : 'Door') : ''}
+          <button type="button" key={i} aria-label={tx(`street ${i}`, `jalan ${i}`)} onClick={() => go(i)} className={`mg-square${map.walls.has(i) ? ' mg-square--wall' : ''}${i === guardNext ? ' mg-square--warn' : ''}`}>
+            {i === me ? tx('You', 'Kamu') : i === guard ? '!' : map.doors.includes(i) ? (got.includes(i) ? '·' : tx('Door', 'Pintu')) : ''}
           </button>
         ))}
       </div>
-      <p className="small muted">Click next to you or use the arrows. The guard moves when you do; the marked square is where he steps next.</p>
+      <p className="small muted">{tx('Click a square next to you, or use the arrows. The guard moves when you do. The marked square is the next step.', 'Klik kotak di sebelahmu, atau pakai tombol panah. Penjaga bergerak saat kamu bergerak. Kotak bertanda adalah langkah berikutnya.')}</p>
     </div>
   );
 }
@@ -357,17 +358,17 @@ export function Rail({ level, twist, done }: GameProps) {
       <Bar f={clock.f} tone="accent" />
       <div className="mg-rail">
         {rail.map((v, i) => (
-          <button type="button" key={v} aria-label={`garment ${i + 1}`} className={`mg-garment${sel === i ? ' mg-on' : ''}`} onClick={() => tap(i)}>
+          <button type="button" key={v} aria-label={tx(`garment ${i + 1}`, `baju ${i + 1}`)} className={`mg-garment${sel === i ? ' mg-on' : ''}`} onClick={() => tap(i)}>
             <i style={{ background: `hsl(0 0% ${88 - (v / (n - 1)) * 70}%)` }} />
           </button>
         ))}
       </div>
       <div className="row" style={{ justifyContent: 'space-between' }}>
-        <strong>{twist === 'mirror' ? 'Darkest → lightest' : 'Lightest → darkest'}</strong>
-        <span>{moves} swaps (best possible {best})</span>
+        <strong>{twist === 'mirror' ? tx('Darkest → lightest', 'Gelap → terang') : tx('Lightest → darkest', 'Terang → gelap')}</strong>
+        <span>{tx(`${moves} swaps (best possible: ${best})`, `${moves} kali tukar (paling sedikit: ${best})`)}</span>
       </div>
-      <button type="button" className="mg-go" onClick={finish}>Rail’s done</button>
-      <p className="small muted">Click two garments to swap them. Fewer swaps, better stars.</p>
+      <button type="button" className="mg-go" onClick={finish}>{tx('Done', 'Selesai')}</button>
+      <p className="small muted">{tx('Click two garments to swap them. Fewer swaps earn more stars.', 'Klik dua baju untuk menukarnya. Makin sedikit tukar, makin banyak bintang.')}</p>
     </div>
   );
 }
@@ -411,9 +412,9 @@ export function Lights({ level, twist, done }: GameProps) {
   return (
     <div className="mg">
       <div className="mg-dots">{Array.from({ length: goalLen - 2 }, (_, i) => <i key={i} className={i < len - 3 ? 'mg-good' : ''} />)}</div>
-      <div className="mg-grid4">{[0, 1, 2, 3].map((i) => <button type="button" key={i} aria-label={`light ${i + 1}`} className={`mg-light${on === i ? ' mg-on' : ''}`} onPointerDown={() => tap(i)}>{i + 1}</button>)}</div>
-      <strong>{phase === 'show' ? 'Watch the cue' : phase === 'play' ? (twist === 'mirror' ? 'Now backwards' : 'Your turn') : 'Cue over'}</strong>
-      <p className="small muted">Repeat the light sequence. It grows by one each time. Keys 1–4.</p>
+      <div className="mg-grid4">{[0, 1, 2, 3].map((i) => <button type="button" key={i} aria-label={tx(`light ${i + 1}`, `lampu ${i + 1}`)} className={`mg-light${on === i ? ' mg-on' : ''}`} onPointerDown={() => tap(i)}>{i + 1}</button>)}</div>
+      <strong>{phase === 'show' ? tx('Watch', 'Perhatikan') : phase === 'play' ? (twist === 'mirror' ? tx('Now backwards', 'Sekarang dari belakang') : tx('Your turn', 'Giliranmu')) : tx('That’s it', 'Selesai')}</strong>
+      <p className="small muted">{tx('Repeat the lights in order. One more is added each time. Keys 1–4.', 'Ulangi urutan lampunya. Tiap kali tambah satu. Tombol 1–4.')}</p>
     </div>
   );
 }
@@ -425,7 +426,7 @@ export function Cards({ twist, done }: GameProps) {
   const [card, setCard] = useState(() => randInt(4, 10));
   const [history, setHistory] = useState<number[]>([]);
   const [step, setStep] = useState(0);
-  const [msg, setMsg] = useState('Higher or lower?');
+  const [msg, setMsg] = useState(tx('Higher or lower?', 'Lebih tinggi atau rendah?'));
   const over = useRef(false);
   const max = LADDER.length - 1;
   const call = (up: boolean) => {
@@ -438,11 +439,11 @@ export function Cards({ twist, done }: GameProps) {
     if (ok) {
       const k = step + 1;
       setStep(k);
-      setMsg(k >= max ? 'The app is begging you to stop.' : pick(['Correct. Push it?', 'Still standing.', 'Your manager is sweating.']));
+      setMsg(k >= max ? tx('All the way up! Take it.', 'Mentok! Ambil.') : pick(pickLanguage(['Correct. Again?', 'Still in.', 'Your manager stopped blinking.'], ['Benar. Lagi?', 'Masih aman.', 'Manajermu berhenti berkedip.'])));
       if (k >= max) { over.current = true; window.setTimeout(() => done(1), 800); }
     } else {
       over.current = true;
-      setMsg('The house thanks you.');
+      setMsg(tx('Wrong. The house wins.', 'Salah. Bandar menang.'));
       window.setTimeout(() => done(twist === 'mirror' ? LADDER[Math.max(0, step - 2)] : 0.1), 1000);
     }
   };
@@ -456,11 +457,11 @@ export function Cards({ twist, done }: GameProps) {
       <strong>{msg}</strong>
       <div className="mg-ladder">{LADDER.slice(1).map((v, i) => <span key={v} className={i < step ? 'mg-on' : ''}>{Math.round(v * 100)}</span>)}</div>
       <div className="row" style={{ gap: 'var(--space-2)', justifyContent: 'center' }}>
-        <button type="button" className="mg-go" onClick={() => call(true)}>Higher</button>
-        <button type="button" className="mg-go" onClick={() => call(false)}>Lower</button>
+        <button type="button" className="mg-go" onClick={() => call(true)}>{tx('Higher', 'Lebih tinggi')}</button>
+        <button type="button" className="mg-go" onClick={() => call(false)}>{tx('Lower', 'Lebih rendah')}</button>
       </div>
-      <button type="button" className="mg-choice" disabled={!step} onClick={() => { if (!over.current) { over.current = true; done(LADDER[step]); } }}>Stop and bank {Math.round(LADDER[step] * 100)}</button>
-      <p className="small muted">Every right call raises the score. One wrong call {twist === 'mirror' ? 'drops you two steps' : 'loses nearly all of it'}. Aces are low.</p>
+      <button type="button" className="mg-choice" disabled={!step} onClick={() => { if (!over.current) { over.current = true; done(LADDER[step]); } }}>{tx('Stop and keep', 'Berhenti dan simpan')} {Math.round(LADDER[step] * 100)}</button>
+      <p className="small muted">{tx('Every right call raises your score.', 'Tiap tebakan benar menaikkan skormu.')} {twist === 'mirror' ? tx('One wrong call drops you two steps.', 'Sekali salah, turun dua langkah.') : tx('One wrong call loses almost all of it.', 'Sekali salah, hampir semuanya hilang.')} {tx('Aces are low.', 'As paling rendah.')}</p>
     </div>
   );
 }

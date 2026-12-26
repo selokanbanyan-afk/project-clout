@@ -50,11 +50,11 @@
 
 .creator__foot { flex: none; display: flex; align-items: center; justify-content: flex-end; gap: 8px; padding-top: 8px; border-top: 1px solid var(--line); }
 .creator__foot > :first-child { margin-right: auto; }
-.creator__steps { font-size: 12px; color: var(--mu); }
+.creator__steps { font-size: 12px; color: var(--mu); white-space: nowrap; }
 
 /* Phone and tablet portrait: the character on top, the choices under it */
 @container app (max-width: 839px) {
-  .creator { grid-template-columns: 1fr; grid-template-rows: minmax(220px, 38%) minmax(0, 1fr); }
+  .creator { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(220px, 38%) minmax(0, 1fr); }
   .creator__thumbs { grid-template-columns: repeat(auto-fill, minmax(76px, 1fr)); }
   .creator__review { grid-template-columns: 1fr; justify-items: start; }
 }
@@ -75,6 +75,8 @@
 .cstep--now .cstep__l { font-weight: 700; }
 .cstep--next .cstep__n { opacity: .55; }
 @container app (max-width: 599px) { .cstep__l { font-size: 11px; } .cstep { min-width: 48px; } }
+/* The step bar above already says where you are, and the footer needs the room. */
+@container app (max-width: 599px) { .creator__steps { display: none; } }
 
 /* Lead, Dec 17: body and build pictures in undergarments */
 .creator__thumbs--body { grid-template-columns: repeat(3, minmax(0, 1fr)); }

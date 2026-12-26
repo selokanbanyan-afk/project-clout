@@ -4,6 +4,7 @@
 // SAFE TO EXPERIMENT.
 // ─────────────────────────────────────────────────────────────
 
+import { tx } from '../text/language';
 import type { ReputationBand, TierName } from '../config/gameConfig';
 import { REPUTATION_LINES } from '../config/eventsConfig';
 import { PEOPLE } from './people';
@@ -25,7 +26,7 @@ export type Creator = {
   bio: string;
   /** What they usually post (SD 2.15 kinds). */
   postKind: 'photo' | 'video' | 'stream';
-  /** PLACEHOLDER captions for generated posts (Milestone 3, O-12), used in turn. */
+  /** Their own words (data/people.ts), on every other picture. */
   captions: string[];
   /** The rival only: captions by the player's niche. */
   nicheCaptions?: Record<string, string[]>;
@@ -98,9 +99,9 @@ export const OFFERS: OfferDef[] = [
     brandId: 'threadbare',
     type: 'Gifted post',
     minTier: 'Micro',
-    reward: 'A free Y2K butterfly top for your wardrobe',
+    reward: tx('A free Y2K butterfly top for your wardrobe', 'Atasan kupu-kupu Y2K gratis buat lemarimu'),
     giftItemId: 'tb-butterfly-top',
-    requirement: 'Wear the gifted piece in the post',
+    requirement: tx('Wear the gifted piece in the post', 'Pakai baju kirimannya di post'),
     dueInDays: 3,
     fitRule: 'fashion-trend',
   },
@@ -109,8 +110,8 @@ export const OFFERS: OfferDef[] = [
     brandId: 'sunny-soda',
     type: 'Gifted post',
     minTier: 'Micro',
-    reward: 'A crate of Sunny Soda (a prop for your post)',
-    requirement: 'Post with the can in shot',
+    reward: tx('A crate of Sunny Soda (a prop for your post)', 'Satu krat Sunny Soda (buat properti post)'),
+    requirement: tx('Post with the can in shot', 'Posting dengan kalengnya kelihatan'),
     dueInDays: 3,
     fitRule: 'family',
   },
@@ -119,9 +120,9 @@ export const OFFERS: OfferDef[] = [
     brandId: 'edgewave',
     type: 'Paid shout-out',
     minTier: 'Rising',
-    reward: '$120 and a free can',
+    reward: tx('$120 and a free can', '$120 dan satu kaleng gratis'),
     pay: 120,
-    requirement: 'A spicy brief',
+    requirement: tx('A spicy brief', 'Brief yang Spicy'),
     dueInDays: 3,
     fitRule: 'edgy',
   },
@@ -130,9 +131,9 @@ export const OFFERS: OfferDef[] = [
     brandId: 'pocket-pixel',
     type: 'Paid shout-out',
     minTier: 'Rising',
-    reward: 'A review unit and a small fee',
+    reward: tx('A review unit and a small fee', 'Satu unit buat diulas dan bayaran kecil'),
     pay: 80,
-    requirement: 'An honest review',
+    requirement: tx('An honest review', 'Ulasan jujur'),
     dueInDays: 4,
     fitRule: 'reviewer',
   },
@@ -142,8 +143,8 @@ export const OFFERS: OfferDef[] = [
     brandId: 'threadbare',
     type: 'Brand contract',
     minTier: 'Influencer',
-    reward: 'A nightly fee for 14 days',
-    requirement: 'Three Brand deal posts for Threadbare in 14 days',
+    reward: tx('A nightly fee for 14 days', 'Bayaran tiap malam selama 14 hari'),
+    requirement: tx('Three Brand deal posts for ThreadBare in 14 days', 'Tiga post Brand deal buat ThreadBare dalam 14 hari'),
     dueInDays: 14,
     fitRule: 'fashion-trend',
     contract: { days: 14, posts: 3, feePerFollower: 0.002 },
@@ -153,8 +154,8 @@ export const OFFERS: OfferDef[] = [
     brandId: 'sunny-soda',
     type: 'Brand contract',
     minTier: 'Influencer',
-    reward: 'A nightly fee for 7 days',
-    requirement: 'Two Brand deal posts for Sunny Soda in 7 days',
+    reward: tx('A nightly fee for 7 days', 'Bayaran tiap malam selama 7 hari'),
+    requirement: tx('Two Brand deal posts for Sunny Soda in 7 days', 'Dua post Brand deal buat Sunny Soda dalam 7 hari'),
     dueInDays: 7,
     fitRule: 'family',
     contract: { days: 7, posts: 2, feePerFollower: 0.0015 },
@@ -164,8 +165,8 @@ export const OFFERS: OfferDef[] = [
     brandId: 'edgewave',
     type: 'Brand contract',
     minTier: 'Influencer',
-    reward: 'A big nightly fee for 10 days',
-    requirement: 'Four spicy Brand deal posts for Edgewave in 10 days',
+    reward: tx('A big nightly fee for 10 days', 'Bayaran besar tiap malam selama 10 hari'),
+    requirement: tx('Four spicy Brand deal posts for Edgewave in 10 days', 'Empat post Brand deal Spicy buat Edgewave dalam 10 hari'),
     dueInDays: 10,
     fitRule: 'edgy',
     contract: { days: 10, posts: 4, feePerFollower: 0.0025 },
@@ -175,8 +176,8 @@ export const OFFERS: OfferDef[] = [
     brandId: 'luxelane',
     type: 'Ambassador',
     minTier: 'Celebrity',
-    reward: 'A nightly fee for a whole season',
-    requirement: 'Eight Brand deal posts for Luxelane in 28 days',
+    reward: tx('A nightly fee for a whole season', 'Bayaran tiap malam selama satu musim'),
+    requirement: tx('Eight Brand deal posts for LuxeLane in 28 days', 'Delapan post Brand deal buat LuxeLane dalam 28 hari'),
     dueInDays: 28,
     fitRule: 'couture',
     contract: { days: 28, posts: 8, feePerFollower: 0.003 },

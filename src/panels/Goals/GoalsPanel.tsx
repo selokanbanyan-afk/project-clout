@@ -12,10 +12,12 @@ import { findCreator } from '../../data/creators';
 import { ACHIEVEMENTS, BRIEFS, GOALS, MILESTONES, REQUESTS } from '../../data/goals';
 import { GAMES, type GameId } from '../../data/minigames';
 import { findTrait } from '../../data/traits';
-import { hybridTag } from '../../data/niches';
+import { hybridTag, nicheLabel } from '../../data/niches';
 import { rankOf } from '../../game/minigames';
 import { openGoals } from '../../game/progress';
 import { formatMoney, formatNumber } from '../../utils/format';
+import { tx } from '../../text/language';
+import { term } from '../../text/terms';
 
 export function GoalsPanel({ onOpen }: PanelProps) {
   const state = useGameState();
@@ -29,30 +31,30 @@ export function GoalsPanel({ onOpen }: PanelProps) {
   return (
     <div className="stack" style={{ gap: 'var(--space-4)' }}>
       <section className="stack" style={{ gap: 'var(--space-1)' }}>
-        <h3 className="section-title">You</h3>
+        <h3 className="section-title">{tx('You', 'Kamu')}</h3>
         <span className="small">
-          {state.player.niche}{state.player.niche2 ? ` + ${state.player.niche2}` : ''}{hybrid ? ` · ${hybrid}` : ''}
+          {nicheLabel(state.player.niche)}{state.player.niche2 ? ` + ${nicheLabel(state.player.niche2)}` : ''}{hybrid ? ` · ${hybrid}` : ''}
           {trait ? ` · ${trait.name}: ${trait.note}` : ''}
         </span>
-        <span className="small muted">Tokens: {state.van.tokens}{nextMilestone ? ` · next milestone: ${nextMilestone.name} at ${formatNumber(nextMilestone.at)}` : ''}</span>
+        <span className="small muted">{tx('Tokens', 'Token')}: {state.van.tokens}{nextMilestone ? ` · ${tx(`next milestone: ${nextMilestone.name}, at ${formatNumber(nextMilestone.at)} followers`, `pencapaian berikutnya: ${nextMilestone.name}, di ${formatNumber(nextMilestone.at)} followers`)}` : ''}</span>
       </section>
 
       <section className="stack" style={{ gap: 'var(--space-2)' }}>
-        <h3 className="section-title">Message for you</h3>
+        <h3 className="section-title">{tx('Message for you', 'Pesan untukmu')}</h3>
         {request && p.request ? (
           <div className="reward">
             <strong>{findCreator(request.who)?.handle ?? request.who}</strong>
             <p className="small" style={{ margin: 0 }}>“{request.text}”</p>
-            <span className="small muted">By day {p.request.until} · pays {formatMoney(p.request.pay)}, a closer bond and a few fans</span>
+            <span className="small muted">{tx(`By day ${p.request.until} · ${formatMoney(p.request.pay)}, a closer bond and a few fans`, `Paling lambat hari ${p.request.until} · ${formatMoney(p.request.pay)}, makin dekat, dan beberapa fans`)}</span>
           </div>
-        ) : <span className="small muted">No requests right now. They arrive every few days.</span>}
+        ) : <span className="small muted">{tx('No requests right now. A new one comes every few days.', 'Belum ada permintaan. Yang baru datang tiap beberapa hari.')}</span>}
       </section>
 
       <section className="stack" style={{ gap: 'var(--space-2)' }}>
-        <h3 className="section-title">Career goals</h3>
+        <h3 className="section-title">{tx('Career goals', 'Target karier')}</h3>
         {openGoals(state).map((g) => {
           const v = Math.min(g.target, g.value(state));
-          const reward = [g.reward.money && formatMoney(g.reward.money), g.reward.tokens && `${g.reward.tokens} tokens`].filter(Boolean).join(' + ');
+          const reward = [g.reward.money && formatMoney(g.reward.money), g.reward.tokens && `${g.reward.tokens} ${tx('tokens', 'token')}`].filter(Boolean).join(' + ');
           const card = (
             <>
               <span className="row" style={{ justifyContent: 'space-between' }}><strong>{g.text}</strong><span className="small">{reward}</span></span>
@@ -63,31 +65,31 @@ export function GoalsPanel({ onOpen }: PanelProps) {
           // A goal that names a place opens it.
           return to ? <button key={g.id} type="button" className="reward goes" onClick={() => onOpen(to)}>{card}</button> : <div key={g.id} className="reward">{card}</div>;
         })}
-        <span className="small muted">{Object.keys(p.goalsDone).length} of {GOALS.length} done. No timers, no streaks.</span>
+        <span className="small muted">{tx(`${Object.keys(p.goalsDone).length} of ${GOALS.length} done. No rush, they don't expire.`, `${Object.keys(p.goalsDone).length} dari ${GOALS.length} selesai. Santai, tidak ada batas waktunya.`)}</span>
       </section>
 
       <section className="stack" style={{ gap: 'var(--space-2)' }}>
-        <h3 className="section-title">This week’s briefs <Chip>Optional</Chip></h3>
+        <h3 className="section-title">{tx('This week\'s briefs', 'Brief minggu ini')} <Chip>{tx('Optional', 'Opsional')}</Chip></h3>
         {week.ids.length ? week.ids.map((id) => {
           const b = BRIEFS.find((x) => x.id === id);
           if (!b) return null;
           const v = Math.min(b.target, (p.stats[b.stat] ?? 0) - (week.base[b.stat] ?? 0));
           return <div key={id} className="row small" style={{ justifyContent: 'space-between' }}><span>{week.done.includes(id) ? '✓ ' : ''}{b.text}</span><span>{v} / {b.target}</span></div>;
-        }) : <span className="small muted">Briefs start at 100 followers, each Monday.</span>}
+        }) : <span className="small muted">{tx('Weekly briefs start at 100 followers.', 'Brief mingguan mulai di 100 followers.')}</span>}
       </section>
 
       <section className="stack" style={{ gap: 'var(--space-2)' }}>
-        <h3 className="section-title">Mini-game mastery</h3>
+        <h3 className="section-title">{tx('Mini-game mastery', 'Penguasaan mini-game')}</h3>
         {Object.entries(p.mastery).length ? Object.entries(p.mastery).map(([id, m]) => (
           <div key={id} className="row small" style={{ justifyContent: 'space-between' }}>
             <span>{GAMES[id as GameId]?.name ?? id}</span>
-            <span>{rankOf(m.threes)} · {m.threes} three-star of {m.plays}</span>
+            <span>{term(rankOf(m.threes))} · {tx(`${m.threes} of ${m.plays} with three stars`, `${m.threes} dari ${m.plays} bintang tiga`)}</span>
           </div>
-        )) : <span className="small muted">Play actions on Manual to build mastery: Bronze at 3 three-star runs, Silver 10, Gold 25, Platinum 60.</span>}
+        )) : <span className="small muted">{tx('Win three stars to level up: Bronze at 3, Silver at 10, Gold at 25, Platinum at 60.', 'Dapat tiga bintang untuk naik level: Perunggu 3 kali, Perak 10, Emas 25, Platinum 60.')}</span>}
       </section>
 
       <section className="stack" style={{ gap: 'var(--space-2)' }}>
-        <h3 className="section-title">Achievements · {p.achievements.length} of {ACHIEVEMENTS.length}</h3>
+        <h3 className="section-title">{tx('Achievements', 'Pencapaian')} · {p.achievements.length}/{ACHIEVEMENTS.length}</h3>
         <ul className="small" style={{ margin: 0, paddingLeft: '1.2em' }}>
           {ACHIEVEMENTS.map((a) => <li key={a.id} className={p.achievements.includes(a.id) ? '' : 'muted'}>{p.achievements.includes(a.id) ? '✓' : '·'} {a.name}: {a.text}</li>)}
         </ul>

@@ -17,6 +17,7 @@ import { useGameState } from '../app/useGameState';
 import { CharacterView } from '../character/CharacterView';
 import { kitWardrobe } from '../data/character';
 import './Avatar.css';
+import { tx } from '../text/language';
 
 type AvatarProps = {
   avatar: AvatarValue;
@@ -33,12 +34,12 @@ export function Avatar({ avatar, size = 40 }: AvatarProps) {
   const fillClass = fill ? ' avatar--fill' : '';
 
   if (avatar.kind === 'upload') {
-    return <img className={`avatar${fillClass}`} style={style} src={avatar.src} alt="Profile picture" />;
+    return <img className={`avatar${fillClass}`} style={style} src={avatar.src} alt={tx('Profile picture', 'Foto profil')} />;
   }
 
   if (avatar.kind === 'preset') {
     return (
-      <span className={`avatar avatar--preset${fillClass}`} style={{ ...style, fontSize: fill ? undefined : size * 0.4 }} role="img" aria-label="Profile picture">
+      <span className={`avatar avatar--preset${fillClass}`} style={{ ...style, fontSize: fill ? undefined : size * 0.4 }} role="img" aria-label={tx('Profile picture', 'Foto profil')}>
         {findAvatarPreset(avatar.id)?.label ?? '?'}
       </span>
     );
@@ -46,7 +47,7 @@ export function Avatar({ avatar, size = 40 }: AvatarProps) {
 
   // The character (M10): the still taken at creation or when the player last re-picked it.
   if (avatar.src) {
-    return <img className={`avatar avatar--character${fillClass}`} style={style} src={avatar.src} alt="Profile picture: your character" />;
+    return <img className={`avatar avatar--character${fillClass}`} style={style} src={avatar.src} alt={tx('Profile picture: your character', 'Foto profil: karaktermu')} />;
   }
   // No still yet (it is taken a moment after a new game or an older save loads): draw the character live meanwhile.
   return <CharacterAvatar size={size} />;
@@ -57,7 +58,7 @@ function CharacterAvatar({ size }: { size: number | 'fill' }) {
   const scale = fill ? FILL_SCALE : Math.max(1, Math.round(size / 40));
   const box = fill ? '100%' : size;
   return (
-    <span className={`avatar avatar--character${fill ? ' avatar--fill' : ''}`} style={{ width: box, height: box, display: 'inline-grid', placeItems: 'center', overflow: 'hidden' }} role="img" aria-label="Profile picture: your character">
+    <span className={`avatar avatar--character${fill ? ' avatar--fill' : ''}`} style={{ width: box, height: box, display: 'inline-grid', placeItems: 'center', overflow: 'hidden' }} role="img" aria-label={tx('Profile picture: your character', 'Foto profil: karaktermu')}>
       <CharacterView look={look} wardrobe={kitWardrobe(wardrobe.equipped)} view="head" scale={scale} label="" />
     </span>
   );

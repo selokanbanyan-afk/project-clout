@@ -12,6 +12,7 @@
 // ─────────────────────────────────────────────────────────────
 
 import type { LocationId } from './locations';
+import { tx } from '../text/language';
 
 export type StudioSet = {
   id: string;
@@ -26,11 +27,11 @@ export type StudioSet = {
 export const STUDIO_SET_MIN_HOME_TIER = 4;
 
 export const STUDIO_SETS: StudioSet[] = [
-  { id: 'garden-wall', name: 'Garden wall', blurb: 'Fake ivy, real fairy lights. Reads as a park on camera.', price: 300, standsFor: ['park'] },
-  { id: 'thrift-rack', name: 'Thrift-rack corner', blurb: 'A rail of secondhand finds and a hand-written price tag.', price: 450, standsFor: ['thrift'] },
-  { id: 'graffiti-wall', name: 'Graffiti wall', blurb: 'A painted brick wall. Nobody gets fined for this one.', price: 700, standsFor: ['street'] },
-  { id: 'skyline-mural', name: 'Skyline mural', blurb: 'A famous skyline, printed huge. Landmark vibes, no security guard.', price: 1_200, standsFor: ['landmark'] },
-  { id: 'green-screen', name: 'Green screen', blurb: 'Be anywhere: park, thrift shop or street. Not quite a landmark.', price: 1_500, standsFor: ['park', 'thrift', 'street'] },
+  { id: 'garden-wall', name: tx('Garden wall', 'Dinding taman'), blurb: tx('Fake ivy, real fairy lights. Looks like a park on camera.', 'Tanaman palsu, lampu asli. Di kamera kelihatan seperti taman.'), price: 300, standsFor: ['park'] },
+  { id: 'thrift-rack', name: tx('Thrift-rack corner', 'Pojok rak thrift'), blurb: tx('A rail of secondhand finds and a hand-written price tag.', 'Satu rak baju bekas, lengkap dengan label harga tulisan tangan.'), price: 450, standsFor: ['thrift'] },
+  { id: 'graffiti-wall', name: tx('Graffiti wall', 'Dinding grafiti'), blurb: tx('A painted brick wall, with the owner\'s permission.', 'Dinding bata bergambar, sudah izin pemiliknya.'), price: 700, standsFor: ['street'] },
+  { id: 'skyline-mural', name: tx('Skyline mural', 'Mural pemandangan kota'), blurb: tx('A famous skyline, printed huge. No security guard.', 'Pemandangan kota terkenal, dicetak besar. Tanpa satpam.'), price: 1_200, standsFor: ['landmark'] },
+  { id: 'green-screen', name: tx('Green screen', 'Green screen'), blurb: tx('Be at the park, the thrift shop or the street. Landmarks still look fake.', 'Bisa jadi taman, toko thrift, atau jalanan. Kalau landmark, masih kelihatan palsu.'), price: 1_500, standsFor: ['park', 'thrift', 'street'] },
 ];
 
 export function findStudioSet(id: string | null | undefined): StudioSet | undefined {

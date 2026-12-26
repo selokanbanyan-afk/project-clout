@@ -7,6 +7,8 @@
 // are illustrations for prototyping, not balance (SD "About").
 // ─────────────────────────────────────────────────────────────
 
+import { tx } from '../text/language';
+
 // ── Time (SD 1.2, 9.6) ──
 export const DAY_SLOTS = ['Morning', 'Afternoon', 'Evening', 'Night'] as const;
 export type DaySlot = (typeof DAY_SLOTS)[number];
@@ -42,12 +44,12 @@ export const REPUTATION_BANDS = ['Beloved', 'Relatable', 'Controversial', 'Infam
 export type ReputationBand = (typeof REPUTATION_BANDS)[number];
 
 export const FOLLOWER_TIERS = [
-  { name: 'Nobody', minFollowers: 0, opens: 'A phone, a part-time job and a dream' },
-  { name: 'Micro', minFollowers: 1_000, opens: 'Short videos; Gifted brand offers' },
-  { name: 'Rising', minFollowers: 10_000, opens: 'Livestreams and collabs; the first real Heat; paid shout-outs' },
-  { name: 'Influencer', minFollowers: 100_000, opens: 'The first serious brand work; the secondary niche (end of year 1)' },
-  { name: 'Celebrity', minFollowers: 1_000_000, opens: 'Merchandise; ambassador offers' },
-  { name: 'Icon', minFollowers: 10_000_000, opens: 'Among the most famous people online' },
+  { name: 'Nobody', minFollowers: 0, opens: tx('A phone, a part-time job and a dream', 'Modal HP, kerja paruh waktu, dan mimpi') },
+  { name: 'Micro', minFollowers: 1_000, opens: tx('short videos and gifted brand offers', 'video pendek dan tawaran gifted dari brand') },
+  { name: 'Rising', minFollowers: 10_000, opens: tx('livestreams, collabs and paid shout-outs', 'livestream, collab, dan shout-out berbayar') },
+  { name: 'Influencer', minFollowers: 100_000, opens: tx('brand deals, and a second niche after year 1', 'brand deal, dan niche kedua setelah tahun 1') },
+  { name: 'Celebrity', minFollowers: 1_000_000, opens: tx('merch and ambassador offers', 'merch dan tawaran jadi ambassador') },
+  { name: 'Icon', minFollowers: 10_000_000, opens: tx('a place among the most famous people online', 'tempat di antara orang-orang paling terkenal di internet') },
 ] as const;
 export type TierName = (typeof FOLLOWER_TIERS)[number]['name'];
 

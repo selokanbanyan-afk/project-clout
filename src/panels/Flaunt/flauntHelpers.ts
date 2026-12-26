@@ -1,5 +1,6 @@
 // Small helpers for the Flaunt app: who wrote a post, and their tier.
 
+import { tx } from '../../text/language';
 import { roleOf } from '../../game/social';
 import { findBrand, findCreator } from '../../data/creators';
 import { STORY_CAST } from '../../data/people';
@@ -28,4 +29,4 @@ export function creatorFollowers(state: GameState, creatorId: string): number {
   return state.flaunt.creators[creatorId]?.followers ?? 0;
 }
 
-export const REACH_LABEL = { ordinary: '', popular: 'Popular', viral: 'Viral', mega: 'Mega-viral' } as const;
+export const REACH_LABEL = { ordinary: '', popular: tx('Popular', 'Populer'), viral: 'Viral', mega: tx('Mega-viral', 'Mega-viral') };

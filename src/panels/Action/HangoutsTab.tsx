@@ -20,6 +20,8 @@ import { bookedWith, canDate, hangoutDecline, hangoutPeople, isPartner, spotStat
 import { getHeatBand, slotsLeft } from '../../game/selectors';
 import { bondLevel, bondScore, roleOf } from '../../game/social';
 import { formatMoney } from '../../utils/format';
+import { tx } from '../../text/language';
+import { term } from '../../text/terms';
 
 export function HangoutsTab({ onCommitted, initialPerson }: { onCommitted: () => void; initialPerson?: string }) {
   const state = useGameState();
@@ -30,19 +32,19 @@ export function HangoutsTab({ onCommitted, initialPerson }: { onCommitted: () =>
   const date = asDate && dating;
   const decline = hangoutDecline(state, who);
   const odds = decline <= ODDS_LINES.yes ? 'yes' : decline >= ODDS_LINES.no ? 'no' : 'maybe';
-  const oddsWords = `${ODDS_WORDS[odds]}${odds === 'no' && getHeatBand(state.player) === 'Danger' ? ': your Heat' : ''}`;
+  const oddsWords = `${ODDS_WORDS[odds]}${odds === 'no' && getHeatBand(state.player) === 'Danger' ? tx(': your Heat', ': Heat-mu') : ''}`;
 
   return (
     <div className="hang">
-      <div className="hang-people" role="listbox" aria-label="Who">
+      <div className="hang-people" role="listbox" aria-label={tx('Who', 'Siapa')}>
         {people.map((id) => {
           const c = findCreator(id);
-          const tag = roleOf(state, id) === 'bestFriend' ? 'Best friend' : isPartner(state, id) ? 'Partner' : bondLevel(bondScore(state, id));
+          const tag = roleOf(state, id) === 'bestFriend' ? tx('Best friend', 'Sahabat') : isPartner(state, id) ? tx('Partner', 'Pacar') : term(bondLevel(bondScore(state, id)));
           return (
             <button key={id} type="button" role="option" aria-selected={who === id} className={`hang-person ${who === id ? 'is-on' : ''}`} data-tut={bookedWith(state, id) ? 'action.hangout.booked' : undefined} onClick={() => { setWho(id); setAsDate(false); }}>
               <PersonPic id={id} />
               <span className="hang-person__name">{c?.handle ?? id}</span>
-              <span className="small muted">{bookedWith(state, id) ? 'Booked today' : tag}</span>
+              <span className="small muted">{bookedWith(state, id) ? tx('Booked today', 'Janjian hari ini') : tag}</span>
             </button>
           );
         })}
@@ -50,9 +52,9 @@ export function HangoutsTab({ onCommitted, initialPerson }: { onCommitted: () =>
 
       <div className="hang-bar">
         {dating ? (
-          <div className="seg" role="tablist" aria-label="Kind">
-            <button type="button" role="tab" aria-selected={!date} className={!date ? 'is-on' : ''} onClick={() => setAsDate(false)}>Hang out</button>
-            <button type="button" role="tab" aria-selected={date} className={date ? 'is-on' : ''} onClick={() => setAsDate(true)}>Date 💞</button>
+          <div className="seg" role="tablist" aria-label={tx('Kind', 'Jenis')}>
+            <button type="button" role="tab" aria-selected={!date} className={!date ? 'is-on' : ''} onClick={() => setAsDate(false)}>{tx('Hang out', 'Nongkrong')}</button>
+            <button type="button" role="tab" aria-selected={date} className={date ? 'is-on' : ''} onClick={() => setAsDate(true)}>{tx('Date 💞', 'Kencan 💞')}</button>
           </div>
         ) : <span />}
         <Chip tone={odds === 'no' ? 'warn' : 'plain'}>{oddsWords}</Chip>
@@ -74,23 +76,23 @@ export function HangoutsTab({ onCommitted, initialPerson }: { onCommitted: () =>
                 if (!can.ok) return;
                 if (!usesNight) { go(); return; }
                 askConfirm({
-                  title: `${spot.name} runs into the Night`,
-                  body: <>It takes your Night slot, so there is <strong>no comment moderation tonight</strong>.</>,
-                  confirm: date ? 'Go on the date' : 'Hang out anyway',
-                  keep: 'Not now',
+                  title: tx(`${spot.name} runs into the night`, `${spot.name} sampai malam`),
+                  body: <>{tx('It takes your Night slot, so you', 'Slot Malam-mu terpakai, jadi kamu')} <strong>{tx('can\'t moderate comments tonight', 'tidak bisa moderasi komentar malam ini')}</strong>.</>,
+                  confirm: date ? tx('Go on the date', 'Berangkat kencan') : tx('Hang out anyway', 'Tetap berangkat'),
+                  keep: tx('Not now', 'Nanti dulu'),
                   onConfirm: go,
                 });
               }}
-              title={can.ok ? `${date ? 'Date' : 'Hang out'}: ${spot.name}${usesNight ? ' · uses your Night: no moderation tonight' : ''}` : can.why}
+              title={can.ok ? `${date ? tx('Date', 'Kencan') : tx('Hang out', 'Nongkrong')}: ${spot.name}${usesNight ? tx(' · takes your Night: no moderation', ' · makan slot Malam: tanpa moderasi') : ''}` : can.why}
             >
               <strong>{spot.name}</strong>
-              <span className="job-card__pay">{spot.cost ? formatMoney(spot.cost) : 'Free'}</span>
+              <span className="job-card__pay">{spot.cost ? formatMoney(spot.cost) : tx('Free', 'Gratis')}</span>
               <span className="job-card__meta">
-                <Stat icon="slot" value={spot.slots} label="Slots" tone="muted" />
-                <Stat icon="bond" value={`+${Math.round(spot.bond * (date ? ROMANCE.dateBond : 1))}`} label="Bond" tone="good" />
-                <Stat icon="heat" value={`▼${-spot.burnout}`} label="Burnout Heat cooled" tone="good" />
+                <Stat icon="slot" value={spot.slots} label={tx('Slots', 'Slot')} tone="muted" />
+                <Stat icon="bond" value={`+${Math.round(spot.bond * (date ? ROMANCE.dateBond : 1))}`} label={tx('Bond', 'Kedekatan')} tone="good" />
+                <Stat icon="heat" value={`▼${-spot.burnout}`} label={tx('Burnout goes down', 'Burnout turun')} tone="good" />
               </span>
-              {usesNight && <Chip tone="warn">Uses Night · no moderation</Chip>}
+              {usesNight && <Chip tone="warn">{tx('Takes tonight · no moderation', 'Sampai malam · tanpa moderasi')}</Chip>}
               {!can.ok && <LockOverlay why={can.why} />}
             </button>
           );

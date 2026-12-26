@@ -26,6 +26,7 @@ import { SettingsPanel } from '../panels/Settings/SettingsPanel';
 import { GoalsPanel } from '../panels/Goals/GoalsPanel';
 import { AppearancePanel } from '../panels/Appearance/AppearancePanel';
 import { CashBreakdown } from '../panels/Cash/CashBreakdown';
+import { tx } from '../text/language';
 
 export type PanelEntry = {
   id: PanelId;
@@ -41,18 +42,18 @@ export const PANELS: PanelEntry[] = [
   { id: 'flaunt', label: 'Flaunt', icon: 'flaunt', placement: 'dock', presentation: 'app', component: FlauntApp },
   { id: 'map', label: 'Map', icon: 'map', placement: 'dock', presentation: 'map', component: MapPanel },
   { id: 'team', label: 'Team', icon: 'team', placement: 'dock', presentation: 'focus', component: TeamPanel },
-  { id: 'style', label: 'Style', icon: 'style', placement: 'elsewhere', presentation: 'sheet', component: StylePanel },
-  { id: 'home', label: 'Home', icon: 'home', placement: 'elsewhere', presentation: 'focus', component: HomePanel },
-  { id: 'profile', label: 'Profile', icon: 'profile', placement: 'elsewhere', presentation: 'sheet', component: ProfilePanel },
-  { id: 'settings', label: 'Settings', icon: 'settings', placement: 'elsewhere', presentation: 'sheet', component: SettingsPanel },
+  { id: 'style', label: tx('Style', 'Gaya'), icon: 'style', placement: 'elsewhere', presentation: 'sheet', component: StylePanel },
+  { id: 'home', label: tx('Home', 'Rumah'), icon: 'home', placement: 'elsewhere', presentation: 'focus', component: HomePanel },
+  { id: 'profile', label: tx('Profile', 'Profil'), icon: 'profile', placement: 'elsewhere', presentation: 'sheet', component: ProfilePanel },
+  { id: 'settings', label: tx('Settings', 'Pengaturan'), icon: 'settings', placement: 'elsewhere', presentation: 'sheet', component: SettingsPanel },
   // Milestone 6: goals, briefs, requests, mastery, achievements. Opened from the button beside the HUD (placement OPEN).
-  { id: 'goals', label: 'Goals', icon: 'star', placement: 'elsewhere', presentation: 'sheet', component: GoalsPanel },
+  { id: 'goals', label: tx('Goals', 'Target'), icon: 'star', placement: 'elsewhere', presentation: 'sheet', component: GoalsPanel },
   // M9: Appearance (S3, S6) from the browser bar's Theme button, Settings and the phone Menu;
   // the cash breakdown (R3) from the Cash well's popover.
-  { id: 'appearance', label: 'Appearance', icon: 'theme', placement: 'elsewhere', presentation: 'sheet', component: AppearancePanel },
+  { id: 'appearance', label: tx('Appearance', 'Tampilan'), icon: 'theme', placement: 'elsewhere', presentation: 'sheet', component: AppearancePanel },
   // M10: the character creator, opened by Settings → New game. A full screen with no status row or navigation.
-  { id: 'creator', label: 'New game', icon: 'profile', placement: 'elsewhere', presentation: 'focus', component: CharacterCreator },
-  { id: 'cash', label: 'Cash breakdown', icon: 'cash_breakdown', placement: 'elsewhere', presentation: 'sheet', component: CashBreakdown },
+  { id: 'creator', label: tx('New game', 'Game baru'), icon: 'profile', placement: 'elsewhere', presentation: 'focus', component: CharacterCreator },
+  { id: 'cash', label: tx('Where your money went', 'Rincian uang'), icon: 'cash_breakdown', placement: 'elsewhere', presentation: 'sheet', component: CashBreakdown },
 ];
 
 export function findPanel(id: PanelId | undefined): PanelEntry | undefined {

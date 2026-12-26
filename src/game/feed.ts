@@ -15,6 +15,7 @@
 // Amounts: config/flauntConfig.ts.
 // ─────────────────────────────────────────────────────────────
 
+import { tx } from '../text/language';
 import { captionFor } from '../data/captions';
 import { isVideoKind, videoCaption } from '../data/videoClips';
 import { creatorSpot, creatorTone } from '../data/postScenes';
@@ -98,7 +99,12 @@ export function creatorPost(state: GameState, creatorId: string, rng: Rng, extra
   const at = creatorSpot(creator.isRival ? state.player.niche : creator.niche, id); // the rival works the player's niche
   // A video's caption follows what it shows (its clip: data/videoClips.ts).
   const tone = creatorTone(findPerson(creator.id)?.account.repScore ?? 0.2);
-  const placeCaption = isVideoKind(creator.postKind)
+  // Every other picture has the creator's own words instead (data/people.ts: lines that fit any place), so
+  // creators don't all sound like the player.
+  const own = creator.isRival ? creator.nicheCaptions?.[state.player.niche] ?? creator.captions : creator.captions;
+  const placeCaption = !isVideoKind(creator.postKind) && record.captionIndex % 2 === 0 && own.length
+    ? own[(record.captionIndex / 2) % own.length]
+    : isVideoKind(creator.postKind)
     ? videoCaption({ kind: creator.postKind, niche: creator.isRival ? state.player.niche : creator.niche, at, seed: id }, tone)
     : captionFor(at, tone);
   const post: FeedPost = {
@@ -115,7 +121,7 @@ export function creatorPost(state: GameState, creatorId: string, rng: Rng, extra
     reach: rolled.reach,
     commentCount: rolled.commentCount,
     // M11 S4: a post that brings its own comments draws no random ones (the Best Friend's posts keep other rolls untouched).
-    comments: extra.comments ?? makeComments('neutral', rolled.commentCount > 0 ? 2 : 0),
+    comments: extra.comments ?? makeComments('neutral', rolled.commentCount > 0 ? 2 : 0, { kind: extra.kind ?? creator.postKind, at, trendTag: extra.trendTag, ad: extra.tags?.includes('ad') }),
     ...extra,
   };
   const met = state.social.known ?? [];
@@ -134,7 +140,7 @@ export function creatorPost(state: GameState, creatorId: string, rng: Rng, extra
 function rivalPost(state: GameState, rng: Rng): GameState {
   const cue = state.flaunt.rivalCue;
   const copies = cue !== null && rng() < RIVAL_COPIES_TREND;
-  const next = creatorPost(state, rivalFor(state).id, rng, copies ? { trendTag: cue!, caption: `${cue} done properly` } : {});
+  const next = creatorPost(state, rivalFor(state).id, rng, copies ? { trendTag: cue!, caption: tx(`${cue} done properly`, `${cue} versi yang bener`) } : {});
   return { ...next, flaunt: { ...next.flaunt, rivalCue: null } };
 }
 

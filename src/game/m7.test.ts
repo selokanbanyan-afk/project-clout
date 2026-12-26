@@ -199,7 +199,7 @@ describe('After M7 (Dec 15): trends slower, bandwagoning', () => {
   });
 
   it('riding a trend hard adds Outrage from Influencer, more at higher tiers; not before', () => {
-    const band = (fans: number) => assessPost(rider(fans), 'photo', DEFAULT_OPTIONS, { kind: 'auto' }).heat.find((h) => h.label === 'Bandwagoning');
+    const band = (fans: number) => assessPost(rider(fans), 'photo', DEFAULT_OPTIONS, { kind: 'auto' }).heat.find((h) => h.label === 'Jumping on every trend');
     expect(band(20_000)).toBeUndefined(); // Rising
     expect(band(150_000)?.trouble).toBe('Outrage');
     expect(band(150_000)!.points).toBe(BANDWAGON.byTier.Influencer!.heat);

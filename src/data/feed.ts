@@ -4,6 +4,7 @@
 // all placeholder. SAFE TO EXPERIMENT.
 // ─────────────────────────────────────────────────────────────
 
+import { tx } from '../text/language';
 import type { DaySlot } from '../config/gameConfig';
 import type { CommentKind } from './comments';
 
@@ -69,17 +70,17 @@ const c = (author: string, kind: CommentKind, text: string): FeedComment => ({ a
 
 /** The demo's feed on the morning of Day 6 (oldest first). */
 export const DEMO_FEED: FeedPost[] = [
-  { id: 'p-d3-player', shot: { at: 'thrift' }, author: 'player', kind: 'photo', day: 3, slot: 'Morning', caption: 'thrifted the whole fit for $12', trendTag: '#thrift', likes: 96, reach: 'ordinary', comments: [c('@sol.sun', 'fan', 'the thrift gods LOVE you omg'), c('@meh.mike', 'hater', 'looks thrifted. because it is')], earned: { fans: 41, haters: 9 }, actionId: 'photo', pose: 'Hips', tone: 'neutral', engagementSample: 1 },
-  { id: 'h-d4-micro', author: 'player', kind: 'headline', day: 4, slot: 'Evening', caption: '1K followers! Thank you! 🎉', likes: 310, reach: 'popular', comments: [c('@pixie.fan', 'fan', 'DESERVED!! been here since day one'), c('@june.blooms', 'fan', 'welcome to Micro bestie ✨')] },
-  { id: 'p-d4-player', shot: { at: 'street' }, author: 'player', kind: 'photo', day: 4, slot: 'Afternoon', caption: 'city mode on 🏙️', trendTag: '#Y2K', likes: 412, reach: 'popular', comments: [c('@mo.loves', 'fan', 'THE CLIPS. i\'m screaming'), c('@ratio.king', 'hater', 'who asked')], earned: { fans: 88, haters: 30 }, actionId: 'photo', pose: 'Phone', tone: 'spicy', stillTrending: true, engagementSample: 1.35 },
-  { id: 'p-d5-player', shot: { at: 'home' }, author: 'player', kind: 'video', day: 5, slot: 'Morning', caption: '3 ways to wear one skirt', trendTag: '#Y2K', likes: 160, views: 1_900, reach: 'ordinary', comments: [c('@kit.kat', 'fan', 'way 2 is the one no debate'), c('@grow.fast99', 'bot', 'Nice Post!! Gain 10K Real Followers check bio 🔥🔥')], earned: { fans: 55, haters: 14 }, actionId: 'short-video', tone: 'wholesome', engagementSample: 0.95 },
-  { id: 'f-d5-sasha', shot: { at: 'boutique' }, author: 'sasha', kind: 'photo', day: 5, slot: 'Evening', caption: 'the fitting room has never seen this much heat 🔥 stay mad', trendTag: '#Y2K', likes: 2_300, reach: 'ordinary', comments: [c('@sasha.stan', 'fan', 'QUEEN. no notes'), c('@side.eye', 'hater', "wait isn't that @maya.makes's skirt?? 👀")] },
-  { id: 'f-d5-lena', shot: { at: 'gym' }, author: 'lena', kind: 'photo', day: 5, slot: 'Evening', caption: '5am club, day 300', likes: 1_400, reach: 'ordinary', comments: [c('@gym.rat', 'fan', 'how is 5am a real time. respect tho')] },
-  { id: 't-d6', author: 'flaunt', kind: 'trend', day: 6, slot: 'Morning', caption: 'Trending today in Fashion', trendTag: '#Y2K', likes: 0, reach: 'ordinary', comments: [] },
-  { id: 'o-d6-threadbare', author: 'threadbare', kind: 'offer', day: 6, slot: 'Morning', caption: 'ThreadBare is looking for creators in the trending style. Gifted pieces for the right fit.', likes: 820, reach: 'ordinary', comments: [], offerId: 'threadbare-gift' },
-  { id: 'f-d6-rio', shot: { at: 'home' }, author: 'rio', kind: 'photo', day: 6, slot: 'Morning', caption: 'painted a mural of my cat. the cat is unimpressed', likes: 930, reach: 'ordinary', comments: [c('@art.lover', 'fan', 'the cat\'s face 😭 the critic we need')] },
-  { id: 'o-d6-sunny', author: 'sunny-soda', kind: 'offer', day: 6, slot: 'Morning', caption: 'Sunny Soda is looking for Wholesome creators! ☀️', likes: 1_100, reach: 'ordinary', comments: [], offerId: 'sunny-gift' },
-  { id: 'f-d6-priya', shot: { at: 'home' }, author: 'priya', kind: 'photo', day: 6, slot: 'Morning', caption: 'hand-painted these jeans over the weekend', trendTag: '#Y2K', likes: 610, reach: 'ordinary', comments: [c('@slow.fash', 'fan', 'tutorial PLEASE i\'m begging')] },
+  { id: 'p-d3-player', shot: { at: 'thrift' }, author: 'player', kind: 'photo', day: 3, slot: 'Morning', caption: tx('thrifted the whole fit for $12', 'satu badan hasil thrifting, modal cepek'), trendTag: '#thrift', likes: 96, reach: 'ordinary', comments: [c('@sol.sun', 'fan', tx('the thrift gods LOVE you omg', 'dewa thrifting sayang banget sama lo')), c('@meh.mike', 'hater', tx('looks thrifted. because it is', 'keliatan bekas. ya emang bekas'))], earned: { fans: 41, haters: 9 }, actionId: 'photo', pose: 'Hips', tone: 'neutral', engagementSample: 1 },
+  { id: 'h-d4-micro', author: 'player', kind: 'headline', day: 4, slot: 'Evening', caption: tx('1K followers! Thank you! 🎉', '1K followers! Makasih semuanya! 🎉'), likes: 310, reach: 'popular', comments: [c('@pixie.fan', 'fan', tx('DESERVED!! been here since day one', 'PANTES!! gue di sini dari hari pertama')), c('@june.blooms', 'fan', tx('welcome to Micro bestie ✨', 'selamat datang di Mikro bestie ✨'))] },
+  { id: 'p-d4-player', shot: { at: 'street' }, author: 'player', kind: 'photo', day: 4, slot: 'Afternoon', caption: tx('city mode on 🏙️', 'mode anak kota 🏙️'), trendTag: '#Y2K', likes: 412, reach: 'popular', comments: [c('@mo.loves', 'fan', tx('THE HAIR CLIPS. i\'m screaming', 'JEPIT RAMBUTNYA. teriak gue')), c('@ratio.king', 'hater', tx('who asked', 'siapa yang nanya'))], earned: { fans: 88, haters: 30 }, actionId: 'photo', pose: 'Phone', tone: 'spicy', stillTrending: true, engagementSample: 1.35 },
+  { id: 'p-d5-player', shot: { at: 'home' }, author: 'player', kind: 'video', day: 5, slot: 'Morning', caption: tx('3 ways to wear one skirt', '3 cara pake satu rok'), trendTag: '#Y2K', likes: 160, views: 1_900, reach: 'ordinary', comments: [c('@kit.kat', 'fan', tx('way 2. no debate', 'cara 2. nggak pake debat')), c('@grow.fast99', 'bot', tx('Nice Post!! Gain 10K Real Followers check bio 🔥🔥', 'Postingan bagus kak!! 10K followers aktif murah cek bio 🔥🔥'))], earned: { fans: 55, haters: 14 }, actionId: 'short-video', tone: 'wholesome', engagementSample: 0.95 },
+  { id: 'f-d5-sasha', shot: { at: 'boutique' }, author: 'sasha', kind: 'photo', day: 5, slot: 'Evening', caption: tx('the fitting room needs a minute after me 🔥 stay mad', 'kamar pasnya butuh istirahat abis gue pake 🔥 iri bilang'), trendTag: '#Y2K', likes: 2_300, reach: 'ordinary', comments: [c('@sasha.stan', 'fan', tx('QUEEN. as always', 'RATU. kayak biasa')), c('@side.eye', 'hater', tx('wait isn\'t that @maya.makes\'s skirt?? 👀', 'bentar itu bukannya rok @maya.makes?? 👀'))] },
+  { id: 'f-d5-lena', shot: { at: 'gym' }, author: 'lena', kind: 'photo', day: 5, slot: 'Evening', caption: tx('5am club, day 300', 'klub jam 5 pagi, hari ke-300'), likes: 1_400, reach: 'ordinary', comments: [c('@gym.rat', 'fan', tx('i didn\'t know 5am was a real time', 'baru tau jam 5 pagi itu beneran ada'))] },
+  { id: 't-d6', author: 'flaunt', kind: 'trend', day: 6, slot: 'Morning', caption: tx('Trending today in Fashion', 'Trending hari ini di Fashion'), trendTag: '#Y2K', likes: 0, reach: 'ordinary', comments: [] },
+  { id: 'o-d6-threadbare', author: 'threadbare', kind: 'offer', day: 6, slot: 'Morning', caption: tx('Got the trending style? ThreadBare is sending free pieces to creators who wear it well.', 'Punya gaya yang lagi tren? ThreadBare bagi-bagi baju gratis buat kreator yang cocok.'), likes: 820, reach: 'ordinary', comments: [], offerId: 'threadbare-gift' },
+  { id: 'f-d6-rio', shot: { at: 'home' }, author: 'rio', kind: 'photo', day: 6, slot: 'Morning', caption: tx('painted a mural of my cat. she walked past it', 'ngelukis mural kucing gue. dilewatin doang sama dia'), likes: 930, reach: 'ordinary', comments: [c('@art.lover', 'fan', tx('the cat\'s face 😭 she knows what she wants', 'muka kucingnya 😭 seleranya tinggi'))] },
+  { id: 'o-d6-sunny', author: 'sunny-soda', kind: 'offer', day: 6, slot: 'Morning', caption: tx('Sunny Soda wants creators who make people smile! ☀️ Is that you?', 'Sunny Soda cari kreator yang bikin orang senyum! ☀️ Kamu, ya?'), likes: 1_100, reach: 'ordinary', comments: [], offerId: 'sunny-gift' },
+  { id: 'f-d6-priya', shot: { at: 'home' }, author: 'priya', kind: 'photo', day: 6, slot: 'Morning', caption: tx('painted these jeans all weekend. my back is gone', 'ngelukis jeans ini dari sabtu. punggung gue udah nggak ada'), trendTag: '#Y2K', likes: 610, reach: 'ordinary', comments: [c('@slow.fash', 'fan', tx('tutorial PLEASE i\'m begging', 'tutorial DONG kak, mohon'))] },
 ];
 
 /**
@@ -90,27 +91,27 @@ export const DEMO_FEED: FeedPost[] = [
 export const STORY_FEED: FeedPost[] = [
   {
     id: 'story-royale', author: 'royale', kind: 'video', day: 1, slot: 'Morning', cinema: 'content',
-    caption: 'Unbothered by the dirt stain that climbed on board... 🥂✨',
+    caption: tx('A little champagne never hurt anyone. Except one person. 🥂✨', 'A little champagne never hurt anyone. Eh, ada satu orang sih. 🥂✨'),
     likes: 6_100_000, views: 31_000_000, reach: 'mega', commentCount: 84_000,
     comments: [
-      c('@royale.updates', 'fan', 'MOTHER IS MOTHERING 🥂'),
-      c('@glossy.gwen', 'fan', 'not one drop on the sunnies. icon behaviour'),
-      c('@side.eye', 'hater', '"dirt stain" is crazy work 💀 they were literally working'),
-      c('@just.vibes', 'fan', 'the way royale just said CONTENT. unbothered. moisturised. thriving.'),
-      c('@crypto.cat', 'bot', 'great post! dm for collab $$$'),
+      c('@royale.updates', 'fan', tx('MOTHER IS MOTHERING 🥂', 'IBU NEGARA NGGAK ADA LAWAN 🥂')),
+      c('@glossy.gwen', 'fan', tx('not one drop on the sunglasses. how', 'kacamatanya nggak kena setetes pun. kok bisa')),
+      c('@side.eye', 'hater', tx('"except one person" they could have DIED 💀', '"ada satu orang" itu orang bisa MATI lho 💀')),
+      c('@just.vibes', 'fan', tx('the way royale just went CONTENT. i\'d have cried', 'royale langsung bilang KONTEN. gue mah udah nangis')),
+      c('@crypto.cat', 'bot', tx('great post! dm for collab $$$', 'Halo kak, minat kerja sama? DM ya $$$')),
     ],
   },
   {
     id: 'story-sasha', author: 'sasha', kind: 'video', day: 1, slot: 'Morning', cinema: 'yeet',
-    caption: 'yacht waiter gets YEETED 💀💀',
+    caption: tx('yacht waiter gets YEETED 💀', 'pelayan yacht DILEMPAR ke laut 💀'),
     likes: 2_400_000, views: 40_000_000, reach: 'mega', commentCount: 51_000,
     comments: [
-      c('@lmaooo.dot', 'fan', 'LMFAOOO what an idiot!'),
-      c('@notyourbestie', 'fan', 'the way they just LAUNCHED 😭😭😭'),
-      c('@kev.irl', 'fan', 'bro thought it was the main character for 0.2 seconds'),
-      c('@softgirl.era', 'hater', 'ok this is kinda mean… is the waiter ok??'),
-      c('@sasha.stan', 'fan', 'sasha ALWAYS in the right place at the right time fr'),
-      c('@grow.fast99', 'bot', 'Wow amazing content!! Check my bio for 10K followers 🔥'),
+      c('@lmaooo.dot', 'fan', tx('LMFAOOO what an idiot', 'WKWKWK tolol banget')),
+      c('@notyourbestie', 'fan', tx('they got LAUNCHED 😭😭😭', 'TERBANG dong 😭😭😭')),
+      c('@kev.irl', 'fan', tx('who brings that many glasses at once', 'siapa coba bawa gelas sebanyak itu sekaligus')),
+      c('@softgirl.era', 'hater', tx('ok but is the waiter alright?? nobody\'s asking', 'tapi pelayannya nggak apa-apa kan?? kok nggak ada yang nanya')),
+      c('@sasha.stan', 'fan', tx('sasha is ALWAYS in the right place', 'sasha SELALU ada di tempat yang tepat')),
+      c('@grow.fast99', 'bot', tx('Wow amazing content!! Check my bio for 10K followers 🔥', 'Kontennya mantap!! 10K followers cek bio aku 🔥')),
     ],
   },
 ];

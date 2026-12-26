@@ -17,6 +17,7 @@ import { SavesSection } from './SavesSection';
 import { LanguageControl } from './LanguageControl';
 import { MotionControl } from './MotionControl';
 import { THEMES, useUiSettings } from '../../app/uiSettings';
+import { tx } from '../../text/language';
 
 export function SettingsPanel({ onOpen }: PanelProps) {
   const state = useGameState();
@@ -32,14 +33,14 @@ export function SettingsPanel({ onOpen }: PanelProps) {
         <LanguageControl />
       </section>
 
-      <section className="settings-row" aria-label="Appearance">
-        <h3 className="settings-row__title">Appearance</h3>
-        <p className="settings-row__note">Theme: {THEMES.find((t) => t.id === ui.theme)?.name}. All ten themes are open.</p>
-        <div><Button variant="secondary" onClick={() => onOpen({ id: 'appearance' })}>Open Appearance</Button></div>
+      <section className="settings-row" aria-label={tx('Appearance', 'Tampilan')}>
+        <h3 className="settings-row__title">{tx('Appearance', 'Tampilan')}</h3>
+        <p className="settings-row__note">{tx('Theme', 'Tema')}: {THEMES.find((t) => t.id === ui.theme)?.name}</p>
+        <div><Button variant="secondary" onClick={() => onOpen({ id: 'appearance' })}>{tx('Open Appearance', 'Buka Tampilan')}</Button></div>
       </section>
 
-      <section className="settings-row" aria-label="Background motion">
-        <h3 className="settings-row__title">Background motion</h3>
+      <section className="settings-row" aria-label={tx('Background motion', 'Gerakan latar')}>
+        <h3 className="settings-row__title">{tx('Background motion', 'Gerakan latar')}</h3>
         <MotionControl />
       </section>
 

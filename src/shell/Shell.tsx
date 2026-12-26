@@ -26,11 +26,14 @@ import { Avatar } from '../components/Avatar';
 import { Icon, type IconName } from '../components/Icon';
 import { DAYS_PER_SEASON, HEAT_BANDS, HEAT_MAX, TROUBLE_TYPES } from '../config/gameConfig';
 import { findHome } from '../data/homes';
+import { nicheLabel } from '../data/niches';
 import { calendar, getFollowers, getHeat, getHeatBand, getTier, haterShare, tierFor, tierProgress } from '../game/selectors';
 import type { GameState } from '../game/types';
 import { formatCompact, formatMoney, formatMoneyChange, formatNumber, formatPercent } from '../utils/format';
 import { dueTonight, livingCostsToday } from './cashLedger';
 import { useChangeFeedback, type Chip } from './useChangeFeedback';
+import { tx } from '../text/language';
+import { term } from '../text/terms';
 
 type Open = (request: PanelRequest | null) => void;
 export type WellId = 'followers' | 'cash' | 'heat';
@@ -51,23 +54,23 @@ export function BrowserBar({ request, onOpen }: { request: PanelRequest | null; 
   // The creator makes a new account: no handle yet (the old game's would show), so the address is the sign-up page.
   const signUp = request?.id === 'creator';
   const handle = state.player.handle.replace(/^@/, '');
-  const path = signUp ? 'sign up' : [handle, `${place}${detail ? ` · ${detail}` : ''}`].filter(Boolean).join(' / ');
+  const path = signUp ? tx('sign up', 'daftar') : [handle, `${place}${detail ? ` · ${detail}` : ''}`].filter(Boolean).join(' / ');
   const toggle = (id: 'appearance' | 'settings') => onOpen(request?.id === id ? null : { id });
 
   return (
     <header className="bar">
       <span className="logo">Clout Tycoon</span>
-      <span className="url" aria-label={`Address: ${signUp ? 'sign up' : `${place}${detail ? `, ${detail}` : ''}`}`}>
+      <span className="url" aria-label={`${tx('Address', 'Alamat')}: ${signUp ? tx('sign up', 'daftar') : `${place}${detail ? `, ${detail}` : ''}`}`}>
         <b>flaunt.net</b>
         <span className="mu">/ {path}</span>
       </span>
       <button type="button" className={`tool th ${request?.id === 'appearance' ? 'on' : ''}`} aria-pressed={request?.id === 'appearance'} onClick={() => toggle('appearance')}>
         <span className="knob"><span className="sw" /></span>
-        <span className="tl">Theme</span>
+        <span className="tl">{tx('Theme', 'Tema')}</span>
       </button>
       <button type="button" className={`tool ${request?.id === 'settings' ? 'on' : ''}`} aria-pressed={request?.id === 'settings'} onClick={() => toggle('settings')}>
         <span className="knob"><Icon name="settings" size={16} /></span>
-        <span className="tl">Settings</span>
+        <span className="tl">{tx('Settings', 'Pengaturan')}</span>
       </button>
     </header>
   );
@@ -105,13 +108,13 @@ function FollowersWell(props: WellProps) {
   const { shown, chip, ring } = useChangeFeedback(followers, tierFor);
   const progress = tierProgress(player);
   return (
-    <button data-tut="status.followers" className={`well big ${ring ? `hit ${ring}` : ''}`} {...wellButton('followers', props, `Followers ${formatNumber(followers)}. Show the detail`)}>
+    <button data-tut="status.followers" className={`well big ${ring ? `hit ${ring}` : ''}`} {...wellButton('followers', props, `Followers ${formatNumber(followers)}. ${tx('Show the detail', 'Lihat rinciannya')}`)}>
       <WellIcon name="followers" big />
-      <span className="cap">Followers</span>
+      <span className="cap">{tx('Followers', 'Followers')}</span>
       <span className="val num">{formatCompact(shown)}<Delta chip={chip} /></span>
       <span className="sub">
         <span className="meter"><i style={{ width: `${Math.round((progress.next ? progress.fraction : 1) * 100)}%` }} /></span>
-        {progress.next ? `${formatNumber(progress.needed)} to ${progress.next}` : 'Top tier'}
+        {progress.next ? `${formatNumber(progress.needed)} ${tx('to', 'lagi ke')} ${term(progress.next)}` : tx('Top tier', 'Tier tertinggi')}
       </span>
     </button>
   );
@@ -124,12 +127,12 @@ function CashWell(props: WellProps) {
   const inDebt = player.debt.since !== null || player.money < 0;
   const due = dueTonight(state).total;
   return (
-    <button className={`well big ${inDebt ? 'warn' : ''} ${ring ? `hit ${ring}` : ''}`} {...wellButton('cash', props, `Cash ${formatMoney(player.money)}. Show the detail`)}>
+    <button className={`well big ${inDebt ? 'warn' : ''} ${ring ? `hit ${ring}` : ''}`} {...wellButton('cash', props, `${tx(tx('Cash', 'Uang'), 'Uang')} ${formatMoney(player.money)}. ${tx('Show the detail', 'Lihat rinciannya')}`)}>
       <WellIcon name="money" big />
-      <span className="cap">Cash</span>
+      <span className="cap">{tx('Cash', 'Uang')}</span>
       <span className="val num">{shown < 0 ? `−$${formatCompact(-shown)}` : `$${formatCompact(shown)}`}<Delta chip={chip} money /></span>
       <span className="sub">
-        {inDebt ? `In debt${player.debt.since !== null ? ` · day ${player.day - player.debt.since}` : ''}` : due > 0 ? <span>{formatMoney(due)} <span className="w-opt">living </span>costs due tonight</span> : 'Tonight’s costs are paid'}
+        {inDebt ? `${tx('In debt', 'Berutang')}${player.debt.since !== null ? ` · ${tx('day', 'hari')} ${player.day - player.debt.since}` : ''}` : due > 0 ? <span>{tx('Due tonight:', 'Biaya malam ini:')} {formatMoney(due)}</span> : tx('Tonight\'s costs are paid', 'Biaya malam ini lunas')}
       </span>
     </button>
   );
@@ -141,16 +144,16 @@ function HeatWell(props: WellProps) {
   const heat = getHeat(player);
   const index = HEAT_BANDS.findIndex((b) => b.name === band);
   return (
-    <button className="well mid" {...wellButton('heat', props, `Heat ${band}. Show the detail`)}>
+    <button className="well mid" {...wellButton('heat', props, `Heat: ${term(band)}. ${tx('Show the detail', 'Lihat rinciannya')}`)}>
       <WellIcon name="heat" />
-      <span className="cap">Heat</span>
-      <span className="val num">{band}</span>
+      <span className="cap">{tx('Heat', 'Heat')}</span>
+      <span className="val num">{term(band)}</span>
       <span className="sub">
-        <span className="heat" role="meter" aria-valuemin={0} aria-valuemax={HEAT_MAX} aria-valuenow={heat} aria-label={`Heat ${band}`}>
+        <span className="heat" role="meter" aria-valuemin={0} aria-valuemax={HEAT_MAX} aria-valuenow={heat} aria-label={`Heat: ${term(band)}`}>
           {HEAT_BANDS.map((b, i) => <i key={b.name} className={i === index ? 'on' : ''} />)}
           <u style={{ left: `${Math.min(98, (heat / HEAT_MAX) * 100)}%` }} />
         </span>
-        <span className="t">band {index + 1} of {HEAT_BANDS.length}</span>
+        <span className="t">{index + 1} / {HEAT_BANDS.length}</span>
       </span>
     </button>
   );
@@ -160,13 +163,13 @@ function DayWell() {
   const { player } = useGameState();
   const date = calendar(player.day);
   return (
-    <div className="well min" title={`${date.label} · week day ${date.dayOfWeek} of 7`}>
+    <div className="well min" title={`${term(date.season)} ${date.dayOfSeason}, ${tx('year', 'tahun')} ${date.year} · ${tx(`day ${date.dayOfWeek} of the week`, `hari ke-${date.dayOfWeek} minggu ini`)}`}>
       <WellIcon name="calendar" />
-      <span className="cap"><span className="lg">{date.season} · Year {date.year}</span><span className="sh">{date.season}</span></span>
-      <span className="val num"><span className="lcd">DAY {player.day}</span></span>
+      <span className="cap"><span className="lg">{term(date.season)} · {tx('Year', 'Tahun')} {date.year}</span><span className="sh">{term(date.season)}</span></span>
+      <span className="val num"><span className="lcd">{tx('DAY', 'HARI')} {player.day}</span></span>
       <span className="sub">
         <span className="meter"><i style={{ width: `${Math.round(date.seasonFraction * 100)}%` }} /></span>
-        {date.dayOfSeason} of {DAYS_PER_SEASON}
+        {date.dayOfSeason} / {DAYS_PER_SEASON}
       </span>
     </div>
   );
@@ -186,12 +189,12 @@ function PopoverBody({ id, go }: { id: WellId; go: (r: PanelRequest) => void }) 
     const share = haterShare(player);
     return (
       <>
-        <h3><Icon name="followers" size={16} /> Followers {formatNumber(getFollowers(player))}</h3>
+        <h3><Icon name="followers" size={16} /> {tx('Followers', 'Followers')} {formatNumber(getFollowers(player))}</h3>
         <div className="popr"><span>Fans {formatNumber(player.fans)} · Haters {formatNumber(player.haters)}</span><span className="mu">{formatPercent(share)} haters</span></div>
         <span className="meter split" style={{ flex: 'none' }}><i className="f" style={{ width: `${(1 - share) * 100}%` }} /><i className="h" style={{ width: `${share * 100}%` }} /></span>
-        {p.next ? <div><b className="num">{formatNumber(p.needed)}</b> to {p.next}</div> : <div><b>Top tier</b></div>}
+        {p.next ? <div><b className="num">{formatNumber(p.needed)}</b> {tx('to', 'lagi ke')} {term(p.next)}</div> : <div><b>{tx('Top tier', 'Tier tertinggi')}</b></div>}
         <span className="meter" style={{ flex: 'none' }}><i style={{ width: `${Math.round((p.next ? p.fraction : 1) * 100)}%` }} /></span>
-        <button type="button" className="link" onClick={() => go({ id: 'flaunt', tab: 'stats' })}>Open stats in Flaunt</button>
+        <button type="button" className="link" onClick={() => go({ id: 'flaunt', tab: 'stats' })}>{tx('See your stats in Flaunt', 'Lihat statistik di Flaunt')}</button>
       </>
     );
   }
@@ -200,21 +203,21 @@ function PopoverBody({ id, go }: { id: WellId; go: (r: PanelRequest) => void }) 
     const due = dueTonight(state);
     return (
       <>
-        <h3><Icon name="money" size={16} /> Cash {formatMoney(player.money)}</h3>
-        <PopRow label="Start of day" value={formatMoney(day.start.money)} />
-        <PopRow label="Today so far" value={formatMoneyChange(player.money - day.start.money)} />
-        <PopRow label="Living costs" value={`${formatMoney(living.paid)} of ${formatMoney(living.total)}`} />
-        <PopRow label="Still due tonight" value={formatMoney(due.total)} />
-        <button type="button" className="link" onClick={() => go({ id: 'cash' })}>See the breakdown</button>
+        <h3><Icon name="money" size={16} /> {tx(tx('Cash', 'Uang'), 'Uang')} {formatMoney(player.money)}</h3>
+        <PopRow label={tx('Start of day', 'Awal hari')} value={formatMoney(day.start.money)} />
+        <PopRow label={tx('Today so far', 'Hari ini')} value={formatMoneyChange(player.money - day.start.money)} />
+        <PopRow label={tx('Living costs', 'Biaya hidup')} value={`${formatMoney(living.paid)} / ${formatMoney(living.total)}`} />
+        <PopRow label={tx('Still due tonight', 'Sisa malam ini')} value={formatMoney(due.total)} />
+        <button type="button" className="link" onClick={() => go({ id: 'cash' })}>{tx('See the breakdown', 'Lihat rinciannya')}</button>
       </>
     );
   }
   return (
     <>
-      <h3><Icon name="heat" size={16} /> Heat · {getHeatBand(player)}</h3>
-      <PopRow label="Total" value={formatNumber(getHeat(player))} />
-      {TROUBLE_TYPES.map((t) => <PopRow key={t} label={t} value={formatNumber(player.trouble[t])} />)}
-      <div className="mu">Moderate tonight to cool it.</div>
+      <h3><Icon name="heat" size={16} /> Heat · {term(getHeatBand(player))}</h3>
+      <PopRow label={tx('Total', 'Total')} value={formatNumber(getHeat(player))} />
+      {TROUBLE_TYPES.map((t) => <PopRow key={t} label={term(t)} value={formatNumber(player.trouble[t])} />)}
+      <div className="mu">{tx('Moderate your comments tonight to bring it down.', 'Moderasi komentarmu malam ini supaya turun.')}</div>
     </>
   );
 }
@@ -245,7 +248,7 @@ function Popover({ id, hud, onOpen, close }: { id: WellId; hud: HTMLElement | nu
     return () => { window.removeEventListener('keydown', onKey, true); window.removeEventListener('pointerdown', onDown); };
   }, [close, id]);
   return (
-    <div ref={ref} className="pop" role="dialog" aria-label={`${id} detail`} style={place}>
+    <div ref={ref} className="pop" role="dialog" aria-label={{ followers: tx('Followers', 'Followers'), cash: tx(tx('Cash', 'Uang'), 'Uang'), heat: tx('Heat', 'Heat') }[id]} style={place}>
       <PopoverBody id={id} go={(r) => { close(); onOpen(r); }} />
     </div>
   );
@@ -264,10 +267,10 @@ export function Hud({ request, onOpen, menuOpen, onMenu }: { request: PanelReque
   return (
     <>
       <section className="hud" ref={hud}>
-        <button type="button" className="badge" onClick={() => onOpen({ id: 'profile' })} aria-label={`Open profile: ${player.handle}`}>
+        <button type="button" className="badge" onClick={() => onOpen({ id: 'profile' })} aria-label={`${tx('Open profile', 'Buka profil')}: ${player.handle}`}>
           <span className="av"><Avatar avatar={player.avatar} size="fill" /></span>
-          <span className="who"><b>{player.handle}</b><span><span className="chip tier">{getTier(player)}</span>{player.niche}</span></span>
-          <span className="more">Profile</span>
+          <span className="who"><b>{player.handle}</b><span><span className="chip tier">{term(getTier(player))}</span>{nicheLabel(player.niche)}</span></span>
+          <span className="more">{tx('Profile', 'Profil')}</span>
         </button>
         <div className="res">
           <DayWell />
@@ -275,13 +278,13 @@ export function Hud({ request, onOpen, menuOpen, onMenu }: { request: PanelReque
           <CashWell {...wells} />
           <HeatWell {...wells} />
         </div>
-        <button type="button" className="goals" data-tut="status.goals" onClick={() => onOpen(request?.id === 'goals' ? null : { id: 'goals' })} aria-pressed={request?.id === 'goals'} aria-label={`Goals${waiting ? `, ${waiting} message waiting` : ''}`}>
+        <button type="button" className="goals" data-tut="status.goals" onClick={() => onOpen(request?.id === 'goals' ? null : { id: 'goals' })} aria-pressed={request?.id === 'goals'} aria-label={`${tx(tx('Goals', 'Target'), 'Target')}${waiting ? `, ${tx(`${waiting} message waiting`, `${waiting} pesan menunggu`)}` : ''}`}>
           <Icon name="trophy" size={16} />
-          <span className="gl">Goals</span>
-          {waiting > 0 && <span className="rdy">{waiting} message</span>}
+          <span className="gl">{tx('Goals', 'Target')}</span>
+          {waiting > 0 && <span className="rdy">{waiting} {tx('message', 'pesan')}</span>}
         </button>
         <button type="button" className="menu" aria-haspopup="dialog" aria-expanded={menuOpen} onClick={onMenu}>
-          <i />Menu{waiting > 0 && <span className="dotg" aria-label="A goal message is waiting" />}
+          <i />{tx(tx('Menu', 'Menu'), tx('Menu', 'Menu'))}{waiting > 0 && <span className="dotg" aria-label={tx('A creator\'s request is waiting', 'Ada permintaan kreator menunggu')} />}
         </button>
       </section>
       {open && <Popover id={open} hud={hud.current} onOpen={onOpen} close={() => setOpen(null)} />}
@@ -307,35 +310,35 @@ export function MenuSheet({ onOpen, close }: { onOpen: Open; close: () => void }
   const motion = MOTION_OPTIONS.find((m) => m.id === ui.motion)?.name;
 
   return (
-    <section className="panel win half menu-sheet" aria-label="Menu">
+    <section className="panel win half menu-sheet" aria-label={tx('Menu', 'Menu')}>
       <header className="wh">
-        <h2>Menu</h2>
-        <button type="button" className="x" onClick={close} aria-label="Close" />
+        <h2>{tx('Menu', 'Menu')}</h2>
+        <button type="button" className="x" onClick={close} aria-label={tx('Close', 'Tutup')} />
       </header>
       <div className="wb" style={{ gap: 6 }}>
         <button type="button" className="mrow" onClick={() => go({ id: 'profile' })}>
           <span className="mav"><Avatar avatar={player.avatar} size="fill" /></span>
-          <span className="grow"><b>{player.handle}</b><small>Profile · {getTier(player)} · {player.niche}</small></span>
+          <span className="grow"><b>{player.handle}</b><small>{tx(tx('Profile', 'Profil'), 'Profil')} · {term(getTier(player))} · {nicheLabel(player.niche)}</small></span>
           <span className="chev">›</span>
         </button>
         <button type="button" className="mrow" data-tut="status.goals" onClick={() => go({ id: 'goals' })}>
           <Icon name="trophy" size={16} />
-          <span className="grow"><b>Goals</b><small>{waiting ? 'A creator sent you a request' : 'Goals, briefs and achievements'}</small></span>
-          {waiting > 0 && <span className="rdy">{waiting} message</span>}
+          <span className="grow"><b>{tx('Goals', 'Target')}</b><small>{waiting ? tx('A creator sent you a request', 'Ada permintaan dari seorang kreator') : tx('Goals, briefs and achievements', 'Target, brief, dan pencapaian')}</small></span>
+          {waiting > 0 && <span className="rdy">{waiting} {tx('message', 'pesan')}</span>}
           <span className="chev">›</span>
         </button>
         <div className="mrow info">
           <Icon name="calendar" size={16} />
-          <span className="grow"><b>Day {player.day} · {date.season}, Year {date.year}</b><small>{date.dayOfSeason} of {DAYS_PER_SEASON} days this season</small></span>
+          <span className="grow"><b>{tx('Day', 'Hari')} {player.day} · {term(date.season)}, {tx('Year', 'Tahun')} {date.year}</b><small>{tx(`Day ${date.dayOfSeason} of ${DAYS_PER_SEASON} this season`, `Hari ke-${date.dayOfSeason} dari ${DAYS_PER_SEASON} musim ini`)}</small></span>
         </div>
         <button type="button" className="mrow" onClick={() => go({ id: 'appearance' })}>
           <span className="msw" />
-          <span className="grow"><b>Appearance</b><small>{theme} · motion {motion}</small></span>
+          <span className="grow"><b>{tx('Appearance', 'Tampilan')}</b><small>{theme} · {tx('motion', 'gerakan')}: {motion}</small></span>
           <span className="chev">›</span>
         </button>
         <button type="button" className="mrow" onClick={() => go({ id: 'settings' })}>
           <Icon name="settings" size={16} />
-          <span className="grow"><b>Settings</b><small>Saves, new game, background motion</small></span>
+          <span className="grow"><b>{tx('Settings', 'Pengaturan')}</b><small>{tx('Saves, new game, language, motion', 'Simpanan, game baru, bahasa, gerakan')}</small></span>
           <span className="chev">›</span>
         </button>
       </div>

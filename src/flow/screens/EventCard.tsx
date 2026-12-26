@@ -23,10 +23,12 @@ import { choiceAvailable, choiceHints, getTier } from '../../game/selectors';
 import type { EventResult } from '../../game/types';
 import { FlowFrame } from '../FlowFrame';
 import './EventCard.css';
+import { tx } from '../../text/language';
+import { term } from '../../text/terms';
 
 type Props = { eventId: string; chosen: number | null; result?: EventResult; onOpen: (r: PanelRequest | null) => void };
 
-const VARIANT_LABEL: Record<EventResult['variant'], string> = { good: 'It went well', bad: 'It went badly', unique: 'Something unexpected' };
+const VARIANT_LABEL: Record<EventResult['variant'], string> = { good: tx('It went well', 'Berjalan lancar'), bad: tx('It went badly', 'Berantakan'), unique: tx('Nobody saw that coming', 'Di luar dugaan') };
 
 export function EventCard({ eventId, chosen, result, onOpen }: Props) {
   const state = useGameState();
@@ -38,16 +40,16 @@ export function EventCard({ eventId, chosen, result, onOpen }: Props) {
   const picked = chosen !== null ? event.choices[chosen] : null;
 
   return (
-    <FlowFrame kicker={`${EVENT_CATEGORY_LABEL[event.category]} event`} title={t(event.title)}>
+    <FlowFrame kicker={tx(`${EVENT_CATEGORY_LABEL[event.category]} event`, `Kejadian · ${EVENT_CATEGORY_LABEL[event.category]}`)} title={t(event.title)}>
       <div className="event__tags">
         <Chip tone="dark">{EVENT_CATEGORY_LABEL[event.category]}</Chip>
-        {event.trouble && <Chip tone="warn">{event.trouble}</Chip>}
-        <span className="small muted">{player.niche} · {getTier(player)}</span>
+        {event.trouble && <Chip tone="warn">{term(event.trouble)}</Chip>}
+        <span className="small muted">{term(player.niche)} · {term(getTier(player))}</span>
       </div>
 
       <div className="cast">
         <span>{t(event.cast)}</span>
-        {!picked && event.expression && <span className="chip" title="Your expression">{event.expression}</span>}
+        {!picked && event.expression && <span className="chip" title={tx('Your expression', 'Ekspresimu')}>{term(event.expression)}</span>}
       </div>
 
       <p>{t(event.story)}</p>
@@ -58,7 +60,7 @@ export function EventCard({ eventId, chosen, result, onOpen }: Props) {
           {event.choices.map((choice, i) => {
             const locked = !choiceAvailable(player, choice);
             if (locked && event.hideLocked) return null;
-            const need = [choice.requires?.join(' / '), choice.heatMin !== undefined ? `Heat ${choice.heatMin}+` : '', choice.heatMax !== undefined ? `Heat under ${choice.heatMax + 1}` : ''].filter(Boolean).join(' · ');
+            const need = [choice.requires?.map(term).join(' / '), choice.heatMin !== undefined ? `Heat ${choice.heatMin}+` : '', choice.heatMax !== undefined ? tx(`Heat under ${choice.heatMax + 1}`, `Heat di bawah ${choice.heatMax + 1}`) : ''].filter(Boolean).join(' · ');
             return (
               <div key={choice.label} className="choice">
                 <button type="button" className={`btn lg event__choice ${locked ? 'off' : ''}`} disabled={locked} onClick={() => chooseEventOption(i)}>{t(choice.label)}</button>
@@ -76,19 +78,19 @@ export function EventCard({ eventId, chosen, result, onOpen }: Props) {
             {picked.rolled && result && <Chip tone={result.variant === 'bad' ? 'warn' : 'dark'}>? {VARIANT_LABEL[result.variant]}</Chip>}
             <p>{result?.outcome ?? t(picked.outcome)}</p>
             <ChangeList change={result?.change ?? picked.change} />
-            {picked.clearDebt && <p className="small">Balance back to $0.</p>}
+            {picked.clearDebt && <p className="small">{tx('Your debt is gone. You’re back at $0.', 'Utangmu lunas. Saldomu kembali ke $0.')}</p>}
             {(result?.followUp || result?.feedPost) && (
               <span className="row small muted" style={{ gap: 'var(--space-3)' }}>
-                {result?.followUp && <span title="Something will follow">↻ To be continued</span>}
-                {result?.feedPost && <span title="Posted to the Flaunt feed"><Icon name="flaunt" size={12} /> In the feed</span>}
+                {result?.followUp && <span title={tx('This isn’t over', 'Ini belum selesai')}>↻ {tx('To be continued', 'Bersambung')}</span>}
+                {result?.feedPost && <span title={tx('Posted to the Flaunt feed', 'Diposting ke feed Flaunt')}><Icon name="flaunt" size={12} /> {tx('In the feed', 'Ada di feed')}</span>}
               </span>
             )}
           </div>
           <div className="row" style={{ gap: 'var(--space-2)', flexWrap: 'wrap' }}>
-            <Button variant="primary" onClick={continueAfterEvent}>Continue</Button>
+            <Button variant="primary" onClick={continueAfterEvent}>{tx('Continue', 'Lanjut')}</Button>
             {result?.opensSpecial && (
               <Button variant="secondary" onClick={() => { continueAfterEvent(); onOpen({ id: 'action', tab: 'special' }); }}>
-                Special actions
+                {tx('Special actions', 'Aksi spesial')}
               </Button>
             )}
           </div>

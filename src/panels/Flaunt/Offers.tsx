@@ -2,6 +2,8 @@
 // terms and Apply; a brand's post in the feed opens the same window, so applying
 // never leaves the feed. The rules are the game's (game/flaunt.ts, selectors.ts).
 
+import { tx } from '../../text/language';
+import { term } from '../../text/terms';
 import { createPortal } from 'react-dom';
 import { Button } from '../../components/Button';
 import { Facts } from '../../components/ItemCard';
@@ -14,26 +16,26 @@ import type { GameState } from '../../game/types';
 import { formatMoney } from '../../utils/format';
 import { Act, Badge, Row } from './Rows';
 
-const STATUS: Record<string, string> = { applied: 'Applied', accepted: 'Accepted', active: 'Running', declined: 'Declined', done: 'Done', missed: 'Missed' };
-const FIT: Record<string, string> = { low: 'Low fit', good: 'Good fit', great: 'Great fit' };
+const STATUS: Record<string, string> = { applied: tx('Applied', 'Terkirim'), accepted: tx('Accepted', 'Diterima'), active: tx('Running', 'Berjalan'), declined: tx('Declined', 'Ditolak'), done: tx('Done', 'Selesai'), missed: tx('Missed', 'Terlewat') };
+const FIT: Record<string, string> = { low: tx('Low fit', 'Kurang cocok'), good: tx('Good fit', 'Cocok'), great: tx('Great fit', 'Cocok banget') };
 
 export const offerStatus = (state: GameState, id: string) => state.flaunt.offers[id]?.status ?? 'open';
 
 /** Why an open offer can't be applied to today, or null. */
 function blocked(state: GameState, o: OfferDef): string | null {
-  if (!hasReachedTier(state.player, o.minTier)) return `Needs ${o.minTier}`;
+  if (!hasReachedTier(state.player, o.minTier)) return `${tx('Needs', 'Butuh')} ${term(o.minTier)}`;
   const paused = state.flaunt.brandPausedUntil[o.brandId] ?? 0;
-  if (paused > state.player.day) return `Paused to Day ${paused}`;
+  if (paused > state.player.day) return `${tx('Paused to Day', 'Jeda sampai Hari')} ${paused}`;
   const pending = OFFERS.filter((x) => x.contract && offerStatus(state, x.id) === 'applied').length;
-  if (o.contract && activeContracts(state).length + pending >= contractSlots(state)) return 'Contracts full';
+  if (o.contract && activeContracts(state).length + pending >= contractSlots(state)) return tx('Contracts full', 'Kontrak penuh');
   return null;
 }
 
-const pays = (state: GameState, o: OfferDef) => (o.contract ? `${formatMoney(contractFee(state, o))} a night` : o.pay ? formatMoney(offerPay(state, o)) : 'Free item');
+const pays = (state: GameState, o: OfferDef) => (o.contract ? `${formatMoney(contractFee(state, o))} ${tx('a night', 'per malam')}` : o.pay ? formatMoney(offerPay(state, o)) : tx('Free item', 'Barang gratis'));
 
 export function offerLabel(state: GameState, id: string): string {
   const s = offerStatus(state, id);
-  return s === 'open' ? 'See offer' : STATUS[s];
+  return s === 'open' ? tx('See offer', 'Lihat tawaran') : STATUS[s];
 }
 
 export function OfferList({ onSee, onMake }: { onSee: (id: string) => void; onMake: () => void }) {
@@ -46,13 +48,13 @@ export function OfferList({ onSee, onMake }: { onSee: (id: string) => void; onMa
         const s = offerStatus(state, o.id);
         const why = s === 'open' ? blocked(state, o) : null;
         const due = s === 'accepted' || s === 'active';
-        const sub = s === 'active' ? `${entry?.progress ?? 0}/${o.contract!.posts} posts · ends Day ${entry?.dueDay}`
-          : s === 'accepted' ? `${o.type} · due Day ${entry?.dueDay}`
-          : `${o.type} · ${pays(state, o)}`;
+        const sub = s === 'active' ? `${entry?.progress ?? 0}/${o.contract!.posts} ${tx('posts · ends Day', 'post · sampai Hari')} ${entry?.dueDay}`
+          : s === 'accepted' ? `${term(o.type)} · ${tx('due Day', 'tenggat Hari')} ${entry?.dueDay}`
+          : `${term(o.type)} · ${pays(state, o)}`;
         return (
           <Row key={o.id} pic={<Badge letter={findBrand(o.brandId)?.name.slice(0, 1)} />} title={findBrand(o.brandId)?.name} sub={sub} tip={FIT[offerFit(state, o)]}
             tone={due ? 'new' : why || (s !== 'open' && s !== 'applied') ? 'quiet' : undefined} onOpen={() => onSee(o.id)}
-            end={due ? <Act kind="main" onClick={onMake}>Make post</Act> : s === 'open' && !why ? <Act onClick={() => onSee(o.id)}>See offer</Act> : <span className="fz-state">{why ?? STATUS[s]}</span>} />
+            end={due ? <Act kind="main" onClick={onMake}>{tx('Make post', 'Bikin post')}</Act> : s === 'open' && !why ? <Act onClick={() => onSee(o.id)}>{tx('See offer', 'Lihat tawaran')}</Act> : <span className="fz-state">{why ?? STATUS[s]}</span>} />
         );
       })}
     </div>
@@ -68,15 +70,15 @@ export function OfferSheet({ id, onClose, onMake }: { id: string; onClose: () =>
   const due = state.flaunt.offers[id]?.dueDay;
   // Drawn over the whole game, like every confirmation, so it isn't squeezed into the phone.
   return createPortal(
-    <Modal title={findBrand(o.brandId)?.name ?? 'Offer'} onClose={onClose}>
+    <Modal title={findBrand(o.brandId)?.name ?? tx('Offer', 'Tawaran')} onClose={onClose}>
       <Facts rows={[
-        ['Offer', o.type], ['You get', o.reward], ...(o.contract || o.pay ? [['Pays', pays(state, o)] as [string, string]] : []),
-        ...(o.contract ? [['Goal', `${o.contract.posts} Brand deal posts in ${o.contract.days} days`] as [string, string]] : []),
-        ['To do', o.requirement], ['Fit', FIT[offerFit(state, o)]],
-        ['Due', due ? `Day ${due}` : o.contract ? `Runs ${o.contract.days} days once accepted` : `${o.dueInDays} days after they accept`],
+        [tx('Offer', 'Tawaran'), term(o.type)], [tx('You get', 'Kamu dapat'), o.reward], ...(o.contract || o.pay ? [[tx('Pays', 'Bayaran'), pays(state, o)] as [string, string]] : []),
+        ...(o.contract ? [[tx('Goal', 'Target'), tx(`${o.contract.posts} Brand deal posts in ${o.contract.days} days`, `${o.contract.posts} post Brand deal dalam ${o.contract.days} hari`)] as [string, string]] : []),
+        [tx('To do', 'Syarat'), o.requirement], [tx('Fit', 'Kecocokan'), FIT[offerFit(state, o)]],
+        [tx('Due', 'Tenggat'), due ? `${tx('Day', 'Hari')} ${due}` : o.contract ? tx(`Runs ${o.contract.days} days once accepted`, `Jalan ${o.contract.days} hari setelah diterima`) : tx(`${o.dueInDays} days after they accept`, `${o.dueInDays} hari setelah diterima`)],
       ]} />
-      {s === 'open' ? <Button disabled={!!why} sub={why ?? 'They answer next Morning'} onClick={() => { applyToOffer(id); onClose(); }}>Apply</Button>
-        : s === 'accepted' || s === 'active' ? <Button onClick={() => { onClose(); onMake(); }}>Make post</Button>
+      {s === 'open' ? <Button disabled={!!why} sub={why ?? tx('They answer next Morning', 'Dijawab besok pagi')} onClick={() => { applyToOffer(id); onClose(); }}>{tx('Apply', 'Ajukan')}</Button>
+        : s === 'accepted' || s === 'active' ? <Button onClick={() => { onClose(); onMake(); }}>{tx('Make post', 'Bikin post')}</Button>
         : <Button variant="secondary" disabled>{STATUS[s]}</Button>}
     </Modal>,
     document.querySelector('.game')!,

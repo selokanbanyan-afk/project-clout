@@ -13,6 +13,7 @@
 // they never shift the rest of the game's random rolls.
 // ─────────────────────────────────────────────────────────────
 
+import { tx } from '../text/language';
 import { REPUTATION_BANDS, type ReputationBand } from '../config/gameConfig';
 import { BAND_SHIFT, FOLLOW_BACK, FOLLOW_REQUEST, MOMENTS_KEPT, SPONTANEOUS_FOLLOW } from '../config/socialConfig';
 import { BFF_UNFOLLOWED, RIVAL_UNFOLLOWED, UNFOLLOW } from '../data/inboxLines';
@@ -116,7 +117,7 @@ export function requestFollowBack(id: string): void {
     if (followRequestState(state, id).kind !== 'available') return state;
     const [lo, hi] = FOLLOW_REQUEST.answerDays;
     const answerDay = state.player.day + lo + Math.floor(rollFor(state.player.day, id, 7) * (hi - lo + 1));
-    return { ...meet(state, [id]), social: { ...state.social, requests: { ...(state.social.requests ?? {}), [id]: { sentDay: state.player.day, answerDay } } }, toast: 'Request sent. They answer within a few days.' };
+    return { ...meet(state, [id]), social: { ...state.social, requests: { ...(state.social.requests ?? {}), [id]: { sentDay: state.player.day, answerDay } } }, toast: tx('Request sent. They answer within a few days.', 'Permintaan terkirim. Dijawab dalam beberapa hari.') };
   });
 }
 
@@ -137,7 +138,7 @@ export function morningNetwork(state: GameState): GameState {
     const request = requests[c.id];
     if (request && 'sentDay' in request && request.answerDay <= day) {
       if (rollFor(day, c.id, 3) < followBackChance(next, c.id) + FOLLOW_REQUEST.bonus) {
-        next = addBond(setFollow(next, c.id, ME, true), c.id, FOLLOW_REQUEST.yesBond, 'Followed you back after you asked');
+        next = addBond(setFollow(next, c.id, ME, true), c.id, FOLLOW_REQUEST.yesBond, tx('Followed you back after you asked', 'Follow balik setelah kamu minta'));
         next = addMoment(next, c.id, 'requestYes');
         delete requests[c.id];
       } else {

@@ -18,6 +18,7 @@
 // Walking needs a floor: it comes with the home scenes (M12-2).
 // ─────────────────────────────────────────────────────────────
 
+import { tx } from '../text/language';
 import { useEffect, useRef, type CSSProperties } from 'react';
 import { rigCharacter, type CharacterLook, type WornPiece } from '../data/character';
 import { CT, FULL_VIEW, HEAD_VIEW, crop, paint, toNeon, type NeonSkeleton, type RigCharacter } from './characterAssets';
@@ -140,5 +141,5 @@ export function CharacterView({ look, wardrobe, activity = { kind: 'idle' }, vie
 
   const [, , w, h] = viewBox;
   const style = scale ? ({ width: `${w * scale}px`, height: `${h * scale}px` } as CSSProperties) : undefined;
-  return <canvas ref={canvas} className={`charview charview--${view} ${className}`} width={w} height={h} style={style} role="img" aria-label={label ?? 'Your character'} data-activity={activity.kind} />;
+  return <canvas ref={canvas} className={`charview charview--${view} ${className}`} width={w} height={h} style={style} role="img" aria-label={label ?? tx('Your character', 'Karaktermu')} data-activity={activity.kind} />;
 }

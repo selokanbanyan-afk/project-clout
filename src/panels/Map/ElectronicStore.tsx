@@ -6,6 +6,8 @@
 // comes. Studio sets go up from STUDIO_SET_MIN_HOME_TIER. Mega Sale Day
 // takes 30% off. Pictures: public/shops/equipment and studio-sets.
 
+import { tx } from '../../text/language';
+import { findLocation } from '../../data/locations';
 import { useState } from 'react';
 import { useGameState } from '../../app/useGameState';
 import { Icon } from '../../components/Icon';
@@ -44,12 +46,12 @@ export function ElectronicStore({ onBack }: { onBack: () => void }) {
         <div className="cs-body">
           <div className="cs-row"><h2>{set.name}</h2><span className="cs-sp" /><span className="cs-num" style={{ fontSize: 18 }}>{money(price(set.price))}</span></div>
           <div className="cs-mu cs-sm">{set.blurb}</div>
-          <Fact label="Film as if you were at" className="cs-flat">{set.standsFor.map((p) => p[0].toUpperCase() + p.slice(1)).join(', ')}</Fact>
-          {!roomy && <div className="cs-row cs-sm"><Icon name="lock" size={16} />Sets go up from the {HOMES[STUDIO_SET_MIN_HOME_TIER - 1]?.name} on</div>}
+          <Fact label={tx('Film as if you were at', 'Rekam seolah-olah kamu di')} className="cs-flat">{set.standsFor.map((p) => findLocation(p).name).join(', ')}</Fact>
+          {!roomy && <div className="cs-row cs-sm"><Icon name="lock" size={16} />{tx(`You need the ${HOMES[STUDIO_SET_MIN_HOME_TIER - 1]?.name} or bigger to put up a set`, `Butuh ${HOMES[STUDIO_SET_MIN_HOME_TIER - 1]?.name} atau lebih besar untuk pasang set`)}</div>}
           <div className="cs-row cs-actions">
             {ownsSet(set.id)
-              ? <Gel onClick={() => putUpStudioSet(up ? null : set.id)} disabled={!roomy}>{up ? 'Take down' : 'Put up'}</Gel>
-              : <Gel onClick={() => buyStudioSet(set.id)} disabled={price(set.price) > state.player.money} price={price(set.price)}>Buy set</Gel>}
+              ? <Gel onClick={() => putUpStudioSet(up ? null : set.id)} disabled={!roomy}>{up ? tx('Take down', 'Turunkan') : tx('Put up', 'Pasang')}</Gel>
+              : <Gel onClick={() => buyStudioSet(set.id)} disabled={price(set.price) > state.player.money} price={price(set.price)}>{tx('Buy set', 'Beli set')}</Gel>}
           </div>
         </div>
       </>
@@ -68,17 +70,17 @@ export function ElectronicStore({ onBack }: { onBack: () => void }) {
         <div className="cs-body">
           <div className="cs-row"><h2>{t.name}</h2><span className="cs-sp" /><span className="cs-num" style={{ fontSize: 18 }}>{money(price(t.price))}</span></div>
           <div className="cs-row">
-            <div className="cs-it cs-cmp"><span><ShopPic path={gearPic(line.id, have)} w={56} h={56} /></span><div className="cs-sm">Now<br /><span className="cs-num" style={{ fontSize: 15 }}>×{EQUIPMENT_QUALITY[have].toFixed(2)}</span></div></div>
+            <div className="cs-it cs-cmp"><span><ShopPic path={gearPic(line.id, have)} w={56} h={56} /></span><div className="cs-sm">{tx('Now', 'Sekarang')}<br /><span className="cs-num" style={{ fontSize: 15 }}>×{EQUIPMENT_QUALITY[have].toFixed(2)}</span></div></div>
             <svg width="22" height="22" viewBox="0 0 16 16" aria-hidden="true" className="cs-gain"><path d="M3 8h9M8 4l4 4-4 4" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" /></svg>
-            <div className="cs-it cs-cmp cs-sel"><span><ShopPic path={gearPic(line.id, pick.tier)} w={56} h={56} /></span><div className="cs-sm">{pick.tier > have ? 'New' : 'This one'}<br /><span className={`cs-num ${pick.tier > have ? 'cs-gain' : ''}`} style={{ fontSize: 15 }}>×{EQUIPMENT_QUALITY[pick.tier].toFixed(2)}</span></div></div>
+            <div className="cs-it cs-cmp cs-sel"><span><ShopPic path={gearPic(line.id, pick.tier)} w={56} h={56} /></span><div className="cs-sm">{pick.tier > have ? tx('New', 'Baru') : tx('This one', 'Yang ini')}<br /><span className={`cs-num ${pick.tier > have ? 'cs-gain' : ''}`} style={{ fontSize: 15 }}>×{EQUIPMENT_QUALITY[pick.tier].toFixed(2)}</span></div></div>
           </div>
           <div className="cs-row">
-            <Fact label="Helps most">{line.helps}</Fact>
-            <Fact label="Upkeep"><b>${t.upkeep}/day</b> <span className="cs-mu cs-sm">now ${cur.upkeep}</span></Fact>
+            <Fact label={tx('Best for', 'Paling cocok')}>{line.helps}</Fact>
+            <Fact label={tx('Upkeep', 'Biaya rawat')}><b>${t.upkeep}{tx('/day', '/hari')}</b> <span className="cs-mu cs-sm">{tx('now', 'kini')} ${cur.upkeep}</span></Fact>
           </div>
           <div className="cs-row cs-actions">
-            {next ? <Gel onClick={() => buyEquipment(line.id)} disabled={price(t.price) > state.player.money} price={price(t.price)}>Upgrade {line.name.toLowerCase()}</Gel>
-              : <Gel onClick={() => undefined} disabled>{pick.tier === have ? 'In use' : pick.tier < have ? 'You have better' : `Buy the ${line.tiers[have + 1].name} first`}</Gel>}
+            {next ? <Gel onClick={() => buyEquipment(line.id)} disabled={price(t.price) > state.player.money} price={price(t.price)}>{tx(`Upgrade ${line.name.toLowerCase()}`, `Tingkatkan ${line.name.toLowerCase()}`)}</Gel>
+              : <Gel onClick={() => undefined} disabled>{pick.tier === have ? tx('In use', 'Dipakai') : pick.tier < have ? tx('You have better', 'Punyamu lebih bagus') : tx(`Buy the ${line.tiers[have + 1].name} first`, `Beli ${line.tiers[have + 1].name} dulu`)}</Gel>}
           </div>
         </div>
       </>
@@ -87,15 +89,15 @@ export function ElectronicStore({ onBack }: { onBack: () => void }) {
 
   return (
     <>
-      <ShopHeader title="Equipment Store" onBack={onBack}>
+      <ShopHeader title={tx('Equipment Store', 'Toko peralatan')} onBack={onBack}>
         <SaleNote store="equipment" />
-        <Glass icon="home">Studio in {home.name}</Glass>
+        <Glass icon="home">{tx(`Studio in ${home.name}`, `Studio di ${home.name}`)}</Glass>
       </ShopHeader>
       <div className="cs-main">
         <div className="cs-win cs-left">{left}</div>
         <div className="cs-win cs-right">
           <div className="cs-body cs-gear">
-            <div className="cs-row cs-gearrow"><div className="cs-lh cs-mu cs-sm">Quality</div>{EQUIPMENT_QUALITY.map((q, i) => <div key={i} className="cs-qh">×{q.toFixed(2)}</div>)}</div>
+            <div className="cs-row cs-gearrow"><div className="cs-lh cs-mu cs-sm">{tx('Quality', 'Kualitas')}</div>{EQUIPMENT_QUALITY.map((q, i) => <div key={i} className="cs-qh">×{q.toFixed(2)}</div>)}</div>
             {EQUIPMENT_LINES.map((l) => (
               <div key={l.id} className="cs-row cs-gearrow">
                 <div className="cs-lh"><h3>{l.name}</h3><span className="cs-mu">{l.helps}</span></div>
@@ -106,9 +108,9 @@ export function ElectronicStore({ onBack }: { onBack: () => void }) {
                       <div className={`cs-pic cs-q${i > 6 ? 4 : i > 5 ? 3 : i > 3 ? 2 : 1}`} style={{ ['--pic' as string]: '56px', opacity: i < have ? 0.55 : 1 }}><ShopPic path={gearPic(l.id, i)} w={80} h={50} /></div>
                       <div className="cs-nm">{q.name}</div>
                       <div className="cs-ft">
-                        {i === have ? <span className="cs-pr cs-inuse"><Icon name="check" size={12} />In use</span>
+                        {i === have ? <span className="cs-pr cs-inuse"><Icon name="check" size={12} />{tx('In use', 'Dipakai')}</span>
                           : i < have ? <span className="cs-pr"><Icon name="check" size={12} /></span>
-                            : <><span className="cs-pr">{money(price(q.price))}</span><span className="cs-mu" style={{ fontSize: 11 }}>${q.upkeep.toLocaleString('en-US')}/day</span></>}
+                            : <><span className="cs-pr">{money(price(q.price))}</span><span className="cs-mu" style={{ fontSize: 11 }}>${q.upkeep.toLocaleString('en-US')}{tx('/day', '/hari')}</span></>}
                       </div>
                     </button>
                   );
@@ -117,13 +119,13 @@ export function ElectronicStore({ onBack }: { onBack: () => void }) {
             ))}
             <div className="cs-rule" />
             <div className="cs-row cs-gearrow">
-              <div className="cs-lh"><h3>Studio sets</h3><span className="cs-mu">Film as if elsewhere</span></div>
+              <div className="cs-lh"><h3>{tx('Studio sets', 'Set studio')}</h3><span className="cs-mu">{tx('Be somewhere else', 'Pura-pura di tempat lain')}</span></div>
               {STUDIO_SETS.map((s) => {
                 const sel = 'set' in pick && pick.set === s.id;
                 return (
                   <button key={s.id} type="button" className={`cs-it cs-setcard ${sel ? 'cs-sel' : ''} ${ownsSet(s.id) ? 'cs-own' : ''}`} aria-pressed={sel} onClick={() => setPick({ set: s.id })}>
                     <span className="cs-setpic"><ShopPic path={setPic(s.id)} w={70} h={56} /></span>
-                    <span><span className="cs-setname">{s.name}</span><span className="cs-pr">{ownsSet(s.id) ? <><Icon name="check" size={12} />{state.owned.setUp === s.id ? 'Up' : 'Owned'}</> : money(price(s.price))}</span></span>
+                    <span><span className="cs-setname">{s.name}</span><span className="cs-pr">{ownsSet(s.id) ? <><Icon name="check" size={12} />{state.owned.setUp === s.id ? tx('Up', 'Terpasang') : tx('Owned', 'Punya')}</> : money(price(s.price))}</span></span>
                   </button>
                 );
               })}

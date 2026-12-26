@@ -15,6 +15,7 @@ import { MOTION_OPTIONS, THEMES, applyTheme, cancelPreview, previewTheme, setMot
 import { useGameState } from '../../app/useGameState';
 import { getFollowers } from '../../game/selectors';
 import { formatCompact } from '../../utils/format';
+import { tx } from '../../text/language';
 
 export function AppearancePanel({ onOpen }: PanelProps) {
   const { theme, preview, motion } = useUiSettings();
@@ -29,13 +30,13 @@ export function AppearancePanel({ onOpen }: PanelProps) {
   // Markup and classes are the design boards' Appearance panel (styles/e2.css).
   return (
     <>
-      <div className="tgrid" role="radiogroup" aria-label="Theme">
+      <div className="tgrid" role="radiogroup" aria-label={tx('Theme', 'Tema')}>
         {THEMES.map((t) => {
           const showing = (preview ?? theme) === t.id;
           return (
             <button key={t.id} type="button" role="radio" aria-checked={showing} className={`tcard thscope ${TH_CLASS[t.id]} ${showing ? 'sel' : ''}`} onClick={() => previewTheme(t.id)}>
               <span className="tprev"><i className="w" /><i className="n">{followers}</i><i className="s" /></span>
-              <span className="nm">{t.name}<span className="pick">{theme === t.id ? 'IN USE' : 'PREVIEW'}</span></span>
+              <span className="nm">{t.name}<span className="pick">{theme === t.id ? tx('IN USE', 'DIPAKAI') : tx('PREVIEW', 'LIHAT')}</span></span>
               <span className="ds">{t.note}</span>
             </button>
           );
@@ -43,8 +44,8 @@ export function AppearancePanel({ onOpen }: PanelProps) {
       </div>
 
       <div className="setrow">
-        <span><b>Background motion</b><br /><span className="mu">{MOTION_OPTIONS.find((m) => m.id === motion)?.note}</span></span>
-        <span className="seg" role="radiogroup" aria-label="Background motion">
+        <span><b>{tx('Background motion', 'Gerakan latar')}</b><br /><span className="mu">{MOTION_OPTIONS.find((m) => m.id === motion)?.note}</span></span>
+        <span className="seg" role="radiogroup" aria-label={tx('Background motion', 'Gerakan latar')}>
           {MOTION_OPTIONS.map((m) => (
             <button key={m.id} type="button" role="radio" aria-checked={motion === m.id} className={`segb ${motion === m.id ? 'on' : ''}`} onClick={() => setMotion(m.id)}>{m.name}</button>
           ))}
@@ -52,10 +53,10 @@ export function AppearancePanel({ onOpen }: PanelProps) {
       </div>
 
       <div className="applybar">
-        <span className="txt">{previewName ? <>Previewing <span className="pvname">{previewName}</span>. Nothing changes until you apply.</> : 'Pick a theme to preview it on the whole screen.'}</span>
-        <button type="button" className="btn sm" onClick={() => { cancelPreview(); onOpen(null); }}>Cancel</button>
+        <span className="txt">{previewName ? <>{tx('Trying', 'Mencoba')} <span className="pvname">{previewName}</span>. {tx('Press Apply to keep it.', 'Tekan Terapkan untuk memakainya.')}</> : tx('Pick a theme to try it on the whole screen.', 'Pilih tema untuk mencobanya di seluruh layar.')}</span>
+        <button type="button" className="btn sm" onClick={() => { cancelPreview(); onOpen(null); }}>{tx('Cancel', 'Batal')}</button>
         {/* Apply becomes the primary only once another theme is previewed. */}
-        <button type="button" className={`btn sm ${preview ? 'pri' : 'off'}`} disabled={!preview} onClick={() => { applyTheme(); onOpen(null); }}>Apply</button>
+        <button type="button" className={`btn sm ${preview ? 'pri' : 'off'}`} disabled={!preview} onClick={() => { applyTheme(); onOpen(null); }}>{tx('Apply', 'Terapkan')}</button>
       </div>
     </>
   );

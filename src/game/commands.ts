@@ -13,6 +13,8 @@
 // Event selection and outcomes are in game/events.ts (Milestone 4).
 // ─────────────────────────────────────────────────────────────
 
+import { tx } from '../text/language';
+import { term } from '../text/terms';
 import { brandPiece } from '../data/clothing';
 import {
   AUTO_REWARD_MULTIPLIER,
@@ -127,7 +129,7 @@ export function askHangout(personId: string, spotId: string, asDate: boolean): v
   const ok = spotState(state, personId, spot, asDate);
   if (!ok.ok) { updateState((s) => ({ ...s, toast: ok.why })); return; }
   if (Math.random() < hangoutDecline(state, personId)) {
-    updateState((s) => ({ ...hangoutRefused(s, personId), toast: 'They answered in your Inbox.' }));
+    updateState((s) => ({ ...hangoutRefused(s, personId), toast: tx('They answered in your Inbox.', 'Mereka udah balas di Inbox.') }));
     return;
   }
   updateState((s) => resolveAction(s, hangoutActionId(spot.id), 'auto', { ...DEFAULT_OPTIONS, withPerson: personId, date: asDate }));
@@ -203,7 +205,7 @@ function resolveAction(state: GameState, actionId: string, mode: ActionMode, opt
 
     if (content.id === 'gifted' && options.offerId) {
       const offer = findOffer(options.offerId);
-      caption = `Thank you ${offer ? offer.brandId : 'brand'}! 💖`;
+      caption = tx(`thank you ${offer ? findBrand(offer.brandId)?.name ?? 'brand' : 'brand'}!! i actually love it 💖`, `makasih ${offer ? findBrand(offer.brandId)?.name ?? 'brand' : 'brand'}!! beneran suka 💖`);
       postTags = ['ad'];
       if (offer?.pay) change = sumChanges(change, { money: Math.round(offerPay(state, offer) * multiplier) });
       next = { ...next, flaunt: { ...next.flaunt, offers: { ...next.flaunt.offers, [options.offerId]: { status: 'done' } } } };
@@ -215,7 +217,7 @@ function resolveAction(state: GameState, actionId: string, mode: ActionMode, opt
     if (content.id === 'brand-deal' && options.offerId && next.flaunt.offers[options.offerId]?.status === 'active') {
       const offer = findOffer(options.offerId);
       const entry = next.flaunt.offers[options.offerId];
-      caption = `#ad ${offer ? findBrand(offer.brandId)?.name ?? 'brand' : 'brand'} partner post`;
+      caption = tx(`they pay me but i'd say it anyway 🫶 #ad ${offer ? findBrand(offer.brandId)?.name ?? '' : ''}`, `dibayar sih, tapi emang bagus 🫶 #ad ${offer ? findBrand(offer.brandId)?.name ?? '' : ''}`);
       postTags = ['ad'];
       const pieceDay = offer && wearsBrandPiece(state, offer.brandId) ? state.player.day : entry.pieceDay;
       next = { ...next, flaunt: { ...next.flaunt, offers: { ...next.flaunt.offers, [options.offerId]: { ...entry, progress: (entry.progress ?? 0) + 1, pieceDay } } } };
@@ -230,21 +232,21 @@ function resolveAction(state: GameState, actionId: string, mode: ActionMode, opt
     if (production > 0) change = sumChanges(change, { money: -production });
     // Sport: a post straight after another post today adds Burnout Heat (its weakness).
     if (state.player.niche === FITNESS_RULES.niche && state.day.log.some((e) => findAction(e.actionId)?.kind === 'content')) {
-      heatEntries = [...heatEntries, { points: FITNESS_RULES.backToBackBurnout, trouble: 'Burnout', label: 'Back-to-back posts (Fitness)' }];
+      heatEntries = [...heatEntries, { points: FITNESS_RULES.backToBackBurnout, trouble: 'Burnout', label: tx('Back-to-back posts (Sport)', 'Posting beruntun (Olahraga)') }];
     }
     // Van Special (Milestone 7): wearing the cheap "designer" bag on camera, a fan may spot the fake.
     if (Object.values(state.wardrobe.equipped).includes('cheap-designer-bag') && seededRng(state.player.day * 131 + state.day.slotIndex * 17 + 7)() < VAN_SPECIAL_EFFECTS.fakeBagChance) {
-      heatEntries = [...heatEntries, { points: VAN_SPECIAL_EFFECTS.fakeBagHeat, trouble: 'Legal', label: 'A fan spotted the fake bag' }];
+      heatEntries = [...heatEntries, { points: VAN_SPECIAL_EFFECTS.fakeBagHeat, trouble: 'Legal', label: tx('A fan spotted the fake bag', 'Ada fans yang sadar tasnya palsu') }];
     }
     // Collab: the partner who accepted in Flaunt is tagged (SD 2.9, 2.15).
     const partner = content.id === 'collab' && state.flaunt.collab && state.flaunt.collab.untilDay >= state.player.day ? findCreator(state.flaunt.collab.creatorId) : undefined;
-    if (partner) caption = `Collab with ${partner.handle} · ${location.name.toLowerCase()}`;
+    if (partner) caption = tx(`finally made something with ${partner.handle} 🫶`, `akhirnya bikin konten bareng ${partner.handle} 🫶`);
     if (content.id === 'unboxing' && next.van.toFilm) {
       // v0.8 (shops package): filmed boxes open with the Van's new rules too.
       next = openFindState({ ...next, van: { ...next.van, toFilm: null } }, next.van.toFilm);
       const found = next.van.lastPull!;
       pull = found;
-      caption = `Unboxing a ${findBoxTier(state.van.toFilm ?? '').name} box: ${found.rarity}!`;
+      caption = tx(`opened a ${findBoxTier(state.van.toFilm ?? '').name} box and got ${found.rarity.toUpperCase()} 😳`, `buka box ${findBoxTier(state.van.toFilm ?? '').name}, dapet yang ${term(found.rarity).toUpperCase()} 😳`);
       tags.push(`box:${found.rarity.toLowerCase()}`);
     }
     const likesShown = Math.round(roll.likesFinal * LIKES_SHOWN_AT_RESULT);
@@ -260,7 +262,7 @@ function resolveAction(state: GameState, actionId: string, mode: ActionMode, opt
       likesFinal: roll.likesFinal,
       views: roll.views,
       reach: roll.reach,
-      comments: makeComments(options.tone, Math.min(4, Math.max(1, roll.comments))),
+      comments: makeComments(options.tone, Math.min(4, Math.max(1, roll.comments)), { player: true, kind: content.views ? 'video' : content.id === 'livestream' ? 'stream' : 'photo', actionId: content.id, at: location.id, trendTag: roll.trend.rides ? roll.trend.tag : undefined, ad: postTags?.includes('ad') }),
       tags: postTags,
       earned: { fans: roll.fans, haters: roll.haters, money: change.money },
       actionId: content.id,
@@ -287,8 +289,8 @@ function resolveAction(state: GameState, actionId: string, mode: ActionMode, opt
     tags = job.tags;
     if (job.postsWork) {
       post = {
-        id: newId('p'), author: 'player', kind: 'work', day: state.player.day, slot: slotName, caption: `${job.name} today 📸`, tags: ['work'],
-        likes: 40, likesFinal: 100, reach: 'ordinary', comments: makeComments('neutral', 2), earned: { fans: change.fans ?? 0, haters: 0, money: change.money }, actionId: job.id,
+        id: newId('p'), author: 'player', kind: 'work', day: state.player.day, slot: slotName, caption: tx(`${job.name} today 📸 my feet hurt`, `${job.name} hari ini 📸 kaki gue pegel`), tags: ['work'],
+        likes: 40, likesFinal: 100, reach: 'ordinary', comments: makeComments('neutral', 2, { player: true, kind: 'work' }), earned: { fans: change.fans ?? 0, haters: 0, money: change.money }, actionId: job.id,
       };
     }
   } else if (action.kind === 'moderation') {
@@ -361,7 +363,7 @@ function resolveAction(state: GameState, actionId: string, mode: ActionMode, opt
       next = likeBacks(next, post.id, defaultRng);
       if (post.trendTag) next = { ...next, flaunt: { ...next.flaunt, rivalCue: post.trendTag } };
       // A collab makes the partner a Friend (SD 2.9; M11: bond).
-      if (post.partner) next = bondAtLeast({ ...next, flaunt: { ...next.flaunt, collab: null } }, post.partner, BOND_SET.collab, 'You collabbed');
+      if (post.partner) next = bondAtLeast({ ...next, flaunt: { ...next.flaunt, collab: null } }, post.partner, BOND_SET.collab, tx('You did a collab', 'Kalian collab bareng'));
     }
     // Engagement is measured from the last 7 days of posts (SD 2.13, D-05).
     if (post.engagementSample !== undefined) next = { ...next, player: { ...next.player, engagement: measureEngagement(next) } };
@@ -374,7 +376,7 @@ function resolveAction(state: GameState, actionId: string, mode: ActionMode, opt
   if (tierAfter !== tierBefore) {
     tierReached = tierAfter;
     next = addToFeed({ ...next, pendingCelebration: tierAfter }, [
-      headlinePost(next, slotName, `${tierAfter} tier reached! Thank you! 🎉`),
+      headlinePost(next, slotName, tx(`${state.player.handle} just reached ${tierAfter}! 🎉`, `${state.player.handle} sekarang ${term(tierAfter)}! 🎉`), true),
     ]);
   }
 
@@ -432,9 +434,9 @@ function afterActionCheck(state: GameState, _heatBefore: number, contentId?: str
 }
 
 /** A headline post about the player (SD 2.11), liked through the shared model. */
-function headlinePost(state: GameState, slot: FeedPost['slot'], caption: string): FeedPost {
+function headlinePost(state: GameState, slot: FeedPost['slot'], caption: string, milestone = false): FeedPost {
   const rolled = rollSidePost(getFollowers(state.player), defaultRng);
-  return { id: newId('h'), author: 'player', kind: 'headline', day: state.player.day, slot, caption, likes: rolled.likes, likesFinal: rolled.likes, reach: rolled.reach, commentCount: rolled.commentCount, comments: makeComments('wholesome', 1) };
+  return { id: newId('h'), author: 'player', kind: 'headline', day: state.player.day, slot, caption, likes: rolled.likes, likesFinal: rolled.likes, reach: rolled.reach, commentCount: rolled.commentCount, comments: makeComments('wholesome', 1, { player: true, milestone }) };
 }
 
 /** Show the highest waiting event (at most one per check point, three a day), or move on. */
@@ -510,16 +512,16 @@ export function applyEventChoice(state: GameState, index: number, rng = defaultR
   if (outcome.followUp) next = book(next, outcome.followUp, outcome.followUpDays ?? 0);
   if (outcome.flag && !next.flags.includes(outcome.flag)) next = { ...next, flags: [...next.flags, outcome.flag] };
   // Siding with the rival makes them a Friend (M11: the player's own rival, Sasha or Simon).
-  if (outcome.flag === 'ally:sasha') next = bondAtLeast(next, rivalPerson(next).id, BOND_SET.ally, 'You ended the feud as allies');
+  if (outcome.flag === 'ally:sasha') next = bondAtLeast(next, rivalPerson(next).id, BOND_SET.ally, tx('You ended the feud as allies', 'Kalian berdamai dan jadi sekutu'));
   if (choice.fanLossShare) next = { ...next, player: { ...next.player, fans: Math.round(next.player.fans * (1 - choice.fanLossShare)) } };
   if (outcome.feedPost) {
     // Outcome posts follow the same rules as any post and carry the choice's mood (SD 2.11).
     const tone = (change.haters ?? 0) > 0 ? 'spicy' : 'wholesome';
     const rolled = rollSidePost(getFollowers(next.player), defaultRng, { tone });
-    next = addToFeed(next, [{ id: newId('e'), author: 'player', kind: 'event', day: next.player.day, slot: DAY_SLOTS[Math.min(next.day.slotIndex, NIGHT_INDEX)], caption: castText(next, outcome.feedPost), likes: rolled.likes, likesFinal: rolled.likes, reach: rolled.reach, commentCount: rolled.commentCount, comments: makeComments(tone, 2), eventId: event.id, tone }]);
+    next = addToFeed(next, [{ id: newId('e'), author: 'player', kind: 'event', day: next.player.day, slot: DAY_SLOTS[Math.min(next.day.slotIndex, NIGHT_INDEX)], caption: castText(next, outcome.feedPost), likes: rolled.likes, likesFinal: rolled.likes, reach: rolled.reach, commentCount: rolled.commentCount, comments: makeComments(tone, 2, { player: true, kind: 'event' }), eventId: event.id, tone }]);
   }
   // A Meltdown or a band change is news (SD 2.11).
-  if (event.id.startsWith('meltdown-')) next = addToFeed(next, [headlinePost(next, DAY_SLOTS[Math.min(next.day.slotIndex, NIGHT_INDEX)], `MELTDOWN: ${castText(next, event.title)}. The internet will remember this (for about a week).`)]);
+  if (event.id.startsWith('meltdown-')) next = addToFeed(next, [headlinePost(next, DAY_SLOTS[Math.min(next.day.slotIndex, NIGHT_INDEX)], tx(`MELTDOWN: ${castText(next, event.title)}. Everyone is talking about it.`, `MELTDOWN: ${castText(next, event.title)}. Semua orang lagi bahas ini.`))]);
   next = statCheck(next, rng);
   const result: EventResult = { variant, outcome: castText(next, outcome.outcome), change, followUp: outcome.followUp, feedPost: Boolean(outcome.feedPost), opensSpecial: outcome.opensSpecial };
   return { ...next, flow: { phase: 'event', eventId: event.id, chosen: index, result } };
@@ -618,13 +620,13 @@ function endOfDay(state: GameState): GameState {
     const staffConverted = staffNight ? Math.round(staffNight.converted * (next.player.niche === FITNESS_RULES.niche ? FITNESS_RULES.conversionMult : 1)) : 0;
     if (staffNight) next = { ...next, player: applyChange(next.player, { heat: -staffNight.cooling, fans: staffConverted - staffNight.misblocked, haters: staffNight.misblocked - staffConverted }) };
     // TM-04: a botched night is reported.
-    if (staffNight?.mistake) next = { ...next, toast: `${staffInRole(next, 'Moderator')?.name ?? 'Your moderator'} botched tonight's moderation: blocked the wrong people (${staffNight.misblocked} fans annoyed).` };
+    if (staffNight?.mistake) next = { ...next, toast: tx(`${staffInRole(next, 'Moderator')?.name ?? 'Your moderator'} blocked the wrong people tonight. ${staffNight.misblocked} fans are annoyed.`, `${staffInRole(next, 'Moderator')?.name ?? 'Moderatormu'} salah blokir orang malam ini. ${staffNight.misblocked} fans kesal.`) };
     // Brand contracts pay every night they run; the goal is checked on the last night (Milestone 5).
     next = settleContracts(next);
     // Van Special (Milestone 7): the cursed hamster wheel, now and then a noise complaint.
     const noisy = Object.values(next.owned.placed).includes('cursed-wheel') && seededRng(next.player.day * 977 + 3)() < VAN_SPECIAL_EFFECTS.wheelChance;
     const fine = noisy ? VAN_SPECIAL_EFFECTS.wheelFine : 0;
-    if (noisy) next = { ...next, toast: `The hamster wheel ran all night. A noise complaint: ${formatMoney(fine)}.` };
+    if (noisy) next = { ...next, toast: tx(`The hamster wheel ran all night. The neighbors complained: ${formatMoney(fine)}.`, `Roda hamsternya muter semalaman. Tetangga komplain: ${formatMoney(fine)}.`) };
     // Daily trouble and the hater tilt come before the night's cooling (SD 3.4, 3.7).
     next = nightTrouble({ ...next, player: applyChange(next.player, { money: -(living + fixed + weekly + tax + fine) }) });
     const quiet = findHome(next.owned.homeId).perk;
@@ -647,7 +649,7 @@ function endOfDay(state: GameState): GameState {
     next = { ...rep.state, day: { ...rep.state.day, reputationDrift: rep.drift } };
     // M11 S3 (S-D8): a fall to Controversial or worse costs Beloved followers and draws Controversial ones.
     if (rep.changed === 'worse') next = bandShiftNetwork(next, bandBefore);
-    if (rep.changed) next = addToFeed(next, [headlinePost(next, 'Night', `${next.player.handle} is now ${next.player.reputationBand}. ${rep.changed === 'worse' ? 'The internet has thoughts.' : 'The internet is softening.'}`)]);
+    if (rep.changed) next = addToFeed(next, [headlinePost(next, 'Night', tx(`${next.player.handle} is now ${next.player.reputationBand}. ${rep.changed === 'worse' ? 'People have opinions.' : 'People are coming around.'}`, `${next.player.handle} sekarang ${term(next.player.reputationBand)}. ${rep.changed === 'worse' ? 'Netizen punya pendapat.' : 'Netizen mulai luluh.'}`))]);
   }
   if (!next.day.endEventShown && next.eventQueue.length > 0 && next.day.eventsToday < MAX_EVENTS_PER_DAY) {
     const [first, ...rest] = sortQueue(next.eventQueue);
@@ -706,13 +708,13 @@ export function settleContracts(state: GameState): GameState {
         const bonus = fee * CONTRACTS.completionBonusDays;
         paid += bonus;
         updated = { ...updated, status: 'done', paid: (updated.paid ?? 0) + bonus };
-        toast = `${findBrand(offer.brandId)?.name ?? 'A brand'} contract complete: ${formatMoney(bonus)} bonus.`;
+        toast = tx(`${findBrand(offer.brandId)?.name ?? 'Brand'} contract complete: ${formatMoney(bonus)} bonus.`, `Kontrak ${findBrand(offer.brandId)?.name ?? 'brand'} selesai: bonus ${formatMoney(bonus)}.`);
       } else {
         const lost = Math.round(player.fans * CONTRACTS.missedFanShare);
         player = { ...player, fans: player.fans - lost };
         pausedUntil = { ...pausedUntil, [offer.brandId]: today + MISSED_OFFER.pauseDays };
         updated = { ...updated, status: 'missed' };
-        toast = `You missed a contract's goal: the pay stops, ${lost} fans left, and the brand paused for a season.`;
+        toast = tx(`You missed a contract goal. The pay stops, ${lost} fans left, and the brand won't work with you for a season.`, `Target kontrak nggak tercapai. Bayaran berhenti, ${lost} fans pergi, dan brand-nya nggak mau kerja sama selama satu musim.`);
       }
     }
     next = { ...next, player, toast, flaunt: { ...next.flaunt, brandPausedUntil: pausedUntil, offers: { ...next.flaunt.offers, [offer.id]: updated } } };
@@ -766,20 +768,20 @@ export function loseAsset(state: GameState): GameState {
   if (kind === 'equipment') {
     const line = EQUIPMENT_LINES.reduce((best, l) => (owned.equipment[l.id] > owned.equipment[best.id] ? l : best), EQUIPMENT_LINES[0]);
     owned.equipment = { ...owned.equipment, [line.id]: owned.equipment[line.id] - 1 };
-    toast = `${line.name} repossessed: down one tier`;
+    toast = tx(`${line.name} repossessed: down one tier`, `${line.name} disita: turun satu tingkat`);
   } else if (kind === 'team') {
     // The most recent hire leaves; a Moderator covering tonight hands moderation back (TM-02).
     const leaving = owned.team[owned.team.length - 1];
     const after = removeStaffState({ ...state, owned }, leaving.id);
-    return { ...after, player: { ...after.player, debt: { ...after.player.debt, assetTurn: turn } }, toast: `${leaving.name}, your ${leaving.role.toLowerCase()}, left: you couldn't pay them` };
+    return { ...after, player: { ...after.player, debt: { ...after.player.debt, assetTurn: turn } }, toast: tx(`${leaving.name}, your ${leaving.role.toLowerCase()}, quit. You couldn't pay them.`, `${leaving.name}, ${term(leaving.role).toLowerCase()}-mu, berhenti. Kamu nggak sanggup bayar.`) };
   } else if (kind === 'pet') {
     owned.pets = owned.pets.slice(0, -1);
-    toast = 'Your pet ran away';
+    toast = tx('Your pet ran away', 'Peliharaanmu kabur');
   } else {
     const current = findHome(owned.homeId);
     const lower = HOMES.find((h) => h.tier === current.tier - 1) ?? current;
     Object.assign(owned, refitRoom(owned, lower));
-    toast = `Moved down to ${lower.name}`;
+    toast = tx(`Moved down to ${lower.name}`, `Pindah ke ${lower.name}`);
   }
   return { ...state, owned, player: { ...state.player, debt: { ...state.player.debt, assetTurn: turn } }, toast };
 }
@@ -843,7 +845,7 @@ export function morningOf(state: GameState, day: number): GameState {
   for (const id of returning) {
     const offer = findOffer(id);
     const brand = offer ? findBrand(offer.brandId) : undefined;
-    if (offer && brand) next = addToFeed(next, [{ id: newId('o'), author: offer.brandId, kind: 'offer', day, slot: 'Morning', caption: `${brand.name} is looking for creators again: ${offer.type.toLowerCase()}.`, likes: 0, reach: 'ordinary', comments: [], offerId: id }]);
+    if (offer && brand) next = addToFeed(next, [{ id: newId('o'), author: offer.brandId, kind: 'offer', day, slot: 'Morning', caption: tx(`${brand.name} is looking for creators again: ${offer.type.toLowerCase()}. Apply in your Inbox.`, `${brand.name} cari kreator lagi: ${term(offer.type).toLowerCase()}. Ajukan lewat Inbox.`), likes: 0, reach: 'ordinary', comments: [], offerId: id }]);
   }
   for (const brandId of missedBrands) {
     const lost = Math.round(next.player.fans * MISSED_OFFER.fanLossShare);
@@ -851,11 +853,11 @@ export function morningOf(state: GameState, day: number): GameState {
       ...next,
       player: { ...next.player, fans: next.player.fans - lost },
       flaunt: { ...next.flaunt, brandPausedUntil: { ...next.flaunt.brandPausedUntil, [brandId]: day + MISSED_OFFER.pauseDays } },
-      toast: `You missed a brand's due day: they paused your offers for a season, and ${lost} fans left.`,
+      toast: tx(`You missed a brand's deadline. No offers from them for a season, and ${lost} fans left.`, `Kamu lewat tenggat brand. Nggak ada tawaran dari mereka selama satu musim, dan ${lost} fans pergi.`),
     };
     if (Math.random() < MISSED_OFFER.rivalTakesChance) {
       const brand = findBrand(brandId);
-      next = creatorPost(next, rivalFor(next).id, defaultRng, { kind: 'sponsored', tags: ['ad'], caption: `${brand?.name ?? 'a brand'} sent me this. some of us post on time 💅`, eventId: 'rival-took-deal' });
+      next = creatorPost(next, rivalFor(next).id, defaultRng, { kind: 'sponsored', tags: ['ad'], caption: tx(`${brand?.name ?? 'a brand'} sent me this. some of us post on time 💅`, `dikirimin ${brand?.name ?? 'brand'} nih. ada lho yang posting tepat waktu 💅`), eventId: 'rival-took-deal' });
       next = queueEvent(next, 'rival-took-deal');
     }
   }
@@ -877,7 +879,7 @@ export function morningOf(state: GameState, day: number): GameState {
   next = { ...next, flaunt: { ...next.flaunt, feed }, player: { ...next.player, fans: next.player.fans + gainFans, haters: next.player.haters + gainHaters } };
   next = { ...next, player: { ...next.player, engagement: measureEngagement(next) }, day: { ...next.day, start: { ...next.day.start, fans: next.player.fans, haters: next.player.haters } } };
 
-  if (tag) next = addToFeed(next, [{ id: newId('t'), author: 'flaunt', kind: 'trend', day, slot: 'Morning', caption: `Trending today in ${findTrend(niche.id, tag)?.niche ?? niche.name}`, trendTag: `#${tag}`, likes: 0, reach: 'ordinary', comments: [] }]);
+  if (tag) next = addToFeed(next, [{ id: newId('t'), author: 'flaunt', kind: 'trend', day, slot: 'Morning', caption: `${tx('Trending today in', 'Trending hari ini di')} ${term(findTrend(niche.id, tag)?.niche ?? niche.id)}`, trendTag: `#${tag}`, likes: 0, reach: 'ordinary', comments: [] }]);
   next = morningFeed(next, defaultRng);
   // M11 S2: follow-backs, requests answered, creators who follow on their own (seeded per day and person).
   next = morningNetwork(next);

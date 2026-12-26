@@ -120,7 +120,7 @@ html[data-theme="night-terminal"] .e2,.thscope.th-term{
 /* ---------- surfaces: flat for read-only, glossy only for things you press ---------- */
 .e2 .win{background:var(--surface);border-radius:var(--r);box-shadow:0 0 0 1px var(--edge-hi),0 0 0 2px var(--edge),0 8px 22px var(--shadow);overflow:hidden;display:flex;flex-direction:column;min-width:0;min-height:0}
 .e2 .wh{flex:none;height:30px;display:flex;align-items:center;gap:8px;padding:0 6px 0 12px;background:var(--bar);color:var(--bar-ink)}
-.e2 .wh h2{font:400 12px/1 var(--fd);letter-spacing:.05em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex:1}
+.e2 .wh h2{font:400 12px/1.4 var(--fd);letter-spacing:.05em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex:1}
 .e2 .wh .tag{font:400 10px/1 var(--px);opacity:.92;white-space:nowrap}
 .e2 .wh.dlg{background:var(--dlg);color:var(--dlg-ink)}
 .e2 .wb{flex:1;min-height:0;padding:12px;overflow:hidden;display:flex;flex-direction:column;gap:10px}

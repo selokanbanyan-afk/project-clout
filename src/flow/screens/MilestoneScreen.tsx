@@ -12,6 +12,7 @@ import { continueAfterCelebration } from '../../game/commands';
 import { milestoneSpeaker } from '../../game/social';
 import { formatMoney, formatNumber } from '../../utils/format';
 import { FlowFrame } from '../FlowFrame';
+import { tx } from '../../text/language';
 
 export function MilestoneScreen({ index }: { index: number }) {
   const state = useGameState();
@@ -19,19 +20,19 @@ export function MilestoneScreen({ index }: { index: number }) {
   if (!m) return null;
   const id = milestoneSpeaker(state, m.who);
   const who = findCreator(id);
-  const gift = [m.gift.money && formatMoney(m.gift.money), m.gift.tokens && `${m.gift.tokens} tokens`].filter(Boolean).join(' and ');
+  const gift = [m.gift.money && formatMoney(m.gift.money), m.gift.tokens && tx(`${m.gift.tokens} tokens`, `${m.gift.tokens} token`)].filter(Boolean).join(tx(' and ', ' dan '));
 
   return (
     <FlowFrame kicker={`${formatNumber(m.at)} followers`} title={m.name}>
       <p><strong>{who?.handle ?? m.who}:</strong> “{m.say}”</p>
       {m.unlocks.length > 0 && (
         <>
-          <h3 className="section-title">Now open</h3>
+          <h3 className="section-title">{tx('Now open', 'Sekarang terbuka')}</h3>
           <ul>{m.unlocks.map((u) => <li key={u}>{u}</li>)}</ul>
         </>
       )}
-      {gift && <p className="small">Gift: {gift}</p>}
-      <div><Button variant="primary" onClick={continueAfterCelebration}>Keep going</Button></div>
+      {gift && <p className="small">{tx('Gift', 'Hadiah')}: {gift}</p>}
+      <div><Button variant="primary" onClick={continueAfterCelebration}>{tx('Keep going', 'Lanjut')}</Button></div>
     </FlowFrame>
   );
 }

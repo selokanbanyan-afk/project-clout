@@ -27,6 +27,7 @@ import { Actor } from './actor';
 import { placeLayers, type Layers } from './capture';
 import { hasPicture, shotFor } from './PostPicture';
 import { SCENE_H, SCENE_W, tintForLight, useSceneApi, type PlaceSpec } from './scene';
+import { tx } from '../text/language';
 
 // ── One video at a time (Flaunt) ──
 let playing: string | null = null;
@@ -224,7 +225,7 @@ export function ClipCanvas({ spec, running = true, className = '' }: { spec: Vid
 
   return (
     <span className={`shot shot--scene shot--video ${className}`}>
-      <canvas ref={canvas} width={SCENE_W} height={SCENE_H} aria-label={`${clip.name} video`} />
+      <canvas ref={canvas} width={SCENE_W} height={SCENE_H} aria-label={`${tx('Video', 'Video')}: ${clip.name}`} />
       {running && overlay.flash > 0 && <i key={overlay.flash} className="vid__flash" />}
       {/* A stream in the feed is over: it plays as a replay (lead, Dec 18: "VOD", not LIVE). */}
       {clip.live && <span className="vid__vod">VOD</span>}

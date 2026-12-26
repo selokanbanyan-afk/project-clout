@@ -1,6 +1,6 @@
 // ─────────────────────────────────────────────────────────────
 // EDIT PROFILE: change the profile picture and the handle.
-// Nothing changes until "Save". The profile picture is separate
+// Nothing changes until tx('Save', 'Simpan'). The profile picture is separate
 // from the character: the character in the Studio stays as it is.
 // ─────────────────────────────────────────────────────────────
 
@@ -14,6 +14,7 @@ import { PORTRAIT_FRAME, updateProfile } from '../../game/commands';
 import { checkHandle } from '../../game/selectors';
 import type { Avatar as AvatarValue } from '../../game/types';
 import './ProfileEditor.css';
+import { tx } from '../../text/language';
 
 type ProfileEditorProps = {
   onDone: () => void;
@@ -24,7 +25,7 @@ export function ProfileEditor({ onDone }: ProfileEditorProps) {
   const { player } = state;
   const [handleInput, setHandleInput] = useState(player.handle);
   const [avatar, setAvatar] = useState<AvatarValue>(player.avatar);
-  // A fresh still of the character as they look now. Picking "My character" (again) uses it, so the
+  // A fresh still of the character as they look now. Picking tx('My character', 'Karakterku') (again) uses it, so the
   // profile picture catches up with a new haircut only when the player asks.
   const [fresh, setFresh] = useState<string | undefined>();
   useEffect(() => {
@@ -57,11 +58,11 @@ export function ProfileEditor({ onDone }: ProfileEditorProps) {
   return (
     <>
       <div className="stack" style={{ gap: 'var(--space-2)' }}>
-        <h3 className="section-title">Profile picture</h3>
+        <h3 className="section-title">{tx('Profile picture', 'Foto profil')}</h3>
         <div className="row" style={{ gap: 'var(--space-4)' }}>
           <Avatar avatar={avatar} size={96} />
           <p className="muted small" style={{ flex: 1 }}>
-            Only your profile picture changes. Your character in the Studio keeps its look. Changed your hair or outfit? Pick My character again to update the picture.
+            {tx('This changes your picture, not your character. New hair or outfit? Pick My character again to update it.', 'Ini mengubah fotonya, bukan karaktermu. Rambut atau outfit baru? Pilih Karakterku lagi untuk memperbaruinya.')}
           </p>
         </div>
 
@@ -70,10 +71,10 @@ export function ProfileEditor({ onDone }: ProfileEditorProps) {
             type="button"
             className={`avatar-option ${isSelected({ kind: 'character' }) ? 'is-active' : ''}`}
             onClick={() => fresh && setAvatar(characterOption)}
-            title="Your character as they look now"
+            title={tx('Your character as they look now', 'Karaktermu saat ini')}
           >
             <Avatar avatar={characterOption} size={48} />
-            <span className="small">My character</span>
+            <span className="small">{tx('My character', 'Karakterku')}</span>
           </button>
           {AVATAR_PRESETS.map((preset) => (
             <button
@@ -83,7 +84,7 @@ export function ProfileEditor({ onDone }: ProfileEditorProps) {
               onClick={() => setAvatar({ kind: 'preset', id: preset.id })}
             >
               <Avatar avatar={{ kind: 'preset', id: preset.id }} size={48} />
-              <span className="small">Preset {preset.label}</span>
+              <span className="small">{tx('Preset', 'Pilihan')} {preset.label}</span>
             </button>
           ))}
           <label className={`avatar-option ${avatar.kind === 'upload' ? 'is-active' : ''}`}>
@@ -92,7 +93,7 @@ export function ProfileEditor({ onDone }: ProfileEditorProps) {
             ) : (
               <span className="avatar-option__upload">+</span>
             )}
-            <span className="small">Upload…</span>
+            <span className="small">{tx('Upload…', 'Unggah…')}</span>
             <input type="file" accept="image/*" className="visually-hidden" onChange={onUpload} />
           </label>
         </div>
@@ -100,7 +101,7 @@ export function ProfileEditor({ onDone }: ProfileEditorProps) {
 
       <div className="stack" style={{ gap: 'var(--space-2)' }}>
         <label htmlFor="handle-input" className="section-title">
-          Handle
+          {tx('Handle', 'Handle')}
         </label>
         <input
           id="handle-input"
@@ -111,16 +112,16 @@ export function ProfileEditor({ onDone }: ProfileEditorProps) {
           aria-describedby="handle-help"
         />
         <span id="handle-help" className="small muted">
-          {error ?? `Shown as ${handle}`}
+          {error ?? tx(`You'll show up as ${handle}`, `Kamu akan muncul sebagai ${handle}`)}
         </span>
       </div>
 
       <div className="row">
         <Button onClick={save} disabled={Boolean(error)}>
-          Save
+          {tx('Save', 'Simpan')}
         </Button>
         <Button variant="secondary" onClick={onDone}>
-          Cancel
+          {tx('Cancel', 'Batal')}
         </Button>
       </div>
     </>

@@ -16,6 +16,7 @@ import { JobsTab } from './JobsTab';
 import { ModerationTab } from './ModerationTab';
 import { SpecialTab } from './SpecialTab';
 import './ActionPanel.css';
+import { tx } from '../../text/language';
 
 type Group = 'content' | 'jobs' | 'moderation' | 'special' | 'hangouts';
 
@@ -29,11 +30,11 @@ export function ActionPanel({ request, onOpen }: PanelProps) {
     <>
       <Tabs
         tabs={[
-          { key: 'content', label: 'Content' },
-          { key: 'jobs', label: 'Jobs' },
-          { key: 'moderation', label: 'Moderation' },
-          { key: 'special', label: `Special${state.specials.length ? ` (${state.specials.length})` : ''}` },
-          { key: 'hangouts', label: 'Hangouts' },
+          { key: 'content', label: tx('Content', 'Konten') },
+          { key: 'jobs', label: tx('Jobs', 'Kerja') },
+          { key: 'moderation', label: tx('Moderation', 'Moderasi') },
+          { key: 'special', label: `${tx('Special', 'Spesial')}${state.specials.length ? ` (${state.specials.length})` : ''}` },
+          { key: 'hangouts', label: tx('Hangouts', 'Nongkrong') },
         ]}
         active={group}
         onChange={(g) => { setGroup(g); if (g === 'hangouts') tutorialSignal('open:hangouts'); }}

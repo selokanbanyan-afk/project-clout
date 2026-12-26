@@ -12,29 +12,30 @@ import { Stat } from '../../components/Bits';
 import { MODERATION } from '../../data/actions';
 import { commentsToModerate, moderateManually, restoreTonightsModeration, skipTonightsModeration, startAction } from '../../game/commands';
 import { NIGHT_INDEX, slotsLeft } from '../../game/selectors';
+import { tx } from '../../text/language';
 
 export function ModerationTab({ onCommitted }: { onCommitted: () => void }) {
   const state = useGameState();
   const beforeNight = state.day.slotIndex < NIGHT_INDEX;
   const comments = commentsToModerate(state);
-  const status = { scheduled: 'Tonight · scheduled', skipped: 'Tonight · skipped', done: 'Tonight · done', staff: 'Tonight · your moderator has it' }[state.day.moderation];
+  const status = { scheduled: tx('Tonight · on the list', 'Malam ini · terjadwal'), skipped: tx('Tonight · skipped', 'Malam ini · dilewati'), done: tx('Tonight · done', 'Malam ini · selesai'), staff: tx('Tonight · your moderator is on it', 'Malam ini · diurus moderatormu') }[state.day.moderation];
 
   return (
     <>
       <div className="row" style={{ justifyContent: 'space-between', flexWrap: 'wrap', gap: 'var(--space-2)' }}>
         <strong>{status}</strong>
         <span className="row" style={{ gap: 'var(--space-3)' }}>
-          <Stat icon="comment" value={comments.length} label="Waiting comments" />
-          <Stat icon="heat" value="▼" label="Cools Heat" tone="good" />
+          <Stat icon="comment" value={comments.length} label={tx('Waiting comments', 'Komentar menunggu')} />
+          <Stat icon="heat" value="▼" label={tx('Cools Heat', 'Heat turun')} tone="good" />
         </span>
       </div>
       {beforeNight && state.day.moderation === 'scheduled' && (
-        <button type="button" className="text-button small" onClick={skipTonightsModeration} title="Frees the Night slot. Risk: an event at the end of the day that can cost money or fans.">
-          Skip tonight
+        <button type="button" className="text-button small" onClick={skipTonightsModeration} title={tx('Frees your Night slot. Risk: something may go wrong overnight and cost you money or fans.', 'Slot Malam jadi bebas. Risikonya: bisa ada kejadian yang bikin kamu rugi uang atau fans.')}>
+          {tx('Skip tonight', 'Lewati malam ini')}
         </button>
       )}
       {beforeNight && state.day.moderation === 'skipped' && (
-        <button type="button" className="text-button small" onClick={restoreTonightsModeration}>Restore tonight</button>
+        <button type="button" className="text-button small" onClick={restoreTonightsModeration}>{tx('Put it back', 'Jadwalkan lagi')}</button>
       )}
 
       {comments.length > 0 && (
@@ -46,7 +47,7 @@ export function ModerationTab({ onCommitted }: { onCommitted: () => void }) {
       )}
 
       <div className="stack" style={{ gap: 'var(--space-2)' }}>
-        <span className="section-title">Moderate now · <Stat icon="slot" value={1} label="Slots" tone="muted" /></span>
+        <span className="section-title">{tx('Moderate now', 'Moderasi sekarang')} · <Stat icon="slot" value={1} label={tx('Slots', 'Slot')} tone="muted" /></span>
         <ActionButtons
           miniGame={comments.length ? MODERATION.miniGame : null}
           disabled={slotsLeft(state) < 1}

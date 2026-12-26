@@ -20,6 +20,7 @@
 import { useMemo } from 'react';
 import { EQUIPMENT_LINES } from '../data/equipment';
 import { homeDrawing, type HomeDef } from '../data/homes';
+import { poseName } from '../data/look';
 import { equipmentInRoom, locationScene } from '../data/sceneMap';
 import { homeLookOf } from '../game/home';
 import { findFurniture } from '../data/furniture';
@@ -33,6 +34,7 @@ import { useUiSettings } from '../app/uiSettings';
 import { kitWardrobe, rigCharacter } from '../data/character';
 import { SceneView, type ActorSpec } from './SceneView';
 import { homeFurniture, lightFor, useSceneApi, type PlaceSpec, type SceneApi } from './scene';
+import { tx } from '../text/language';
 
 export type StudioTarget = { kind: 'character' } | { kind: 'equipment' } | { kind: 'slot'; slot: string } | { kind: 'pet' };
 
@@ -80,7 +82,7 @@ export function StudioScene({ state, home, onSelect, activity = { kind: 'idle' }
   const { owned } = state;
   const set = activeStudioSet(state);
   const firstSlot = home.slots[0];
-  const gear = `${EQUIPMENT_LINES.map((line) => `${line.name}: ${line.tiers[owned.equipment[line.id]]?.name}`).join('\n')}${set ? `\nStudio set: ${set.name}` : ''}`;
+  const gear = `${EQUIPMENT_LINES.map((line) => `${line.name}: ${line.tiers[owned.equipment[line.id]]?.name}`).join('\n')}${set ? `\n${tx('Studio set', 'Set studio')}: ${set.name}` : ''}`;
   const motion = useUiSettings().motion !== 'off';
   const place = usePlace(state, home, preview ? locationScene(preview.location) : undefined);
   const character = useMemo(() => rigCharacter(state.look, kitWardrobe(state.wardrobe.equipped)) as RigCharacter,
@@ -95,19 +97,19 @@ export function StudioScene({ state, home, onSelect, activity = { kind: 'idle' }
   }], [character, preview, activity]);
 
   return (
-    <main className="stage win" aria-label={preview ? `Post preview · ${preview.label}` : `Studio · ${home.name}`}>
+    <main className="stage win" aria-label={preview ? `${tx('Post preview', 'Pratinjau post')} · ${preview.label}` : `Studio · ${home.name}`}>
       <div className={`wb set set--scene ${preview ? 'set--preview' : ''}`}>
         <SceneView place={place} actors={actors} motion={motion} fit="height" walkOnClick={!preview}
-          label={preview ? `${preview.label}: your character, ${preview.pose}` : `${home.name}: your character walking around`}
+          label={preview ? `${preview.label}: ${tx('your character', 'karaktermu')}, ${poseName(preview.pose)}` : `${home.name}: ${tx('your character walking around', 'karaktermu jalan-jalan')}`}
           onActorClick={() => onSelect({ kind: 'character' })}>
           <span className="set__where">{preview ? preview.label : home.name}</span>
         </SceneView>
         {/* v0.8: composing a video, the Studio plays it (its place, its clip). */}
         {preview?.video && <VideoPlayer post={preview.video} running={motion} className="set__video" />}
         <div className="set__links" hidden={Boolean(preview)}>
-          <button type="button" className="slink" data-tut="studio.character" onClick={() => onSelect({ kind: 'character' })}>Style</button>
-          {firstSlot && <button type="button" className="slink" onClick={() => onSelect({ kind: 'slot', slot: firstSlot.id })}>Home</button>}
-          <button type="button" className="slink" title={gear} onClick={() => onSelect({ kind: 'equipment' })}>Equipment</button>
+          <button type="button" className="slink" data-tut="studio.character" onClick={() => onSelect({ kind: 'character' })}>{tx('Style', 'Gaya')}</button>
+          {firstSlot && <button type="button" className="slink" onClick={() => onSelect({ kind: 'slot', slot: firstSlot.id })}>{tx('Home', 'Rumah')}</button>}
+          <button type="button" className="slink" title={gear} onClick={() => onSelect({ kind: 'equipment' })}>{tx('Equipment', 'Peralatan')}</button>
         </div>
       </div>
     </main>

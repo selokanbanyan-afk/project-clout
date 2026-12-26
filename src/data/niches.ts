@@ -15,6 +15,8 @@
 
 import type { ReputationBand } from '../config/gameConfig';
 import { NICHE_TRENDS } from './trends';
+import { tx } from '../text/language';
+import { term } from '../text/terms';
 
 /** The content types a niche rates (SD 4.4). Unboxing has no affinity row in the docs. */
 export type ContentKind = 'photo' | 'short-video' | 'livestream' | 'collab' | 'brand-deal';
@@ -46,81 +48,81 @@ export const NICHES: NicheDef[] = [
   {
     id: 'Fashion',
     name: 'Fashion',
-    fantasy: 'Become the look everyone copies',
-    strength: 'Photos grow followers fast',
-    weakness: 'Outfits are an ongoing cost: repeating an outfit too soon sours reactions',
+    fantasy: tx('Become the look everyone copies', 'Jadi gaya yang ditiru semua orang'),
+    strength: tx('Photos grow followers fast', 'Foto cepat menambah followers'),
+    weakness: tx('Repeat an outfit too soon and people notice', 'Outfit yang diulang terlalu cepat bakal disadari orang'),
     affinity: { photo: 3, 'short-video': 2, livestream: 1, collab: 2, 'brand-deal': 2 },
-    archetypes: { Beloved: 'Style Sweetheart', Relatable: 'Thrift Hero', Controversial: 'Fashion Police', Infamous: 'Trend Villain', Notorious: 'Fashion Menace' },
+    archetypes: { Beloved: tx('Style Sweetheart', 'Kesayangan Fashion'), Relatable: tx('Thrift Hero', 'Pahlawan Thrift'), Controversial: tx('Fashion Police', 'Polisi Fashion'), Infamous: tx('Trend Villain', 'Villain Tren'), Notorious: tx('Fashion Menace', 'Teror Fashion') },
     trendPool: NICHE_TRENDS['Fashion'].map((t) => t.tag),
     nicheContent: 'outfit-transition',
-    miniGameFlavour: 'Strike the pose',
+    miniGameFlavour: tx('Strike the pose', 'Pasang pose'),
     signatureSteps: ['clothes-rail', 'vanity-mirror', 'walk-in-wardrobe', 'atelier-wall'],
     nicheItems: ['mannequin', 'shoe-wall', 'sewing-machine', 'full-length-mirror'],
-    peakSeason: 'Spring Fashion Week (Spring 20–24)',
+    peakSeason: tx('Spring Fashion Week (Spring 20–24)', 'Fashion Week Musim Semi (Musim Semi 20–24)'),
     troubleLeaning: ['Outrage', 'Obsession'],
   },
   {
     id: 'Comedy',
     name: 'Comedy',
-    fantasy: 'Make the internet laugh',
-    strength: 'Higher viral chance on every post',
-    weakness: 'Heat rises faster: every Heat gain is multiplied',
+    fantasy: tx('Make the internet laugh', 'Bikin internet ketawa'),
+    strength: tx('Every post is likelier to go viral', 'Tiap post lebih mungkin viral'),
+    weakness: tx('Heat rises faster', 'Heat naik lebih cepat'),
     affinity: { photo: 1, 'short-video': 3, livestream: 2, collab: 3, 'brand-deal': 1 },
-    archetypes: { Beloved: 'Feel-Good Funny', Relatable: 'Sketch Regular', Controversial: 'Roast Master', Infamous: 'Shock Jock', Notorious: 'Cancelled Comic' },
+    archetypes: { Beloved: tx('Feel-Good Funny', 'Lucu Bikin Adem'), Relatable: tx('Sketch Regular', 'Langganan Sketsa'), Controversial: tx('Roast Master', 'Raja Roasting'), Infamous: tx('Shock Jock', 'Tukang Pancing'), Notorious: tx('Canceled Comic', 'Komika Kena Cancel') },
     trendPool: NICHE_TRENDS['Comedy'].map((t) => t.tag),
     nicheContent: 'prank-video',
-    miniGameFlavour: 'Catch the reaction face',
+    miniGameFlavour: tx('Catch the reaction face', 'Tangkap wajah reaksinya'),
     signatureSteps: ['stool-and-mic', 'mic-stand', 'prop-chest', 'mini-comedy-stage'],
     nicheItems: ['neon-lol-sign', 'costume-rack', 'rubber-chicken-shelf', 'laugh-track-speaker'],
-    peakSeason: 'Comedy Festival (date OPEN)',
+    peakSeason: tx('Comedy Festival (date OPEN)', 'Festival Komedi (tanggal belum ditentukan)'),
     troubleLeaning: ['Outrage'],
   },
   {
     id: 'Gaming',
     name: 'Gaming',
-    fantasy: 'Play games, build a community',
-    strength: 'Livestreams earn extra: donations on every stream',
-    weakness: 'Collabs can turn sour: a partner may turn out to be cancel-worthy, and you get dragged in',
+    fantasy: tx('Play games, build a community', 'Main game, bangun komunitas'),
+    strength: tx('Every livestream earns donations', 'Tiap livestream dapat donasi'),
+    weakness: tx('A collab partner\'s scandal can drag you in', 'Skandal partner collab bisa menyeretmu'),
     affinity: { photo: 1, 'short-video': 2, livestream: 3, collab: 2, 'brand-deal': 2 },
-    archetypes: { Beloved: 'Wholesome Streamer', Relatable: 'Couch Co-op Pal', Controversial: 'Rage Streamer', Infamous: 'Toxic Legend', Notorious: 'Banned Forever' },
+    archetypes: { Beloved: tx('Wholesome Streamer', 'Streamer Wholesome'), Relatable: tx('Couch Co-op Pal', 'Teman Mabar'), Controversial: tx('Rage Streamer', 'Streamer Ngamuk'), Infamous: tx('Toxic Legend', 'Legenda Toxic'), Notorious: tx('Banned Forever', 'Dibanned Selamanya') },
     trendPool: NICHE_TRENDS['Gaming'].map((t) => t.tag),
     nicheContent: 'game-clip',
-    miniGameFlavour: 'Freeze the highlight frame',
+    miniGameFlavour: tx('Freeze the highlight frame', 'Bekukan momen terbaiknya'),
     signatureSteps: ['old-console', 'gaming-desk', 'gaming-rig', 'battle-station'],
     nicheItems: ['led-strips', 'figurine-shelf', 'gaming-chair', 'second-monitor'],
-    peakSeason: 'Game Expo (date OPEN)',
+    peakSeason: tx('Game Expo (date OPEN)', 'Game Expo (tanggal belum ditentukan)'),
     troubleLeaning: ['Burnout', 'Legal'],
   },
   {
     id: 'Travel',
     name: 'Travel',
-    fantasy: 'Eat and roam for a living: food and places',
-    strength: 'Big sponsor deals: higher pay, and brand deals open a tier early',
-    weakness: 'Posts cost more: each post has a production cost paid up front',
+    fantasy: tx('Eat and travel for a living', 'Hidup dari makan dan jalan-jalan'),
+    strength: tx('Sponsors pay more, and brand deals open a tier early', 'Sponsor bayar lebih, dan brand deal terbuka satu tier lebih awal'),
+    weakness: tx('Every post costs money to make', 'Tiap post butuh biaya produksi'),
     affinity: { photo: 2, 'short-video': 3, livestream: 1, collab: 2, 'brand-deal': 3 },
-    archetypes: { Beloved: 'Comfort Cook', Relatable: 'Street-Food Buddy', Controversial: 'Brutal Critic', Infamous: 'Tourist Menace', Notorious: 'Banned Abroad' },
+    archetypes: { Beloved: tx('Comfort Cook', 'Koki Rumahan'), Relatable: tx('Street-Food Buddy', 'Teman Jajan'), Controversial: tx('Brutal Critic', 'Kritikus Sadis'), Infamous: tx('Tourist Menace', 'Turis Nyebelin'), Notorious: tx('Banned Abroad', 'Dicekal di Luar Negeri') },
     trendPool: NICHE_TRENDS['Travel'].map((t) => t.tag),
     nicheContent: 'taste-test',
-    miniGameFlavour: 'Plate the dish',
+    miniGameFlavour: tx('Plate the dish', 'Tata makanannya'),
     signatureSteps: ['hot-plate', 'kitchen-counter', 'kitchen-island', 'chefs-kitchen'],
     nicheItems: ['spice-rack', 'souvenir-shelf', 'globe', 'suitcase-stack'],
-    peakSeason: 'Summer Festival (date OPEN)',
+    peakSeason: tx('Summer Festival (date OPEN)', 'Festival Musim Panas (tanggal belum ditentukan)'),
     troubleLeaning: ['Legal', 'Burnout'],
   },
   {
     id: 'Sport',
     name: 'Sport',
-    fantasy: 'Turn sweat into a following',
-    strength: 'Haters convert to fans faster when you moderate',
-    weakness: 'Higher burnout risk: back-to-back posts add Burnout Heat',
+    fantasy: tx('Turn sweat into a following', 'Ubah keringat jadi followers'),
+    strength: tx('Moderating wins haters over faster', 'Moderasi lebih cepat meluluhkan haters'),
+    weakness: tx('Posting back to back adds Burnout', 'Posting berturut-turut menambah Burnout'),
     affinity: { photo: 2, 'short-video': 3, livestream: 2, collab: 2, 'brand-deal': 2 },
-    archetypes: { Beloved: 'Gentle Coach', Relatable: 'Gym Buddy', Controversial: 'Drill Sergeant', Infamous: 'Supplement Scammer', Notorious: 'Snake-Oil Coach' },
+    archetypes: { Beloved: tx('Gentle Coach', 'Pelatih Sabar'), Relatable: tx('Gym Buddy', 'Teman Gym'), Controversial: tx('Drill Sergeant', 'Pelatih Galak'), Infamous: tx('Supplement Scammer', 'Penipu Suplemen'), Notorious: tx('Snake-Oil Coach', 'Coach Abal-abal') },
     trendPool: NICHE_TRENDS['Sport'].map((t) => t.tag),
     nicheContent: 'workout-challenge',
-    miniGameFlavour: 'Hold the pose at peak form',
+    miniGameFlavour: tx('Hold the pose at peak form', 'Tahan pose di bentuk terbaik'),
     signatureSteps: ['yoga-mat', 'dumbbell-rack', 'gym-rack', 'full-home-gym'],
     nicheItems: ['yoga-blocks', 'mirror-wall', 'smoothie-bar', 'punch-bag'],
-    peakSeason: 'Resolution Week (date OPEN)',
+    peakSeason: tx('Resolution Week (date OPEN)', 'Pekan Resolusi (tanggal belum ditentukan)'),
     troubleLeaning: ['Burnout', 'Obsession'],
   },
 ];
@@ -129,27 +131,27 @@ export function findNiche(id: string): NicheDef {
   return NICHES.find((n) => n.id === id) ?? NICHES[0];
 }
 
-/** "Travel (Travel)": the SD name with the player's word for it. */
+/** A niche's name as shown, in the player's language (`name` itself is an id the rules compare). */
 export function nicheLabel(id: string): string {
   const n = findNiche(id);
-  return n.alias ? `${n.name} (${n.alias})` : n.name;
+  return n.alias ? `${term(n.name)} (${n.alias})` : term(n.name);
 }
 
-export const AFFINITY_LABEL: Record<1 | 2 | 3, string> = { 1: 'weak', 2: 'good', 3: 'native' };
+export const AFFINITY_LABEL: Record<1 | 2 | 3, string> = { 1: tx('weak', 'lemah'), 2: tx('good', 'bagus'), 3: tx('great', 'andalan') };
 
 /** Hybrid tags for a secondary niche (SD 4.9). Pairings not listed have none. */
 export const HYBRIDS: { pair: [string, string]; tag: string }[] = [
-  { pair: ['Fashion', 'Sport'], tag: 'Athleisure' },
+  { pair: ['Fashion', 'Sport'], tag: tx('Athleisure', 'Athleisure') },
   { pair: ['Fashion', 'Travel'], tag: 'Jet-Set' },
-  { pair: ['Travel', 'Comedy'], tag: 'Kitchen Chaos' },
-  { pair: ['Gaming', 'Comedy'], tag: 'Chaos Gamer' },
+  { pair: ['Travel', 'Comedy'], tag: tx('Kitchen Chaos', 'Dapur Kacau') },
+  { pair: ['Gaming', 'Comedy'], tag: tx('Chaos Gamer', 'Gamer Kacau') },
   { pair: ['Sport', 'Travel'], tag: 'Meal Prep' },
   // Not in the SD table; named Dec 15.
   { pair: ['Fashion', 'Comedy'], tag: 'Camp Icon' },
-  { pair: ['Fashion', 'Gaming'], tag: 'Cosplay Royalty' },
-  { pair: ['Gaming', 'Sport'], tag: 'Esports Athlete' },
-  { pair: ['Gaming', 'Travel'], tag: 'Snack Streamer' },
-  { pair: ['Comedy', 'Sport'], tag: 'Gym Clown' },
+  { pair: ['Fashion', 'Gaming'], tag: tx('Cosplay Royalty', 'Ningrat Cosplay') },
+  { pair: ['Gaming', 'Sport'], tag: tx('Esports Athlete', 'Atlet Esports') },
+  { pair: ['Gaming', 'Travel'], tag: tx('Snack Streamer', 'Streamer Ngemil') },
+  { pair: ['Comedy', 'Sport'], tag: tx('Gym Clown', 'Badut Gym') },
 ];
 
 export function hybridTag(a: string, b: string | null): string | null {

@@ -4,6 +4,8 @@
 // relationship panel shows. No state changes here.
 // ─────────────────────────────────────────────────────────────
 
+import { tx } from '../text/language';
+import { term } from '../text/terms';
 import { CREATORS, findCreator, type Creator } from '../data/creators';
 import { ARCHETYPES, NEXT_LEVEL, ODDS_LINES, ODDS_WORDS, RIGHT_NOW, STANCE_LINE } from '../data/socialLines';
 import { creatorFollowers, isActive } from './feed';
@@ -52,7 +54,7 @@ export function profileOf(state: GameState, id: string) {
     posts: 30 + (h % 260) + Math.floor(state.player.day / 2),
     tier: tierFor(followers),
     niche: roleOf(state, id) === 'rival' ? state.player.niche : c.niche,
-    archetype: ARCHETYPES[`${c.niche}|${c.repBand}`] ?? `${c.niche} · ${c.repBand}`,
+    archetype: ARCHETYPES[`${c.niche}|${c.repBand}`] ?? `${term(c.niche)} · ${term(c.repBand)}`,
     followsMe: follows(state, id, ME),
     iFollow: follows(state, ME, id),
     mutual: isMutual(state, id),
@@ -66,11 +68,11 @@ export function collabWords(state: GameState, id: string): { kind: 'yes' | 'mayb
   const odds = collabOdds(state, id);
   if (!odds.allowed) {
     // Locks the player can work towards show as requirements; the rest read "won't right now".
-    if (/Rising|Mutual|Already/.test(odds.reason)) return { kind: 'locked', words: odds.reason.startsWith('Collabs unlock') ? 'Needs Rising' : odds.reason.startsWith('Already') ? 'Asked today' : odds.reason };
-    return { kind: 'no', words: ODDS_WORDS.no, reason: getHeatBand(state.player) === 'Danger' ? 'your Heat' : 'your comments' };
+    if (odds.lock) return { kind: 'locked', words: odds.lock };
+    return { kind: 'no', words: ODDS_WORDS.no, reason: getHeatBand(state.player) === 'Danger' ? tx('your Heat', 'Heat-mu') : tx('your comments', 'komentarmu') };
   }
   if (odds.decline <= ODDS_LINES.yes) return { kind: 'yes', words: ODDS_WORDS.yes };
-  if (odds.decline >= ODDS_LINES.no) return { kind: 'no', words: ODDS_WORDS.no, reason: ['Hot', 'Danger'].includes(getHeatBand(state.player)) ? 'your Heat' : 'your comments' };
+  if (odds.decline >= ODDS_LINES.no) return { kind: 'no', words: ODDS_WORDS.no, reason: ['Hot', 'Danger'].includes(getHeatBand(state.player)) ? tx('your Heat', 'Heat-mu') : tx('your comments', 'komentarmu') };
   return { kind: 'maybe', words: ODDS_WORDS.maybe };
 }
 
@@ -108,12 +110,12 @@ export function peopleYouMayKnow(state: GameState): { id: string; why: string }[
   const out: { id: string; why: string }[] = [];
   const seen = new Set<string>();
   const add = (id: string, why: string) => { if (!seen.has(id) && !follows(state, ME, id) && roleOf(state, id) !== 'rival') { seen.add(id); out.push({ id, why }); } };
-  for (const c of activeCreators(state)) if (follows(state, c.id, ME)) add(c.id, 'Follows you');
+  for (const c of activeCreators(state)) if (follows(state, c.id, ME)) add(c.id, tx('Follows you', 'Follow kamu'));
   for (const c of activeCreators(state)) {
     const by = followedBy(state, c.id)[0];
-    if (by) add(c.id, `Followed by ${by.handle}`);
+    if (by) add(c.id, tx(`Followed by ${by.handle}`, `Di-follow ${by.handle}`));
   }
-  for (const c of activeCreators(state)) if (c.niche === state.player.niche) add(c.id, `${c.niche}, like you`);
+  for (const c of activeCreators(state)) if (c.niche === state.player.niche) add(c.id, tx(`${c.niche}, like you`, `${term(c.niche)}, sama kayak kamu`));
   return out.slice(0, 8);
 }
 

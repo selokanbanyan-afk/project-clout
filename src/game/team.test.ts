@@ -133,7 +133,7 @@ describe('Team pass: wages, paydays, losing staff (E-14, TM-02)', () => {
     const after = loseAsset(s);
     expect(after.owned.team.map((m) => m.role)).toEqual(['Editor']);
     expect(after.day.moderation).toBe('scheduled');
-    expect(after.toast).toContain('left');
+    expect(after.toast).toContain('quit');
     expect(after.player.debt.assetTurn).toBe(2);
   });
 });

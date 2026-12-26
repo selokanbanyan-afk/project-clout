@@ -108,7 +108,7 @@ html[data-motion='reduced'] .e2 .well.hit, html[data-motion='off'] .e2 .well.hit
 /* M13: confirmations sit above the day flow (20) and Brian's pop-ups (21). */
 .e2 .modal-win { z-index: 24; width: min(480px, calc(100% - 24px)); }
 .e2 .modal-win .wh { flex-direction: row; align-items: center; height: 34px; padding: 0 6px 0 12px; }
-.e2 .modal-win .wh h2 { font-size: 12px; line-height: 1; white-space: nowrap; }
+.e2 .modal-win .wh h2 { font-size: 12px; line-height: 1.4; white-space: nowrap; }
 .e2 .choice .btn { width: 100%; white-space: normal; text-align: center; line-height: 1.2; padding-block: 6px; }
 .e2 .cast { position: relative; text-align: center; padding: 0 12px; }
 .e2 .cast .chip { position: absolute; right: 8px; bottom: 8px; }

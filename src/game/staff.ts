@@ -4,6 +4,7 @@
 // model can use them. Commands are in game/team.ts.
 // ─────────────────────────────────────────────────────────────
 
+import { tx } from '../text/language';
 import { HIRING_FEE_WEEKS, MODERATOR_MISTAKE, ROLE_WAGE_MULT, STAFF_EFFECT, STAFF_GROWTH_PER_WEEK, STAFF_WAGE } from '../config/economyConfig';
 import { MODERATION_WIN_OVER } from '../config/gameConfig';
 import type { StaffMember, TeamRole } from '../data/team';
@@ -64,9 +65,9 @@ export function moderatorMistakeChance(m: Pick<StaffMember, 'tier' | 'skill'>): 
 
 /** What a member does at their current skill, in words (the Team screen). */
 export function staffEffectText(m: Pick<StaffMember, 'role' | 'skill' | 'tier'>): string {
-  if (m.role === 'Editor') return `Post quality +${(m.skill * STAFF_EFFECT.editorQualityPerSkill * 100).toFixed(1)}%`;
-  if (m.role === 'Manager') return `One more contract slot; contract and shout-out pay +${(m.skill * STAFF_EFFECT.managerPayPerSkill * 100).toFixed(1)}%`;
+  if (m.role === 'Editor') return `${tx('Post quality', 'Kualitas post')} +${(m.skill * STAFF_EFFECT.editorQualityPerSkill * 100).toFixed(1)}%`;
+  if (m.role === 'Manager') return `${tx('One more contract slot. Contracts and shout-outs pay', 'Tambah satu slot kontrak. Bayaran kontrak dan shout-out')} +${(m.skill * STAFF_EFFECT.managerPayPerSkill * 100).toFixed(1)}%`;
   const { coolingMin, coolingMax } = STAFF_EFFECT.moderator;
   const share = (MODERATION_WIN_OVER.base + MODERATION_WIN_OVER.perScore * (m.skill / 100)) * 100;
-  return `Moderates every night (Night slot free): Heat −${Math.round(coolingMin + ((coolingMax - coolingMin) * m.skill) / 100)}, wins over ${share.toFixed(1)}% of haters; botches ${Math.round(moderatorMistakeChance(m) * 100)}% of nights`;
+  return tx(`Moderates every night, so the Night slot is free. Heat −${Math.round(coolingMin + ((coolingMax - coolingMin) * m.skill) / 100)}, wins over ${share.toFixed(1)}% of haters, gets it wrong ${Math.round(moderatorMistakeChance(m) * 100)}% of nights`, `Moderasi tiap malam, jadi slot Malam bebas. Heat −${Math.round(coolingMin + ((coolingMax - coolingMin) * m.skill) / 100)}, ${share.toFixed(1)}% haters luluh, salah di ${Math.round(moderatorMistakeChance(m) * 100)}% malam`);
 }

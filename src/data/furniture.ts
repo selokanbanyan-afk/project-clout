@@ -6,6 +6,9 @@
 // SAFE TO EXPERIMENT.
 // ─────────────────────────────────────────────────────────────
 
+import { tx } from '../text/language';
+import { itemName } from '../text/items';
+import { term } from '../text/terms';
 import { FURNITURE_GRADE, HOME_BONUS } from '../config/economyConfig';
 import type { Rarity } from './van';
 import { VAN_FURNITURE } from './vanItems';
@@ -135,10 +138,10 @@ const CATALOGUE: FurnitureItem[] = [
   // Yin and Yang Van finds (v0.5): not sold in the store.
   ...VAN_FURNITURE,
   // Van Specials (Milestone 7): bought at the Van, not sold here. Their bonus follows their own rule.
-  { id: 'haunted-ring-light', name: 'Haunted ring light', category: 'Van finds', kind: 'furniture', fits: 'decor', piece: 'lamp', size: 'small', price: 90, upkeep: 0, bonus: '+1%; +10% in Halloween week', special: 'haunted' },
-  { id: 'follower-fertiliser', name: 'Follower fertiliser', category: 'Van finds', kind: 'furniture', fits: 'decor', piece: 'flowers', size: 'small', price: 30, upkeep: 0, bonus: 'Results may vary (0–4%)', special: 'fertiliser' },
-  { id: 'cursed-wheel', name: 'Cursed hamster wheel', category: 'Van finds', kind: 'furniture', fits: 'decor', piece: 'record', size: 'small', price: 40, upkeep: 0, bonus: '+1%; noise complaints', special: 'wheel' },
-  { id: 'half-mirror', name: 'Half-and-half mirror', category: 'Van finds', kind: 'niche', fits: 'niche', piece: 'mirror', size: 'small', price: 75, upkeep: 0, bonus: '+3% on odd days', special: 'mirror' },
+  { id: 'haunted-ring-light', name: 'Haunted ring light', category: 'Van finds', kind: 'furniture', fits: 'decor', piece: 'lamp', size: 'small', price: 90, upkeep: 0, bonus: tx('+1%; +10% in Halloween week', '+1%; +10% di minggu Halloween'), special: 'haunted' },
+  { id: 'follower-fertiliser', name: 'Follower fertiliser', category: 'Van finds', kind: 'furniture', fits: 'decor', piece: 'flowers', size: 'small', price: 30, upkeep: 0, bonus: tx('+0% to +4%, different every day', '+0% sampai +4%, beda tiap hari'), special: 'fertiliser' },
+  { id: 'cursed-wheel', name: 'Cursed hamster wheel', category: 'Van finds', kind: 'furniture', fits: 'decor', piece: 'record', size: 'small', price: 40, upkeep: 0, bonus: tx('+1%; noise complaints', '+1%; komplain berisik'), special: 'wheel' },
+  { id: 'half-mirror', name: 'Half-and-half mirror', category: 'Van finds', kind: 'niche', fits: 'niche', piece: 'mirror', size: 'small', price: 75, upkeep: 0, bonus: tx('+3% on odd days', '+3% di hari ganjil'), special: 'mirror' },
 ];
 
 /** What each piece adds to post quality while placed (Milestone 5: config/economyConfig.ts HOME_BONUS). */
@@ -164,12 +167,14 @@ export function furnitureGradeName(item: FurnitureItem): string {
 }
 
 /** The catalogue, with each bonus label worked out from the config so it always matches. */
-export const FURNITURE: FurnitureItem[] = CATALOGUE.map((item) => {
+export const FURNITURE: FurnitureItem[] = CATALOGUE.map((listed) => {
+  // The lists keep their own names; what players read comes from text/items.ts.
+  const item = { ...listed, name: itemName(listed.name) };
   if (item.special) return item;
   const b = furnitureBonus(item);
-  if (!b) return { ...item, bonus: 'None' };
-  const pct = `+${Math.round(b * 100)}% post quality`;
-  return { ...item, bonus: item.niche ? `${item.niche} only: ${pct}` : pct };
+  if (!b) return { ...item, bonus: tx('None', 'Tidak ada') };
+  const pct = tx(`+${Math.round(b * 100)}% post quality`, `+${Math.round(b * 100)}% kualitas post`);
+  return { ...item, bonus: item.niche ? tx(`${item.niche} only: ${pct}`, `Khusus ${term(item.niche)}: ${pct}`) : pct };
 });
 
 /** v0.8: lamps, rugs, wall art, plants and shelving come built in with each home (preview 12), so the store has no such aisle. */

@@ -15,10 +15,13 @@ import { confirmNewGame } from '../../app/newGame';
 import { hideTitle, showColdOpen } from '../../app/front';
 import { useGameState } from '../../app/useGameState';
 import { askConfirm } from '../../components/ConfirmDialog';
+import { LANGUAGE, tx } from '../../text/language';
+
+const COPIED = tx('Copied.', 'Tersalin.');
 
 function when(iso: string): string {
   const d = new Date(iso);
-  return Number.isNaN(d.getTime()) ? '' : d.toLocaleString();
+  return Number.isNaN(d.getTime()) ? '' : d.toLocaleString(LANGUAGE === 'id' ? 'id-ID' : undefined);
 }
 
 export function SavesSection({ close, onOpen }: { close: () => void; onOpen: PanelProps['onOpen'] }) {
@@ -35,20 +38,20 @@ export function SavesSection({ close, onOpen }: { close: () => void; onOpen: Pan
     setMessage(null);
     // V3 (M9): loading a code replaces the game, so it is confirmed.
     askConfirm({
-      title: 'Load this save code?',
-      body: <>It replaces the current game ({state.player.handle}, day {state.player.day}) with {loaded.player.handle}, day {loaded.player.day}. This morning’s backup is kept.</>,
-      confirm: 'Load the code',
-      keep: 'Cancel',
+      title: tx('Load this save code?', 'Muat kode simpanan ini?'),
+      body: <>{tx(`${loaded.player.handle}, day ${loaded.player.day}, will replace your current game (${state.player.handle}, day ${state.player.day}). This morning's backup is kept.`, `${loaded.player.handle}, hari ${loaded.player.day}, akan menggantikan game yang sekarang (${state.player.handle}, hari ${state.player.day}). Cadangan pagi ini tetap ada.`)}</>,
+      confirm: tx('Load the code', 'Muat kode'),
+      keep: tx('Cancel', 'Batal'),
       onConfirm: () => { loadGame(loaded); beginSaving(); hideTitle(); close(); },
     });
   };
 
   // V3 (M9): a new game replaces the autosave, so it is confirmed.
   const startNew = (start: 'demo' | 'new') => askConfirm({
-    title: 'Start a new game?',
-    body: <>It replaces the autosave of {state.player.handle} (day {state.player.day}). This morning’s backup is kept until tomorrow.</>,
-    confirm: 'Start new game',
-    keep: 'Keep playing',
+    title: tx('Start a new game?', 'Mulai game baru?'),
+    body: <>{tx(`This replaces ${state.player.handle}, day ${state.player.day}. This morning's backup is kept until tomorrow.`, `Ini menggantikan ${state.player.handle}, hari ${state.player.day}. Cadangan pagi ini disimpan sampai besok.`)}</>,
+    confirm: tx('Start new game', 'Mulai game baru'),
+    keep: tx('Keep playing', 'Lanjut main'),
     onConfirm: () => { resetGame(start); beginSaving(); hideTitle(); close(); },
   });
 
@@ -58,44 +61,44 @@ export function SavesSection({ close, onOpen }: { close: () => void; onOpen: Pan
 
   return (
     <>
-    <section className="settings-row" aria-label="Save and load">
-      <h3 className="settings-row__title">Save and load</h3>
+    <section className="settings-row" aria-label={tx('Save and load', 'Simpan dan muat')}>
+      <h3 className="settings-row__title">{tx('Save and load', 'Simpan dan muat')}</h3>
       <p className="settings-row__note">
-        {canSave() ? 'Saved automatically after every action.' : 'This browser is not keeping saves (private mode or full storage). Copy a save code to keep your game.'}
-        {current && ` Last save: ${current.handle}, day ${current.day}, ${when(current.savedAt)}.`}
+        {canSave() ? tx('Your game saves itself after everything you do.', 'Game tersimpan otomatis setiap kali kamu melakukan sesuatu.') : tx('This browser isn\'t saving your game (private mode, or its storage is full). Make a save code to keep it.', 'Browser ini tidak menyimpan game-mu (mode privat, atau penyimpanan penuh). Buat kode simpanan supaya tidak hilang.')}
+        {current && ` ${tx('Last save', 'Terakhir disimpan')}: ${current.handle}, ${tx('day', 'hari')} ${current.day}, ${when(current.savedAt)}.`}
       </p>
       <div className="row" style={{ gap: 'var(--space-2)', flexWrap: 'wrap' }}>
         <Button
           variant="secondary"
           disabled={!backup || state.flow.phase !== 'idle'}
-          title={backup ? `${backup.handle}, day ${backup.day}` : 'A backup is kept from the second day on'}
+          title={backup ? `${backup.handle}, ${tx('day', 'hari')} ${backup.day}` : tx('Backups start on day 2', 'Cadangan mulai ada di hari ke-2')}
           onClick={() => { const b = loadBackup(); if (b) { loadGame(b); beginSaving(); hideTitle(); close(); } }}
         >
-          Load this morning’s backup{backup ? ` (day ${backup.day})` : ''}
+          {tx('Load this morning\'s backup', 'Muat cadangan pagi ini')}{backup ? ` (${tx('day', 'hari')} ${backup.day})` : ''}
         </Button>
-        <Button variant="secondary" onClick={() => setCode(exportCode(state))}>Make a save code</Button>
+        <Button variant="secondary" onClick={() => setCode(exportCode(state))}>{tx('Make a save code', 'Buat kode simpanan')}</Button>
       </div>
       {code && (
         <div className="stack" style={{ gap: 'var(--space-1)' }}>
-          <span className="small muted">Copy this code and keep it somewhere safe ({Math.round(code.length / 1024)} KB).</span>
+          <span className="small muted">{tx('Copy this code and keep it somewhere safe', 'Salin kode ini dan simpan di tempat aman')} ({Math.round(code.length / 1024)} KB).</span>
           <textarea className="text-input" readOnly rows={3} value={code} onFocus={(e) => e.currentTarget.select()} />
-          <Button variant="secondary" onClick={() => { void navigator.clipboard?.writeText(code); setMessage('Copied.'); }}>Copy</Button>
+          <Button variant="secondary" onClick={() => { void navigator.clipboard?.writeText(code); setMessage(COPIED); }}>{tx('Copy', 'Salin')}</Button>
         </div>
       )}
       <div className="stack" style={{ gap: 'var(--space-1)' }}>
-        <span className="small muted">Load a save code (replaces the current game)</span>
-        <textarea className="text-input" rows={2} value={pasted} onChange={(e) => setPasted(e.target.value)} placeholder="Paste a code that starts with CT1." />
-        <div><Button variant="secondary" disabled={!pasted.trim()} onClick={load}>Load code</Button></div>
+        <span className="small muted">{tx('Load a save code. It replaces your current game.', 'Muat kode simpanan. Ini menggantikan game yang sekarang.')}</span>
+        <textarea className="text-input" rows={2} value={pasted} onChange={(e) => setPasted(e.target.value)} placeholder={tx('Paste a code that starts with CT1.', 'Tempel kode yang diawali CT1.')} />
+        <div><Button variant="secondary" disabled={!pasted.trim()} onClick={load}>{tx('Load code', 'Muat kode')}</Button></div>
       </div>
-      {message && <p className={message === 'Copied.' ? 'small' : 'inline-error'}>{message}</p>}
+      {message && <p className={message === COPIED ? 'small' : 'inline-error'}>{message}</p>}
     </section>
 
-    <section className="settings-row" aria-label="New game">
-      <h3 className="settings-row__title">New game</h3>
-      <p className="settings-row__note">Create your character, choose a niche and a trait, and start on Day 1. A new game replaces the autosave; this morning’s backup is kept until tomorrow.</p>
+    <section className="settings-row" aria-label={tx('New game', 'Game baru')}>
+      <h3 className="settings-row__title">{tx('New game', 'Game baru')}</h3>
+      <p className="settings-row__note">{tx('Make a new character and start on day 1. This replaces your current game.', 'Buat karakter baru dan mulai dari hari 1. Ini menggantikan game yang sekarang.')}</p>
       <div className="row" style={{ gap: 'var(--space-2)', flexWrap: 'wrap' }}>
-        <Button onClick={() => newGame()}>New game</Button>
-        <Button variant="secondary" onClick={() => startNew('demo')}>Test creator (day 6)</Button>
+        <Button onClick={() => newGame()}>{tx('New game', 'Game baru')}</Button>
+        <Button variant="secondary" onClick={() => startNew('demo')}>{tx('Test creator (day 6)', 'Kreator uji coba (hari 6)')}</Button>
       </div>
     </section>
     </>

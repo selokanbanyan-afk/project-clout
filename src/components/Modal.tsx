@@ -9,6 +9,7 @@
 
 import { useEffect, useRef, type ReactNode } from 'react';
 import './Modal.css';
+import { tx } from '../text/language';
 
 /** The open windows, the one in front last. */
 const open: object[] = [];
@@ -41,7 +42,7 @@ export function Modal({ title, onClose, children }: ModalProps) {
       <div className="flow win modal-win" role="dialog" aria-label={title}>
         <div className="wh">
           <h2>{title}</h2>
-          <button type="button" className="x" onClick={onClose} aria-label="Close" />
+          <button type="button" className="x" onClick={onClose} aria-label={tx('Close', 'Tutup')} />
         </div>
         <div className="wb modal__body">{children}</div>
       </div>

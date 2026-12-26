@@ -9,6 +9,8 @@
 // It only changes what is drawn: every action is the game's own command.
 // ─────────────────────────────────────────────────────────────
 
+import { tx } from '../../text/language';
+import { term } from '../../text/terms';
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import type { PanelProps } from '../../app/panelTypes';
 import { useGameState } from '../../app/useGameState';
@@ -34,8 +36,8 @@ type Tab = 'feed' | 'discover' | 'inbox' | 'profile';
 type Screen = { type: 'post'; id: string } | { type: 'person'; id: string; view: string } | { type: 'list'; whose: string; filter: FollowFilter } | { type: 'thread'; from: string };
 
 const TABS: { key: Tab; label: string; icon: IconName }[] = [
-  { key: 'feed', label: 'Feed', icon: 'comment' }, { key: 'discover', label: 'Discover', icon: 'discover' },
-  { key: 'inbox', label: 'Inbox', icon: 'inbox' }, { key: 'profile', label: 'Profile', icon: 'profile' },
+  { key: 'feed', label: tx('Feed', 'Feed'), icon: 'comment' }, { key: 'discover', label: tx('Discover', 'Jelajahi'), icon: 'discover' },
+  { key: 'inbox', label: tx('Inbox', 'Inbox'), icon: 'inbox' }, { key: 'profile', label: tx('Profile', 'Profil'), icon: 'profile' },
 ];
 /** Cards and buttons elsewhere still ask for the old places by name. */
 const PLACES: Record<string, Tab> = { feed: 'feed', discover: 'discover', inbox: 'inbox', offers: 'inbox', profile: 'profile', mine: 'profile', stats: 'profile' };
@@ -83,13 +85,13 @@ export function FlauntApp({ request, onOpen }: PanelProps) {
     <div className="flaunt sx fz">
       {top ? (
         <div className="fz-top fz-top--back">
-          <button type="button" className="fz-back" onClick={back}><Icon name="back" size={16} />Back</button>
-          {top.type === 'thread' ? <button type="button" className="fz-where" onClick={() => push({ type: 'person', id: top.from, view: 'posts' })} title="Open profile"><PersonPic id={top.from} /><b>{findCreator(top.from)?.handle}</b></button>
-            : <b className="fz-where">{who ? findCreator(who)?.handle : top.type === 'list' ? (top.whose === ME ? 'Your people' : findCreator(top.whose)?.handle) : 'Post'}</b>}
+          <button type="button" className="fz-back" onClick={back}><Icon name="back" size={16} />{tx('Back', 'Kembali')}</button>
+          {top.type === 'thread' ? <button type="button" className="fz-where" onClick={() => push({ type: 'person', id: top.from, view: 'posts' })} title={tx('Open profile', 'Buka profil')}><PersonPic id={top.from} /><b>{findCreator(top.from)?.handle}</b></button>
+            : <b className="fz-where">{who ? findCreator(who)?.handle : top.type === 'list' ? (top.whose === ME ? tx('Your people', 'Orang-orangmu') : findCreator(top.whose)?.handle) : tx('Post', 'Post')}</b>}
         </div>
       ) : (
-        <nav className="fz-top" aria-label="Flaunt sections">
-          {TABS.map((t) => <button key={t.key} type="button" className={tab === t.key ? 'is-on' : ''} data-tut={`flaunt.tab.${t.key}`} aria-current={tab === t.key ? 'page' : undefined} onClick={() => goTab(t.key)}><Icon name={t.icon} size={16} /><span>{t.label}</span>{t.key === 'inbox' && unread + due > 0 && <i aria-label={`${unread + due} waiting`}>{unread + due}</i>}</button>)}
+        <nav className="fz-top" aria-label={tx('Flaunt sections', 'Bagian Flaunt')}>
+          {TABS.map((t) => <button key={t.key} type="button" className={tab === t.key ? 'is-on' : ''} data-tut={`flaunt.tab.${t.key}`} aria-current={tab === t.key ? 'page' : undefined} onClick={() => goTab(t.key)}><Icon name={t.icon} size={16} /><span>{t.label}</span>{t.key === 'inbox' && unread + due > 0 && <i aria-label={`${unread + due} ${tx('waiting', 'menunggu')}`}>{unread + due}</i>}</button>)}
         </nav>
       )}
       <div ref={body} key={key} className="fz-body" onScroll={(e) => { places.current[key] = e.currentTarget.scrollTop; }}>
@@ -102,7 +104,7 @@ export function FlauntApp({ request, onOpen }: PanelProps) {
           : tab === 'profile' ? <Profile id={ME} view={mine} onView={setMine} {...profile} />
           : (
             <>
-              <Switch label="Show" value={inbox} onChange={setInbox} options={[{ key: 'messages', label: 'Messages', count: unread }, { key: 'offers', label: 'Offers', count: due }]} />
+              <Switch label={tx('Show', 'Tampilkan')} value={inbox} onChange={setInbox} options={[{ key: 'messages', label: tx('Messages', 'Pesan'), count: unread }, { key: 'offers', label: tx('Offers', 'Tawaran'), count: due }]} />
               {inbox === 'offers' ? <OfferList onSee={setOffer} onMake={make} /> : <Messages onOpenThread={profile.onOpenThread} />}
             </>
           )}
@@ -115,10 +117,10 @@ export function FlauntApp({ request, onOpen }: PanelProps) {
 
 function Messages({ onOpenThread }: { onOpenThread: (from: string) => void }) {
   const list = threads(useGameState());
-  if (!list.length) return <Empty title="No messages yet" line="Creators write to you here. You answer by picking a reply." />;
+  if (!list.length) return <Empty title={tx('No messages yet', 'Belum ada pesan')} line={tx('Creators write to you here. Pick a reply to answer.', 'Kreator bakal chat kamu di sini. Pilih balasan buat jawab.')} />;
   return (
     <div className="fz-list">
-      {list.map((t) => <Row key={t.from} pic={<PersonPic id={t.from} />} title={findCreator(t.from)?.handle ?? t.from} sub={t.last.answer ?? t.last.text} tone={t.unread ? 'new' : undefined} onOpen={() => onOpenThread(t.from)} end={<span className="fz-state">{t.unread && <i aria-label="Unread" />}Day {t.last.day}</span>} />)}
+      {list.map((t) => <Row key={t.from} pic={<PersonPic id={t.from} />} title={findCreator(t.from)?.handle ?? t.from} sub={t.last.answer ?? t.last.text} tone={t.unread ? 'new' : undefined} onOpen={() => onOpenThread(t.from)} end={<span className="fz-state">{t.unread && <i aria-label={tx('Unread', 'Belum dibaca')} />}{tx('Day', 'Hari')} {t.last.day}</span>} />)}
     </div>
   );
 }
@@ -134,18 +136,18 @@ function Feed({ seenAtOpen, onMake, ...post }: FeedProps) {
   const items = state.flaunt.feed.map((p, i) => ({ p, isNew: i >= seenAtOpen })).filter(({ p }) => p.day >= player.day - 7 && p.kind !== 'trend').reverse();
   const firstOld = items.findIndex((i) => !i.isNew);
   const latest = moments[0];
-  const verb = latest && (latest.kind === 'followed' ? 'followed you' : 'followed you back');
+  const verb = latest && (latest.kind === 'followed' ? tx('followed you', 'follow kamu') : tx('followed you back', 'follow kamu balik'));
   return (
     <>
       {(trend.tag || latest) && (
         <div className="fz-list">
-          {trend.tag && <Row pic={<Badge icon="trend" />} title={`#${trend.tag} is trending`} sub={def?.kind === 'style' ? `Wear a ${trend.tag} outfit to reach further` : def ? `Post about ${def.main}` : 'Match it to reach further'} end={<Act kind="main" onClick={onMake}>Make post</Act>} />}
-          {latest && <Row pic={<PersonPic id={latest.who} />} title={findCreator(latest.who)?.handle} sub={moments.length > 1 ? `${verb} · and ${moments.length - 1} more` : verb} onOpen={() => (moments.length > 1 ? setAll(!all) : post.onOpenCreator(latest.who))}
-            end={moments.length > 1 ? <Act onClick={() => setAll(!all)}>{all ? 'Hide' : 'Show all'}</Act> : !follows(state, ME, latest.who) && <Follow state={state} id={latest.who} />} />}
-          {all && moments.map((m) => <PersonRow key={m.id} state={state} id={m.who} why={`${m.kind === 'followed' ? 'Followed you' : 'Followed you back'} · Day ${m.day}`} onOpen={post.onOpenCreator} />)}
+          {trend.tag && <Row pic={<Badge icon="trend" />} title={`#${trend.tag} ${tx('is trending', 'lagi trending')}`} sub={def?.kind === 'style' ? tx(`Wear a ${trend.tag} outfit to reach more people`, `Pakai outfit ${trend.tag} biar jangkauannya lebih luas`) : def ? `${tx('Post about', 'Posting tentang')} ${term(def.main)}` : tx('Match it to reach more people', 'Ikuti trennya biar jangkauannya lebih luas')} end={<Act kind="main" onClick={onMake}>{tx('Make post', 'Bikin post')}</Act>} />}
+          {latest && <Row pic={<PersonPic id={latest.who} />} title={findCreator(latest.who)?.handle} sub={moments.length > 1 ? `${verb} · ${tx(`and ${moments.length - 1} more`, `dan ${moments.length - 1} lainnya`)}` : verb} onOpen={() => (moments.length > 1 ? setAll(!all) : post.onOpenCreator(latest.who))}
+            end={moments.length > 1 ? <Act onClick={() => setAll(!all)}>{all ? tx('Hide', 'Sembunyikan') : tx('Show all', 'Lihat semua')}</Act> : !follows(state, ME, latest.who) && <Follow state={state} id={latest.who} />} />}
+          {all && moments.map((m) => <PersonRow key={m.id} state={state} id={m.who} why={`${m.kind === 'followed' ? tx('Followed you', 'Follow kamu') : tx('Followed you back', 'Follow kamu balik')} · ${tx('Day', 'Hari')} ${m.day}`} onOpen={post.onOpenCreator} />)}
         </div>
       )}
-      {items.map(({ p }, i) => <div key={p.id} className="fz-item">{i === firstOld && i > 0 && <p className="fz-note">You're up to date. Older posts below</p>}<PostCard post={p} {...post} /></div>)}
+      {items.map(({ p }, i) => <div key={p.id} className="fz-item">{i === firstOld && i > 0 && <p className="fz-note">{tx('You\'re all caught up. Older posts below', 'Udah kebaca semua. Di bawah ini post lama')}</p>}<PostCard post={p} {...post} /></div>)}
     </>
   );
 }

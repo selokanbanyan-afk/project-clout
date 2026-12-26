@@ -7,6 +7,7 @@ import type { PanelProps } from '../../app/panelTypes';
 import { useGameState } from '../../app/useGameState';
 import { cashLedger, dueTonight, nextWeeklyCost } from '../../shell/cashLedger';
 import { formatMoney, formatMoneyChange } from '../../utils/format';
+import { tx } from '../../text/language';
 
 export function CashBreakdown(_props: PanelProps) {
   const state = useGameState();
@@ -24,18 +25,18 @@ export function CashBreakdown(_props: PanelProps) {
             </tr>
           ))}
           <tr>
-            <td>Still due tonight{due.weekly ? ' (with the weekly costs)' : ''}</td>
+            <td>{tx('Still due tonight', 'Sisa malam ini')}{due.weekly ? tx(' (with the weekly costs)', ' (dengan biaya mingguan)') : ''}</td>
             <td className={due.total ? 'is-loss' : ''}>{formatMoneyChange(-due.total)}</td>
           </tr>
           {weekly && !due.weekly && (
             <tr>
-              <td>Weekly costs (day {weekly.day})</td>
+              <td>{tx('Weekly costs', 'Biaya mingguan')} ({tx('day', 'hari')} {weekly.day})</td>
               <td className="is-loss">{formatMoneyChange(-weekly.amount)}</td>
             </tr>
           )}
         </tbody>
       </table>
-      <p className="small muted">Living costs are taken one share per slot as the day passes. Sleeping early still pays the full day.</p>
+      <p className="small muted">{tx('Living costs are paid slot by slot. Sleep early and you still pay for the whole day.', 'Biaya hidup dibayar per slot. Tidur lebih awal pun tetap bayar satu hari penuh.')}</p>
     </>
   );
 }

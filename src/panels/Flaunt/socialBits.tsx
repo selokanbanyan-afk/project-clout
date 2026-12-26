@@ -4,6 +4,7 @@
 // Rows, buttons and the follow button are in Rows.tsx.
 // ─────────────────────────────────────────────────────────────
 
+import { tx } from '../../text/language';
 import { BOND_LEVELS } from '../../config/socialConfig';
 
 const TICKS: number[] = BOND_LEVELS.slice(0, -1).map((l) => l.min);
@@ -13,7 +14,7 @@ export function BondBar({ score }: { score: number }) {
   const v = Math.max(-100, Math.min(100, score));
   return (
     <>
-      <div className="bond-bar" style={{ ['--v' as string]: v }} role="meter" aria-valuemin={-100} aria-valuemax={100} aria-valuenow={v} aria-label="Bond">
+      <div className="bond-bar" style={{ ['--v' as string]: v }} role="meter" aria-valuemin={-100} aria-valuemax={100} aria-valuenow={v} aria-label={tx('Bond', 'Kedekatan')}>
         {TICKS.map((t) => <i key={t} className="bond-bar__tick" style={{ left: `${(t + 100) / 2}%` }} />)}
         {v !== 0 && <i className={`bond-bar__fill bond-bar__fill--${v > 0 ? 'pos' : 'neg'}`} />}
         <i className="bond-bar__zero" />

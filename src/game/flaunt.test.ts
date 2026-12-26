@@ -157,7 +157,7 @@ describe('collab requests (SD 2.9; decided Dec 14)', () => {
     const post = S().flaunt.feed.find((p) => p.author === 'player')!;
     expect(post.partner).toBe('june');
     expect(S().social.bonds.june.score).toBe(BOND_SET.collab);
-    expect(S().social.bonds.june.history[0].text).toBe('You collabbed');
+    expect(S().social.bonds.june.history[0].text).toBe('You did a collab');
     expect(S().flaunt.collab).toBeNull();
   });
 

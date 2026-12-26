@@ -33,6 +33,7 @@ import { allSets, makeCards } from './cinema/cards';
 import { CONTENT_AT } from './cinema/card4';
 import { Stage, endOf } from './cinema/engine';
 import './coldopen.css';
+import { tx } from '../text/language';
 
 const STORY_LEN = COLD_OPEN.length;
 /** A click is taken this long after the card appears, and after the last click (no double-tap skips). */
@@ -97,7 +98,7 @@ function LiveHud({ spilled, still, done }: { spilled: boolean; still: boolean; d
   return (
     <div className={`st-live is-${phase}`} aria-hidden="true">
       <div className="st-live__badge"><i />LIVE</div>
-      <div className="st-live__count">{phase === 'boom' ? '31.4M' : '30.1M'} watching</div>
+      <div className="st-live__count">{phase === 'boom' ? '31.4M' : '30.1M'} {tx('watching', 'menonton')}</div>
       <div className="st-hearts">{Array.from({ length: hearts }, (_, i) => <i key={`${phase}${i}`} style={{ left: `${(i * 23) % 70}%`, animationDelay: `${(i * 0.29) % 2.4}s`, ['--sway' as string]: `${((i * 17) % 30) - 15}px` }}>♥</i>)}</div>
     </div>
   );
@@ -123,10 +124,10 @@ function PhonePost({ shot, done, post, author }: { shot: string | null; done: bo
     <div className="st-phone" aria-hidden="true">
       <div className="st-phone__screen">
         <div className="st-post">
-          <div className="st-post__head"><PersonPic id={author} className="st-post__av" /><b>{post.handle}</b><span className="st-post__time">· 2m</span></div>
-          <div className="st-post__pic">{shot ? <img src={shot} alt="" /> : <div className="st-post__blank" />}<span className="st-post__splash">SPLASH</span></div>
+          <div className="st-post__head"><PersonPic id={author} className="st-post__av" /><b>{post.handle}</b><span className="st-post__time">· {tx('2m', '2 mnt')}</span></div>
+          <div className="st-post__pic">{shot ? <img src={shot} alt="" /> : <div className="st-post__blank" />}<span className="st-post__splash">{tx('SPLASH', 'BYURR')}</span></div>
           <div className="st-post__cap"><b>{post.caption}</b></div>
-          <div className="st-post__row"><span>▶ {fmt} views</span><span>♥ {fmt === '0' ? '0' : `${(views / 9e6).toFixed(1)}M`}</span></div>
+          <div className="st-post__row"><span>▶ {fmt} {tx('views', 'tayangan')}</span><span>♥ {fmt === '0' ? '0' : `${(views / 9e6).toFixed(1)}M`}</span></div>
         </div>
       </div>
       <svg className="st-crack" viewBox="0 0 200 400" preserveAspectRatio="none"><polyline points="0,168 38,182 61,171 92,206 118,196 141,231 166,222 200,248" /><polyline points="92,206 99,238 90,262" /><polyline points="141,231 152,258" /></svg>
@@ -225,10 +226,10 @@ export function ColdOpen({ onOpen, replay = false, onDone }: { onOpen: (r: Panel
   const fx = new Set(def?.screen ?? []);
 
   return (
-    <div className={`st ${still ? 'is-still' : ''} ${def ? 'is-tap' : ''}`} data-step={step} ref={rootRef} role="dialog" aria-label="Story"
+    <div className={`st ${still ? 'is-still' : ''} ${def ? 'is-tap' : ''}`} data-step={step} ref={rootRef} role="dialog" aria-label={tx('Story', 'Cerita')}
       onClick={(e) => { if (def && !(e.target as HTMLElement).closest('button')) advance(); }}>
       <div className={`st-back ${def ? '' : 'is-off'}`}>
-        <canvas ref={canvasRef} className="st-cine" aria-label="The story's pictures" role="img" />
+        <canvas ref={canvasRef} className="st-cine" aria-label={tx('The story\'s pictures', 'Gambar cerita')} role="img" />
         <div className="st-vignette" />
       </div>
 
@@ -239,13 +240,13 @@ export function ColdOpen({ onOpen, replay = false, onDone }: { onOpen: (r: Panel
       <div className="st-bar st-bar--top" /><div className="st-bar st-bar--bottom" />
 
       <div className="st-top">
-        {!replay && <button type="button" className="st-skip" onClick={() => showTitle()}><span aria-hidden="true">‹</span> Title</button>}
-        {def && <button type="button" className="st-skip" onClick={() => finish('skipped')}>Skip story <span aria-hidden="true">»</span></button>}
+        {!replay && <button type="button" className="st-skip" onClick={() => showTitle()}><span aria-hidden="true">‹</span> {tx('Title', 'Layar judul')}</button>}
+        {def && <button type="button" className="st-skip" onClick={() => finish('skipped')}>{tx('Skip story', 'Lewati cerita')} <span aria-hidden="true">»</span></button>}
       </div>
 
       {def && text && (
         <section className={`st-panel ${done ? 'is-done' : ''}`} key={`p${step}`} aria-live="polite">
-          <div className="st-dots" aria-label={`Card ${step + 1} of ${STORY_LEN}`}>{COLD_OPEN.map((_, i) => <i key={i} className={i === step ? 'on' : i < step ? 'done' : ''} />)}</div>
+          <div className="st-dots" aria-label={`${step + 1} / ${STORY_LEN}`}>{COLD_OPEN.map((_, i) => <i key={i} className={i === step ? 'on' : i < step ? 'done' : ''} />)}</div>
           {/* The letters are for the eye; a screen reader gets the whole sentence at once. */}
           <p className="st-text" aria-hidden="true">{text.node}</p>
           <p className="st-sr">{fill(def.text).replace(/[*^]/g, '')}</p>
@@ -281,13 +282,13 @@ function Buzz() {
 export function Bridge({ card, onNext }: { card: StoryCardDef; onNext: () => void }) {
   const still = useUiSettings().motion === 'off';
   return (
-    <div className={`st st--bridge ${still ? 'is-still' : ''}`} role="dialog" aria-label="Story">
+    <div className={`st st--bridge ${still ? 'is-still' : ''}`} role="dialog" aria-label={tx('Story', 'Cerita')}>
       <div className="st-full st-full--dawn">
         <div className="st-sunbeam" aria-hidden="true" />
         <Buzz />
         <div className="st-panel st-panel--center">
           <p className="st-text">{marked(castText(getState(), card.text))}</p>
-          <button type="button" className="btn pri lg st-next" onClick={onNext} autoFocus>{card.button ?? 'Next'}</button>
+          <button type="button" className="btn pri lg st-next" onClick={onNext} autoFocus>{card.button ?? tx('Next', 'Lanjut')}</button>
         </div>
       </div>
     </div>

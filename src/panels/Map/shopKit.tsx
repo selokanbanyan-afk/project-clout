@@ -10,6 +10,7 @@
 // whole-number scale where they fit, so the pixels stay sharp.
 // ─────────────────────────────────────────────────────────────
 
+import { tx } from '../../text/language';
 import type { ReactNode } from 'react';
 import { Icon } from '../../components/Icon';
 import type { IconName } from '../../components/Icon';
@@ -85,4 +86,4 @@ export function Fact({ label, children, className = '' }: { label: string; child
 }
 
 /** A price, or Free. */
-export const money = (n: number): string => (n === 0 ? 'Free' : formatMoney(n));
+export const money = (n: number): string => (n === 0 ? tx('Free', 'Gratis') : formatMoney(n));

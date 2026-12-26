@@ -21,31 +21,31 @@
 // ─────────────────────────────────────────────────────────────
 
 import { useSyncExternalStore } from 'react';
-import { LANGUAGE } from '../text/language';
+import { LANGUAGE, tx } from '../text/language';
 
 export const THEMES = [
   // Dec 17: Nebula replaces Netspace (dark theme candidates). Netspace's colours stay as Netspace Classic.
-  { id: 'nebula', name: 'Nebula', note: 'Deep space, a ringed planet and a passing comet. Violet, lime and pink.' },
-  { id: 'netspace-classic', name: 'Netspace Classic', note: 'The original: sky blue patterns, no scene. Calmer.' },
-  { id: 'cyber-sigil', name: 'Cyber Sigil', note: 'Black and white sigils, one electric violet.' },
-  { id: 'sugar-gloss', name: 'Sugar Gloss', note: 'A dancer on a checkered floor. Bubblegum pink, peach and mint.' },
-  { id: 'sugar-gloss-classic', name: 'Sugar Gloss Classic', note: 'The original: pink patterns, no scene. Calmer.' },
-  { id: 'night-terminal', name: 'Night Terminal', note: 'Green phosphor grid, bright green.' },
+  { id: 'nebula', name: 'Nebula', note: tx('Deep space, a ringed planet and a passing comet. Violet, lime and pink.', 'Luar angkasa, planet bercincin, dan komet lewat. Ungu, lime, dan pink.') },
+  { id: 'netspace-classic', name: 'Netspace Classic', note: tx('The original. Sky blue patterns, no scene.', 'Versi asli. Motif biru langit, tanpa latar.') },
+  { id: 'cyber-sigil', name: 'Cyber Sigil', note: tx('Black and white sigils, one electric violet.', 'Sigil hitam putih dengan satu ungu elektrik.') },
+  { id: 'sugar-gloss', name: 'Sugar Gloss', note: tx('A dancer on a checkered floor. Bubblegum pink, peach and mint.', 'Penari di lantai kotak-kotak. Pink permen karet, peach, dan mint.') },
+  { id: 'sugar-gloss-classic', name: 'Sugar Gloss Classic', note: tx('The original. Pink patterns, no scene.', 'Versi asli. Motif pink, tanpa latar.') },
+  { id: 'night-terminal', name: 'Night Terminal', note: tx('A green phosphor grid, like an old monitor.', 'Kisi hijau fosfor, seperti monitor jadul.') },
   // UI package v3 (Dec 16): scene themes, a layered pixel picture instead of patterns.
-  { id: 'nostalgic', name: 'Nostalgic', note: 'A green hill under a deep blue sky. Glossy blue.' },
-  { id: 'aero', name: 'Aero', note: 'Glass domes, a meadow and a river. Glossy green.' },
-  { id: 'metro', name: 'Metro', note: 'Club lights on black. Hot pink and cyan.' },
+  { id: 'nostalgic', name: 'Nostalgic', note: tx('A green hill under a deep blue sky. Glossy blue.', 'Bukit hijau di bawah langit biru. Biru mengilap.') },
+  { id: 'aero', name: 'Aero', note: tx('Glass domes, a meadow and a river. Glossy green.', 'Kubah kaca, padang rumput, dan sungai. Hijau mengilap.') },
+  { id: 'metro', name: 'Metro', note: tx('Club lights on black. Hot pink and cyan.', 'Lampu kelab di latar hitam. Pink menyala dan cyan.') },
   // UI package v5 (Dec 16).
-  { id: 'crimson', name: 'Crimson', note: 'An anime dusk over the city. Red and amber.' },
+  { id: 'crimson', name: 'Crimson', note: tx('An anime dusk over the city. Red and amber.', 'Senja ala anime di atas kota. Merah dan kuning tua.') },
 ] as const;
 export type ThemeId = (typeof THEMES)[number]['id'];
 /** The theme a new player starts with (Dec 16: Nostalgic). */
 export const DEFAULT_THEME: ThemeId = 'nostalgic';
 
 export const MOTION_OPTIONS = [
-  { id: 'full', name: 'Full', note: 'The whole background moves, and screens slide and unroll' },
-  { id: 'reduced', name: 'Reduced', note: 'Only the clouds and the light move, slowly; numbers swap without counting; cutscenes still play in full' },
-  { id: 'off', name: 'Off', note: 'A still background and no screen transitions' },
+  { id: 'full', name: tx('Full', 'Penuh'), note: tx('The background moves, and screens slide in', 'Latar bergerak, dan layar meluncur masuk') },
+  { id: 'reduced', name: tx('Reduced', 'Sedikit'), note: tx('Only clouds and light move, slowly. Cutscenes still play in full', 'Cuma awan dan cahaya yang bergerak pelan. Cutscene tetap penuh') },
+  { id: 'off', name: tx('Off', 'Mati'), note: tx('Nothing moves, and screens switch at once', 'Tidak ada yang bergerak, dan layar langsung berganti') },
 ] as const;
 export type MotionSetting = (typeof MOTION_OPTIONS)[number]['id'];
 

@@ -47,6 +47,8 @@ import { TutorialLayer } from '../story/TutorialLayer';
 import { BRIDGE } from '../data/story/coldOpen';
 import { hideTitle } from './front';
 import { tutorialSignal } from '../game/commands';
+import { tx } from '../text/language';
+import { term } from '../text/terms';
 
 const STUDIO_KEY = 'studio';
 
@@ -144,7 +146,7 @@ export function App() {
   // The Action window names the slot it fills ("Choose a morning action"), as on the boards.
   const slot = DAY_SLOTS[state.day.slotIndex];
   const canAct = slotsLeft(state) > 0 && !(state.day.slotIndex === NIGHT_INDEX && state.day.moderation === 'scheduled');
-  const title = panel?.id === 'action' && slot && canAct ? `Choose ${A_OR_AN(slot)} ${slot.toLowerCase()} action` : panel?.label ?? '';
+  const title = panel?.id === 'action' && slot && canAct ? tx(`Choose ${A_OR_AN(slot)} ${slot.toLowerCase()} action`, `Pilih kegiatan ${term(slot).toLowerCase()}`) : panel?.label ?? '';
 
   return (
     <div className={`game e2 ${touch ? 'touch' : ''}`} data-presentation={presentation} data-from={from.current.was} data-panel={request?.id ?? 'none'} data-front={front ?? undefined} data-motion-paused={paused ? '' : undefined}>

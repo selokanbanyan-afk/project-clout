@@ -5,6 +5,9 @@
 // SAFE TO EXPERIMENT.
 // ─────────────────────────────────────────────────────────────
 
+import { tx } from '../text/language';
+import { term } from '../text/terms';
+
 /** Six expressions; the docs name shocked, smug and delighted. The rest are placeholders. */
 export const EXPRESSIONS = ['Neutral', 'Happy', 'Delighted', 'Shocked', 'Smug', 'Upset'];
 /** The five pose names trends list (data/trends.ts) and posts keep (SD 1.3). */
@@ -17,16 +20,16 @@ export const POSES = ['Stand', 'Wave', 'Hips', 'Phone', 'Sit'];
  * sitting → Sit. SAFE TO EXPERIMENT (the ids must be poses the converter maps or Neon poses).
  */
 export const POSE_FAMILIES: { id: string; name: string; trend: string; poses: string[] }[] = [
-  { id: 'standing', name: 'Standing', trend: 'Stand', poses: ['stand', 'weight_shift', 'hands_in_pockets', 'lean', 'hand_on_neck', 'shrug', 'stretch', 'arms_crossed', 'think'] },
-  { id: 'confident', name: 'Confident', trend: 'Hips', poses: ['hips', 'power_stance', 'chin_up', 'jacket_flip', 'finger_guns', 'hair_flip', 'flex'] },
-  { id: 'fashion', name: 'Fashion', trend: 'Hips', poses: ['runway', 'over_shoulder', 'collar', 'shades_down', 'hat_tip', 'model_stand'] },
-  { id: 'content', name: 'Content', trend: 'Phone', poses: ['selfie', 'selfie_left', 'mirror_selfie', 'phone', 'vlog', 'show_product', 'unboxing'] },
-  { id: 'celebrating', name: 'Celebrating', trend: 'Wave', poses: ['wave', 'fist_pump', 'arms_up', 'jump', 'clap', 'blow_kiss'] },
-  { id: 'playful', name: 'Playful', trend: 'Wave', poses: ['heart_hands', 'point', 'peace', 'double_peace', 'salute'] },
-  { id: 'sitting', name: 'Sitting', trend: 'Sit', poses: ['sit', 'sit_relaxed', 'sit_legs_crossed', 'sit_wave', 'sit_phone', 'sithold', 'sitread'] },
+  { id: 'standing', name: term('Standing'), trend: 'Stand', poses: ['stand', 'weight_shift', 'hands_in_pockets', 'lean', 'hand_on_neck', 'shrug', 'stretch', 'arms_crossed', 'think'] },
+  { id: 'confident', name: term('Confident'), trend: 'Hips', poses: ['hips', 'power_stance', 'chin_up', 'jacket_flip', 'finger_guns', 'hair_flip', 'flex'] },
+  { id: 'fashion', name: term('Fashion'), trend: 'Hips', poses: ['runway', 'over_shoulder', 'collar', 'shades_down', 'hat_tip', 'model_stand'] },
+  { id: 'content', name: tx('Content', 'Konten'), trend: 'Phone', poses: ['selfie', 'selfie_left', 'mirror_selfie', 'phone', 'vlog', 'show_product', 'unboxing'] },
+  { id: 'celebrating', name: term('Celebrating'), trend: 'Wave', poses: ['wave', 'fist_pump', 'arms_up', 'jump', 'clap', 'blow_kiss'] },
+  { id: 'playful', name: term('Playful'), trend: 'Wave', poses: ['heart_hands', 'point', 'peace', 'double_peace', 'salute'] },
+  { id: 'sitting', name: term('Sitting'), trend: 'Sit', poses: ['sit', 'sit_relaxed', 'sit_legs_crossed', 'sit_wave', 'sit_phone', 'sithold', 'sitread'] },
   // M12-3: the Neon rig's poses the game didn't use (Neon ids, drawn straight).
-  { id: 'everyday', name: 'Everyday', trend: 'Stand', poses: ['hold', 'read', 'clip', 'tray', 'behind', 'wipeA'] },
-  { id: 'active', name: 'Active', trend: 'Wave', poses: ['bopA', 'runA', 'curlA'] },
+  { id: 'everyday', name: term('Everyday'), trend: 'Stand', poses: ['hold', 'read', 'clip', 'tray', 'behind', 'wipeA'] },
+  { id: 'active', name: term('Active'), trend: 'Wave', poses: ['bopA', 'runA', 'curlA'] },
 ];
 // M12-3: 'sass' joins Confident.
 POSE_FAMILIES[1].poses.push('sass');
@@ -50,9 +53,9 @@ export function poseFamily(pose: string | undefined) {
 
 /** A pose's name for display: "hands_in_pockets" → "Hands in pockets". */
 export function poseName(pose: string): string {
-  if (POSE_NAMES[pose]) return POSE_NAMES[pose];
+  if (POSE_NAMES[pose]) return term(POSE_NAMES[pose]);
   const s = pose.replace(/_/g, ' ');
-  return s.charAt(0).toUpperCase() + s.slice(1);
+  return term(s.charAt(0).toUpperCase() + s.slice(1));
 }
 
 // Poses are cosmetic (SD 1.3, D-02): they change the post image, never the trend match.

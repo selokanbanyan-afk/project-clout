@@ -21,6 +21,7 @@ import type { ActionResult } from '../../game/types';
 import { SceneView, type ActorSpec } from '../../world/SceneView';
 import { lightFor, useSceneApi, type PlaceSpec } from '../../world/scene';
 import './HangoutScene.css';
+import { tx } from '../../text/language';
 
 type Scene = NonNullable<ActionResult['hangout']>;
 
@@ -59,15 +60,15 @@ export function HangoutScene({ scene }: { scene: Scene }) {
   return (
     <>
       <div className={`hscene hscene--${moment}`}>
-        <SceneView place={place} actors={actors} motion={motion} fit="height" label={`${spot?.name ?? 'Hangout'}: you and ${who}`}>
+        <SceneView place={place} actors={actors} motion={motion} fit="height" label={`${spot?.name ?? tx('Hangout', 'Nongkrong')}: ${tx('you and', 'kamu dan')} ${who}`}>
           {scene.ending === 'kiss' && <span className="hscene__heart" aria-hidden="true">♥</span>}
         </SceneView>
       </div>
       {scene.endings && !scene.ending && (
-        <div className="hscene__endings" role="group" aria-label="How the date ends">
-          <button type="button" className="btn btn--primary" onClick={() => chooseDateEnding('kiss')}>Kiss</button>
-          <button type="button" className="btn" onClick={() => chooseDateEnding('hug')}>Hug</button>
-          <button type="button" className="btn" onClick={() => chooseDateEnding('goodnight')}>Say goodnight</button>
+        <div className="hscene__endings" role="group" aria-label={tx('How the date ends', 'Akhir kencan')}>
+          <button type="button" className="btn btn--primary" onClick={() => chooseDateEnding('kiss')}>{tx('Kiss', 'Cium')}</button>
+          <button type="button" className="btn" onClick={() => chooseDateEnding('hug')}>{tx('Hug', 'Peluk')}</button>
+          <button type="button" className="btn" onClick={() => chooseDateEnding('goodnight')}>{tx('Say goodnight', 'Ucapkan selamat malam')}</button>
         </div>
       )}
     </>
@@ -77,5 +78,5 @@ export function HangoutScene({ scene }: { scene: Scene }) {
 /** The result card's title for a hangout. */
 export function hangoutTitle(scene: Scene): string {
   const who = findCreator(scene.with)?.handle ?? scene.with;
-  return `${scene.date ? 'Date' : findSpot(scene.spot)?.name ?? 'Hangout'} with ${who}`;
+  return `${scene.date ? tx('Date', 'Kencan') : findSpot(scene.spot)?.name ?? tx('Hangout', 'Nongkrong')} ${tx('with', 'bareng')} ${who}`;
 }

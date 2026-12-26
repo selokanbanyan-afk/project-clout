@@ -21,7 +21,8 @@
 // ─────────────────────────────────────────────────────────────
 
 import type { ToneId } from './actions';
-import { captionFor } from './captions';
+import { captionFor, pickCaption } from './captions';
+import { tx } from '../text/language';
 import { findLocation, type LocationId } from './locations';
 
 /**
@@ -63,13 +64,13 @@ export type Clip = {
   /** A livestream, replayed: a VOD badge and hearts floating up. */
   live?: boolean;
   beats: Beat[];
-  /** [wholesome, neutral, spicy]; `{at}` is "at the beach" or "at home", `{place}` "the beach" or "my place". */
-  captions: [string, string, string];
+  /** [wholesome, neutral, spicy], a few of each (the post picks one); `{at}` is "at the beach" or "at home", `{place}` "the beach" or "my place". */
+  captions: [string[], string[], string[]];
 };
 
 export const CLIPS: Record<ClipId, Clip> = {
   dance: {
-    id: 'dance', name: 'Dance',
+    id: 'dance', name: tx('Dance', 'Joget'),
     beats: [
       { s: 1.6, pose: 'bopA', face: 'happy' },
       { s: 0.7, pose: 'clap', face: 'hyped' },
@@ -77,20 +78,28 @@ export const CLIPS: Record<ClipId, Clip> = {
       { s: 0.8, pose: 'jump', face: 'hyped', hop: 6 },
       { s: 1.1, pose: 'finger_guns', face: 'wink' },
     ],
-    captions: ['dance break {at} 💃', 'had to dance {at}', '{place} is my stage now. sorry not sorry'],
+    captions: [
+      [tx('dance break {at} 💃', 'joget dulu {at} 💃'), tx('two left feet, one good day 🫶', 'kaki kiri semua, yang penting hepi 🫶')],
+      [tx('had to dance {at}', 'nggak tahan, joget {at}'), tx('learned this one ten minutes ago', 'baru belajar gerakannya sepuluh menit lalu')],
+      [tx('{place} is my stage now', '{place} resmi jadi panggung gue'), tx('they asked me to stop. i heard encore', 'disuruh berhenti. yang gue denger: lagi')],
+    ],
   },
   workout: {
-    id: 'workout', name: 'Workout',
+    id: 'workout', name: tx('Workout', 'Olahraga'),
     beats: [
       { s: 2, pose: 'curlA', face: 'angry' },
       { s: 1.6, pose: 'runA', face: 'neutral' },
       { s: 0.9, pose: 'stretch', face: 'calm' },
       { s: 1.4, pose: 'flex', face: 'smug' },
     ],
-    captions: ['small steps every day 💪 workout {at}', 'workout {at}', 'your warm-up is my whole workout'],
+    captions: [
+      [tx('small steps every day 💪 workout {at}', 'pelan-pelan yang penting rutin 💪 olahraga {at}'), tx('if i can do one more, so can you 💪', 'kalo gue bisa satu lagi, lo juga bisa 💪')],
+      [tx('workout {at}', 'olahraga {at}'), tx('day 4 of saying i\'ll be consistent', 'hari ke-4 janji bakal konsisten')],
+      [tx('your max is my warm-up', 'batas lo tuh pemanasan gue'), tx('sweating and still prettier than you', 'keringetan aja masih lebih kece dari lo')],
+    ],
   },
   outfit: {
-    id: 'outfit', name: 'Outfit transition',
+    id: 'outfit', name: tx('Outfit transition', 'Ganti outfit'),
     beats: [
       { s: 1.2, pose: 'stand', face: 'bored' },
       { s: 0.6, pose: 'clap', face: 'smile' },
@@ -98,20 +107,28 @@ export const CLIPS: Record<ClipId, Clip> = {
       { s: 1.1, pose: 'hair_flip', face: 'wink' },
       { s: 1.1, pose: 'over_shoulder', face: 'smile' },
     ],
-    captions: ['one clap, new me {at} ✨', 'outfit change {at}', 'clapped and outdressed everyone {at}'],
+    captions: [
+      [tx('one clap, new me {at} ✨', 'satu tepukan, langsung beda {at} ✨'), tx('which one? first or second? 🥹', 'bagus yang mana? pertama apa kedua? 🥹')],
+      [tx('outfit change {at}', 'ganti baju {at}'), tx('before and after deciding to leave the house', 'sebelum dan sesudah niat keluar rumah')],
+      [tx('clapped once and outdressed everyone {at}', 'sekali tepuk, kalah semua yang {at}'), tx('the first outfit was also better than yours', 'yang pertama aja udah menang dari baju lo')],
+    ],
   },
   strut: {
-    id: 'strut', name: 'Strut', from: 0.3,
+    id: 'strut', name: tx('Strut', 'Jalan catwalk'), from: 0.3,
     beats: [
       { s: 2.4, pose: 'stand', face: 'smug', go: 0.64 },
       { s: 1, pose: 'hips', face: 'smile' },
       { s: 1, pose: 'over_shoulder', face: 'wink' },
       { s: 1, pose: 'shades', face: 'smug' },
     ],
-    captions: ['a little walk {at} 🌤️', 'walking {at}', '{place} is my runway now'],
+    captions: [
+      [tx('a little walk {at} 🌤️', 'jalan-jalan kecil {at} 🌤️'), tx('walked slowly on purpose today', 'hari ini sengaja jalannya pelan')],
+      [tx('walking {at}', 'jalan {at}'), tx('no destination, good shoes', 'nggak ada tujuan, yang penting sepatunya')],
+      [tx('{place} is my runway now', '{place} resmi jadi runway gue'), tx('yes this is how i always walk', 'iya emang gini cara jalan gue')],
+    ],
   },
   taste: {
-    id: 'taste', name: 'Taste test',
+    id: 'taste', name: tx('Taste test', 'Icip-icip'),
     beats: [
       { s: 1.2, pose: 'hold', face: 'calm' },
       { s: 1, pose: 'think', face: 'neutral' },
@@ -119,40 +136,56 @@ export const CLIPS: Record<ClipId, Clip> = {
       { s: 1.3, pose: 'heart_hands', face: 'happy' },
       { s: 0.8, pose: 'peace', face: 'smile' },
     ],
-    captions: ['taste test {at}: so good 🥹', 'rating everything {at}', 'taste test {at}. my standards ate first'],
+    captions: [
+      [tx('taste test {at}: so good 🥹', 'icip-icip {at}: enak banget 🥹'), tx('the cook waved at me after 🥹', 'abis itu dilambaiin sama yang masak 🥹')],
+      [tx('rating everything {at}', 'nge-rate semua yang {at}'), tx('first bite face, unedited', 'muka gigitan pertama, tanpa editan')],
+      [tx('taste test {at}. they were scared of me', 'icip-icip {at}. yang jual sampe tegang'), tx('i said what i said. 6 out of 10', 'udah gue bilang ya. 6 dari 10')],
+    ],
   },
   vlog: {
-    id: 'vlog', name: 'Vlog',
+    id: 'vlog', name: tx('Vlog', 'Vlog'),
     beats: [
       { s: 2.6, pose: 'vlog', face: ['smile', 'neutral', 'happy', 'neutral'], every: 0.18 },
       { s: 0.9, pose: 'point', face: 'silly' },
       { s: 1.6, pose: 'vlog', face: ['happy', 'smile', 'neutral'], every: 0.2 },
       { s: 0.9, pose: 'wave', face: 'smile' },
     ],
-    captions: ['come hang with me {at} 🫶', 'a day {at}', 'storytime {at}. you were not ready'],
+    captions: [
+      [tx('come hang with me {at} 🫶', 'temenin gue {at} yuk 🫶'), tx('a small update and a big thank you 🫶', 'update dikit, makasihnya banyak 🫶')],
+      [tx('a day {at}', 'seharian {at}'), tx('talked too long, cut most of it', 'kepanjangan ngomong, udah gue potong')],
+      [tx('storytime {at}. no i won\'t name names', 'storytime {at}. nggak, gue nggak sebut nama'), tx('saying this once and then turning comments on', 'ngomong sekali aja, silakan ribut di komen')],
+    ],
   },
   unboxing: {
-    id: 'unboxing', name: 'Unboxing',
+    id: 'unboxing', name: tx('Unboxing', 'Unboxing'),
     beats: [
       { s: 1.3, pose: 'unboxing', face: 'calm' },
       { s: 0.8, pose: 'unboxing', face: 'shocked' },
       { s: 1.1, pose: 'present', face: 'hyped' },
       { s: 1.1, pose: 'heart_hands', face: 'happy' },
     ],
-    captions: ['opening this {at} with you 🎁', 'unboxing {at}', 'unboxing {at}. jealous? you should be'],
+    captions: [
+      [tx('opening this {at} with you 🎁', 'buka bareng {at} yuk 🎁'), tx('my hands were shaking 🥹', 'tangan gue sampe gemeteran 🥹')],
+      [tx('unboxing {at}', 'unboxing {at}'), tx('guess what\'s inside before i do', 'tebak isinya duluan')],
+      [tx('unboxing {at}. jealous?', 'unboxing {at}. iri ya?'), tx('i deserve this more than you do', 'gue lebih pantes dapet ini')],
+    ],
   },
   prank: {
-    id: 'prank', name: 'Prank',
+    id: 'prank', name: tx('Prank', 'Prank'),
     beats: [
       { s: 1.3, pose: 'behind', face: 'smug' },
       { s: 0.6, pose: 'jump', face: 'silly', hop: 6 },
       { s: 0.8, pose: 'shrug', face: 'shocked' },
       { s: 1.5, pose: 'clap', face: ['silly', 'happy'], every: 0.25 },
     ],
-    captions: ['harmless prank {at}, everyone laughed 😂', 'prank {at}', 'prank {at}. they will never recover'],
+    captions: [
+      [tx('harmless prank {at}, everyone laughed 😂', 'prank receh {at}, semua ketawa 😂'), tx('they got me back an hour later 😂', 'sejam kemudian gue dibales 😂')],
+      [tx('prank {at}', 'prank {at}'), tx('wait for the face', 'tungguin mukanya')],
+      [tx('prank {at}. they\'ll never trust me again', 'prank {at}. kapok percaya sama gue'), tx('lost a friend, got the clip', 'ilang satu temen, dapet konten')],
+    ],
   },
   gaming: {
-    id: 'gaming', name: 'Game clip',
+    id: 'gaming', name: tx('Game clip', 'Klip game'),
     beats: [
       { s: 1.5, pose: 'phone', face: 'neutral' },
       { s: 0.8, pose: 'phone', face: 'angry' },
@@ -160,20 +193,28 @@ export const CLIPS: Record<ClipId, Clip> = {
       { s: 1.3, pose: 'fist_pump', face: 'hyped' },
       { s: 0.8, pose: 'finger_guns', face: 'smug' },
     ],
-    captions: ['gg everyone, so fun {at} 🎮', 'clutch round {at}', 'carried the whole lobby {at}. again'],
+    captions: [
+      [tx('gg everyone, so fun {at} 🎮', 'gg semuanya, seru banget {at} 🎮'), tx('we lost and i had the best time 🎮', 'kalah, tapi seru parah 🎮')],
+      [tx('clutch round {at}', 'ronde clutch {at}'), tx('no sound on, my mom was sleeping', 'tanpa suara, nyokap lagi tidur')],
+      [tx('carried the whole lobby {at}. again', 'gendong satu lobby {at}. lagi'), tx('uninstall. respectfully', 'uninstall aja. dengan hormat')],
+    ],
   },
   collab: {
-    id: 'collab', name: 'Collab', from: 0.36,
+    id: 'collab', name: tx('Collab', 'Kolab'), from: 0.36,
     beats: [
       { s: 0.8, pose: 'wave', partner: 'wave', face: 'happy' },
       { s: 1.8, pose: 'bopA', partner: 'bopA', face: 'smile' },
       { s: 0.8, pose: 'clap', partner: 'clap', face: 'hyped' },
       { s: 1.2, pose: 'heart_hands', partner: 'peace', face: 'happy' },
     ],
-    captions: ['so much fun {at} 🫶', 'collab {at}', 'two icons {at}. you’re welcome'],
+    captions: [
+      [tx('so much fun {at} 🫶', 'seru banget {at} 🫶'), tx('we laughed through nine takes 🫶', 'sembilan kali take, ketawa semua 🫶')],
+      [tx('collab {at}', 'kolab {at}'), tx('finally in the same room', 'akhirnya ketemu juga')],
+      [tx('two icons {at}. you\'re welcome', 'dua ikon {at}. sama-sama ya'), tx('they\'re the lucky one here', 'yang beruntung di sini tuh dia')],
+    ],
   },
   live: {
-    id: 'live', name: 'Livestream', live: true,
+    id: 'live', name: tx('Livestream', 'Livestream'), live: true,
     beats: [
       { s: 1.1, pose: 'wave', face: 'happy' },
       { s: 2.2, pose: 'vlog', face: ['smile', 'neutral', 'happy', 'neutral'], every: 0.18 },
@@ -181,7 +222,11 @@ export const CLIPS: Record<ClipId, Clip> = {
       { s: 0.8, pose: 'phone', face: 'happy' },
       { s: 1.1, pose: 'heart_hands', face: 'happy' },
     ],
-    captions: ['live {at}! thank you for hanging out 🫶', 'live {at}', 'live {at}. the chat cannot handle me'],
+    captions: [
+      [tx('live {at}! thank you for hanging out 🫶', 'live {at}! makasih udah nemenin 🫶'), tx('read every message i could 🫶', 'semua chat gue baca, semampunya 🫶')],
+      [tx('live {at}', 'live {at}'), tx('said ten minutes. it was not ten minutes', 'bilangnya sepuluh menit. ya nggak sepuluh menit')],
+      [tx('live {at}. chat needed three mods', 'live {at}. adminnya sampe tiga'), tx('said some things. it\'s all in the replay', 'ada yang keceplosan. cek aja replay-nya')],
+    ],
   },
 };
 
@@ -264,28 +309,36 @@ export function clipFor(c: ClipContext): Clip {
   return CLIPS[pool[hash(c.seed) % pool.length]];
 }
 
-/** "at the beach", "at home". */
+/** Places English says differently: [at…, the place itself]. The rest are "at the beach" and "the beach". */
+const PLACE_WORDS: Partial<Record<LocationId, [string, string]>> = {
+  home: ['at home', 'my place'], street: ['downtown', 'this street'], stores: ['downtown', 'this street'],
+  camping: ['at the campsite', 'the campsite'], waterfront: ['by the water', 'the waterfront'], rooftop: ['on the roof', 'this roof'],
+};
+
+/** "at the beach", "at home"; "di pantai". */
 export function atPhrase(at: string | undefined): string {
-  if (!at || at === 'home') return 'at home';
-  return `at the ${findLocation(at as LocationId).name.toLowerCase()}`;
+  const id = (at ?? 'home') as LocationId;
+  const name = findLocation(id).name.toLowerCase();
+  return tx(PLACE_WORDS[id]?.[0] ?? `at the ${name}`, `di ${name}`);
 }
 
-/** "the beach", "my place". */
+/** "the beach", "my place"; "pantai", "rumah gue". */
 export function placePhrase(at: string | undefined): string {
-  if (!at || at === 'home') return 'my place';
-  return `the ${findLocation(at as LocationId).name.toLowerCase()}`;
+  const id = (at ?? 'home') as LocationId;
+  const name = findLocation(id).name.toLowerCase();
+  return tx(PLACE_WORDS[id]?.[1] ?? `the ${name}`, id === 'home' ? 'rumah gue' : name);
 }
 
 const TONE_INDEX: Record<ToneId, number> = { wholesome: 0, neutral: 1, spicy: 2 };
 
 /** A video post's caption: its clip, at its place, in its tone. */
-export function clipCaption(clip: Clip, at: string | undefined, tone: ToneId): string {
-  return clip.captions[TONE_INDEX[tone] ?? 1].replace('{at}', atPhrase(at)).replace('{place}', placePhrase(at));
+export function clipCaption(clip: Clip, at: string | undefined, tone: ToneId, seed = ''): string {
+  return pickCaption(clip.captions[TONE_INDEX[tone] ?? 1], seed).replace('{at}', atPhrase(at)).replace('{place}', placePhrase(at));
 }
 
 /** The caption for a video post from its context (composer, posting, creators' posts). */
 export function videoCaption(c: ClipContext, tone: ToneId): string {
-  return clipCaption(clipFor(c), c.at, tone);
+  return clipCaption(clipFor(c), c.at, tone, c.seed);
 }
 
 // Rig poses: stand model sass wave peace selfie hold shrug strut cheer sit sitphone sithold sitread read clip
@@ -299,6 +352,6 @@ export function videoCaption(c: ClipContext, tone: ToneId): string {
  * the place (data/captions.ts). The composer and the posted post use the same one.
  */
 export function contentCaption(o: { actionId: string; video: boolean; niche: string; at: LocationId; seed: string }, tone: ToneId): string {
-  if (!o.video) return captionFor(o.at, tone);
+  if (!o.video) return captionFor(o.at, tone, o.seed);
   return videoCaption({ kind: o.actionId === 'livestream' ? 'stream' : 'video', actionId: o.actionId, niche: o.niche, at: o.at, seed: o.seed }, tone);
 }

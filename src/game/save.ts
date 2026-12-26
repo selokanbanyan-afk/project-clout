@@ -13,6 +13,7 @@
 // Nothing here knows about React.
 // ─────────────────────────────────────────────────────────────
 
+import { tx } from '../text/language';
 import { MAYA_LOOK, lookFromLegacy, lookFromV06, normalizeLook } from '../data/character';
 import { DEMO_CREATOR } from '../config/gameConfig';
 import { getState, initialSocial, subscribe, updateState, withDefaults } from './store';
@@ -352,14 +353,14 @@ export function exportCode(state: GameState): string {
 export function importCode(code: string): { state: GameState | null; error: string | null } {
   const trimmed = code.trim().replace(/\s+/g, '');
   const match = /^CT(\d+)\.([0-9a-z]{5})\.(.+)$/.exec(trimmed);
-  if (!match) return { state: null, error: 'That is not a Clout Tycoon save code.' };
+  if (!match) return { state: null, error: tx('That isn\'t a Clout Tycoon save code.', 'Itu bukan kode simpanan Clout Tycoon.') };
   const [, , sum, body] = match;
-  if (checksum(body) !== sum) return { state: null, error: 'The code is incomplete: part of it is missing or changed.' };
+  if (checksum(body) !== sum) return { state: null, error: tx('Part of the code is missing or changed. Copy it again.', 'Ada bagian kode yang hilang atau berubah. Salin ulang, ya.') };
   try {
     const state = deserialize(fromBase64(body));
-    return state ? { state, error: null } : { state: null, error: 'The code is from a newer version of the game.' };
+    return state ? { state, error: null } : { state: null, error: tx('This code is from a newer version of the game.', 'Kode ini dari versi game yang lebih baru.') };
   } catch {
-    return { state: null, error: 'The code could not be read.' };
+    return { state: null, error: tx('This code can\'t be read. Copy it again.', 'Kode ini nggak bisa dibaca. Salin ulang, ya.') };
   }
 }
 

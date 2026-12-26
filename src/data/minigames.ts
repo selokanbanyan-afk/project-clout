@@ -10,6 +10,8 @@
 // SAFE TO EXPERIMENT: the action → game table and the twist table.
 // ─────────────────────────────────────────────────────────────
 
+import { tx } from '../text/language';
+
 export type GameId =
   | 'shot' | 'edit' | 'live' | 'duet' | 'brief' | 'unbox' | 'mod'
   | 'change' | 'cafe' | 'belt' | 'pack' | 'route' | 'rail' | 'lights' | 'cards'
@@ -19,39 +21,39 @@ export type GameId =
   | 'tableService' | 'shelfMemory' | 'qualityControl' | 'returnsRail' | 'flyerRun' | 'styleShowdown';
 
 export const GAMES: Record<GameId, { name: string; how: string }> = {
-  shot: { name: 'Perfect Shot', how: 'One tap. Catch the moving subject inside the frame.' },
-  edit: { name: 'Edit Bay', how: 'Build a timeline of exactly the right length: hook first, payoff last, no duds.' },
-  live: { name: 'Going Live', how: 'Four meters drain. Keep them all up, and give the chat what it asks for.' },
-  duet: { name: 'Duet', how: 'Hit the notes as they cross the line.' },
-  brief: { name: 'The Brief', how: 'You see the brief once. Then deliver it from memory.' },
-  unbox: { name: 'Slow Reveal', how: 'Hold to build suspense. Let go in the gold zone.' },
-  mod: { name: 'Comment Duty', how: 'Block bots, reply to haters, like fans, before the timer runs out.' },
-  change: { name: 'Exact Change', how: 'Work out the change and count it out.' },
-  cafe: { name: 'Table Service', how: 'Carry each dish to the table that ordered it.' },
-  belt: { name: 'Quality Check', how: 'Grab the faulty items on the belt; leave the good ones.' },
-  pack: { name: 'Pack the Crate', how: 'Rotate and fit every parcel with no gaps.' },
-  route: { name: 'Street Route', how: 'Reach every door in limited steps without meeting the guard.' },
-  rail: { name: 'Returns Rail', how: 'Sort the rail by shade in as few swaps as you can.' },
-  lights: { name: 'Lighting Cue', how: 'Watch the sequence, play it back. It grows each round.' },
-  cards: { name: 'Push Your Luck', how: 'Higher or lower. Bank it before it bites.' },
-  style: { name: 'Style Match', how: 'Dress each model to a one-line brief.' },
-  clash: { name: 'Word Clash', how: 'Answer before the room makes up its mind.' },
-  hide: { name: 'Freeze!', how: 'Move while they look away. Stop when they look.' },
-  recut: { name: 'Re-cut', how: 'Find the song in the clip and cut only that.' },
-  duel: { name: 'Flaunt Duel', how: 'A different contest every week. Beat your rival’s score.' },
-  // v0.8 package games: names and instructions as the package writes them (the intro also shows its tips).
-  perfectShot: { name: 'Perfect Shot', how: 'The client wants one pose per photo. Wait until the model strikes it in the middle of the frame, then tap once.' },
-  editBay: { name: 'Edit Bay', how: 'Your footage plays once. Hold to cut while something goes wrong, and let go when it is good again.' },
-  goingLive: { name: 'Going Live', how: 'Give chat what it asks for before the comment runs out. One action answers everyone who wants it, so a short wait can win a combo.' },
-  inSync: { name: 'In Sync', how: 'Your collab partner leads. When a move reaches the ring, press the same move.' },
-  pitchPerfect: { name: 'Pitch Perfect', how: 'Read the brief. For every line of the post, pick the caption that sounds like one of the voices the brand wants.' },
-  commentCheck: { name: 'Comment Check', how: 'Deal with each comment: like the fans, reply to questions and to critics, block trolls and bots.' },
-  tableService: { name: 'Table Service', how: 'Tap a dish to put it on your tray, then tap the customer who ordered it. You can carry two at once.' },
-  shelfMemory: { name: 'Shelf Memory', how: 'Listen to the order, then tap the same things on the shelf once the bubble closes. Any order is fine.' },
-  qualityControl: { name: 'Quality Control', how: 'A batch rolls in. One product is not like the others: tap it before the time runs out.' },
-  returnsRail: { name: 'Returns Rail', how: 'Tap one garment, then another, to swap them. Match the order on the card.' },
-  flyerRun: { name: 'Flyer Run', how: 'Step to each board to put up a flyer, then reach the door. Do not bump into the people walking past.' },
-  styleShowdown: { name: 'Style Showdown', how: 'Each look has a theme of two styles. Pick the top, bottom, shoes and layer that fit it best, then walk the runway.' },
+  shot: { name: tx('Perfect Shot', 'Jepretan Pas'), how: tx('You get one tap. Take it when the subject is inside the frame.', 'Kamu cuma punya satu ketukan. Tekan saat objeknya masuk bingkai.') },
+  edit: { name: tx('Edit Bay', 'Ruang Edit'), how: tx('Fill the timeline to the exact length. Start on a hook, end on a payoff, leave out the duds.', 'Isi timeline sampai panjangnya pas. Mulai dari hook, tutup dengan payoff, klip gagal jangan dipakai.') },
+  live: { name: tx('Going Live', 'Mulai Live'), how: tx('Four meters keep dropping. Tap to refill them, and give the chat what it asks for.', 'Empat meter terus turun. Ketuk untuk mengisinya, dan turuti permintaan chat.') },
+  duet: { name: tx('Duet', 'Duet'), how: tx('Hit each note as it crosses the line.', 'Tekan tiap nada saat melewati garis.') },
+  brief: { name: tx('The Brief', 'Brief Klien'), how: tx('You see the brief once. Remember it, then answer from memory.', 'Brief-nya cuma muncul sekali. Ingat, lalu jawab dari ingatan.') },
+  unbox: { name: tx('Slow Reveal', 'Buka Pelan-Pelan'), how: tx('Hold to lift the lid. Let go inside the gold zone.', 'Tahan untuk mengangkat tutupnya. Lepas di zona emas.') },
+  mod: { name: tx('Comment Duty', 'Jaga Komentar'), how: tx('Like the fans, reply to the haters, block the bots. Beat the timer.', 'Fans di-like, haters dibalas, bot diblokir. Jangan kalah dari waktu.') },
+  change: { name: tx('Exact Change', 'Uang Pas'), how: tx('Work out the change, then count it out.', 'Hitung kembaliannya, lalu ambil uangnya.') },
+  cafe: { name: tx('Table Service', 'Antar Pesanan'), how: tx('Take each dish to the table that ordered it.', 'Antar tiap makanan ke meja yang memesannya.') },
+  belt: { name: tx('Quality Check', 'Cek Kualitas'), how: tx('Grab the faulty items off the belt. Leave the good ones.', 'Ambil barang cacat dari ban berjalan. Yang bagus biarkan.') },
+  pack: { name: tx('Pack the Crate', 'Isi Peti'), how: tx('Turn and fit every parcel until there are no gaps.', 'Putar dan susun semua paket sampai tidak ada celah.') },
+  route: { name: tx('Street Route', 'Rute Jalan'), how: tx('Reach every door before your steps run out. Stay away from the guard.', 'Datangi semua pintu sebelum langkahmu habis. Jauhi penjaganya.') },
+  rail: { name: tx('Returns Rail', 'Rak Retur'), how: tx('Sort the rail by shade in as few swaps as you can.', 'Urutkan rak dari terang ke gelap dengan sesedikit mungkin tukar.') },
+  lights: { name: tx('Lighting Cue', 'Aba-Aba Lampu'), how: tx('Watch the lights, then repeat them. One more is added each round.', 'Perhatikan lampunya, lalu ulangi. Tiap ronde tambah satu.') },
+  cards: { name: tx('Push Your Luck', 'Adu Nasib'), how: tx('Is the next card higher or lower? Stop while you’re ahead.', 'Kartu berikutnya lebih tinggi atau rendah? Berhenti selagi untung.') },
+  style: { name: tx('Style Match', 'Cocok Gaya'), how: tx('Dress each model to fit a one-line brief.', 'Dandani tiap model sesuai brief satu kalimat.') },
+  clash: { name: tx('Word Clash', 'Adu Jawab'), how: tx('Answer before the room makes up its mind.', 'Jawab sebelum orang-orang keburu ambil kesimpulan.') },
+  hide: { name: tx('Freeze!', 'Diam!'), how: tx('Move while they look away. Stop when they turn.', 'Jalan saat mereka lengah. Berhenti saat mereka menoleh.') },
+  recut: { name: tx('Re-cut', 'Potong Ulang'), how: tx('Find the song in the clip and cut only that part.', 'Cari lagunya di dalam klip, lalu potong bagian itu saja.') },
+  duel: { name: tx('Flaunt Duel', 'Duel Flaunt'), how: tx('A different contest every week. Beat your rival’s score.', 'Tiap minggu lombanya beda. Kalahkan skor rivalmu.') },
+  // v0.8 package games: we show these instead of the package's own name and instructions (the intro also shows its tips).
+  perfectShot: { name: tx('Perfect Shot', 'Jepretan Pas'), how: tx('The client wants one pose per photo. Wait until the model strikes it in the middle of the frame, then tap.', 'Klien minta satu pose per foto. Tunggu sampai modelnya berpose di tengah bingkai, lalu ketuk.') },
+  editBay: { name: tx('Edit Bay', 'Ruang Edit'), how: tx('Your footage plays once. Hold to cut while something goes wrong, then let go when it’s good again.', 'Rekamanmu diputar sekali. Tahan untuk memotong saat ada yang kacau, lepas saat sudah bagus lagi.') },
+  goingLive: { name: tx('Going Live', 'Mulai Live'), how: tx('Give the chat what it asks for before the comment runs out. If several want the same thing, one action answers them all.', 'Turuti permintaan chat sebelum komentarnya hilang. Kalau beberapa minta hal yang sama, satu aksi cukup untuk semuanya.') },
+  inSync: { name: tx('In Sync', 'Kompak'), how: tx('Your collab partner leads. When a move reaches the ring, press the same one.', 'Partner collab-mu yang memimpin. Saat gerakannya sampai di lingkaran, tekan gerakan yang sama.') },
+  pitchPerfect: { name: tx('Pitch Perfect', 'Caption Pesanan'), how: tx('Read what the brand wants. For each line, pick the caption that sounds like it.', 'Baca dulu maunya brand. Tiap baris, pilih caption yang gayanya cocok.') },
+  commentCheck: { name: tx('Comment Check', 'Cek Komentar'), how: tx('Like the fans. Reply to questions and critics. Block trolls and bots.', 'Fans di-like. Pertanyaan dan kritik dibalas. Troll dan bot diblokir.') },
+  tableService: { name: tx('Table Service', 'Antar Pesanan'), how: tx('Tap a dish to put it on your tray, then tap the customer who ordered it. The tray holds two.', 'Ketuk makanan untuk menaruhnya di nampan, lalu ketuk pelanggan yang memesan. Nampannya muat dua.') },
+  shelfMemory: { name: tx('Shelf Memory', 'Ingat Pesanan'), how: tx('Listen to the order. When the bubble closes, tap those things on the shelf, in any order.', 'Dengarkan pesanannya. Setelah balonnya hilang, ketuk barangnya di rak. Urutannya bebas.') },
+  qualityControl: { name: tx('Quality Control', 'Cek Kualitas'), how: tx('A batch rolls in with one bad product. Tap it before the time runs out.', 'Satu kloter datang, isinya ada satu yang cacat. Ketuk sebelum waktunya habis.') },
+  returnsRail: { name: tx('Returns Rail', 'Rak Retur'), how: tx('Tap two garments to swap them. Match the order on the card.', 'Ketuk dua baju untuk menukarnya. Samakan urutannya dengan kartu.') },
+  flyerRun: { name: tx('Flyer Run', 'Lari Brosur'), how: tx('Put a flyer on each board, then get to the door. Don’t bump into anyone on the way.', 'Tempel brosur di tiap papan, lalu pergi ke pintu. Jangan sampai menabrak orang.') },
+  styleShowdown: { name: tx('Style Showdown', 'Adu Gaya'), how: tx('Each look has a theme of two styles. Pick the pieces that fit it best, then walk the runway.', 'Tiap look punya tema dari dua gaya. Pilih baju yang paling cocok, lalu jalan di runway.') },
 };
 
 /** Which game each action plays. Gifted posts are photos; Find the pet searches the streets (OPEN: no game was designed for it). */
@@ -69,9 +71,9 @@ export const ACTION_GAME: Record<string, GameId> = {
 export type TwistId = 'rush' | 'mirror' | 'long';
 
 export const TWISTS: Record<TwistId, { name: string; note: string; bonus: number }> = {
-  rush: { name: 'Rush hour', note: 'Everything is faster. Pays 20% more.', bonus: 1.2 },
-  mirror: { name: 'Mirror day', note: 'Something is reversed. Pays 25% more.', bonus: 1.25 },
-  long: { name: 'Director’s cut', note: 'A longer round. Pays 30% more.', bonus: 1.3 },
+  rush: { name: tx('Rush hour', 'Jam sibuk'), note: tx('Everything is faster. Pays 20% more.', 'Semuanya lebih cepat. Bayaran naik 20%.'), bonus: 1.2 },
+  mirror: { name: tx('Mirror day', 'Hari terbalik'), note: tx('Something is reversed. Pays 25% more.', 'Ada yang dibalik. Bayaran naik 25%.'), bonus: 1.25 },
+  long: { name: tx('Director’s cut', 'Versi panjang'), note: tx('A longer round. Pays 30% more.', 'Rondenya lebih panjang. Bayaran naik 30%.'), bonus: 1.3 },
 };
 
 /** The twists each game really changes (a game never gets a twist it can't show). */
@@ -84,11 +86,11 @@ export const GAME_TWISTS: Partial<Record<GameId, TwistId[]>> = {
 
 /** Mastery ranks by three-star runs. */
 export const RANKS: { name: string; threes: number }[] = [
-  { name: 'Unranked', threes: 0 },
-  { name: 'Bronze', threes: 3 },
-  { name: 'Silver', threes: 10 },
-  { name: 'Gold', threes: 25 },
-  { name: 'Platinum', threes: 60 },
+  { name: tx('Unranked', 'Belum berpangkat'), threes: 0 },
+  { name: tx('Bronze', 'Perunggu'), threes: 3 },
+  { name: tx('Silver', 'Perak'), threes: 10 },
+  { name: tx('Gold', 'Emas'), threes: 25 },
+  { name: tx('Platinum', 'Platinum'), threes: 60 },
 ];
 
 // ── v0.8: the mini-game package (Clout Tycoon mini-games, installed in public/minigames/) ──

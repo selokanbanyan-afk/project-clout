@@ -63,8 +63,8 @@ describe('saves (M6, adopted from the two-shot build)', () => {
     const code = exportCode(s);
     expect(code.startsWith(`CT${SAVE_VERSION}.`)).toBe(true);
     expect(importCode(code).state?.player.day).toBe(12);
-    expect(importCode(code.slice(0, -10)).error).toMatch(/incomplete/);
-    expect(importCode('hello').error).toMatch(/not a Clout Tycoon/);
+    expect(importCode(code.slice(0, -10)).error).toMatch(/missing or changed/);
+    expect(importCode('hello').error).toMatch(/isn't a Clout Tycoon/);
   });
   it('an old save without M6 fields still loads, with defaults', () => {
     const s = make() as Partial<GameState>;

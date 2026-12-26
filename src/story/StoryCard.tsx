@@ -16,6 +16,7 @@ import { findClothing, wearKey } from '../data/clothing';
 import { STORY_CAST, findPerson, personCharacter } from '../data/people';
 import type { StoryCardDef } from '../data/story/coldOpen';
 import './story.css';
+import { tx } from '../text/language';
 
 /** Next is ready after this long, so a double-tap never skips a card unread (plan: 0.4 s). */
 const NEXT_DELAY_MS = 400;
@@ -67,14 +68,14 @@ export function StoryCard({ card, text, onNext, onSkip, onBack, overlay = false,
   }, [ready, onNext]);
 
   return (
-    <div className={`story-card story-card--${backdrop} ${overlay ? 'story-card--overlay' : ''} ${flash ? 'story-card--flash' : ''}`} role="dialog" aria-label="Story">
+    <div className={`story-card story-card--${backdrop} ${overlay ? 'story-card--overlay' : ''} ${flash ? 'story-card--flash' : ''}`} role="dialog" aria-label={tx('Story', 'Cerita')}>
       <div className="story-card__stage" aria-hidden="true">
         {card.post && (
           <div className="story-card__post">
             <span className="story-card__handle">{card.post.handle}</span>
             <span className="story-card__shot" />
             <span className="story-card__caption">{card.post.caption}</span>
-            <span className="story-card__views">▶ {card.post.views} views</span>
+            <span className="story-card__views">▶ {card.post.views} {tx('views', 'tayangan')}</span>
           </div>
         )}
         {drawn && (
@@ -82,14 +83,14 @@ export function StoryCard({ card, text, onNext, onSkip, onBack, overlay = false,
             activity={{ kind: 'pose', pose: card.person?.pose ?? 'stand', expression: card.person?.expression ?? 'calm' }} label={card.person?.id ?? ''} />
         )}
       </div>
-      {onSkip && <button type="button" className="story-card__skip" onClick={onSkip}>Skip story</button>}
+      {onSkip && <button type="button" className="story-card__skip" onClick={onSkip}>{tx('Skip story', 'Lewati cerita')}</button>}
       <div className="story-card__panel" aria-live="polite">
         {step && <span className="story-card__step">{step}</span>}
         <p className="story-card__text">{text ?? card.text}</p>
         <div className="story-card__actions">
-          {onBack && <Button variant="tertiary" onClick={onBack}>Back to title</Button>}
+          {onBack && <Button variant="tertiary" onClick={onBack}>{tx('Back to title', 'Ke layar judul')}</Button>}
           <span className="grow" />
-          <Button onClick={() => ready && onNext()}>{card.button ?? 'Next'}</Button>
+          <Button onClick={() => ready && onNext()}>{card.button ?? tx('Next', 'Lanjut')}</Button>
         </div>
       </div>
     </div>

@@ -20,6 +20,8 @@
 import { findClothing, type WardrobeSlot } from './clothing';
 import { artedPiece } from './clothingArt';
 import { NEON_OPTIONS, V06 } from './neonLook';
+import { tx } from '../text/language';
+import { term } from '../text/terms';
 
 export type BodyId = 'feminine' | 'masculine' | 'neutral';
 export type BuildId = 'slim' | 'curvy' | 'broad';
@@ -60,7 +62,7 @@ export type CharacterLook = {
 export type Option<T extends string | number = string> = { id: T; name: string; swatch?: string };
 
 const title = (id: string) => (id.charAt(0).toUpperCase() + id.slice(1)).replace(/_/g, ' ');
-const opts = (ids: readonly string[], names: Record<string, string> = {}): Option[] => ids.map((id) => ({ id, name: names[id] ?? title(id) }));
+const opts = (ids: readonly string[], names: Record<string, string> = {}): Option[] => ids.map((id) => ({ id, name: term(names[id] ?? title(id)) }));
 
 /**
  * The three bodies, named (lead, Dec 17; replaces A8's "Body 1–3"). The body is also the player's
@@ -68,9 +70,9 @@ const opts = (ids: readonly string[], names: Record<string, string> = {}): Optio
  * some are made for one or two (data/clothing.ts fitsBody).
  */
 export const BODIES: Option<BodyId>[] = [
-  { id: 'neutral', name: 'Neutral' },
-  { id: 'feminine', name: 'Feminine' },
-  { id: 'masculine', name: 'Masculine' },
+  { id: 'neutral', name: term('Neutral') },
+  { id: 'feminine', name: term('Feminine') },
+  { id: 'masculine', name: term('Masculine') },
 ];
 
 /** The player's pronouns by body (lead, Dec 17), for NPC text: castText fills {player.she}, {player.her}, {player.hers}. */
@@ -81,15 +83,15 @@ export const PLAYER_PRONOUNS: Record<BodyId, { she: string; her: string; hers: s
 };
 
 export const BUILDS: Option<BuildId>[] = [
-  { id: 'slim', name: 'Slim' },
-  { id: 'curvy', name: 'Curvy' },
-  { id: 'broad', name: 'Broad' },
+  { id: 'slim', name: term('Slim') },
+  { id: 'curvy', name: term('Curvy') },
+  { id: 'broad', name: term('Broad') },
 ];
 
 /** 12 skin tones, light to dark: v0.6's five and the Neon cast's own. PLACEHOLDER selection (M12-4, lead: a wider fixed palette). */
 export const SKIN_TONES: Option[] = [
   '#fbe0cc', '#f0c6b8', '#f6c9a0', '#ecb594', '#e6a283', '#c98558', '#b97854', '#a5673f', '#8a4b35', '#764636', '#63372b', '#472722',
-].map((swatch, i) => ({ id: `tone${i + 1}`, name: `Tone ${i + 1}`, swatch }));
+].map((swatch, i) => ({ id: `tone${i + 1}`, name: `${tx('Tone', 'Warna')} ${i + 1}`, swatch }));
 
 /** The Neon rig's 32 hairstyles. */
 export const HAIRSTYLES: Option[] = opts([...NEON_OPTIONS.hair.filter((h) => h !== 'bald'), 'bald'], {
@@ -98,70 +100,70 @@ export const HAIRSTYLES: Option[] = opts([...NEON_OPTIONS.hair.filter((h) => h !
 });
 
 export const HAIR_COLOURS: (Option & { natural: boolean })[] = [
-  { id: 'black', name: 'Black', swatch: '#3d2f45', natural: true },
-  { id: 'darkbrown', name: 'Dark brown', swatch: '#674029', natural: true },
-  { id: 'chestnut', name: 'Chestnut', swatch: '#7a4a2c', natural: true },
-  { id: 'auburn', name: 'Auburn', swatch: '#963c22', natural: true },
-  { id: 'copper', name: 'Copper', swatch: '#b85a28', natural: true },
-  { id: 'strawberry', name: 'Strawberry blonde', swatch: '#d67a50', natural: true },
-  { id: 'honey', name: 'Honey', swatch: '#c99a52', natural: true },
-  { id: 'golden', name: 'Golden blonde', swatch: '#d0ac4a', natural: true },
-  { id: 'ashbrown', name: 'Ash brown', swatch: '#7a7066', natural: true },
-  { id: 'platinum', name: 'Platinum', swatch: '#e2ddde', natural: true },
-  { id: 'silver', name: 'Silver', swatch: '#bebec6', natural: true },
-  { id: 'plum', name: 'Plum', swatch: '#6c2c40', natural: false },
-  { id: 'cherry', name: 'Cherry', swatch: '#c42a44', natural: false },
-  { id: 'pink', name: 'Pink', swatch: '#e283b0', natural: false },
-  { id: 'lavender', name: 'Lavender', swatch: '#a694d2', natural: false },
-  { id: 'cobalt', name: 'Cobalt', swatch: '#4266cc', natural: false },
-  { id: 'teal', name: 'Teal', swatch: '#2f8582', natural: false },
-  { id: 'mint', name: 'Mint', swatch: '#68b49a', natural: false },
+  { id: 'black', name: term('Black'), swatch: '#3d2f45', natural: true },
+  { id: 'darkbrown', name: term('Dark brown'), swatch: '#674029', natural: true },
+  { id: 'chestnut', name: term('Chestnut'), swatch: '#7a4a2c', natural: true },
+  { id: 'auburn', name: term('Auburn'), swatch: '#963c22', natural: true },
+  { id: 'copper', name: term('Copper'), swatch: '#b85a28', natural: true },
+  { id: 'strawberry', name: term('Strawberry blonde'), swatch: '#d67a50', natural: true },
+  { id: 'honey', name: term('Honey'), swatch: '#c99a52', natural: true },
+  { id: 'golden', name: term('Golden blonde'), swatch: '#d0ac4a', natural: true },
+  { id: 'ashbrown', name: term('Ash brown'), swatch: '#7a7066', natural: true },
+  { id: 'platinum', name: term('Platinum'), swatch: '#e2ddde', natural: true },
+  { id: 'silver', name: term('Silver'), swatch: '#bebec6', natural: true },
+  { id: 'plum', name: term('Plum'), swatch: '#6c2c40', natural: false },
+  { id: 'cherry', name: term('Cherry'), swatch: '#c42a44', natural: false },
+  { id: 'pink', name: term('Pink'), swatch: '#e283b0', natural: false },
+  { id: 'lavender', name: term('Lavender'), swatch: '#a694d2', natural: false },
+  { id: 'cobalt', name: term('Cobalt'), swatch: '#4266cc', natural: false },
+  { id: 'teal', name: term('Teal'), swatch: '#2f8582', natural: false },
+  { id: 'mint', name: term('Mint'), swatch: '#68b49a', natural: false },
 ];
 
 export const HAIR_FX: Option<HairFx>[] = [
-  { id: 'none', name: 'One colour' },
-  { id: 'split', name: 'Split' },
-  { id: 'tips', name: 'Dyed tips' },
-  { id: 'streaks', name: 'Streaks' },
+  { id: 'none', name: term('One color') },
+  { id: 'split', name: term('Split') },
+  { id: 'tips', name: term('Dyed tips') },
+  { id: 'streaks', name: term('Streaks') },
 ];
 
 export const FACE_SHAPES = opts(NEON_OPTIONS.face.shape);
 export const EYE_SHAPES = opts(NEON_OPTIONS.face.eyes, { cat: 'Upturned', droopy: 'Downturned' });
 export const IRIS_COLOURS: Option[] = [
-  { id: 'brown', name: 'Brown', swatch: '#e0b060' },
-  { id: 'dark', name: 'Dark', swatch: '#8a5a3a' },
-  { id: 'hazel', name: 'Hazel', swatch: '#c2b45a' },
-  { id: 'green', name: 'Green', swatch: '#86bc6a' },
-  { id: 'blue', name: 'Blue', swatch: '#8ab4e0' },
-  { id: 'grey', name: 'Grey', swatch: '#aab4be' },
-  { id: 'amber', name: 'Amber', swatch: '#e8b44a' },
+  { id: 'brown', name: term('Brown'), swatch: '#e0b060' },
+  { id: 'dark', name: term('Dark'), swatch: '#8a5a3a' },
+  { id: 'hazel', name: term('Hazel'), swatch: '#c2b45a' },
+  { id: 'green', name: term('Green'), swatch: '#86bc6a' },
+  { id: 'blue', name: term('Blue'), swatch: '#8ab4e0' },
+  { id: 'grey', name: term('Gray'), swatch: '#aab4be' },
+  { id: 'amber', name: term('Amber'), swatch: '#e8b44a' },
 ];
 
 export const BROW_SHAPES = opts(NEON_OPTIONS.face.brows, { flat: 'Straight' });
 export const NOSES = opts(NEON_OPTIONS.face.nose);
 export const LIP_SHAPES = opts(NEON_OPTIONS.face.lips);
-export const LIP_COLOURS: Option[] = [{ id: 'none', name: 'Natural' }, ...Object.entries(V06.lips).map(([id, swatch]) => ({ id, name: title(id), swatch }))];
+export const LIP_COLOURS: Option[] = [{ id: 'none', name: term('Natural') }, ...Object.entries(V06.lips).map(([id, swatch]) => ({ id, name: term(title(id)), swatch }))];
 export const EYELINERS = opts(NEON_OPTIONS.face.liner, { wing: 'Winged' });
-export const EYESHADOWS: Option[] = [{ id: 'none', name: 'None' }, ...Object.entries(V06.shadow).map(([id, swatch]) => ({ id, name: title(id), swatch }))];
+export const EYESHADOWS: Option[] = [{ id: 'none', name: term('None') }, ...Object.entries(V06.shadow).map(([id, swatch]) => ({ id, name: term(title(id)), swatch }))];
 export const MARKS = opts(NEON_OPTIONS.face.marks.filter((m) => m !== 'none'));
 export const FACIAL_HAIR = opts(NEON_OPTIONS.face.beard, { soul_patch: 'Soul patch' });
 
 export const EXPRESSIONS: Option[] = [
-  { id: 'neutral', name: 'Neutral' },
-  { id: 'calm', name: 'Calm' },
-  { id: 'smile', name: 'Smile' },
-  { id: 'happy', name: 'Happy' },
-  { id: 'delighted', name: 'Delighted' },
-  { id: 'smug', name: 'Smug' },
-  { id: 'wink', name: 'Wink' },
-  { id: 'kiss', name: 'Kiss' },
-  { id: 'pout', name: 'Pout' },
-  { id: 'tongue_out', name: 'Tongue out' },
-  { id: 'shocked', name: 'Shocked' },
-  { id: 'upset', name: 'Upset' },
-  { id: 'bored', name: 'Bored' },
-  { id: 'angry', name: 'Angry' },
-  { id: 'asleep', name: 'Asleep' },
+  { id: 'neutral', name: tx('Neutral', 'Netral') },
+  { id: 'calm', name: tx('Calm', 'Tenang') },
+  { id: 'smile', name: tx('Smile', 'Senyum') },
+  { id: 'happy', name: tx('Happy', 'Senang') },
+  { id: 'delighted', name: tx('Delighted', 'Girang') },
+  { id: 'smug', name: tx('Smug', 'Sombong') },
+  { id: 'wink', name: tx('Wink', 'Kedip') },
+  { id: 'kiss', name: tx('Kiss', 'Cium') },
+  { id: 'pout', name: tx('Pout', 'Manyun') },
+  { id: 'tongue_out', name: tx('Tongue out', 'Melet') },
+  { id: 'shocked', name: tx('Shocked', 'Kaget') },
+  { id: 'upset', name: tx('Upset', 'Sedih') },
+  { id: 'bored', name: tx('Bored', 'Bosan') },
+  { id: 'angry', name: tx('Angry', 'Marah') },
+  { id: 'asleep', name: tx('Asleep', 'Tidur') },
 ];
 
 /** Expressions the creator's preview can show (never saved). */
@@ -169,9 +171,9 @@ export const PREVIEW_EXPRESSIONS: Option[] = EXPRESSIONS.filter((e) => ['calm', 
 
 /** Starter outfit (A2, Dec 16): one T-shirt, one bottom and one pair of footwear. */
 export const STARTER_CHOICES: { slot: WardrobeSlot; label: string; items: string[] }[] = [
-  { slot: 'Tops', label: 'T-shirt', items: ['white-tee', 'striped-tee', 'k-tee-oversized-sunset'] },
-  { slot: 'Bottoms', label: 'Bottom', items: ['jeans', 'cargo-pants', 'k-shorts-denim-cutoff'] },
-  { slot: 'Shoes', label: 'Footwear', items: ['canvas-shoes', 'k-sneakers-white-coral', 'k-flats-ballet-black'] },
+  { slot: 'Tops', label: tx('T-shirt', 'Kaus'), items: ['white-tee', 'striped-tee', 'k-tee-oversized-sunset'] },
+  { slot: 'Bottoms', label: tx('Bottom', 'Bawahan'), items: ['jeans', 'cargo-pants', 'k-shorts-denim-cutoff'] },
+  { slot: 'Shoes', label: tx('Footwear', 'Sepatu'), items: ['canvas-shoes', 'k-sneakers-white-coral', 'k-flats-ballet-black'] },
 ];
 export type StarterOutfit = Partial<Record<WardrobeSlot, string>>;
 export const DEFAULT_STARTER: StarterOutfit = { Tops: 'white-tee', Bottoms: 'jeans', Shoes: 'canvas-shoes' };
@@ -194,7 +196,7 @@ export const MAYA_LOOK: CharacterLook = {
 
 const pick = <T,>(list: readonly T[], rng: () => number): T => list[Math.floor(rng() * list.length)];
 
-/** A random appearance (identity is never randomised). Makeup and two-tone hair come up now and then. */
+/** A random appearance (identity is never randomized). Makeup and two-tone hair come up now and then. */
 export function randomLook(rng: () => number = Math.random, fixed?: { body: BodyId; build: BuildId; skin: string }): CharacterLook {
   const body = fixed?.body ?? pick(BODIES, rng).id;
   const marks = MARKS.filter((m) => ['freckles', 'mole', 'blush'].includes(m.id) && rng() < 0.2).map((m) => m.id);

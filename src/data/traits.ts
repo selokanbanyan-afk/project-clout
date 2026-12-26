@@ -8,6 +8,8 @@
 // new (Dec 15). SAFE TO EXPERIMENT: the numbers are placeholders.
 // ─────────────────────────────────────────────────────────────
 
+import { tx } from '../text/language';
+
 export type TraitId = 'wholesome' | 'edgy' | 'hustler' | 'charming' | 'thrifty' | 'night-owl' | 'steady-hands' | 'thick-skin';
 
 export type TraitDef = {
@@ -20,14 +22,14 @@ export type TraitDef = {
 };
 
 export const TRAITS: TraitDef[] = [
-  { id: 'wholesome', name: 'Wholesome', note: 'Heat cools 1 extra point a night', startHaterShare: 0.14 },
-  { id: 'edgy', name: 'Edgy', note: 'Spicy posts reach 10% more people', startHaterShare: 0.26 },
-  { id: 'hustler', name: 'Hustler', note: 'Jobs pay 10% more' },
-  { id: 'charming', name: 'Charming', note: 'Creators warm to you 50% faster' },
-  { id: 'thrifty', name: 'Thrifty', note: 'Living costs 10% less' },
-  { id: 'night-owl', name: 'Night owl', note: 'Night actions pay and grow 15% more' },
-  { id: 'steady-hands', name: 'Steady hands', note: 'Mini-games are a step easier' },
-  { id: 'thick-skin', name: 'Thick skin', note: 'Outrage Heat rises 15% slower' },
+  { id: 'wholesome', name: tx('Wholesome', 'Wholesome'), note: tx('Heat cools 1 extra point a night', 'Heat turun 1 poin ekstra tiap malam'), startHaterShare: 0.14 },
+  { id: 'edgy', name: tx('Edgy', 'Nyeleneh'), note: tx('Spicy posts reach 10% more people', 'Post spicy menjangkau 10% lebih banyak orang'), startHaterShare: 0.26 },
+  { id: 'hustler', name: tx('Hustler', 'Pekerja keras'), note: tx('Jobs pay 10% more', 'Bayaran kerja naik 10%') },
+  { id: 'charming', name: tx('Charming', 'Supel'), note: tx('Creators warm to you 50% faster', 'Kreator 50% lebih cepat akrab denganmu') },
+  { id: 'thrifty', name: tx('Thrifty', 'Hemat'), note: tx('Living costs are 10% lower', 'Biaya hidup turun 10%') },
+  { id: 'night-owl', name: tx('Night owl', 'Anak malam'), note: tx('Night actions earn 15% more money and followers', 'Kegiatan malam menghasilkan 15% lebih banyak uang dan followers') },
+  { id: 'steady-hands', name: tx('Steady hands', 'Tangan stabil'), note: tx('Mini-games are a little easier', 'Mini-game sedikit lebih mudah') },
+  { id: 'thick-skin', name: tx('Thick skin', 'Muka tebal'), note: tx('Outrage Heat rises 15% slower', 'Heat Hujatan naik 15% lebih lambat') },
 ];
 
 /** What each trait changes. Read through `traitValue` so a missing trait means "no change". */

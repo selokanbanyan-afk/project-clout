@@ -3,48 +3,37 @@
 // replies the player can pick (there is no text field: brief
 // decision 9, package board 26).
 //
-// PLACEHOLDER text in the voice of the Social v1 boards (S-D10);
-// the team rewrites it when ready. SAFE TO EDIT: any line, any
+// Direct messages: lowercase, personal, one person talking to another
+// (docs/WRITING_GUIDE.md). English first, then Indonesian; Brian says
+// aku/kamu, creators gue/lo. SAFE TO EDIT: any line, any
 // reply label, and the bond each reply gives or costs.
 //
 // `{name}` in the rival's and Best Friend's lines is the player's
 // handle. A line is picked by a fixed hash, not a random roll.
 // ─────────────────────────────────────────────────────────────
 
+import { tx } from '../text/language';
 import type { MessageKind } from '../game/types';
 import { TUTORIAL_INVITE } from './story/tutorial';
 
 /** Why a collab was refused, in their words. */
 export const COLLAB_NO: Record<'danger' | 'hot' | 'haters' | 'booked' | 'unsure', string[]> = {
   // S-D6: in Danger Heat everyone says no, a Close friend included.
-  danger: [
-    'love u but your Heat is at Danger rn. my manager would literally faint. after it cools?',
-    'not touching a collab while ur comments are on fire 💀 sorry!! ask me later',
-  ],
-  hot: ['your Heat is a lot rn. maybe in a few days?', 'things are kinda spicy for you atm. rain check?'],
-  haters: ['ur comments would scare my audience ngl. sorry', 'my followers saw your comment section and got nervous. not this time'],
-  booked: ['booked and busy this week!! next one is yours tho', 'ugh no time this week. next time for sure for sure'],
-  unsure: ["not sure yet sorry. let's get to know each other first?", 'maybe later? i barely know ur stuff yet'],
+  danger: [tx('love you but your Heat is at Danger rn, my manager would faint. ask me when it cools?', 'sayang sih, tapi Heat lo lagi Bahaya, manajer gue bisa pingsan. nanti kalo udah adem ya?'), tx('can\'t be in your comments rn, they\'re on fire 💀 sorry!! ask me later', 'nggak berani masuk komen lo sekarang, lagi kebakaran 💀 maaf!! nanti lagi ya')],
+  hot: [tx('your Heat\'s pretty high rn. try me in a few days?', 'Heat lo lagi tinggi nih. coba lagi beberapa hari lagi?'), tx('would love to but let things calm down first ok?', 'mau banget, tapi tunggu suasananya adem dulu ya?')],
+  haters: [tx('i read your comments and my audience is like, twelve. sorry', 'gue baca komen lo, sementara penonton gue banyak bocil. maaf ya'), tx('your haters followed me home last time i liked your post. not this one', 'terakhir gue like post lo, haters-nya ikut ke akun gue. skip dulu ya')],
+  booked: [tx('fully booked this week 😭 next one\'s yours', 'minggu ini full 😭 berikutnya buat lo deh'), tx('no time this week, ask me again after?', 'minggu ini nggak sempet, abis itu tanya lagi ya?')],
+  unsure: [tx('we don\'t really know each other yet? say hi more first', 'kita kan belum terlalu kenal? sering-sering nyapa dulu dong'), tx('maybe later! i\'ve seen like two of your posts', 'nanti deh! post lo baru dua yang gue liat')],
 };
 
-export const COLLAB_YES = ["YES let's shoot!! collab is ready in your Action tab", 'in. bring snacks. collab is ready in your Action tab'];
+export const COLLAB_YES = [tx('YES let\'s shoot!! collab is ready in your Action tab', 'YUK gas!! collab udah siap di tab Action lo'), tx('in. bring snacks. it\'s in your Action tab', 'gas. bawa cemilan ya. udah ada di tab Action lo')];
 
 /** A Beloved creator unfollowing when the player's reputation falls (S-D8). */
-export const UNFOLLOW = [
-  "hey. unfollowing for now, your feed's been a lot lately. no hard feelings",
-  'taking a break from your posts. hope things calm down for u fr',
-  "had to unfollow, my followers kept asking about ur drama. sorry 🙏",
-];
+export const UNFOLLOW = [tx('hey, i\'m unfollowing for now. your posts have been a lot lately. no hard feelings', 'hai, gue unfollow dulu ya. belakangan post lo agak berat. nggak ada masalah pribadi kok'), tx('taking a little break from your page. hope it gets quieter for you', 'gue rehat dulu dari akun lo. semoga di sana cepet tenang'), tx('had to unfollow, people kept asking me about your drama. sorry 🙏', 'terpaksa unfollow, orang-orang nanyain drama lo ke gue terus. maaf ya 🙏')];
 
 /** The player unfollowed their rival or their Best Friend (played for laughs). */
-export const RIVAL_UNFOLLOWED = [
-  'unfollowed me? bold. screenshotted it. for my records.',
-  'you unfollowed me. i will be thinking about this at every red light. forever.',
-];
-export const BFF_UNFOLLOWED = [
-  'BRO did you just UNFOLLOW me??? i am telling your mum',
-  'my phone says you unfollowed me. my phone is wrong. RIGHT??',
-];
+export const RIVAL_UNFOLLOWED = [tx('you unfollowed me. bold. i took a screenshot', 'lo unfollow gue. berani juga. udah gue screenshot'), tx('saw you left. i didn\'t check. someone told me. i checked', 'liat lo pergi. nggak ngecek kok. ada yang bilang. oke gue ngecek')];
+export const BFF_UNFOLLOWED = [tx('BRO did you just UNFOLLOW me??? i\'m telling your mom', 'KAMU UNFOLLOW AKU??? aku bilangin ibumu ya'), tx('my phone says you unfollowed me. my phone is wrong, right?? RIGHT??', 'HP-ku bilang kamu unfollow aku. HP-ku salah kan?? KAN??')];
 
 export type ReplyDef = {
   id: string;
@@ -66,120 +55,120 @@ export type ReplyDef = {
 /** Reply choices by message kind: two or three each. */
 export const REPLIES: Record<MessageKind, ReplyDef[]> = {
   collabYes: [
-    { id: 'go', label: "Let's go!", bond: 1, answers: ['see u there!!'] },
-    { id: 'ok', label: 'Cool, thanks', bond: 0, answers: ['👍'] },
+    { id: 'go', label: tx('Let\'s go!', 'Gas!'), bond: 1, answers: [tx('see you there!!', 'sampe ketemu di sana!!')] },
+    { id: 'ok', label: tx('Cool, thanks', 'Oke, makasih'), bond: 0, answers: ['👍'] },
   ],
   collabNo: [
-    { id: 'noWorries', label: 'No worries!', bond: 1, answers: ['ur the best. next time for real'] },
-    { id: 'yourLoss', label: 'Your loss', bond: -4, answers: ['wow. ok.', 'noted 🙂'] },
-    { id: 'ignore', label: 'Ignore', bond: 0, answers: [] },
+    { id: 'noWorries', label: tx('No worries!', 'Santai!'), bond: 1, answers: [tx('you\'re the best. next time for real', 'baik banget sih. lain kali beneran deh')] },
+    { id: 'yourLoss', label: tx('Your loss', 'Rugi di lo'), bond: -4, answers: [tx('wow. ok', 'wow. oke'), tx('noted 🙂', 'gue catet ya 🙂')] },
+    { id: 'ignore', label: tx('Ignore', 'Abaikan'), bond: 0, answers: [] },
   ],
   unfollow: [
-    { id: 'fair', label: 'Fair enough', bond: 0, answers: ['thanks for getting it. take care x'] },
-    { id: 'better', label: "I'll do better", bond: 2, answers: ['i hope so. i liked ur old stuff'] },
-    { id: 'bye', label: 'Bye then', bond: -5, answers: ['wow. ok.'] },
+    { id: 'fair', label: tx('Fair enough', 'Bisa dimengerti'), bond: 0, answers: [tx('thanks for getting it. take care', 'makasih udah ngerti. jaga diri ya')] },
+    { id: 'better', label: tx('I\'ll do better', 'Gue bakal berubah'), bond: 2, answers: [tx('i hope so. i really liked your old stuff', 'semoga ya. gue suka banget post lo yang dulu')] },
+    { id: 'bye', label: tx('Bye then', 'Ya udah, dah'), bond: -5, answers: [tx('and that\'s why', 'nah, ini alesannya')] },
   ],
   request: [
-    { id: 'onIt', label: 'On it!', bond: 1, answers: ['yay!! no rush. well. some rush']  },
-    { id: 'cantNow', label: "Can't this time", bond: -1, answers: ['all good, maybe next time'], declineRequest: true },
+    { id: 'onIt', label: tx('On it!', 'Siap!'), bond: 1, answers: [tx('yay!! no rush. ok, a little rush', 'asik!! nggak buru-buru kok. ya agak buru-buru sih')] },
+    { id: 'cantNow', label: tx('Can\'t this time', 'Lagi nggak bisa'), bond: -1, answers: [tx('all good, maybe next time', 'nggak apa-apa, lain kali aja')], declineRequest: true },
   ],
   thanks: [
-    { id: 'anytime', label: 'Anytime!', bond: 1, answers: ['🫶'] },
-    { id: 'payMe', label: 'You owe me one', bond: 0, answers: ['adding it to my tab. my tab is LONG'] },
+    { id: 'anytime', label: tx('Anytime!', 'Sama-sama!'), bond: 1, answers: ['🫶'] },
+    { id: 'payMe', label: tx('You owe me one', 'Lo utang satu ya'), bond: 0, answers: [tx('putting it on my tab. it\'s a long tab', 'masukin catatan utang. catatannya udah panjang')] },
   ],
   rivalUnfollowed: [
-    { id: 'misclick', label: 'Misclick', bond: 0, answers: ['sure. a "misclick". i\'ll allow it 🙄'], refollow: true },
-    { id: 'meantIt', label: 'I meant it', bond: -5, answers: ['cool cool cool. my followers will hear about this. in a vague post. tonight.'] },
+    { id: 'misclick', label: tx('Misclick', 'Kepencet'), bond: 0, answers: [tx('a misclick. sure. i\'ll allow it 🙄', 'kepencet. iya deh. gue maafin 🙄')], refollow: true },
+    { id: 'meantIt', label: tx('I meant it', 'Emang sengaja'), bond: -5, answers: [tx('fine. enjoy tonight\'s post. it\'s about nobody in particular', 'oke. tungguin post gue nanti malam. bukan nyindir siapa-siapa kok')] },
   ],
   bffUnfollowed: [
-    { id: 'misclick', label: 'Misclick, sorry!', bond: 0, answers: ['PHEW. i had already drafted a sad post'], refollow: true },
-    { id: 'phase', label: "It's a phase", bond: -10, answers: ['i am still liking every single post. out of spite.'] },
+    { id: 'misclick', label: tx('Misclick, sorry!', 'Kepencet, maaf!'), bond: 0, answers: [tx('PHEW. i had a sad post ready and everything', 'FIUH. aku udah nyiapin post galau')], refollow: true },
+    { id: 'phase', label: tx('It\'s a phase', 'Lagi pengen aja'), bond: -10, answers: [tx('ok. i\'m still going to like every single post. you can\'t stop me', 'oke. tetep aku like semua post-mu. kamu nggak bisa ngelarang')] },
   ],
   // ── S4 ──
   hangoutNo: [
-    { id: 'okay', label: 'Another time!', bond: 0, answers: ['for sure 🫶'] },
-    { id: 'sulk', label: 'Fine.', bond: -2, answers: ['ok?? dramatic much'] },
+    { id: 'okay', label: tx('Another time!', 'Lain kali!'), bond: 0, answers: [tx('for sure 🫶', 'pasti 🫶')] },
+    { id: 'sulk', label: tx('Fine.', 'Ya udah.'), bond: -2, answers: [tx('ok?? it\'s one evening', 'lah?? cuma sekali ini doang')] },
   ],
   invite: [
-    { id: 'in', label: "I'm in!", bond: 0, answers: ['yay!! see u there'], book: true },
-    { id: 'cant', label: "Can't, sorry", bond: 0, answers: ['next time then'] },
+    { id: 'in', label: tx('I\'m in!', 'Ikut!'), bond: 0, answers: [tx('yay!! see you there', 'asik!! sampe ketemu ya')], book: true },
+    { id: 'cant', label: tx('Can\'t, sorry', 'Nggak bisa, maaf'), bond: 0, answers: [tx('next time then', 'lain kali ya')] },
   ],
   missed: [
-    { id: 'sorry', label: 'So sorry!', bond: 1, answers: ['ok. you owe me a coffee. a big one'] },
-    { id: 'busy', label: 'Got busy', bond: -1, answers: ['yeah. i noticed 🙂'] },
+    { id: 'sorry', label: tx('So sorry!', 'Maaf banget!'), bond: 1, answers: [tx('ok. but you\'re buying the coffee. a big one', 'oke. tapi kopinya lo yang bayar. yang gede')] },
+    { id: 'busy', label: tx('Got busy', 'Lagi sibuk'), bond: -1, answers: [tx('yeah. i noticed 🙂', 'iya. keliatan kok 🙂')] },
   ],
   spark: [
-    { id: 'date', label: 'Like a date?', bond: 1, answers: ['...yeah. like a date.', 'maybe. yes. a date.'], spark: 'date' },
-    { id: 'friends', label: 'As friends!', bond: 0, answers: ['totally. friends. obviously.', 'right! yes. friends.'], spark: 'friends' },
+    { id: 'date', label: tx('Like a date?', 'Kayak nge-date?'), bond: 1, answers: [tx('...yeah. like a date', '...iya. kayak nge-date'), tx('i was hoping you\'d say that', 'gue nungguin lo bilang gitu')], spark: 'date' },
+    { id: 'friends', label: tx('As friends!', 'Sebagai temen!'), bond: 0, answers: [tx('totally. as friends. yep', 'iya dong. temen. iya'), tx('right!! yes. that\'s what i meant', 'nah!! iya. itu maksud gue')], spark: 'friends' },
   ],
   officialYes: [
-    { id: 'happy', label: '🥰', bond: 1, answers: ['ok i\'m going to scream into a pillow now brb'] },
+    { id: 'happy', label: '🥰', bond: 1, answers: [tx('ok i need to go scream into a pillow brb', 'bentar gue mau teriak di bantal dulu')] },
   ],
   officialNo: [
-    { id: 'okay', label: "That's okay", bond: 0, answers: ['thank u for getting it. still wanna hang out?'] },
+    { id: 'okay', label: tx('That\'s okay', 'Nggak apa-apa'), bond: 0, answers: [tx('thank you. still want to hang out?', 'makasih ya. masih mau nongkrong kan?')] },
   ],
   breakup: [
-    { id: 'okay', label: 'Take care', bond: 0, answers: ['you too.'] },
+    { id: 'okay', label: tx('Take care', 'Jaga diri ya'), bond: 0, answers: [tx('you too', 'lo juga')] },
   ],
   theyEnded: [
-    { id: 'okay', label: 'I understand', bond: 1, answers: ['thank you. really.'] },
-    { id: 'hurt', label: 'Wow.', bond: -3, answers: ['i know. sorry.'] },
+    { id: 'okay', label: tx('I understand', 'Gue ngerti'), bond: 1, answers: [tx('thank you. really', 'makasih. beneran')] },
+    { id: 'hurt', label: 'Wow.', bond: -3, answers: [tx('i know. i\'m sorry', 'iya. maaf')] },
   ],
   // ── M13: Brian's tutorial ──
   tutorial: [],
   tutorialInvite: TUTORIAL_INVITE.replies.map((r) => ({ id: r.id, label: r.label, bond: 0, answers: [r.answer], book: r.book })),
   rivalCouple: [
-    { id: 'thanks', label: 'Thanks?', bond: 1, answers: ['you\'re welcome. i guess.'] },
-    { id: 'jealous', label: 'Jealous?', bond: -2, answers: ['absolutely not. goodbye. blocking you (not really)'] },
+    { id: 'thanks', label: tx('Thanks?', 'Makasih?'), bond: 1, answers: [tx('don\'t make it weird', 'nggak usah lebay')] },
+    { id: 'jealous', label: tx('Jealous?', 'Iri ya?'), bond: -2, answers: [tx('of THAT lighting? goodbye', 'sama LIGHTING gitu? dah')] },
   ],
   bffCheckIn: [
-    { id: 'love', label: 'Love you!', bond: 1, answers: ['love u more. go drink water'] },
-    { id: 'fine', label: "I'm fine", bond: 0, answers: ['ok. i\'m here if not tho'] },
+    { id: 'love', label: tx('Love you!', 'Sayang kamu!'), bond: 1, answers: [tx('love you more. now go drink some water', 'aku lebih sayang. sekarang minum air putih sana')] },
+    { id: 'fine', label: tx('I\'m fine', 'Aku nggak apa-apa'), bond: 0, answers: [tx('ok. i\'m here if that changes', 'oke. kalau berubah pikiran, aku ada')] },
   ],
   bffStory: [
-    { id: 'yes', label: 'Of course!', bond: 2, answers: ['best friend ever. objectively. scientifically.'] },
-    { id: 'busy', label: 'Busy, sorry', bond: -1, answers: ['ok. no worries. kind of worries.'] },
+    { id: 'yes', label: tx('Of course!', 'Pasti dong!'), bond: 2, answers: [tx('best friend ever. i\'m putting it on a cookie', 'sahabat terbaik. mau aku tulis di atas kukis')] },
+    { id: 'busy', label: tx('Busy, sorry', 'Lagi sibuk, maaf'), bond: -1, answers: [tx('ok no worries! it\'s fine. it\'s fine', 'oke santai! nggak apa-apa kok. nggak apa-apa')] },
   ],
 };
 
 /** A note under a finished conversation. */
-export const NO_REPLY_NEEDED = 'No reply needed.';
+export const NO_REPLY_NEEDED = tx('No reply needed.', 'Nggak perlu dibalas.');
 
 // ── S4 ──
 
-export const HANGOUT_NO = ['ugh not today. rain check?', 'can\'t today sorry!!', 'maybe another day? i\'m dead tired'];
-export const HANGOUT_NO_DANGER = ["love u but i can't be seen with you rn 💀 let it cool down?"];
+export const HANGOUT_NO = [tx('not today 😭 another day?', 'jangan hari ini 😭 lain hari ya?'), tx('can\'t today, sorry!!', 'hari ini nggak bisa, maaf!!'), tx('i\'m so tired i\'d fall asleep in my drink. soon tho?', 'gue capek banget, bisa ketiduran di minuman. nanti-nanti ya?')];
+export const HANGOUT_NO_DANGER = [tx('i want to but i can\'t be in the background of your drama rn 💀 when it cools?', 'mau, tapi gue nggak mau jadi figuran di drama lo 💀 kalo udah adem ya?')];
 /** `{spot}` is the spot's name. */
-export const INVITE = ['{spot} tomorrow? my treat. kind of.', 'u free tomorrow? {spot}?', 'i need a break so bad. {spot} tomorrow?'];
-export const MISSED = ['waited for you at {spot}. u ok?', 'so… {spot}? no? ok 🙂'];
-export const SPARK = ['that was… nice. again sometime? just us?', 'today was really fun. like. REALLY fun. again soon?'];
-export const OFFICIAL_YES = ['YES. obviously yes. i\'ve been waiting for like ever.', "yes!! ok. we're a thing. wow. ok."];
-export const OFFICIAL_NO = ["i really like you. i'm just not ready for that yet.", "can we keep it like this a bit longer?"];
-export const BREAKUP_SENT = ['i understand. thank you for being honest.'];
-export const THEY_ENDED = ["i think we should stop seeing each other. it's not working anymore.", "i'm ending it. i'm sorry."];
-export const RIVAL_COUPLE = ['saw your couple post. cute. i would\'ve done it better.', 'congrats i guess. the lighting was tragic tho.'];
+export const INVITE = [tx('{spot} tomorrow? i\'m paying. well, i\'m paying for mine', '{spot} besok? gue traktir. ya bayar sendiri-sendiri sih'), tx('you free tomorrow? {spot}?', 'besok kosong nggak? {spot}?'), tx('i need a break so bad. {spot} tomorrow?', 'butuh healing banget. {spot} besok?')];
+export const MISSED = [tx('waited for you at {spot}. everything ok?', 'gue nungguin di {spot}. lo nggak apa-apa?'), tx('so i had {spot} to myself today 🙂', 'jadi tadi gue sendirian di {spot} 🙂')];
+export const SPARK = [tx('that was really nice. again sometime? just us?', 'tadi seru banget. kapan-kapan lagi yuk? berdua aja?'), tx('today was fun. i kept thinking about it on the way home', 'hari ini seru. di jalan pulang kepikiran terus')];
+export const OFFICIAL_YES = [tx('YES. i\'ve been waiting for you to ask since the second time we hung out', 'MAU. gue nungguin ini dari kita jalan yang kedua kali'), tx('yes!! ok. wow. we\'re a thing', 'mau!! oke. wow. kita jadian')];
+export const OFFICIAL_NO = [tx('i really like you. i\'m just not ready for that yet', 'gue suka sama lo. cuma belum siap ke situ'), tx('can we keep it like this a bit longer?', 'kita gini dulu boleh nggak?')];
+export const BREAKUP_SENT = [tx('i understand. thank you for telling me honestly', 'gue ngerti. makasih udah jujur')];
+export const THEY_ENDED = [tx('i think we should stop seeing each other. it hasn\'t felt right for a while', 'kayaknya kita sampe sini aja. udah lama rasanya nggak pas'), tx('i\'m ending this. i\'m sorry. you didn\'t do anything awful', 'gue mau udahan. maaf. bukan salah lo kok')];
+export const RIVAL_COUPLE = [tx('saw your couple post. cute. i would\'ve used the other angle', 'liat foto couple kalian. lucu. harusnya dari angle satunya'), tx('congrats. and i mean that. don\'t screenshot this', 'selamat ya. serius ini. jangan di-screenshot')];
 
 /** The Best Friend checking in, once each. `{name}` is the player's handle. */
 export const BFF_CHECK_IN: Record<string, string[]> = {
-  tier: ['{name} is a {tier} now?? BRO. i\'m telling everyone at the bakery'],
-  hot: ['your comments are spicy today. you good??'],
-  danger: ['hey. the internet is being a LOT. want me to come over? i\'ll bring bread'],
-  debt: ['lunch is on me this week. no arguing. i said no arguing'],
-  collab: ['FIRST COLLAB!! you are basically famous. sign my forehead'],
-  fall: ['people are being mean about you online. i still think you\'re the best. by a lot'],
+  tier: [tx('{name} is a {tier} now?? i told the whole bakery. they clapped', '{name} sekarang {tier}?? aku umumin di toko roti. pada tepuk tangan')],
+  hot: [tx('your comments are loud today. you ok?', 'komentarmu lagi rame banget hari ini. kamu nggak apa-apa?')],
+  danger: [tx('hey. put the phone down for ten minutes. i\'m coming over with bread', 'hei. taruh HP-nya sepuluh menit. aku ke sana bawa roti')],
+  debt: [tx('lunch is on me this week. i already paid so you can\'t argue', 'makan siang minggu ini aku yang bayar. udah dibayar, jadi nggak bisa protes')],
+  collab: [tx('FIRST COLLAB!! i watched it four times and i only know one of you', 'COLLAB PERTAMA!! aku nonton empat kali, padahal kenalnya cuma kamu')],
+  fall: [tx('people are being mean about you online. they\'ve never seen you cry at a dog video', 'orang-orang lagi jahatin kamu di internet. mereka belum pernah lihat kamu nangis nonton video anjing')],
 };
 
 /** The Best Friend's story: five beats, a few days apart (`Beat`). */
 export const BFF_STORY = [
-  { kind: 'message', text: 'BIG NEWS. i\'m opening a weekend bake stall. cookies. dog not included (he tried).' },
-  { kind: 'request', text: 'could you post from the city street this week?? the stall is right there and literally nobody knows it yet' },
-  { kind: 'invite', text: 'OPENING DAY tomorrow!! come to the stall? coffee on me', spot: 'coffee' },
-  { kind: 'message', text: 'someone left a 1-star review. "too many cookies". HOW is that a problem' },
-  { kind: 'message', text: 'WE SOLD OUT. every. single. cookie. thank you for posting about us 😭😭' },
+  { kind: 'message', text: tx('BIG NEWS. i\'m opening a cookie stall on weekends. the dog wanted a job too but he eats the stock', 'KABAR BESAR. aku mau buka lapak kukis tiap akhir pekan. anjingku mau ikut kerja, tapi dia makan dagangan') },
+  { kind: 'request', text: tx('could you post from the city street this week?? my stall\'s right there and nobody knows it exists', 'minggu ini bisa posting dari jalanan kota nggak?? lapakku di situ dan nggak ada yang tahu') },
+  { kind: 'invite', text: tx('OPENING DAY tomorrow!! come? i\'ll get you a coffee', 'BESOK BUKA PERDANA!! datang ya? aku beliin kopi'), spot: 'coffee' },
+  { kind: 'message', text: tx('someone left one star because there were "too many cookies". it\'s a cookie stall', 'ada yang kasih bintang satu, katanya "kebanyakan kukis". ini kan lapak kukis') },
+  { kind: 'message', text: tx('WE SOLD OUT. i had to turn people away!! me!! thank you for posting about us 😭😭', 'LUDES. aku sampai nolak pembeli!! aku!! makasih udah posting soal lapakku 😭😭') },
 ] as const;
 /** Days between story beats, after the first (from day `BFF_STORY_START`). */
 export const BFF_STORY_START = 4;
 export const BFF_STORY_GAP = 5;
 
 /** The Best Friend's posts. */
-export const BFF_POSTS = ['made 40 cookies, ate 39. no regrets', 'dog refused the new bed. again. he chose the floor', 'proud of my friend (you know who) 🥹', 'rainy day soup szn', 'stall prep at 6am. send coffee. send help', 'the dog has opinions about my baking and they\'re all positive'];
+export const BFF_POSTS = [tx('made 40 cookies. there are 6 cookies', 'bikin 40 kukis. sisa 6 kukis'), tx('bought the dog a bed. he sleeps next to it', 'beliin anjing kasur. dia tidurnya di sebelah kasur'), tx('my friend made a thing and i\'m telling everyone 🥹', 'temenku bikin sesuatu dan aku cerita ke semua orang 🥹'), tx('soup weather. i don\'t make the rules', 'cuacanya cuaca sup. bukan aku yang nentuin'), tx('stall prep at 6am. it\'s me and one pigeon', 'siap-siap lapak jam 6 pagi. cuma aku sama satu merpati'), tx('tested a new recipe on the dog. he\'s asking for a second opinion (more)', 'nyobain resep baru ke anjing. dia minta dicoba ulang (nambah)')];

@@ -5,6 +5,7 @@
 // and when the job is opened.
 // ─────────────────────────────────────────────────────────────
 
+import { nicheLabel } from '../../data/niches';
 import { useState } from 'react';
 import { useGameState } from '../../app/useGameState';
 import { ActionButtons } from '../../components/ActionButtons';
@@ -13,6 +14,7 @@ import { JOBS, type JobDef } from '../../data/actions';
 import { startAction } from '../../game/commands';
 import { describeRequirements, jobPay, meetsRequirements, slotsLeft } from '../../game/selectors';
 import { formatMoney } from '../../utils/format';
+import { tx } from '../../text/language';
 
 export function JobsTab({ onCommitted }: { onCommitted: () => void }) {
   const state = useGameState();
@@ -33,13 +35,13 @@ export function JobsTab({ onCommitted }: { onCommitted: () => void }) {
             className="job-card lockable"
             data-tut={i === 0 ? 'action.job.first' : undefined}
             onClick={() => setSelectedId(job.id)}
-            title={locked ? `Needs ${describeRequirements(job.requires)}` : job.description}
+            title={locked ? `${tx('Needs', 'Butuh')} ${describeRequirements(job.requires)}` : job.description}
           >
             <strong>{job.name}</strong>
             <span className="job-card__pay">{formatMoney(jobPay(state, job))}</span>
             <span className="job-card__meta">
-              <Stat icon="slot" value={job.slots} label="Slots" tone="muted" />
-              {job.fans ? <Stat icon="fan" value={`+${job.fans}`} label="Fans" tone="good" /> : null}
+              <Stat icon="slot" value={job.slots} label={tx('Slots', 'Slot')} tone="muted" />
+              {job.fans ? <Stat icon="fan" value={`+${job.fans}`} label={tx('Fans', 'Fans')} tone="good" /> : null}
             </span>
             {locked && <LockOverlay why={describeRequirements(job.requires)} />}
           </button>
@@ -61,23 +63,23 @@ function JobDetail({ job, onBack, onCommitted }: { job: JobDef; onBack: () => vo
 
   return (
     <>
-      <button type="button" className="text-button" onClick={onBack}>← Jobs</button>
+      <button type="button" className="text-button" onClick={onBack}>{tx('← Jobs', '← Kerja')}</button>
       <div className="job-detail">
         <h3>{job.name}</h3>
         <span className="job-card__pay">{formatMoney(jobPay(state, job))}</span>
         <span className="job-card__meta">
-          <Stat icon="slot" value={job.slots} label="Slots" />
-          {job.fans ? <Stat icon="fan" value={`+${job.fans}`} label="Fans" tone="good" /> : null}
-          {job.niche && <Chip>{job.niche}</Chip>}
-          {job.postsWork && <Chip>#work post</Chip>}
+          <Stat icon="slot" value={job.slots} label={tx('Slots', 'Slot')} />
+          {job.fans ? <Stat icon="fan" value={`+${job.fans}`} label={tx('Fans', 'Fans')} tone="good" /> : null}
+          {job.niche && <Chip>{nicheLabel(job.niche)}</Chip>}
+          {job.postsWork && <Chip>{tx('Makes a #work post', 'Jadi post #work')}</Chip>}
         </span>
         <p className="small muted">{job.description}</p>
         {locked && (
           <p className="action-notice small">
-            <strong>Locked.</strong> Needs {describeRequirements(job.requires)}
+            <strong>{tx('Locked.', 'Terkunci.')}</strong> {tx('Needs', 'Butuh')} {describeRequirements(job.requires)}
           </p>
         )}
-        {noSlots && !locked && <p className="action-notice small">Not enough slots left today.</p>}
+        {noSlots && !locked && <p className="action-notice small">{tx('Not enough slots left today.', 'Slot hari ini tidak cukup.')}</p>}
       </div>
       <ActionButtons miniGame={job.miniGame} disabled={locked || noSlots} onManual={() => commit('manual')} onAuto={() => commit('auto')} />
     </>

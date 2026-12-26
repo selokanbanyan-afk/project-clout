@@ -23,14 +23,16 @@ import { candidatesFor, hire, letGo, openStaffTier } from '../../game/team';
 import { askConfirm } from '../../components/ConfirmDialog';
 import { formatMoney } from '../../utils/format';
 import './TeamPanel.css';
+import { tx } from '../../text/language';
+import { term } from '../../text/terms';
 
 type Person = StaffMember;
 
 /** The fixed section order. */
 const SECTIONS: { role: TeamRole; title: string }[] = [
-  { role: 'Manager', title: 'Managers' },
-  { role: 'Editor', title: 'Editors' },
-  { role: 'Moderator', title: 'Moderators' },
+  { role: 'Manager', title: tx('Managers', 'Manajer') },
+  { role: 'Editor', title: tx('Editors', 'Editor') },
+  { role: 'Moderator', title: tx('Moderators', 'Moderator') },
 ];
 
 export function TeamPanel(_props: PanelProps) {
@@ -45,13 +47,13 @@ export function TeamPanel(_props: PanelProps) {
     <div className="team">
       <div className="team__top">
         {recruiting ? (
-          <button type="button" className="text-button" onClick={() => setRecruiting(null)}>← Team</button>
+          <button type="button" className="text-button" onClick={() => setRecruiting(null)}>{tx('← Team', '← Team')}</button>
         ) : (
-          <strong>Your team</strong>
+          <strong>{tx('Your team', 'Timmu')}</strong>
         )}
         <span className="row" style={{ gap: 'var(--space-2)' }}>
-          <Stat icon="money" value={`${formatMoney(wages)}/wk`} label="Weekly wages" />
-          <Chip tone="plain">Staff tier {openStaffTier(state.player) || '—'}/4 open</Chip>
+          <Stat icon="money" value={`${formatMoney(wages)}${tx('/wk', '/mgg')}`} label={tx('Weekly wages', 'Gaji per minggu')} />
+          <Chip tone="plain">{tx(tx('Staff tier', 'Tier staf'), 'Tier staf')} {openStaffTier(state.player)}/4</Chip>
         </span>
       </div>
 
@@ -69,9 +71,9 @@ export function TeamPanel(_props: PanelProps) {
                   <PersonCard key={c.id} person={c} onOpen={() => setDetail(c)} />
                 ))}
                 {hired.length === 0 && (
-                  <button type="button" className="recruit-slot" onClick={() => setRecruiting(role)} aria-label={`Recruit a ${role.toLowerCase()}`}>
-                    <Portrait size={56} label="Open position" />
-                    <span className="small"><strong>+ Recruit</strong></span>
+                  <button type="button" className="recruit-slot" onClick={() => setRecruiting(role)} aria-label={tx(`Recruit a ${role.toLowerCase()}`, `Rekrut ${term(role).toLowerCase()}`)}>
+                    <Portrait size={56} label={tx('Open position', 'Posisi kosong')} />
+                    <span className="small"><strong>{tx('+ Recruit', '+ Rekrut')}</strong></span>
                   </button>
                 )}
               </div>
@@ -82,7 +84,9 @@ export function TeamPanel(_props: PanelProps) {
         <Recruitment filter={recruiting} onFilter={setRecruiting} onOpen={setDetail} />
       )}
 
-      <p className="small muted">Candidates change every week. Moderators start at {STAFF_TIER_OPENS[ROLE_MIN_STAFF_TIER.Moderator]}, and the first ones are bots. Better staff tiers open at {Object.entries(STAFF_TIER_OPENS).map(([t, tier]) => `${tier} (tier ${t})`).join(', ')}. Skill grows every payday up to each person's potential; wages grow with it.</p>
+      <p className="small muted">{tx(
+        `New people every week. Better staff open up as you grow: ${Object.entries(STAFF_TIER_OPENS).map(([t, tier]) => `${tier} (tier ${t})`).join(', ')}. Skill grows every payday, and so do wages.`,
+        `Orang baru tiap minggu. Staf yang lebih bagus terbuka seiring kamu naik: ${Object.entries(STAFF_TIER_OPENS).map(([t, tier]) => `${term(tier)} (tier ${t})`).join(', ')}. Keahlian naik tiap gajian, gajinya juga.`)}</p>
 
       {detail && <PersonDetail person={detail} hired={state.owned.team.some((m) => m.id === detail.id)} onClose={() => setDetail(null)} />}
     </div>
@@ -97,21 +101,21 @@ function Recruitment({ filter, onFilter, onOpen }: { filter: TeamRole | 'all'; o
 
   return (
     <>
-      <div className="pills" role="tablist" aria-label="Role">
+      <div className="pills" role="tablist" aria-label={tx('Role', 'Peran')}>
         {(['all', ...SECTIONS.map((s) => s.role)] as (TeamRole | 'all')[]).map((r) => (
           <button key={r} type="button" role="tab" aria-selected={filter === r} className={`pill ${filter === r ? 'is-on' : ''}`} onClick={() => onFilter(r)}>
-            {r === 'all' ? 'All' : SECTIONS.find((s) => s.role === r)?.title}
+            {r === 'all' ? tx('All', 'Semua') : SECTIONS.find((s) => s.role === r)?.title}
           </button>
         ))}
       </div>
       <div className="team__cards">
         {candidates.map((c) => (
-          <PersonCard key={c.id} person={c} showRole onOpen={() => onOpen(c)} action={<Button variant="secondary" disabled={filled(c.role) || state.player.money < hiringFee(c)} onClick={() => confirmHire(c)} title={filled(c.role) ? `Let your current ${c.role.toLowerCase()} go first` : undefined}>Hire · {formatMoney(hiringFee(c))}</Button>} />
+          <PersonCard key={c.id} person={c} showRole onOpen={() => onOpen(c)} action={<Button variant="secondary" disabled={filled(c.role) || state.player.money < hiringFee(c)} onClick={() => confirmHire(c)} title={filled(c.role) ? tx(`Let your current ${c.role.toLowerCase()} go first`, `Berhentikan ${term(c.role).toLowerCase()}-mu yang sekarang dulu`) : undefined}>{tx('Hire', 'Rekrut')} · {formatMoney(hiringFee(c))}</Button>} />
         ))}
       </div>
-      {candidates.length === 0 && !roles.some((r) => ROLE_MIN_STAFF_TIER[r] > openStaffTier(state.player)) && <p className="small muted">{openStaffTier(state.player) === 0 ? `Hiring opens at ${STAFF_TIER_OPENS[1]}.` : 'No one is looking right now.'}</p>}
+      {candidates.length === 0 && !roles.some((r) => ROLE_MIN_STAFF_TIER[r] > openStaffTier(state.player)) && <p className="small muted">{openStaffTier(state.player) === 0 ? tx(`You can hire once you're ${STAFF_TIER_OPENS[1]}.`, `Kamu bisa merekrut setelah jadi ${term(STAFF_TIER_OPENS[1])}.`) : tx('Nobody is looking for work this week.', 'Minggu ini belum ada yang cari kerja.')}</p>}
       {roles.filter((r) => ROLE_MIN_STAFF_TIER[r] > openStaffTier(state.player)).map((r) => (
-        <p key={r} className="small muted">{r}s are hired from {STAFF_TIER_OPENS[ROLE_MIN_STAFF_TIER[r]]} (staff tier {ROLE_MIN_STAFF_TIER[r]}).</p>
+        <p key={r} className="small muted">{tx(`${r}s are available once you're ${STAFF_TIER_OPENS[ROLE_MIN_STAFF_TIER[r]]}.`, `${term(r)} tersedia setelah kamu jadi ${term(STAFF_TIER_OPENS[ROLE_MIN_STAFF_TIER[r]])}.`)}</p>
       ))}
     </>
   );
@@ -120,10 +124,10 @@ function Recruitment({ filter, onFilter, onOpen }: { filter: TeamRole | 'all'; o
 /** V3 (M9): hiring is confirmed, naming the person and the fee. */
 function confirmHire(person: Person): void {
   askConfirm({
-    title: `Hire ${person.name}?`,
-    body: <>The hiring fee is <strong>{formatMoney(hiringFee(person))}</strong> now, then <strong>{formatMoney(staffWage(person))}</strong> a week in wages.</>,
-    confirm: `Hire ${person.name} · ${formatMoney(hiringFee(person))}`,
-    keep: 'Not now',
+    title: tx(`Hire ${person.name}?`, `Rekrut ${person.name}?`),
+    body: <>{tx('You pay', 'Kamu bayar')} <strong>{formatMoney(hiringFee(person))}</strong> {tx('now, then', 'sekarang, lalu')} <strong>{formatMoney(staffWage(person))}</strong> {tx('a week.', 'per minggu.')}</>,
+    confirm: `${tx('Hire', 'Rekrut')} ${person.name} · ${formatMoney(hiringFee(person))}`,
+    keep: tx('Not now', 'Nanti dulu'),
     onConfirm: () => hire(person),
   });
 }
@@ -132,10 +136,10 @@ function PersonCard({ person, onOpen, action, showRole = false }: { person: Pers
   return (
     <article className="team-card">
       <button type="button" className="team-card__open" onClick={onOpen}>
-        <Portrait size={64} label={`${person.name}, portrait`} />
+        <Portrait size={64} label={person.name} />
         <strong className="small">{person.name}</strong>
-        <span className="small muted">{showRole ? `${person.role} · ` : ''}Tier {person.tier} · skill {person.skill}/{person.potential}</span>
-        <span className="small">{formatMoney(staffWage(person))}/wk</span>
+        <span className="small muted">{showRole ? `${term(person.role)} · ` : ''}Tier {person.tier} · {tx('skill', 'keahlian')} {person.skill}/{person.potential}</span>
+        <span className="small">{formatMoney(staffWage(person))}{tx('/wk', '/mgg')}</span>
       </button>
       {action}
     </article>
@@ -152,25 +156,25 @@ function PersonDetail({ person, hired, onClose }: { person: Person; hired: boole
       <div className="row" style={{ gap: 'var(--space-3)', alignItems: 'center' }}>
         <Portrait size={72} />
         <div className="stack" style={{ gap: 2 }}>
-          <strong>{person.role}</strong>
+          <strong>{term(person.role)}</strong>
           <span className="small muted">“{person.note}”</span>
         </div>
       </div>
       <Facts
         rows={[
-          ['Does', role?.benefit ?? '—'],
-          ['At this skill', staffEffectText(person)],
-          ...(startsTomorrow ? ([['Starts', 'Tomorrow (tonight you still moderate)']] as [string, string][]) : []),
-          ['Staff tier', `${person.tier} of 4`],
-          ['Skill', `${person.skill} now, can grow to ${person.potential}`],
-          ['Weekly wage', `${formatMoney(staffWage(person))} (rises with skill)`],
-          ...(hired ? [] : ([['Hiring fee', formatMoney(hiringFee(person))]] as [string, string][])),
+          [tx('What they do', 'Tugasnya'), role?.benefit ?? '—'],
+          [tx('Right now', 'Saat ini'), staffEffectText(person)],
+          ...(startsTomorrow ? ([[tx('Starts', 'Mulai'), tx('Tomorrow. Tonight you still moderate', 'Besok. Malam ini masih kamu yang moderasi')]] as [string, string][]) : []),
+          [tx('Staff tier', 'Tier staf'), `${person.tier} / 4`],
+          [tx('Skill', 'Keahlian'), tx(`${person.skill} now, can reach ${person.potential}`, `Sekarang ${person.skill}, bisa sampai ${person.potential}`)],
+          [tx('Weekly wage', 'Gaji per minggu'), `${formatMoney(staffWage(person))} ${tx('(rises with skill)', '(naik bersama keahlian)')}`],
+          ...(hired ? [] : ([[tx('Hiring fee', 'Biaya rekrut'), formatMoney(hiringFee(person))]] as [string, string][])),
         ]}
       />
       {hired ? (
-        <Button variant="secondary" onClick={() => { letGo(person.id); onClose(); }}>Let go</Button>
+        <Button variant="secondary" onClick={() => { letGo(person.id); onClose(); }}>{tx('Let go', 'Berhentikan')}</Button>
       ) : (
-        <Button variant="primary" onClick={() => { onClose(); confirmHire(person); }}>Hire · {formatMoney(hiringFee(person))}</Button>
+        <Button variant="primary" onClick={() => { onClose(); confirmHire(person); }}>{tx('Hire', 'Rekrut')} · {formatMoney(hiringFee(person))}</Button>
       )}
     </Modal>
   );

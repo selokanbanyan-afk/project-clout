@@ -25,6 +25,7 @@ import { usePackageTips } from '../minigames/PackageGame';
 import type { GameContext } from '../minigames/kit';
 import { FlowFrame } from '../FlowFrame';
 import '../minigames/minigames.css';
+import { tx } from '../../text/language';
 
 /** What the game needs to know about this action. */
 function contextFor(state: GameState, actionId: string): GameContext {
@@ -64,13 +65,13 @@ function GameRunner({ game, title, started, onStart, onDone, onBack }: { game: G
           <p>{GAMES[game].how}</p>
           {tips.length > 0 && <ul className="mg-tips small">{tips.map((t) => <li key={t}>{t}</li>)}</ul>}
           <p className="small">
-            Difficulty {'◆'.repeat(1 + Math.round(level * 4))}{'◇'.repeat(4 - Math.round(level * 4))} · {rankOf(mastery?.threes ?? 0)}
-            {mastery ? ` · ${mastery.plays} played, ${mastery.threes} at three stars` : ''}
+            {tx('Difficulty', 'Kesulitan')} {'◆'.repeat(1 + Math.round(level * 4))}{'◇'.repeat(4 - Math.round(level * 4))} · {rankOf(mastery?.threes ?? 0)}
+            {mastery ? tx(` · ${mastery.plays} played, ${mastery.threes} with three stars`, ` · ${mastery.plays} kali main, ${mastery.threes} bintang tiga`) : ''}
           </p>
-          {twist && <p className="mg-twist"><strong>Today’s twist: {TWISTS[twist].name}.</strong> {TWISTS[twist].note}</p>}
+          {twist && <p className="mg-twist"><strong>{tx('Today’s twist', 'Twist hari ini')}: {TWISTS[twist].name}.</strong> {TWISTS[twist].note}</p>}
           <div className="row" style={{ gap: 'var(--space-2)' }}>
-            <Button variant="primary" onClick={onStart}>Start</Button>
-            {onBack && <button type="button" className="text-button" onClick={onBack}>Back out</button>}
+            <Button variant="primary" onClick={onStart}>{tx('Start', 'Mulai')}</Button>
+            {onBack && <button type="button" className="text-button" onClick={onBack}>{tx('Go back', 'Kembali')}</button>}
           </div>
         </div>
       ) : (
@@ -92,7 +93,7 @@ export function MiniGameScreen({ actionId }: { actionId: string }) {
 export function ModerationScreen() {
   const state = useGameState();
   const started = state.flow.phase === 'moderating' && state.flow.index > 0;
-  return <GameRunner game={gameFor('moderation') ?? 'mod'} title="Tonight’s comments" started={started} onStart={beginModeration} onDone={finishModeration} />;
+  return <GameRunner game={gameFor('moderation') ?? 'mod'} title={tx('Tonight’s comments', 'Komentar malam ini')} started={started} onStart={beginModeration} onDone={finishModeration} />;
 }
 
 /** Marks Comment Duty as started (index 1 = playing; the game keeps its own place). */

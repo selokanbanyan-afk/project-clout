@@ -8,14 +8,15 @@
 // ─────────────────────────────────────────────────────────────
 
 import type { StaffTier } from '../config/economyConfig';
+import { tx } from '../text/language';
 
 export type TeamRole = 'Manager' | 'Moderator' | 'Editor';
 
 /** What each role does (decided Dec 14; Editor and Manager detail comes later). */
 export const ROLES: { role: TeamRole; benefit: string }[] = [
-  { role: 'Moderator', benefit: 'Runs night moderation for you, freeing the Night slot for an action. More skill: more Heat cooled, more haters won over.' },
-  { role: 'Editor', benefit: 'Raises the quality of every post. More skill: a bigger lift.' },
-  { role: 'Manager', benefit: 'Raises brand visibility: one more brand contract at a time, and better contract and shout-out pay with skill.' },
+  { role: 'Moderator', benefit: tx('Moderates every night, so your Night slot is free. More skill cools more Heat and wins over more haters.', 'Moderasi tiap malam, jadi slot Malam-mu bebas. Makin ahli, makin banyak Heat turun dan haters yang luluh.') },
+  { role: 'Editor', benefit: tx('Makes every post better. More skill, better posts.', 'Bikin semua post lebih bagus. Makin ahli, makin bagus.') },
+  { role: 'Manager', benefit: tx('Gets you one more brand contract at a time. More skill means better pay from brands.', 'Memberi satu kontrak brand tambahan. Makin ahli, bayaran dari brand makin besar.') },
 ];
 
 /** A hired staff member. The wage is worked out from skill (game/team.ts). */
@@ -37,9 +38,9 @@ export const STAFF_NAMES = [
 ];
 
 export const STAFF_NOTES: Record<TeamRole, string[]> = {
-  Moderator: ['Night owl, knows every bot by name', 'Has never lost an argument with a troll', 'Blocks first, asks never', 'Reads 4,000 comments before breakfast'],
-  Editor: ['Cuts on the beat, every time', 'Colour grades in their sleep', 'Has opinions about fonts', 'Can make a sneeze look cinematic'],
-  Manager: ['Has a "guy" for everything', 'Answers emails in under a minute', 'Knows every brand manager by first name', 'Negotiates like it\'s a sport'],
+  Moderator: [tx('Up all night. Names the bots', 'Begadang terus. Bot-nya dikasih nama satu-satu'), tx('Once made a troll apologize', 'Pernah bikin troll minta maaf'), tx('Blocked their own aunt', 'Pernah memblokir tantenya sendiri'), tx('Reads 4,000 comments before breakfast', 'Baca 4.000 komentar sebelum sarapan')],
+  Editor: [tx('Taps the beat on every table', 'Selalu ngetuk meja ngikutin beat'), tx('Color grades their vacation photos', 'Foto liburan pun di-color grading'), tx('Left a restaurant over the menu\'s font', 'Pernah keluar restoran gara-gara font menunya'), tx('Made a sneeze look cinematic', 'Bisa bikin bersin jadi sinematik')],
+  Manager: [tx('Has a "guy" for everything', 'Selalu punya "kenalan" untuk apa pun'), tx('Answers emails before you send them', 'Email dibalas sebelum kamu kirim'), tx('Sends brand managers birthday cakes', 'Kirim kue ultah ke semua brand manager'), tx('Haggled at their own wedding', 'Nawar harga di nikahannya sendiri')],
 };
 
 /**
@@ -49,8 +50,8 @@ export const STAFF_NOTES: Record<TeamRole, string[]> = {
  */
 export const MOD_BOT_NAMES = ['ModBot 2000', 'Filtr-9', 'CommentCop v2', 'B.L.O.C.K.', 'TrollTrap Lite', 'Sentinel Jr.'];
 export const MOD_BOT_NOTES = [
-  'Blocked its own developer. Twice.',
-  'Thinks every emoji is spam',
-  'Runs all night; reads nothing',
-  'Learning. Slowly. From your fans.',
+  tx('Blocked its own developer', 'Memblokir pembuatnya sendiri'),
+  tx('Thinks every emoji is spam', 'Mengira semua emoji itu spam'),
+  tx('Runs all night. Can\'t read', 'Jalan semalaman. Tidak bisa baca'),
+  tx('Learned manners from your comments', 'Belajar sopan santun dari kolom komentarmu'),
 ];
