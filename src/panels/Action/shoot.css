@@ -171,6 +171,8 @@
 .e2.e2 .arow .meta { flex-wrap: nowrap; gap: 0 9px; white-space: nowrap; }
 .e2 .arow .meta .w-word { display: none; }
 .e2 .arow .nm { white-space: nowrap; }
+/* A long name with the trend mark on a narrow phone: the mark goes under the name, not under the button. */
+@container app (max-width: 399px) { .e2.e2 .arow .nm { flex-wrap: wrap; gap: 2px 8px; } }
 .e2 .arow.lock .arow__pic .icon { opacity: .4; filter: grayscale(1); }
 /* Locked: darker than the open rows. One the player can sort out now is a button to the place for it. */
 .e2.e2 .rows .arow.lock { background: color-mix(in srgb, var(--surface2) 84%, var(--lock-shade)); }
@@ -294,3 +296,6 @@
 
 /* A video's five numbers fill the first rows: the (i) goes to the last one, which has room. */
 @container app (max-width: 599px) { .composer--shoot .estimate:has(.estimate__row > :nth-child(5):last-child) .estimate__why summary { top: auto; bottom: 0; } }
+
+/* What happens in a video: the question over its choices (ADR-096). */
+.shoot-ask { margin: 0; }

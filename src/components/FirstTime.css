@@ -1,0 +1,6 @@
+/* The one-time explanation window (FirstTime.tsx, ADR-098). */
+.first { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: var(--space-3); align-items: center; }
+.first__what { margin: 0; font-weight: 600; line-height: 1.45; }
+.first__how { grid-column: 1 / -1; display: flex; flex-direction: column; gap: var(--space-2); margin: 0; padding: 0; list-style: none; }
+.first__how li { display: grid; grid-template-columns: 40px minmax(0, 1fr); gap: var(--space-3); align-items: center; padding: var(--space-2); border-radius: var(--radius); background: var(--surface2); box-shadow: inset 0 0 0 1px var(--line); line-height: 1.4; }
+.first__icon { display: grid; place-items: center; width: 40px; height: 40px; border-radius: var(--radius); background: var(--card); }

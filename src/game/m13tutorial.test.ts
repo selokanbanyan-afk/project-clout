@@ -87,7 +87,8 @@ describe('M13 · new games, save v15 and tokens', () => {
 describe('M13 · Brian walks the player through days 1 to 3', () => {
   it('runs every step in order, plays the story card, the scripted comments, the gift and the invite', () => {
     resetGame('new', TUTORIAL);
-    tutorialSignal('reply'); expect(step()).toBe('d1.action');
+    tutorialSignal('reply'); expect(step()).toBe('d1.bar');
+    tutorialSignal('bar'); expect(step()).toBe('d1.action');
     tutorialSignal('open:action'); expect(step()).toBe('d1.firstPost');
     tutorialSignal('open:composer'); expect(step()).toBe('d1.composer');
     tutorialSignal('create'); expect(step()).toBe('d1.minigame');

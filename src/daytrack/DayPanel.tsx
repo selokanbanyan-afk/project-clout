@@ -31,6 +31,7 @@ import { jobTitle } from '../data/jobGrades';
 import { OFFERS, findBrand } from '../data/creators';
 import { findTrend } from '../data/trends';
 import { commentsToModerate, goToSleep, moderateAutomatically, moderateManually, skipTonightsModeration } from '../game/commands';
+import { goalReward, useGoalDone } from '../components/GoalPop';
 import { openGoals } from '../game/progress';
 import { FIRST_DAYS } from '../config/contentConfig';
 import { threads } from '../game/inbox';
@@ -80,7 +81,7 @@ function trendLine(state: GameState, tag = state.trend.tag): string {
   return def.kind === 'style' ? `${def.niche} posts with ${/^[aeiou]/i.test(tag) ? 'an' : 'a'} ${tag} outfit fit best` : `${def.niche} posts about ${def.main} fit best`;
 }
 
-type NoteProps = { index: number; tone?: 'alert'; icon: IconName; cap: string; title: ReactNode; children?: ReactNode; onClick?: () => void; /** v0.9: shown after the column's first showing: arrives at once, without the stagger. */ late?: boolean };
+type NoteProps = { index: number; tone?: 'alert' | 'is-goal-done'; icon: IconName; cap: string; title: ReactNode; children?: ReactNode; onClick?: () => void; /** v0.9: shown after the column's first showing: arrives at once, without the stagger. */ late?: boolean };
 
 /** One notification card. A card with somewhere to go is a button; the rest are plain. */
 function Note({ index, tone, icon, cap, title, children, onClick, late }: NoteProps) {
@@ -155,6 +156,8 @@ export function DayPanel({ onNextAction, onOpen }: { onNextAction: () => void; o
   const dayDone = left === 0 && !nightModeration;
   const current = DAY_SLOTS[day.slotIndex];
   const goal = openGoals(state)[0];
+  // The goal just reached stays for a moment, all green, before the next one takes its place (ADR-097).
+  const reached = useGoalDone();
   const tier = tierProgress(player);
   const openSpecials = SPECIALS.filter((sp) => specials.includes(sp.id));
   const deals = dealsToDeliver(state);
@@ -280,7 +283,12 @@ export function DayPanel({ onNextAction, onOpen }: { onNextAction: () => void; o
             <span className="mu">{player.day < FIRST_DAYS.trendFrom ? 'The first' : 'The next'} one starts on Day {nextTrendDay(state)}</span>
           </Note>
         )}
-        {guided ? null : goal ? (
+        {reached ? (
+          <Note key={reached.id} late index={n++} tone="is-goal-done" icon="check" cap="Goal reached" title={reached.text} onClick={() => onOpen({ id: 'goals' })}>
+            <span className="meter"><i style={{ width: '100%' }} /></span>
+            <span className="mu">+{goalReward(reached)}</span>
+          </Note>
+        ) : guided ? null : goal ? (
           <Note late={late} index={n++} icon="trophy" cap="Next goal" title={goal.text} onClick={() => onOpen({ id: 'goals' })}>
             <span className="meter"><i style={{ width: `${Math.min(100, Math.round((goal.value(state) / goal.target) * 100))}%` }} /></span>
             <span className="mu">{goal.hint}</span>

@@ -10,7 +10,7 @@ export const CONTENT_ICON: Record<string, IconName> = {
   photo: 'camera', 'short-video': 'clip', livestream: 'live', collab: 'duo', 'brand-deal': 'deal', gifted: 'gift',
   'outfit-transition': 'swap', 'game-clip': 'game', 'prank-video': 'laugh', 'taste-test': 'food', 'workout-challenge': 'muscle', unboxing: 'box',
   'thrift-flip': 'swap', 'couture-reveal': 'star', 'pie-fight': 'food', 'comedy-special': 'live', speedrun: 'motion', 'boss-fight': 'trophy',
-  'pack-with-me': 'box', 'city-in-a-day': 'map', 'keepy-uppy': 'duo', 'summit-climb': 'outdoors',
+  'pack-with-me': 'box', 'city-in-a-day': 'map', 'keepy-uppy': 'motion', 'summit-climb': 'outdoors',
 };
 
 export const SPECIAL_ICON: Record<string, IconName> = {

@@ -15,7 +15,7 @@ export function menuSteps(musicOn: boolean): LoadStepId[] {
 
 /** What the game loader waits for: the story's pictures only before a new game's cold open. */
 export function gameSteps(kind: 'new' | 'continue', musicOn: boolean): LoadStepId[] {
-  return [...(musicOn ? ['music' as const] : []), 'scenes', ...(kind === 'new' ? ['story' as const] : []), 'room', 'games'];
+  return [...(musicOn ? ['music' as const] : []), 'scenes', ...(kind === 'new' ? ['story' as const] : []), 'room', 'games', 'shops'];
 }
 
 /** A step that can't measure itself: eases towards creepMax, about two thirds of the way after its usual time. */

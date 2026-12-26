@@ -1,21 +1,35 @@
 // ─────────────────────────────────────────────────────────────
-// CLIFFHANGER (ADR-089): how this part of a series ends. Two buttons;
-// the pick decides what the next part needs (data/series.ts). Shown on
-// the result of the post, and on the series card if it was left open.
+// WHAT THE NEXT PART IS ABOUT (ADR-089, redone in ADR-098): after a part of
+// a series the player picks one of two ideas for the next one. Each says what
+// it needs (a place, a time, a caption, a friend) and how much further the
+// next part reaches, so the pick can be planned. Shown on the result of the
+// post, and on the series card if it was left open. Words: data/series.ts.
 // ─────────────────────────────────────────────────────────────
 
 import { useGameState } from '../app/useGameState';
-import { chooseCliff, cliffsOpen } from '../game/series';
+import { chooseCliff, cliffChoices, needWords } from '../game/series';
+import type { SeriesNeed } from '../data/series';
+import { Icon, type IconName } from './Icon';
 import './CliffPicks.css';
 
+const NEED_ICON = (n: SeriesNeed): IconName => (n.place ? 'pin' : n.slot ? 'slot' : n.friend ? 'duo' : 'vibe');
+
 export function CliffPicks() {
-  const cliffs = cliffsOpen(useGameState());
-  if (!cliffs) return null;
+  const choices = cliffChoices(useGameState());
+  if (!choices) return null;
+  const { part, reach } = choices[0];
   return (
-    <div className="cliff" role="group" aria-label="How this part ends">
-      <strong>To be continued…</strong>
+    <div className="cliff" role="group" aria-label={`What happens in part ${part}?`}>
+      <strong>What happens in part {part}?</strong>
+      <span className="cliff__why">Pick one. You film it later as your next part, and it reaches <b>{Math.round((reach - 1) * 100)}% more</b> new people.</span>
       <div className="cliff__picks">
-        {cliffs.map((text, i) => <button key={text} type="button" className="cliff__pick" onClick={() => chooseCliff(i)}>{text}</button>)}
+        {choices.map((c, i) => (
+          <button key={c.text} type="button" className="cliff__pick" onClick={() => chooseCliff(i)}>
+            <b>{c.text}</b>
+            <span className="cliff__need"><Icon name={NEED_ICON(c.need)} size={16} />{needWords(c.need)}</span>
+            {c.lock && <span className="cliff__need is-warn"><Icon name="lock" size={16} />{c.lock}</span>}
+          </button>
+        ))}
       </div>
     </div>
   );

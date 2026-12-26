@@ -35,7 +35,8 @@ import { STILL_TRENDING, VIEWS_PER_LIKE } from '../config/contentConfig';
 import { MODERATION, findAction, type ActionMode, type StatChange } from '../data/actions';
 import { BEST_MOVE, type CommentKind } from '../data/comments';
 import { findOffer, findBrand, findCreator } from '../data/creators';
-import { findEvent } from '../data/events';
+import { findEvent, type GameEvent } from '../data/events';
+import type { FirstTimeId } from '../data/story/firstTimes';
 import { STORY_FEED, type FeedComment, type FeedPost } from '../data/feed';
 import { EQUIPMENT_LINES } from '../data/equipment';
 import { HOMES, findHome } from '../data/homes';
@@ -235,12 +236,12 @@ function resolveAction(state: GameState, actionId: string, mode: ActionMode, opt
     tags = [...roll.tags, `tone:${options.tone}`];
     // v0.8 (M13-3): the caption comes from the place and the tone (data/captions.ts); a video's from its clip
     // (data/videoClips.ts); gifted, brand, collab and unboxing posts keep their own.
-    let caption = contentCaption({ actionId: content.id, video: Boolean(content.views) || content.id === 'livestream', niche: state.player.niche, at: location.id, seed: playerClipSeed(state.player.day, state.day.slotIndex) }, options.tone);
+    let caption = contentCaption({ actionId: content.id, video: Boolean(content.views) || content.id === 'livestream', niche: state.player.niche, at: location.id, seed: playerClipSeed(state.player.day, state.day.slotIndex), move: options.move }, options.tone);
     let postTags: FeedPost['tags'];
 
     if (content.id === 'gifted' && options.offerId) {
       const offer = findOffer(options.offerId);
-      caption = `Thank you ${offer ? offer.brandId : 'brand'}! 💖`;
+      caption = `Thank you ${(offer && findBrand(offer.brandId)?.name) ?? 'to the brand'}! 💖`;
       postTags = ['ad'];
       if (offer?.pay) change = sumChanges(change, { money: Math.round(offerPay(state, offer) * multiplier) });
       next = { ...next, flaunt: { ...next.flaunt, offers: { ...next.flaunt.offers, [options.offerId]: { status: 'done' } } } };
@@ -318,6 +319,7 @@ function resolveAction(state: GameState, actionId: string, mode: ActionMode, opt
       actionId: content.id,
       pose: options.pose,
       rigPose: options.rigPose,
+      move: options.move,
       expression: options.expression,
       tone: options.tone,
       stillTrending: roll.reach !== 'ordinary',
@@ -614,6 +616,17 @@ export function applyEventChoice(state: GameState, index: number, rng = defaultR
   return { ...next, flow: { phase: 'event', eventId: event.id, chosen: index, result } };
 }
 
+/** A notice: one button and nothing it changes. It closes on that button, with no second page (ADR-097). */
+export function isNotice(event: GameEvent): boolean {
+  const [only, more] = event.choices;
+  return !more && event.id !== 'debt-asset' && !Object.keys(only.change).length && !only.share && !only.size && !only.rolled && !only.followUp && !only.flag;
+}
+
+export function closeNotice(): void {
+  updateState((state) => applyEventChoice(state, 0));
+  continueAfterEvent();
+}
+
 export function continueAfterEvent(): void {
   // An event's fans can reach a new tier too: it is celebrated before the day goes on.
   updateState((state) => (state.pendingCelebration ? { ...state, flow: { phase: 'celebration', tier: state.pendingCelebration }, pendingCelebration: null } : afterTurn(state)));
@@ -843,7 +856,11 @@ export function debtCheck(state: GameState): GameState {
   const since = p.debt.since ?? today;
   const days = today - since;
   let player = { ...p, debt: { ...p.debt, since } };
-  if (days === 0) next = queueEvent(next, 'bills-overdue');
+  // The warning explains debt; dipping in and out of it doesn't repeat it for a while (ADR-097).
+  if (days === 0 && (p.debt.warnedDay === undefined || today - p.debt.warnedDay >= DEBT.warnAgainDays)) {
+    next = queueEvent(next, 'bills-overdue');
+    player = { ...player, debt: { ...player.debt, warnedDay: today } };
+  }
   if (days >= DEBT.lossFromDay) {
     player = { ...player, fans: Math.max(0, player.fans - Math.round(player.fans * DEBT.fanLossShare)), haters: Math.max(0, player.haters - Math.round(player.haters * DEBT.haterLossShare)) };
   }
@@ -1059,6 +1076,11 @@ export function loadGame(state: GameState): void {
 /** Tell the tutorial something happened in the interface: a panel opened or closed, Create pressed, a run of lines read… */
 export function tutorialSignal(signal: string): void {
   updateState((state) => applyTutorialSignal(state, signal));
+}
+
+/** A first-time explanation was read (data/story/firstTimes.ts): it never shows again in this game. */
+export function seeFirstTime(id: FirstTimeId): void {
+  updateState((state) => (state.tutorial.seen.includes(`first:${id}`) ? state : { ...state, tutorial: { ...state.tutorial, seen: [...state.tutorial.seen, `first:${id}`] } }));
 }
 
 /** Show Brian's tips (Settings › Guide), or stop them ("Skip tutorial"). The story plays either way. */

@@ -20,7 +20,7 @@ import { moveCost, moveHome, resaleValue } from '../../game/home';
 import { lightFor, useSceneApi, type PlaceSpec } from '../../world/scene';
 import { SceneView, type ActorSpec } from '../../world/SceneView';
 import { formatMoney } from '../../utils/format';
-import { Fact, Gel, Glass, Pill, ShopHeader, money, ShopScene, StoreViewButton } from './shopKit';
+import { Fact, Gel, Glass, Pill, ShopHeader, shopUrl, money, ShopScene, StoreViewButton } from './shopKit';
 import { STORE_SCENE } from '../../data/sceneMap';
 
 const homePic = (id: string): string | undefined => (SHOP_PICTURES.homes as Record<string, string>)[id];
@@ -110,7 +110,7 @@ export function RealEstateOffice({ onBack }: { onBack: () => void }) {
                 <div className="cs-sm" style={{ width: 70, display: 'flex', alignItems: 'center', lineHeight: 1.15 }}>Others in this tier</div>
                 {same.map((q) => (
                   <button key={q.id} type="button" className="cs-it cs-samecard" onClick={() => { setBrowsing(false); setPicked(q.id); }}>
-                    <span className="cs-crop"><img alt="" src={`${import.meta.env.BASE_URL}shops/${homePic(q.id)}`} /></span>
+                    <span className="cs-crop"><img alt="" src={shopUrl(homePic(q.id) ?? '')} /></span>
                     <span>{q.name}<br /><span className="cs-num" style={{ fontSize: 12 }}>{money(q.price)}</span></span>
                   </button>
                 ))}
@@ -141,7 +141,7 @@ export function RealEstateOffice({ onBack }: { onBack: () => void }) {
                 {list.map((q) => (
                   <button key={q.id} type="button" className={`cs-it ${q.id === h.id ? 'cs-sel' : ''}`} aria-pressed={q.id === h.id} onClick={() => { setBrowsing(false); setPicked(q.id); }}>
                     <span className="cs-crop cs-homepic">
-                      <img alt="" src={`${import.meta.env.BASE_URL}shops/${homePic(q.id)}`} />
+                      <img alt="" src={shopUrl(homePic(q.id) ?? '')} />
                       {q.perk && <span className="cs-corner"><Glass icon={PERK_ICON[q.perk.kind]} className="cs-perk">{perkShort(q)}</Glass></span>}
                     </span>
                     <div className="cs-nm">{q.name}</div>

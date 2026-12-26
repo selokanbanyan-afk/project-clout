@@ -15,6 +15,7 @@ import type { GameState } from '../../game/types';
 import { Icon } from '../../components/Icon';
 import { NICHE_ICON, SPECIAL_ICON } from './actionIcons';
 import './shoot.css';
+import { useFirstTime } from '../../components/FirstTime';
 import { ActionButtons } from '../../components/ActionButtons';
 import { LockOverlay, Stat } from '../../components/Bits';
 import { SPECIALS } from '../../data/actions';
@@ -33,6 +34,7 @@ export function SpecialTab({ onCommitted }: { onCommitted: () => void }) {
   const state = useGameState();
   const [choice, setChoice] = useState<Record<string, string>>({});
   const open = SPECIALS.filter((s) => state.specials.includes(s.id));
+  useFirstTime(open.length > 0 && 'special');
   const locked = SPECIALS.filter((s) => !state.specials.includes(s.id));
   const slotsOf = (n: number) => (n === 4 ? 'Day' : n);
 

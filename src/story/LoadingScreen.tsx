@@ -36,6 +36,7 @@ const STEP_LOOK: Record<LoadStepId, { icon: IconName; label: string }> = {
   story: { icon: 'clip', label: 'Story' },
   room: { icon: 'home', label: 'Room' },
   games: { icon: 'game', label: 'Mini-games' },
+  shops: { icon: 'shops', label: 'Shops' },
 };
 
 /** Reads a run every tick: the bar (0 to 1), each step, and whether it can end. */

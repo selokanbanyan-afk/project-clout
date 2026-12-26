@@ -17,6 +17,7 @@ import { Icon, type IconName } from '../../components/Icon';
 import { PersonFigure, PersonPic } from '../../character/PersonPic';
 import { Button } from '../../components/Button';
 import { Facts } from '../../components/ItemCard';
+import { useFirstTime } from '../../components/FirstTime';
 import { Modal } from '../../components/Modal';
 import { ROLE_MIN_STAFF_TIER, STAFF_TIER_OPENS } from '../../config/economyConfig';
 import { ROLES, type StaffMember, type TeamRole } from '../../data/team';
@@ -58,6 +59,7 @@ const SECTIONS: { role: TeamRole; title: string }[] = [
 
 export function TeamPanel({ request }: PanelProps) {
   const state = useGameState();
+  useFirstTime('team');
   /** null = the team; a role or 'all' = recruiting. */
   const [recruiting, setRecruiting] = useState<TeamRole | 'all' | null>(null);
   // v0.9: Escape goes back to the team, like "‹ Team"; tapping Team on the dock again does too.

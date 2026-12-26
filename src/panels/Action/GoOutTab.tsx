@@ -7,6 +7,7 @@
 import { useGameState } from '../../app/useGameState';
 import { PersonFigure } from '../../character/PersonPic';
 import { LockOverlay, Stat } from '../../components/Bits';
+import { useFirstTime } from '../../components/FirstTime';
 import { PlacePic } from '../../components/PlacePic';
 import { findLocation } from '../../data/locations';
 import { findPerson } from '../../data/people';
@@ -16,9 +17,10 @@ import './GoOutTab.css';
 
 export function GoOutTab({ onCommitted }: { onCommitted: () => void }) {
   const state = useGameState();
+  useFirstTime('out');
   return (
     <div className="outs">
-      {outingsNow(state).map(({ def, known, locked }) => {
+      {[...outingsNow(state)].sort((a, b) => Number(Boolean(a.locked)) - Number(Boolean(b.locked))).map(({ def, known, locked }) => {
         const who = known ? findPerson(def.who)?.name ?? '' : 'Someone';
         const place = findLocation(def.at).name;
         return (

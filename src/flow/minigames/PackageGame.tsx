@@ -43,6 +43,7 @@ import { PACKAGE_BACKDROP, PACKAGE_GAMES, PACKAGE_LEVEL_MAX, PACKAGE_PLACE, QUIE
 import { findPerson, personCharacter } from '../../data/people';
 import type { GameState, OwnedPet } from '../../game/types';
 import { capture } from '../../world/capture';
+import { settleCard } from '../steadyCard';
 import { playerPlace } from '../../world/PostPicture';
 import { playerOutfits } from '../../world/VideoPlayer';
 import { lightFor, loadScene, type PlaceSpec } from '../../world/scene';
@@ -222,42 +223,57 @@ const HOST_CSS = `
 /** The smallest the game's picture gets before the whole game is scaled down (px), and the smallest scale. */
 const MIN_PICTURE = 140;
 const MIN_SCALE = 0.55;
-const GROW_TIMES = 6;
+/** The game's size counts as final once nothing has changed for this many frames in a row, or after SETTLE_MAX ms. */
+/** Room kept free when the game is first fitted, for a hint or a second line that comes later (px). */
+const RESERVE = 28;
+const SETTLE_FRAMES = 4;
+const SETTLE_MAX = 900;
 
-/** How tall the stage may be so that the flow card fits on screen, kept up to date as the card or screen changes. */
-function fitStage(outer: HTMLElement, host: HTMLElement): () => void {
+/**
+ * Fits the game to the flow card, once, before it is shown (`shown` is called then), and then leaves it alone: the
+ * game's own changes (a hint appearing, a score) never resize the picture or the card (ADR-095). It is fitted again
+ * only for a new screen size. If the game later needs more height it gets it: first from the room below, and when
+ * there is none by drawing the whole game a little smaller, so its buttons are never cut off. It never grows back.
+ */
+function fitStage(outer: HTMLElement, host: HTMLElement, shown: () => void): () => void {
   const flow = outer.closest<HTMLElement>('.flow');
   const body = outer.closest<HTMLElement>('.wb, .flow__body');
   // The box the card is drawn in (v0.9: FlowLayer wraps cards in boxless `display: contents` elements; skip them).
   let parent = flow?.parentElement ?? null;
   while (parent && getComputedStyle(parent).display === 'contents') parent = parent.parentElement;
-  if (!flow || !body || !parent) return () => undefined;
+  if (!flow || !body || !parent) { shown(); return () => undefined; }
   let frame = 0;
   let scale = 1;
   let box = '';
-  let grows = 0;
+  let height = 0;
+  let settled = false;
+  let began = performance.now();
+  let calm = 0;
+  let last = '';
+  let styles = [...(host.parentNode?.querySelectorAll('link') ?? [])].filter((l) => !l.sheet).length;
+  const size = () => `${parent.clientWidth}x${parent.clientHeight}`;
+
+  /** Height the card can give the game: the screen less the card's edges, its title bar and its padding. */
+  const room = () => {
+    const pad = getComputedStyle(body);
+    const head = flow.querySelector<HTMLElement>(':scope > .wh')?.offsetHeight ?? 0;
+    const rows = [...body.children].filter((c) => c !== outer) as HTMLElement[];
+    const others = head + parseFloat(pad.paddingTop) + parseFloat(pad.paddingBottom) + 4
+      + rows.reduce((sum, r) => sum + r.offsetHeight + (parseFloat(pad.rowGap) || 0), 0);
+    return Math.max(120, parent.clientHeight - 24 - others);
+  };
+  const draw = () => {
+    host.style.transformOrigin = '0 0';
+    host.style.transform = scale < 1 ? `scale(${scale})` : '';
+    host.style.width = scale < 1 ? `${100 / scale}%` : '';
+  };
+  /** The picture's height and, if even its smallest is too tall, the whole game's scale. */
   const measure = () => {
-    frame = 0;
     const game = host.querySelector<HTMLElement>('.game') ?? (host.firstElementChild as HTMLElement | null);
     if (!game) return;
     const stage = host.querySelector<HTMLElement>('.stage');
     const canvas = stage?.querySelector('canvas');
-    // A new screen size starts again at full size. After that the game may grow back only a few times (its styles
-    // and pictures arrive one by one), so it never jumps back and forth.
-    const now = `${parent.clientWidth}x${parent.clientHeight}`;
-    if (now !== box) {
-      box = now;
-      scale = 1;
-      grows = GROW_TIMES;
-    }
-    // Room for the game: the space the card is drawn in, less a small edge (the card's max-height is 100% - 24px)
-    // and everything else in the card: its title bar, its padding and any rows beside the game. (Not read from the
-    // card's own height: that is still growing while the card opens.)
-    const pad = getComputedStyle(body);
-    const rows = [...body.children].filter((c) => c !== outer) as HTMLElement[];
-    const others = flow.offsetHeight - body.clientHeight + parseFloat(pad.paddingTop) + parseFloat(pad.paddingBottom)
-      + rows.reduce((sum, r) => sum + r.offsetHeight + (parseFloat(pad.rowGap) || 0), 0);
-    const avail = Math.max(120, parent.clientHeight - 24 - others - 2);
+    const avail = room() - RESERVE;
     let picture = 0;
     let rest = game.offsetHeight;
     if (stage && canvas?.height) {
@@ -272,26 +288,45 @@ function fitStage(outer: HTMLElement, host: HTMLElement): () => void {
       // The game box's own edges (padding, gaps) count too.
       const edges = beside ? Math.min(40, Math.max(0, host.offsetHeight - Math.max(rest, stage.offsetHeight))) : 0;
       rest += edges;
-      const room = Math.max(MIN_PICTURE, Math.floor(avail / scale - (beside ? edges : rest) - 4));
+      const tall = Math.max(MIN_PICTURE, Math.floor(avail / scale - (beside ? edges : rest) - 4));
       const old = parseFloat(host.style.getPropertyValue('--mg-room')) || 0;
-      if (Math.abs(old - room) > 1) host.style.setProperty('--mg-room', `${room}px`);
+      if (Math.abs(old - tall) > 1) host.style.setProperty('--mg-room', `${tall}px`);
     }
     // ADR-088: still too tall (a phone on its side, a small phone): the whole game is drawn smaller, never cut off.
     const fits = Math.max(MIN_SCALE, Math.min(1, avail / (rest + picture)));
-    if (fits < scale - 0.01) { scale = fits; soon(); }
-    else if (fits > scale + 0.04 && grows > 0) { grows -= 1; scale = fits; soon(); }
-    host.style.transformOrigin = '0 0';
-    host.style.transform = scale < 1 ? `scale(${scale})` : '';
-    host.style.width = scale < 1 ? `${100 / scale}%` : '';
-    outer.style.height = scale < 1 ? `${Math.ceil(host.offsetHeight * scale)}px` : '';
+    if (fits < scale - 0.01) scale = fits;
+    draw();
   };
-  const soon = () => { if (!frame) frame = requestAnimationFrame(measure); };
+  const again = () => { settled = false; box = size(); scale = 1; height = 0; calm = 0; last = ''; began = performance.now(); outer.style.height = ''; host.style.removeProperty('--mg-room'); };
+  const look = () => {
+    frame = 0;
+    if (size() !== box) again();
+    if (!settled) {
+      if (!styles) measure();
+      const now = `${host.offsetHeight}|${scale}|${host.style.getPropertyValue('--mg-room')}`;
+      calm = !styles && host.offsetHeight && now === last ? calm + 1 : 0;
+      last = now;
+      if (calm < SETTLE_FRAMES && performance.now() - began < SETTLE_MAX) { soon(); return; }
+      settled = true;
+      height = Math.ceil(host.offsetHeight * scale);
+      outer.style.height = `${height}px`;
+      shown();
+      return;
+    }
+    // More than it was given: take what is free below, then draw it smaller.
+    const need = host.offsetHeight * scale;
+    if (need <= height + 1) return;
+    const avail = Math.max(height, room());
+    if (need > avail) { scale = Math.max(MIN_SCALE, avail / host.offsetHeight); draw(); }
+    height = Math.ceil(Math.min(avail, need));
+    outer.style.height = `${height}px`;
+  };
+  const soon = () => { if (!frame) frame = requestAnimationFrame(look); };
   const watch = new ResizeObserver(soon);
   watch.observe(parent);
   watch.observe(host);
-  // The package's stylesheets arrive after the game is drawn: measure again from full size then.
-  const styled = () => { box = ''; soon(); };
-  host.parentNode?.querySelectorAll('link').forEach((l) => l.addEventListener('load', styled, { once: true }));
+  // The package's stylesheets arrive after the game is drawn: nothing is measured before they are here.
+  host.parentNode?.querySelectorAll('link').forEach((l) => { if (!l.sheet) for (const e of ['load', 'error']) l.addEventListener(e, () => { styles = Math.max(0, styles - 1); soon(); }, { once: true }); });
   soon();
   return () => { watch.disconnect(); cancelAnimationFrame(frame); };
 }
@@ -428,9 +463,14 @@ export function packageGame(game: GameId) {
             doneRef.current(Math.max(0, Math.min(1, Number(result.score) || 0)));
           },
         });
-        unfit = fitStage(host.current, target);
-        // v0.9: the game is drawn: its placeholder gives way and the game fades in (motion-flow.css).
-        host.current.dataset.ready = '1';
+        // The game is measured out of sight; then its placeholder gives way, the card is placed for it once, and it fades in.
+        const place = host.current;
+        target.style.visibility = 'hidden';
+        unfit = fitStage(place, target, () => {
+          target.style.visibility = '';
+          place.dataset.ready = '1';
+          settleCard(place);
+        });
         window.clearTimeout(late);
         setSlow(false);
       }).catch((e: Error) => { if (alive) setError(e.message); });

@@ -107,6 +107,14 @@ export function download(url: string): Promise<string> {
   return p;
 }
 
+/** Keeps a file that came inside another one (utils/picturePack.ts), as if it had been downloaded by its own address. */
+export function keep(url: string, file: Blob): void {
+  if (done.has(url)) return;
+  const address = URL.createObjectURL(file);
+  done.set(url, address);
+  files.set(url, Promise.resolve(address));
+}
+
 /** Lets go of a file's memory (a big script that has run). */
 export function forget(url: string): void {
   const address = done.get(url);
