@@ -1,51 +1,95 @@
-// Towel Toss (job: Gym front desk). Pull back and let go to throw a towel to whoever is waving for one. Members work out
-// at different distances and soon start moving. A gold bubble is a member in a hurry: worth two, gone in a blink. Not everyone wants a towel to the face. SAFE TO EDIT.
+// Towel Toss (job: Gym front desk). Laundry sorting: pull back and let go to throw the top towel into the basket of its own colour.
+// Colour is never alone: every colour has a shape, on the towel and on its basket. Later the baskets roll and swap places.
+// A gold towel counts double and fits any basket. A towel only goes in from above, so nothing in front is ever in the way. SAFE TO EDIT.
 (function (root) {
-  const MG = root.MiniGames, C = MG.core, K = MG.kit, ART = MG.art, { rnd, any, clamp } = C, X0 = 62, Y0 = 122, G = 420, FEET = 206;
+  const MG = root.MiniGames, C = MG.core, K = MG.kit, ART = MG.art, { rnd, clamp } = C, X0 = 88, Y0 = 112, G = 420, FEET = 204;
+  // dark to light, and the shape (kit.js K.shape) of each colour; the last is the gold towel
+  const KIND = [{ c: ['#1b3777', '#2b5cb0', '#4686de', '#7bb3f5', '#c0deff'], i: 2 }, { c: ['#7a1f52', '#cc4179', '#f2659c', '#ff9abf', '#ffd3e4'], i: 0 }, { c: ['#13605a', '#1f8a5c', '#3fce8c', '#8ceab8', '#d3f7e3'], i: 3 }];
+  const GOLDEN = { c: ['#a85a10', '#d98a1c', '#f7b92c', '#ffd858', '#fff1a6'], i: 1 };
+  const kind = k => KIND[k] || GOLDEN;
+  // where each basket stands, and how high its opening is
+  const SPOT = [{ x: 194, top: 158 }, { x: 292, top: 132 }, { x: 388, top: 150 }], HALF = 25;
   // the front desk: a pale stone top over ribbed blue panels, with a brass plate
   const desk = () => ART.keep('desk', 108, 68, g => { const R = ART.r; ART.block(g, -4, 8, 104, 62, ['#12275c', '#1b3777', '#2b5cb0', '#4686de', '#7bb3f5']); for (let x = 6; x < 96; x += 9) { R(g, '#1b3777', x, 17, 1, 48); R(g, '#3a70c8', x + 1, 17, 1, 48); } R(g, '#12275c', 0, 13, 97, 4); ART.block(g, -4, 1, 110, 12, ART.STONE); ART.speck(g, 2, 4, 98, 5, ['#8b90b8', '#ffffff'], 26, 3); ART.block(g, 30, 26, 38, 20, ['#a85a10', '#d98a1c', '#f7b92c', '#ffd858', '#fff1a6']); K.shape(g, 0, 49.5, 36, '#a85a10', 1); for (const x of [36, 57]) R(g, '#a85a10', x, 35, 6, 1); R(g, '#1b3777', 0, 60, 97, 6); });
+  // a laundry cart: the front only (the opening behind it is painted first, so towels drop in between)
+  const cart = (k, h) => ART.keep(`cart${k}-${h}`, 60, h + 12, g => {
+    const R = ART.r, [d, s, b, l, hi] = KIND[k].c; ART.block(g, 4, 5, 52, h - 5, [d, s, b, l, hi]);
+    for (let x = 12; x < 52; x += 8) { R(g, s, x, 14, 1, h - 20); R(g, l, x + 1, 14, 1, h - 20); } // the cloth's folds
+    R(g, d, 7, h - 6, 46, 3); ART.block(g, 1, 0, 58, 9, ART.STONE); // steel rim
+    const y = Math.round(h / 2) + 3; ART.block(g, 18, y - 11, 24, 22, ['#b9c0dc', '#dbe0f0', '#fffaf0', '#ffffff', '#ffffff']); K.shape(g, KIND[k].i, 30, y, s, 2);
+    for (const x of [8, 44]) { R(g, K.INK, x, h - 1, 9, 11); R(g, '#8b90b8', x + 2, h + 2, 5, 5); R(g, '#dbe0f0', x + 2, h + 2, 2, 2); }
+  });
+  // a folded towel, its middle at 0, 0
+  const towel = (g, k, big = 1) => { const { c: [d, s, b, l, hi], i } = kind(k), w = 28 * big, h = 18 * big; K.panel(g, -w / 2, -h / 2, w, h, b, l); g.fillStyle = hi; g.fillRect(-w / 2 + 3, -h / 2 + 2, w - 6, 2); g.fillStyle = s; g.fillRect(-w / 2 + 2, h / 2 - 5, w - 4, 2); K.shape(g, i, 0, 0, '#fff', big > 1 ? 2 : 1); };
   K.game('towelToss', {
-    id: 'towel', name: 'Towel Toss', time: 32, wide: true, cap: 'Gym front desk',
-    how: 'Pull back anywhere on the picture, aim with the dotted line, and let go. Throw a towel to whoever has a towel bubble.',
-    tips: ['Pull further to throw further. They move: throw where they will be.', 'A gold towel counts double, but they won’t wait.', 'Quick, clean catches in a row score more.', 'Keyboard: arrows aim, Space throws.']
+    id: 'towel', name: 'Towel Toss', time: 36, wide: true, cap: 'Gym front desk',
+    how: 'Pull back anywhere on the picture, aim with the path of dots, and let go. Throw each towel into the basket of its colour.',
+    tips: ['Pull further to throw further. Towels drop in from above.', 'Baskets roll and swap later on: check before you throw.', 'A gold towel counts double and fits any basket.', 'Keyboard: arrows aim, Space throws.']
   }, s => {
-    const GOAL = 16, towels = [], POSE = [['curlA', 'curlB'], ['bopA', 'bopB'], ['stretch', 'hips']]; let hits = 0, points = 0, streak = 0, aim = null, power = { x: 250, y: -190 }, thrown = 0, cool = 0, ask = 0;
-    const folk = [215, 305, 392].map((x, i) => ({ look: s.cast[i].look, x, x0: x, move: 0, to: 0, ph: rnd(0, 6), pose: POSE[i], want: 0, happy: 0, sad: 0, gold: false, towel: 0 }));
-    const call = () => { const free = folk.filter(f => f.want <= 0 && f.happy <= 0); if (!free.length) return; const f = any(free); f.gold = ask > 3 && ask % 3 === 1; f.want = f.max = f.gold ? 3.6 - .8 * s.a : 6.5 - 2 * s.a; f.to = ask < 2 ? 0 : 20 + 6 * s.a; ask++; C.sfx('clue'); };
-    const vel = p => { const dx = clamp(p.x0 - p.x, 0, 90), dy = clamp(p.y - p.y0, -30, 90); return { x: 70 + dx * 4.2, y: -60 - dy * 3.4 }; };
-    function toss(v) { if (cool > 0 || s.over) return; towels.push({ x: X0 + 12, y: Y0, vx: v.x, vy: v.y, r: 0 }); thrown++; cool = .35; C.sfx('tick'); }
+    const GOAL = 14, towels = [], baskets = C.shuffle ? C.shuffle([0, 1, 2]).map((k, i) => ({ k, i })) : [0, 1, 2].sort(() => Math.random() - .5).map((k, i) => ({ k, i }));
+    let hits = 0, points = 0, streak = 0, aim = null, power = { x: 210, y: -170 }, thrown = 0, cool = 0, focus = 0, dealt = 0, swaps = 0, swap = 0, order = null, bag = [];
+    for (const b of baskets) Object.assign(b, { ...SPOT[b.i], x0: SPOT[b.i].x, ph: rnd(0, 6), move: 0, hop: 0, glow: 0, shake: 0 });
+    // every three towels hold each colour once, so no colour runs dry; now and then a gold one
+    const deal = () => { dealt++; if (dealt > 4 && dealt % 5 === 0) return 3; if (!bag.length) bag = [0, 1, 2].sort(() => Math.random() - .5); return bag.pop(); };
+    const pile = [deal(), deal(), deal(), deal()];
+    const vel = p => { const dx = clamp(p.x0 - p.x, 0, 90), dy = clamp(p.y - p.y0, -30, 90); return { x: 60 + dx * 4.2, y: -60 - dy * 3.4 }; };
+    function toss(v) { if (cool > 0 || swap > 0 || s.over) return; towels.push({ x: X0, y: Y0, vx: v.x, vy: v.y, r: 0, k: pile.shift() }); pile.push(deal()); thrown++; cool = .35; C.sfx('tick'); }
+    // The path the towel will take: beads the same distance apart in the towel's colour, dark rim outside, so they show on any background.
+    // They run towards the end, where an arrowhead shows the way it is falling.
+    const REACH = () => hits > 4 ? .72 : 1.3, GAP = 15;
+    function path(g) {
+      const at = t => [X0 + power.x * t, Y0 + power.y * t + G * t * t / 2], beads = []; let left = GAP * (1 + s.now * 1.6 % 1), [px, py] = at(0), end = null;
+      for (let t = .005; t < REACH(); t += .005) { const [x, y] = at(t); if (y > 196 || x > 430) break; const d = Math.hypot(x - px, y - py); left -= d; if (left <= 0) { if (y > 6) beads.push([x, y]); left += GAP; } end = [x, y, Math.atan2(y - py, x - px)]; px = x; py = y; }
+      if (!end) return;
+      const col = kind(pile[0]).c, fill = aim ? col[3] : '#fff', near = beads.filter(b => Math.hypot(b[0] - end[0], b[1] - end[1]) > 13), bead = (c, n) => { g.fillStyle = c; for (const [x, y] of near) { const X = Math.round(x), Y = Math.round(y); g.fillRect(X - n, Y - n + 1, n * 2, n * 2 - 2); g.fillRect(X - n + 1, Y - n, n * 2 - 2, n * 2); } };
+      bead(K.INK, 6); bead(fill, 4); g.fillStyle = '#fff'; for (const [x, y] of near) g.fillRect(Math.round(x) - 2, Math.round(y) - 3, 3, 2);
+      g.save(); g.translate(Math.round(end[0]), Math.round(clamp(end[1], 10, 206))); g.rotate(end[2]);
+      for (const [c, m] of [[K.INK, 3], [fill, 0]]) { g.fillStyle = c; g.beginPath(); g.moveTo(14 + m * 2, 0); g.lineTo(-8 - m, -9 - m * 1.4); g.lineTo(-4 - m, 0); g.lineTo(-8 - m, 9 + m * 1.4); g.closePath(); g.fill(); }
+      g.restore();
+    }
     s.drag((x, y) => { aim = { x0: x, y0: y, x, y }; }, (x, y) => { if (aim) { aim.x = x; aim.y = y; power = vel(aim); } }, (x, y, off) => { if (aim && !off && Math.hypot(aim.x - aim.x0, aim.y - aim.y0) > 6) toss(power); aim = null; });
-    s.key(['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown'], k => { power = { x: clamp(power.x + (k === 'ArrowRight' ? 20 : k === 'ArrowLeft' ? -20 : 0), 70, 450), y: clamp(power.y + (k === 'ArrowUp' ? -20 : k === 'ArrowDown' ? 20 : 0), -366, 30) }; }); s.key([' ', 'Enter'], () => toss(power));
+    s.key(['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown'], k => { power = { x: clamp(power.x + (k === 'ArrowRight' ? 12 : k === 'ArrowLeft' ? -12 : 0), 60, 440), y: clamp(power.y + (k === 'ArrowUp' ? -15 : k === 'ArrowDown' ? 15 : 0), -366, 30) }; }); s.key([' ', 'Enter'], () => toss(power));
     s.under.append(s.el('span', { className: 'cap', text: 'Pull back on the picture and let go to throw' }));
-    const finish = () => s.end(points / GOAL, hits >= GOAL ? 'Front desk legend!' : `${hits} of ${GOAL} caught`, { hits, thrown });
-    call(); s.lcd(`0/${GOAL}`); s.title('Someone needs a towel');
+    const finish = () => s.end(points / GOAL, hits >= GOAL ? 'All sorted!' : `${hits} of ${GOAL} sorted`, { hits, thrown });
+    function land(w, b) {
+      w.gone = true; w.in = b; const gold = w.k === 3;
+      if (gold || w.k === b.k) { hits += gold ? 2 : 1; points += (gold ? 2 : 1) * (streak > 2 ? 1.05 : 1); streak++; b.glow = .5; K.note(streak); s.burst(b.x, b.top - 4, [kind(w.k).c[3], '#fff', kind(w.k).c[2]], gold ? 18 : 10, 110); s.pop(gold ? 'Double!' : streak > 2 ? 'Streak x' + streak : 'In!', b.x, b.top - 26, gold ? K.GOLD : '#fff'); if (gold) C.sfx('good'); s.lcd(`${Math.min(hits, GOAL)}/${GOAL}`); if (hits >= GOAL) finish(); }
+      else { streak = 0; points = Math.max(0, points - .5); b.shake = .4; s.pop('Wrong colour', b.x, b.top - 26, K.RED); C.sfx('bad'); }
+    }
+    s.lcd(`0/${GOAL}`); s.title('Match the towel to its basket');
     return {
       frame(dt) {
-        cool -= dt; if (s.over) return;
-        for (const f of folk) { f.ph += dt * (1.2 + s.a); f.move += clamp(f.to - f.move, -50 * dt, 50 * dt); f.x = f.x0 + Math.sin(f.ph) * f.move; f.happy -= dt; f.sad -= dt; f.towel -= dt; if (f.want > 0 && (f.want -= dt) <= 0) { f.sad = 1; f.gold = false; streak = 0; s.pop('Too slow', f.x, 60, K.RED); } }
-        const asking = folk.filter(f => f.want > 0).length; if (asking < (s.t > 12 ? 2 : 1) && Math.random() < dt * 3) call();
+        cool -= dt; focus = clamp(focus + (aim ? dt : -dt) * 5, 0, 1); if (s.over) return;
+        // from the fifth towel the baskets roll a little; they swap colours twice, only while nothing is in the air or being aimed
+        const roll = hits < 4 ? 0 : 12 + 8 * s.a;
+        for (const b of baskets) { b.ph += dt * (1 + .8 * s.a); b.move += clamp(roll - b.move, -20 * dt, 20 * dt); b.x = b.x0 + Math.sin(b.ph) * b.move; b.glow -= dt; b.shake -= dt; }
+        if (swap <= 0 && swaps < 2 && hits >= [6, 10][swaps] && !towels.length && !aim) { swaps++; swap = .7; const ks = baskets.map(b => b.k), d = Math.random() < .5 ? 1 : 2; order = ks.map((_, i) => ks[(i + d) % 3]); s.title('The baskets swapped!'); C.sfx('clue'); }
+        if (swap > 0) { swap -= dt; if (order && swap < .35) { baskets.forEach((b, i) => { b.k = order[i]; }); order = null; } }
         for (const w of towels) {
-          w.vy += G * dt; w.x += w.vx * dt; w.y += w.vy * dt; w.r += dt * 6;
-          for (const f of folk) if (!w.gone && Math.abs(w.x - f.x) < 16 && w.y > FEET - (f.want > 0 ? 176 : 95) && w.y < FEET - 50) {
-            w.gone = true;
-            if (f.want > 0) { hits += f.gold ? 2 : 1; streak++; f.towel = 1.3; K.note(streak); s.burst(f.x, 76, f.gold ? [K.GOLD, '#fff1a6'] : ['#c0deff', '#fff', '#4686de'], f.gold ? 18 : 10, 110); const q = clamp(.75 + .35 * f.want / f.max + (streak > 2 ? .05 : 0), 0, 1.1); points += q * (f.gold ? 2 : 1); f.want = 0; f.happy = 1.1; f.to = 0; s.pop(f.gold ? 'Double!' : streak > 2 ? 'Streak x' + streak : 'Caught!', f.x, 50, f.gold ? K.GOLD : '#fff'); if (f.gold) C.sfx('good'); s.lcd(`${hits}/${GOAL}`); if (hits >= GOAL) finish(); }
-            else { f.sad = 1; streak = 0; points = Math.max(0, points - .3); s.pop('Hey!', f.x, 50, K.RED); C.sfx('bad'); }
-          }
-          if (w.y > 212 && !w.gone) { w.gone = true; streak = 0; }
+          const y = w.y; w.vy += G * dt; w.x += w.vx * dt; w.y += w.vy * dt; w.r += dt * 6;
+          if (w.in) { w.x += (w.in.x - w.x) * Math.min(1, dt * 14); if (w.y > w.in.top + 26) w.out = true; continue; }
+          for (const b of baskets) if (!w.in && w.vy > 0 && y <= b.top && w.y > b.top) { const d = w.x - b.x; if (Math.abs(d) < HALF) { w.vx = 0; w.vy = 60; land(w, b); } else if (Math.abs(d) < HALF + 7 && !w.rim) { w.rim = true; w.y = b.top - 1; w.vy = -110; w.vx = d > 0 ? 45 : -45; b.shake = .2; C.sfx('tick'); } }
+          if (w.y > 212 || w.x > 456) { w.out = true; if (!w.in) { streak = 0; s.pop('Missed', clamp(w.x, 60, 390), 150, K.RED); } }
         }
-        while (towels.length && towels[0].gone) towels.shift();
+        for (let i = towels.length - 1; i >= 0; i--) if (towels[i].out) towels.splice(i, 1);
       },
       paint(g) {
-        s.bg();
-        for (const f of folk) { const beat = Math.floor(s.now * 2.5 + f.x0) % 2; s.draw(f.look, f.happy > 0 ? 'cheer' : f.want > 0 ? 'wave' : f.sad > 0 ? 'crossed' : f.pose[beat], f.happy > 0 ? 'happy' : f.sad > 0 ? 'angry' : 'calm', f.x, FEET); if (f.towel > 0) { const x = Math.round(f.x), y = FEET - 160; K.panel(g, x - 15, y - 8, 30, 9, '#f4f6fc', '#ffffff'); K.panel(g, x - 17, y - 2, 9, 24, '#f4f6fc', '#ffffff'); K.panel(g, x + 8, y - 2, 9, 24, '#f4f6fc', '#ffffff'); g.fillStyle = '#4686de'; g.fillRect(x - 15, y + 15, 5, 2); g.fillRect(x + 10, y + 15, 5, 2); } }
-        for (const f of folk) if (f.want > 0) { const x = Math.round(clamp(f.x, 24, 412)), low = f.want < 2.2; MG.props.bubble(g, x - 17, 4, 34, 24, x); g.fillStyle = f.gold ? '#d98a1c' : low ? '#e03a2a' : '#4686de'; g.fillRect(x - 11, 8, 22, 10); g.fillStyle = f.gold ? '#ffd858' : low ? '#ff9d92' : '#c0deff'; g.fillRect(x - 11, 8, 22, 3); g.fillRect(x - 11, 14, 22, 1); g.fillStyle = '#d3d8eb'; g.fillRect(x - 13, 23, 26, 3); g.fillStyle = low ? '#e03a2a' : '#2fae74'; g.fillRect(x - 13, 23, Math.round(26 * f.want / f.max), 3); }
-        // the desk, with a pile of towels
-        s.draw(s.me, aim ? 'point' : cool > 0 ? 'fist_pump' : 'hold', streak > 2 ? 'hyped' : 'happy', 44, 206);
-        g.drawImage(desk(), 0, 150); for (let i = 0; i < 4; i++) { const x = 72 + i % 2, y = 146 - i * 7; K.panel(g, x, y, 28, 9, ['#c0deff', '#f4f6fc', '#ff9abf', '#f4f6fc'][i], '#ffffff'); g.fillStyle = ['#7bb3f5', '#4686de', '#cc4179', '#289c85'][i]; g.fillRect(x + 20, y + 2, 2, 5); g.fillStyle = 'rgba(27,16,58,.2)'; g.fillRect(x + 3, y + 5, 15, 1); }
-        if (aim || !towels.length) { g.fillStyle = '#fff'; for (let i = 1; i < (hits > 3 ? 7 : 9); i++) { const t = i * .07, x = X0 + 12 + power.x * t, y = Y0 + power.y * t + G * t * t / 2; if (y > 210 || x > 436) break; g.fillStyle = K.INK; g.fillRect(Math.round(x) - 2, Math.round(y) - 2, 6, 6); g.fillStyle = aim ? K.GOLD : 'rgba(255,255,255,.8)'; g.fillRect(Math.round(x) - 1, Math.round(y) - 1, 4, 4); } }
-        for (const w of towels) if (!w.gone) { g.save(); g.translate(Math.round(w.x), Math.round(w.y)); g.rotate(Math.round(w.r * 2) / 2); K.panel(g, -10, -7, 20, 14, '#f4f6fc', '#ffffff'); g.fillStyle = '#4686de'; g.fillRect(-8, 1, 16, 2); g.fillStyle = '#c0deff'; g.fillRect(-8, -2, 11, 1); g.restore(); }
+        s.bg(.2 + .3 * focus); // the place steps back, more while you aim, so baskets, towels and the path stand out
+        const hop = swap > 0 ? Math.round(Math.sin(swap / .7 * Math.PI) * 14) : 0, place = b => [Math.round(b.x + (b.shake > 0 ? Math.sin(s.now * 60) * 2 : 0)), b.top - hop];
+        const flying = (w, a = 1) => { g.save(); g.translate(Math.round(w.x), Math.round(w.y)); g.rotate(Math.round(w.r * a * 2) / 2); towel(g, w.k); g.restore(); };
+        for (const b of baskets) { const [x, y] = place(b); g.fillStyle = 'rgba(20,14,44,.35)'; g.fillRect(x - 30, FEET + 1, 60, 4); g.fillStyle = K.INK; g.fillRect(x - 28, y - 13, 56, 18); g.fillStyle = '#b9c0dc'; g.fillRect(x - 26, y - 11, 52, 2); g.fillStyle = KIND[b.k].c[0]; g.fillRect(x - 26, y - 9, 52, 12); g.fillStyle = KIND[b.k].c[1]; g.fillRect(x - 24, y - 8, 48, 3); }
+        for (const w of towels) if (w.in) flying(w, 0);
+        for (const b of baskets) { const [x, y] = place(b); g.drawImage(cart(b.k, FEET - b.top - 6), x - 30, y); if (b.glow > 0) { g.fillStyle = `rgba(255,255,255,${b.glow * .7})`; g.fillRect(x - 28, y + 2, 56, FEET - b.top - 8); } }
+        // for the first towels an arrow hops over the right basket
+        if (hits < 3 && pile[0] < 3) { const b = baskets.find(q => q.k === pile[0]), x = Math.round(b.x), y = b.top - 26 + Math.round(Math.sin(s.now * 7) * 3); for (const [c, m] of [[K.INK, 3], [KIND[b.k].c[3], 0]]) { g.fillStyle = c; g.beginPath(); g.moveTo(x - 9 - m * 1.4, y - 6 - m); g.lineTo(x + 9 + m * 1.4, y - 6 - m); g.lineTo(x, y + 8 + m * 1.4); g.closePath(); g.fill(); } }
+        // the desk: the next towels in a pile, the one to throw large on top
+        s.draw(s.me, aim ? 'point' : cool > 0 ? 'fist_pump' : 'hold', streak > 2 ? 'hyped' : 'happy', 34, 206);
+        g.drawImage(desk(), 0, 150); for (let i = 3; i > 0; i--) { const [, st, b, l] = kind(pile[i]).c, y = 153 - (4 - i) * 9; K.panel(g, X0 - 16 + i % 2, y, 32, 10, b, l); g.fillStyle = st; g.fillRect(X0 - 12 + i % 2, y + 6, 24, 1); }
+        if (aim || !towels.some(w => !w.in)) path(g);
+        if (cool < .15) { g.save(); g.translate(X0, Y0 + Math.round(clamp(cool, 0, .15) * 40)); towel(g, pile[0], 1.35); g.restore(); }
+        for (const w of towels) if (!w.in) flying(w);
       },
-      timeout: finish, toss, peek: () => ({ folk: folk.map(f => ({ x: f.x, want: f.want })), hits, points, thrown, cool, X0: X0 + 12, Y0, G })
+      timeout: finish, toss, peek: () => ({ baskets: baskets.map(b => ({ k: b.k, x: b.x, top: b.top })), now: pile[0], hits, points, thrown, cool, swap, flying: towels.length, X0, Y0, G })
     };
   });
 })(window);

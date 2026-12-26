@@ -123,7 +123,7 @@ export const JOBS: JobDef[] = [
   { id: 'open-mic', name: 'Open-mic night', description: 'Comedy niche job. Five minutes, one mic, a room that has seen it all.', slots: 1, miniGame: 'High Note', pay: 30, fans: 8, niche: 'Comedy', tags: ['job:openmic'], fame: true },
   { id: 'internet-cafe', name: 'Internet café shift', description: 'Gaming niche job. Fix the frozen PCs before the regulars riot.', slots: 1, miniGame: 'Pop-Up Panic', pay: 30, fans: 8, niche: 'Gaming', tags: ['job:netcafe'], fame: true },
   { id: 'street-food-stall', name: 'Street-food stall', description: 'Travel niche job (food included). Plates out, orders right, queue happy.', slots: 1, miniGame: 'On the Grill', pay: 30, fans: 8, niche: 'Travel', tags: ['job:streetfood'], fame: true },
-  { id: 'gym-front-desk', name: 'Gym front desk', description: 'Sport niche job. Wipe the machines in rhythm, smile at 6am.', slots: 1, miniGame: 'Towel Toss', pay: 30, fans: 8, niche: 'Sport', tags: ['job:gym'], fame: true },
+  { id: 'gym-front-desk', name: 'Gym front desk', description: 'Sport niche job. Sort the towels by colour, smile at 6am.', slots: 1, miniGame: 'Towel Toss', pay: 30, fans: 8, niche: 'Sport', tags: ['job:gym'], fame: true },
   { id: 'casino-promo', name: 'Casino app promo', description: 'Controversial or worse. Promote a gambling app to your audience. Pays well; regulators are watching.', slots: 1, miniGame: 'Push Your Luck', pay: 220, requires: { tier: 'Rising', reputation: ['Controversial', 'Infamous'] }, tags: ['job:casino'], fame: true, heat: { points: 8, trouble: 'Legal' } },
 ];
 

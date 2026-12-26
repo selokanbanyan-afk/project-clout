@@ -951,3 +951,11 @@ Status values: **Accepted** (team agreed), **Proposed** (awaiting team agreement
 - Two things don't count as waiting for a connection: a file that doesn't exist (404), and a track that is here but the phone can't unpack in 8 s. Waiting would never end, so the loader goes on without them.
 - The main-menu loader still reaches the title after 8 s: nothing can be played there.
 - Fixed along the way: the theme's background was never waited for. The loader read its list of pictures before the page had drawn the background's layers, found none, and counted that as finished.
+
+## ADR-094: Towel Toss is laundry sorting (v0.9)
+
+- **Status:** Accepted pending review (Dec 26, 2026). The aiming dots were hard to see, and the member in front stood in the way of the one behind.
+- **Now:** no people to hit. The top towel goes into the basket of its own colour. Each colour has a shape too, so it doesn't rely on colour alone. A towel only goes in from above, so nothing in front blocks a throw.
+- **Path:** rimmed beads in the towel's colour with an arrowhead, over a place that dims while you aim. The first throws show the whole path; after five towels it is shorter.
+- **It grows:** baskets start to roll after four towels and swap colours twice, only while nothing is in the air. A gold towel counts double and fits any basket. The wrong basket costs half a towel.
+- **Checks:** tests, types and build; scripted players at the easiest and hardest level; looked at in the real game at desktop and phone width. Not yet tried by a person.
