@@ -65,7 +65,7 @@ type ComposerProps = {
   onOpen: (request: PanelRequest | null) => void;
 };
 
-/** The content of the player's own niches and what anybody can make; what can be posted now comes first, locked ones after, greyed (ADR-095). */
+/** The content of the player's own niches and what anybody can make; what can be posted now comes first, locked ones after, greyed (ADR-096). */
 function contentList(state: GameState): ContentDef[] {
   const mine = (c: ContentDef) => !c.niche || c.niche === state.player.niche || c.niche === state.player.niche2;
   const stuck = (c: ContentDef) => (contentLock(state, c) ? 2 : c.slots > slotsLeft(state) ? 1 : 0);

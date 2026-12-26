@@ -156,7 +156,7 @@ export function DayPanel({ onNextAction, onOpen }: { onNextAction: () => void; o
   const dayDone = left === 0 && !nightModeration;
   const current = DAY_SLOTS[day.slotIndex];
   const goal = openGoals(state)[0];
-  // The goal just reached stays for a moment, all green, before the next one takes its place (ADR-096).
+  // The goal just reached stays for a moment, all green, before the next one takes its place (ADR-097).
   const reached = useGoalDone();
   const tier = tierProgress(player);
   const openSpecials = SPECIALS.filter((sp) => specials.includes(sp.id));

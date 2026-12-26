@@ -1,4 +1,4 @@
-/* The bubble that explains an icon or a number (PopTips.tsx, ADR-098). Over everything, never in the way of a tap. */
+/* The bubble that explains an icon or a number (PopTips.tsx, ADR-099). Over everything, never in the way of a tap. */
 .e2 .pop-tip {
   position: fixed; z-index: 1000; display: flex; flex-direction: column; gap: 2px; width: max-content; max-width: min(260px, calc(100% - 16px));
   padding: var(--space-2) var(--space-3); border-radius: 10px; background: var(--ink); color: var(--surface);

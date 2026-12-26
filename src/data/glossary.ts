@@ -1,5 +1,5 @@
 // ─────────────────────────────────────────────────────────────
-// GLOSSARY (v0.9, ADR-098): what an icon or a number means, shown when the
+// GLOSSARY (v0.9, ADR-099): what an icon or a number means, shown when the
 // player points at it, taps it or holds it (components/PopTips.tsx).
 // The key is the icon's label as it stands in the interface (<Stat label>,
 // or a title up to its first ":" or "("). A label without an entry just shows itself.

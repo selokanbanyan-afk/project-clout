@@ -52,7 +52,7 @@ export function GoalsPanel({ onOpen }: PanelProps) {
 
       <section className="stack" style={{ gap: 'var(--space-2)' }}>
         <h3 className="section-title">Career goals</h3>
-        {/* Reached today: all green, with a check, until the next morning (ADR-096). */}
+        {/* Reached today: all green, with a check, until the next morning (ADR-097). */}
         {GOALS.filter((g) => p.goalsDone[g.id] === state.player.day).map((g) => (
           <div key={g.id} className="reward is-goal-done">
             <span className="row" style={{ justifyContent: 'space-between' }}><strong><span className="goal-card__check"><Icon name="check" size={16} /></span>{g.text}</strong><span className="small">+{goalReward(g)}</span></span>

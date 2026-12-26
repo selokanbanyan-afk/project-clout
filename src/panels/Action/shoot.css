@@ -297,5 +297,5 @@
 /* A video's five numbers fill the first rows: the (i) goes to the last one, which has room. */
 @container app (max-width: 599px) { .composer--shoot .estimate:has(.estimate__row > :nth-child(5):last-child) .estimate__why summary { top: auto; bottom: 0; } }
 
-/* What happens in a video: the question over its choices (ADR-095). */
+/* What happens in a video: the question over its choices (ADR-096). */
 .shoot-ask { margin: 0; }

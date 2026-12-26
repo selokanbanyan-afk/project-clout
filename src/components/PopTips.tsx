@@ -1,5 +1,5 @@
 // ─────────────────────────────────────────────────────────────
-// POP TIPS (v0.9, ADR-098): what an icon, a number or a mark means.
+// POP TIPS (v0.9, ADR-099): what an icon, a number or a mark means.
 // One layer for the whole game: anything with a `title` (or data-tip)
 // shows it in a bubble of ours, on every kind of screen:
 //   mouse   point at it for a moment

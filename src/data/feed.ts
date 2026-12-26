@@ -35,7 +35,7 @@ export type FeedPost = {
   pose?: string;
   /** M10 expansion: the Character v0.6 pose and face the post was made with. */
   rigPose?: string;
-  /** v0.9 (ADR-095): what happens in the video (data/contentMoves.ts). */
+  /** v0.9 (ADR-096): what happens in the video (data/contentMoves.ts). */
   move?: string;
   expression?: string;
   tone?: string;

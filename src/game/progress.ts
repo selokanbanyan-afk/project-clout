@@ -133,7 +133,7 @@ export function openGoals(state: GameState) {
 }
 
 /**
- * v0.9 (ADR-096): goals are paid the moment they are reached. Actions check them with the rest (checkProgress);
+ * v0.9 (ADR-097): goals are paid the moment they are reached. Actions check them with the rest (checkProgress);
  * this one runs after every other change (game/store.ts), so buying, hiring or making a friend counts at once.
  */
 export function settleGoals(state: GameState): GameState {

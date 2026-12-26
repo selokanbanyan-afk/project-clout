@@ -166,7 +166,7 @@ const scenesStep = (): Step => ({
 /** Every mini-game's files (about 0.9 MB): they used to be asked for when a game was first played. */
 const gamesStep = (): Step => ({ id: 'games', key: 'games', run: () => job('games', () => preloadPackage()), ready: () => jobDone('games'), part: packageArrived });
 
-/** The shops: all their pictures (and the places' small ones), their insides as they are now, and the town map (ADR-099). */
+/** The shops: all their pictures (and the places' small ones), their insides as they are now, and the town map (ADR-100). */
 function shopsStep(state: GameState): Step {
   const time = Math.min(3, state.day.slotIndex);
   const key = `shops|${time}`;

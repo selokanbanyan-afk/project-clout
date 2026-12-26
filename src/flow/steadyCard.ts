@@ -1,5 +1,5 @@
 // ─────────────────────────────────────────────────────────────
-// STEADY CARD (v0.9, ADR-094): a pop-up is placed once, in the middle
+// STEADY CARD (v0.9, ADR-095): a pop-up is placed once, in the middle
 // of the screen, and stays exactly there while it is up. It used to be
 // centred again on every change of height, so a hint appearing in a
 // mini-game or an outcome after a choice moved the whole window.
@@ -14,7 +14,7 @@ export function settleCard(inside: Element | null): void {
 }
 
 /**
- * A card is placed once, in the middle, and then stays there (ADR-094). What happens inside never moves it:
+ * A card is placed once, in the middle, and then stays there (ADR-095). What happens inside never moves it:
  * its top edge is fixed, it never gets shorter, and when more has to fit it only grows downwards, at once.
  * Two things place it again: a new screen size, and settleCard (a mini-game taking the intro's place).
  */

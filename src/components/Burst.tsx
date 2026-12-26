@@ -1,5 +1,5 @@
 // ─────────────────────────────────────────────────────────────
-// BURST (v0.9, ADR-096): the small celebration when something good
+// BURST (v0.9, ADR-097): the small celebration when something good
 // happens: hearts for likes, confetti for a goal or a viral post,
 // followers for growth. Decoration only: it takes no space, can't be
 // clicked, and is gone after a second or two. Full motion only

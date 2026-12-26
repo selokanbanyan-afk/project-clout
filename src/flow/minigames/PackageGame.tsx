@@ -231,7 +231,7 @@ const SETTLE_MAX = 900;
 
 /**
  * Fits the game to the flow card, once, before it is shown (`shown` is called then), and then leaves it alone: the
- * game's own changes (a hint appearing, a score) never resize the picture or the card (ADR-094). It is fitted again
+ * game's own changes (a hint appearing, a score) never resize the picture or the card (ADR-095). It is fitted again
  * only for a new screen size. If the game later needs more height it gets it: first from the room below, and when
  * there is none by drawing the whole game a little smaller, so its buttons are never cut off. It never grows back.
  */

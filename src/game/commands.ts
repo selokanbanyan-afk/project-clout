@@ -616,7 +616,7 @@ export function applyEventChoice(state: GameState, index: number, rng = defaultR
   return { ...next, flow: { phase: 'event', eventId: event.id, chosen: index, result } };
 }
 
-/** A notice: one button and nothing it changes. It closes on that button, with no second page (ADR-096). */
+/** A notice: one button and nothing it changes. It closes on that button, with no second page (ADR-097). */
 export function isNotice(event: GameEvent): boolean {
   const [only, more] = event.choices;
   return !more && event.id !== 'debt-asset' && !Object.keys(only.change).length && !only.share && !only.size && !only.rolled && !only.followUp && !only.flag;
@@ -856,7 +856,7 @@ export function debtCheck(state: GameState): GameState {
   const since = p.debt.since ?? today;
   const days = today - since;
   let player = { ...p, debt: { ...p.debt, since } };
-  // The warning explains debt; dipping in and out of it doesn't repeat it for a while (ADR-096).
+  // The warning explains debt; dipping in and out of it doesn't repeat it for a while (ADR-097).
   if (days === 0 && (p.debt.warnedDay === undefined || today - p.debt.warnedDay >= DEBT.warnAgainDays)) {
     next = queueEvent(next, 'bills-overdue');
     player = { ...player, debt: { ...player.debt, warnedDay: today } };

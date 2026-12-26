@@ -1,5 +1,5 @@
 // ─────────────────────────────────────────────────────────────
-// WHAT THE NEXT PART IS ABOUT (ADR-089, redone in ADR-097): after a part of
+// WHAT THE NEXT PART IS ABOUT (ADR-089, redone in ADR-098): after a part of
 // a series the player picks one of two ideas for the next one. Each says what
 // it needs (a place, a time, a caption, a friend) and how much further the
 // next part reaches, so the pick can be planned. Shown on the result of the
