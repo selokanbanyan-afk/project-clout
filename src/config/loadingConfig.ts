@@ -26,8 +26,8 @@ export const LOAD_STEPS: Record<LoadStepId, { weight: number; expectMs: number }
 export const LOADING = {
   /** The menu loader shows "Tap to start" after this long even if something is still loading (ms). */
   menuTimeoutMs: 8000,
-  /** The game loader never opens a half-loaded game by itself. After this long it stops waiting for the music, and offers "Play anyway" for the rest (ms). */
-  gameTimeoutMs: 25000,
+  /** A track that is here but takes longer than this to unpack isn't waited for: it starts by itself (ms). */
+  musicUnpackMs: 8000,
   /** About how big the scene engine is, unpacked (bytes): only moves the bar. */
   engineBytes: 6_600_000,
   /** Once shown, the game loader stays at least this long, so it never flickers (ms, from its fade-in). */
@@ -44,6 +44,8 @@ export const DOWNLOAD = {
   stallMs: 10000,
   /** Waits between tries; the last one repeats until it works (ms). */
   waitMs: [300, 1000, 2500, 5000] as readonly number[],
+  /** "Slow connection. Retrying again" stays up at least this long (ms). */
+  retryShownMs: 3000,
   /** Files on their way at the same time. */
   atOnce: 8,
   /** How often a picture shown later (a shop's shelf) is asked for again. */

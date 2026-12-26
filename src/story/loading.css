@@ -17,7 +17,7 @@
 .ld:focus { outline: none; }
 .ld:focus-visible .ld-tap { outline: 2px solid var(--color-action); outline-offset: 6px; }
 .ld-center { display: grid; justify-items: center; gap: var(--space-4); }
-.ld-label { opacity: .7; }
+.ld-label { opacity: .7; min-height: 2.8em; line-height: 1.4; text-align: center; }
 
 /* The bar: twelve blocks in a pixel frame (a 2 px rim, square corners). */
 .ld-bar { display: grid; grid-template-columns: repeat(12, 10px); gap: 2px; padding: 3px; background: var(--story-night);
@@ -60,10 +60,6 @@
 .ld-step__tick { position: absolute; right: -4px; bottom: -4px; width: 10px; height: 10px; background: var(--color-action); opacity: 0;
   clip-path: polygon(0 50%, 20% 30%, 40% 55%, 80% 10%, 100% 30%, 40% 90%); transition: opacity var(--motion-tab) var(--motion-ease-out); }
 .ld-step[data-state='done'] .ld-step__tick { opacity: 1; }
-
-/* A line so slow that the wait is offered to be cut short. */
-.ld-anyway { min-height: 44px; padding: 0 var(--space-3); color: inherit; font: inherit; letter-spacing: inherit; text-transform: inherit; background: var(--story-night); box-shadow: 0 0 0 2px var(--story-phone-rim); cursor: pointer; }
-.ld-anyway:focus-visible { outline: 2px solid var(--color-action); outline-offset: 4px; }
 
 /* The game loader fades out in the plain fade-through into the game (motion-front.css 'clear');
    into the cold open the night curtain covers it. */

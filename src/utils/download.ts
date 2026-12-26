@@ -22,9 +22,18 @@ class Missing extends Error {}
 const files = new Map<string, Promise<string>>();
 const arrived = new Map<string, number>();
 const done = new Map<string, string>();
+/** Files being asked for again right now, and when that last happened. */
+const again = new Set<string>();
+let lastRetry = -Infinity;
 
 /** Bytes of a file so far (unpacked), for the loader's bar. */
 export const bytesOf = (url: string): number => arrived.get(url) ?? 0;
+/** The file's size as the host gives it (packed files give none). */
+const sizes = new Map<string, number>();
+/** How much of a file is here (0 to 1; 0 while its size isn't known). */
+export const partOf = (url: string): number => (done.has(url) ? 1 : sizes.get(url) ? Math.min(1, bytesOf(url) / sizes.get(url)!) : 0);
+/** A download failed or stalled and is being asked for again (or was a moment ago, so a message doesn't flicker). */
+export const retrying = (): boolean => again.size > 0 || performance.now() - lastRetry < DOWNLOAD.retryShownMs;
 /** The file's address in memory, once it is here. */
 export const inMemory = (url: string): string | undefined => done.get(url);
 
@@ -40,19 +49,20 @@ function pause(ms: number): Promise<void> {
 /** How long to wait before try n (0 = the first repeat). */
 export const waitBefore = (n: number): number => DOWNLOAD.waitMs[Math.min(n, DOWNLOAD.waitMs.length - 1)];
 
-async function fetchOnce(url: string, again: boolean): Promise<Blob> {
+async function fetchOnce(url: string, repeat: boolean): Promise<Blob> {
   const stop = new AbortController();
   let timer = 0;
   const alive = () => { window.clearTimeout(timer); timer = window.setTimeout(() => stop.abort(), DOWNLOAD.stallMs); };
   alive();
   try {
     // A repeat goes past the browser's own copy, in case that one is the broken half of a file.
-    const r = await fetch(url, { signal: stop.signal, cache: again ? 'reload' : 'default' });
+    const r = await fetch(url, { signal: stop.signal, cache: repeat ? 'reload' : 'default' });
     const type = r.headers.get('content-type') ?? '';
     // The host answers a missing file with the game's page.
     if (r.status === 404 || r.status === 410 || type.startsWith('text/html')) throw new Missing(`No such file: ${url}`);
     if (!r.ok) throw new Error(`${r.status} ${url}`);
     if (!r.body) return await r.blob();
+    sizes.set(url, r.headers.get('content-encoding') ? 0 : Number(r.headers.get('content-length')) || 0);
     const reader = r.body.getReader();
     const parts: BlobPart[] = [];
     let got = 0;
@@ -83,9 +93,11 @@ export function download(url: string): Promise<string> {
         try {
           const address = URL.createObjectURL(await fetchOnce(url, n > 0));
           done.set(url, address);
+          again.delete(url);
           return address;
         } catch (e) {
-          if (e instanceof Missing) { files.delete(url); throw e; }
+          if (e instanceof Missing) { files.delete(url); again.delete(url); throw e; }
+          again.add(url); lastRetry = performance.now();
         } finally { next(); }
         await pause(waitBefore(n));
       }

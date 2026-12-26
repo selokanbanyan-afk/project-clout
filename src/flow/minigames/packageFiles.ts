@@ -2,7 +2,7 @@
 // THE MINI-GAMES' FILES (v0.9, ADR-091): the package's (public/minigames/)
 // and our own (public/minigames-ct/). The game loader downloads all of
 // them (app/preload.ts), so a mini-game never waits for the network and
-// never opens blank. Played before they are here ("Play anyway"), a game
+// never opens blank. If one were ever missing, the game
 // waits for its own files, which keep being asked for.
 // ─────────────────────────────────────────────────────────────
 

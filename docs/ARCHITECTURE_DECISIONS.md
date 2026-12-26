@@ -932,7 +932,7 @@ Status values: **Accepted** (team agreed), **Proposed** (awaiting team agreement
 **Loading**
 - Why things stayed missing until a refresh: the browser asks for a file once, and a request that failed or hung was never repeated. The loader counted a failed picture as finished, went on after 25 s whatever was missing, and never loaded the mini-games at all.
 - `utils/download.ts` asks again after a failure, after 10 s without new bytes, and at once when the phone is back online. What arrived stays in memory.
-- New Game and Continue wait for the scene engine, the places' small pictures, the theme's background, the home at all four times of day and every mini-game (`flow/minigames/packageFiles.ts`). Only the music may be late. After 25 s the loader says "Slow connection" and offers "Play anyway".
+- New Game and Continue wait for the scene engine, the places' small pictures, the theme's background, the home at all four times of day and every mini-game (`flow/minigames/packageFiles.ts`). (The first version let the music be late and offered "Play anyway" after 25 s: replaced by ADR-093.)
 - Still loaded when first opened: the shops' pictures (4.3 MB), the town map, other tracks. A picture that fails there is asked for again by itself (`mendPictures`).
 - `public/_headers`: pictures keep for an hour. Code is always checked, so a new build never mixes with an old one.
 
@@ -941,3 +941,12 @@ Status values: **Accepted** (team agreed), **Proposed** (awaiting team agreement
 - Every card over the game (events, hangouts, mini-games, results, the night, the tally, confirmations) is centred on phones too, between the notch and the home bar. They used to be pinned to the bottom edge (`styles/e2-build.css`).
 - They grow in place instead of rising from below (`flow-card-in` in `styles/motion-flow.css`).
 - Not changed: the phone's Menu and the panels (Action, Style…), which belong to the bar at the bottom.
+
+## ADR-093: The game never opens before everything is here (v0.9)
+- **Status:** Accepted pending review (Dec 26, 2026). The lead's request; replaces "Play anyway" in ADR-091.
+- The New Game / Continue loader waits as long as it takes, for the music and the fonts too. There is no way past it.
+- While a download is being asked for again it says "Slow connection. Retrying again".
+- A New Game or a loaded save started from inside the game uses the loader too, when something it needs isn't here yet.
+- Two things don't count as waiting for a connection: a file that doesn't exist (404), and a track that is here but the phone can't unpack in 8 s. Waiting would never end, so the loader goes on without them.
+- The main-menu loader still reaches the title after 8 s: nothing can be played there.
+- Fixed along the way: the theme's background was never waited for. The loader read its list of pictures before the page had drawn the background's layers, found none, and counted that as finished.

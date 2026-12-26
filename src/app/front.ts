@@ -133,7 +133,7 @@ export function showLoading(to: 'coldOpen' | null, then?: () => void): void {
   goTo('loading');
 }
 
-/** The game loader is done (or gave up waiting): on to where it was going. */
+/** The game loader is done : on to where it was going. */
 export function finishLoading(): void {
   const next = afterLoading;
   if (front !== 'loading' || !next) return;

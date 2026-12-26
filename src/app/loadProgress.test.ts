@@ -32,12 +32,10 @@ describe('loading progress', () => {
     expect(overall([], 0)).toBe(1);
   });
 
-  it('the game never opens half loaded: only the music may be late', () => {
+  it('the game never opens half loaded, however long it takes', () => {
     const left = (id: StepStatus['id']): StepStatus[] => [{ id, done: false, since: 0 }, { id: 'room', done: true, since: 0 }];
-    expect(gameReady(left('scenes'), 0, 1e9, 5000)).toBe(false);
-    expect(gameReady(left('games'), 0, 1e9, 5000)).toBe(false);
-    expect(gameReady(left('music'), 0, 4999, 5000)).toBe(false);
-    expect(gameReady(left('music'), 0, 5000, 5000)).toBe(true);
+    for (const id of ['scenes', 'games', 'music', 'story'] as const) expect(gameReady(left(id)), id).toBe(false);
+    expect(gameReady([{ id: 'room', done: true, since: 0 }])).toBe(true);
   });
 
   it('the menu is never stuck: it can end after the timeout even with steps left', () => {

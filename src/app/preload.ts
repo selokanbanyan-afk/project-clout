@@ -20,11 +20,12 @@
 // Every job runs once and is remembered, so a second Continue finds it
 // all ready and skips the loader. A failed or stalled download is asked
 // for again until it is here (utils/download.ts): it never counts as
-// finished (ADR-091). On a very slow line the loader offers "Play anyway".
+// finished (ADR-091). The game never opens before everything is here,
+// however long it takes (ADR-093).
 // ─────────────────────────────────────────────────────────────
 
 import { getAudioSettings } from '../audio/audioSettings';
-import { musicArrived, musicPrimed, primeMusic } from '../audio/music';
+import { musicArrived, musicHere, musicPrimed, primeMusic } from '../audio/music';
 import { musicFor } from '../audio/musicContext';
 import type { MusicId } from '../config/audioConfig';
 import { LOADING, type LoadStepId } from '../config/loadingConfig';
@@ -33,23 +34,26 @@ import { createInitialState, getState } from '../game/store';
 import type { GameState } from '../game/types';
 import { allSets, makeCards } from '../story/cinema/cards';
 import { packageArrived, preloadPackage } from '../flow/minigames/packageFiles';
-import { bytesOf, downloadPicture, inMemory } from '../utils/download';
+import { bytesOf, download, downloadPicture, inMemory, waitBefore } from '../utils/download';
 import { ENGINE_URL, prepareHome, sceneReady } from '../world/scene';
 import { homePlace } from '../world/StudioScene';
-import { getFront, hideTitle, showColdOpen, showLoading } from './front';
+import { hideTitle, showColdOpen, showLoading } from './front';
 import { gameSteps, menuSteps, type StepStatus } from './loadProgress';
 
 // ── Jobs: each runs once; `done` once it has settled (a failure is forgotten, so the next run tries again) ──
 
 const jobs = new Map<string, { p: Promise<void>; done: boolean }>();
+/** Runs a job once. One that fails is run again until it works (its downloads already repeat by themselves). */
 function job(key: string, run: () => Promise<unknown>): Promise<void> {
   const had = jobs.get(key);
   if (had) return had.p;
   const entry = { p: Promise.resolve(), done: false };
-  entry.p = Promise.resolve().then(run).then(
-    () => { entry.done = true; },
-    () => { entry.done = true; jobs.delete(key); },
-  );
+  entry.p = (async () => {
+    for (let n = 0; ; n++) {
+      try { await run(); entry.done = true; return; } catch (e) { console.warn(`Loading ${key} failed, trying again`, e); }
+      await new Promise((ok) => setTimeout(ok, waitBefore(n)));
+    }
+  })();
   jobs.set(key, entry);
   return entry.p;
 }
@@ -84,6 +88,8 @@ let themeFiles: { theme: string; urls: string[] } | null = null;
 const themeName = () => document.documentElement.getAttribute('data-theme') ?? '';
 function themePictures(): string[] {
   if (typeof document === 'undefined') return [];
+  // Before the page has drawn its layers there is nothing to read yet: don't remember that as "no pictures".
+  if (!layers().length) return [];
   if (themeFiles?.theme !== themeName()) themeFiles = { theme: themeName(), urls: [...new Set(layers().flatMap((el) => sheetValues(el).flatMap(([, v]) => filesIn(v))))] };
   return themeFiles.urls;
 }
@@ -100,23 +106,30 @@ function paintTheme(): void {
     }
   }
 }
-function themeJob(): Promise<void> {
+async function themeJob(): Promise<void> {
+  // The menu loader starts while the page is still being drawn: wait for the background's layers.
+  while (typeof document !== 'undefined' && !layers().length) await new Promise((ok) => setTimeout(ok, LOADING.tickMs));
   const theme = themeName(), urls = themePictures();
   return job(`look|${urls.join('|')}`, () => loadPictures(urls)).then(() => { if (themeName() === theme) paintTheme(); });
 }
-const themeReady = (): boolean => jobDone(`look|${themePictures().join('|')}`);
+const themeReady = (): boolean => layers().length > 0 && jobDone(`look|${themePictures().join('|')}`);
 /** Another theme picked in the game: its background is looked after in the same way. */
 if (typeof MutationObserver !== 'undefined' && typeof document !== 'undefined') {
   new MutationObserver(() => { if (themeFiles) { for (const el of layers()) sheetValues(el); void themeJob(); } }).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
 }
 
-/** The fonts the title and the loaders use (the wordmark, the text, the pixel labels). */
+/** The fonts the title and the loaders use (the wordmark, the text, the pixel labels): theme-e.css has the same files. */
+const FONTS = { Michroma: 'michroma_400', 'Varela Round': 'varela-round_400', Silkscreen: 'silkscreen_400' };
 function fontsJob(): Promise<void> {
   return job('fonts', async () => {
     const f = typeof document === 'undefined' ? undefined : document.fonts;
     if (!f) return;
-    await Promise.all(['400 1em Michroma', "400 1em 'Varela Round'", '400 1em Silkscreen'].map((font) => f.load(font).catch(() => [])));
-    await f.ready;
+    await Promise.all(Object.entries(FONTS).map(async ([name, file]) => {
+      if ((await f.load(`400 1em '${name}'`).catch(() => [])).length) return;
+      // The browser asks for a font once; after a failure we bring it ourselves.
+      const face = new FontFace(name, `url(${await download(`${import.meta.env.BASE_URL}assets/ui/fonts/${file}.woff2`)})`, { weight: '400' });
+      f.add(await face.load());
+    }));
   });
 }
 
@@ -126,8 +139,14 @@ type Step = { id: LoadStepId; key: string; run: () => Promise<void>; ready: () =
 
 const musicOn = (): boolean => { const s = getAudioSettings(); return !s.muted && s.music > 0; };
 
+/** The track's file is really here; unpacking it gets musicUnpackMs (a phone that can't isn't kept waiting for ever). */
+async function waitForMusic(id: MusicId): Promise<void> {
+  await musicHere(id);
+  await Promise.race([primeMusic(id), new Promise((ok) => setTimeout(ok, LOADING.musicUnpackMs))]);
+}
+
 function musicStep(id: MusicId): Step {
-  return { id: 'music', key: `music|${id}`, run: () => job(`music|${id}`, () => primeMusic(id)), ready: () => musicPrimed(id), part: () => musicArrived(id) * 0.8 };
+  return { id: 'music', key: `music|${id}`, run: () => job(`music|${id}`, () => waitForMusic(id)), ready: () => musicPrimed(id), part: () => musicArrived(id) * 0.8 };
 }
 
 /** The scene engine (it draws every place), and the small pictures of the places on the Action cards. */
@@ -164,8 +183,9 @@ function roomStep(state: GameState): Step {
       // The time of day it is now first, then the rest of the day, so no slot opens on an empty room.
       ...(place.kind === 'home' ? [0, 1, 2, 3].map((n) => prepareHome(place.home, (place.light + n) % 4, place.look)) : []),
       themeJob(),
+      fontsJob(),
     ])),
-    ready: () => jobDone(key) && themeReady(),
+    ready: () => jobDone(key) && themeReady() && jobDone('fonts'),
   };
 }
 
@@ -207,12 +227,11 @@ function gamePlanSteps(kind: 'new' | 'continue', state: GameState): Step[] {
 /**
  * New Game or Continue from the title: the game loader first, unless everything is already there (a second
  * Continue), then the cold open (New Game) or the game, with `then` at that switch. `state`: the game that
- * will be played (a save being loaded), when it isn't the current one. Not from the title (Settings in the
- * game): straight on, as before.
+ * will be played (a save being loaded), when it isn't the current one. The same from Settings in the game: a
+ * New Game there still needs the story's pictures.
  */
 export function enterGame(kind: 'new' | 'continue', then?: () => void, state: GameState = getState()): void {
   const go = () => (kind === 'new' ? showColdOpen(then) : hideTitle(then));
-  if (getFront() !== 'title') { go(); return; }
   const steps = gamePlanSteps(kind, state);
   if (steps.every((s) => s.ready())) { go(); return; }
   gameRun = begin(steps);

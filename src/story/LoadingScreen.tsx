@@ -13,8 +13,8 @@
 // - GameLoader: after New Game or Continue from the title (the front
 //   'loading'): a phone charging, one icon per step (music, places,
 //   story, room, mini-games) that lights up when it is ready, and one bar.
-//   It goes on by itself when all of it is really here (ADR-091). After
-//   gameTimeoutMs it says the line is slow and offers "Play anyway".
+//   It goes on by itself when all of it is really here, and never before
+//   (ADR-093). While a download is being repeated it says so.
 // Pictures, not words (ADR-011): the only text is a pixel label.
 // ─────────────────────────────────────────────────────────────
 
@@ -24,6 +24,7 @@ import { canFinish, gameReady, overall, type StepStatus } from '../app/loadProgr
 import { currentGameLoad, startMenuLoad, type LoadRun } from '../app/preload';
 import { Icon, type IconName } from '../components/Icon';
 import { LOADING, type LoadStepId } from '../config/loadingConfig';
+import { retrying } from '../utils/download';
 import './loading.css';
 
 /** The bar is drawn in whole blocks, like a pixel progress bar. */
@@ -38,12 +39,12 @@ const STEP_LOOK: Record<LoadStepId, { icon: IconName; label: string }> = {
 };
 
 /** Reads a run every tick: the bar (0 to 1), each step, and whether it can end. */
-function useRun(run: LoadRun | null, timeoutMs: number, ends: typeof canFinish): { p: number; steps: StepStatus[]; done: boolean } {
+function useRun(run: LoadRun | null, ends: (steps: StepStatus[], startedAt: number, now: number) => boolean): { p: number; steps: StepStatus[]; done: boolean } {
   const read = () => {
     if (!run) return { p: 1, steps: [] as StepStatus[], done: true };
     const now = performance.now();
     const steps = run.status();
-    const done = ends(steps, run.startedAt, now, timeoutMs);
+    const done = ends(steps, run.startedAt, now);
     return { p: done && steps.every((s) => s.done) ? 1 : overall(steps, now), steps, done };
   };
   const [view, setView] = useState(read);
@@ -60,7 +61,8 @@ function useRun(run: LoadRun | null, timeoutMs: number, ends: typeof canFinish):
 }
 
 function Bar({ p }: { p: number }) {
-  const lit = Math.round(p * BLOCKS);
+  // The last block lights only when everything is here.
+  const lit = p >= 1 ? BLOCKS : Math.min(BLOCKS - 1, Math.round(p * BLOCKS));
   return (
     <div className="ld-bar" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(p * 100)}>
       {Array.from({ length: BLOCKS }, (_, i) => <i key={i} className={i < lit ? 'on' : ''} />)}
@@ -77,9 +79,12 @@ export function MenuLoader() {
   return <MenuLoaderView leaving={front !== 'boot'} />;
 }
 
+/** The title can come without everything: the game loader waits for the rest. */
+const menuEnds = (steps: StepStatus[], startedAt: number, now: number) => canFinish(steps, startedAt, now, LOADING.menuTimeoutMs);
+
 function MenuLoaderView({ leaving }: { leaving: boolean }) {
   const run = useMemo(() => startMenuLoad(), []);
-  const { p, done } = useRun(run, LOADING.menuTimeoutMs, canFinish);
+  const { p, done } = useRun(run, menuEnds);
   const early = useRef(false);
   const start = () => { if (leaving) return; if (done) bootToTitle(); else early.current = true; };
   const startRef = useRef(start);
@@ -112,8 +117,8 @@ function MenuLoaderView({ leaving }: { leaving: boolean }) {
 
 export function GameLoader() {
   const run = useMemo(() => currentGameLoad(), []);
-  const { p, steps, done } = useRun(run, LOADING.gameTimeoutMs, gameReady);
-  const slow = !done && !!run && performance.now() - run.startedAt >= LOADING.gameTimeoutMs;
+  const { p, steps, done } = useRun(run, gameReady);
+  const slow = !done && retrying();
   const shownAt = useRef(performance.now());
   // Done: on to the cold open or the game, but never before it has been up for gameMinMs (no flicker).
   useEffect(() => {
@@ -145,8 +150,7 @@ export function GameLoader() {
           })}
         </ol>
         <Bar p={p} />
-        <span className="ld-label">{slow ? 'Slow connection' : 'Loading'}</span>
-        {slow && <button type="button" className="ld-anyway" onClick={finishLoading}>Play anyway</button>}
+        <span className="ld-label">{slow ? <>Slow connection.<br />Retrying again</> : 'Loading'}</span>
       </div>
     </div>
   );

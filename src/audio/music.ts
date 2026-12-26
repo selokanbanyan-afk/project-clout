@@ -22,6 +22,7 @@
 
 import { MUSIC, MUSIC_DUCK, MUSIC_DUCK_GLIDE_S, MUSIC_FADE_MS, MUSIC_RETRY_MS, type MusicId } from '../config/audioConfig';
 import { getAudioSettings, subscribeAudioSettings } from './audioSettings';
+import { download, forget, partOf } from '../utils/download';
 import { musicBus, onAudioState, prepareAudio } from './engine';
 import { keepDecoded, touchRecent } from './musicCache';
 
@@ -36,8 +37,8 @@ const buffers = new Map<MusicId, Promise<AudioBuffer | null>>();
 const ready = new Map<MusicId, AudioBuffer>();
 /** The files' bytes, fetched once and kept (small: 1 to 2 MB each), so a dropped decode needs no download. */
 const bytes = new Map<MusicId, Promise<ArrayBuffer | null>>();
-/** How much of each file has arrived (0 to 1), for the loading screens' bar. */
-const arrived = new Map<MusicId, number>();
+/** Files that are here. */
+const arrived = new Set<MusicId>();
 /** Tracks used most recently first (the sting is never in it): the first two stay decoded. */
 let recent: MusicId[] = [];
 /** Failed loads so far, per track (for the retry waits). */
@@ -53,38 +54,20 @@ let stingUntil = 0;
 /** One knob between every track and the Music bus, for ducking. */
 let duckNode: GainNode | null = null;
 
-/** Reads a response's body in pieces, so the loading bar can follow it. */
-async function readAll(r: Response, id: MusicId): Promise<ArrayBuffer> {
-  const total = Number(r.headers.get('content-length')) || 0;
-  if (!r.body || !total) { const all = await r.arrayBuffer(); arrived.set(id, 1); return all; }
-  const reader = r.body.getReader();
-  const parts: Uint8Array[] = [];
-  let got = 0;
-  for (;;) {
-    const { done, value } = await reader.read();
-    if (done) break;
-    parts.push(value);
-    got += value.length;
-    arrived.set(id, Math.min(1, got / total));
-  }
-  const out = new Uint8Array(got);
-  let at = 0;
-  for (const part of parts) { out.set(part, at); at += part.length; }
-  arrived.set(id, 1);
-  return out.buffer;
-}
-
-/** The file's bytes (fetched once; no AudioContext needed). Null when the download failed (a later call tries again). */
+const urlOf = (id: MusicId): string => BASE + MUSIC[id].file;
+/** The file's bytes (downloaded once, however many tries it takes: utils/download.ts; no AudioContext needed). Null when there is no such file. */
 function fetchBytes(id: MusicId): Promise<ArrayBuffer | null> {
   let p = bytes.get(id);
   if (!p) {
-    p = fetch(BASE + MUSIC[id].file)
-      .then((r) => (r.ok ? readAll(r, id) : Promise.reject(new Error(String(r.status)))))
-      .catch(() => { bytes.delete(id); arrived.delete(id); return null; });
+    p = download(urlOf(id))
+      .then(async (address) => { const data = await (await fetch(address)).arrayBuffer(); arrived.add(id); forget(urlOf(id)); return data; })
+      .catch(() => { bytes.delete(id); return null; });
     bytes.set(id, p);
   }
   return p;
 }
+/** Resolves when a track's file is here (or there is nothing to wait for). */
+export async function musicHere(id: MusicId): Promise<void> { if (audible()) await fetchBytes(id); }
 
 /** Drop the decoded copies nobody needs now (musicCache.ts decides); bytes and resume positions stay. */
 function trim(): void {
@@ -297,7 +280,7 @@ export function musicPrimed(id: MusicId): boolean {
 
 /** How much of a track's file has arrived (0 to 1; 1 when music is off). */
 export function musicArrived(id: MusicId): number {
-  return audible() ? arrived.get(id) ?? 0 : 1;
+  return !audible() || arrived.has(id) ? 1 : partOf(urlOf(id));
 }
 
 let restStarted = false;

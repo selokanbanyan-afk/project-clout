@@ -39,10 +39,8 @@ export function overall(steps: readonly StepStatus[], now: number): number {
   return steps.reduce((t, s) => t + LOAD_STEPS[s.id].weight * stepFraction(s, now), 0) / total;
 }
 
-/** The game loader can end: everything is here (the music may be late: it starts by itself when it arrives). */
-export function gameReady(steps: readonly StepStatus[], startedAt: number, now: number, timeoutMs: number): boolean {
-  return steps.every((s) => s.done || (s.id === 'music' && now - startedAt >= timeoutMs));
-}
+/** The game loader can end: only when everything is here, however long that takes (ADR-093). */
+export const gameReady = (steps: readonly StepStatus[]): boolean => steps.every((s) => s.done);
 
 /** The menu loader can end: every step done, or it has waited long enough (`timeoutMs` since it began). */
 export function canFinish(steps: readonly StepStatus[], startedAt: number, now: number, timeoutMs: number): boolean {

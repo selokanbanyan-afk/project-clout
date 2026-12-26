@@ -162,7 +162,7 @@ async function patternBackdrop(pic: string, pattern: BackdropPattern): Promise<{
 const rigLook = (c: RigCharacter) => toNeon(c).character;
 
 const win = globalThis as unknown as { CTRig?: unknown; MiniGames?: MiniGamesGlobal; MG_ART?: Record<string, string> };
-/** How long a game may take to appear before the player may move on without it (ms). */
+/** How long a game may take to appear before it says the connection is slow (ms). */
 const SLOW_MS = 9000;
 
 
@@ -451,7 +451,7 @@ export function packageGame(game: GameId) {
     return (
       <>
         <div ref={host} className="mg-package" />
-        {slow && <div className="mg-intro" role="status"><p>Slow connection. Still loading…</p><button type="button" className="btn" onClick={() => doneRef.current(0.5)}>Skip · average result</button></div>}
+        {slow && <div className="mg-intro" role="status"><p>Slow connection. Retrying again</p></div>}
       </>
     );
   };
