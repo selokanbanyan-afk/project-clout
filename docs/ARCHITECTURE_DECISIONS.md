@@ -938,8 +938,9 @@ Status values: **Accepted** (team agreed), **Proposed** (awaiting team agreement
 
 ## ADR-092: Pop-up cards sit in the middle (v0.9)
 - **Status:** Accepted pending review (Dec 26, 2026). The lead's request.
-- Every card over the game (events, hangouts, mini-games, results, the night, the tally, confirmations) is centred on phones too, between the notch and the home bar. They used to be pinned to the bottom edge (`styles/e2-build.css`).
+- Every card over the game (events, hangouts, mini-games, results, the night, the tally, confirmations) is centred on phones too, between the notch and the home bar. The old phone rules that pinned them to the bottom edge are deleted (`styles/e2.css`), so there is only one place that says where a card goes.
 - They grow in place instead of rising from below (`flow-card-in` in `styles/motion-flow.css`).
+- A centred card needs `transform-origin: 0 0`: with the usual origin it grew from its bottom edge, so it still looked like it came from below.
 - Not changed: the phone's Menu and the panels (Action, Style…), which belong to the bar at the bottom.
 
 ## ADR-093: The game never opens before everything is here (v0.9)

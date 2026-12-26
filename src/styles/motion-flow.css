@@ -6,6 +6,9 @@
    into .flow-ghosts and fades out there. The card is centred with `transform` (e2.css), so the
    entrance moves it with the separate `translate` and `scale` properties, which add to it. */
 .flow-card, .flow-ghosts { display: contents; }
+/* Grow and shrink from the card's middle. `scale` is worked out before the centring shift (translate -50% -50%), so the
+   usual origin (50% 50%) lands on the card's bottom corner and it seems to pop up from below. 0 0 is the middle here. */
+.e2 .flow { transform-origin: 0 0; }
 @keyframes flow-card-in { from { opacity: 0; scale: .94; } to { opacity: 1; scale: 1; } }
 @keyframes flow-card-out { from { opacity: 1; } to { opacity: 0; scale: .97; } }
 @keyframes flow-fade-in { from { opacity: 0; } to { opacity: 1; } }

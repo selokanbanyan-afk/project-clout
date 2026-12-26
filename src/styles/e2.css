@@ -450,7 +450,7 @@ html[data-theme="night-terminal"] .e2,.thscope.th-term{
   .e2 .arow .meta .fans{display:none}
   .e2 .note{display:none}
   .e2 .tab{flex:1;justify-content:center;padding:0 4px}
-  .e2 .flow{top:auto;bottom:26px;transform:translateX(-50%);width:calc(100% - 12px)}
+  .e2 .flow{width:calc(100% - 12px)}
   .e2 .choices{grid-template-columns:1fr}
   .e2 .cast{height:72px}
   .e2 .panel.half{top:auto;height:auto;bottom:90px}
@@ -536,7 +536,6 @@ html[data-theme="night-terminal"] .e2,.thscope.th-term{
   .e2 .day .acts .row2{flex:none}
   .e2 .day:not(.n2) .acts .btn.pri{flex:1 1 0}
   .e2 .panel{top:105px;bottom:98px}
-  .e2 .flow{bottom:34px}
   .e2 .panel.half{bottom:98px}
 }
 @container app (max-height:479px) and (orientation: landscape){
