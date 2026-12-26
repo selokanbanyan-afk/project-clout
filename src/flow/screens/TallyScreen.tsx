@@ -16,6 +16,7 @@ import { heatBandFor } from '../../game/selectors';
 import { startNextDay } from '../../game/commands';
 import type { DayTally } from '../../game/types';
 import { formatChange, formatCompact, formatMoney, formatNumber } from '../../utils/format';
+import { Overnight } from './Overnight';
 import { FlowFrame } from '../FlowFrame';
 import './EventCard.css';
 import { MoneyStat } from '../../components/ChangeList';
@@ -109,7 +110,8 @@ export function TallyScreen({ tally }: { tally: DayTally }) {
           </ul>
         </section>
       )}
-      <div>
+      <Overnight />
+      <div className="tally-go">
         <Button variant="primary" onClick={startNextDay}>Sleep · Start Day {tally.day + 1}</Button>
       </div>
     </FlowFrame>

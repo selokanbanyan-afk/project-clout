@@ -12,7 +12,8 @@
 import { DAY_SLOTS } from '../config/gameConfig';
 import { OUTING } from '../config/outingConfig';
 import { findCreator } from '../data/creators';
-import { PERSON_TEMPERAMENT, REACTIONS, TEMPERAMENTS } from '../data/hangoutMoments';
+import { REACTIONS } from '../data/hangoutMoments';
+import { personalityOf } from './personality';
 import { OUTINGS, type OutingChoice, type OutingDef } from '../data/outings';
 import { MEET } from '../data/rivalMoves';
 import { sizeToCount } from './events';
@@ -91,8 +92,7 @@ export function outingOutcome(state: GameState, def: OutingDef, pick: number): {
   const { who } = def;
   const day = state.player.day;
   const bondFrom = bondScore(state, who);
-  const temper = PERSON_TEMPERAMENT[who] ? TEMPERAMENTS[PERSON_TEMPERAMENT[who]] : undefined;
-  const loved = Boolean(choice.react && temper?.loves === choice.react);
+  const loved = Boolean(choice.react && personalityOf(who)?.loves === choice.react);
   const up = choice.bond === 'up';
   const points = (choice.bond ? OUTING.bond[choice.bond] : 0) + (up ? hangoutBondExtra(state) + (loved ? OUTING.loveBond : 0) : 0);
   let next = addBond(state, who, points, choice.react && up ? REACTIONS[choice.react].memory : `Ran into you: ${choice.label.toLowerCase()}`);

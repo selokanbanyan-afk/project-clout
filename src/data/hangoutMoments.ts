@@ -2,13 +2,14 @@
 // HANGOUT MOMENTS (v0.9, ADR-080): halfway through a hangout the other
 // person does something, and the player picks one of three reactions.
 //
-// TEMPERAMENTS: what each kind of person loves and can't stand. One
-// reaction of the six for each, so people can be learned: the Hangouts
-// tab remembers what the player has found out.
+// What each kind of person loves and can't stand is their personality
+// (data/personalities.ts), so people can be learned: the Hangouts tab
+// remembers what the player has found out.
 //
-// MOMENTS: a few for each person. `say` is their line; `them` how they
+// MOMENTS: a few for each of the six leads (`who`), and a pool for
+// everyone else by personality (`kind`, ADR-090). `say` is their line; `them` how they
 // look saying it. Every choice names its reaction (`react`); whether it
-// lands follows from the temperament, never from the choice itself.
+// lands follows from the personality, never from the choice itself.
 //   low: true   they are having a bad day (look at the face). Then
 //               listening is what helps, and laughing or teasing hurts,
 //               whoever they are. Only a Friend or closer sees these.
@@ -17,12 +18,13 @@
 // PLACEHOLDER text; the team rewrites it when ready. SAFE TO EDIT: the
 // words, poses and faces. Keep three choices, each a different
 // reaction, one of them loved and one hated (a test checks this).
-// People without moments here simply have a plain hangout.
 // ─────────────────────────────────────────────────────────────
 
 import type { StagePose } from './hangoutStaging';
 
-export type Reaction = 'laugh' | 'argue' | 'cheer' | 'listen' | 'tease' | 'join';
+import { PERSONALITIES, PERSONALITY_OF, type PersonalityId, type Reaction } from './personalities';
+
+export type { Reaction } from './personalities';
 
 /** The six reactions: a name, its picture, and what the player's own character does. */
 export const REACTIONS: Record<Reaction, { name: string; icon: 'laugh' | 'comment' | 'star' | 'sound' | 'spicy' | 'duo'; me: StagePose; memory: string }> = {
@@ -34,28 +36,11 @@ export const REACTIONS: Record<Reaction, { name: string; icon: 'laugh' | 'commen
   join: { name: 'Join in', icon: 'duo', me: ['fist_pump', 'happy'], memory: 'You joined in' },
 };
 
-export type Temperament = 'Hype' | 'Proud' | 'Chaotic' | 'Gentle' | 'Blunt' | 'Cocky';
-
-export const TEMPERAMENTS: Record<Temperament, { loves: Reaction; hates: Reaction }> = {
-  Hype: { loves: 'join', hates: 'argue' },
-  Proud: { loves: 'cheer', hates: 'laugh' },
-  Chaotic: { loves: 'laugh', hates: 'listen' },
-  Gentle: { loves: 'listen', hates: 'tease' },
-  Blunt: { loves: 'argue', hates: 'cheer' },
-  Cocky: { loves: 'tease', hates: 'join' },
-};
-
 /** On a bad day the rules are the same for everyone. */
 export const LOW_MOOD = { loves: 'listen' as Reaction, hates: ['laugh', 'tease'] as Reaction[] };
 
-export const PERSON_TEMPERAMENT: Record<string, Temperament> = {
-  brian: 'Hype', sasha: 'Proud', rio: 'Chaotic', june: 'Gentle', nova: 'Cocky',
-  // Hugo's id in data/people.ts is his old one.
-  'harsh-critic': 'Blunt',
-};
-
 export type MomentChoice = { react: Reaction; label: string; reply: string };
-export type HangoutMomentDef = { id: string; who: string; low?: boolean; spots?: string[]; them: StagePose; say: string; choices: [MomentChoice, MomentChoice, MomentChoice] };
+export type HangoutMomentDef = { id: string; who?: string; kind?: PersonalityId; low?: boolean; spots?: string[]; them: StagePose; say: string; choices: [MomentChoice, MomentChoice, MomentChoice] };
 
 const c = (react: Reaction, label: string, reply: string): MomentChoice => ({ react, label, reply });
 
@@ -171,6 +156,88 @@ export const HANGOUT_MOMENTS: HangoutMomentDef[] = [
     c('listen', 'Do you want quiet?', 'Sometimes. Don\'t clip that. ...Thanks for not clipping that.'),
     c('argue', 'Take a day off', 'You sound like my mum. She\'s usually right. Annoying.'),
   ] },
+
+  // ── Everyone else, by personality (ADR-090): two or three each. ──
+  { id: 'hype-stairs', kind: 'Hype', them: ['arms_up', 'delighted'], say: 'Those stairs! We are running up them! Then we find out what is up there!', choices: [
+    c('join', 'Race you', 'A tie! There was nothing up here! It was BRILLIANT!'),
+    c('argue', 'There\'s a lift', 'A lift. Sure. Lifts are fine. For some people.'),
+    c('tease', 'You\'re out of breath', 'I am not. This is. How I. Talk.'),
+  ] },
+  { id: 'hype-plan', kind: 'Hype', them: ['show_product', 'happy'], say: 'I made us matching badges. They say "TEAM". That is as far as I got.', choices: [
+    c('argue', 'Team what?', 'I did not think you would ask. I will take them back.'),
+    c('cheer', 'I love badges', 'I have forty more! I may have a problem!'),
+    c('join', 'Pin mine on', 'TEAM! We are a TEAM! What do teams DO?'),
+  ] },
+  { id: 'proud-door', kind: 'Proud', spots: ['coffee', 'dinner', 'arcade'], them: ['chin_up', 'smug'], say: 'The doorman stood up when I walked in. He was going home, but still.', choices: [
+    c('laugh', 'He was going home!', 'I included that for honesty. I regret it.'),
+    c('cheer', 'He felt it', 'He did. You could see it in his coat.'),
+    c('listen', 'Does he always?', 'Often enough. Once. Today.'),
+  ] },
+  { id: 'proud-shoe', kind: 'Proud', them: ['model_stand', 'calm'], say: 'I have been standing like this for six minutes. Say something about the shoes.', choices: [
+    c('cheer', 'Perfect shoes', 'Thank you. I can sit down now. My foot is asleep.'),
+    c('argue', 'They\'re a bit big', 'They are Italian. They have room for ambition.'),
+    c('laugh', 'Six minutes?!', 'Seven, now. I am never telling you things again.'),
+  ] },
+  { id: 'chaos-hat', kind: 'Chaotic', them: ['hat_tip', 'delighted'], say: 'I swapped hats with a man at the bus stop. He seemed relieved. Should I be worried?', choices: [
+    c('laugh', 'It\'s moving', 'It IS moving. We are naming it. We are naming it NOW.'),
+    c('listen', 'Did he say why?', 'You sound like the police. In a nice way. In a bad way.'),
+    c('join', 'I want one', 'Next bus is in nine minutes. Bring something to trade.'),
+  ] },
+  { id: 'chaos-spoon', kind: 'Chaotic', spots: ['coffee', 'dinner'], them: ['point', 'smug'], say: 'Bet you I can balance this spoon on anyone in here. Pick someone. Not him. He bites.', choices: [
+    c('listen', 'How do you know?', 'We have history. Now it is sad. You made the spoon sad.'),
+    c('tease', 'Balance it on you', 'I have had one there since Tuesday. Nobody said.'),
+    c('laugh', 'He bites?!', 'Once! It was my fault! I was dressed as a sandwich!'),
+  ] },
+  { id: 'gentle-snail', kind: 'Gentle', spots: ['park', 'picnic'], them: ['think', 'smile'], say: 'Wait. There is a snail on the path. Can we go at his speed, just for a bit?', choices: [
+    c('listen', 'Where\'s he going?', 'The wall, I think. He told me with his whole body.'),
+    c('tease', 'We\'ll be ages', 'Oh. We can go. He will be alright. Probably.'),
+    c('join', 'Walk like a snail', 'You are very good at this. Slower. There.'),
+  ] },
+  { id: 'gentle-letter', kind: 'Gentle', them: ['read', 'calm'], say: 'I still write letters to my old teacher. I never know how to end them.', choices: [
+    c('listen', 'What\'s in them?', 'Small things. She liked those. I will tell her you asked.'),
+    c('cheer', 'She must love them', 'I hope so. She corrects them and sends them back.'),
+    c('tease', 'Try a phone', 'Yes. I suppose that is quicker.'),
+  ] },
+  { id: 'blunt-sign', kind: 'Blunt', them: ['arms_crossed', 'bored'], say: 'That sign says "best in town". It is the only one in town. That is not a win.', choices: [
+    c('argue', 'Technically it is', 'Technically. Hm. I hate that. Good. Carry on.'),
+    c('cheer', 'You\'re so right', 'I know I am. I wanted a conversation, not a nod.'),
+    c('laugh', 'Tell them that', 'I did. I am not allowed back in there.'),
+  ] },
+  { id: 'blunt-haircut', kind: 'Blunt', them: ['hand_on_neck', 'calm'], say: 'I told my cousin the haircut was a mistake. She asked. Apparently you are meant to lie.', choices: [
+    c('cheer', 'You did great', 'I made her cry at a wedding. Think before you clap.'),
+    c('argue', 'You could have waited', 'Until when? It grows? ... Until it grows. Fine. Point to you.'),
+    c('listen', 'Was it her wedding?', 'It was. I see now why that matters.'),
+  ] },
+  { id: 'cocky-window', kind: 'Cocky', them: ['collar', 'smug'], say: 'See that? Someone just took a photo of me. Act natural. More natural. Like me.', choices: [
+    c('tease', 'That was a pigeon', 'A pigeon with TASTE. Careful. I nearly laughed.'),
+    c('join', 'Pose together', 'It was a solo shot. You are in my light.'),
+    c('listen', 'Does it bother you?', 'Bother me? I moved so they could get my jaw.'),
+  ] },
+  { id: 'cocky-arm', kind: 'Cocky', them: ['flex', 'smug'], say: 'Arm wrestle. Loser buys. I should tell you I have never lost. I have also never done it.', choices: [
+    c('join', 'You\'re on', 'That was a warm-up. Doesn\'t count. My elbow slipped.'),
+    c('tease', 'With that arm?', 'Ha! This is the DISPLAY arm. Okay. You are fun.'),
+    c('argue', 'That\'s not a record', 'Zero losses. Look it up. It is maths.'),
+  ] },
+  { id: 'shy-order', kind: 'Shy', spots: ['coffee', 'dinner'], them: ['hand_on_neck', 'upset'], say: 'They got my order wrong. It is fine. I did not want to say. I am allergic to it, a bit.', choices: [
+    c('join', 'We\'ll go together', 'You did the talking and I did the standing. We are a good team.'),
+    c('tease', 'Just ask them!', 'I know. I know. I will just look at it, then.'),
+    c('laugh', 'A bit?!', 'Only the outside. And the inside. It is a small sandwich.'),
+  ] },
+  { id: 'shy-hum', kind: 'Shy', them: ['weight_shift', 'smile'], say: 'You were humming and I nearly joined in. That is... a big day for me.', choices: [
+    c('tease', 'Sing it, then', 'No. No no. I have never made a sound in my life.'),
+    c('join', 'Hum a bit louder', 'We hummed! With other people HERE! I need to sit down.'),
+    c('cheer', 'You should!', 'Maybe next year. I will practise in the car.'),
+  ] },
+  { id: 'steady-watch', kind: 'Steady', them: ['think', 'calm'], say: 'This was my grandad\'s watch. It is four minutes slow. I have never fixed it.', choices: [
+    c('listen', 'Why not?', 'He was always four minutes late. I like that he still is.'),
+    c('laugh', 'So you\'re late too', 'I am never late. I count. Never mind.'),
+    c('argue', 'You should fix it', 'I could. I know how. That is not really the point.'),
+  ] },
+  { id: 'steady-bench', kind: 'Steady', spots: ['park', 'picnic'], them: ['hands_in_pockets', 'smile'], say: 'I fixed this bench last spring. Nobody asked. Nobody knows. It used to wobble.', choices: [
+    c('laugh', 'You FIXED a bench?', 'Someone had to. It is only a bench. Forget it.'),
+    c('cheer', 'A hero', 'Steady on. It was four screws.'),
+    c('listen', 'What made you?', 'An old couple use it on Sundays. I saw them wobble.'),
+  ] },
 ];
 
 export function findMoment(id: string | undefined): HangoutMomentDef | undefined {
@@ -180,9 +247,9 @@ export function findMoment(id: string | undefined): HangoutMomentDef | undefined
 export type Landing = 'love' | 'ok' | 'hate';
 
 /** How a reaction goes down with this person in this moment. */
-export function landing(moment: HangoutMomentDef, react: Reaction): Landing {
+export function landing(moment: HangoutMomentDef, react: Reaction, who = moment.who ?? ''): Landing {
   if (moment.low) return react === LOW_MOOD.loves ? 'love' : LOW_MOOD.hates.includes(react) ? 'hate' : 'ok';
-  const t = TEMPERAMENTS[PERSON_TEMPERAMENT[moment.who]];
+  const t = PERSONALITIES[moment.kind ?? PERSONALITY_OF[who]];
   return react === t.loves ? 'love' : react === t.hates ? 'hate' : 'ok';
 }
 

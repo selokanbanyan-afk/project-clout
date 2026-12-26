@@ -12,15 +12,19 @@ import { SPECIALS } from '../data/actions';
 import { findBrand, findCreator, findOffer } from '../data/creators';
 import { findLocation } from '../data/locations';
 import { rivalPerson } from './social';
+import { formatChange } from '../utils/format';
 import type { GameState } from './types';
 
 export type NewsItem = {
   id: string;
-  kind: 'message' | 'brand' | 'trend' | 'special' | 'follow' | 'briefs' | 'rival';
+  kind: 'message' | 'brand' | 'trend' | 'special' | 'follow' | 'briefs' | 'rival' | 'cooked';
   /** Who it is from (a message, a new follower): their face is on the card. */
   who?: string;
   cap: string;
   title: string;
+  /** The post it is about (its picture is on the card), and how that went. */
+  post?: string;
+  tone?: 'good' | 'bad';
 };
 
 /** Is ordinary news allowed yet? Before this, only Brian's tutorial speaks. */
@@ -33,7 +37,11 @@ export function morningNews(evening: GameState, morning: GameState): NewsItem[] 
   if (!newsOpen(morning) || day !== evening.player.day + 1) return [];
   const list: NewsItem[] = [];
 
-  // A new trend first: it is rare, and it can change the day's plan.
+  // ADR-090: the post left running overnight, before anything else.
+  const cooked = morning.flaunt.cooked;
+  if (cooked?.day === day) list.push({ id: 'cooked', kind: 'cooked', post: cooked.post, tone: cooked.fans < 0 ? 'bad' : 'good', cap: `${{ cold: 'Went cold', warm: 'Kept warm', boiled: 'Boiled over' }[cooked.result]} · ${formatChange(cooked.fans)} fans`, title: cooked.line });
+
+  // Then a new trend: it is rare, and it can change the day's plan.
   if (morning.trend.tag && morning.trend.dayOfTrend === 1) list.push({ id: `trend-${morning.trend.tag}`, kind: 'trend', cap: 'New trend', title: `#${morning.trend.tag}` });
 
   // ADR-089: where the rival will be tomorrow.

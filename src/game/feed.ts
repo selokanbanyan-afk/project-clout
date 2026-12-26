@@ -15,6 +15,7 @@
 // Amounts: config/flauntConfig.ts.
 // ─────────────────────────────────────────────────────────────
 
+import { lean } from './personality';
 import { captionFor } from '../data/captions';
 import { isVideoKind, videoCaption } from '../data/videoClips';
 import { creatorSpot, creatorTone } from '../data/postScenes';
@@ -207,7 +208,7 @@ export function likeBacks(state: GameState, postId: string, rng: Rng): GameState
   // M11 S2: only mutual follows like back; bond raises the chance.
   // M11 S4: the partner likes every post too, with no roll.
   const partner = state.social.romance?.partner;
-  const fans = CREATORS.filter((c) => isActive(state, c) && (c.id === partner || (isMutual(state, c.id) && (c.isBestFriend || rng() < LIKE_BACK.chance + LIKE_BACK_BOND * Math.max(0, bondScore(state, c.id)) / 100))));
+  const fans = CREATORS.filter((c) => isActive(state, c) && (c.id === partner || (isMutual(state, c.id) && (c.isBestFriend || rng() < LIKE_BACK.chance * lean(c.id, 'like') + LIKE_BACK_BOND * Math.max(0, bondScore(state, c.id)) / 100))));
   if (!fans.length) return state;
   const extra = fans.reduce((sum, c) => sum + Math.round(creatorFollowers(state, c.id) * LIKE_BACK.followerShare), 0);
   const feed = state.flaunt.feed.map((p) =>

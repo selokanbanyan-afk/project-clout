@@ -43,7 +43,7 @@ import {
   REACH_CAPS,
   REACH_CHANCES,
   REACH_FOLLOWERS_MULT,
-  REACH_MODIFIERS,
+  REACH_MODIFIERS, DANGER_REACH,
   SOUND,
   STAR_SHARES,
   TONE,
@@ -445,6 +445,9 @@ export function assessPost(state: GameState, contentId: string, options: Compose
   const partLift = part && !partProblem(state, part, options) ? seriesReach(state, part.part) : 1;
   const fSeries = partLift !== 1 ? add({ id: 'series', label: `Part ${part!.part} of 3`, value: partLift, acts: 'discovery' }) : 1;
 
+  // ADR-090: Hot Heat gets you noticed (the chances below); in Danger the feed hides you.
+  const fDanger = getHeatBand(player) === 'Danger' ? add({ id: 'danger', label: 'Danger Heat: the feed hides you', value: DANGER_REACH, acts: 'discovery' }) : 1;
+
   // Content, tone and sound act on the whole post.
   const fContent = content.likes !== 1 ? add({ id: 'content', label: content.name, value: content.likes, acts: 'all' }) : content.likes;
   const fTone = tone.likes !== 1 ? add({ id: 'tone', label: `${options.tone[0].toUpperCase()}${options.tone.slice(1)} caption`, value: tone.likes, acts: 'all' }) : 1;
@@ -461,7 +464,7 @@ export function assessPost(state: GameState, contentId: string, options: Compose
 
   const fans = player.fans;
   const followerPart = fans * followerReach(followers) * FAN_LIKE_RATE;
-  const discoveryPart = discoveryBaseLikes(followers) * fAffinity * fEquipment * fGrade * fRepeat * fTrend * fLocation * fHome * fEditor * fHybrid * fTrait * fFatigue * fPartner * fRaid * fSlot * fCarry * fFirst * fSeries;
+  const discoveryPart = discoveryBaseLikes(followers) * fAffinity * fEquipment * fGrade * fRepeat * fTrend * fLocation * fHome * fEditor * fHybrid * fTrait * fFatigue * fPartner * fRaid * fSlot * fCarry * fFirst * fSeries * fDanger;
   const whole = fContent * fTone * fSound * fEngagement * fBuzz;
   const likes = (followerPart + discoveryPart) * whole;
   const newFollowers = discoveryPart * followerConversion(followers) * content.fans * followerBonus * rebuilding * fTone * fEngagement * fBuzz;
@@ -487,7 +490,7 @@ export function assessPost(state: GameState, contentId: string, options: Compose
   let mult = 1;
   if (trend.rides) mult *= REACH_MODIFIERS.trend;
   if (options.tone === 'spicy') mult *= REACH_MODIFIERS.spicy;
-  if (['Hot', 'Danger'].includes(getHeatBand(player))) mult *= REACH_MODIFIERS.hotOrDanger;
+  if (getHeatBand(player) === 'Hot') mult *= REACH_MODIFIERS.hot;
   mult *= NICHE_REACH_MULT[primary.name] ?? 1;
   const starLow = mode.kind === 'manual' && mode.stars === 3 ? REACH_MODIFIERS.threeStar : 1;
   const starHigh = mode.kind === 'manual' && (mode.stars === 3 || mode.stars === undefined) ? REACH_MODIFIERS.threeStar : 1;

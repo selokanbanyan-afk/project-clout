@@ -52,6 +52,7 @@ import { bffPost, hangoutDecline, hangoutOutcome, hangoutRefused, morningSocial,
 import { findSpot, hangoutActionId } from '../data/hangouts';
 import { BOND_SET } from '../config/socialConfig';
 import { rivalFor, afterActionFeed, creatorPost, likeBacks, morningFeed } from './feed';
+import { serveOvernight } from './overnight';
 import { MISSED_OFFER, OFFER_RETURN_DAYS } from '../config/flauntConfig';
 import { book, bookCallbacks, capGain, chanceCheck, contentCheck, fadeTags, jobCheck, markShown, nightTrouble, outcomeChange, queueDueBooked, rememberTags, reputationNight, rollOutcome, scheduledFor, startMeltdownCap, statCheck } from './events';
 import {
@@ -429,7 +430,7 @@ function resolveAction(state: GameState, actionId: string, mode: ActionMode, opt
       next = likeBacks(next, post.id, defaultRng);
       if (post.trendTag) next = { ...next, flaunt: { ...next.flaunt, rivalCue: post.trendTag } };
       // A collab makes the partner a Friend (SD 2.9; M11: bond).
-      if (post.partner) next = bondAtLeast({ ...next, flaunt: { ...next.flaunt, collab: null } }, post.partner, BOND_SET.collab, 'You collabbed');
+      if (post.partner) next = bondAtLeast({ ...next, flaunt: { ...next.flaunt, collab: null, collabedOn: { ...next.flaunt.collabedOn, [post.partner]: next.player.day } } }, post.partner, BOND_SET.collab, 'You collabbed');
     }
     // Engagement is measured from the last 7 days of posts (SD 2.13, D-05).
     if (post.engagementSample !== undefined) next = { ...next, player: { ...next.player, engagement: measureEngagement(next) } };
@@ -977,6 +978,8 @@ export function morningOf(state: GameState, day: number): GameState {
   }
 
   // Still trending (SD 2.3): Popular-or-better posts keep gaining likes and a few followers for two more days.
+  // ADR-090: the post left running overnight comes in first, before the slow climb of older ones.
+  next = serveOvernight(next);
   let gainFans = 0;
   let gainHaters = 0;
   const feed = next.flaunt.feed.map((p) => {

@@ -11,7 +11,8 @@
     "test": "vitest run",
     "simulate": "tsx scripts/simulate.ts",
     "simulate:events": "tsx scripts/simulateEvents.ts",
-    "simulate:economy": "tsx scripts/simulateEconomy.ts"
+    "simulate:economy": "tsx scripts/simulateEconomy.ts",
+    "simulate:styles": "tsx scripts/simulateStyles.ts"
   },
   "dependencies": {
     "react": "^19.3.1",

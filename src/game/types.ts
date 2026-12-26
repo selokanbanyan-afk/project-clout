@@ -267,6 +267,9 @@ export type Romance = {
 
 export type Flaunt = {
   feed: FeedPost[];
+  /** v0.9 (ADR-090): the post left running overnight, and how last night's went (game/overnight.ts). */
+  cooking?: { post: string; day: number };
+  cooked?: { post: string; day: number; result: 'cold' | 'warm' | 'boiled'; fans: number; line: string };
   liked: string[];
   /** Day each creator was last liked (likes raise bond at most +1 a day). */
   likedOn: Record<string, number>;
@@ -289,6 +292,8 @@ export type Flaunt = {
   collab: { creatorId: string; untilDay: number } | null;
   /** Creators asked for a collab today (one ask a day each). */
   collabAskedOn: Record<string, number>;
+  /** v0.9 (ADR-090): the day of the last collab with each person. */
+  collabedOn?: Record<string, number>;
 };
 
 /** One action the player took today. */

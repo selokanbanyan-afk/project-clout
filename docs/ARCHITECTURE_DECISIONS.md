@@ -899,3 +899,21 @@ Status values: **Accepted** (team agreed), **Proposed** (awaiting team agreement
 - **Known trade-off:** leaving in the middle of an activity gives another try at it.
 - **Developer tools:** "Rival: tease a plan", "Series: start fresh".
 - **Save:** `series` and `social.rivalMove` are optional, so the save version stays 18.
+
+## ADR-090: Personalities, a post left cooking overnight, and the balance check (v0.9)
+- **Status:** Accepted pending review (Dec 26, 2026). Step 5 of the lead's plan. The lead: "create a pool of personalities ... they affect chances for a lot of things, rather than alter any big game mechanics", then the balance check. All text and numbers are placeholder.
+- **Personalities** (`data/personalities.ts`): one pool of eight (Hype, Proud, Chaotic, Gentle, Blunt, Cocky, Shy, Steady) for all 35 people. It replaces the six temperaments of ADR-080, and still says which reaction someone loves and hates.
+- **Leans:** each personality makes seven things likelier or less likely: yes to a hangout, yes to a collab, following back, liking your posts, inviting you, a spark, and leaving when your reputation falls. A lean multiplies the chance (or divides the chance of a no), between x0.5 and x1.6. No rule or amount changes, and over all creators each lean averages about 1 (a test checks it), so the game is as hard as before. Asked through `lean()` in `game/personality.ts`.
+- **Voices** (`data/voices.ts`): each personality has its own messages, answers and "Right now" lines, and twelve people have lines only they would send. Moderation, tutorial and Best Friend story lines are unchanged.
+- **Hangout moments for everyone:** the six leads keep theirs; everyone else shares two for their personality, seen once per person.
+- **Where:** next to someone's name in Hangouts, and on Relationship in Flaunt once you are at least Acquainted.
+- **Leave it cooking** (`config/overnightConfig.ts`, `game/overnight.ts`): at the tally, pick one of today's posts (or none). By its vibe it goes cold, stays warm or boils over: a share of that post's fans leaves or arrives, and it is the first card in the morning. Over many nights it comes to about nothing (0 to 2% of one post; a test checks it). Set by the day, so reloading gives the same morning.
+- **The tally's Sleep button** stays in sight on phones.
+- **Balance check** (`npm run simulate:styles`, `scripts/simulateStyles.ts`): twelve ways of playing through the game's own commands. Followers after 224 days (12 careers each) against an everyday mix, before and after the changes below:
+  - a collab in every slot: x2.35, now x1.35. **Fix:** three days between collabs, and a week for the same person (`COLLAB.everyDays`, `againDays`); it shows locked with the day.
+  - living in Danger Heat: x2.5, now x1.3 (and behind by day 700). **Fix:** Danger no longer gets Hot's better chances, and reaches 20% fewer new people (`DANGER_REACH`). Hot is unchanged.
+  - doing everything with good mini-games: x2.7, now x2.2.
+  - posts only x1.1, social x1.0, going out x0.9, wholesome x0.9, jobs first x0.6, everything on Automatic x0.1.
+- **Known and left alone:** the late game is faster than the design's targets (everyday play reaches Icon around day 612, the target is 1,000; it was already about 711 before steps 1 to 4). Automatic-only play is very slow. Late-game money piles up.
+- **Limits:** one niche (Fashion), simulated players, and careers vary, so differences under about 15% mean little.
+- **Save:** `flaunt.cooking`, `cooked` and `collabedOn` are optional, so the save version stays 18.

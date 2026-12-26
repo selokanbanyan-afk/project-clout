@@ -2,7 +2,8 @@
 import { describe, expect, it, vi } from 'vitest';
 import { HANGOUT } from '../config/socialConfig';
 import { HANGOUT_SPOTS } from '../data/hangouts';
-import { HANGOUT_MOMENTS, LANDING_STAGE, LOW_LOVE_STAGE, PERSON_TEMPERAMENT, REACTIONS, TEMPERAMENTS, landing } from '../data/hangoutMoments';
+import { HANGOUT_MOMENTS, LANDING_STAGE, LOW_LOVE_STAGE, REACTIONS, landing } from '../data/hangoutMoments';
+import { PERSONALITIES, PERSONALITY_OF } from '../data/personalities';
 import { EXPRESSIONS } from '../data/character';
 import { POSE_FAMILIES } from '../data/look';
 import { findPerson } from '../data/people';
@@ -21,11 +22,11 @@ const game = (day = 9, bonds: Record<string, number> = {}): GameState => {
 const result = () => { const f = getState().flow; if (f.phase !== 'result') throw new Error(f.phase); return f.result.hangout!; };
 
 describe('hangout moments', () => {
-  it('six people with a temperament each; every reaction is loved by one and hated by one', () => {
-    expect(new Set(HANGOUT_MOMENTS.map((m) => m.who)).size).toBe(6);
-    expect(new Set(Object.values(TEMPERAMENTS).map((t) => t.loves)).size).toBe(6);
-    expect(new Set(Object.values(TEMPERAMENTS).map((t) => t.hates)).size).toBe(6);
-    for (const who of Object.keys(PERSON_TEMPERAMENT)) expect(findPerson(who), who).toBeDefined();
+  it('six leads with moments of their own; every reaction is loved by someone and hated by someone', () => {
+    expect(new Set(HANGOUT_MOMENTS.flatMap((m) => m.who ?? [])).size).toBe(6);
+    expect(new Set(Object.values(PERSONALITIES).map((t) => t.loves)).size).toBe(6);
+    expect(new Set(Object.values(PERSONALITIES).map((t) => t.hates)).size).toBe(6);
+    for (const who of Object.keys(PERSONALITY_OF)) expect(findPerson(who), who).toBeDefined();
   });
 
   it('every moment is playable: real people, places, poses and faces; one loved and one hated choice; short words', () => {
@@ -33,7 +34,7 @@ describe('hangout moments', () => {
     const spots = new Set(HANGOUT_SPOTS.map((s) => s.id));
     expect(new Set(HANGOUT_MOMENTS.map((m) => m.id)).size).toBe(HANGOUT_MOMENTS.length);
     for (const m of HANGOUT_MOMENTS) {
-      expect(PERSON_TEMPERAMENT[m.who], m.id).toBeDefined();
+      expect(m.kind ?? PERSONALITY_OF[m.who!], m.id).toBeDefined();
       for (const s of m.spots ?? []) expect(spots.has(s), m.id).toBe(true);
       const lands = m.choices.map((c) => landing(m, c.react));
       expect(new Set(m.choices.map((c) => c.react)).size, m.id).toBe(3);
@@ -55,7 +56,10 @@ describe('hangout moments', () => {
     expect(pickMoment(saw(friend, 5, 'rio-pigeon', 'rio-mural'), 'rio', 'park')?.id).toBe('rio-low');
     const later = { ...saw(near, 5, 'rio-pigeon', 'rio-mural'), player: { ...near.player, day: 5 + HANGOUT.momentAgainDays } };
     expect(pickMoment(later, 'rio', 'park')?.id).toBe('rio-pigeon');
-    expect(pickMoment(near, 'priya', 'park')).toBeUndefined();
+    // Everyone else shares their personality's moments, each seen once a person (ADR-090).
+    expect(pickMoment(near, 'priya', 'park')?.id).toBe('gentle-snail');
+    expect(pickMoment(saw(near, 5, 'gentle-snail:priya'), 'priya', 'park')?.id).toBe('gentle-letter');
+    expect(pickMoment(saw(near, 5, 'gentle-snail:priya'), 'noor', 'park')?.id).toBe('gentle-snail');
   });
 
   it('a reaction moves the bond once, shows before and after, and teaches what they love', () => {

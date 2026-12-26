@@ -51,7 +51,9 @@ export const LUCK: [number, number] = [0.8, 1.2];
 // ── Reach levels (SD 2.4) ──
 export const REACH_CHANCES = { popular: 0.12, viral: 0.02, mega: 0.0025 };
 export const REACH_CAPS = { popular: 0.5, viral: 0.06, mega: 0.01 };
-export const REACH_MODIFIERS = { trend: 1.5, threeStar: 1.5, spicy: 1.2, hotOrDanger: 1.3, petInPost: 1.2 };
+export const REACH_MODIFIERS = { trend: 1.5, threeStar: 1.5, spicy: 1.2, hot: 1.3, petInPost: 1.2 };
+/** Danger Heat (ADR-090): people talk about you while Hot; in Danger the feed starts hiding you. New people reached. */
+export const DANGER_REACH = 0.8;
 /** Niche strength on reach chances (SD 4.4: Comedy, higher viral chance). */
 export const NICHE_REACH_MULT: Record<string, number> = { Comedy: 2 };
 /** Popular: about 3× ordinary likes. Viral and Mega: a multiple of followers, with a minimum. */

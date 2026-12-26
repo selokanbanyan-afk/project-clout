@@ -4,6 +4,7 @@
 // relationship panel shows. No state changes here.
 // ─────────────────────────────────────────────────────────────
 
+import { voice } from './personality';
 import { CREATORS, findCreator, type Creator } from '../data/creators';
 import { ARCHETYPES, NEXT_LEVEL, ODDS_LINES, ODDS_WORDS, RIGHT_NOW, STANCE_LINE } from '../data/socialLines';
 import { creatorFollowers, isActive } from './feed';
@@ -66,7 +67,7 @@ export function collabWords(state: GameState, id: string): { kind: 'yes' | 'mayb
   const odds = collabOdds(state, id);
   if (!odds.allowed) {
     // Locks the player can work towards show as requirements; the rest read "won't right now".
-    if (/Rising|Mutual|Already/.test(odds.reason)) return { kind: 'locked', words: odds.reason.startsWith('Collabs unlock') ? 'Needs Rising' : odds.reason.startsWith('Already') ? 'Asked today' : odds.reason };
+    if (/Rising|Mutual|Already|Again/.test(odds.reason)) return { kind: 'locked', words: odds.reason.startsWith('Collabs unlock') ? 'Needs Rising' : odds.reason.startsWith('Already') ? 'Asked today' : odds.reason.startsWith('Again') ? odds.reason.replace('Again on ', '') : odds.reason };
     return { kind: 'no', words: ODDS_WORDS.no, reason: getHeatBand(state.player) === 'Danger' ? 'your Heat' : 'your comments' };
   }
   if (odds.decline <= ODDS_LINES.yes) return { kind: 'yes', words: ODDS_WORDS.yes };
@@ -87,7 +88,7 @@ export function relationshipOf(state: GameState, id: string) {
     : stance === 'ally' || stance === 'frenemy' ? pick(RIGHT_NOW.ally)
     : band === 'Danger' ? pick(RIGHT_NOW.danger)
     : band === 'Hot' && bond.score < 15 ? pick(RIGHT_NOW.hot)
-    : pick(RIGHT_NOW[level]);
+    : pick(level === 'Acquainted' ? voice(id, 'met', RIGHT_NOW.Acquainted) : level === 'Friend' ? voice(id, 'friend', RIGHT_NOW.Friend) : level === 'Close friend' ? voice(id, 'close', RIGHT_NOW['Close friend']) : RIGHT_NOW[level]);
   return {
     score: Math.round(bond.score),
     level,

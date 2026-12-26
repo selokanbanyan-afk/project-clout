@@ -19,6 +19,7 @@ import { PersonPic } from '../character/PersonPic';
 import { Icon, type IconName } from '../components/Icon';
 import { NAV_MS, motionLevel, usePresence } from '../components/navMotion';
 import { morningNews, type NewsItem } from '../game/morningNews';
+import { PostPicture, hasPicture } from '../world/PostPicture';
 import { brianTalking } from '../game/tutorial';
 import type { GameState } from '../game/types';
 import { setMorning, useMorning } from './morningState';
@@ -34,7 +35,7 @@ const STEP_MS = 420;
 const STAY_MS = 4500;
 const STAY_PER_CARD_MS = 1500;
 
-const ICON: Record<NewsItem['kind'], IconName> = { message: 'mail', brand: 'mail', trend: 'trend', special: 'star', follow: 'profile', briefs: 'trophy', rival: 'pin' };
+const ICON: Record<NewsItem['kind'], IconName> = { message: 'mail', brand: 'mail', trend: 'trend', special: 'star', follow: 'profile', briefs: 'trophy', rival: 'pin', cooked: 'viral' };
 
 function placeOf(item: NewsItem): PanelRequest {
   switch (item.kind) {
@@ -44,6 +45,7 @@ function placeOf(item: NewsItem): PanelRequest {
     case 'special': return { id: 'action', tab: 'special' };
     case 'follow': return { id: 'flaunt', tab: 'feed' };
     case 'rival': return { id: 'flaunt', tab: 'feed' };
+    case 'cooked': return { id: 'flaunt', post: item.post };
     case 'briefs': return { id: 'goals' };
   }
 }
@@ -136,8 +138,8 @@ function Strip({ day, items, leaving, onOpen, close }: { day: number; items: New
         {shown.map((item, i) => (
           <li key={item.id} style={{ ['--at' as string]: `${i < first ? STEP_MS * (i + 1) : 0}ms` } as CSSProperties}>
             <button type="button" className="mnews__card" onClick={() => { close(); onOpen(placeOf(item)); }}>
-              <span className={`mnews__pic mnews__pic--${item.kind}`}>{item.who ? <PersonPic id={item.who} /> : <Icon name={ICON[item.kind]} size={16} />}</span>
-              <span className="mnews__txt"><small>{item.cap}</small><b>{item.title}</b></span>
+              <span className={`mnews__pic mnews__pic--${item.kind}`}>{item.post ? <NewsPost id={item.post} /> : item.who ? <PersonPic id={item.who} /> : <Icon name={ICON[item.kind]} size={16} />}</span>
+              <span className="mnews__txt"><small className={item.tone && `is-${item.tone}`}>{item.cap}</small><b>{item.title}</b></span>
               <span className="mnews__go" aria-hidden="true">›</span>
             </button>
           </li>
@@ -146,4 +148,10 @@ function Strip({ day, items, leaving, onOpen, close }: { day: number; items: New
       </ul>
     </section>
   );
+}
+
+/** The picture of the post a card is about. */
+function NewsPost({ id }: { id: string }) {
+  const post = useGameState().flaunt.feed.find((p) => p.id === id);
+  return post && hasPicture(post) ? <PostPicture post={post} urgent /> : <Icon name="viral" size={16} />;
 }

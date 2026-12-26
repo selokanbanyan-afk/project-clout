@@ -45,7 +45,7 @@ export function HangoutScene({ scene }: { scene: Scene }) {
   const beats: StageBeat[] = useMemo(() => {
     // v0.9: the moment. They say their line after the hellos; once the player reacts, both do.
     if (event && picked) {
-      const how = landing(event, picked.react);
+      const how = landing(event, picked.react, scene.with);
       return [
         { at: 0, me: ['stand', 'happy'], them: event.them, look: true },
         { at: 0.2, me: REACTIONS[picked.react].me },
@@ -55,7 +55,7 @@ export function HangoutScene({ scene }: { scene: Scene }) {
     if (event) return [...stage.beats, { at: stage.beats[stage.beats.length - 1].at, them: event.them, me: ['weight_shift', event.low ? 'calm' : 'happy'], look: true }];
     const hold = moment === 'hangout' ? SPOT_HOLD[scene.spot] : undefined;
     return hold ? [...stage.beats, { at: stage.beats[stage.beats.length - 1].at, them: hold }] : stage.beats;
-  }, [stage, moment, scene.spot, event, picked]);
+  }, [stage, moment, scene.spot, scene.with, event, picked]);
   const who = findCreator(scene.with)?.handle ?? scene.with;
   return (
     <div className="hbox">

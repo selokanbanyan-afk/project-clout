@@ -49,6 +49,10 @@ button.fz-row__main:hover b { color: var(--link); text-decoration: underline; te
 
 /* Blocks of detail */
 .fz-block { display: grid; gap: 8px; padding: 12px; border-radius: var(--round); background: var(--card); box-shadow: var(--edge1); font-size: 13px; } .fz-block h3 { font-size: 14px; } .fz-stats { display: flex; flex-wrap: wrap; gap: 14px; }
+.fz-who h3 { display: flex; align-items: center; gap: 6px; }
+.fz-who ul { display: flex; flex-wrap: wrap; gap: 6px; margin: 0; padding: 0; list-style: none; }
+.fz-who li { display: inline-flex; align-items: center; gap: 5px; padding: 4px 10px; border-radius: 999px; background: var(--surface2); }
+.fz-who li.is-up b { color: var(--color-gain); } .fz-who li.is-down b { color: var(--color-loss); }
 .fz-facts li { display: flex; justify-content: space-between; gap: 12px; padding: 7px 0; } .fz-facts li + li { box-shadow: inset 0 1.5px 0 var(--line); } .fz-facts .is-up { color: var(--gain); } .fz-facts .is-down { color: var(--loss); } .fz-comments { display: grid; gap: 8px; }
 .fz-note { padding: 2px 8px !important; font-size: 12px; text-align: center; color: var(--mu); } .fz-block .fz-note { padding: 0 !important; text-align: left; display: flex; gap: 6px; align-items: center; } .fz-quote { padding: 10px 14px !important; border-radius: 4px 14px 14px 14px; background: var(--surface2); }
 .fz-empty { display: grid; justify-items: center; gap: 8px; padding: 28px 20px; border-radius: var(--round); background: var(--card); box-shadow: var(--edge1); text-align: center; font-size: 13px; } .fz-empty > span { color: var(--mu); } .fz-bondview { display: grid; gap: 10px; }

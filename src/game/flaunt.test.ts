@@ -2,6 +2,7 @@
 
 import { BOND_SET } from '../config/socialConfig';
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import { lean } from './personality';
 import { COLLAB, LIKE_BACK, MISSED_OFFER } from '../config/flauntConfig';
 import { continueAfterResult, continueAfterCelebration, goToSleep, moderateAutomatically, startAction, startNextDay, chooseEventOption, continueAfterEvent } from './commands';
 import { RIVAL, afterActionFeed, creatorFollowers, likeBacks, morningFeed } from './feed';
@@ -132,11 +133,11 @@ describe('rapport and like-backs (SD 2.9)', () => {
 describe('collab requests (SD 2.9; decided Dec 14)', () => {
   it('Mutual 30%, Friend 10%; Heat and haters raise it; Danger or a warzone make it impossible', () => {
     setState((s) => ({ ...s, social: { ...s.social, follows: [['me', 'june'], ['june', 'me']], bonds: { june: { score: 5, history: [] }, priya: { score: 15, history: [] } } }, player: { ...s.player, fans: 9_000, haters: 2_000 } }));
-    expect(collabOdds(S(), 'june').decline).toBeCloseTo(COLLAB.declineMutual);
-    expect(collabOdds(S(), 'priya').decline).toBeCloseTo(COLLAB.declineFriend);
+    expect(collabOdds(S(), 'june').decline).toBeCloseTo(COLLAB.declineMutual / lean('june', 'collab'));
+    expect(collabOdds(S(), 'priya').decline).toBeCloseTo(COLLAB.declineFriend / lean('priya', 'collab'));
     expect(collabOdds(S(), 'lena').allowed).toBe(false);
     updateState((s) => ({ ...s, player: { ...s.player, trouble: { Outrage: 60, Legal: 0, Obsession: 0, Burnout: 0 } } }));
-    expect(collabOdds(S(), 'june').decline).toBeCloseTo(COLLAB.declineMutual + COLLAB.heatAdds.Hot);
+    expect(collabOdds(S(), 'june').decline).toBeCloseTo(COLLAB.declineMutual / lean('june', 'collab') + COLLAB.heatAdds.Hot);
     // S-D6: in Danger Heat the player may ask, but everyone says no, in the Inbox.
     updateState((s) => ({ ...s, player: { ...s.player, trouble: { Outrage: 80, Legal: 0, Obsession: 0, Burnout: 0 } } }));
     expect(collabOdds(S(), 'priya').decline).toBe(1);

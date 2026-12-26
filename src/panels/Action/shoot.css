@@ -203,7 +203,7 @@
 /* Hangouts: what you know about them (v0.9, ADR-080). */
 .hang-bar { flex-wrap: wrap; }
 .hang-knows { display: inline-flex; flex-wrap: wrap; gap: var(--space-1) var(--space-3); margin-right: auto; font-size: var(--font-size-small); }
-.hang-knows > span { display: inline-flex; align-items: center; gap: 4px; }
+.hang-knows > :is(span, b) { display: inline-flex; align-items: center; gap: 4px; }
 
 /* ═══ ADR-088 · The composer fits its window on phones and upright tablets ═══
    Nothing hides under CREATE: the tools, the open tray and CREATE keep their size, and the picture takes

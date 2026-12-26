@@ -21,7 +21,10 @@ import { favourOf } from '../../game/favours';
 import { requestCollab } from '../../game/flaunt';
 import { askOfficial, breakUp, goPublic, hangoutDecline, officialOdds, romanceOf } from '../../game/hangouts';
 import { requestFollowBack } from '../../game/network';
+import { personalityOf, standsOut } from '../../game/personality';
+import { LEANS } from '../../data/personalities';
 import { getArchetype, getTier } from '../../game/selectors';
+import { levelAtLeast } from '../../game/hangouts';
 import { ME } from '../../game/social';
 import { creatorsInNiche, followList, myCounts, peopleYouMayKnow, profileOf, relationshipOf, searchKnown } from '../../game/socialView';
 import { BondBar, bondTone } from './socialBits';
@@ -162,6 +165,8 @@ function Bond({ id }: { id: string }) {
   const r = relationshipOf(state, id);
   const rom = romanceOf(state);
   const official = officialOdds(state, id);
+  // ADR-090: who they are shows once the two of you have met properly.
+  const who = r.role || levelAtLeast(r.score, 'Acquainted') ? personalityOf(id) : undefined;
   return (
     <div className="fz-bondview">
       <section className="fz-block"><h3>{r.level}</h3><BondBar score={r.score} /><p>{r.next}</p>{r.stance && <p><b>{r.stance[0].toUpperCase() + r.stance.slice(1)}</b> · {r.stanceLine}</p>}</section>
@@ -172,6 +177,11 @@ function Bond({ id }: { id: string }) {
         </div>
       ) : rom.sparks[id] !== undefined && (
         <div className="fz-list"><Row pic={<Badge icon="heart" />} title="Ask to be official" sub={official.allowed ? ODDS_WORDS[oddsOf(official.decline)] : official.why} end={official.allowed ? <Act kind="main" onClick={() => askOfficial(id)}>Ask</Act> : <span className="fz-state">Not yet</span>} /></div>
+      )}
+      {who && (
+        <section className="fz-block fz-who"><h3><Icon name={who.icon} size={20} />{who.id}</h3><p>{who.line}</p>
+          <ul>{standsOut(id).map((x) => <li key={x.id} className={x.good ? 'is-up' : 'is-down'} title={`${LEANS[x.id].name}: ${x.up ? 'more' : 'less'} than most`}><Icon name={LEANS[x.id].icon} size={16} />{LEANS[x.id].name}<b>{x.up ? '▲' : '▼'}</b><span className="visually-hidden">{x.up ? 'more than most' : 'less than most'}</span></li>)}</ul>
+        </section>
       )}
       <section className="fz-block"><h3>Right now</h3><p className="fz-quote">{r.rightNow}</p></section>
       <section className="fz-block"><h3>Shared history</h3>

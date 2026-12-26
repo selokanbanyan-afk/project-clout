@@ -22,6 +22,8 @@ import { FIRST_DAYS } from '../config/contentConfig';
 import { DAY_SLOTS, REPUTATION_BANDS } from '../config/gameConfig';
 import { BFF_FIRST_POST, BFF_POST_EVERY, BOND_LEVELS, HANGOUT, ROMANCE, type BondLevel } from '../config/socialConfig';
 import { findCreator } from '../data/creators';
+import { PERSONALITY_OF } from '../data/personalities';
+import { lean, voice } from './personality';
 import { HANGOUT_MOMENTS, REACTIONS, findMoment, landing, type HangoutMomentDef } from '../data/hangoutMoments';
 import { HANGOUT_SPOTS, findSpot, type HangoutSpot } from '../data/hangouts';
 import {
@@ -51,7 +53,7 @@ function withRomance(state: GameState, change: Partial<Romance>): GameState {
   return { ...state, social: { ...state.social, romance: { ...romanceOf(state), ...change } } };
 }
 
-function levelAtLeast(score: number, need: BondLevel): boolean {
+export function levelAtLeast(score: number, need: BondLevel): boolean {
   const min = BOND_LEVELS.find((l) => l.name === need)?.min ?? 0;
   return score >= min;
 }
@@ -95,13 +97,13 @@ export function hangoutDecline(state: GameState, id: string): number {
   if (roleOf(state, id) === 'bestFriend' || r.partner === id || bookedWith(state, id)) return 0;
   const band = getHeatBand(state.player);
   if (band === 'Danger') return 1;
-  return Math.min(1, HANGOUT.declineByLevel[bondLevel(bondScore(state, id))] + (band === 'Hot' ? HANGOUT.hotAdds : 0));
+  return Math.min(1, HANGOUT.declineByLevel[bondLevel(bondScore(state, id))] / lean(id, 'hangout') + (band === 'Hot' ? HANGOUT.hotAdds : 0));
 }
 
 /** They said no (the player keeps the slot): a message instead. */
 export function hangoutRefused(state: GameState, id: string): GameState {
   const danger = getHeatBand(state.player) === 'Danger';
-  return sendMessage({ ...state, social: { ...state.social, hungOut: { ...(state.social.hungOut ?? {}), [id]: state.player.day } } }, id, 'hangoutNo', danger ? HANGOUT_NO_DANGER : HANGOUT_NO);
+  return sendMessage({ ...state, social: { ...state.social, hungOut: { ...(state.social.hungOut ?? {}), [id]: state.player.day } } }, id, 'hangoutNo', danger ? voice(id, 'noisy', HANGOUT_NO_DANGER) : voice(id, 'hangoutNo', HANGOUT_NO));
 }
 
 /**
@@ -127,10 +129,10 @@ export function hangoutOutcome(state: GameState, spot: HangoutSpot, options: Com
   // v0.9: something happens on the way (a date with the partner has its ending instead).
   const endings = date && r.partner === who ? true : undefined;
   const moment = endings ? undefined : pickMoment(state, who, spot.id);
-  if (moment) next = { ...next, social: { ...next.social, shared: { ...(next.social.shared ?? {}), [moment.id]: day } } };
+  if (moment) next = { ...next, social: { ...next.social, shared: { ...(next.social.shared ?? {}), [seenKey(moment, who)]: day } } };
   if (date) next = withRomance(next, { dates: { ...r.dates, [who]: (r.dates[who] ?? 0) + 1 } });
   // A spark (seeded): after a hangout that wasn't already a date, with someone who can spark.
-  if (!date && canSpark(next, who) && rollFor(day, who, 21) < ROMANCE.sparkChance) next = sendMessage(next, who, 'spark', SPARK);
+  if (!date && canSpark(next, who) && rollFor(day, who, 21) < ROMANCE.sparkChance * lean(who, 'spark')) next = sendMessage(next, who, 'spark', voice(who, 'spark', SPARK));
   return {
     state: next,
     change: { money: -spot.cost, heat: spot.burnout + (date ? ROMANCE.dateBurnout : 0), trouble: 'Burnout' },
@@ -138,15 +140,20 @@ export function hangoutOutcome(state: GameState, spot: HangoutSpot, options: Com
   };
 }
 
+/** A lead's own moment is seen once; one from the pool (ADR-090) once for each person. */
+const seenKey = (m: HangoutMomentDef, who: string) => (m.who ? m.id : `${m.id}:${who}`);
+
 /**
  * The moment this hangout has (v0.9, ADR-080): one of theirs that fits the place and hasn't played lately; new ones
  * first, in the order they are written. A bad day (`low`) is only shared with a Friend. None left = a plain hangout.
  */
 export function pickMoment(state: GameState, who: string, spotId: string): HangoutMomentDef | undefined {
   const seen = state.social.shared ?? {};
-  const fits = HANGOUT_MOMENTS.filter((m) => m.who === who && (!m.spots || m.spots.includes(spotId)) && (!m.low || levelAtLeast(bondScore(state, who), 'Friend')));
-  return fits.find((m) => seen[m.id] === undefined)
-    ?? fits.filter((m) => state.player.day - seen[m.id] >= HANGOUT.momentAgainDays).sort((a, b) => seen[a.id] - seen[b.id])[0];
+  const own = HANGOUT_MOMENTS.some((m) => m.who === who);
+  const fits = HANGOUT_MOMENTS.filter((m) => (own ? m.who === who : m.kind !== undefined && m.kind === PERSONALITY_OF[who]) && (!m.spots || m.spots.includes(spotId)) && (!m.low || levelAtLeast(bondScore(state, who), 'Friend')));
+  const at = (m: HangoutMomentDef) => seen[seenKey(m, who)];
+  return fits.find((m) => at(m) === undefined)
+    ?? fits.filter((m) => state.player.day - at(m) >= HANGOUT.momentAgainDays).sort((a, b) => at(a) - at(b))[0];
 }
 
 /** Whether a hangout still waits for the player: a reaction, or a date's ending. */
@@ -162,7 +169,7 @@ export function reactToMoment(index: number): void {
     const moment = findMoment(h?.moment);
     const choice = moment?.choices[index];
     if (!h || !moment || !choice || h.pick !== undefined) return state;
-    const how = landing(moment, choice.react);
+    const how = landing(moment, choice.react, h.with);
     let next = addBond(state, h.with, HANGOUT.moment[how], REACTIONS[choice.react].memory);
     // A bad day says nothing about what they usually like.
     if (!moment.low && how !== 'ok') {
@@ -224,10 +231,10 @@ export function askOfficial(id: string): void {
     if (!odds.allowed) return { ...state, toast: odds.why ?? '' };
     const r = romanceOf(state);
     let next = withRomance(state, { askedOn: { ...(r.askedOn ?? {}), [id]: state.player.day } });
-    if (Math.random() < odds.decline) return { ...sendMessage(next, id, 'officialNo', OFFICIAL_NO), toast: `${handle(id)} answered in your Inbox.` };
+    if (Math.random() < odds.decline) return { ...sendMessage(next, id, 'officialNo', voice(id, 'officialNo', OFFICIAL_NO)), toast: `${handle(id)} answered in your Inbox.` };
     next = withRomance(next, { partner: id, since: state.player.day, public: false });
     next = addBond(next, id, 2, 'You made it official');
-    return { ...sendMessage(next, id, 'officialYes', OFFICIAL_YES), toast: `You and ${handle(id)} are together 💞` };
+    return { ...sendMessage(next, id, 'officialYes', voice(id, 'officialYes', OFFICIAL_YES)), toast: `You and ${handle(id)} are together 💞` };
   });
 }
 
@@ -322,7 +329,7 @@ export function morningSocial(state: GameState): GameState {
   // One invite at most a day, from a Friend or closer (not the partner's job to ask; they can, too).
   const friends = hangoutPeople(next).filter((id) => id !== bf && levelAtLeast(bondScore(next, id), 'Friend') && knowsYou(next, id) && !(next.social.booked ?? []).some((b) => b.who === id));
   for (const id of friends) {
-    if (rollFor(day, id, 31) < HANGOUT.inviteChance) {
+    if (rollFor(day, id, 31) < HANGOUT.inviteChance * lean(id, 'invite')) {
       const spot = HANGOUT_SPOTS[Math.floor(rollFor(day, id, 32) * 3)];
       next = inviteMessage(next, id, spot, day + 1);
       break;
@@ -344,7 +351,7 @@ export function bffPost(state: GameState, bf = bestFriendPerson(state).id): Game
 }
 
 function inviteMessage(state: GameState, id: string, spot: HangoutSpot, forDay: number, text?: string): GameState {
-  const lines = text ? [text] : INVITE.map((l) => l.replace('{spot}', spot.name.toLowerCase()));
+  const lines = text ? [text] : voice(id, 'invite', INVITE).map((l) => l.replace('{spot}', spot.name.toLowerCase()));
   const sent = sendMessage(state, id, 'invite', lines, `${spot.id}@${forDay}`);
   return sent;
 }
@@ -405,7 +412,7 @@ export function nightSocial(state: GameState): GameState {
   for (const b of missed) {
     const spot = findSpot(b.spot);
     next = addBond(next, b.who, HANGOUT.missedBond, 'You missed a hangout');
-    next = sendMessage(next, b.who, 'missed', MISSED.map((l) => l.replace('{spot}', (spot?.name ?? 'there').toLowerCase())));
+    next = sendMessage(next, b.who, 'missed', voice(b.who, 'missed', MISSED).map((l) => l.replace('{spot}', (spot?.name ?? 'there').toLowerCase())));
   }
   next = { ...next, social: { ...next.social, booked: (next.social.booked ?? []).filter((b) => b.day > day) } };
 
