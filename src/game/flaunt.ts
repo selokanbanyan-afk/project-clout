@@ -68,7 +68,7 @@ export function collabOdds(state: GameState, creatorId: string): { allowed: bool
   const creator = findCreator(creatorId);
   const points = bondScore(state, creatorId);
   if (!creator) return { allowed: false, decline: 1, reason: tx('Unknown creator', 'Kreator nggak dikenal') };
-  if (!hasReachedTier(state.player, 'Rising')) return { allowed: false, decline: 1, reason: tx('Collabs unlock at Rising', 'Collab terbuka di Naik Daun'), lock: tx('Needs Rising', 'Butuh Naik Daun') };
+  if (!hasReachedTier(state.player, 'Rising')) return { allowed: false, decline: 1, reason: tx('Collabs unlock at Rising', 'Collab terbuka di Rising'), lock: tx('Needs Rising', 'Butuh Rising') };
   // M11 S2 (brief): ask a mutual follow or a Friend.
   const friend = points >= BOND_SET.collab;
   if (!friend && !isMutual(state, creatorId)) return { allowed: false, decline: 1, reason: tx('Needs Mutual or Friend', 'Butuh Mutual atau Teman'), lock: tx('Needs Mutual or Friend', 'Butuh Mutual atau Teman') };

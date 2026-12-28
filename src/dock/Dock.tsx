@@ -16,6 +16,8 @@ export type DockItem = {
   label: string;
   icon: IconName;
   badge?: number;
+  /** v0.9 (ADR-104): something new there today, without a count (the Map's town find). */
+  dot?: boolean;
 };
 
 type DockProps = {
@@ -37,7 +39,7 @@ export function Dock({ items, activeKey, onSelect }: DockProps) {
           <button key={item.key} type="button" className={`navi ${active ? 'on' : ''}`} data-tut={`nav.${item.key}`} aria-current={active ? 'page' : undefined} onClick={() => onSelect(item.key)}>
             <Icon name={item.icon} size={32} />
             <span>{item.label}</span>
-            {item.badge ? <span className="cnt" aria-label={`${item.badge} ${tx('new', 'baru')}`}>{item.badge > 9 ? '9+' : item.badge}</span> : null}
+            {item.badge ? <span className="cnt" aria-label={`${item.badge} ${tx('new', 'baru')}`}>{item.badge > 9 ? '9+' : item.badge}</span> : item.dot ? <span className="cnt" aria-label={tx('Something new today', 'Ada yang baru hari ini')}>!</span> : null}
           </button>
         );
       })}

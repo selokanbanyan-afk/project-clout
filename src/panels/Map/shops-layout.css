@@ -51,9 +51,9 @@
   .ct-shops .cs-auto { --cell: 96px; }
   /* The Van's tabs go on their own row under the title. */
   .ct-shops .cs-hd:has(.cs-seg) { height: auto; flex-wrap: wrap; padding: 6px 10px; row-gap: 6px; }
+  .ct-shops .cs-reveal .cs-rp { height: 34cqh; }
   .ct-shops .cs-hd .cs-seg { order: 5; width: 100%; overflow-x: auto; }
   .ct-shops .cs-hd .cs-seg button { flex: 1 0 auto; padding-inline: 10px; }
-  .ct-shops .cs-twins { left: 46%; max-width: 52%; }
 }
 
 /* Equipment Store: four lines of eight tiers and the sets, sharing the height. */
@@ -96,12 +96,35 @@
 .ct-shops .cs-facts > .cs-fact > .cs-row { gap: 4px; }
 
 /* ── Yin and Yang Van (stage 3) ─────────────────────────────── */
-.ct-shops .cs-twins { left: 52%; top: 12px; max-width: 44%; }
-.ct-shops .cs-twins p { margin: 0; font-size: 13px; line-height: 1.3; }
-.ct-shops .cs-twins .cs-who { position: static; display: inline-block; margin-bottom: 5px; box-shadow: none; }
+/* What the twins say: the same bubble as Brian's tutorial (story.css .tl-tip), a face and its words, under the picture. */
+.ct-shops .cs-twins { flex: none; display: flex; align-items: center; gap: 8px; margin: 10px 12px 0; padding: 8px 12px 8px 8px; border-radius: 16px; background: var(--card); color: var(--ink); box-shadow: 0 0 0 1.5px var(--color-action); font-size: 13.5px; line-height: 1.35; }
+.ct-shops .cs-twins p { margin: 0; font-weight: 600; min-width: 0; overflow-wrap: anywhere; }
+.ct-shops .cs-twins p b { display: block; font-size: 12.5px; color: var(--mu); }
+.ct-shops .cs-twins__face { flex: none; width: 44px; height: 44px; border-radius: 50%; background: var(--surface2); display: grid; place-items: center; overflow: hidden; }
+.ct-shops .cs-twins__face img.pet-pic { width: 74px; max-width: none; margin: -14px 0 0 -15px; justify-self: start; height: auto; image-rendering: pixelated; }
+/* How boxes work: four steps that light up one after the other. */
+.ct-shops .cs-steps { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(132px, 1fr)); gap: 8px; }
+.ct-shops .cs-steps li { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 2px 8px; padding: 8px 10px; border-radius: 14px; background: var(--card); box-shadow: inset 0 0 0 1.5px var(--line); font-size: 12.5px; line-height: 1.3; align-content: start; animation: cs-step 8s calc(var(--n) * 2s) infinite; }
+.ct-shops .cs-steps li span { grid-column: 1 / -1; color: var(--mu); overflow-wrap: anywhere; }
+@keyframes cs-step { 0%, 24% { box-shadow: inset 0 0 0 2.5px var(--color-action); } 30%, 100% { box-shadow: inset 0 0 0 1.5px var(--line); } }
+.ct-shops .cs-odds { flex-wrap: wrap; }
+/* Opening: the box trembles, light in the find's colour grows behind it, then it bursts. */
+.ct-shops .cs-shake { position: relative; display: grid; place-items: center; animation: cs-build var(--open-ms, 1900ms) ease-in both; }
+.ct-shops .cs-shake img { position: relative; width: min(70cqw, 420px); height: auto; max-height: 46cqh; object-fit: contain; }
+.ct-shops .cs-glow { position: absolute; width: 130%; aspect-ratio: 1; border-radius: 50%; background: radial-gradient(closest-side, #fff, var(--rc, #fff) 34%, transparent); animation: cs-glow var(--open-ms, 1900ms) ease-in both; }
+@keyframes cs-build { 0%, 55% { scale: .92; } 88% { scale: 1.06; } 100% { scale: 1.16; } }
+@keyframes cs-glow { 0%, 35% { opacity: 0; scale: .3; } 80% { opacity: .75; scale: .9; } 100% { opacity: 1; scale: 1.5; } }
+.ct-shops .cs-opening { text-align: center; }
+.ct-shops .cs-reveal { animation: cs-found .45s cubic-bezier(.2, 1.4, .4, 1) both; }
+.ct-shops .cs-reveal .cs-rp { animation: cs-found .6s .1s cubic-bezier(.2, 1.5, .4, 1) both; }
+@keyframes cs-found { from { opacity: 0; scale: .7; } to { opacity: 1; scale: 1; } }
+.ct-shops .cs-tokens { width: min(100%, 320px); display: grid; gap: 6px; padding: 8px 12px; border-radius: 14px; background: var(--surface2); text-align: left; }
+html:is([data-motion="reduced"], [data-motion="off"]) .ct-shops :is(.cs-steps li, .cs-shake, .cs-glow, .cs-reveal, .cs-reveal .cs-rp) { animation: none; }
+html:is([data-motion="reduced"], [data-motion="off"]) .ct-shops .cs-glow { opacity: .5; }
 .ct-shops .cs-m-epic { background: var(--glass), var(--color-rarity-epic); }
 .ct-shops .cs-m-leg { background: var(--glass), var(--color-rarity-legendary); }
 .ct-shops .cs-kept { gap: 8px; padding: 6px 10px; border-radius: 12px; background: var(--surface2); }
+.ct-shops .cs-kept .cs-gel { flex: none; height: 40px; font-size: 15px; }
 .ct-shops .cs-catch { font-size: 12.5px; color: var(--ink); opacity: .75; font-style: italic; }
 .ct-shops .cs-onsale { background: var(--color-rarity-rare); color: var(--ink); }
 .ct-shops .cs-showcase-sm { flex: 1; display: flex; align-items: center; justify-content: center; min-height: 90px; }
@@ -149,7 +172,7 @@
 .ct-shops .cs-vbox .cs-vname > .cs-num { font-size: 12px; }
 /* A window that scrolls as a whole keeps its padding on the right too (cards no longer touch the edge). */
 .ct-shops .cs-win > .cs-body.cs-scr { margin-right: 0; padding-right: 14px; }
-.ct-shops .cs-vbox .cs-vtags { flex-wrap: nowrap; overflow: hidden; }
+.ct-shops .cs-vbox .cs-vtags { flex-wrap: wrap; }
 .ct-shops .cs-vbox .cs-vtags .cs-rar { flex: none; }
 
 /* The details under a stage fill the rest of the window, with the buttons at the bottom. */
@@ -286,3 +309,9 @@
   .ct-shops .cs-ft > .cs-sp { display: none; }
 }
 @container app (max-height: 480px) and (orientation: landscape) { .ct-shops .cs-ft:has(> .cs-sp) { flex-wrap: wrap; row-gap: 1px; } .ct-shops .cs-ft > .cs-sp { display: none; } }
+
+/* ADR-104: Indonesian words are longer: labels and rarity tags wrap inside their card instead of running out of it. */
+.ct-shops .cs-vtags { row-gap: 4px; }
+.ct-shops .cs-left .cs-stage:has(+ .cs-twins) { max-height: 40%; }
+.ct-shops .cs-gearrow .cs-pr { letter-spacing: -.04em; font-size: clamp(9.5px, .78cqw, 11.5px); }
+.ct-shops .cs-slotfact .cs-row { flex-wrap: wrap; }

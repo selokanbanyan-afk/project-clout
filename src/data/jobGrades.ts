@@ -39,12 +39,12 @@ export const JOB_GRADES: Record<string, [JobGrade, JobGrade]> = {
     { name: tx('Private styling', 'Styling pribadi'), description: tx('One client, eleven racks, no photos allowed.', 'Satu klien, sebelas gantungan baju, dilarang foto.'), scene: 'shopping-mall' },
   ],
   'charity-drive': [
-    { name: tx('Charity drive host', 'Pembawa acara amal'), description: tx('Beloved only. You bring the crowd, and still stack the boxes.', 'Khusus Disayang. Kamu bawa massa, dan tetap menumpuk kardus.'), scene: 'city-park' },
-    { name: tx('Charity gala host', 'Pembawa acara gala amal'), description: tx('Beloved only. The boxes are nicer here.', 'Khusus Disayang. Kardus di sini lebih bagus.'), scene: 'hotel-lobby' },
+    { name: tx('Charity drive host', 'Pembawa acara amal'), description: tx('Beloved only. You bring the crowd, and still stack the boxes.', 'Khusus Beloved. Kamu bawa massa, dan tetap menumpuk kardus.'), scene: 'city-park' },
+    { name: tx('Charity gala host', 'Pembawa acara gala amal'), description: tx('Beloved only. The boxes are nicer here.', 'Khusus Beloved. Kardus di sini lebih bagus.'), scene: 'hotel-lobby' },
   ],
   'flyer-promo': [
-    { name: tx('Sketchy app launch', 'Peluncuran aplikasi mencurigakan'), description: tx('Controversial or worse. The app is still "totally legit".', 'Kontroversial ke bawah. Aplikasinya masih "resmi kok, sumpah".'), scene: 'night-market' },
-    { name: tx('Shady brand launch', 'Peluncuran brand abal-abal'), description: tx('Controversial or worse. The contract is one page. It\'s blank.', 'Kontroversial ke bawah. Kontraknya selembar. Kosong.'), scene: 'rooftop' },
+    { name: tx('Sketchy app launch', 'Peluncuran aplikasi mencurigakan'), description: tx('Controversial or worse. The app is still "totally legit".', 'Controversial ke bawah. Aplikasinya masih "resmi kok, sumpah".'), scene: 'night-market' },
+    { name: tx('Shady brand launch', 'Peluncuran brand abal-abal'), description: tx('Controversial or worse. The contract is one page. It\'s blank.', 'Controversial ke bawah. Kontraknya selembar. Kosong.'), scene: 'rooftop' },
   ],
   'open-mic': [
     { name: tx('Comedy club set', 'Tampil di klub komedi'), description: tx('Your name is on the poster, spelled nearly right.', 'Namamu ada di poster, ejaannya hampir benar.'), scene: 'rooftop' },

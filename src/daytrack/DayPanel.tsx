@@ -34,6 +34,8 @@ import { findTrend } from '../data/trends';
 import { commentsToModerate, goToSleep, moderateAutomatically, moderateManually, skipTonightsModeration } from '../game/commands';
 import { goalReward, useGoalDone } from '../components/GoalPop';
 import { openGoals } from '../game/progress';
+import { townFind } from '../game/townFinds';
+import { STORE_NAMES } from '../panels/Map/MapPanel';
 import { savingFor } from '../game/saving';
 import { GoalBar } from '../components/GoalBar';
 import { FIRST_DAYS } from '../config/contentConfig';
@@ -44,6 +46,7 @@ import { tutorialActive } from '../game/tutorial';
 import { findCreator } from '../data/creators';
 import { findPerson } from '../data/people';
 import { findSpot } from '../data/hangouts';
+import { openQuest, questTask } from '../game/quests';
 import { FAVOURS } from '../data/favours';
 import { coverFriend, favourGot } from '../game/favours';
 import '../components/SlotChips.css';
@@ -67,6 +70,8 @@ function slotView(state: GameState, index: number): { note: string; status: Stat
   const slot = DAY_SLOTS[index];
   const entry = state.day.log.find((e) => e.slots.includes(slot));
   if (entry) return { note: jobTitle(entry.actionId, getTier(state.player), actionName(entry.actionId)), status: 'done' };
+  const taken = state.day.takenBy?.[slot];
+  if (taken) return { note: taken, status: 'done' };
   const current = index === state.day.slotIndex;
   const past = index < state.day.slotIndex;
   if (index === NIGHT_INDEX) {
@@ -168,6 +173,8 @@ export function DayPanel({ onNextAction, onOpen }: { onNextAction: () => void; o
   const tier = tierProgress(player);
   const openSpecials = SPECIALS.filter((sp) => specials.includes(sp.id));
   const deals = dealsToDeliver(state);
+  const quest = openQuest(state);
+  const find = townFind(state);
   const offers = offersOpen(state);
   const plans = left > 0 && !tutorialActive(state) ? (state.social.booked ?? []).filter((b) => b.day === player.day) : [];
   const news = newsOpen(state);
@@ -267,8 +274,20 @@ export function DayPanel({ onNextAction, onOpen }: { onNextAction: () => void; o
             <span className="mu">{tx('Action → Content', 'Action → Konten')}</span>
           </Note>
         ))}
+        {/* v0.9 (ADR-104): something waiting in town today. */}
+        {!newsUp && find && !tutorialActive(state) && (
+          <Note key={find.id} late={late} index={n++} icon="map" cap={tx('Today in town', 'Hari ini di kota')} title={STORE_NAMES[find.at]} onClick={() => onOpen({ id: 'map' })}>
+            <span className="mu">{find.there}</span>
+          </Note>
+        )}
+        {/* v0.9 (ADR-104): a creator's request the player said yes to. */}
+        {quest?.accepted && (
+          <Note key={quest.request.id} late={late} index={n++} tone="alert" icon="trophy" cap={tx(`Quest for ${findPerson(quest.request.who)?.name ?? quest.request.who} · by day ${quest.until}`, `Quest buat ${findPerson(quest.request.who)?.name ?? quest.request.who} · sampai hari ${quest.until}`)} title={questTask(quest.request)} onClick={() => onOpen({ id: 'action', tab: quest.request.need.job ? 'jobs' : 'content' })}>
+            <span className="mu">+{formatMoney(quest.pay)}</span>
+          </Note>
+        )}
         {deals.length > 0 && (
-          <Note late={late} index={n++} tone="alert" icon="mail" cap={tx('Brand deal to deliver', 'Utang post ke brand')} title={findBrand(deals[0].brandId)?.name ?? 'Brand deal'} onClick={() => onOpen({ id: 'flaunt', tab: 'offers' })}>
+          <Note late={late} index={n++} tone="alert" icon="mail" cap={tx('Quest: post for a brand', 'Quest: post buat brand')} title={findBrand(deals[0].brandId)?.name ?? 'Brand deal'} onClick={() => onOpen({ id: 'flaunt', tab: 'offers' })}>
             <span className="mu">{(() => { const e = state.flaunt.offers[deals[0].id]; return e?.dueDay ? tx(`Due by day ${e.dueDay}`, `Paling lambat hari ${e.dueDay}`) : term(deals[0].type); })()}{deals.length > 1 ? ` · ${tx(`and ${deals.length - 1} more`, `dan ${deals.length - 1} lagi`)}` : ''}</span>
           </Note>
         )}

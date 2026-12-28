@@ -33,6 +33,16 @@ export const FIRST_TIMES = {
       { at: 'slot.now', icon: 'dice', text: tx('Night: posts are a gamble. About half do badly and half do very well.', 'Malam: posting itu judi. Kira-kira separuh jeblok, separuh meledak.') },
     ],
   },
+  adContract: {
+    title: tx('Ad contracts', 'Kontrak iklan'),
+    at: 'special.contract',
+    what: tx('You have 1K followers, so sponsors want you now. Sign with one and every post you make earns extra money.', 'Followers-mu sudah 1K, jadi sponsor mulai tertarik. Tanda tangan dengan satu sponsor, dan tiap post-mu dapat uang tambahan.'),
+    how: [
+      { at: 'special.contract', icon: 'slot', text: tx('Signing takes one slot. The contract then runs for 10 days.', 'Tanda tangannya makan satu slot. Kontraknya jalan 10 hari.') },
+      { at: 'special.contract', icon: 'money', text: tx('Pick one of three sponsors. Each one pays in a different way.', 'Pilih satu dari tiga sponsor. Cara bayarnya beda-beda.') },
+      { at: 'special.contract', icon: 'calendar', text: tx('When it ends, come back here and sign a new one.', 'Kalau sudah habis, balik ke sini dan tanda tangan yang baru.') },
+    ],
+  },
   hangouts: {
     title: tx('Hangouts', 'Nongkrong'),
     at: 'hang.people',
@@ -78,7 +88,7 @@ export const FIRST_TIMES = {
     at: 'special.card',
     what: tx('Something that happened to you opened a one-off action. It pays more than a normal post or job.', 'Sesuatu yang kamu alami membuka aksi sekali pakai. Hasilnya lebih besar dari post atau kerjaan biasa.'),
     how: [
-      { at: 'special.card', icon: 'slot', text: tx('It uses slots like everything else, and it always has a mini-game.', 'Tetap makan slot seperti yang lain, dan selalu ada mini-game-nya.') },
+      { at: 'special.card', icon: 'slot', text: tx('It uses slots like everything else, and most of them have a mini-game.', 'Tetap makan slot seperti yang lain, dan kebanyakan ada mini-game-nya.') },
       { at: 'action.tab.special', icon: 'star', text: tx('Once you\'ve done it, it\'s gone until something opens it again.', 'Setelah dilakukan, aksinya hilang sampai ada yang membukanya lagi.') },
     ],
   },
@@ -144,6 +154,7 @@ export const FIRST_TIMES = {
     what: tx('Yin and Yang, two cats, sell boxes from their van. You don\'t know what is inside until you open one.', 'Yin dan Yang, dua kucing, jualan kotak dari van mereka. Isinya baru ketahuan setelah dibuka.'),
     how: [
       { at: 'store.items', icon: 'box', text: tx('Boxes hold clothes, furniture and things for pets, from common to very rare.', 'Isinya baju, furnitur, dan barang peliharaan, dari yang umum sampai yang langka banget.') },
+      { at: 'store.steps', icon: 'slot', text: tx('These four steps stay here, so you can read them again.', 'Empat langkah ini selalu ada di sini, jadi bisa kamu baca lagi.') },
       { at: 'store.tokens', icon: 'star', text: tx('If you already have the item, you get tokens. Tokens also come from goals.', 'Kalau barangnya sudah kamu punya, kamu dapat token. Token juga datang dari target.') },
       { at: 'store.look', icon: 'play', text: tx('Keep a box closed and you can open it in an Unboxing video.', 'Jangan dibuka dulu, dan kamu bisa membukanya di video Unboxing.') },
     ],

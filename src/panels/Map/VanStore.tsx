@@ -27,7 +27,7 @@ import { useUiSettings } from '../../app/uiSettings';
 import { PetPic } from '../../character/PetPic';
 import { Icon } from '../../components/Icon';
 import { kitWardrobe } from '../../data/character';
-import { TWINS, VAN_SPECIALS } from '../../data/van';
+import { BOX_STEPS, TWINS, TWIN_SAYS, VAN_SPECIALS } from '../../data/van';
 import { VAN_POOL, type VanGroup, type VanPoolItem, type VanRarity } from '../../data/vanPool.js';
 import { SHOP_PICTURES } from '../../data/shopPictures.js';
 import { buyBox, buyVanSpecial, clearLastPull, keptBoxes, openBox, PET_ACCESSORIES_MAX, swapForFind, togglePetAccessory, vanOpen, wearPetSkin } from '../../game/shopping';
@@ -63,6 +63,8 @@ export function VanStore({ onBack }: { onBack: () => void }) {
   const openNow = (id: string) => {
     if (opening?.phase === 'shake') return;
     openBox(id);
+    // On a phone the page scrolls: the opening plays at its top, so go there first.
+    document.querySelector('.ct-shops.cs-page')?.scrollTo(0, 0);
     setOpening({ box: id, phase: 'shake' });
   };
   useEffect(() => {
@@ -185,28 +187,37 @@ export function VanStore({ onBack }: { onBack: () => void }) {
     const t = boxOf(boxId);
     const counter = van.counters[boxId] ?? { sinceEpic: 0, sinceLegendary: 0 };
     const meters = [
-      ...(t.odds.Epic > 0 && t.odds.Epic < 50 ? [[tx('Epic or better', 'Epik ke atas'), counter.sinceEpic, VAN_GUARANTEE.epicWithin, 'cs-m-epic'] as const] : []),
+      ...(t.odds.Epic > 0 && t.odds.Epic < 50 ? [[tx('Epic or better', 'Epic ke atas'), counter.sinceEpic, VAN_GUARANTEE.epicWithin, 'cs-m-epic'] as const] : []),
       ...(t.odds.Legendary > 0 ? [[term('Legendary'), counter.sinceLegendary, VAN_GUARANTEE.legendaryWithin, 'cs-m-leg'] as const] : []),
     ];
     const kept = van.boxes[boxId] ?? 0;
-    const line = van.tokens % 2 ? TWINS.yang : TWINS.yin;
+    const waiting = keptBoxes(state).reduce((n, id) => n + (van.boxes[id] ?? 0), 0);
+    const canSwap = van.tokens >= Math.min(...Object.values(VAN_SWAP_COST));
+    const twin = waiting || canSwap ? TWINS.yang : TWINS.yin;
+    const says = waiting ? TWIN_SAYS.open(waiting) : canSwap ? TWIN_SAYS.swap(van.tokens) : van.collection.length ? TWIN_SAYS.again : TWIN_SAYS.first;
     const slot = Math.min(3, Math.max(0, state.day.slotIndex));
     const last = [...van.collection].reverse().slice(opening?.phase === 'shake' ? 1 : 0).slice(0, 5);
     body = (
       <>
         <div data-tut="store.look" className={`cs-win cs-left ${open ? '' : 'cs-shut'}`}>
           <ShopStage src={backdrop(slot)} spec={SHOP_STAGES.van} actor={{ look: state.look, wardrobe: kitWardrobe(state.wardrobe.equipped), label: tx('You at the van', 'Kamu di depan van') }}>
-            {open && <div className="cs-say cs-twins"><span className={`cs-who ${line === TWINS.yin ? 'cs-yin' : 'cs-yang'}`}>{line.name}</span><p>{line.line}</p></div>}
           </ShopStage>
+          {open && (
+            <div className="cs-twins" key={says}>
+              <span className="cs-twins__face"><PetPic species="cat" coat={twin.coat} /></span>
+              <p><b>{twin.name}</b>{says}</p>
+            </div>
+          )}
           <div className="cs-body" style={{ gap: 8 }}>
             <div className="cs-row"><h2>{itemName(t.name)}</h2><span className="cs-sp" /><span className="cs-num" style={{ fontSize: 18 }}>{money(t.price)}</span></div>
             {kept > 0 && (
               <div className="cs-row cs-kept">
                 <span className="cs-sm"><b>{kept}</b> {tx('in storage', 'di gudang')}</span><span className="cs-sp" />
-                <Pill onClick={() => openNow(boxId)}>{tx('Open now', 'Buka sekarang')}</Pill>
+                <Gel onClick={() => openNow(boxId)}>{tx('Open now', 'Buka sekarang')}</Gel>
               </div>
             )}
-            <div className="cs-row" style={{ gap: 6 }}>{RARITIES.filter((r) => t.odds[r] > 0).map((r) => <div key={r} className={`cs-odd cs-r-${r}`}><span>{term(r)}</span><b>{t.odds[r]}%</b></div>)}</div>
+            <small className="cs-mu">{tx('Chance for what is inside', 'Peluang isinya')}</small>
+            <div className="cs-row cs-odds" style={{ gap: 6 }}>{RARITIES.filter((r) => t.odds[r] > 0).map((r) => <div key={r} className={`cs-odd cs-r-${r}`}><span>{term(r)}</span><b>{t.odds[r]}%</b></div>)}</div>
             {meters.map(([n, a, m, cls]) => (
               <div key={n}>
                 <div className="cs-row cs-sm" style={{ marginBottom: 3 }}><span>{tx(`${n} guaranteed by box ${m}`, `${n} pasti dapat di kotak ke-${m}`)}</span><span className="cs-sp" /><span className="cs-num">{a} / {m}</span></div>
@@ -218,7 +229,6 @@ export function VanStore({ onBack }: { onBack: () => void }) {
                 {last.map((c, i) => { const it = VAN_POOL.items.find((x) => x.id === c.id); return <span key={i} className={`cs-mini cs-r-${c.rarity}`} title={itemName(c.name)}>{it && <FindPic it={it} w={60} h={36} />}</span>; })}
               </div>
             )}
-            <div className="cs-sm cs-mu">{tx('Get a pet twice and you unlock a skin. Get anything else twice and it turns into tokens.', 'Dapat peliharaan yang sama? Skin baru terbuka. Barang lain yang dobel jadi token.')}</div>
             {open ? (
               <div className="cs-row cs-actions">
                 <Gel onClick={() => buyBox(boxId)} disabled={t.price > state.player.money} price={t.price}>{tx('Buy', 'Beli')} {itemName(t.name)}</Gel>
@@ -229,6 +239,9 @@ export function VanStore({ onBack }: { onBack: () => void }) {
           </div>
         </div>
         <div data-tut="store.items" className={`cs-win cs-right ${open ? '' : 'cs-shut'}`}>{!open && <ShutLock />}<div className="cs-body cs-scr" style={{ gap: 9 }}>
+          <ol className="cs-steps" data-tut="store.steps" aria-label={tx('How boxes work', 'Cara kerja kotak')}>
+            {BOX_STEPS.map((s, i) => <li key={s.icon} style={{ ['--n' as string]: i }}><Icon name={s.icon} size={28} /><b>{i + 1}. {s.name}</b><span>{s.text}</span></li>)}
+          </ol>
           <div className="cs-grid cs-auto" style={{ ['--cell' as string]: '150px', gap: 9 }}>
             {VAN_POOL.boxes.map((b) => (
               <button key={b.id} type="button" className={`cs-it cs-vbox ${b.id === boxId ? 'cs-sel' : ''}`} aria-pressed={b.id === boxId} onClick={() => setBoxId(b.id)}>
@@ -240,7 +253,7 @@ export function VanStore({ onBack }: { onBack: () => void }) {
             <div className="cs-it cs-vkey">
               <div className="cs-showcase-sm"><PetPic species="cat" coat="tabby" shiny="aurora" /></div>
               <h3>{tx('Shiny pets', 'Peliharaan shiny')}</h3>
-              <div style={{ fontSize: 13, lineHeight: 1.35 }}>{tx('1 pet in 50 is shiny. For Legendary pets, 1 in 100.', '1 dari 50 peliharaan itu shiny. Yang Legendaris, 1 dari 100.')}</div>
+              <div style={{ fontSize: 13, lineHeight: 1.35 }}>{tx('1 pet in 50 is shiny. For Legendary pets, 1 in 100.', '1 dari 50 peliharaan itu shiny. Yang Legendary, 1 dari 100.')}</div>
             </div>
           </div>
           <div className="cs-grid cs-vfind">
@@ -280,6 +293,25 @@ function ShutLock() {
   );
 }
 
+/** A repeat's tokens drop into the pile, and the bar shows how far the next swap is. */
+function TokenCount({ from, to }: { from: number; to: number }) {
+  const next = Object.values(VAN_SWAP_COST).sort((a, b) => a - b).find((c) => c > from) ?? Math.max(...Object.values(VAN_SWAP_COST));
+  const [n, setN] = useState(from);
+  const calm = useUiSettings().motion === 'off';
+  useEffect(() => {
+    if (calm || n >= to) { if (n !== to) setN(to); return; }
+    const t = window.setTimeout(() => setN(n + Math.max(1, Math.ceil((to - n) / 8))), 60);
+    return () => window.clearTimeout(t);
+  }, [n, to, calm]);
+  const shown = Math.min(n, to);
+  return (
+    <div className="cs-tokens">
+      <div className="cs-row"><Icon name="star" size={22} /><b className="cs-num">{shown.toLocaleString('en-US')} / {next.toLocaleString('en-US')}</b><span className="cs-sm">{shown >= next ? tx('You can swap for an item now', 'Sudah bisa ditukar barang') : tx('tokens until your next swap', 'token sampai bisa ditukar')}</span></div>
+      <div className="cs-mtr"><i className="cs-m-epic" style={{ width: `${Math.min(100, (shown / next) * 100)}%` }} /></div>
+    </div>
+  );
+}
+
 /** A find's picture (a pet in its first skin). */
 function FindPic({ it, w, h }: { it: VanPoolItem; w: number; h: number }) {
   return <ShopPic path={it.group === 'pet' ? it.skins![0].picture : it.picture} w={w} h={h} />;
@@ -301,7 +333,8 @@ function Reveal({ box, phase, onClose, onAgain, canAgain }: { box: string; phase
   const t = boxOf(box);
   const f = state.van.lastPull;
   if (phase === 'shake' || !f) {
-    return <div className="cs-veil" role="status"><div className="cs-shake"><ShopPic path={t.picture} w={300} h={240} size={[36, 28]} cap={8} /></div><p className="cs-opening">{tx(`Opening the ${t.name}`, `Membuka ${itemName(t.name)}`)}</p></div>;
+    // The light through the lid takes the colour of what is inside before the box opens (ADR-104).
+    return <div className="cs-veil" role="status"><div className={`cs-shake cs-r-${f?.rarity ?? 'Common'}`}><i className="cs-glow" /><ShopPic path={t.picture} w={300} h={240} size={[36, 28]} cap={8} /></div><p className="cs-opening">{tx(`Opening the ${t.name}`, `Membuka ${itemName(t.name)}`)}</p></div>;
   }
   const it = f.id ? VAN_POOL.items.find((x) => x.id === f.id) : undefined;
   const pet = f.pet;
@@ -319,6 +352,7 @@ function Reveal({ box, phase, onClose, onAgain, canAgain }: { box: string; phase
         <h2 style={{ fontSize: 22 }}>{itemName(f.name)}</h2>
         {skin && <div>{tx(`${skinName(skin)} skin`, `Skin ${skinName(skin)}`)}</div>}
         <div className={f.duplicate ? 'cs-mu' : 'cs-gain'}>{where}</div>
+        {f.duplicate && <TokenCount from={state.van.tokens - (f.tokens ?? 0)} to={state.van.tokens} />}
         <div className="cs-row" style={{ justifyContent: 'center', marginTop: 8 }}>
           <Pill big onClick={onClose}>{tx('Done', 'Selesai')}</Pill>
           {canAgain && <Gel onClick={onAgain}>{tx('Open another', 'Buka lagi')}</Gel>}

@@ -44,6 +44,7 @@ import {
   POPULAR_LIKES_MULT,
   REACH_CAPS,
   REACH_CHANCES,
+  REACH_DUE,
   REACH_FOLLOWERS_MULT,
   REACH_MODIFIERS, DANGER_REACH,
   SOUND,
@@ -448,7 +449,7 @@ export function assessPost(state: GameState, contentId: string, options: Compose
   const fSeries = partLift !== 1 ? add({ id: 'series', label: tx(`Part ${part!.part} of 3`, `Bagian ${part!.part} dari 3`), value: partLift, acts: 'discovery' }) : 1;
 
   // ADR-090: Hot Heat gets you noticed (the chances below); in Danger the feed hides you.
-  const fDanger = getHeatBand(player) === 'Danger' ? add({ id: 'danger', label: tx('Danger Heat: the feed hides you', 'Heat Bahaya: feed nyembunyiin kamu'), value: DANGER_REACH, acts: 'discovery' }) : 1;
+  const fDanger = getHeatBand(player) === 'Danger' ? add({ id: 'danger', label: tx('Danger Heat: the feed hides you', 'Heat Danger: feed nyembunyiin kamu'), value: DANGER_REACH, acts: 'discovery' }) : 1;
 
   // Content, tone and sound act on the whole post.
   const fContent = content.likes !== 1 ? add({ id: 'content', label: content.name, value: content.likes, acts: 'all' }) : content.likes;
@@ -494,6 +495,7 @@ export function assessPost(state: GameState, contentId: string, options: Compose
   if (options.tone === 'spicy') mult *= REACH_MODIFIERS.spicy;
   if (getHeatBand(player) === 'Hot') mult *= REACH_MODIFIERS.hot;
   mult *= NICHE_REACH_MULT[primary.name] ?? 1;
+  mult *= dueFor(state);
   const starLow = mode.kind === 'manual' && mode.stars === 3 ? REACH_MODIFIERS.threeStar : 1;
   const starHigh = mode.kind === 'manual' && (mode.stars === 3 || mode.stars === undefined) ? REACH_MODIFIERS.threeStar : 1;
   const chance = (base: number, cap: number, s: number) => Math.min(cap, base * mult * s);
@@ -617,6 +619,13 @@ export function rollPost(state: GameState, contentId: string, options: ComposerO
 // ── Posts by others, and event posts (Milestone 3) ────────────
 
 export type SidePost = { likes: number; reach: Reach; views?: number; commentCount: number };
+
+/** ADR-104: how much likelier a hit is after a run of ordinary posts (1 = no run). The feed is newest first. */
+export function dueFor(state: GameState): number {
+  const mine = state.flaunt.feed.filter((p) => p.author === 'player' && p.engagementSample !== undefined);
+  const hit = mine.findIndex((p) => p.reach !== 'ordinary');
+  return Math.min(REACH_DUE.most, 1 + (hit < 0 ? mine.length : hit) * REACH_DUE.perPost);
+}
 
 /**
  * Likes for a post that isn't a content action: another creator's post

@@ -1,3 +1,4 @@
+import type { AdContractId } from '../data/adContracts';
 import type { FavourKind } from '../data/favours';
 import type { CarryKind } from '../data/slots';
 import type { HomeLook } from '../data/homes';
@@ -83,6 +84,12 @@ export type Progress = {
   news: string[];
   /** v0.9 (ADR-087): the day each kind of carry-over last helped. */
   carryUsed?: Partial<Record<CarryKind, number>>;
+  /** v0.9 (ADR-104): the day the last town find was picked up (game/townFinds.ts). */
+  townFind?: number;
+  /** v0.9 (ADR-104): the ad contract signed last, and its last day. */
+  adContract?: { id: AdContractId; until: number };
+  /** v0.9 (ADR-104): the player said yes to the waiting creator request: it is a quest. */
+  requestAccepted?: string;
 };
 
 /** Weekly specials (Milestone 6): the rival duel, the pop-up stall and the merch drop. */
@@ -190,6 +197,8 @@ export type InboxMessage = {
   picked?: string;
   answer?: string;
   read?: boolean;
+  /** v0.9 (ADR-104): how a request ended (game/quests.ts). */
+  quest?: 'done' | 'missed';
   /** A creator request's id (kind 'request'). */
   ref?: string;
 };
@@ -313,6 +322,8 @@ export type DayState = {
   /** Index into DAY_SLOTS of the next free slot; = DAY_SLOTS.length when the day is used up. */
   slotIndex: number;
   log: DayLogEntry[];
+  /** v0.9 (ADR-104): slots an event took, with its title. */
+  takenBy?: Partial<Record<DaySlot, string>>;
   /** v0.9 (ADR-087): only the next action can use it. Optional: older saves have none. */
   carry?: Carry;
   /** 'staff' = a Moderator handles tonight; the Night slot is free for an action (Milestone 5). */
@@ -368,6 +379,8 @@ export type ComposerOptions = {
   topic?: string;
   /** Expansion and Rebrand reveal: the niche chosen before playing (Milestone 6). */
   nicheChoice?: string;
+  /** v0.9 (ADR-104): the sponsor picked for an ad contract. */
+  adContract?: AdContractId;
   /** M10 expansion: the Character v0.6 pose (data/look.ts POSE_FAMILIES); `pose` holds its trend name. Cosmetic. */
   rigPose?: string;
   /** v0.9 (ADR-096): what happens in a video, stream or collab (data/contentMoves.ts), in place of a pose. */
@@ -403,6 +416,8 @@ export type ActionResult = {
   /** v0.9 (ADR-087): the slot's mood and the carry-over that helped, what the night did, and what is left for the next slot. */
   /** v0.9 (ADR-103): what fans tipped for this post (part of `change.money`). */
   tips?: number;
+  /** v0.9 (ADR-104): what the ad contract paid for this post (part of `change.money`). */
+  adPay?: number;
   slotNews?: { mood?: DaySlot; night?: 'fly' | 'flop'; used?: Carry; left?: Carry & { again?: number } };
   /** v0.9 (ADR-089): an outing: which meeting, where, the choice picked and what it did. */
   outing?: { id: string; at: LocationId; pick: number; slot: number; bondFrom: number; bondTo: number; item?: string };

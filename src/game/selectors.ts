@@ -1,6 +1,6 @@
 import { tx } from '../text/language';
 import { term } from '../text/terms';
-import { callbackFor } from '../data/callbacks';
+import type { AdContractId } from '../data/adContracts';
 import { UNDRESSED_HEAT } from '../config/contentConfig';
 // ─────────────────────────────────────────────────────────────
 // SELECTORS: values worked out from the state, not stored in it.
@@ -26,7 +26,7 @@ import {
   type TierName,
   type TroubleType,
 } from '../config/gameConfig';
-import { findAction, type JobDef, type Requirements, type StatChange, type ContentDef } from '../data/actions';
+import { findAction, type JobDef, type Requirements, type ContentDef } from '../data/actions';
 import { trendPlaces, type LocationId } from '../data/locations';
 import { brandPiece, findClothing, itemStyles } from '../data/clothing';
 import { OFFERS, findOffer, type OfferDef } from '../data/creators';
@@ -40,7 +40,7 @@ import { BRAND_PIECE, FIRST_DAYS, GAMING_DONATIONS, TRAVEL_RULES, TREND_TIMING }
 import { findPet } from '../data/pets';
 import { staffInRole, managerPay, staffWage } from './staff';
 import { JOB_GRADES } from '../data/jobGrades';
-import { AD_REVENUE, CONTRACTS, FAME_PAY, FAN_TIPS, JOB_PAY_BY_TIER, JOB_PAY_FLOOR, LIVING_COST_PER_SLOT, MONETISATION_FROM, ROYALTIES, SHOUTOUT_PAY_PER_FOLLOWER, TAX_RATE_BY_HOME_TIER } from '../config/economyConfig';
+import { AD_CONTRACT, AD_REVENUE, CONTRACTS, FAME_PAY, FAN_TIPS, JOB_PAY_BY_TIER, JOB_PAY_FLOOR, LIVING_COST_PER_SLOT, MONETISATION_FROM, ROYALTIES, SHOUTOUT_PAY_PER_FOLLOWER, TAX_RATE_BY_HOME_TIER } from '../config/economyConfig';
 import type { EventChoice } from '../data/events';
 
 /** Does a band meet a requirement list? Notorious counts as Infamous (Milestone 4, decided Dec 14). */
@@ -49,6 +49,11 @@ export function bandMeets(band: ReputationBand, list: readonly ReputationBand[])
 }
 
 /** Can the player take this event choice? Reputation and Heat conditions (SD 8.4, 9.10). */
+/** Can the day still give the slots a choice takes? Never the Night (ADR-104). */
+export function slotsAllow(state: GameState, choice: EventChoice): boolean {
+  return !choice.costSlots || state.day.slotIndex + choice.costSlots <= NIGHT_INDEX;
+}
+
 export function choiceAvailable(player: PlayerStats, choice: EventChoice): boolean {
   if (choice.requires && !bandMeets(player.reputationBand, choice.requires)) return false;
   const heat = getHeat(player);
@@ -303,6 +308,17 @@ export function fanTips(state: GameState, stars: number | undefined, reach: 'ord
   return Math.round(base * (reach === 'ordinary' ? 1 : reach === 'popular' ? FAN_TIPS.popular : FAN_TIPS.viral));
 }
 
+/** The ad contract running now (ADR-104), if any. */
+export function adContractNow(state: GameState): { id: AdContractId; until: number } | undefined {
+  const c = state.progress.adContract;
+  return c && state.player.day <= c.until ? c : undefined;
+}
+
+/** What a contract pays for one post: by tier, the kind of sponsor, how far the post went and how well it was made (1 = an average post). */
+export function adContractPay(state: GameState, id: AdContractId, made = 1, reach: 'ordinary' | 'popular' | 'viral' | 'mega' = 'ordinary'): number {
+  return Math.round(AD_CONTRACT.perPost[getTier(state.player)] * AD_CONTRACT[id][reach] * made);
+}
+
 /** Donations on every stream, from 5K followers, by the stream's hearts. Gaming's strength (Milestone 6) is its better rate. */
 export function streamDonations(state: GameState, likes: number): number {
   if (!isMonetised(state.player)) return 0;
@@ -441,48 +457,18 @@ function arrows(n: number): string {
   return n === 1 ? '▲' : n === 2 ? '▲▲' : '▲▲▲';
 }
 
-function sizeOfCount(value: number): number {
-  const v = Math.abs(value);
-  return v <= 20 ? 1 : v <= 60 ? 2 : 3;
-}
-
 function sizeOfHeat(points: number): number {
   const v = Math.abs(points);
   return v <= HEAT_ARROW_POINTS[1] ? 1 : v <= HEAT_ARROW_POINTS[2] ? 2 : 3;
 }
 
 /**
- * The hint chips for a choice: direction and rough size, never exact numbers
- * (except fixed money). Fans and haters come from the choice's sizes (Milestone 4);
- * Meltdown shares show as their direction. "?" marks a rolled result.
+ * What a choice says before it is made (lead, Dec 28; ADR-104): only what it takes from the player for certain, a fixed
+ * price or slots. What comes of it is never shown: it is told after choosing.
  */
-export function choiceHints(choice: EventChoice): string[] {
-  const c: StatChange = choice.change;
-  const hints: string[] = [];
-  const dir = (value: number, size: number) => (value < 0 ? arrows(size).replace(/▲/g, '▼') : arrows(size));
-  const unit = (n: number) => Math.min(3, Math.max(1, Math.abs(Math.round(n))));
-  const fans = choice.size?.fans ?? (c.fans ? Math.sign(c.fans) * sizeOfCount(c.fans) : 0);
-  const haters = choice.size?.haters ?? (c.haters ? Math.sign(c.haters) * sizeOfCount(c.haters) : 0);
-  if (fans) hints.push(`Fans ${dir(fans, unit(fans))}`);
-  if (haters) hints.push(`Haters ${dir(haters, unit(haters))}`);
-  if (choice.fanLossShare) hints.push('Fans ▼');
-  if (choice.share?.followers) hints.push('Followers ▼▼');
-  if (choice.share?.haters) hints.push('Haters ▲▲');
-  if (choice.share?.money && c.money) hints.push(`${tx('Money', 'Uang')} −$${(-c.money).toLocaleString('en-US')} ${tx('or more', 'atau lebih')}`);
-  else if (choice.share?.money) hints.push(`${tx('Money', 'Uang')} ▼▼`);
-  else if (c.money) hints.push(c.money < 0 ? `${tx('Money', 'Uang')} −$${(-c.money).toLocaleString('en-US')}` : `${tx('Money', 'Uang')} +$${c.money.toLocaleString('en-US')}`);
-  if (choice.moneyRange) {
-    const fmt = (v: number) => (v < 0 ? `−$${(-v).toLocaleString('en-US')}` : `$${v.toLocaleString('en-US')}`);
-    hints.push(`${tx('Money', 'Uang')} ${fmt(choice.moneyRange[0])} ${tx('to', 'sampai')} ${fmt(choice.moneyRange[1])}`);
-  }
-  if (c.heat) hints.push(`Heat ${dir(c.heat, sizeOfHeat(c.heat))}${c.heat > 0 && c.trouble ? ` ${term(c.trouble)}` : ''}`);
-  // The Flaunties (data/flaunties.ts): this choice wins votes.
-  if (choice.flag?.startsWith('vote:') || choice.flag === 'flaunties:bought') hints.push(`${tx('Votes', 'Suara')} ▲`);
-  if (choice.rolled) hints.push('?');
-  // Something follows: booked by the choice, or by the flag it leaves (data/callbacks.ts).
-  if (choice.followUp || callbackFor(choice.flag)) hints.push('↻');
-  if (choice.opensSpecial) hints.push(tx('Opens a special action', 'Membuka kegiatan spesial'));
-  return hints;
+export function choiceCost(choice: EventChoice): { money?: string; slots?: number } {
+  const pays = choice.change.money ?? 0;
+  return { money: pays < 0 ? `$${(-pays).toLocaleString('en-US')}` : undefined, slots: choice.costSlots };
 }
 
 // ── Profile ──

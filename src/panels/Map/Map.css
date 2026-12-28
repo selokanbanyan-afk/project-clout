@@ -181,3 +181,11 @@
   .town__shops button { display: grid; justify-items: center; align-content: center; gap: 3px; min-height: 56px; padding: 4px 0; border: 0; border-radius: 14px; background: var(--card); color: var(--ink); box-shadow: inset 0 0 0 1.5px var(--line); font: 700 12px/1.1 var(--fb); cursor: pointer; }
   .town__shops button:active { background: var(--surface2); }
 }
+
+/* v0.9 (ADR-104): what is waiting in town today. */
+.town__find { flex: none; display: flex; align-items: center; gap: var(--space-2); margin: var(--space-2) var(--space-2) 0; padding: 8px 12px; border: 0; border-radius: 14px; background: var(--card); color: var(--ink); box-shadow: inset 0 0 0 2px var(--color-action-dark); font: inherit; text-align: left; cursor: pointer; }
+.town__find > span { flex: 1; min-width: 0; display: flex; flex-direction: column; font-size: 14px; line-height: 1.3; overflow-wrap: anywhere; }
+.town__find > i { flex: none; font-style: normal; font-weight: 700; padding: 6px 12px; border-radius: 12px; background: var(--color-action); color: var(--color-action-text); }
+.town__find:disabled > i { background: var(--surface2); color: var(--ink); }
+.town__shops button { position: relative; }
+.town__dot { position: absolute; top: 5px; right: 8px; width: 11px; height: 11px; border-radius: 50%; background: var(--color-action-dark); }

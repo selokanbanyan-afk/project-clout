@@ -44,7 +44,6 @@ export function HangoutsTab({ onCommitted, initialPerson }: { onCommitted: () =>
   const odds = decline <= ODDS_LINES.yes ? 'yes' : decline >= ODDS_LINES.no ? 'no' : 'maybe';
   // Who they are (ADR-090), and what they love and can't stand, once found out.
   const temper = personalityOf(who);
-  const known = state.social.learned?.[who];
   const oddsWords = `${ODDS_WORDS[odds]}${odds === 'no' && getHeatBand(state.player) === 'Danger' ? tx(': your Heat', ': Heat-mu') : ''}`;
 
   return (
@@ -74,8 +73,8 @@ export function HangoutsTab({ onCommitted, initialPerson }: { onCommitted: () =>
         {temper && (
           <span className="hang-knows">
             <b title={temper.line}><Icon name={temper.icon} size={16} />{term(temper.id)}</b>
-            <span title={known?.loves ? `${tx('Loves', 'Suka')}: ${REACTIONS[temper.loves].name}` : tx('Hang out to find out what they love', 'Nongkrong dulu buat tahu apa yang dia suka')}><Icon name="heart" size={16} />{known?.loves ? <><Icon name={REACTIONS[temper.loves].icon} size={16} />{REACTIONS[temper.loves].name}</> : '?'}</span>
-            <span title={known?.hates ? `${tx('Can\'t stand', 'Nggak suka')}: ${REACTIONS[temper.hates].name}` : tx('Hang out to find out what they can\'t stand', 'Nongkrong dulu buat tahu apa yang dia nggak suka')}><Icon name="hater" size={16} />{known?.hates ? <><Icon name={REACTIONS[temper.hates].icon} size={16} />{REACTIONS[temper.hates].name}</> : '?'}</span>
+            <span title={`${tx('Loves', 'Suka')}: ${REACTIONS[temper.loves].name}`}><Icon name="heart" size={16} /><Icon name={REACTIONS[temper.loves].icon} size={16} />{REACTIONS[temper.loves].name}</span>
+            <span title={`${tx('Can\'t stand', 'Nggak suka')}: ${REACTIONS[temper.hates].name}`}><Icon name="hater" size={16} /><Icon name={REACTIONS[temper.hates].icon} size={16} />{REACTIONS[temper.hates].name}</span>
           </span>
         )}
         <Chip tone={odds === 'no' ? 'warn' : 'plain'}>{oddsWords}</Chip>

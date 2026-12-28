@@ -26,7 +26,7 @@ import { BFF_FIRST_POST, BFF_POST_EVERY, BOND_LEVELS, HANGOUT, ROMANCE, type Bon
 import { findCreator } from '../data/creators';
 import { PERSONALITY_OF } from '../data/personalities';
 import { lean, voice } from './personality';
-import { HANGOUT_MOMENTS, REACTIONS, findMoment, landing, type HangoutMomentDef } from '../data/hangoutMoments';
+import { HANGOUT_MOMENTS, REACTIONS, TALK_MOMENTS, findMoment, landing, type HangoutMomentDef } from '../data/hangoutMoments';
 import { HANGOUT_SPOTS, findSpot, type HangoutSpot } from '../data/hangouts';
 import {
   BFF_CHECK_IN, BFF_STORY, BFF_STORY_GAP, BFF_STORY_START, BREAKUP_SENT, HANGOUT_NO, HANGOUT_NO_DANGER, INVITE, MISSED,
@@ -147,15 +147,24 @@ const seenKey = (m: HangoutMomentDef, who: string) => (m.who ? m.id : `${m.id}:$
 
 /**
  * The moment this hangout has (v0.9, ADR-080): one of theirs that fits the place and hasn't played lately; new ones
- * first, in the order they are written. A bad day (`low`) is only shared with a Friend. None left = a plain hangout.
+ * first, in the order they are written. A bad day (`low`) is only shared with a Friend. None left = something to talk
+ * about (data/hangoutTalks.ts), the one not heard for the longest: every hangout asks the player something (ADR-104).
  */
-export function pickMoment(state: GameState, who: string, spotId: string): HangoutMomentDef | undefined {
+export function pickMoment(state: GameState, who: string, spotId: string): HangoutMomentDef {
   const seen = state.social.shared ?? {};
   const own = HANGOUT_MOMENTS.some((m) => m.who === who);
   const fits = HANGOUT_MOMENTS.filter((m) => (own ? m.who === who : m.kind !== undefined && m.kind === PERSONALITY_OF[who]) && (!m.spots || m.spots.includes(spotId)) && (!m.low || levelAtLeast(bondScore(state, who), 'Friend')));
   const at = (m: HangoutMomentDef) => seen[seenKey(m, who)];
   return fits.find((m) => at(m) === undefined)
-    ?? fits.filter((m) => state.player.day - at(m) >= HANGOUT.momentAgainDays).sort((a, b) => at(a) - at(b))[0];
+    ?? fits.filter((m) => state.player.day - at(m) >= HANGOUT.momentAgainDays).sort((a, b) => at(a) - at(b))[0]
+    ?? pickTalk(state, who);
+}
+
+function pickTalk(state: GameState, who: string): HangoutMomentDef {
+  const at = (m: HangoutMomentDef) => state.social.shared?.[seenKey(m, who)] ?? -Infinity;
+  // Only talks that matter to them: one reaction they love, one they don't.
+  const good = TALK_MOMENTS.filter((m) => { const lands = m.choices.map((c) => landing(m, c.react, who)); return lands.includes('love') && lands.includes('hate'); });
+  return (good.length ? good : TALK_MOMENTS).reduce((a, b) => (at(b) < at(a) ? b : a));
 }
 
 /** Whether a hangout still waits for the player: a reaction, or a date's ending. */

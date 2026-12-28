@@ -14,6 +14,7 @@ import { STORY_CAST, findPerson, personCharacter } from '../../data/people';
 import { Actor, gliding, type Light } from './actor';
 import { dither, drawGlow, hash, makeCanvas, rng, type Ctx, type Env, type SetDef } from './engine';
 import { Champagne } from './fx';
+import { bay } from './moments/backdrops';
 
 const art = (layer: string) => new URL(`./art/out/scenes/deck/${layer}.png`, import.meta.url).href;
 
@@ -105,6 +106,7 @@ export function makeDeck(): Deck {
   const drawWater = (ctx: Ctx, e: Env) => {
     glints.forEach(([x, y, w], i) => { if (hash(i, Math.floor(e.T / 220)) < 0.45) { ctx.fillStyle = hash(i, 9) < 0.7 ? '#7f8fd8' : '#ff9f5a'; ctx.fillRect(x, y, w, 1); } });
   };
+  const harbour = bay(960, 310, 154, 3, 0.2, drawWater);
 
   const HEART = ['.##...##.', '####.####', '#########', '#########', '.#######.', '..#####..', '...###...', '....#....'];
   const drawLed = (ctx: Ctx, e: Env) => {
@@ -218,8 +220,9 @@ export function makeDeck(): Deck {
   deck.set = {
     id: 'deck', w: 960, h: 310, bg: '#0e0d2a', ref: { x: 480, y: 155 },
     layers: [
-      { id: 'sky', p: 0.05, src: art('sky') },
-      { id: 'city', p: 0.2, src: art('city'), draw: drawWater },
+      { id: 'sky', p: 0.05, src: art('sky'), spare: harbour.make!.key },
+      { id: 'city', p: 0.2, src: art('city'), spare: harbour.make!.key },
+      harbour, // the game's own waterfront, seen from the ship (ADR-104)
       { id: 'structure', p: 0.6, src: art('structure'), draw: drawLed },
       { id: 'lights', p: 0.75, draw: drawLights },
       { id: 'floor', p: 1, src: art('floor'), draw: drawFloor },

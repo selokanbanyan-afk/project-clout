@@ -49,8 +49,11 @@ export const CONVERSION_FOLLOWERS = [50, 1_000, 10_000, 100_000, 1_000_000, 10_0
 export const LUCK: [number, number] = [0.8, 1.2];
 
 // ── Reach levels (SD 2.4) ──
-export const REACH_CHANCES = { popular: 0.12, viral: 0.02, mega: 0.0025 };
-export const REACH_CAPS = { popular: 0.5, viral: 0.06, mega: 0.01 };
+/** Raised for ADR-104 (day-20 feedback: making it big was too hard without jobs). They were 0.12 / 0.02 / 0.0025, caps 0.5 / 0.06 / 0.01. */
+export const REACH_CHANCES = { popular: 0.15, viral: 0.035, mega: 0.004 };
+export const REACH_CAPS = { popular: 0.55, viral: 0.12, mega: 0.015 };
+/** ADR-104: every ordinary post in a row makes the next one likelier to be Popular or Viral, up to this many times. Starts again after a hit. */
+export const REACH_DUE = { perPost: 0.12, most: 2 };
 export const REACH_MODIFIERS = { trend: 1.5, threeStar: 1.5, spicy: 1.2, hot: 1.3, petInPost: 1.2 };
 /** Danger Heat (ADR-090): people talk about you while Hot; in Danger the feed starts hiding you. New people reached. */
 export const DANGER_REACH = 0.8;
@@ -216,7 +219,7 @@ export const REBRAND = {
 
 // ── Mini-games (Milestone 6, two-shot build) ──
 /** Difficulty 0–1: tier index × perTier + plays × perPlay + min(dayCap, day × perDay); Steady hands takes some off. */
-export const MINIGAME_DIFFICULTY = { perTier: 0.13, perPlay: 0.012, perDay: 0.002, dayCap: 0.2 };
+export const MINIGAME_DIFFICULTY = { perTier: 0.13, perPlay: 0.007, perDay: 0.002, dayCap: 0.2 };
 /** Daily twists start on this day; on any day about a third of the games have none. */
 export const TWIST_RULES = { fromDay: 8, noneShare: 0.34 };
 

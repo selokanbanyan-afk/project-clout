@@ -195,7 +195,7 @@ describe('debt over time (SD 8.4)', () => {
     // No chance rolls succeed, so only debt moves followers (Milestone 4 added chance events with follower changes).
     vi.spyOn(Math, 'random').mockReturnValue(0.99);
     // The first hater wave (Milestone 4) is marked as seen so only debt moves followers here.
-    const log = runDebt(10, (s) => ({ ...s, player: { ...s.player, fans: 1_000, haters: 300 }, owned: { ...s.owned, equipment: { camera: 3, lighting: 0, audio: 0, editing: 0 } }, memory: { ...s.memory, seen: { 'first-hater-wave': 1 } } }));
+    const log = runDebt(10, (s) => ({ ...s, player: { ...s.player, fans: 1_000, haters: 300 }, owned: { ...s.owned, equipment: { camera: 3, lighting: 0, audio: 0, editing: 0 } }, memory: { ...s.memory, seen: { 'first-hater-wave': 1, 'quick-money': 20, 'big-stream': 20 } } }));
     const all = log.flatMap((l) => l.events);
     expect(all.filter((e) => e === 'bills-overdue')).toHaveLength(1);
     expect(all.filter((e) => e === 'lifeline')).toHaveLength(1);

@@ -138,3 +138,18 @@ html[data-motion='off'] .tl-card, html[data-motion='reduced'] .tl-card { animati
 .tl-tip__btn:hover { background: var(--color-action); color: var(--color-action-text); }
 .tl-tip__x { opacity: .7; }
 
+
+/* v0.9 (ADR-104): the tips move, so the eye finds them: Brian nods as he starts talking, the words come in from his side,
+   and the tail taps towards the thing to press. The bubble itself keeps still (it is placed by measuring it). */
+.tl-tip__face { animation: tl-nod .5s ease-in-out 2; }
+.tl-tip__text { animation: tl-say .28s ease-out; }
+.tl-tip::after { animation: tl-tap 1.2s ease-in-out infinite; }
+.tl-tip--above { --tap: 0 5px; }
+.tl-tip--below { --tap: 0 -5px; }
+.tl-tip--right { --tap: -5px 0; }
+.tl-tip--left { --tap: 5px 0; }
+@keyframes tl-nod { 0%, 100% { rotate: 0deg; translate: 0 0; } 30% { rotate: -9deg; translate: 0 -3px; } 70% { rotate: 7deg; translate: 0 1px; } }
+@keyframes tl-say { from { opacity: 0; translate: -10px 0; } }
+@keyframes tl-tap { 0%, 60%, 100% { translate: 0 0; } 80% { translate: var(--tap, 0 0); } }
+html:is([data-motion='off'], [data-motion='reduced']) :is(.tl-tip__face, .tl-tip__text) { animation: none; }
+html:is([data-motion='off'], [data-motion='reduced']) .tl-tip::after { animation: none; }

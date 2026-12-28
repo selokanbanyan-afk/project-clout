@@ -14,6 +14,7 @@
 
 import { tx } from '../text/language';
 import { FIRST_DAYS } from '../config/contentConfig';
+import { closeQuest } from './quests';
 import { sendMessage } from './inbox';
 import { REFERENCE_DAY_INCOME } from '../config/economyConfig';
 import { ACHIEVEMENTS, ACHIEVEMENT_TOKENS, BRIEFS, BRIEF_REWARD, GOALS, MILESTONES, REQUESTS, REQUEST_RULES, STORY_REQUESTS, type Request, type Reward } from '../data/goals';
@@ -117,10 +118,11 @@ function checkRequest(state: GameState, info: ActionInfo): GameState {
   if (!waiting || !r || state.player.day > waiting.until || !meets(state, r, info)) return state;
   let next = withProgress(state, {
     request: null,
+    requestAccepted: undefined,
     nextRequestDay: state.player.day + REQUEST_RULES.gapDays,
     requestsDone: { ...state.progress.requestsDone, [r.id]: (state.progress.requestsDone[r.id] ?? 0) + 1 },
   });
-  next = bumpStat(next, 'reqs');
+  next = closeQuest(bumpStat(next, 'reqs'), r.id, 'done');
   const paid = giveReward(next, { money: waiting.pay, fans: REQUEST_RULES.fans, bond: { creator: r.who, points: REQUEST_RULES.bond, why: tx('You did their request', 'Kamu penuhi permintaannya') } });
   next = sendMessage(paid.state, r.who, 'thanks', [r.thanks]);
   return withProgress(next, { news: [...next.progress.news, `${findCreator(r.who)?.handle ?? r.who}: “${r.thanks}” ${paid.text}`] });
@@ -221,7 +223,7 @@ export function morningProgress(state: GameState): GameState {
   }
   // An expired request is dropped quietly.
   const waiting = next.progress.request;
-  if (waiting && day > waiting.until) next = withProgress(next, { request: null, nextRequestDay: day + 1 });
+  if (waiting && day > waiting.until) next = closeQuest(withProgress(next, { request: null, requestAccepted: undefined, nextRequestDay: day + 1 }), waiting.id, 'missed');
   if (!next.progress.request && day >= FIRST_DAYS.newsFrom && day >= next.progress.nextRequestDay) next = offerRequest(next);
   // Anything finished overnight waits in progress.news and shows with the next action's result.
   const checked = checkProgress(next);

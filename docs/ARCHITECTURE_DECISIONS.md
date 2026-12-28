@@ -1027,3 +1027,20 @@ Status values: **Accepted** (team agreed), **Proposed** (awaiting team agreement
 - **Bars:** an old `.meter` style made the inner bar a thin mark in some places. There is one style now, and goals use `GoalBar`: blocks for up to five steps, one bar for more, none for a goal of a single step.
 - **Explanations** after day 3 look like the tutorial: dark, the red ring on the real thing, Brian's bubble with Next and Got it. They were a window with a list. `at` in `firstTimes.ts` says what each stop points at. Skip closes only that one.
 - **Likes on the phone:** after a post, the phone or camera in the Studio's corner counts today's real likes up with hearts (`world/PhoneLikes.tsx`). Reduced motion or Off: only the number.
+
+## ADR-104: The day-20 feedback (v0.9)
+- **Status:** Accepted pending review (Dec 28, 2026). The lead played to day 20 and sent 18 points.
+- **New Game and the old save:** the old game was still behind the story and the creator. `setAsideGame` puts a blank state there and stops saving; the old save stays on the disk until Start Day 1 (`beginSaving`), and Back to title brings it back (`bringBackGame`).
+- **Events show costs only.** The hint arrows gave the result away. Before choosing, the player sees what a choice costs in money or slots, nothing else. Changes the hint rule of the first versions.
+- **Lucky events** (`data/luckyEvents.ts`, `LUCKY`): $500 for an ad that brings haters, and a famous streamer's show that brings many followers and likes for two slots. Each comes once for sure in the first weeks, later by chance.
+- **Going viral** is likelier, and each ordinary post in a row raises the chance until one lands (`REACH_DUE`, `dueFor`). In `simulate:start`, players who mostly post end 28 days with about 8,300 followers instead of 4,900; two years of `simulate:economy` stay about as long.
+- **Ad contracts** (`data/adContracts.ts`, `AD_CONTRACT`): from 1,000 followers, one slot in Specials signs a sponsor for ten days. One pays the same for every post, one by reach, one pays most but brings haters. No mini-game: it is a choice.
+- **Requests are quests** (`game/quests.ts`): the Inbox asks to accept or decline, then shows the state (accepted, done, missed, declined); the open one is in Goals and in the Studio. New messages type in with dots.
+- **Hangouts always ask something** (`data/hangoutTalks.ts`) when there is no moment. What a person loves and hates now always shows.
+- **Tiers** (`panels/Tiers`, `data/tierStars.ts`): the ladder, what each tier opens, its most famous person and how far ahead they are, and the rival. Opened from the Followers pop-over and Goals. No reference picture arrived, so the layout is ours.
+- **A reason to go to town** (`data/townFinds.ts`, `TOWN_FINDS`): from day 4, most days, a small find waits at one shop, with a mark on the Map button. It doesn't cost a slot, and missing it costs nothing.
+- **The Van** talks in the same bubble as Brian, shows Buy, Open, Repeat, Swap as four steps, and opening a box has a longer animation in the color of the rarity.
+- **The opening** uses the game's own waterfront (`harbour`, `bay`). The yacht, its deck and the sea below stay painted, because the game has no such place.
+- **Plain wording:** about 2,400 texts in both languages, and the opening story. **English words:** tiers, Heat, reach and rarity are the same in both languages.
+- **Light theme:** soft grey instead of white. **Indonesian** texts that left their boxes were fixed on two phones, a phone on its side and a desktop.
+- **Not checked:** real phones, and whether the new numbers feel right to a person.

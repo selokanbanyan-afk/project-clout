@@ -28,6 +28,8 @@
   --rim: var(--color-plate-dark); --inset: rgba(20, 30, 80, .16); --drop: rgba(20, 30, 80, .22);
   --stage: linear-gradient(180deg, color-mix(in srgb, var(--color-plate-light) 45%, white), color-mix(in srgb, var(--color-plate-light) 85%, white));
 }
+/* ADR-104: the Light theme's pictures stand on its own soft grey, not on white. */
+html[data-theme='light'] .e2.e2 { --stage: linear-gradient(180deg, #c3ccd9, #b2bdcc); }
 .e2.e2 { --color-lcd: var(--color-plate); --color-lcd-text: var(--color-plate-text); }
 
 /* ── Plates ── */

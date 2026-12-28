@@ -33,15 +33,15 @@ export const POSTED: Record<RivalOutcome, string[]> = {
 
 /** What the player reads on the result once it is settled. */
 export const RIVAL_NEWS: Record<RivalOutcome, string> = {
-  beat: tx('{rival} looks like the copycat now', 'Sekarang {rival} yang kelihatan nyontek'),
+  beat: tx('People now think {rival} copied you', 'Sekarang {rival} yang dikira nyontek'),
   join: tx('{rival} mentioned you', '{rival} nyebut kamu'),
   ignored: tx('{rival} went without you', '{rival} berangkat tanpa kamu'),
 };
 
 export const MEET: Pick<OutingDef, 'see' | 'say' | 'them' | 'choices'> = {
-  see: tx('As announced', 'Sesuai pengumuman'), them: ['hips', 'smug'], say: tx('You came. Obviously you came. Stand there. No. There. Don\'t touch the light.', 'Lo dateng. Jelas lah lo dateng. Berdiri di situ. Bukan. Situ. Jangan sentuh lampunya.'),
+  see: tx('As announced', 'Sesuai pengumuman'), them: ['hips', 'smug'], say: tx('Of course you came. Stand over there, and don\'t touch the light.', 'Jelas lah lo dateng. Berdiri di situ, dan jangan sentuh lampunya.'),
   choices: [
-    { label: tx('Hold the camera', 'Pegang kameranya'), reply: tx('Hm. You got my angle. You\'re allowed to be in ONE.', 'Hm. Angle gue dapet. Lo boleh ikut di SATU foto.'), me: ['phone', 'happy'], then: ['model_stand', 'delighted'], bond: 'up', react: 'cheer' },
-    { label: tx('Photobomb', 'Photobomb'), reply: tx('Is that your HAND? Behind my HEAD? It has more likes than my face!', 'Itu TANGAN lo? Di belakang KEPALA gue? Like-nya lebih banyak dari muka gue!'), me: ['double_peace', 'tongue_out'], then: ['arms_crossed', 'angry'], bond: 'down', gives: 'followers' },
+    { label: tx('Hold the camera', 'Pegang kameranya'), reply: tx('You got my good angle, so you\'re allowed to be in ONE photo.', 'Angle gue dapet, jadi lo boleh ikut di SATU foto.'), me: ['phone', 'happy'], then: ['model_stand', 'delighted'], bond: 'up', react: 'cheer' },
+    { label: tx('Sneak into the photo', 'Nyelip ke fotonya'), reply: tx('Is that your HAND behind my HEAD? It has more likes than my face!', 'Itu TANGAN lo di belakang KEPALA gue? Like-nya lebih banyak dari muka gue!'), me: ['double_peace', 'tongue_out'], then: ['arms_crossed', 'angry'], bond: 'down', gives: 'followers' },
   ],
 };

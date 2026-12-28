@@ -21,6 +21,7 @@ import { findCreator } from '../../data/creators';
 import { findTrend } from '../../data/trends';
 import { markFeedSeen } from '../../game/flaunt';
 import { threads, unreadThreads } from '../../game/inbox';
+import { inviteStatus, requestStatus } from '../../game/quests';
 import { acceptedOffers } from '../../game/selectors';
 import { follows, ME } from '../../game/social';
 import { Conversation, Replies } from './Inbox';
@@ -129,11 +130,12 @@ export function FlauntApp({ request, onOpen }: PanelProps) {
 }
 
 function Messages({ onOpenThread }: { onOpenThread: (from: string) => void }) {
-  const list = threads(useGameState());
+  const state = useGameState();
+  const list = threads(state);
   if (!list.length) return <Empty title={tx('No messages yet', 'Belum ada pesan')} line={tx('Creators write to you here. Pick a reply to answer.', 'Kreator bakal chat kamu di sini. Pilih balasan buat jawab.')} />;
   return (
     <div className="fz-list">
-      {list.map((t) => <Row key={t.from} tut={t.last.kind === 'tutorialInvite' && !t.last.picked ? 'inbox.thread' : undefined} pic={<PersonPic id={t.from} />} title={findCreator(t.from)?.handle ?? t.from} sub={t.last.answer ?? t.last.text} tone={t.unread ? 'new' : undefined} onOpen={() => onOpenThread(t.from)} end={<span className="fz-state">{t.unread && <i aria-label={tx('Unread', 'Belum dibaca')} />}{tx('Day', 'Hari')} {t.last.day}</span>} />)}
+      {list.map((t) => <Row key={t.from} tut={t.last.kind === 'tutorialInvite' && !t.last.picked ? 'inbox.thread' : undefined} pic={<PersonPic id={t.from} />} title={findCreator(t.from)?.handle ?? t.from} sub={(() => { const ask = t.messages.some((m) => (requestStatus(state, m) ?? inviteStatus(state, m)?.status) === 'asked'); return ask ? <><b className="quest-tag">{tx('Wants an answer', 'Minta jawaban')}</b> {t.last.answer ?? t.last.text}</> : t.last.answer ?? t.last.text; })()} tone={t.unread ? 'new' : undefined} onOpen={() => onOpenThread(t.from)} end={<span className="fz-state">{t.unread && <i aria-label={tx('Unread', 'Belum dibaca')} />}{tx('Day', 'Hari')} {t.last.day}</span>} />)}
     </div>
   );
 }

@@ -43,7 +43,7 @@ export const GRADES: { grade: ClothingGrade; available: string; priceRange: stri
   { grade: 'Basic', available: tx('Always in stock', 'Selalu ada'), priceRange: '$15–40', minTier: 'Nobody' },
   { grade: 'Trendy', available: tx('A new rail every week', 'Rak baru tiap minggu'), priceRange: '$60–200', minTier: 'Nobody' },
   { grade: 'Designer', available: tx('From Influencer', 'Mulai Influencer'), priceRange: '$1,000–5,000', minTier: 'Influencer' },
-  { grade: 'Couture', available: tx('From Celebrity', 'Mulai Selebriti'), priceRange: '$20,000–100,000', minTier: 'Celebrity' },
+  { grade: 'Couture', available: tx('From Celebrity', 'Mulai Celebrity'), priceRange: '$20,000–100,000', minTier: 'Celebrity' },
 ];
 
 export type ClothingItem = {

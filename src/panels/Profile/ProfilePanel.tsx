@@ -22,6 +22,7 @@ import { getArchetype, getDailyFixedCosts, getHouseholdTax, getTier, getWeeklyCo
 import { formatCompact, formatMoney } from '../../utils/format';
 import { confirmNewGame } from '../../app/newGame';
 import { enterGame } from '../../app/preload';
+import { setAsideGame } from '../../game/save';
 import { ProfileEditor } from './ProfileEditor';
 import { tx } from '../../text/language';
 import { term } from '../../text/terms';
@@ -67,6 +68,7 @@ export function ProfilePanel({ onOpen }: PanelProps) {
       <div className="row" style={{ gap: 'var(--space-2)' }}>
         <Button variant="secondary" onClick={() => setEditing(true)}>{tx('Edit profile', 'Ubah profil')}</Button>
         <Button variant="secondary" onClick={() => onOpen({ id: 'flaunt', tab: 'stats' })}>{tx('Stats', 'Statistik')}</Button>
+        <Button variant="secondary" onClick={() => onOpen({ id: 'tiers' })}>{tx('Tiers', 'Tier')}</Button>
       </div>
 
       <Rows title={tx('Creator', 'Kreator')} rows={creator} />
@@ -80,7 +82,7 @@ export function ProfilePanel({ onOpen }: PanelProps) {
         </Button>
         {DEV_TOOLS && <Button variant="secondary" onClick={() => askRestartDemo(() => onOpen(null))} title="Maya, Day 6">Restart demo</Button>}
         {/* v0.9: through the character creator, like the title's New Game (it used to skip it, so everyone got the default body). */}
-        <Button variant="secondary" onClick={() => confirmNewGame(() => enterGame('new', () => onOpen(null)))} title={tx('Day 1', 'Hari 1')}>{tx('New creator', 'Kreator baru')}</Button>
+        <Button variant="secondary" onClick={() => confirmNewGame(() => enterGame('new', () => { setAsideGame(); onOpen(null); }))} title={tx('Day 1', 'Hari 1')}>{tx('New creator', 'Kreator baru')}</Button>
       </div>
     </>
   );

@@ -15,6 +15,7 @@
 import { useEffect, useState } from 'react';
 import { STORY_CAST, findPerson, personCharacter } from '../data/people';
 import { STAFF_ROSTER } from '../data/staffRoster';
+import { TIER_STAR_LIST } from '../data/tierStars';
 import { findClothing, wearKey } from '../data/clothing';
 import { kitWardrobe, rigCharacter, type CharacterLook } from '../data/character';
 import { CharacterView } from './CharacterView';
@@ -23,7 +24,7 @@ import { FULL_VIEW, HEAD_VIEW, TALK_VIEW, paint, ready, renderCharacter } from '
 const cache = new Map<string, string>();
 
 /** Someone drawn from a look and a wear list: the story's cast (Royale) and the staff roster. */
-const DRAWN: { id: string; name: string; look: CharacterLook; wear: string[] }[] = [...STORY_CAST, ...STAFF_ROSTER];
+const DRAWN: { id: string; name: string; look: CharacterLook; wear: string[] }[] = [...STORY_CAST, ...STAFF_ROSTER, ...TIER_STAR_LIST];
 
 /** A drawn person's kit pieces worn as a wardrobe. */
 function storyCharacter(id: string) {

@@ -123,18 +123,19 @@ html[data-theme="nebula"] .e2, .thscope.th-nebula {
 .e2 .thscope .tprev::before { display: none; }
 
 
-/* ── Light and Dark (v0.9): the two plain ones. One colour, no scene, no pattern. ── */
+/* ── Light and Dark (v0.9): the two plain ones. One colour, no scene, no pattern.
+   Light is a soft grey, never white (ADR-104: white was too bright to look at for long). ── */
 html[data-theme="light"] .e2, .thscope.th-light {
-  --bg: #E8ECF2; --pat-a: none; --pat-b: none; --glow: none;
-  --ink: #1B2230; --mu: #4A5568; --surface: #F6F8FB; --surface2: #E9EDF3; --card: #FFFFFF; --line: #D3DAE4; --edge: #7C8798; --edge-hi: rgba(255, 255, 255, .95); --shadow: rgba(20, 28, 44, .2);
-  --bar: linear-gradient(180deg, #FFFFFF, #EDF1F6); --bar-ink: #1B2230; --dlg: linear-gradient(180deg, #FFFFFF, #EDF1F6); --dlg-ink: #1B2230;
-  --chrome: linear-gradient(180deg, #FFFFFF, #EDF1F6); --chrome-ink: #1B2230;
+  --bg: #BFC8D5; --pat-a: none; --pat-b: none; --glow: none;
+  --ink: #1B2230; --mu: #414C5E; --surface: #DCE2EA; --surface2: #CFD7E1; --card: #EBEEF3; --line: #B4BECC; --edge: #6B7688; --edge-hi: rgba(255, 255, 255, .6); --shadow: rgba(20, 28, 44, .2);
+  --bar: linear-gradient(180deg, #E3E8EF, #CDD5E0); --bar-ink: #1B2230; --dlg: linear-gradient(180deg, #E3E8EF, #CDD5E0); --dlg-ink: #1B2230;
+  --chrome: linear-gradient(180deg, #E3E8EF, #CDD5E0); --chrome-ink: #1B2230;
   --pri: linear-gradient(#2459D6, #1B45AB); --pri-ink: #FFFFFF; --pri-edge: #143682; --pri-c: #2459D6;
-  --sec: linear-gradient(#FFFFFF, #EDF1F6); --sec-ink: #1B2230; --sec-edge: #7C8798;
+  --sec: linear-gradient(#EBEEF3, #DCE2EA); --sec-ink: #1B2230; --sec-edge: #7C8798;
   --sel: linear-gradient(#2459D6, #1B45AB); --sel-ink: #FFFFFF; --sel-edge: #143682; --focus: #2459D6;
   --link: #1D4FC4; --gain: #1D6B1D; --loss: #B11C2B;
-  --well: linear-gradient(180deg, #F1F4F8, #FFFFFF); --well-edge: #B4BECC; --lcd: #1B2230; --lcd-ink: #DCE7FF; --gloss: none;
-  --stage: linear-gradient(180deg, #D9E0EA, #C9D2DF);
+  --well: linear-gradient(180deg, #DCE2EA, #EBEEF3); --well-edge: #94A0B1; --lcd: #1B2230; --lcd-ink: #DCE7FF; --gloss: none;
+  --stage: linear-gradient(180deg, #C3CCD9, #B2BDCC);
   --go: #4CC64C; --go-hi: #B4F2A6; --go-ink: #06300A; --go-txt: #1D6B1D; --go-edge: #2A8A2A; --go-surf: #E2F6DF;
   --navc: #2459D6; --sheen: 0; --row: 4;
 }

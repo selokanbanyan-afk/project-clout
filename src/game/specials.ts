@@ -13,15 +13,16 @@
 
 import { tx } from '../text/language';
 import { REBRAND, SECONDARY_NICHE } from '../config/contentConfig';
-import { SPECIALS_RULES } from '../config/economyConfig';
+import { AD_CONTRACT, SPECIALS_RULES } from '../config/economyConfig';
 import { FAVOUR } from '../config/socialConfig';
 import type { StatChange } from '../data/actions';
 import { NICHES, findNiche } from '../data/niches';
+import { findAdContract } from '../data/adContracts';
 import { capGain, sizeToCount } from './events';
 import { addToFeed, newId } from './helpers';
 import { addRapport, bumpStat, referenceIncome, weekOf } from './progress';
 import { rivalFor } from './feed';
-import { getFollowers, hasReachedTier } from './selectors';
+import { adContractNow, adContractPay, getFollowers, hasReachedTier } from './selectors';
 import type { ComposerOptions, GameState } from './types';
 
 export function openSpecial(state: GameState, id: string): GameState {
@@ -58,6 +59,8 @@ export function weeklySpecials(state: GameState): GameState {
   }
   if (followers >= r.popup.from && next.weekly.popupWeek !== week) next = openSpecial(next, 'popup-stall');
   if (followers >= r.merch.from && next.weekly.merchWeek !== week) next = openSpecial(next, 'merch-drop');
+  // ADR-104: an ad contract can be signed whenever none is running.
+  if (followers >= AD_CONTRACT.from && !adContractNow(next)) next = openSpecial(next, 'ad-contract');
   if (canExpand(next)) next = openSpecial(next, 'expansion');
   if (canRebrand(next)) next = openSpecial(next, 'rebrand-reveal');
   // Last week's duel that was never played closes.
@@ -122,6 +125,14 @@ export function specialOutcome(state: GameState, id: string, score: number, opti
       const { lostPet: _, ...owned } = state.owned;
       const back = owned.pets.some((p) => p.species === pet.species) ? owned.pets : [...owned.pets, pet];
       return { state: { ...next, owned: { ...owned, pets: back } }, change: {}, text: tx('Your pet is home, acting like nothing happened.', 'Peliharaanmu pulang, gayanya kayak nggak terjadi apa-apa.') };
+    }
+    case 'ad-contract': {
+      const deal = findAdContract(options.adContract);
+      if (!deal) return null;
+      const until = state.player.day + AD_CONTRACT.days;
+      next = bumpStat({ ...next, progress: { ...next.progress, adContract: { id: deal.id, until } } }, 'ads');
+      const pay = adContractPay(state, deal.id);
+      return { state: next, change: {}, text: tx(`You signed with ${deal.brand}. Until day ${until}, a normal post pays about $${pay} extra.`, `Kamu tanda tangan dengan ${deal.brand}. Sampai hari ${until}, post biasa dibayar tambahan sekitar $${pay}.`) };
     }
     case 'expansion': {
       const pick = options.nicheChoice && options.nicheChoice !== state.player.niche ? options.nicheChoice : null;

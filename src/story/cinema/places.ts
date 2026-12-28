@@ -11,6 +11,8 @@
 // Safe to edit: positions, colours, timings.
 // ─────────────────────────────────────────────────────────────
 
+import type { SceneTime } from '../../world/scene';
+import { backdrop, bay } from './moments/backdrops';
 import { dither, drawGlow, hash, makeCanvas, rng, type Ctx, type Env, type LayerDef, type SetDef } from './engine';
 
 const art = (set: string, layer: string) => new URL(`./art/out/scenes/${set}/${layer}.png`, import.meta.url).href;
@@ -82,11 +84,13 @@ function drawYachtLife(ctx: Ctx, e: Env): void {
   }
 }
 
+const offshore = bay(1200, 310, 198, 3, 0.3);
 export const SEA: SetDef = {
   id: 'sea', w: 1200, h: 310, bg: '#0e0d2a', ref: { x: 600, y: 155 },
   layers: [
-    { id: 'sky', p: 0.05, src: art('sea', 'sky') },
-    { id: 'shore', p: 0.3, src: art('sea', 'shore') },
+    { id: 'sky', p: 0.05, src: art('sea', 'sky'), spare: offshore.make!.key },
+    { id: 'shore', p: 0.3, src: art('sea', 'shore'), spare: offshore.make!.key },
+    offshore,
     { id: 'water', p: 1, src: art('sea', 'water'), draw: glints(4, 70, 0, 1200, 198, 310, ['#7f8fd8', '#3a4c96', '#ff9f5a']) },
     { id: 'yacht', p: 1, src: art('sea', 'yacht'), draw: drawYachtLife },
   ],
@@ -168,11 +172,21 @@ export function drawBubbles(ctx: Ctx, S: number, from: () => [number, number], s
   }
 }
 
+// ── The harbour in both is the game's own waterfront (ADR-104), the place the player can post from later.
+//    The painted sets only stand in if it can't be drawn (`spare`). Mirrored at both ends, so a wide screen sees the quay go on.
+const harbour = (w: number, light: SceneTime) => backdrop(`waterfront ${w}`, w, 310, light, [
+  { at: w / 2 - 660, place: 'waterfront', flip: true }, { at: w / 2 - 220, place: 'waterfront', join: true }, { at: w / 2 + 220, place: 'waterfront', flip: true, join: true },
+], { sky: 2, run: 30 });
+const morning = harbour(900, 0), night = harbour(1000, 3);
+
 // ── DAWN: the harbour at sunrise ──
 export const DAWN: SetDef = {
   id: 'dawn', w: 900, h: 310, bg: '#241c44', ref: { x: 450, y: 155 },
   layers: [
-    { id: 'sky', p: 0.05, src: art('dawn', 'sky') },
+    { id: 'sky', p: 0.05, src: art('dawn', 'sky'), spare: morning.make!.key },
+    { id: 'city', p: 0.3, src: art('dawn', 'city'), spare: morning.make!.key },
+    { id: 'water', p: 1, src: art('dawn', 'water'), spare: morning.make!.key },
+    morning,
     { id: 'gulls', p: 0.15, draw: (ctx, e) => {
       for (let i = 0; i < 4; i++) {
         const x = Math.round(((e.S * (14 + i * 4) + i * 230) % 1000) - 50), y = 60 + i * 22 + Math.round(Math.sin(e.S * 0.8 + i) * 4), up = Math.sin(e.S * 7 + i * 2) > 0;
@@ -180,24 +194,12 @@ export const DAWN: SetDef = {
         ctx.fillRect(x, y, 1, 1); ctx.fillRect(x - 1, y - (up ? 1 : 0), 1, 1); ctx.fillRect(x + 1, y - (up ? 1 : 0), 1, 1); ctx.fillRect(x - 2, y - (up ? 2 : 0), 1, 1); ctx.fillRect(x + 2, y - (up ? 2 : 0), 1, 1);
       }
     } },
-    { id: 'city', p: 0.3, src: art('dawn', 'city') },
-    { id: 'water', p: 1, src: art('dawn', 'water'), draw: glints(6, 60, 0, 900, 202, 310, ['#ffe3a8', '#f6b77a', '#b0557a']) },
   ],
 };
 
 // ── DOCK: the harbour at 3 a.m. ──
-export const DOCK_EDGE = 214;
-const LAMPS = [300, 760];
 export function makeDock(): { set: SetDef; people: LayerDef } {
   const people: LayerDef = { id: 'people', p: 1 };
-  // The lamps' light: a glow round each head and a warm pool on the planks (drawn once).
-  const [poolC, px] = makeCanvas(1000, 310);
-  px.fillStyle = '#5c5068';
-  for (const x of LAMPS) for (let y = DOCK_EDGE; y < 300; y++) for (let i = -70; i <= 70; i++) {
-    const d = (i / 70) ** 2 + ((y - 250) / 46) ** 2;
-    if (d < 1 && dither(x + i, y, (1 - d) * 0.32)) px.fillRect(x + i, y, 1, 1);
-  }
-  const pools = (ctx: Ctx) => { ctx.drawImage(poolC, 0, 0); for (const x of LAMPS) drawGlow(ctx, x, 98, 22, '#ffcf7a', 0.5); };
   // Low fog in three thin dithered bands, drawn once, drifting (each band wraps round).
   const bands = [0, 1, 2].map((b) => {
     const [c, x] = makeCanvas(1000, 14);
@@ -217,11 +219,12 @@ export function makeDock(): { set: SetDef; people: LayerDef } {
     set: {
       id: 'dock', w: 1000, h: 310, bg: '#0e0d2a', ref: { x: 500, y: 155 },
       layers: [
-        { id: 'sky', p: 0.05, src: art('dock', 'sky') },
-        { id: 'city', p: 0.3, src: art('dock', 'city') },
-        { id: 'water', p: 0.6, src: art('dock', 'water'), draw: glints(9, 60, 0, 1000, 170, 214, ['#7f8fd8', '#ffcf7a', '#3a4c96']) },
-        { id: 'boats', p: 0.7, src: art('dock', 'boats') },
-        { id: 'dock', p: 1, src: art('dock', 'dock'), draw: pools },
+        { id: 'sky', p: 0.05, src: art('dock', 'sky'), spare: night.make!.key },
+        { id: 'city', p: 0.3, src: art('dock', 'city'), spare: night.make!.key },
+        { id: 'water', p: 0.6, src: art('dock', 'water'), spare: night.make!.key },
+        { id: 'boats', p: 0.7, src: art('dock', 'boats'), spare: night.make!.key },
+        { id: 'dock', p: 1, src: art('dock', 'dock'), spare: night.make!.key },
+        night,
         people,
         { id: 'fog', p: 1.15, draw: fog },
       ],

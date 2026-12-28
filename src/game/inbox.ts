@@ -53,7 +53,8 @@ export function unreadThreads(state: GameState): number {
 export function repliesFor(state: GameState, m: InboxMessage): ReplyDef[] {
   if (m.picked) return [];
   const newest = (state.social.inbox ?? []).find((x) => x.from === m.from);
-  if (newest?.id !== m.id) return [];
+  // A waiting request can always be answered, whatever they wrote after it (ADR-104).
+  if (newest?.id !== m.id && m.kind !== 'request') return [];
   // A request that has gone (done, expired) needs no answer.
   if (m.kind === 'request' && state.progress.request?.id !== m.ref) return [];
   // An invite for a day that has passed needs no answer.
@@ -95,6 +96,7 @@ export function replyToMessage(messageId: string, replyId: string): void {
       next = bookInvite(next, m.from, Number(day), spot);
     }
     if (reply.spark) next = answerSpark(next, m.from, reply.spark);
+    if (reply.acceptRequest && m.ref && next.progress.request?.id === m.ref) next = { ...next, progress: { ...next.progress, requestAccepted: m.ref } };
     if (reply.declineRequest && m.ref && next.progress.request?.id === m.ref) {
       next = { ...next, progress: { ...next.progress, request: null, nextRequestDay: next.player.day + REQUEST_RULES.gapDays } };
     }

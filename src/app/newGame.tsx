@@ -5,7 +5,7 @@
 import { useState } from 'react';
 import { askConfirm } from '../components/ConfirmDialog';
 import { Button } from '../components/Button';
-import { exportCode, hasSave } from '../game/save';
+import { bringBackGame, exportCode, hasSave } from '../game/save';
 import { getState } from '../game/store';
 import { showTitle } from './front';
 import { tx } from '../text/language';
@@ -39,6 +39,6 @@ export function confirmLeaveCreator(close: () => void): void {
     body: tx('Nothing here is saved yet.', 'Belum ada yang tersimpan.'),
     confirm: tx('Back to title', 'Ke layar judul'),
     keep: tx('Stay', 'Tetap di sini'),
-    onConfirm: () => showTitle(close), // v0.9: the creator closes at the fade's switch, out of sight
+    onConfirm: () => showTitle(() => { bringBackGame(); close(); }), // v0.9: the creator closes at the fade's switch, out of sight
   });
 }

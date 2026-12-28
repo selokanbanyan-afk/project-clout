@@ -18,7 +18,7 @@ import { DAY_SLOTS } from '../../config/gameConfig';
 import { findClothing } from '../../data/clothing';
 import type { StageBeat } from '../../data/hangoutStaging';
 import { findLocation } from '../../data/locations';
-import { GIFT_ICON, type OutingChoice } from '../../data/outings';
+import type { OutingChoice } from '../../data/outings';
 import { findPerson } from '../../data/people';
 import { locationScene } from '../../data/sceneMap';
 import { chooseOuting, continueAfterResult } from '../../game/commands';
@@ -61,7 +61,7 @@ export function OutingCard({ id, result }: { id: string; result?: ActionResult }
                 return (
                   <button key={choice.label} type="button" className="hmoment__pick lockable" disabled={Boolean(lock)} onClick={() => chooseOuting(i)}>
                     <strong>{choice.label}</strong>
-                    <Gives choice={choice} />
+                    <Price choice={choice} />
                     {lock && <LockOverlay why={lock} />}
                   </button>
                 );
@@ -86,13 +86,7 @@ export function OutingCard({ id, result }: { id: string; result?: ActionResult }
   );
 }
 
-/** What a choice does, in small pictures: the bond, what you get, what it costs. */
-function Gives({ choice }: { choice: OutingChoice }) {
-  return (
-    <span className="outing__gives">
-      {choice.bond && <i className={choice.bond === 'up' ? 'is-good' : 'is-bad'} title={choice.bond === 'up' ? tx('Closer', 'Makin dekat') : tx('Less close', 'Makin jauh')}><Icon name="bond" size={16} />{choice.bond === 'up' ? '▲' : '▼'}</i>}
-      {choice.gives && <i className="is-good" title={GIFT_ICON[choice.gives].name}><Icon name={GIFT_ICON[choice.gives].icon} size={16} />▲</i>}
-      {choice.pays && <i className="is-bad" title={tx('It costs', 'Keluar uang')}><Icon name="money" size={16} />{formatMoney(choice.pays)}</i>}
-    </span>
-  );
+/** Only what a choice costs: what it does is told after choosing (ADR-104). */
+function Price({ choice }: { choice: OutingChoice }) {
+  return choice.pays ? <span className="outing__gives"><i className="is-bad" title={tx('It costs', 'Keluar uang')}><Icon name="money" size={16} />{formatMoney(choice.pays)}</i></span> : null;
 }

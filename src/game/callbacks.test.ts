@@ -9,7 +9,7 @@ import { applyEventChoice, cancelMiniGame, celebrateTierUp, continueAfterEvent, 
 import { bookCallbacks, scheduledFor } from './events';
 import { specialOutcome } from './specials';
 import { buyClothing } from './shopping';
-import { choiceHints } from './selectors';
+import { choiceCost } from './selectors';
 import { DEFAULT_OPTIONS } from './commands';
 import { castText } from './social';
 import { createDay, createInitialState, getState, updateState } from './store';
@@ -43,10 +43,10 @@ describe('past choices come back', () => {
     expect(morningOf(at(30, (x) => ({ ...x, flags: ['loan:shark'] })), 31).booked.map((b) => b.id)).toEqual(['shark-collects']);
   });
 
-  it('the story\'s own flags count too, and the choice shows that something follows', () => {
+  it('the story\'s own flags count too, and the choice doesn\'t give it away', () => {
     const s = at(4, (x) => ({ ...x, story: { ...x.story, flags: ['saidNo'] } }));
     expect(bookCallbacks(s).booked.map((b) => b.id)).toEqual(['receipt-customer-back']);
-    expect(choiceHints(findEvent('yacht-receipt')!.choices[0])).toContain('↻');
+    expect(choiceCost(findEvent('yacht-receipt')!.choices[0])).toEqual({ money: undefined, slots: undefined });
   });
 });
 

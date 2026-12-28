@@ -13,8 +13,8 @@ How Clout Tycoon sounds, in English and Indonesian. Read this before changing an
 
 | Where | English | Indonesian |
 |---|---|---|
-| **Cutscenes, chapter cards** | Cinematic, second person, present tense. Short sentences, one image each. | *Kamu*, standard but warm. No slang in the narration. |
-| **Event cards** (narration) | Dry, observant, second person. The joke is in what happens, not in a comment about it. | *Kamu*, everyday spoken Indonesian. |
+| **Cutscenes, chapter cards** | Second person, present tense. Full sentences that say what happens and who everybody is (ADR-104). | *Kamu*, standard but warm. No slang in the narration. |
+| **Event cards** (narration) | Plain, second person. Say what happens in one or two full sentences; the joke is in what happens. | *Kamu*, everyday spoken Indonesian. |
 | **Brian** | Kind, practical, a bit silly. Says the useful thing first, then maybe one joke. | **aku / kamu**, *nggak, udah, sama*. Never gue/lo. |
 | **Flaunt** (comments, captions, messages) | Real people typing: lowercase, uneven, specific, about *this* post. | **gue / lo**, real Indonesian internet: *wkwk, spill, gemes, kak, bestie, ngakak*. Localize the joke, don't translate it. |
 | **Royale** | Always performing. | Mixes English in, Jaksel style. |
@@ -24,7 +24,7 @@ How Clout Tycoon sounds, in English and Indonesian. Read this before changing an
 
 ## Rules
 
-1. **Clear first.** If the player must act on it, the instruction comes before the joke.
+1. **Clear first.** If the player must act on it, the instruction comes before the joke. Explain before being witty, and join chopped-up one-liners into one sentence. Not "A shrimp falls out. It has been two weeks." but "A stinky, two-week-old shrimp falls out of your pocket."
 2. **One joke per line**, and only if it's specific. Watch for these worn shapes: "X. Probably.", "X. Allegedly.", "Not X. Y.", "Technically.", "You will know.", three-item lists that end on a twist.
 3. **Comments must make sense under any post** unless they are picked for that post. Never mention a colour, garment or place the post may not have.
 4. **Comments aren't all jokes.** Real sections have short ones, typos, questions, people talking to each other, and someone who missed the point.
@@ -35,7 +35,7 @@ How Clout Tycoon sounds, in English and Indonesian. Read this before changing an
 
 ## Glossary
 
-Kept in English in both languages: Studio, Action, Flaunt, Map, Team, Heat, Followers, Fans, Haters, Bot, Burnout, Feed, Inbox, Post, Livestream, Collab, Brand deal, Mini-game, Slot, Tier, Trend, Manual, Auto-post, the Van.
+Kept in English in both languages: Studio, Action, Flaunt, Map, Team, Heat, Followers, Fans, Haters, Bot, Burnout, Feed, Inbox, Post, Livestream, Collab, Brand deal, Mini-game, Slot, Tier (and the tier names), Heat, reach and rarity words (Calm, Popular, Viral, Legendary…), Trend, Manual, Auto-post, the Van.
 
 | English | Indonesian | English | Indonesian |
 |---|---|---|---|

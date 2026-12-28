@@ -13,7 +13,7 @@ import { useState } from 'react';
 import { Button } from '../../components/Button';
 import type { PanelProps } from '../../app/panelTypes';
 import { loadGame, resetGame } from '../../game/commands';
-import { beginSaving, canSave, describeSave, exportCode, importCode, loadBackup } from '../../game/save';
+import { beginSaving, canSave, describeSave, exportCode, importCode, loadBackup, setAsideGame } from '../../game/save';
 import { confirmNewGame } from '../../app/newGame';
 import { hideTitle, showTitle, useFront } from '../../app/front';
 import { enterGame } from '../../app/preload';
@@ -63,7 +63,7 @@ export function SavesSection({ close, onOpen }: { close: () => void; onOpen: Pan
 
   // M10: New game opens the character creator; the game is replaced only when the creator starts Day 1.
   // M13: the same confirmation as the title screen's New Game.
-  const newGame = () => confirmNewGame(() => enterGame('new', () => onOpen(null)));
+  const newGame = () => confirmNewGame(() => enterGame('new', () => { setAsideGame(); onOpen(null); }));
 
   return (
     <>

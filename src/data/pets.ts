@@ -37,12 +37,12 @@ export const PET_TIER_RULES: Record<PetTier, { fromHome: number; weeklyFood: num
 
 /** One line each (SD 7.5's characters for the older five; the rest are PLACEHOLDERS). */
 const CHARACTER: Record<string, string> = {
-  hamster: tx('Small, cheap to feed, steady growth', 'Kecil, makannya murah, bikin tumbuh pelan-pelan'),
-  bunny: tx('Good for cozy posts. Chews cables', 'Cocok buat post santai. Suka gigit kabel'),
-  cat: tx('Good for photos. Goes viral when it feels like it', 'Cocok buat foto. Viral kalau lagi mood'),
-  dog: tx('Good for videos. Always wants to go outside', 'Cocok buat video. Maunya jalan-jalan terus'),
-  parrot: tx('Good for engagement. Repeats what you say off camera', 'Cocok buat engagement. Suka meniru omonganmu di luar kamera'),
-  axolotl: tx('A big boost, and some Legal trouble', 'Efeknya besar, tapi bawa masalah Hukum'),
+  hamster: tx('Small and quiet. Shows up in photos you take at home', 'Kecil dan tenang. Ikut muncul di foto di rumah'),
+  bunny: tx('Likes to chew cables. Shows up in photos you take at home', 'Suka gigit kabel. Ikut muncul di foto di rumah'),
+  cat: tx('Does whatever it wants. Shows up in photos you take at home', 'Semaunya sendiri. Ikut muncul di foto di rumah'),
+  dog: tx('Always wants to go outside. Shows up in photos you take at home', 'Maunya jalan-jalan terus. Ikut muncul di foto di rumah'),
+  parrot: tx('Repeats what you say. Shows up in photos you take at home', 'Suka meniru omonganmu. Ikut muncul di foto di rumah'),
+  axolotl: tx('An unusual water animal. Shows up in photos you take at home', 'Hewan air yang unik. Ikut muncul di foto di rumah'),
 };
 
 /**

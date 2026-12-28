@@ -45,7 +45,7 @@ export type WellId = 'followers' | 'cash' | 'heat';
 
 /** Goals waiting for the player: today, a creator's request (the build's only waiting item). */
 export function goalsWaiting(state: GameState): number {
-  return state.progress.request ? 1 : 0;
+  return state.progress.request && state.progress.requestAccepted !== state.progress.request.id ? 1 : 0;
 }
 
 // ── Browser bar ──────────────────────────────────────────────
@@ -207,6 +207,7 @@ function PopoverBody({ id, go }: { id: WellId; go: (r: PanelRequest) => void }) 
         <span className="meter split" style={{ flex: 'none' }}><i className="f" style={{ width: `${(1 - share) * 100}%` }} /><i className="h" style={{ width: `${share * 100}%` }} /></span>
         {p.next ? <div><b className="num">{formatNumber(p.needed)}</b> {tx('to', 'lagi ke')} {term(p.next)}</div> : <div><b>{tx('Top tier', 'Tier tertinggi')}</b></div>}
         <span className="meter" style={{ flex: 'none' }}><i style={{ width: `${Math.round((p.next ? p.fraction : 1) * 100)}%` }} /></span>
+        <button type="button" className="link" onClick={() => go({ id: 'tiers' })}>{tx('See all tiers and who to beat', 'Lihat semua tier dan siapa saingannya')}</button>
         <button type="button" className="link" onClick={() => go({ id: 'flaunt', tab: 'stats' })}>{tx('See your stats in Flaunt', 'Lihat statistik di Flaunt')}</button>
       </>
     );
@@ -353,6 +354,11 @@ export function MenuSheet({ onOpen, close, leaving }: { onOpen: Open; close: () 
           <Icon name="trophy" size={16} />
           <span className="grow"><b>{tx('Goals', 'Target')}</b><small>{waiting ? tx('A creator sent you a request', 'Ada permintaan dari seorang kreator') : tx('Goals, briefs and achievements', 'Target, brief, dan pencapaian')}</small></span>
           {waiting > 0 && <span className="rdy">{waiting} {tx('message', 'pesan')}</span>}
+          <span className="chev">›</span>
+        </button>
+        <button type="button" className="mrow" onClick={() => go({ id: 'tiers' })}>
+          <Icon name="followers" size={16} />
+          <span className="grow"><b>{tx('Tiers', 'Tier')}</b><small>{tx('All six tiers and who to beat', 'Keenam tier dan siapa saingannya')}</small></span>
           <span className="chev">›</span>
         </button>
         <div className="mrow info">

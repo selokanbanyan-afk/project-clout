@@ -30,6 +30,7 @@ import {
 } from '../config/gameConfig';
 import {
   CAST_SPACING_DAYS,
+  LUCKY,
   CHANCE_COOLDOWN_DAYS,
   DAILY_TROUBLE,
   FIRST_HATER_WAVE,
@@ -63,7 +64,7 @@ import { BANDWAGON_EVENTS, COLLAB_SOUR } from '../data/contentEvents';
 import { FIRST_DAYS, GAMING_COLLAB_SOUR } from '../config/contentConfig';
 import { CALLBACKS } from '../data/callbacks';
 import type { Rng } from './rng';
-import { bandMeets, calendar, getFollowers, getHeat, getHeatBand, getTier, mainTrouble } from './selectors';
+import { NIGHT_INDEX, bandMeets, calendar, getFollowers, getHeat, getHeatBand, getTier, mainTrouble } from './selectors';
 import type { EventResult, GameState, PlayerStats } from './types';
 
 // ── Sizes (O-M2) ──────────────────────────────────────────────
@@ -124,6 +125,7 @@ export function outcomeChange(player: PlayerStats, outcome: Outcome & { change?:
   }
   if (outcome.size?.fans) c.fans = (c.fans ?? 0) + sizeToCount(outcome.size.fans, Math.max(player.fans, 1), followers);
   if (outcome.size?.haters) c.haters = (c.haters ?? 0) + sizeToCount(outcome.size.haters, Math.max(followers, 1), followers);
+  if (outcome.share?.fans) c.fans = (c.fans ?? 0) + Math.round(player.fans * outcome.share.fans);
   if (outcome.share?.followers) {
     c.fans = (c.fans ?? 0) + Math.round(player.fans * outcome.share.followers);
     c.haters = (c.haters ?? 0) + Math.round(player.haters * outcome.share.followers);
@@ -386,6 +388,9 @@ export function flagsAllow(state: GameState, e: GameEvent): boolean {
 export function eligible(state: GameState, e: GameEvent): boolean {
   const p = state.player;
   if (e.minTier && tierIndex(getTier(p)) < tierIndex(e.minTier)) return false;
+  if (e.maxTier && tierIndex(getTier(p)) > tierIndex(e.maxTier)) return false;
+  // An offer that takes slots needs them all free before the Night (ADR-104).
+  if (e.choices.some((c) => c.costSlots && state.day.slotIndex + c.costSlots > NIGHT_INDEX)) return false;
   if (e.bands && !bandMeets(p.reputationBand, e.bands)) return false;
   if (e.heatBands && !e.heatBands.includes(getHeatBand(p))) return false;
   if (e.niche && e.niche !== p.niche) return false;
@@ -460,6 +465,9 @@ export function chanceCheck(state: GameState, contentId: string | undefined, rng
     next = { ...queueEvent(next, 'sasha-copy'), flags: [...next.flags, 'sasha:started'] };
     return { ...next, day: { ...next.day, chanceFired: true } };
   }
+  // The lucky ones come once for sure in the first weeks (ADR-104).
+  const lucky = CHANCE_EVENTS.find((e) => LUCKY.sureFrom[e.id] <= p.day && daysSince(next, e.id) === Infinity && eligible(next, e));
+  if (lucky) return queueEvent({ ...next, day: { ...next.day, chanceFired: true } }, lucky.id);
   if (rng() < CHANCE_BASE + CHANCE_HEAT_BONUS[getHeatBand(p)]) {
     const chosen = pickChance(next, rng);
     next = { ...next, day: { ...next.day, chanceFired: true } };

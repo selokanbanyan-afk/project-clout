@@ -19,7 +19,7 @@
 import { tx } from '../text/language';
 import { MAYA_LOOK, lookFromLegacy, lookFromV06, normalizeLook } from '../data/character';
 import { DEMO_CREATOR } from '../config/gameConfig';
-import { getState, initialSocial, subscribe, updateState, withDefaults } from './store';
+import { createInitialState, getState, initialSocial, subscribe, updateState, withDefaults } from './store';
 import { loadGame, resetGame, stepBack } from './commands';
 import { hangoutWaits } from './hangouts';
 import { grantPull } from './shopping';
@@ -336,7 +336,13 @@ export function autosave(state: GameState): boolean {
     if (previous) storage.set(BACKUP_KEY, previous);
   }
   lastDaySaved = day;
-  lastWriteOk = storage.set(SAVE_KEY, serialize(state));
+  const text = serialize(state);
+  lastWriteOk = storage.set(SAVE_KEY, text);
+  // Storage full (ADR-104): the old save would stay and come back at the next visit. Give up the morning backup to make room.
+  if (!lastWriteOk) {
+    storage.remove(BACKUP_KEY);
+    lastWriteOk = storage.set(SAVE_KEY, text);
+  }
   return lastWriteOk;
 }
 
@@ -432,6 +438,15 @@ export function startSaving(): boolean {
   saving = !!saved;
   if (saving) autosave(getState());
   subscribe(() => { if (saving) autosave(getState()); });
+  // The game went on in another tab: take that game, or this tab would write its old one over it (ADR-104).
+  globalThis.addEventListener?.('storage', (e) => {
+    if (!saving || (e as StorageEvent).key !== SAVE_KEY) return;
+    const other = loadSave();
+    if (!other) return;
+    saving = false;
+    updateState(() => other);
+    saving = true;
+  });
   return saving;
 }
 
@@ -442,8 +457,28 @@ export function hasSave(): boolean {
   return saving;
 }
 
+/**
+ * New Game was confirmed (ADR-104): the old game leaves the screen at once, so nothing of it shows behind the story or
+ * the creator. It stays saved until Start Day 1.
+ */
+export function setAsideGame(): void {
+  saving = false;
+  // Only a blank state to stand behind the story and the creator: no first day yet (its events would open over the creator).
+  updateState(() => ({ ...createInitialState('new'), flow: { phase: 'idle' }, eventQueue: [] }));
+}
+
+/** New Game was given up: the saved game comes back. */
+export function bringBackGame(): void {
+  const saved = loadSave();
+  if (!saved) return;
+  updateState(() => saved);
+  saving = true;
+}
+
 /** A game was started or loaded: save it from now on (the creator's Start Day 1, a save code, the demo). */
 export function beginSaving(): void {
   saving = true;
+  // The first save of another game: what is stored now is the old game, not this one's last night.
+  lastDaySaved = getState().player.day;
   autosave(getState());
 }

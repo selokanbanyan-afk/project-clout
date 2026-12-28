@@ -305,3 +305,10 @@
   .e2 .composer--shoot > .composer__head > .icon { display: none; }
   .composer--shoot .composer__head strong { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 }
+
+/* v0.9 (ADR-104): signing an ad contract: three sponsors, one picked. */
+.sign__list { display: grid; gap: var(--space-2); }
+.sign__one { display: flex; align-items: center; gap: var(--space-2); padding: 10px 12px; border: 0; border-radius: 14px; background: var(--card); color: var(--color-text); box-shadow: 0 0 0 1.5px var(--line); text-align: left; font: inherit; cursor: pointer; }
+.sign__one.is-on { box-shadow: 0 0 0 3px var(--color-action-dark), 0 0 0 5px color-mix(in srgb, var(--color-action) 40%, transparent); }
+.sign__body { display: flex; flex-direction: column; gap: 2px; flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.sign__pay { display: flex; flex-direction: column; align-items: flex-end; flex: none; }

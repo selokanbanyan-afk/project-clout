@@ -4,8 +4,8 @@
 //   context line: niche · tier
 //   the scene (v0.8): the place, you and the cast (EventScene)
 //   title and a short story
-//   2–4 choices: a verb, with hint chips (arrows, never numbers,
-//     except fixed money; ? = rolled, ↻ = books a follow-up)
+//   2–4 choices: a verb, and only what it costs for certain (money,
+//     slots). What comes of it is never shown before choosing (ADR-104)
 //   at most one locked choice, greyed, with its requirement
 // After choosing: the outcome and what changed.
 // ─────────────────────────────────────────────────────────────
@@ -17,15 +17,26 @@ import { Chip } from '../../components/Bits';
 import { Button } from '../../components/Button';
 import { ChangeList } from '../../components/ChangeList';
 import { Icon } from '../../components/Icon';
-import { EVENT_CATEGORY_LABEL, findEvent } from '../../data/events';
+import { EVENT_CATEGORY_LABEL, findEvent, type EventChoice } from '../../data/events';
 import { chooseEventOption, closeNotice, continueAfterEvent, isNotice } from '../../game/commands';
-import { choiceAvailable, choiceHints, getTier } from '../../game/selectors';
+import { choiceAvailable, choiceCost, getTier, slotsAllow } from '../../game/selectors';
 import type { EventResult } from '../../game/types';
 import { FlowFrame } from '../FlowFrame';
 import { EventScene } from './EventScene';
 import './EventCard.css';
 import { tx } from '../../text/language';
 import { term } from '../../text/terms';
+
+/** What a choice costs for certain. */
+function Cost({ choice }: { choice: EventChoice }) {
+  const { money, slots } = choiceCost(choice);
+  return (
+    <>
+      {money && <span className="stat"><Icon name="money" size={16} /> {tx('Costs', 'Bayar')} {money}</span>}
+      {slots && <span className="stat"><Icon name="slot" size={16} /> {tx(`Uses ${slots} slot${slots > 1 ? 's' : ''}`, `Pakai ${slots} slot`)}</span>}
+    </>
+  );
+}
 
 type Props = { eventId: string; chosen: number | null; result?: EventResult; onOpen: (r: PanelRequest | null) => void };
 
@@ -55,16 +66,17 @@ export function EventCard({ eventId, chosen, result, onOpen }: Props) {
 
       {!picked ? (
         <div className="choices">
-          {/* Each choice looks the same: a flat button and its hints, so colour never steers the decision (Bible 9.3). */}
+          {/* Each choice looks the same: a flat button and its price, so colour never steers the decision (Bible 9.3). */}
           {event.choices.map((choice, i) => {
-            const locked = !choiceAvailable(player, choice);
+            const noTime = !slotsAllow(state, choice);
+            const locked = noTime || !choiceAvailable(player, choice);
             if (locked && event.hideLocked) return null;
-            const need = [choice.requires?.map(term).join(' / '), choice.heatMin !== undefined ? `Heat ${choice.heatMin}+` : '', choice.heatMax !== undefined ? tx(`Heat under ${choice.heatMax + 1}`, `Heat di bawah ${choice.heatMax + 1}`) : ''].filter(Boolean).join(' · ');
+            const need = [noTime ? tx('Not enough free slots today', 'Slot hari ini nggak cukup') : '', choice.requires?.map(term).join(' / '), choice.heatMin !== undefined ? `Heat ${choice.heatMin}+` : '', choice.heatMax !== undefined ? tx(`Heat under ${choice.heatMax + 1}`, `Heat di bawah ${choice.heatMax + 1}`) : ''].filter(Boolean).join(' · ');
             return (
               <div key={choice.label} className="choice">
                 <button type="button" className={`btn lg event__choice ${locked ? 'off' : ''}`} disabled={locked} onClick={() => (isNotice(event) ? closeNotice() : chooseEventOption(i))}>{t(choice.label)}</button>
                 <span className="hints">
-                  {locked ? <span className="stat"><Icon name="lock" size={16} /> {need}</span> : choiceHints(choice).map((h) => <span key={h} className="stat">{h}</span>)}
+                  {locked ? <span className="stat"><Icon name="lock" size={16} /> {need}</span> : <Cost choice={choice} />}
                 </span>
               </div>
             );

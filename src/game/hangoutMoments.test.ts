@@ -47,12 +47,12 @@ describe('hangout moments', () => {
     for (const [pose, face] of [...Object.values(REACTIONS).map((r) => r.me), ...Object.values(LANDING_STAGE), LOW_LOVE_STAGE]) expect(poses.has(pose) && faces.has(face), pose).toBe(true);
   });
 
-  it('new moments first, bad days only with a Friend, then nothing until they may return', () => {
+  it('new moments first, bad days only with a Friend, then something to talk about until they may return', () => {
     const near = game(9, { rio: 6 }), friend = game(9, { rio: 20 });
     expect(pickMoment(near, 'rio', 'park')?.id).toBe('rio-pigeon');
     expect(pickMoment(near, 'rio', 'coffee')?.id).toBe('rio-mural');
     const saw = (s: GameState, day: number, ...ids: string[]) => ({ ...s, social: { ...s.social, shared: Object.fromEntries(ids.map((id, i) => [id, day + i])) } });
-    expect(pickMoment(saw(near, 5, 'rio-pigeon', 'rio-mural'), 'rio', 'park')).toBeUndefined();
+    expect(pickMoment(saw(near, 5, 'rio-pigeon', 'rio-mural'), 'rio', 'park').id).toMatch(/^talk-/);
     expect(pickMoment(saw(friend, 5, 'rio-pigeon', 'rio-mural'), 'rio', 'park')?.id).toBe('rio-low');
     const later = { ...saw(near, 5, 'rio-pigeon', 'rio-mural'), player: { ...near.player, day: 5 + HANGOUT.momentAgainDays } };
     expect(pickMoment(later, 'rio', 'park')?.id).toBe('rio-pigeon');

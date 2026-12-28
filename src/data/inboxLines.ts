@@ -19,7 +19,7 @@ import { TUTORIAL_INVITE } from './story/tutorial';
 /** Why a collab was refused, in their words. */
 export const COLLAB_NO: Record<'danger' | 'hot' | 'haters' | 'booked' | 'unsure', string[]> = {
   // S-D6: in Danger Heat everyone says no, a Close friend included.
-  danger: [tx('love you but your Heat is at Danger rn, my manager would faint. ask me when it cools?', 'sayang sih, tapi Heat lo lagi Bahaya, manajer gue bisa pingsan. nanti kalo udah adem ya?'), tx('can\'t be in your comments rn, they\'re on fire 💀 sorry!! ask me later', 'nggak berani masuk komen lo sekarang, lagi kebakaran 💀 maaf!! nanti lagi ya')],
+  danger: [tx('love you but your Heat is at Danger rn, my manager would faint. ask me when it cools?', 'sayang sih, tapi Heat lo lagi Danger, manajer gue bisa pingsan. nanti kalo udah turun ya?'), tx('can\'t be in your comments rn, they\'re on fire 💀 sorry!! ask me later', 'nggak berani masuk komen lo sekarang, lagi kebakaran 💀 maaf!! nanti lagi ya')],
   hot: [tx('your Heat\'s pretty high rn. try me in a few days?', 'Heat lo lagi tinggi nih. coba lagi beberapa hari lagi?'), tx('would love to but let things calm down first ok?', 'mau banget, tapi tunggu suasananya adem dulu ya?')],
   haters: [tx('i read your comments and my audience is like, twelve. sorry', 'gue baca komen lo, sementara penonton gue banyak bocil. maaf ya'), tx('your haters followed me home last time i liked your post. not this one', 'terakhir gue like post lo, haters-nya ikut ke akun gue. skip dulu ya')],
   booked: [tx('fully booked this week 😭 next one\'s yours', 'minggu ini full 😭 berikutnya buat lo deh'), tx('no time this week, ask me again after?', 'minggu ini nggak sempet, abis itu tanya lagi ya?')],
@@ -44,6 +44,8 @@ export type ReplyDef = {
   answers: string[];
   /** Follow them again (a misclick). */
   refollow?: boolean;
+  /** v0.9 (ADR-104): this answer takes the request on: it becomes a quest. */
+  acceptRequest?: boolean;
   /** Turn their request down (it leaves the Goals board). */
   declineRequest?: boolean;
   /** S4: book the hangout they invited you to (for the day in the message). */
@@ -71,7 +73,7 @@ export const REPLIES: Record<MessageKind, ReplyDef[]> = {
     { id: 'bye', label: tx('Bye then', 'Ya udah, dah'), bond: -5, answers: [tx('and that\'s why', 'nah, ini alesannya')] },
   ],
   request: [
-    { id: 'onIt', label: tx('On it!', 'Siap!'), bond: 1, answers: [tx('yay!! no rush. ok, a little rush', 'asik!! nggak buru-buru kok. ya agak buru-buru sih')] },
+    { id: 'onIt', label: tx('On it!', 'Siap!'), bond: 1, answers: [tx('yay!! no rush. ok, a little rush', 'asik!! nggak buru-buru kok. ya agak buru-buru sih')], acceptRequest: true },
     { id: 'cantNow', label: tx('Can\'t this time', 'Lagi nggak bisa'), bond: -1, answers: [tx('all good, maybe next time', 'nggak apa-apa, lain kali aja')], declineRequest: true },
   ],
   thanks: [
@@ -136,7 +138,7 @@ export const REPLIES: Record<MessageKind, ReplyDef[]> = {
 // ── S4 ──
 
 export const HANGOUT_NO = [tx('not today 😭 another day?', 'jangan hari ini 😭 lain hari ya?'), tx('can\'t today, sorry!!', 'hari ini nggak bisa, maaf!!'), tx('i\'m so tired i\'d fall asleep in my drink. soon tho?', 'gue capek banget, bisa ketiduran di minuman. nanti-nanti ya?')];
-export const HANGOUT_NO_DANGER = [tx('i want to but i can\'t be in the background of your drama rn 💀 when it cools?', 'mau, tapi gue nggak mau jadi figuran di drama lo 💀 kalo udah adem ya?')];
+export const HANGOUT_NO_DANGER = [tx('i want to but i can\'t be in the background of your drama rn 💀 when it cools?', 'mau, tapi gue nggak mau jadi figuran di drama lo 💀 kalo udah turun ya?')];
 /** `{spot}` is the spot's name. */
 export const INVITE = [tx('{spot} tomorrow? i\'m paying. well, i\'m paying for mine', '{spot} besok? gue traktir. ya bayar sendiri-sendiri sih'), tx('you free tomorrow? {spot}?', 'besok kosong nggak? {spot}?'), tx('i need a break so bad. {spot} tomorrow?', 'butuh healing banget. {spot} besok?')];
 export const MISSED = [tx('waited for you at {spot}. everything ok?', 'gue nungguin di {spot}. lo nggak apa-apa?'), tx('so i had {spot} to myself today 🙂', 'jadi tadi gue sendirian di {spot} 🙂')];

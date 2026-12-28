@@ -33,7 +33,7 @@ export const EQUIPMENT_LINES: EquipmentLine[] = [
   {
     id: 'camera',
     name: tx('Camera', 'Kamera'),
-    helps: tx('Photos', 'Foto'),
+    helps: tx('Photos and collabs', 'Foto dan collab'),
     tiers: [
       t(tx('Cracked phone', 'HP retak'), 0, 0), t(tx('Secondhand phone', 'HP bekas'), 220, 1), t(tx('New phone + tripod', 'HP baru + tripod'), 750, 4), t(tx('Compact vlog camera', 'Kamera vlog saku'), 1_100, 7),
       t(tx('Mirrorless kit', 'Paket mirrorless'), 2_600, 16), t(tx('Pro mirrorless + lenses', 'Mirrorless pro + lensa'), 11_000, 70), t(tx('Cinema camera', 'Kamera sinema'), 52_000, 235), t(tx('Cinema rig', 'Rig sinema'), 210_000, 630),
@@ -42,7 +42,7 @@ export const EQUIPMENT_LINES: EquipmentLine[] = [
   {
     id: 'lighting',
     name: tx('Lighting', 'Lampu'),
-    helps: tx('A bit of everything', 'Serbaguna'),
+    helps: tx('All kinds of posts', 'Semua jenis post'),
     tiers: [
       t(tx('Window light', 'Cahaya jendela'), 0, 0), t(tx('Desk lamp', 'Lampu meja'), 35, 0), t('Ring light', 140, 1), t(tx('Twin LED panels', 'Dua panel LED'), 480, 3),
       t(tx('Softbox kit', 'Paket softbox'), 1_000, 6), t(tx('RGB studio set', 'Set studio RGB'), 5_200, 35), t(tx('Studio rig', 'Rig studio'), 26_000, 117), t(tx('Film-set lighting', 'Lampu set film'), 140_000, 420),

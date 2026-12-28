@@ -22,7 +22,7 @@ import { PersonPic } from '../../character/PersonPic';
 import { Stat } from '../../components/Bits';
 import { Icon } from '../../components/Icon';
 import { BOND_LEVELS } from '../../config/socialConfig';
-import { LANDING_STAGE, LOW_LOVE_STAGE, REACTIONS, findMoment, landing } from '../../data/hangoutMoments';
+import { LANDING_STAGE, LOW_LOVE_STAGE, REACTIONS, replyTo, findMoment, landing } from '../../data/hangoutMoments';
 import { findCreator } from '../../data/creators';
 import { findSpot } from '../../data/hangouts';
 import { HANGOUT_STAGING, SPOT_HOLD, type HangoutMoment, type StageBeat } from '../../data/hangoutStaging';
@@ -69,7 +69,7 @@ export function HangoutScene({ scene }: { scene: Scene }) {
       </div>
       {event && (
         <div className="hmoment" aria-live="polite">
-          <p key={scene.pick ?? 'say'} className="hmoment__line"><PersonPic id={scene.with} /><q>{picked ? picked.reply : event.say}</q></p>
+          <p key={scene.pick ?? 'say'} className="hmoment__line"><PersonPic id={scene.with} /><q>{picked ? replyTo(event, picked, scene.with) : event.say}</q></p>
           {!picked && (
             <div className="hmoment__picks" role="group" aria-label={tx('How you react', 'Reaksimu')}>
               {event.choices.map((choice, i) => (

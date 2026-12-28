@@ -9,16 +9,18 @@
 import type { PanelProps } from '../../app/panelTypes';
 import { useGameState } from '../../app/useGameState';
 import { Chip } from '../../components/Bits';
+import { Button } from '../../components/Button';
 import { GoalBar } from '../../components/GoalBar';
 import { goalReward } from '../../components/GoalPop';
 import { Icon } from '../../components/Icon';
 import { findCreator } from '../../data/creators';
-import { ACHIEVEMENTS, BRIEFS, GOALS, GOAL_STAGES, MILESTONES, REQUESTS } from '../../data/goals';
+import { ACHIEVEMENTS, BRIEFS, GOALS, GOAL_STAGES, MILESTONES } from '../../data/goals';
 import { GAMES, type GameId } from '../../data/minigames';
 import { findTrait } from '../../data/traits';
 import { hybridTag, nicheLabel } from '../../data/niches';
 import { rankOf } from '../../game/minigames';
 import { openGoals } from '../../game/progress';
+import { openQuest, questTask } from '../../game/quests';
 import { savingFor } from '../../game/saving';
 import { formatMoney, formatNumber } from '../../utils/format';
 import './Goals.css';
@@ -28,7 +30,7 @@ import { term } from '../../text/terms';
 export function GoalsPanel({ onOpen }: PanelProps) {
   const state = useGameState();
   const p = state.progress;
-  const request = p.request && REQUESTS.find((r) => r.id === p.request!.id);
+  const quest = openQuest(state);
   const week = p.week;
   const nextMilestone = MILESTONES[p.milestones];
   const trait = findTrait(state.player.trait);
@@ -76,6 +78,18 @@ export function GoalsPanel({ onOpen }: PanelProps) {
         {GOAL_STAGES[stageAt + 1] && <span className="goals__next small muted"><Icon name="lock" size={16} />{tx('Then', 'Lalu')}: {GOAL_STAGES[stageAt + 1].name}</span>}
       </section>
 
+      {/* v0.9 (ADR-104): a request the player said yes to is a quest, right under the goals. */}
+      {quest?.accepted && (
+        <section className="stack goals-board" aria-label={tx('Quest', 'Quest')}>
+          <h3 className="section-title">{tx('Quest', 'Quest')}</h3>
+          <button type="button" className="goal goal--goes goal--quest" onClick={() => onOpen({ id: 'action', tab: quest.request.need.job ? 'jobs' : 'content' })}>
+            <strong>{questTask(quest.request)}</strong><b className="goal__pay">{formatMoney(quest.pay)}</b>
+            <span className="goal__why">{tx(`For ${findCreator(quest.request.who)?.handle ?? quest.request.who}. You also get closer and gain a few fans.`, `Buat ${findCreator(quest.request.who)?.handle ?? quest.request.who}. Kalian juga makin dekat dan kamu dapat beberapa fans.`)}</span>
+            <span className="goal__how"><Icon name="calendar" size={16} />{tx(`Do it by day ${quest.until}`, `Paling lambat hari ${quest.until}`)} · {quest.request.need.job ? tx('Action → Jobs', 'Action → Kerja') : tx('Action → Content', 'Action → Konten')}<i aria-hidden="true">›</i></span>
+          </button>
+        </section>
+      )}
+
       {/* What the money is for: always here, whatever the board says. */}
       <section className="stack goals-board" aria-label={tx('Saving up for', 'Menabung untuk')}>
         <h3 className="section-title">{tx('Saving up for', 'Menabung untuk')}</h3>
@@ -91,14 +105,15 @@ export function GoalsPanel({ onOpen }: PanelProps) {
       </section>
 
       <section className="stack" style={{ gap: 'var(--space-2)' }}>
-        <h3 className="section-title">{tx('Message for you', 'Pesan untukmu')}</h3>
-        {request && p.request ? (
+        <h3 className="section-title">{tx('Requests from creators', 'Permintaan kreator')}</h3>
+        {quest && !quest.accepted ? (
           <div className="reward">
-            <strong>{findCreator(request.who)?.handle ?? request.who}</strong>
-            <p className="small" style={{ margin: 0 }}>“{request.text}”</p>
-            <span className="small muted">{tx(`By day ${p.request.until} · ${formatMoney(p.request.pay)}, a closer bond and a few fans`, `Paling lambat hari ${p.request.until} · ${formatMoney(p.request.pay)}, makin dekat, dan beberapa fans`)}</span>
+            <strong>{findCreator(quest.request.who)?.handle ?? quest.request.who}</strong>
+            <p className="small" style={{ margin: 0 }}>“{quest.request.text}”</p>
+            <span className="small muted">{tx(`They want: ${questTask(quest.request)}. It pays ${formatMoney(quest.pay)}.`, `Dia minta: ${questTask(quest.request)}. Bayarannya ${formatMoney(quest.pay)}.`)}</span>
+            <Button variant="secondary" onClick={() => onOpen({ id: 'flaunt', tab: 'inbox', person: quest.request.who })}>{tx('Answer in your Inbox', 'Jawab di Inbox')}</Button>
           </div>
-        ) : <span className="small muted">{tx('No requests right now. A new one comes every few days.', 'Belum ada permintaan. Yang baru datang tiap beberapa hari.')}</span>}
+        ) : <span className="small muted">{quest?.accepted ? tx('You have one quest now. The next request comes after it.', 'Kamu lagi punya satu quest. Permintaan berikutnya datang setelah ini.') : tx('No requests right now. A new one comes every few days.', 'Belum ada permintaan. Yang baru datang tiap beberapa hari.')}</span>}
       </section>
 
       <section className="stack" style={{ gap: 'var(--space-2)' }}>
@@ -134,6 +149,7 @@ export function GoalsPanel({ onOpen }: PanelProps) {
           {nicheLabel(state.player.niche)}{state.player.niche2 ? ` + ${nicheLabel(state.player.niche2)}` : ''}{hybrid ? ` · ${hybrid}` : ''}
           {trait ? ` · ${trait.name}: ${trait.note}` : ''}
         </span>
+        <Button variant="secondary" onClick={() => onOpen({ id: 'tiers' })}>{tx('See all tiers', 'Lihat semua tier')}</Button>
         <span className="small muted">{tx('Tokens', 'Token')}: {state.van.tokens}{nextMilestone ? ` · ${tx(`next milestone: ${nextMilestone.name}, at ${formatNumber(nextMilestone.at)} followers`, `pencapaian berikutnya: ${nextMilestone.name}, di ${formatNumber(nextMilestone.at)} followers`)}` : ''}</span>
       </section>
     </div>

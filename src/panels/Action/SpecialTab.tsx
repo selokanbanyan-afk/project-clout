@@ -8,7 +8,9 @@ import { useState } from 'react';
 import { useGameState } from '../../app/useGameState';
 import { NICHES, nicheLabel } from '../../data/niches';
 import { REBRAND } from '../../config/contentConfig';
-import { formatCompact } from '../../utils/format';
+import { AD_CONTRACTS, findAdContract, type AdContractId } from '../../data/adContracts';
+import { AD_CONTRACT } from '../../config/economyConfig';
+import { formatCompact, formatMoney } from '../../utils/format';
 import { DEFAULT_OPTIONS } from '../../game/commands';
 import { rivalFor } from '../../game/feed';
 import type { GameState } from '../../game/types';
@@ -21,7 +23,7 @@ import { LockOverlay, Stat } from '../../components/Bits';
 import { SPECIALS } from '../../data/actions';
 import { startAction } from '../../game/commands';
 import { askConfirm } from '../../components/ConfirmDialog';
-import { slotsLeft } from '../../game/selectors';
+import { adContractNow, adContractPay, slotsLeft } from '../../game/selectors';
 import { tx } from '../../text/language';
 
 /** Expansion and Rebrand need a niche chosen first (Milestone 6). */
@@ -31,16 +33,60 @@ function nicheOptions(state: GameState, id: string): string[] {
   return [];
 }
 
+/** v0.9 (ADR-104): pick a sponsor and sign: one slot, no mini-game. What each pays is shown as real amounts. */
+function SignContract({ onCommitted }: { onCommitted: () => void }) {
+  const state = useGameState();
+  const [pick, setPick] = useState<AdContractId>('steady');
+  const pay = (id: AdContractId, reach: 'ordinary' | 'popular' | 'viral') => formatMoney(adContractPay(state, id, 1, reach));
+  return (
+    <div className="reward sign" data-tut="special.contract">
+      <span className="row" style={{ justifyContent: 'space-between' }}>
+        <strong className="special-name"><Icon name="money" size={32} />{tx('Sign an ad contract', 'Tanda tangan kontrak iklan')}</strong>
+        <Stat icon="slot" value={1} label={tx('Slots', 'Slot')} tone="muted" />
+      </span>
+      <span className="small">{tx(`Pick a sponsor. For ${AD_CONTRACT.days} days, every post you make pays extra.`, `Pilih sponsor. Selama ${AD_CONTRACT.days} hari, tiap post-mu dibayar tambahan.`)}</span>
+      <div className="sign__list" role="radiogroup" aria-label={tx('Sponsor', 'Sponsor')}>
+        {AD_CONTRACTS.map((c) => (
+          <button key={c.id} type="button" role="radio" aria-checked={pick === c.id} className={`sign__one ${pick === c.id ? 'is-on' : ''}`} onClick={() => setPick(c.id)}>
+            <Icon name={c.icon} size={32} />
+            <span className="sign__body"><b>{c.brand}</b><span className="small">{c.what}</span><span className="small muted">{c.good}</span></span>
+            <span className="sign__pay"><b>+{pay(c.id, 'ordinary')}</b><span className="small muted">{tx('a post', 'per post')}</span>{c.id === 'reach' && <span className="small">Viral: +{pay(c.id, 'viral')}</span>}</span>
+          </button>
+        ))}
+      </div>
+      <button type="button" className="action-button action-button--manual" disabled={slotsLeft(state) < 1} onClick={() => { onCommitted(); startAction('ad-contract', 'auto', { ...DEFAULT_OPTIONS, adContract: pick }); }}>
+        <span className="action-button__title">{tx(`Sign with ${findAdContract(pick)!.brand}`, `Tanda tangan dengan ${findAdContract(pick)!.brand}`)}</span>
+      </button>
+    </div>
+  );
+}
+
+function RunningContract({ id, until }: { id: AdContractId; until: number }) {
+  const state = useGameState();
+  const deal = findAdContract(id)!;
+  const left = until - state.player.day + 1;
+  return (
+    <div className="reward">
+      <strong className="special-name"><Icon name={deal.icon} size={32} />{deal.brand}</strong>
+      <span className="small">{tx(`Your ad contract: about +${formatMoney(adContractPay(state, id))} for every post. ${left} day${left === 1 ? '' : 's'} left.`, `Kontrak iklanmu: sekitar +${formatMoney(adContractPay(state, id))} tiap post. Sisa ${left} hari.`)}</span>
+    </div>
+  );
+}
+
 export function SpecialTab({ onCommitted }: { onCommitted: () => void }) {
   const state = useGameState();
   const [choice, setChoice] = useState<Record<string, string>>({});
-  const open = SPECIALS.filter((s) => state.specials.includes(s.id));
-  useFirstTime(open.length > 0 && 'special');
-  const locked = SPECIALS.filter((s) => !state.specials.includes(s.id));
+  const canSign = state.specials.includes('ad-contract');
+  const open = SPECIALS.filter((s) => state.specials.includes(s.id) && s.id !== 'ad-contract');
+  const running = adContractNow(state);
+  useFirstTime(canSign ? 'adContract' : open.length > 0 && 'special');
+  const locked = SPECIALS.filter((s) => !state.specials.includes(s.id) && !(s.id === 'ad-contract' && running));
   const slotsOf = (n: number) => (n === 4 ? tx('Day', 'Sehari') : n);
 
   return (
     <>
+      {canSign && <SignContract onCommitted={onCommitted} />}
+      {running && <RunningContract id={running.id} until={running.until} />}
       {open.map((s) => (
         <div key={s.id} className="reward" data-tut="special.card">
           <span className="row" style={{ justifyContent: 'space-between' }}>
@@ -82,7 +128,7 @@ export function SpecialTab({ onCommitted }: { onCommitted: () => void }) {
           />
         </div>
       ))}
-      {open.length === 0 && <p className="small muted">{tx('Nothing here right now. Certain events unlock these.', 'Belum ada yang terbuka. Event tertentu akan membukanya.')}</p>}
+      {open.length === 0 && !canSign && !running && <p className="small muted">{tx('Nothing here right now. Certain events unlock these.', 'Belum ada yang terbuka. Event tertentu akan membukanya.')}</p>}
 
       <ul className="special-list">
         {locked.map((s) => (

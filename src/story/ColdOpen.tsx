@@ -25,6 +25,7 @@ import { setColdOpenResult, showTitle, hideTitle } from '../app/front';
 import type { PanelRequest } from '../app/panelTypes';
 import { PersonPic } from '../character/PersonPic';
 import { castText, rivalPerson } from '../game/social';
+import { bringBackGame } from '../game/save';
 import { getState } from '../game/store';
 import { allSets, makeCards } from './cinema/cards';
 import { CONTENT_AT } from './cinema/card4';
@@ -236,7 +237,7 @@ export function ColdOpen({ onOpen, replay = false, onDone }: { onOpen: (r: Panel
       <div className="st-bar st-bar--top" /><div className="st-bar st-bar--bottom" />
 
       <div className="st-top">
-        {!replay && <button type="button" className="st-skip" onClick={() => showTitle()}><span aria-hidden="true">‹</span> {tx('Title', 'Layar judul')}</button>}
+        {!replay && <button type="button" className="st-skip" onClick={() => showTitle(bringBackGame)}><span aria-hidden="true">‹</span> {tx('Title', 'Layar judul')}</button>}
         {def && <button type="button" className="st-skip" onClick={() => finish('skipped')}>{tx('Skip story', 'Lewati cerita')} <span aria-hidden="true">»</span></button>}
       </div>
 

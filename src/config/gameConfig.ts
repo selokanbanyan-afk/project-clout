@@ -45,7 +45,7 @@ export type ReputationBand = (typeof REPUTATION_BANDS)[number];
 
 export const FOLLOWER_TIERS = [
   { name: 'Nobody', minFollowers: 0, opens: tx('A phone, a part-time job and a dream', 'Modal HP, kerja paruh waktu, dan mimpi') },
-  { name: 'Micro', minFollowers: 1_000, opens: tx('Short videos; Gifted brand offers', 'Video pendek; Tawaran gifted dari brand') },
+  { name: 'Micro', minFollowers: 1_000, opens: tx('Ad contracts; Short videos; Gifted brand offers', 'Kontrak iklan; Video pendek; Tawaran gifted dari brand') },
   { name: 'Rising', minFollowers: 10_000, opens: tx('Livestreams and collabs; Paid shout-outs; Heat that really hurts', 'Livestream dan collab; Shout-out berbayar; Heat yang mulai terasa') },
   { name: 'Influencer', minFollowers: 100_000, opens: tx('Brand deals; A second niche after year 1', 'Brand deal; Niche kedua setelah tahun 1') },
   { name: 'Celebrity', minFollowers: 1_000_000, opens: tx('Merch; Ambassador offers', 'Merch; Tawaran jadi ambassador') },

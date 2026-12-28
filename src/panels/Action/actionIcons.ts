@@ -15,7 +15,7 @@ export const CONTENT_ICON: Record<string, IconName> = {
 
 export const SPECIAL_ICON: Record<string, IconName> = {
   'hide-from-haters': 'hater', 'damage-control': 'live', 'copyright-appeal': 'sound', 'sneak-landmark': 'town', 'find-pet': 'heart',
-  expansion: 'duo', 'runway-walk': 'swap', 'dance-off': 'pose', duel: 'viral', 'popup-stall': 'shops', 'merch-drop': 'box', 'rebrand-reveal': 'vibe',
+  expansion: 'duo', 'runway-walk': 'swap', 'dance-off': 'pose', duel: 'viral', 'ad-contract': 'money', 'popup-stall': 'shops', 'merch-drop': 'box', 'rebrand-reveal': 'vibe',
 };
 
 export const NICHE_ICON: Record<string, IconName> = { Fashion: 'swap', Comedy: 'laugh', Gaming: 'game', Travel: 'map', Sport: 'muscle' };

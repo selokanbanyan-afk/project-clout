@@ -9,22 +9,14 @@
 
 import { LANGUAGE } from './language';
 
+// Kept in English on purpose (lead, Dec 28; ADR-104), so they are not in the list: follower tiers (Nobody, Micro…),
+// Heat and its kinds (Calm, Outrage…), reputation (Beloved…), clothing grades, Van rarities and style tags (minimalist…).
 const ID: Record<string, string> = {
   // Slots and seasons
   Morning: 'Pagi', Afternoon: 'Siang', Evening: 'Sore', Night: 'Malam',
   Spring: 'Musim Semi', Summer: 'Musim Panas', Autumn: 'Musim Gugur', Winter: 'Musim Dingin',
-  // Heat bands and trouble types
-  Calm: 'Adem', Buzzing: 'Ramai', Hot: 'Panas', Danger: 'Bahaya',
-  Outrage: 'Hujatan', Legal: 'Hukum', Obsession: 'Obsesi', Burnout: 'Burnout',
-  // Reputation
-  Beloved: 'Disayang', Relatable: 'Relate', Controversial: 'Kontroversial', Infamous: 'Tercela', Notorious: 'Dibenci',
-  // Follower tiers
-  Nobody: 'Bukan Siapa-siapa', Micro: 'Mikro', Rising: 'Naik Daun', Influencer: 'Influencer', Celebrity: 'Selebriti', Icon: 'Ikon',
   // Bonds
   Enemy: 'Musuh', Disliked: 'Nggak Suka', Stranger: 'Orang Asing', Acquainted: 'Kenal', Friend: 'Teman', 'Close friend': 'Teman Dekat',
-  // Grades and rarities
-  Basic: 'Basic', Trendy: 'Trendy', Designer: 'Desainer',
-  Common: 'Umum', Uncommon: 'Lumayan', Rare: 'Langka', Epic: 'Epik', Legendary: 'Legendaris',
   // Shops and wardrobe
   Tops: 'Atasan',
   Bottoms: 'Bawahan',
@@ -48,12 +40,8 @@ const ID: Record<string, string> = {
   'Signature pieces': 'Barang andalan',
   Signature: 'Andalan',
   'Van finds': 'Temuan Van',
-  minimalist: 'minimalis',
-  casual: 'kasual',
-  sporty: 'sporty',
   Comedy: 'Komedi',
   Sport: 'Olahraga',
-  artsy: 'nyeni',
   // The player's expression on event cards
   Delighted: 'Gembira', Happy: 'Senang', Shocked: 'Kaget', Smug: 'Jumawa', Upset: 'Kesal',
   // Niches, topics and roles

@@ -82,6 +82,18 @@ export const CAST_SPACING_DAYS = 3;
 /** Days 1–3 have no scheduled or chance events apart from the welcome (SD 9.5). */
 export const TUTORIAL_DAYS = 3;
 
+// ── Lucky events (v0.9, ADR-104; data/luckyEvents.ts) ──
+export const LUCKY = {
+  /** The first one comes for sure on the first chance check from this day. */
+  sureFrom: { 'quick-money': 6, 'big-stream': 8 } as Record<string, number>,
+  repeatDays: 16,
+  money: 500,
+  /** The whole stream: this share of your fans on top of a large ▲ (still under the gain cap). Likes on the last two days' posts are multiplied. */
+  bigFanShare: 0.4,
+  bigLikes: 4,
+  smallLikes: 2,
+};
+
 // ── Job events (Milestone 4 addition, Dec 14; OPEN) ──
 /** After each shift, the chance that one of that job's cards plays. At most one job event a day. */
 export const JOB_EVENT_CHANCE = 0.35;

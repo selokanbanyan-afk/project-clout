@@ -121,40 +121,40 @@ export const HOMES: HomeDef[] = [
     id: 'bakery-room', tier: 1, name: tx('Room above a bakery', 'Kamar di atas toko roti'), pricedFor: 'Start', price: 0, dailyCost: 5,
     slots: furnished(HOME_DRAWING[0]).filter((s) => FIRST_HOME_SLOTS.includes(s.id)),
     // No pet slot in the first home; every home after it has one (decided Dec 14).
-    petSlots: 0, customisation: [], blurb: tx('Brian\'s spare room. No rent, and it always smells of bread.', 'Kamar kosong Brian. Tanpa sewa, dan selalu wangi roti.'),
+    petSlots: 0, customisation: [], blurb: tx('Brian\'s spare room above the bakery. You don\'t pay any rent here.', 'Kamar kosong Brian di atas toko roti. Kamu tidak perlu bayar sewa.'),
   },
   {
-    id: 'rented-room', blurb: tx('A room in a shared apartment. The cat had it first.', 'Kamar di apartemen bersama. Kucingnya sudah lebih dulu di sana.'), tier: 2, name: tx('Rented room', 'Kamar kos'), pricedFor: 'Nobody', price: 720, dailyCost: 8,
+    id: 'rented-room', blurb: tx('A room in an apartment you share with other people.', 'Kamar di apartemen yang kamu tinggali bersama orang lain.'), tier: 2, name: tx('Rented room', 'Kamar kos'), pricedFor: 'Nobody', price: 720, dailyCost: 8,
     slots: furnished(HOME_DRAWING[1]),
     petSlots: petCount(HOME_DRAWING[1]), customisation: [tx('Wall color', 'Warna dinding')],
   },
   {
-    id: 'small-apartment', blurb: tx('A place of your own. Five floors, no elevator.', 'Tempat milikmu sendiri. Lantai lima, tanpa lift.'), tier: 3, name: tx('Small apartment', 'Apartemen kecil'), pricedFor: 'Micro', price: 1_200, dailyCost: 14,
+    id: 'small-apartment', blurb: tx('Your own place, on the fifth floor with no elevator.', 'Tempat milikmu sendiri, di lantai lima tanpa lift.'), tier: 3, name: tx('Small apartment', 'Apartemen kecil'), pricedFor: 'Micro', price: 1_200, dailyCost: 14,
     slots: furnished('small-apartment'),
     petSlots: petCount('small-apartment'), customisation: [tx('Wall color', 'Warna dinding'), tx('Floor', 'Lantai')],
   },
   {
-    id: 'city-apartment', blurb: tx('Central and bright. The neighbors have seen your posts.', 'Di pusat kota dan terang. Tetangga sudah lihat post-mu.'), tier: 4, name: tx('City apartment', 'Apartemen kota'), pricedFor: 'Rising', price: 3_700, dailyCost: 40,
+    id: 'city-apartment', blurb: tx('A bright apartment in the city center. The neighbors know who you are.', 'Apartemen terang di pusat kota. Tetangganya sudah kenal kamu.'), tier: 4, name: tx('City apartment', 'Apartemen kota'), pricedFor: 'Rising', price: 3_700, dailyCost: 40,
     slots: furnished('city-apartment'),
     petSlots: petCount('city-apartment'), customisation: [tx('Wall color', 'Warna dinding'), tx('Floor', 'Lantai'), tx('Window view', 'Pemandangan jendela')],
   },
   {
-    id: 'loft', blurb: tx('Brick walls and big windows. Half the feed was shot in one.', 'Dinding bata dan jendela besar. Separuh isi feed difoto di tempat begini.'), tier: 5, name: tx('Loft', 'Loft'), pricedFor: 'Late Rising', price: 5_200, dailyCost: 60,
+    id: 'loft', blurb: tx('A loft with brick walls and big windows, popular with creators.', 'Loft berdinding bata dan berjendela besar, disukai para kreator.'), tier: 5, name: tx('Loft', 'Loft'), pricedFor: 'Late Rising', price: 5_200, dailyCost: 60,
     slots: furnished('loft'),
     petSlots: petCount('loft'), customisation: [tx('Wall color', 'Warna dinding'), tx('Floor', 'Lantai'), tx('Window view', 'Pemandangan jendela'), tx('Wall finish', 'Tekstur dinding')],
   },
   {
-    id: 'townhouse', blurb: tx('Three floors and a front door of your own.', 'Tiga lantai dan pintu depan sendiri.'), tier: 6, name: tx('Townhouse', 'Townhouse'), pricedFor: 'Influencer', price: 21_000, dailyCost: 240,
+    id: 'townhouse', blurb: tx('A house with three floors and its own front door.', 'Rumah tiga lantai dengan pintu depan sendiri.'), tier: 6, name: tx('Townhouse', 'Townhouse'), pricedFor: 'Influencer', price: 21_000, dailyCost: 240,
     slots: furnished('townhouse'),
     petSlots: petCount('townhouse'), customisation: [tx('Wall color', 'Warna dinding'), tx('Floor', 'Lantai'), tx('Window view', 'Pemandangan jendela'), tx('Wall finish', 'Tekstur dinding'), tx('Lighting', 'Pencahayaan')],
   },
   {
-    id: 'mansion', blurb: tx('Gates, a pool, and rooms you\'ll find in a month.', 'Gerbang, kolam renang, dan kamar yang baru ketemu bulan depan.'), tier: 7, name: tx('Mansion', 'Mansion'), pricedFor: 'Celebrity', price: 100_000, dailyCost: 1_200,
+    id: 'mansion', blurb: tx('A huge house with a gate, a pool and lots of rooms.', 'Rumah besar dengan gerbang, kolam renang, dan banyak kamar.'), tier: 7, name: tx('Mansion', 'Mansion'), pricedFor: 'Celebrity', price: 100_000, dailyCost: 1_200,
     slots: furnished('mansion'),
     petSlots: petCount('mansion'), customisation: [tx('Wall color', 'Warna dinding'), tx('Floor', 'Lantai'), tx('Window view', 'Pemandangan jendela'), tx('Wall finish', 'Tekstur dinding'), tx('Lighting', 'Pencahayaan'), tx('Room layout', 'Tata ruang')],
   },
   {
-    id: 'penthouse', blurb: tx('The top floor, with the whole city behind you.', 'Lantai teratas, dengan seisi kota di belakangmu.'), tier: 8, name: tx('Penthouse', 'Penthouse'), pricedFor: 'Icon', price: 630_000, dailyCost: 7_200,
+    id: 'penthouse', blurb: tx('The top floor, with a view over the whole city.', 'Lantai teratas, dengan pemandangan seluruh kota.'), tier: 8, name: tx('Penthouse', 'Penthouse'), pricedFor: 'Icon', price: 630_000, dailyCost: 7_200,
     slots: furnished('penthouse'),
     petSlots: petCount('penthouse'), customisation: [tx('Everything', 'Semuanya')],
   },
@@ -168,20 +168,20 @@ export const HOMES: HomeDef[] = [
 type Variant = { id: string; tier: number; name: string; blurb: string; price: number; dailyCost: number; taxRate?: number; perk?: HomePerk };
 const VARIANTS: Variant[] = [
   // Lead, Dec 18: the Bedroom corner (the first home until v0.8) and the Room above a bakery swapped places.
-  { id: 'bedroom-corner', tier: 2, name: tx('Bedroom corner', 'Kamar masa kecil'), blurb: tx('Your old attic bedroom. Cramped, but cheaper than renting.', 'Kamar lotengmu dulu. Sempit, tapi lebih murah daripada ngekos.'), price: 650, dailyCost: 7 },
-  { id: 'attic-room', tier: 2, name: tx('Attic room with a skylight', 'Kamar loteng berjendela atap'), blurb: tx('Mind your head. The light is perfect.', 'Awas kepala. Cahayanya sempurna.'), price: 820, dailyCost: 9, perk: { kind: 'photo', value: 0.04, label: tx('Skylight: photos +4%', 'Jendela atap: foto +4%') } },
-  { id: 'trainline-studio', tier: 3, name: tx('Studio apartment by the train line', 'Studio pinggir rel kereta'), blurb: tx('The room shakes every eleven minutes. That\'s why it\'s cheap.', 'Tiap sebelas menit kamarnya bergetar. Makanya murah.'), price: 950, dailyCost: 12, taxRate: 0.006 },
-  { id: 'garden-flat', tier: 3, name: tx('Garden-level apartment', 'Apartemen lantai dasar bertaman'), blurb: tx('A tiny garden, and nobody stomping overhead.', 'Taman mungil, dan tidak ada yang hentak-hentak di atas.'), price: 1_500, dailyCost: 16, perk: { kind: 'quiet', value: 1, label: tx('Quiet: Heat −1 each night', 'Tenang: Heat −1 tiap malam') } },
-  { id: 'warehouse-unit', tier: 4, name: tx('Converted warehouse unit', 'Unit bekas gudang'), blurb: tx('Concrete floors and room for a set.', 'Lantai beton dan muat untuk set.'), price: 4_300, dailyCost: 45, perk: { kind: 'video', value: 0.05, label: tx('Studio space: videos and streams +5%', 'Ruang studio: video dan live +5%') } },
-  { id: 'balcony-flat', tier: 4, name: tx('Apartment with a balcony', 'Apartemen dengan balkon'), blurb: tx('Golden hour every evening, from your own balcony.', 'Golden hour tiap sore, dari balkon sendiri.'), price: 3_400, dailyCost: 42, perk: { kind: 'photo', value: 0.04, label: tx('Balcony light: photos +4%', 'Cahaya balkon: foto +4%') } },
-  { id: 'artists-loft', tier: 5, name: tx('Artists\' loft', 'Loft seniman'), blurb: tx('Windows that painters would fight over.', 'Jendela yang bakal direbutkan para pelukis.'), price: 6_000, dailyCost: 70, perk: { kind: 'photo', value: 0.06, label: tx('North light: photos +6%', 'Cahaya utara: foto +6%') } },
-  { id: 'nightclub-loft', tier: 5, name: tx('Loft above a nightclub', 'Loft di atas kelab malam'), blurb: tx('Cheap and huge. The bass never stops, and the tax is higher.', 'Murah dan luas. Bass-nya tidak pernah berhenti, dan pajaknya lebih tinggi.'), price: 4_400, dailyCost: 55, taxRate: 0.009 },
-  { id: 'canal-townhouse', tier: 6, name: tx('Canal-side townhouse', 'Townhouse tepi kanal'), blurb: tx('Ducks, water, and nobody filming your window.', 'Ada bebek, ada air, dan tidak ada yang merekam jendelamu.'), price: 25_000, dailyCost: 280, perk: { kind: 'quiet', value: 2, label: tx('Quiet street: Heat −2 each night', 'Jalan sepi: Heat −2 tiap malam') } },
-  { id: 'garage-townhouse', tier: 6, name: tx('Townhouse with a garage studio', 'Townhouse dengan studio garasi'), blurb: tx('The garage is soundproof now. The car sleeps outside.', 'Garasinya sekarang kedap suara. Mobilnya tidur di luar.'), price: 24_000, dailyCost: 270, perk: { kind: 'video', value: 0.07, label: tx('Garage studio: videos and streams +7%', 'Studio garasi: video dan live +7%') } },
-  { id: 'hillside-villa', tier: 7, name: tx('Hillside villa', 'Vila di lereng bukit'), blurb: tx('A pool that looks out over the whole coast.', 'Kolam renang yang menghadap seluruh pesisir.'), price: 125_000, dailyCost: 1_400, perk: { kind: 'photo', value: 0.08, label: tx('Sunset views: photos +8%', 'Pemandangan senja: foto +8%') } },
-  { id: 'gated-mansion', tier: 7, name: tx('Gated mansion', 'Mansion bergerbang'), blurb: tx('Security at the gate keeps the superfans out.', 'Satpam di gerbang, fans fanatik tetap di luar.'), price: 115_000, dailyCost: 1_300, perk: { kind: 'quiet', value: 3, label: tx('Gated: Heat −3 each night', 'Bergerbang: Heat −3 tiap malam') } },
-  { id: 'glass-penthouse', tier: 8, name: tx('Glass-box penthouse', 'Penthouse kotak kaca'), blurb: tx('Walls of glass, forty floors up.', 'Dinding kaca, empat puluh lantai di atas.'), price: 700_000, dailyCost: 8_000, perk: { kind: 'photo', value: 0.1, label: tx('Glass walls: photos +10%', 'Dinding kaca: foto +10%') } },
-  { id: 'rooftop-penthouse', tier: 8, name: tx('Penthouse with a rooftop studio', 'Penthouse dengan studio atap'), blurb: tx('A full studio on the roof, next to the helipad.', 'Studio lengkap di atap, sebelah helipad.'), price: 760_000, dailyCost: 8_500, perk: { kind: 'video', value: 0.1, label: tx('Rooftop studio: videos and streams +10%', 'Studio atap: video dan live +10%') } },
+  { id: 'bedroom-corner', tier: 2, name: tx('Bedroom corner', 'Kamar masa kecil'), blurb: tx('Your old attic bedroom. It\'s small, but cheaper than renting.', 'Kamar lotengmu dulu. Sempit, tapi lebih murah daripada ngekos.'), price: 650, dailyCost: 7 },
+  { id: 'attic-room', tier: 2, name: tx('Attic room with a skylight', 'Kamar loteng berjendela atap'), blurb: tx('An attic with a low ceiling and great light for photos.', 'Loteng dengan atap rendah dan cahaya yang bagus untuk foto.'), price: 820, dailyCost: 9, perk: { kind: 'photo', value: 0.04, label: tx('Skylight: photos +4%', 'Jendela atap: foto +4%') } },
+  { id: 'trainline-studio', tier: 3, name: tx('Studio apartment by the train line', 'Studio pinggir rel kereta'), blurb: tx('Trains go past every eleven minutes and shake the room, so it\'s cheap.', 'Tiap sebelas menit kereta lewat dan kamarnya bergetar, jadi harganya murah.'), price: 950, dailyCost: 12, taxRate: 0.006 },
+  { id: 'garden-flat', tier: 3, name: tx('Garden-level apartment', 'Apartemen lantai dasar bertaman'), blurb: tx('It has a small garden, and it\'s quiet because nobody lives above you.', 'Ada taman kecil, dan tenang karena tidak ada tetangga di atas.'), price: 1_500, dailyCost: 16, perk: { kind: 'quiet', value: 1, label: tx('Quiet: Heat −1 each night', 'Tenang: Heat −1 tiap malam') } },
+  { id: 'warehouse-unit', tier: 4, name: tx('Converted warehouse unit', 'Unit bekas gudang'), blurb: tx('An old warehouse with concrete floors and enough space to film.', 'Bekas gudang berlantai beton, dan cukup luas untuk syuting.'), price: 4_300, dailyCost: 45, perk: { kind: 'video', value: 0.05, label: tx('Studio space: videos and streams +5%', 'Ruang studio: video dan live +5%') } },
+  { id: 'balcony-flat', tier: 4, name: tx('Apartment with a balcony', 'Apartemen dengan balkon'), blurb: tx('The balcony gets warm sunset light every evening.', 'Balkonnya kena cahaya senja yang hangat tiap sore.'), price: 3_400, dailyCost: 42, perk: { kind: 'photo', value: 0.04, label: tx('Balcony light: photos +4%', 'Cahaya balkon: foto +4%') } },
+  { id: 'artists-loft', tier: 5, name: tx('Artists\' loft', 'Loft seniman'), blurb: tx('The big windows bring in soft light all day.', 'Jendela besarnya memberi cahaya lembut sepanjang hari.'), price: 6_000, dailyCost: 70, perk: { kind: 'photo', value: 0.06, label: tx('North light: photos +6%', 'Cahaya utara: foto +6%') } },
+  { id: 'nightclub-loft', tier: 5, name: tx('Loft above a nightclub', 'Loft di atas kelab malam'), blurb: tx('It\'s big and cheap, but the club is loud and the tax is higher.', 'Luas dan murah, tapi kelabnya berisik dan pajaknya lebih tinggi.'), price: 4_400, dailyCost: 55, taxRate: 0.009 },
+  { id: 'canal-townhouse', tier: 6, name: tx('Canal-side townhouse', 'Townhouse tepi kanal'), blurb: tx('A quiet house by the water, where nobody films your window.', 'Rumah tenang di tepi air, dan tidak ada yang merekam jendelamu.'), price: 25_000, dailyCost: 280, perk: { kind: 'quiet', value: 2, label: tx('Quiet street: Heat −2 each night', 'Jalan sepi: Heat −2 tiap malam') } },
+  { id: 'garage-townhouse', tier: 6, name: tx('Townhouse with a garage studio', 'Townhouse dengan studio garasi'), blurb: tx('The garage is a soundproof studio, so the car parks outside.', 'Garasinya jadi studio kedap suara, jadi mobilnya parkir di luar.'), price: 24_000, dailyCost: 270, perk: { kind: 'video', value: 0.07, label: tx('Garage studio: videos and streams +7%', 'Studio garasi: video dan live +7%') } },
+  { id: 'hillside-villa', tier: 7, name: tx('Hillside villa', 'Vila di lereng bukit'), blurb: tx('A villa with a pool and a view of the whole coast.', 'Vila dengan kolam renang dan pemandangan seluruh pesisir.'), price: 125_000, dailyCost: 1_400, perk: { kind: 'photo', value: 0.08, label: tx('Sunset views: photos +8%', 'Pemandangan senja: foto +8%') } },
+  { id: 'gated-mansion', tier: 7, name: tx('Gated mansion', 'Mansion bergerbang'), blurb: tx('Guards at the gate keep fans away from your house.', 'Satpam di gerbang menjauhkan fans dari rumahmu.'), price: 115_000, dailyCost: 1_300, perk: { kind: 'quiet', value: 3, label: tx('Gated: Heat −3 each night', 'Bergerbang: Heat −3 tiap malam') } },
+  { id: 'glass-penthouse', tier: 8, name: tx('Glass-box penthouse', 'Penthouse kotak kaca'), blurb: tx('An apartment with glass walls on the fortieth floor.', 'Apartemen berdinding kaca di lantai empat puluh.'), price: 700_000, dailyCost: 8_000, perk: { kind: 'photo', value: 0.1, label: tx('Glass walls: photos +10%', 'Dinding kaca: foto +10%') } },
+  { id: 'rooftop-penthouse', tier: 8, name: tx('Penthouse with a rooftop studio', 'Penthouse dengan studio atap'), blurb: tx('It has a full studio on the roof, next to a helipad.', 'Ada studio lengkap di atap, di sebelah helipad.'), price: 760_000, dailyCost: 8_500, perk: { kind: 'video', value: 0.1, label: tx('Rooftop studio: videos and streams +10%', 'Studio atap: video dan live +10%') } },
 ];
 
 /** Every home on the market: the standard home of each tier plus the variants, cheapest first within a tier. */

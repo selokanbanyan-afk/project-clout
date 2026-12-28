@@ -62,6 +62,9 @@ import {
   NIGHT_INDEX,
   calendar,
   choiceAvailable,
+  slotsAllow,
+  adContractNow,
+  adContractPay,
   slotsLeft,
   actionBlockedReason,
   getArchetype,
@@ -108,7 +111,7 @@ import { carriesSeries, partFor, partProblem, seriesCaption, seriesPosted } from
 import { closeSmallShow, doFavour, friendNight, spendFavours } from './favours';
 import { DAY_IN_LIFE } from '../data/slots';
 import { carryFor, carryName, jobPayFactor, leftBy, moodFor } from './slots';
-import { CONTRACTS, VAN_SPECIAL_EFFECTS } from '../config/economyConfig';
+import { AD_CONTRACT, CONTRACTS, VAN_SPECIAL_EFFECTS } from '../config/economyConfig';
 import { formatMoney } from '../utils/format';
 
 /** Automatic content skips the composer: these are its settings (the trend match still counts the outfit). */
@@ -229,6 +232,7 @@ function resolveAction(state: GameState, actionId: string, mode: ActionMode, opt
   let withFriend: string | undefined;
   let night: 'fly' | 'flop' | undefined;
   let tips = 0;
+  let adPay = 0;
   if (action.kind === 'content') {
     const content = action.def;
     const postMode: PostMode = mode === 'auto' ? { kind: 'auto' } : { kind: 'manual', stars: (stars ?? 2) as 0 | 1 | 2 | 3, bonus: extra };
@@ -269,6 +273,12 @@ function resolveAction(state: GameState, actionId: string, mode: ActionMode, opt
     // Before that, fans tip a post of your own (ADR-103); a brand's post is paid by the brand.
     tips = content.id === 'gifted' || content.id === 'brand-deal' ? 0 : fanTips(state, mode === 'auto' ? undefined : stars ?? 2, roll.reach);
     if (tips > 0) change = sumChanges(change, { money: tips });
+    // ADR-104: the ad contract pays for every post of your own; a loud ad brings haters.
+    const ad = content.id === 'gifted' || content.id === 'brand-deal' ? undefined : adContractNow(state);
+    if (ad) {
+      adPay = adContractPay(state, ad.id, multiplier, roll.reach);
+      change = sumChanges(change, { money: adPay, haters: ad.id === 'loud' ? Math.max(1, Math.round(getFollowers(state.player) * AD_CONTRACT.loudHaters)) : 0 });
+    }
     // Milestone 6 niche rules: Gaming donations on streams; Travel pays to make every post.
     const donations = content.id === 'livestream' ? streamDonations(state, roll.likesFinal) : 0;
     if (donations > 0) change = sumChanges(change, { money: donations });
@@ -483,6 +493,7 @@ function resolveAction(state: GameState, actionId: string, mode: ActionMode, opt
     outing: outingScene,
     series: series ? { id: series.def.id, part: series.part } : undefined,
     tips: tips || undefined,
+    adPay: adPay || undefined,
     slotNews: { mood, night, used: usedCarry, left },
     post: post ? { id: post.id, likesShown: post.likes, likesFinal: post.likesFinal ?? post.likes, views: post.views, reach: post.reach, comments: post.comments, commentCount: post.commentCount, trendTag: post.trendTag } : undefined,
   };
@@ -592,7 +603,7 @@ export function applyEventChoice(state: GameState, index: number, rng = defaultR
   if (state.flow.phase !== 'event' || state.flow.chosen !== null) return state;
   const event = findEvent(state.flow.eventId);
   const choice = event?.choices[index];
-  if (!event || !choice || !choiceAvailable(state.player, choice)) return state;
+  if (!event || !choice || !choiceAvailable(state.player, choice) || !slotsAllow(state, choice)) return state;
 
   const { variant, outcome } = rollOutcome(choice, rng);
   const change = outcomeChange(state.player, outcome, rng);
@@ -605,6 +616,16 @@ export function applyEventChoice(state: GameState, index: number, rng = defaultR
   if (outcome.opensSpecial && !next.specials.includes(outcome.opensSpecial)) next = { ...next, specials: [...next.specials, outcome.opensSpecial] };
   if (outcome.followUp) next = book(next, outcome.followUp, outcome.followUpDays ?? 0);
   if (outcome.flag && !next.flags.includes(outcome.flag)) next = { ...next, flags: [...next.flags, outcome.flag] };
+  // ADR-104: slots the choice takes, and likes on the latest posts.
+  if (choice.costSlots) {
+    const from = next.day.slotIndex;
+    const taken = Object.fromEntries(DAY_SLOTS.slice(from, from + choice.costSlots).map((s) => [s, castText(next, event.title)]));
+    next = { ...next, day: { ...next.day, slotIndex: from + choice.costSlots, takenBy: { ...next.day.takenBy, ...taken }, carry: undefined } };
+  }
+  if (outcome.likesBoost) {
+    const k = outcome.likesBoost;
+    next = { ...next, flaunt: { ...next.flaunt, feed: next.flaunt.feed.map((p) => (p.author === 'player' && p.day >= next.player.day - 1 && p.kind !== 'headline' ? { ...p, likes: Math.round(p.likes * k), likesFinal: p.likesFinal && Math.round(p.likesFinal * k) } : p)) } };
+  }
   // Siding with the rival makes them a Friend (M11: the player's own rival, Sasha or Simon).
   if (outcome.flag === 'ally:sasha') next = bondAtLeast(next, rivalPerson(next).id, BOND_SET.ally, tx('You ended the feud as allies', 'Kalian berdamai dan jadi sekutu'));
   if (choice.fanLossShare) next = { ...next, player: { ...next.player, fans: Math.round(next.player.fans * (1 - choice.fanLossShare)) } };

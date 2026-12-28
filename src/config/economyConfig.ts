@@ -170,6 +170,30 @@ export const STAFF_EFFECT = {
 export const REFERENCE_DAY_INCOME: Record<TierName, number> = { Nobody: 40, Micro: 40, Rising: 580, Influencer: 3_500, Celebrity: 8_700, Icon: 25_000 };
 
 // ── Milestone 6: weekly and event specials (two-shot build values) ──
+/**
+ * v0.9 (ADR-104): ad contracts (data/adContracts.ts), signed with one slot from 1K followers. Every post of your own
+ * then pays perPost (by tier) × the kind's share × the stars. `reach` is by how far the post went.
+ */
+export const AD_CONTRACT = {
+  from: 1_000,
+  days: 10,
+  perPost: { Nobody: 15, Micro: 22, Rising: 90, Influencer: 420, Celebrity: 1_100, Icon: 3_000 } as Record<TierName, number>,
+  steady: { ordinary: 1, popular: 1, viral: 1, mega: 1 },
+  reach: { ordinary: 0.5, popular: 3, viral: 8, mega: 12 },
+  loud: { ordinary: 1.6, popular: 1.6, viral: 1.6, mega: 1.6 },
+  /** Loud: haters from each post, as a share of the followers. */
+  loudHaters: 0.004,
+};
+
+/** v0.9 (ADR-104): something small waiting in town on most days (data/townFinds.ts). Cash by tier. */
+export const TOWN_FINDS = {
+  fromDay: 4,
+  chance: 0.7,
+  cash: { Nobody: 20, Micro: 30, Rising: 120, Influencer: 500, Celebrity: 1_200, Icon: 3_000 } as Record<TierName, number>,
+  tokens: 6,
+  calm: 5,
+};
+
 export const SPECIALS_RULES = {
   /** A special counts as a win at this mini-game score (0–1). */
   winScore: 0.5,

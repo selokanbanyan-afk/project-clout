@@ -24,6 +24,7 @@ import { HomePanel } from '../panels/Home/HomePanel';
 import { ProfilePanel } from '../panels/Profile/ProfilePanel';
 import { SettingsPanel } from '../panels/Settings/SettingsPanel';
 import { GoalsPanel } from '../panels/Goals/GoalsPanel';
+import { TiersPanel } from '../panels/Tiers/TiersPanel';
 import { AppearancePanel } from '../panels/Appearance/AppearancePanel';
 import { CashBreakdown } from '../panels/Cash/CashBreakdown';
 import { tx } from '../text/language';
@@ -48,6 +49,8 @@ export const PANELS: PanelEntry[] = [
   { id: 'settings', label: tx('Settings', 'Pengaturan'), icon: 'settings', placement: 'elsewhere', presentation: 'sheet', component: SettingsPanel },
   // Milestone 6: goals, briefs, requests, mastery, achievements. Opened from the button beside the HUD (placement OPEN).
   { id: 'goals', label: tx('Goals', 'Target'), icon: 'star', placement: 'elsewhere', presentation: 'sheet', component: GoalsPanel },
+  // v0.9 (ADR-104): the follower tiers and the biggest account in each. From the Followers well, the Profile and the Goals.
+  { id: 'tiers', label: tx('Tiers', 'Tier'), icon: 'followers', placement: 'elsewhere', presentation: 'sheet', component: TiersPanel },
   // M9: Appearance (S3, S6) from the browser bar's Theme button, Settings and the phone Menu;
   // the cash breakdown (R3) from the Cash well's popover.
   { id: 'appearance', label: tx('Appearance', 'Tampilan'), icon: 'theme', placement: 'elsewhere', presentation: 'sheet', component: AppearancePanel },

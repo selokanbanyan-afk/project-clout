@@ -38,32 +38,32 @@ export type StoryCardDef = {
 export const COLD_OPEN: StoryCardDef[] = [
   { id: 'overboard-1', backdrop: 'dark',
     text: tx(
-      '**The last night of winter.** The *Clout Nine* glows on black water like a phone at 3 a.m. Royale is closing the season with a party. Thirty million people are watching. None of them were invited.',
-      '**Malam terakhir musim dingin.** *Clout Nine* menyala di laut yang gelap, seperti layar HP jam 3 pagi. Royale menutup musim dengan pesta. Tiga puluh juta orang menonton. Tidak satu pun diundang.') },
+      '**The last night of winter.** Royale, the most famous creator in the world, is throwing a party on a yacht called the *Clout Nine*. Thirty million people are watching it live.',
+      '**Malam terakhir musim dingin.** Royale, kreator paling terkenal di dunia, sedang bikin pesta di yacht bernama *Clout Nine*. Tiga puluh juta orang menontonnya secara live.') },
   { id: 'overboard-2', backdrop: 'dark',
     text: tx(
-      'Neither were you. You\'re the temp with the champagne tower. In your pocket, a phone full of videos you never posted. *One day*, you keep telling yourself. Tonight you carry glasses.',
-      'Kamu juga tidak. Kamu cuma pelayan harian yang membawa menara sampanye. Di sakumu ada HP penuh video yang tak pernah kamu posting. *Suatu hari nanti*, katamu terus. Malam ini, kamu bawa gelas dulu.') },
+      'You\'re not a guest. You\'re a waiter for one night, carrying a tower of champagne glasses. You want to be a creator too, but you have never posted any of the videos on your phone.',
+      'Kamu bukan tamu. Kamu pelayan untuk satu malam, membawa menara gelas sampanye. Kamu juga ingin jadi kreator, tapi belum pernah memposting satu pun video di HP-mu.') },
   { id: 'overboard-3', backdrop: 'dark', screen: ['live'],
     text: tx(
-      'Royale is live. Royale is *always* live. The chat flies past: *"MOTHER"*, *"drop the jacket link"*, *"who\'s the waiter lol"*. You step around the ring light. Your foot finds the cable.',
-      'Royale sedang live. Royale *selalu* live. Chat-nya ngebut: *"IBU NEGARA"*, *"spill jaketnya kak"*, *"pelayannya siapa wkwk"*. Kamu menghindari ring light. Kakimu malah ketemu kabelnya.') },
+      'Royale is live, and the chat is moving fast: *"MOTHER"*, *"drop the jacket link"*, *"who\'s the waiter lol"*. You walk around the ring light and trip over its cable.',
+      'Royale sedang live dan chat-nya ngebut: *"IBU NEGARA"*, *"spill jaketnya kak"*, *"pelayannya siapa wkwk"*. Kamu berjalan memutari ring light dan tersandung kabelnya.') },
   { id: 'overboard-4', backdrop: 'dark', screen: ['live', 'boom'],
     text: tx(
-      'Thirty glasses go up. Royale is where they come down. For one second, even the chat stops. Then Royale finds the camera, dripping, and smiles: ^^"Content!"^^',
-      'Tiga puluh gelas melayang. Mendaratnya di Royale. Satu detik penuh, chat pun ikut diam. Lalu Royale mencari kamera, basah kuyup, dan tersenyum: ^^"Konten!"^^') },
+      'All thirty glasses fly through the air and land on Royale. The chat goes quiet for a second. Then Royale, soaking wet, turns to the camera and smiles: ^^"Content!"^^',
+      'Tiga puluh gelas melayang dan jatuh menimpa Royale. Chat diam sedetik. Lalu Royale yang basah kuyup menoleh ke kamera dan tersenyum: ^^"Konten!"^^') },
   { id: 'overboard-5', backdrop: 'dark',
     text: tx(
-      'Security doesn\'t even put down their drinks. The rail goes by. Then the stars. Then the water, which is very, very cold.',
-      'Petugas keamanan bahkan tidak menaruh minumannya. Pagar kapal lewat. Lalu bintang-bintang. Lalu air laut, yang dinginnya bukan main.') },
+      'Security picks you up and throws you over the rail, into the freezing cold sea.',
+      'Petugas keamanan mengangkatmu dan melemparmu melewati pagar kapal, ke laut yang dingin sekali.') },
   { id: 'overboard-6', backdrop: 'post', screen: ['phone'], post: { handle: '{rival.handle}', caption: tx('yacht waiter gets YEETED 💀', 'pelayan yacht DILEMPAR ke laut 💀'), views: '40M' },
     text: tx(
-      '{rival} filmed the whole thing, and posted it before you hit the dock. By morning: 40 million views. Top comment: *"LMFAOOO what an idiot"*. You\'re fired. You\'re unpaid. Your phone is cracked straight across, and still playing it.',
-      '{rival} merekam semuanya, dan mempostingnya sebelum kamu sampai dermaga. Paginya: 40 juta views. Komentar teratas: *"WKWKWK tolol banget"*. Kamu dipecat. Tidak dibayar. Layar HP-mu retak dari ujung ke ujung, dan videonya masih terputar.') },
+      '{rival}, another creator at the party, filmed it and posted it. By morning the video has 40 million views, and the top comment is *"LMFAOOO what an idiot"*. You lost your job, you didn\'t get paid, and your phone screen is cracked.',
+      '{rival}, kreator lain di pesta itu, merekam dan mempostingnya. Paginya video itu sudah 40 juta views, dan komentar teratasnya *"WKWKWK tolol banget"*. Kamu dipecat, tidak dibayar, dan layar HP-mu retak.') },
   { id: 'overboard-7', backdrop: 'dark',
     text: tx(
-      '3 a.m. on the dock. Soaked, with nowhere to go. Then a voice you haven\'t heard in years: *"…Bro? It IS you. Okay. Come on, up. I\'ve got a spare room over a bakery. It smells amazing and nobody there has a yacht."* It\'s Brian.',
-      'Jam 3 pagi di dermaga. Basah kuyup, tanpa tujuan. Lalu suara yang sudah bertahun-tahun tidak kamu dengar: *"…Lho? Ini beneran KAMU? Oke. Ayo, bangun. Aku punya kamar kosong di atas toko roti. Wanginya enak, dan di sana nggak ada yang punya yacht."* Itu Brian.') },
+      'It\'s 3 a.m. and you\'re sitting on the dock, soaked, with nowhere to go. An old friend finds you: *"Bro? Is that you? Come on, get up. I have a spare room above a bakery, and you can stay there."* It\'s Brian.',
+      'Jam 3 pagi, kamu duduk di dermaga, basah kuyup dan tidak punya tujuan. Seorang teman lama menemukanmu: *"Lho? Ini kamu? Ayo, bangun. Aku punya kamar kosong di atas toko roti, kamu bisa tinggal di sana."* Itu Brian.') },
 ];
 
 /** After card 7: the title card, then the creator. */
@@ -74,7 +74,7 @@ export const WHO_ARE_YOU: StoryCardDef = { id: 'who-are-you', backdrop: 'dark', 
 export const BRIDGE: StoryCardDef = {
   id: 'bridge', backdrop: { place: 'home', night: false },
   text: tx(
-    '**Spring 1, year 1.** Brian\'s spare room. The radiator clanks. Downstairs, someone is already making bread. On the nightstand your phone buzzes. Then it buzzes again. Then it doesn\'t stop.',
-    '**Musim Semi 1, tahun 1.** Kamar kosong di tempat Brian. Pemanas ruangan berkelontang. Di bawah, sudah ada yang membuat roti. Di meja samping kasur, HP-mu bergetar. Lalu bergetar lagi. Lalu tidak berhenti.'),
+    '**Spring 1, year 1.** You wake up in Brian\'s spare room above the bakery. Your phone won\'t stop buzzing, because people are still sharing the video of your fall.',
+    '**Musim Semi 1, tahun 1.** Kamu bangun di kamar kosong Brian, di atas toko roti. HP-mu terus bergetar, karena orang-orang masih membagikan video kamu jatuh.'),
   button: tx('Check phone', 'Lihat HP'),
 };

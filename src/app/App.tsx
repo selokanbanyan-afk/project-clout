@@ -61,6 +61,8 @@ import { setOpenPanel } from '../audio/director';
 import { tutorialSignal } from '../game/commands';
 import { tx } from '../text/language';
 import { term } from '../text/terms';
+import { tutorialActive } from '../game/tutorial';
+import { townFind } from '../game/townFinds';
 
 const STUDIO_KEY = 'studio';
 
@@ -227,6 +229,7 @@ export function App() {
       icon: p.icon,
       // M11 S3: unread Inbox threads, as the Inbox tab shows; new posts when nothing is unread.
       badge: p.id === 'flaunt' ? unreadThreads(state) || newFeedCount(state) : undefined,
+      dot: p.id === 'map' && !tutorialActive(state) && Boolean(townFind(state)),
     })),
   ];
   // Panels opened from the Studio (Style, Home) belong to the Studio for highlighting.

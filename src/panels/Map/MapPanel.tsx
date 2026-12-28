@@ -39,6 +39,8 @@ import { useFirstTime } from '../../components/FirstTime';
 import { useUiSettings } from '../../app/uiSettings';
 import { DAY_SLOTS } from '../../config/gameConfig';
 import { calendar } from '../../game/selectors';
+import { findReady, pickUpFind, townFind } from '../../game/townFinds';
+import { tutorialActive } from '../../game/tutorial';
 import { ClothingStore } from './ClothingStore';
 import { ElectronicStore } from './ElectronicStore';
 import { FurnitureStore } from './FurnitureStore';
@@ -56,7 +58,7 @@ const DESTINATIONS: Destination[] = [
   { id: 'furniture', name: tx('Home furniture store', 'Toko furnitur'), short: tx('Furniture store', 'Toko furnitur'), sells: tx('Furniture, niche items, signature pieces', 'Furnitur, barang niche, barang andalan'), town: 'furniture-store', icon: 'chill', chip: tx('Furniture', 'Furnitur') },
   { id: 'equipment', name: tx('Equipment store', 'Toko peralatan'), short: tx('Equipment store', 'Toko peralatan'), sells: tx('Camera, lighting, audio, editing', 'Kamera, lampu, audio, editing'), town: 'electronics-store', icon: 'equipment', chip: tx('Equipment', 'Peralatan') },
   { id: 'van', name: tx('Yin and Yang Van', 'Van Yin dan Yang'), short: tx('Yin and Yang Van', 'Van Yin dan Yang'), sells: tx('Mystery boxes, Van Specials', 'Kotak misteri, Spesial Van'), town: 'van', icon: 'box', chip: 'Van' },
-  { id: 'clothing', name: tx('Clothing Stores', 'Toko baju'), short: tx('Clothing store', 'Toko baju'), sells: tx('Basic, Trendy, Designer, Couture', 'Basic, Trendy, Desainer, Couture'), town: 'boutique', icon: 'style', chip: tx('Clothes', 'Baju') },
+  { id: 'clothing', name: tx('Clothing Stores', 'Toko baju'), short: tx('Clothing store', 'Toko baju'), sells: tx('Basic, Trendy, Designer, Couture', 'Basic, Trendy, Designer, Couture'), town: 'boutique', icon: 'style', chip: tx('Clothes', 'Baju') },
   { id: 'realestate', name: tx('Real-Estate Office', 'Kantor properti'), short: tx('Real-Estate Office', 'Kantor properti'), sells: tx('Homes: move up, or down', 'Rumah: naik kelas, atau turun'), town: 'real-estate-office', icon: 'home', chip: tx('Homes', 'Rumah') },
 ];
 
@@ -90,7 +92,7 @@ export function MapPanel({ request, onOpen }: PanelProps) {
   const shown = useRef<StoreId | null>(null);
   useEffect(() => {
     if (shown.current && shown.current !== store) tutorialSignal(`close:store:${shown.current}`);
-    if (store && store !== shown.current) tutorialSignal(`open:store:${store}`);
+    if (store && store !== shown.current) { tutorialSignal(`open:store:${store}`); pickUpFind(store); }
     shown.current = store;
   }, [store]);
   useEffect(() => () => { if (shown.current) tutorialSignal(`close:store:${shown.current}`); }, []);
@@ -118,6 +120,8 @@ export function MapPanel({ request, onOpen }: PanelProps) {
     return () => { document.removeEventListener('visibilitychange', again); window.removeEventListener('pageshow', again); window.clearTimeout(t); setNudge(false); };
   }, [still]);
 
+  const find = townFind(state);
+  const findAt = find && DESTINATIONS.find((d) => d.id === find.at);
   const back = () => setStore(null);
   const open = shop.value;
   return (
@@ -140,10 +144,18 @@ export function MapPanel({ request, onOpen }: PanelProps) {
             }}
           />
         </div>
+        {/* v0.9 (ADR-104): what is waiting in town today; the button goes there. */}
+        {find && findAt && !tutorialActive(state) && (
+          <button type="button" className="town__find" disabled={!findReady(state, find)} onClick={() => { setAt(findAt.town); setStore(findAt.id); }}>
+            <Icon name="star" size={24} />
+            <span><b>{tx('Today in town', 'Hari ini di kota')}: {findAt.short}</b><span>{find.there}</span></span>
+            <i>{findReady(state, find) ? tx('Go', 'Ke sana') : tx('Opens at night', 'Buka malam')}</i>
+          </button>
+        )}
         {/* Phones, upright (ADR-088): the town is wider than the screen, so every shop is also one tap away here. */}
         <nav className="town__shops" aria-label={tx('Shops', 'Toko')}>
           {DESTINATIONS.map((d) => (
-            <button key={d.id} type="button" data-tut={`map.chip.${d.id}`} onClick={() => { setAt(d.town); setStore(d.id); }}><Icon name={d.icon} size={24} /><span>{d.chip}</span></button>
+            <button key={d.id} type="button" data-tut={`map.chip.${d.id}`} onClick={() => { setAt(d.town); setStore(d.id); }}><Icon name={d.icon} size={24} /><span>{d.chip}</span>{find?.at === d.id && <i className="town__dot" aria-label={tx('Something new today', 'Ada yang baru hari ini')} />}</button>
           ))}
         </nav>
       </div>

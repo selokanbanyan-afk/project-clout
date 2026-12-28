@@ -174,7 +174,7 @@ export const CLUB_BEAT_MS = 484;
 export const AUDIO_DEFAULTS = { music: 0.6, sfx: 0.8, muted: false };
 
 /** How long the Van box shakes before the find shows (panels/Map/VanStore.tsx); `calm` = motion Off. */
-export const VAN_SHAKE_MS = { full: 1100, calm: 150 };
+export const VAN_SHAKE_MS = { full: 1900, calm: 150 };
 
 /** The shortest time between two plays of one cue when it sets no `gap` (ms). */
 export const DEFAULT_CUE_GAP_MS = 60;
