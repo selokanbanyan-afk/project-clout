@@ -9,7 +9,7 @@
 // likes table and SD 3.5's pace; re-run it after changing them.
 // ─────────────────────────────────────────────────────────────
 
-import type { TroubleType } from './gameConfig';
+import type { TierName, TroubleType } from './gameConfig';
 
 // ── Reward shares (SD 1.4, D-08) ──
 /** Automatic earns this share of the full reward. Shown only as "Reduced rewards". Milestone 6: 0.6 (two-shot build). */
@@ -191,6 +191,20 @@ export const ENGAGEMENT = {
 
 // ── Still trending (SD 2.3) ──
 /** Popular-or-better posts keep gaining for this many more days. */
+/**
+ * Likes keep coming after a post (ADR-105, game/likes.ts): each slot brings `share` of what is still to come, in about
+ * `steps` small jumps (each takes `stepShare` of what is left as well), one every `stepMs`.
+ */
+export const LIKE_CLIMB = { share: 0.5, steps: 24, stepShare: 0.06, stepMs: 700 };
+
+/**
+ * ADR-105: one new follower for every this many likes that arrive after posting, by tier, and never more than `LIKES_FOLLOW_CAP`
+ * of what the post brought when it was made. Measured (Dec 28): about a tenth more followers from posts at every tier. A flat
+ * 1 for 10 would have been +24% at the start and +1,300% for a Celebrity.
+ */
+export const LIKES_PER_FOLLOWER: Record<TierName, number> = { Nobody: 20, Micro: 120, Rising: 130, Influencer: 300, Celebrity: 450, Icon: 600 };
+export const LIKES_FOLLOW_CAP = 0.15;
+
 export const STILL_TRENDING = { days: 2, likesShare: 0.15, followersShare: 0.1 };
 
 // ── Milestone 6 (v0.5): the four new niches' rules (SD 4.4) ──

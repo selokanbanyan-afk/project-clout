@@ -29,11 +29,10 @@ export function ModerationTab({ onCommitted }: { onCommitted: () => void }) {
         <strong>{status}</strong>
         <span className="row" style={{ gap: 'var(--space-3)' }}>
           <Stat icon="comment" value={comments.length} label={tx('Waiting comments', 'Komentar menunggu')} />
-          <Stat icon="heat" value="▼" label={tx('Cools Heat', 'Heat turun')} tone="good" />
         </span>
       </div>
       {beforeNight && state.day.moderation === 'scheduled' && (
-        <button type="button" className="pill" onClick={skipTonightsModeration} title={tx('Frees your Night slot. Risk: something may go wrong overnight and cost you money or fans.', 'Slot Malam jadi bebas. Risikonya: bisa ada kejadian yang bikin kamu rugi uang atau fans.')}>
+        <button type="button" className="pill" onClick={skipTonightsModeration} title={tx('Frees your Night slot.', 'Slot Malam jadi bebas.')}>
           {tx('Skip tonight', 'Lewati malam ini')}
         </button>
       )}

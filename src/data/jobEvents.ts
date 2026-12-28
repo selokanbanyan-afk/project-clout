@@ -546,7 +546,7 @@ const OPEN_MIC: GameEvent[] = [
   }),
   job('open-mic', {
     id: 'openmic-bomb', mood: 'trouble', trouble: 'Burnout', title: tx('Nobody Is Laughing', 'Nggak Ada yang Ketawa'), cast: tx('Forty people and one cough', 'Empat puluh orang dan satu batuk'), expression: 'Upset',
-    story: tx('Nobody laughs at your jokes tonight. When someone in the audience coughs, the cough gets a bigger laugh than you did.', 'Malam ini nggak ada yang ketawa sama leluconmu. Waktu ada penonton batuk, malah batuknya yang diketawain.'),
+    story: tx('Nobody laughs at your jokes this time. When someone in the audience coughs, the cough gets a bigger laugh than you did.', 'Kali ini nggak ada yang ketawa sama leluconmu. Waktu ada penonton batuk, malah batuknya yang diketawain.'),
     choices: [
       ch(tx('Joke about the cough', 'Bercandain batuknya'), tx('You offer the cougher your spot on stage. People finally laugh, and the rest of your set goes well.', 'Kamu tawarkan panggungmu ke yang batuk. Akhirnya penonton ketawa, dan sisanya lancar.'), { size: { fans: 1 } }),
       ch(tx('Finish early', 'Selesai lebih cepat'), tx('You leave the stage early and spend the night thinking about what went wrong.', 'Kamu turun lebih cepat dan semalaman memikirkan apa yang salah.'), { change: heat(4, 'Burnout') }),
@@ -562,7 +562,7 @@ const OPEN_MIC: GameEvent[] = [
   }),
   job('open-mic', {
     id: 'openmic-scout', mood: 'opportunity', title: tx('A Scout Is Watching', 'Ada Pencari Bakat'), cast: tx('Someone in a blazer, taking notes', 'Orang berblazer yang sedang mencatat'), expression: 'Delighted',
-    story: tx('Right before your comedy set, the host tells you that a festival scout is here tonight looking for acts.', 'Tepat sebelum kamu tampil stand-up, host-nya bilang malam ini ada pencari bakat dari festival.'),
+    story: tx('Right before your comedy set, the host tells you that a festival scout is in the room looking for acts.', 'Tepat sebelum kamu tampil stand-up, host-nya bilang di ruangan ini ada pencari bakat dari festival.'),
     choices: [
       ch(tx('Try your new jokes', 'Pakai materi baru'), tx('You\'re nervous, but the jokes are your own. The scout laughs and writes something down.', 'Kamu gugup, tapi itu materimu sendiri. Pencari bakatnya ketawa dan mencatat sesuatu.'), { size: { fans: 2 }, rolled: { bad: { outcome: tx('Nobody laughs at the new jokes, and the scout stops taking notes.', 'Materi barunya nggak lucu, dan pencari bakatnya berhenti mencatat.'), size: { haters: 1 } }, unique: { outcome: tx('The scout loves the new jokes and books you for a paid showcase.', 'Pencari bakatnya suka banget dan mengundangmu tampil di showcase berbayar.'), change: { money: 120 }, size: { fans: 3 } } } }),
       ch(tx('Do your usual jokes', 'Pakai materi biasa'), tx('The jokes work as well as they always do, and the scout nods.', 'Materinya berhasil seperti biasa, dan pencari bakatnya mengangguk.'), { size: { fans: 1 } }),

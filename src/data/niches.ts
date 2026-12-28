@@ -68,7 +68,7 @@ export const NICHES: NicheDef[] = [
     strength: tx('Every post is twice as likely to go viral', 'Tiap post dua kali lebih mungkin viral'),
     weakness: tx('Heat rises 20% faster', 'Heat naik 20% lebih cepat'),
     affinity: { photo: 1, 'short-video': 3, livestream: 2, collab: 3, 'brand-deal': 1 },
-    archetypes: { Beloved: tx('Feel-Good Funny', 'Lucu Bikin Adem'), Relatable: tx('Sketch Regular', 'Langganan Sketsa'), Controversial: tx('Roast Master', 'Raja Roasting'), Infamous: tx('Shock Jock', 'Tukang Pancing'), Notorious: tx('Canceled Comic', 'Komika Kena Cancel') },
+    archetypes: { Beloved: tx('Feel-Good Funny', 'Lucu Bikin Adem'), Relatable: tx('Sketch Regular', 'Langganan Sketsa'), Controversial: tx('Roast Master', 'Jago Roasting'), Infamous: tx('Shock Jock', 'Tukang Pancing'), Notorious: tx('Canceled Comic', 'Komika Kena Cancel') },
     trendPool: NICHE_TRENDS['Comedy'].map((t) => t.tag),
     nicheContent: 'prank-video',
     miniGameFlavour: tx('Catch the reaction face', 'Tangkap wajah reaksinya'),

@@ -7,6 +7,7 @@
 // Buying clothes is separate: Map → Clothing Stores.
 // ─────────────────────────────────────────────────────────────
 
+import { activeTrends } from '../../game/trendsNow';
 import { useState } from 'react';
 import type { PanelProps } from '../../app/panelTypes';
 import { useGameState } from '../../app/useGameState';
@@ -20,7 +21,7 @@ import type { RigCharacter } from '../../character/characterAssets';
 import { ItemPic, bodyFor } from '../../character/ItemPic';
 import { FaceFields, HairFields } from '../Creator/LookFields';
 import '../Creator/CharacterCreator.css';
-import { itemRidesTrend, outfitStyle, undressed, wearsTrend } from '../../game/selectors';
+import { trendOfItem, outfitStyle, undressed, wearsTrend } from '../../game/selectors';
 import { Icon } from '../../components/Icon';
 import { equip, saveOutfit, setLook, wearOutfit } from '../../game/style';
 import { TUTORIAL_GIFT } from '../../data/story/tutorial';
@@ -40,6 +41,7 @@ export function StylePanel({ onOpen }: PanelProps) {
   const giftId = state.tutorial.step === 'd2.gift' ? TUTORIAL_GIFT[look.body] ?? '' : '';
   const style = outfitStyle(state);
   const trending = wearsTrend(state);
+  const tags = activeTrends(state).map((t) => `#${t.tag}`).join(' ');
   const ownedInSlot = wardrobe.owned.map(findClothing).filter((c) => c && c.slot === slot);
 
   /** What is worn in a slot (the first of several accessories), for the slot's picture. */
@@ -60,8 +62,8 @@ export function StylePanel({ onOpen }: PanelProps) {
             <span title={tx('Going out like this brings a lot of Legal Heat', 'Keluar rumah begini bikin Heat Hukum naik banyak')}><Chip tone="dark"><Icon name="heat" size={12} /> {undressed(state) === 'topless' ? tx('Topless', 'Tanpa atasan') : tx('In underwear', 'Cuma pakai dalaman')}</Chip></span>
           )}
           {state.trend.tag && (
-            <span title={trending ? tx(`Your outfit fits today's trend, #${state.trend.tag}`, `Outfit-mu cocok dengan tren hari ini, #${state.trend.tag}`) : tx(`Today's trend is #${state.trend.tag}`, `Tren hari ini #${state.trend.tag}`)}>
-              {trending ? <Chip tone="dark">{tx('★ Trending', '★ Lagi tren')}</Chip> : <Chip>{tx('Today:', 'Hari ini:')} #{state.trend.tag}</Chip>}
+            <span title={trending ? tx(`Your outfit fits a trend: ${tags}`, `Outfit-mu cocok dengan tren: ${tags}`) : tx(`Trending today: ${tags}`, `Tren hari ini: ${tags}`)}>
+              {trending ? <Chip tone="dark">{tx('★ Trending', '★ Lagi tren')}</Chip> : <Chip>{tx('Today:', 'Hari ini:')} {tags}</Chip>}
             </span>
           )}
         </div>
@@ -93,7 +95,7 @@ export function StylePanel({ onOpen }: PanelProps) {
                 <button key={c!.id} type="button" data-tut={c!.id === giftId && !worn ? 'style.gift' : undefined} disabled={!fitsBody(c!, look.body) && !worn} className={`style__item ${worn ? 'is-worn' : ''}`} onClick={() => equip(key, worn ? null : c!.id)} aria-pressed={worn} title={!fitsBody(c!, look.body) ? tx('Doesn\'t fit your body', 'Tidak muat di badanmu') : `${worn ? tx('Take off', 'Lepas') : tx('Wear', 'Pakai')}${c!.part ? ` · ${term(PART_NAMES[c!.part] ?? c!.part)}: ${tx('one at a time', 'satu saja')}` : ''}`}>
                   <span className="style__swatch" aria-hidden="true"><ItemPic item={c!} body={bodyFor(c!, look.body)} /></span>
                   <strong className="small">{c!.name}</strong>
-                  {itemRidesTrend(state, c!) ? <span className="trend-tag">#{state.trend.tag}</span> : <span className="small muted">#{c!.style}</span>}
+                  {trendOfItem(state, c!) ? <span className="trend-tag">#{trendOfItem(state, c!)}</span> : <span className="small muted">#{c!.style}</span>}
                 </button>
               );
             })}

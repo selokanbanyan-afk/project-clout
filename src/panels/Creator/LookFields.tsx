@@ -4,8 +4,7 @@
 // the same options. Every option list comes from data/character.ts.
 // ─────────────────────────────────────────────────────────────
 
-import { CharacterView } from '../../character/CharacterView';
-import { HEAD_VIEW } from '../../character/characterAssets';
+import { HAIR_VIEW, HEAD_VIEW } from '../../character/characterAssets';
 import { EYES_VIEW, FACE_VIEW, LookThumb, MOUTH_VIEW, type View } from '../../character/LookThumb';
 import {
   BROW_SHAPES, EYELINERS, EYESHADOWS, EYE_SHAPES, FACE_SHAPES, FACIAL_HAIR, HAIRSTYLES, HAIR_COLOURS, HAIR_FX, IRIS_COLOURS, LIP_COLOURS, LIP_SHAPES, MARKS, NOSES,
@@ -89,7 +88,7 @@ export function HairFields({ look, onLook }: { look: CharacterLook; onLook: (nex
             const on = h.id === s.id;
             return (
               <button key={s.id} type="button" className={`creator__thumb ${on ? 'on' : ''}`} aria-pressed={on} title={s.name} onClick={() => hair({ id: s.id })}>
-                <CharacterView look={{ ...look, hair: { ...h, id: s.id } }} wardrobe={[]} activity={{ kind: 'still' }} view="head" scale={2} label={s.name} />
+                <LookThumb character={{ look: { ...look, hair: { ...h, id: s.id } }, wardrobe: [] }} view={HAIR_VIEW} scale={1.5} />
                 <span>{s.name}</span>
               </button>
             );

@@ -81,7 +81,7 @@ function doGoal(style: Style, want: (id: string) => boolean): boolean {
   }
   if (want('g-out')) { const o = outingsNow(s).find((x) => !x.locked); if (o) { goOut(o.def.id); if (used()) return true; } }
   if (want('g-series')) {
-    const part = seriesPart(s) ?? seriesIdeas(s).map(seriesOpening)[0];
+    const part = seriesPart(s) ?? seriesIdeas(s).map((d) => seriesOpening(s, d))[0];
     if (part && !seriesLock(s, part)) {
       startAction('photo', 'manual', { tone: part.need.tone ?? 'neutral', pose: 'Stand', location: part.need.place ?? (Math.random() < 0.5 ? 'home' : 'park'), music: false, series: part.def.id });
       finishMiniGame(style.score ? style.score[1] : 0.6);

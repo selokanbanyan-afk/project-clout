@@ -22,11 +22,11 @@ import type { RigCharacter } from '../../character/characterAssets';
 import { Icon, type IconName } from '../../components/Icon';
 import { PlacePic } from '../../components/PlacePic';
 import { picture } from '../../utils/picturePack';
-import { SOUND, TREND_WEIGHTS } from '../../config/contentConfig';
+import { TREND_WEIGHTS } from '../../config/contentConfig';
 import { CAPTION_TONES, type ContentDef, type ToneId } from '../../data/actions';
 import { EXPRESSIONS, kitWardrobe, rigCharacter } from '../../data/character';
 import { findBrand } from '../../data/creators';
-import { LOCATION_GROUPS, findLocation, reachArrows, type LocationGroup } from '../../data/locations';
+import { LOCATION_GROUPS, findLocation, type LocationGroup, type LocationId } from '../../data/locations';
 import { POSE_FAMILIES, poseFamily, poseName } from '../../data/look';
 import { locationScene } from '../../data/sceneMap';
 import { carriesSeries } from '../../game/series';
@@ -40,7 +40,10 @@ import type { TrendCompat } from '../../game/performance';
 import { placesFor } from '../../game/autoPost';
 import { findMove, moveOptions, movesFor } from '../../data/contentMoves';
 import { newsOpen } from '../../game/morningNews';
-import { heatArrows, locationFitsTrend, nextTrendDay, outfitStyle, poseFitsTrend, trendTopic, type acceptedOffers } from '../../game/selectors';
+import { placeLock } from '../../game/places';
+import { estimatesSeen } from '../../game/staff';
+import { activeTrends } from '../../game/trendsNow';
+import { heatArrows, locationFitsTrend, nextTrendDay, outfitStyle, poseFitsTrend, trendOfPlace, trendOfPose, trendOfTopic, trendTopic, type acceptedOffers } from '../../game/selectors';
 import { keptBoxes } from '../../game/shopping';
 import { wearOutfit } from '../../game/style';
 import type { ComposerOptions, GameState } from '../../game/types';
@@ -64,7 +67,8 @@ const GROUP_ICON: Record<LocationGroup, IconName> = { outdoors: 'outdoors', town
 /** The tools this post uses, each with what is picked now. */
 export function shootTools(state: GameState, content: ContentDef, options: ComposerOptions, match: TrendCompat): Tool[] {
   const has = (o: ContentDef['options'][number]) => content.options.includes(o);
-  const trend = match.content ? findTrend(state.player.niche, state.trend.tag) : undefined;
+  const trends = match.content ? activeTrends(state) : [], trend = trends[0];
+  const styled = trends.some((t) => t.kind === 'style');
   const fit = (yes: boolean, could = true) => (trend ? (yes ? 'yes' as const : could ? 'could' as const : undefined) : undefined);
   const tone = CAPTION_TONES.find((t) => t.id === options.tone)!;
   // A photo has a pose and a face; a video, stream or collab has something that happens in it (data/contentMoves.ts).
@@ -78,7 +82,7 @@ export function shootTools(state: GameState, content: ContentDef, options: Compo
     !moves && has('pose') && { id: 'pose', name: 'Pose', icon: 'pose', tut: 'composer.pose', value: poseName(options.rigPose ?? 'stand'), fit: fit(match.pose) },
     !moves && { id: 'face', name: tx('Face', 'Wajah'), icon: 'face', tut: 'composer.face', value: EXPRESSIONS.find((e) => e.id === (options.expression ?? 'calm'))?.name ?? '' },
     { id: 'vibe', name: tx('Vibe', 'Nada'), icon: 'vibe', tut: 'composer.tone', value: tone.label },
-    { id: 'outfit', name: 'Outfit', icon: 'swap', value: outfitStyle(state) ? `#${outfitStyle(state)}` : tx('No style', 'Tanpa gaya'), fit: trend?.kind === 'style' ? fit(match.outfit) : undefined },
+    { id: 'outfit', name: 'Outfit', icon: 'swap', value: outfitStyle(state) ? `#${outfitStyle(state)}` : tx('No style', 'Tanpa gaya'), fit: styled ? fit(match.outfit) : undefined },
     has('music') && { id: 'sound', name: tx('Sound', 'Suara'), icon: 'sound', value: options.music ? tx('Trending', 'Lagi tren') : tx('Your own', 'Punyamu') },
     Boolean(state.player.niche2) && { id: 'niche', name: tx('For', 'Untuk'), icon: NICHE_ICON[(options.forNiche === 'secondary' ? state.player.niche2 : state.player.niche) ?? ''] ?? 'star', value: term((options.forNiche === 'secondary' ? state.player.niche2 : state.player.niche) ?? '') },
   ];
@@ -90,15 +94,18 @@ export function TrendMeter({ state, match, contentId }: { state: GameState; matc
   if (!state.trend.tag && !newsOpen(state)) return null;
   if (!state.trend.tag) return <div className="trend-meter is-none small muted"><Icon name="trend" size={16} /> {state.trend.next ? <><strong>#{state.trend.next}</strong> {tx('starts on day', 'mulai hari')} {nextTrendDay(state)}</> : <>{tx('No trend right now · next on day', 'Belum ada tren · berikutnya hari')} {nextTrendDay(state)}</>}</div>;
   const pct = Math.round(match.score * 100);
+  const main = findTrend(state.player.niche, match.tag);
+  const others = activeTrends(state).filter((t) => t.tag !== match.tag);
   const parts: [string, number, boolean][] = [
-    [trendTopic(state) ? `${tx('Topic', 'Topik')}: ${term(trendTopic(state)!)}` : 'Outfit', TREND_WEIGHTS.main, match.main],
+    [main?.kind === 'topic' ? `${tx('Topic', 'Topik')}: ${term(main.main)}` : 'Outfit', TREND_WEIGHTS.main, match.main],
     [tx('Place', 'Tempat'), TREND_WEIGHTS.location, match.location],
     [movesFor(contentId)?.tool ?? 'Pose', TREND_WEIGHTS.pose, match.pose],
   ];
   return (
     <div data-tut="composer.trend" className={`trend-meter ${pct >= 100 ? 'is-full' : ''}`} title={`${tx('Trend match', 'Cocok tren')}: ${parts.map(([n, w, on]) => `${on ? '✓' : '✗'} ${n} ${Math.round(w * 100)}%`).join(' · ')}\n${tx(`Day ${state.trend.dayOfTrend} of the trend.`, `Hari ke-${state.trend.dayOfTrend} tren ini.`)}`}>
       <Icon name="trend" size={16} />
-      <strong>#{state.trend.tag}</strong>
+      <strong>#{match.tag}</strong>
+      {others.length > 0 && <span className="trend-meter__more small" title={`${tx('Your manager also knows', 'Manajermu juga tahu')}: ${others.map((t) => `#${t.tag}`).join(', ')}. ${tx('A post rides the one it fits best.', 'Post memakai tren yang paling cocok.')}`}>{others.map((t) => `#${t.tag}`).join(' ')}</span>}
       {match.content ? (
         <>
           <span className="trend-meter__bar" role="meter" aria-label={tx('Trend match', 'Cocok tren')} aria-valuemin={0} aria-valuemax={100} aria-valuenow={pct}>
@@ -161,12 +168,15 @@ function Cards({ label, kind, show, children }: { label: string; kind: string; s
   return <div ref={box} className={`shoot-cards shoot-cards--${kind}`} role="radiogroup" aria-label={label}>{children}</div>;
 }
 
-type CardProps = { on: boolean; name: string; onPick: () => void; title?: string; hot?: string; children?: ReactNode; note?: ReactNode; className?: string };
+const tagOf = (tag: string | undefined) => tag && `#${tag}`;
+
+type CardProps = { on: boolean; /** Not open yet, and why: dark, still tappable. */ lock?: string; name: string; onPick: () => void; title?: string; hot?: string; children?: ReactNode; note?: ReactNode; className?: string };
 /** One choice: its picture, its name, and a # when it fits today's trend. */
-function Card({ on, name, onPick, title, hot, children, note, className = '' }: CardProps) {
+function Card({ on, name, onPick, title, hot, children, note, lock, className = '' }: CardProps) {
   return (
-    <button type="button" role="radio" aria-checked={on} className={`shoot-card ${on ? 'is-on' : ''} ${className}`} onClick={onPick} title={title ?? name}>
+    <button type="button" role="radio" aria-checked={on} className={`shoot-card ${on ? 'is-on' : ''} ${lock ? 'is-shut' : ''} ${className}`} onClick={onPick} title={lock ? `${name} · ${lock}` : title ?? name}>
       <span className="shoot-card__pic">{children}</span>
+      {lock && <span className="shoot-card__lock"><Icon name="lock" size={16} /><small>{lock}</small></span>}
       {hot && <span className="shoot-card__hot" title={`${hot}: ${tx('fits today\'s trend', 'cocok dengan tren hari ini')}`}>#</span>}
       {note && <span className="shoot-card__note">{note}</span>}
       <span className="shoot-card__name">{name}</span>
@@ -210,30 +220,42 @@ export function HomePic({ state }: { state: GameState }) {
   return pic ? <img className="place-pic" src={pic.url} alt="" draggable={false} /> : <Icon name="home" size={32} />;
 }
 
-function PlaceTray({ state, content, options, set }: TrayProps) {
-  const places = placesFor(content);
+function PlaceTray({ state, content, options, set, onOpen }: TrayProps) {
+  // ADR-105: places not opened yet stay in the list, dark, after the open ones; tapping one says how to open it.
+  const all = placesFor(content), locks = new Map(all.map((l) => [l.id, placeLock(state, l.id)]));
+  const places = [...all].sort((a, b) => Number(Boolean(locks.get(a.id))) - Number(Boolean(locks.get(b.id))));
+  const [asked, setAsked] = useState<LocationId | null>(null);
+  const shut = asked && locks.get(asked);
+  const seesHeat = estimatesSeen(state).includes('heat');
   const at = findLocation(options.location);
   const [group, setGroup] = useState<LocationGroup>(at.group);
   // The dice can move to another group: follow it.
   useEffect(() => setGroup(at.group), [at.id, at.group]);
-  const tag = `#${state.trend.tag}`;
   const groups = LOCATION_GROUPS.filter((g) => places.some((l) => l.group === g.id));
   return (
     <>
       {groups.length > 1 && (
-        <Filters label={tx('Kind of place', 'Jenis tempat')} active={group} onPick={setGroup}
-          list={groups.map((g) => ({ ...g, icon: GROUP_ICON[g.id], here: at.group === g.id, hot: places.some((l) => l.group === g.id && locationFitsTrend(state, l.id)) }))} />
+        <Filters label={tx('Kind of place', 'Jenis tempat')} active={group} onPick={(g) => { setGroup(g); setAsked(null); }}
+          list={groups.map((g) => ({ ...g, icon: GROUP_ICON[g.id], here: at.group === g.id, hot: places.some((l) => l.group === g.id && !locks.get(l.id) && locationFitsTrend(state, l.id)) }))} />
       )}
       {liveFavour(state, 'pass') && <p className="small muted"><Icon name="pin" size={16} /> {tx('Landmark: no Heat today', 'Landmark: tanpa Heat hari ini')}</p>}
+      {shut && (
+        <div className="place-lock" role="status">
+          <Icon name="lock" size={16} />
+          <span><b>{findLocation(asked!).name}</b> · {shut.all.length > 1 ? tx('To open it, do any of these:', 'Untuk membukanya, pilih salah satu:') : tx('To open it:', 'Untuk membukanya:')} {shut.all.join(' · ')}</span>
+          <button type="button" className="btn sm" onClick={() => onOpen({ ...shut.go, from: { id: 'action', tab: 'content' } })}>{tx('Go there', 'Ke sana')}</button>
+          <button type="button" className="place-lock__x" aria-label={tx('Close', 'Tutup')} onClick={() => setAsked(null)}><Icon name="close" size={16} /></button>
+        </div>
+      )}
       <Cards label={tx('Place', 'Tempat')} kind="place" show={group}>
         {places.filter((l) => l.group === group).map((l) => {
-          const arrows = reachArrows(l.reach);
+          const lock = locks.get(l.id), fits = lock ? undefined : trendOfPlace(state, l.id);
           // ADR-089: the rival said they will be here: be first.
           const first = carriesSeries(content) && beatsRival(state, l.id);
           return (
-            <Card key={l.id} name={l.name} on={l.id === options.location} onPick={() => set({ location: l.id })} hot={locationFitsTrend(state, l.id) ? tag : undefined}
-              title={[l.name, first && `Get here before ${rivalPerson(state).name}`, arrows && `Reach ${arrows}`, l.heat && `Heat ${heatArrows(l.heat.points)} ${l.heat.trouble}`].filter(Boolean).join(' · ')}
-              note={(first || arrows || l.heat) && <>{first && <b className="is-first">{tx('Be first', 'Duluan')}</b>}{arrows && <span className="is-reach">{arrows}</span>}{l.heat && <Icon name="heat" size={16} />}</>}>
+            <Card key={l.id} name={l.name} on={l.id === options.location} lock={lock?.why} onPick={() => { if (lock) setAsked(l.id); else { setAsked(null); set({ location: l.id }); } }} hot={fits && `#${fits}`}
+              title={[l.name, first && tx(`Get here before ${rivalPerson(state).name}`, `Duluan sebelum ${rivalPerson(state).name}`), seesHeat && l.heat && `Heat ${heatArrows(l.heat.points)} ${term(l.heat.trouble)}`].filter(Boolean).join(' · ')}
+              note={(first || (seesHeat && l.heat)) && !lock && <>{first && <b className="is-first">{tx('Be first', 'Duluan')}</b>}{seesHeat && l.heat && <Icon name="heat" size={16} />}</>}>
               {l.id === 'home' ? <HomePic state={state} /> : <PlacePic scene={locationScene(l.id)} />}
             </Card>
           );
@@ -255,7 +277,7 @@ function PoseTray({ state, options, set }: TrayProps) {
       <Filters label={tx('Kind of pose', 'Jenis pose')} active={family} onPick={setFamily} list={POSE_FAMILIES.map((x) => ({ id: x.id, name: x.name, here: x.id === mine, hot: poseFitsTrend(state, x.trend) }))} />
       <Cards label="Pose" kind="pose" show={family}>
         {f.poses.map((p) => (
-          <Card key={p} name={poseName(p)} on={p === pose} onPick={() => set({ rigPose: p, pose: f.trend })} hot={poseFitsTrend(state, f.trend) ? `#${state.trend.tag}` : undefined}>
+          <Card key={p} name={poseName(p)} on={p === pose} onPick={() => set({ rigPose: p, pose: f.trend })} hot={tagOf(trendOfPose(state, f.trend))}>
             <LookThumb character={me} pose={p} expression={options.expression ?? 'calm'} />
           </Card>
         ))}
@@ -275,7 +297,7 @@ function MoveTray({ state, content, options, set }: TrayProps) {
       <p className="shoot-ask small"><strong>{tool.ask}</strong>{now && <span className="muted"> {now.does}.</span>}</p>
       <Cards label={tool.ask} kind="pose" show={content.id}>
         {tool.moves.map((m) => (
-          <Card key={m.id} name={m.name} title={`${m.name}: ${m.does}`} on={m.id === options.move} onPick={() => set(moveOptions(m))} hot={poseFitsTrend(state, m.trend) ? `#${state.trend.tag}` : undefined}>
+          <Card key={m.id} name={m.name} title={`${m.name}: ${m.does}`} on={m.id === options.move} onPick={() => set(moveOptions(m))} hot={tagOf(trendOfPose(state, m.trend))}>
             <LookThumb character={me} pose={m.pose} expression={m.face} />
           </Card>
         ))}
@@ -297,23 +319,15 @@ function FaceTray({ state, options, set }: TrayProps) {
   );
 }
 
-/** What each tone does (config/contentConfig.ts TONE), as signs. */
-const TONE_SIGNS: Record<ToneId, [IconName, string, 'good' | 'bad'][]> = {
-  wholesome: [['fan', '▲', 'good'], ['heart', '▼', 'bad']],
-  neutral: [],
-  spicy: [['heart', '▲', 'good'], ['hater', '▲', 'bad'], ['heat', '▲', 'bad']],
-};
-
 function VibeTray({ options, set, captionFor, ownCaption }: TrayProps) {
   return (
     <>
       <div className="vibes" role="radiogroup" aria-label={tx('Vibe: the caption\'s tone', 'Nada caption')}>
         {CAPTION_TONES.map((t) => (
-          <button key={t.id} type="button" role="radio" aria-checked={options.tone === t.id} className={`vibe vibe--${t.id} ${options.tone === t.id ? 'is-on' : ''}`} onClick={() => set({ tone: t.id })} title={t.effect}>
+          <button key={t.id} type="button" role="radio" aria-checked={options.tone === t.id} className={`vibe vibe--${t.id} ${options.tone === t.id ? 'is-on' : ''}`} onClick={() => set({ tone: t.id })}>
             <Icon name={TONE_ICON[t.id]} size={32} />
             <span className="vibe__text">
               <span className="vibe__head"><strong>{t.label}</strong>
-                <span className="vibe__fx">{TONE_SIGNS[t.id].length ? TONE_SIGNS[t.id].map(([icon, sign, tone]) => <span key={icon} className={`is-${tone}`}><Icon name={icon} size={16} />{sign}</span>) : <span className="muted">{tx('Safe', 'Aman')}</span>}</span>
               </span>
               {!ownCaption && <q>{captionFor(t.id)}</q>}
             </span>
@@ -364,9 +378,9 @@ function TopicTray({ state, content, options, set }: TrayProps) {
   return (
     <Cards label={tx('Topic', 'Topik')} kind="tile" show="topic">
       {topicsFor(content.niche ?? state.player.niche, content.topics).map((t) => {
-        const heat = TOPIC_HEAT[t];
+        const heat = estimatesSeen(state).includes('heat') ? TOPIC_HEAT[t] : undefined;
         return (
-          <Card key={t} name={term(t)} on={options.topic === t} onPick={() => set({ topic: t })} hot={trendTopic(state) === t ? `#${state.trend.tag}` : undefined}
+          <Card key={t} name={term(t)} on={options.topic === t} onPick={() => set({ topic: t })} hot={tagOf(trendOfTopic(state, t))}
             title={heat ? `${term(t)} · Heat ${heatArrows(heat.points)} ${term(heat.trouble)}` : term(t)} note={heat && <Icon name="heat" size={16} />}>
             <TopicPicture topic={t} />
           </Card>
@@ -376,11 +390,11 @@ function TopicTray({ state, content, options, set }: TrayProps) {
   );
 }
 
-function SoundTray({ options, set }: TrayProps) {
+function SoundTray({ state, options, set }: TrayProps) {
   return (
     <Cards label={tx('Sound', 'Suara')} kind="tile" show="sound">
-      <Card name={tx('Your own sound', 'Suaramu sendiri')} on={!options.music} onPick={() => set({ music: false })} title={tx('No bonus, no risk', 'Tanpa bonus, tanpa risiko')}><Icon name="chill" size={32} /></Card>
-      <Card name={tx('Trending sound', 'Suara yang lagi tren')} on={options.music} onPick={() => set({ music: true })} title={`${tx('Likes', 'Like')} ▲ · Heat ${heatArrows(SOUND.heat)} ${term(SOUND.trouble)}`} note={<><Icon name="heart" size={16} /><span className="is-reach">▲</span><Icon name="heat" size={16} /></>}><Icon name="sound" size={32} /></Card>
+      <Card name={tx('Your own sound', 'Suaramu sendiri')} on={!options.music} onPick={() => set({ music: false })} ><Icon name="chill" size={32} /></Card>
+      <Card name={tx('Trending sound', 'Suara yang lagi tren')} on={options.music} onPick={() => set({ music: true })} note={estimatesSeen(state).includes('heat') && <Icon name="heat" size={16} />}><Icon name="sound" size={32} /></Card>
     </Cards>
   );
 }

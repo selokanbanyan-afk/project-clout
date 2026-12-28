@@ -62,3 +62,5 @@
 .mg-host .ct-game .stage,.mg-host .ct-game .btn{-webkit-touch-callout:none;user-select:none;-webkit-user-select:none}
 /* Damage Control on a phone: the face and its number both fit in the button */
 @media(max-width:560px){.mg-host .ct-game .ct-three .ct-face canvas{width:54px;height:51px}.mg-host .ct-game .ct-face span{font-size:17px}}
+/* Comment Check (ADR-105): Reply is green, Block is orange. */
+.mg-host .btn#mod-reply{background:linear-gradient(#8ff0b4,#35b56f);color:#06301a}.mg-host .btn#mod-block{background:linear-gradient(#ffc27a,#f08a2c);color:#3a1c00}

@@ -128,17 +128,17 @@ export function hangoutOutcome(state: GameState, spot: HangoutSpot, options: Com
     },
   };
   const r = romanceOf(next);
-  // v0.9: something happens on the way (a date with the partner has its ending instead).
+  // v0.9: something happens on the way; a date with the partner also has its ending, after that (ADR-105).
   const endings = date && r.partner === who ? true : undefined;
-  const moment = endings ? undefined : pickMoment(state, who, spot.id);
-  if (moment) next = { ...next, social: { ...next.social, shared: { ...(next.social.shared ?? {}), [seenKey(moment, who)]: day } } };
+  const moment = pickMoment(state, who, spot.id);
+  next = { ...next, social: { ...next.social, shared: { ...(next.social.shared ?? {}), [seenKey(moment, who)]: day } } };
   if (date) next = withRomance(next, { dates: { ...r.dates, [who]: (r.dates[who] ?? 0) + 1 } });
   // A spark (seeded): after a hangout that wasn't already a date, with someone who can spark.
   if (!date && canSpark(next, who) && rollFor(day, who, 21) < ROMANCE.sparkChance * lean(who, 'spark')) next = sendMessage(next, who, 'spark', voice(who, 'spark', SPARK));
   return {
     state: next,
     change: { money: -spot.cost, heat: spot.burnout + (date ? ROMANCE.dateBurnout : 0), trouble: 'Burnout' },
-    scene: { with: who, spot: spot.id, date, slot: state.day.slotIndex, endings, moment: moment?.id, bondFrom, bondTo: bondScore(next, who) },
+    scene: { with: who, spot: spot.id, date, slot: state.day.slotIndex, endings, moment: moment.id, bondFrom, bondTo: bondScore(next, who) },
   };
 }
 
@@ -300,8 +300,9 @@ export function chooseDateEnding(ending: 'kiss' | 'hug' | 'goodnight'): void {
   updateState((state) => {
     if (state.flow.phase !== 'result') return state;
     const h = state.flow.result.hangout;
-    if (!h?.endings || h.ending) return state;
-    const next = addBond(state, h.with, ROMANCE.endings[ending], ending === 'kiss' ? tx('A kiss goodnight', 'Ciuman selamat malam') : ending === 'hug' ? tx('A hug goodnight', 'Pelukan selamat malam') : undefined);
+    // What they said is answered first (ADR-105); a save from before had no moment on such a date.
+    if (!h?.endings || h.ending || (findMoment(h.moment) && h.pick === undefined)) return state;
+    const next = addBond(state, h.with, ROMANCE.endings[ending], ending === 'kiss' ? tx('A kiss', 'Ciuman') : ending === 'hug' ? tx('A hug', 'Pelukan') : undefined);
     return { ...next, flow: { phase: 'result', result: { ...state.flow.result, hangout: { ...h, ending, bondTo: bondScore(next, h.with) } } } };
   });
 }

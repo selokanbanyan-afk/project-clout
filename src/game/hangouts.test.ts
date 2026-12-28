@@ -3,7 +3,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { ROMANCE } from '../config/socialConfig';
 import { findSpot } from '../data/hangouts';
 import { askHangout, continueAfterResult } from './commands';
-import { answerSpark, askOfficial, bookInvite, breakUp, canDate, canSpark, chooseDateEnding, hangoutOutcome, morningSocial, nightSocial, officialOdds, romanceOf, spotState } from './hangouts';
+import { answerSpark, askOfficial, bookInvite, breakUp, canDate, canSpark, chooseDateEnding, reactToMoment, hangoutOutcome, morningSocial, nightSocial, officialOdds, romanceOf, spotState } from './hangouts';
 import { addBond, bestFriendPerson, bondScore, setFollow } from './social';
 import { createInitialState, getState, updateState } from './store';
 import type { GameState } from './types';
@@ -95,6 +95,7 @@ describe('M11 S4 · romance', () => {
     updateState((x) => ({ ...x, player: { ...x.player, day: 2 }, day: { ...x.day, slotIndex: 0 } }));
     askHangout('june', 'arcade', true);
     expect(getState().flow.phase === 'result' && getState().flow.phase === 'result' ? (getState().flow as { result: { hangout?: { endings?: boolean } } }).result.hangout?.endings : false).toBe(true);
+    reactToMoment(0); // the talk comes before the ending (ADR-105)
     const beforeKiss = bondScore(getState(), 'june');
     chooseDateEnding('kiss');
     expect(bondScore(getState(), 'june')).toBe(beforeKiss + ROMANCE.endings.kiss);

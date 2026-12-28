@@ -27,6 +27,7 @@ import { VAN_POOL } from '../data/vanPool.js';
 import { firstSkin, poolItem, vanItemId } from '../data/vanItems';
 import { BOX_TIERS } from '../data/van';
 import { NICHE_TRENDS, findTrend } from '../data/trends';
+import { freshWords } from './oldWords';
 import type { GameState } from './types';
 import { findHome } from '../data/homes';
 import { findFurniture } from '../data/furniture';
@@ -296,7 +297,7 @@ export function deserialize(text: string): GameState | null {
     const state = migrate(file).state;
     if (!state.player || typeof state.player.day !== 'number') return null;
     // A save from before ADR-089, or a save code, can be from the middle of a mini-game: back to the start of its slot.
-    return withTonightStaffed(stepBack(withDefaults(state)));
+    return withTonightStaffed(stepBack(freshWords(withDefaults(state))));
   } catch {
     return null;
   }

@@ -5,7 +5,8 @@
 // ─────────────────────────────────────────────────────────────
 
 import { tx } from '../text/language';
-import { HIRING_FEE_WEEKS, MODERATOR_MISTAKE, ROLE_WAGE_MULT, STAFF_EFFECT, STAFF_GROWTH_PER_WEEK, STAFF_WAGE } from '../config/economyConfig';
+import { HIRING_FEE_WEEKS, MANAGER_ESTIMATES, MANAGER_TRENDS, MODERATOR_MISTAKE, ROLE_WAGE_MULT, STAFF_EFFECT, STAFF_GROWTH_PER_WEEK, STAFF_WAGE } from '../config/economyConfig';
+import type { EstimatePart } from '../config/economyConfig';
 import { MODERATION_WIN_OVER } from '../config/gameConfig';
 import type { StaffMember, TeamRole } from '../data/team';
 import type { GameState } from './types';
@@ -58,6 +59,32 @@ export function moderatorNight(state: GameState, roll?: number): { cooling: numb
   return { cooling, converted: Math.round(state.player.haters * share), misblocked: 0, mistake: false };
 }
 
+/** ADR-105: the parts of an estimate a Manager like this can tell (config MANAGER_ESTIMATES). */
+export function managerSees(m: Pick<StaffMember, 'tier' | 'skill'> | undefined): EstimatePart[] {
+  const { base, byTier, earlyAtSkill } = MANAGER_ESTIMATES;
+  if (!m) return base;
+  const below = Object.keys(byTier).map(Number).filter((t) => t <= m.tier).flatMap((t) => byTier[t]);
+  return [...base, ...below, ...(m.skill >= earlyAtSkill && byTier[m.tier + 1] ? [byTier[m.tier + 1][0]] : [])];
+}
+export const estimatesSeen = (state: GameState): EstimatePart[] => managerSees(staffInRole(state, 'Manager'));
+
+/** ADR-105: how many trends a Manager like this knows of at once. */
+export function managerTrends(m: Pick<StaffMember, 'tier' | 'skill'> | undefined): number {
+  if (!m) return MANAGER_TRENDS.none;
+  const { tier, skill } = MANAGER_TRENDS.moreAtSkill;
+  return (MANAGER_TRENDS.byTier[m.tier] ?? MANAGER_TRENDS.none) + (m.tier === tier && m.skill >= skill ? 1 : 0);
+}
+export const trendsSeen = (state: GameState): number => managerTrends(staffInRole(state, 'Manager'));
+
+const PART_WORDS: Record<EstimatePart, string> = {
+  likes: tx('likes', 'like'), fans: 'fans', money: tx('money', 'uang'), haters: 'haters', views: tx('views', 'tayangan'), heat: 'Heat', viral: tx('chance to go viral', 'peluang viral'), why: tx('the reasons', 'alasannya'),
+};
+/** "Predicts likes, fans and money. Knows 2 trends." */
+export function managerKnows(m: Pick<StaffMember, 'tier' | 'skill'>): string {
+  const n = managerTrends(m);
+  return `${tx('Predicts', 'Bisa memperkirakan')} ${managerSees(m).map((p) => PART_WORDS[p]).join(', ')}. ${tx(n === 1 ? 'Knows 1 trend at a time.' : `Knows ${n} trends at a time.`, `Tahu ${n} tren sekaligus.`)}`;
+}
+
 /** TM-04: the chance a Moderator botches a night: by staff tier, less with skill. */
 export function moderatorMistakeChance(m: Pick<StaffMember, 'tier' | 'skill'>): number {
   return MODERATOR_MISTAKE.chanceByTier[m.tier] * (1 - m.skill / 100);
@@ -74,7 +101,7 @@ export function staffEffectValue(m: Pick<StaffMember, 'role' | 'skill' | 'tier'>
 /** What a member does at their current skill, in words (the Team screen). */
 export function staffEffectText(m: Pick<StaffMember, 'role' | 'skill' | 'tier'>): string {
   if (m.role === 'Editor') return `${tx('Post quality', 'Kualitas post')} +${(m.skill * STAFF_EFFECT.editorQualityPerSkill * 100).toFixed(1)}%`;
-  if (m.role === 'Manager') return `${tx('One more contract slot. Contracts and shout-outs pay', 'Tambah satu slot kontrak. Bayaran kontrak dan shout-out')} +${(m.skill * STAFF_EFFECT.managerPayPerSkill * 100).toFixed(1)}%`;
+  if (m.role === 'Manager') return `${managerKnows(m)} ${tx('One more contract slot. Contracts and shout-outs pay', 'Tambah satu slot kontrak. Bayaran kontrak dan shout-out')} +${(m.skill * STAFF_EFFECT.managerPayPerSkill * 100).toFixed(1)}%`;
   const { coolingMin, coolingMax } = STAFF_EFFECT.moderator;
   const share = (MODERATION_WIN_OVER.base + MODERATION_WIN_OVER.perScore * (m.skill / 100)) * 100;
   return tx(`Moderates every night, so the Night slot is free. Heat −${Math.round(coolingMin + ((coolingMax - coolingMin) * m.skill) / 100)}, wins over ${share.toFixed(1)}% of haters, gets it wrong ${Math.round(moderatorMistakeChance(m) * 100)}% of nights`, `Moderasi tiap malam, jadi slot Malam bebas. Heat −${Math.round(coolingMin + ((coolingMax - coolingMin) * m.skill) / 100)}, ${share.toFixed(1)}% haters luluh, salah di ${Math.round(moderatorMistakeChance(m) * 100)}% malam`);

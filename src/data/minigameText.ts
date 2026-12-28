@@ -52,18 +52,18 @@ export const PACKAGE_TEXT: Record<string, Swap[]> = {
     s('Hands on hips', 'Hands on hips', 'Tangan di pinggang'), s('Deep in thought', 'Deep in thought', 'Berpikir keras'), s('Clap', 'Clap', 'Tepuk tangan'), s('Double peace', 'Double peace', 'Dua jari dobel'),
     s('Take the photo', 'Take the photo', 'Ambil foto'),
     s('The client wants', 'The client wants', 'Klien minta'),
-    s('Daylight left for this photo', 'Daylight left for this photo', 'Sisa cahaya untuk foto ini'),
+    s('Daylight left for this photo', 'Time left for this photo', 'Sisa waktu untuk foto ini'),
     t('${person.who.name} walked in', '${person.who.name} walked in', '${person.who.name} lewat'),
     s('Wrong pose', 'Wrong pose', 'Salah pose'), s('Mostly scenery', 'Nice wall. Where\'s the model?', 'Modelnya mana?'),
     t('With a ${pet.who.n}!', 'With a ${pet.who.n}!', 'Ada ${pet.who.n} ikutan!'),
     code("'capybara']", "'capybara']", "'kapibara']"), code("'duck']", "'duck']", "'bebek']"), code("'cat']", "'cat']", "'kucing']"), code("'raccoon']", "'raccoon']", "'rakun']"),
-    s('Perfect', 'Perfect', 'Sempurna'), s('Good frame', 'Good frame', 'Bagus'), s('A bit off-centre', 'A bit off-center', 'Kurang ke tengah'), s('Lost the light', 'Out of daylight', 'Keburu gelap'),
+    s('Perfect', 'Perfect', 'Sempurna'), s('Good frame', 'Good frame', 'Bagus'), s('A bit off-centre', 'A bit off-center', 'Kurang ke tengah'), s('Lost the light', 'Too late', 'Telat'),
   ],
 
   'edit-bay': [
     s('Cut the bloopers, keep the rest.', 'Cut what goes wrong. Keep everything else.', 'Potong yang gagal. Sisanya biarkan.'),
     s('A pet in the background is good content. A pet on the lens is not.', 'A pet in the background is great. A pet licking the lens is not.', 'Hewan di belakang itu bagus. Hewan menjilat lensa itu tidak.'),
-    s('Outfit check', 'Outfit check', 'Cek outfit'), s('Dance trend', 'Dance trend', 'Tren joget'), s('Life advice', 'Life advice', 'Nasihat hidup'), s('New haircut', 'New haircut', 'Potongan rambut baru'), s('Morning routine', 'Morning routine', 'Rutinitas pagi'),
+    s('Outfit check', 'Outfit check', 'Cek outfit'), s('Dance trend', 'Dance trend', 'Tren joget'), s('Life advice', 'Life advice', 'Nasihat hidup'), s('New haircut', 'Hair flip', 'Kibas rambut'), s('Morning routine', 'Daily routine', 'Rutinitas harian'),
     s('Sorry! Sorry.', 'Oh! Sorry, sorry.', 'Eh, maaf, maaf.'), s('Is this being filmed?', 'Wait, are you filming?', 'Lho, lagi syuting ya?'), s('Do not mind me.', 'Just passing through!', 'Permisi, numpang lewat!'),
     s('(that is your thumb)', '(that\'s your thumb)', '(itu jempolmu)'), s('(sniffs the lens)', '(sniffs the lens)', '(mengendus lensa)'), s('(licks the lens)', '(licks the lens)', '(menjilat lensa)'),
     s('Line?', 'Uh... what\'s my line?', 'Eee... habis ini apa ya?'), s('Wait. What was I saying?', 'Wait, what was I saying?', 'Bentar, tadi aku ngomong apa?'),
@@ -77,7 +77,7 @@ export const PACKAGE_TEXT: Record<string, Swap[]> = {
   ],
 
   'going-live': [
-    s('Tap a troll’s comment to block it.', 'Tap a troll’s comment to block it.', 'Ketuk komentar troll untuk memblokirnya.'),
+    s('Tap a troll’s comment to block it.', 'Live chat moves fast. Tap a troll’s comment to hide it.', 'Chat live jalan cepat. Ketuk komentar troll untuk menyembunyikannya.'),
     s('Doing something nobody asked for loses viewers.', 'Do something nobody asked for and viewers leave.', 'Kalau tidak ada yang minta, penonton malah pergi.'),
     s('Say hi', 'Say hi', 'Sapa'), s('Dance', 'Dance', 'Joget'), s('Show pet', 'Show pet', 'Pamer hewan'), s('Answer', 'Answer', 'Jawab'),
     bank("['say hi to my mum'", ']', q2(['say hi to my mom pls', 'first time here hiii', 'wave at us!!', 'hi from the bus', 'you never say hi to me', 'greet the new people']), q2(['sapa mama gue dong kak', 'baru pertama nonton, haiii', 'dadah dulu dong!!', 'halo dari dalam angkot', 'gue ga pernah disapa :(', 'sapa yang baru join kak'])),
@@ -146,7 +146,7 @@ export const PACKAGE_TEXT: Record<string, Swap[]> = {
 
   'comment-check': [
     s('A critic says what they did not like. A reply can win them over.', 'A critic says what they didn’t like. A reply can win them over.', 'Pengkritik bilang apa yang kurang. Kalau dibalas, mereka bisa luluh.'),
-    s('A troll only insults. Never feed one.', 'A troll only wants a reaction. Block and move on.', 'Troll cuma cari perhatian. Blokir, lanjut.'),
+    s('A troll only insults. Never feed one.', 'A calm reply works on trolls too. Blocking one is only second best.', 'Troll juga bisa luluh kalau dibalas santai. Blokir cuma pilihan kedua.'),
     // The bubble shows the first ~10 letters, so start each comment with a short, telling word.
     bank("fan: ['obsessed'", '};',
       `${JSON.stringify({
@@ -163,7 +163,7 @@ export const PACKAGE_TEXT: Record<string, Swap[]> = {
         troll: ['ga nanya', 'ga lucu', 'malu-maluin', 'ga ada yg peduli', 'unfoll ah (boong)'],
         bot: ['FOLLOWERS GRATIS klik bio', 'WOW post bagus! DM untuk collab $$$', 'DIBAYAR $900/hari dari rumah', 'SELAMAT kakak menang hadiah', 'HALO kak fotonya bagus chat aku'],
       }).slice(1)};`),
-    s('That was a bot. Block bots.', 'That was a bot. Block those.', 'Itu bot. Blokir aja.'), s('Never feed a troll.', 'Don’t feed the troll. Block.', 'Troll jangan diladeni. Blokir.'),
+    s('That was a bot. Block bots.', 'That was a bot. Block those.', 'Itu bot. Blokir aja.'), s('Never feed a troll.', 'A troll. Reply to win them over.', 'Itu troll. Balas biar luluh.'),
     s('A reply would have won them over.', 'A reply would have won them over.', 'Kalau dibalas, dia bisa luluh.'), s('That was a fan!', 'That was a fan! Give them a like.', 'Itu fans! Kasih like.'), s('A fan asked you something.', 'They asked you something. Reply.', 'Dia nanya, lho. Balas.'),
     s('You reading comments on your phone, and the person who wrote the comment.', 'You reading comments on your phone, and the person who wrote the comment.', 'Kamu membaca komentar di HP, dan orang yang menulisnya.'),
     s('Block', 'Block', 'Blokir'), s('Reply', 'Reply', 'Balas'), s('♥ Like', '♥ Like', '♥ Like'), s('Time left', 'Time left', 'Sisa waktu'),

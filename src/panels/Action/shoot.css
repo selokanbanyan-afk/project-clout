@@ -312,3 +312,17 @@
 .sign__one.is-on { box-shadow: 0 0 0 3px var(--color-action-dark), 0 0 0 5px color-mix(in srgb, var(--color-action) 40%, transparent); }
 .sign__body { display: flex; flex-direction: column; gap: 2px; flex: 1; min-width: 0; overflow-wrap: anywhere; }
 .sign__pay { display: flex; flex-direction: column; align-items: flex-end; flex: none; }
+
+/* ADR-105: a place not opened yet: its picture dark, a lock and the first way in on it. */
+.shoot-card.is-shut .shoot-card__pic { filter: brightness(.42) saturate(.6); }
+.shoot-card__lock { position: absolute; inset: 0 0 auto; height: calc(100% - 26px); display: grid; place-content: center; justify-items: center; gap: 2px; padding: 4px; color: #fff; text-align: center; pointer-events: none; }
+.shoot-card__lock small { font-size: 11px; line-height: 1.15; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.place-lock { display: flex; align-items: center; gap: var(--space-2); padding: 6px 8px; margin-bottom: 6px; border-radius: var(--radius-window); background: var(--surface2); font-size: 13px; line-height: 1.3; }
+.place-lock > span { flex: 1; min-width: 0; }
+.place-lock .btn { flex: none; }
+.estimate__more { display: inline-flex; align-items: center; gap: 4px; }
+.trend-meter__more { color: var(--mu); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.place-lock__x { flex: none; width: 36px; height: 36px; display: grid; place-items: center; border: 0; background: none; color: inherit; cursor: pointer; }
+/* Phones: the note takes the place of the kinds of place while it is open, and the hint under the likes gives way on short ones. */
+@container app (max-width: 599px) or (max-height: 479px) { .shoot-tray:has(.place-lock) .shoot-filters { display: none; } .place-lock { margin-bottom: 4px; padding: 4px 8px; font-size: 12px; } }
+@container app (max-height: 519px) { .estimate__more { display: none; } }

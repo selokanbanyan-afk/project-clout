@@ -55,10 +55,10 @@ describe('late game money (ADR-082)', () => {
 });
 
 describe('names and cutscenes (ADR-082)', () => {
-  it('a new game calls the player by their own body', () => {
-    for (const [body, name] of [['masculine', 'Yacht Guy'], ['feminine', 'Yacht Girl'], ['neutral', 'Yacht Kid']] as const) {
+  it('a new game calls every player the same', () => {
+    for (const body of ['masculine', 'feminine', 'neutral'] as const) {
       resetGame('new', { look: { ...DEFAULT_LOOK, body } });
-      expect(castText(getState(), '{yacht}')).toBe(name);
+      expect(castText(getState(), '{yacht}')).toBe('Yacht Waiter');
     }
   });
 

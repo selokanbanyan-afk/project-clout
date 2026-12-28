@@ -1,11 +1,12 @@
 // ─────────────────────────────────────────────────────────────
-// LIKES ON THE PHONE (v0.9, ADR-103): after a post today, the phone (or
-// camera) at the bottom left of the Studio keeps getting likes: the count
-// climbs to what today's posts really have, with a heart and a "+12" for
-// each step, then a heart now and then until the day ends.
+// LIKES ON THE PHONE (v0.9, ADR-103, ADR-105): after a post today, the
+// phone (or camera) at the bottom left of the Studio shows its likes
+// coming in: a heart and a "+12" for each step, a "+1" for every new
+// follower they bring, then a heart now and then until the day ends.
 //
-// Looks only: the likes are the feed's own (game/commands climbLikes adds
-// more after every slot). Reduced motion or Off: just the number.
+// The number is the post's own (game/likes.ts), the very one Flaunt shows
+// on the same post: your newest one, so the two screens always agree.
+// Reduced motion or Off: just the number (PhoneLikes.css).
 // It never takes a tap: Equipment and the floor stay under it.
 // ─────────────────────────────────────────────────────────────
 
@@ -17,53 +18,46 @@ import { tx } from '../text/language';
 import { formatCompact } from '../utils/format';
 import './PhoneLikes.css';
 
-/** What the number had reached, kept while other screens are open so it never counts the same likes twice. */
-let last = { day: 0, first: '', shown: 0 };
-
-type Pop = { id: number; n: number; x: number };
+type Pop = { id: number; n: number; x: number; fan?: boolean };
 
 export function PhoneLikes({ state }: { state: GameState }) {
   const { day } = state.player;
   const posts = state.flaunt.feed.filter((p) => p.author === 'player' && p.day === day && p.actionId && p.kind !== 'work');
-  const likes = posts.reduce((sum, p) => sum + p.likes, 0);
-  const first = posts.at(-1)?.id ?? '';
-  const idle = state.flow.phase === 'idle';
-  if (last.day !== day || last.first !== first) last = { day, first, shown: 0 };
-  const [shown, setShown] = useState(last.shown);
+  const newest = posts.at(-1);
+  const likes = newest?.likes ?? 0;
+  // Followers from all of today's posts: an earlier one still brings some.
+  const fans = posts.reduce((sum, p) => sum + (p.likeFans ?? 0), 0);
   const [pops, setPops] = useState<Pop[]>([]);
   const next = useRef(0);
+  const seen = useRef({ id: newest?.id, likes, fans, day });
+  const idle = state.flow.phase === 'idle';
+
+  const pop = (n: number, fan = false) => setPops((list) => [...list.slice(-PHONE_LIKES.most), { id: next.current++, n, fan, x: fan ? 14 : Math.round((Math.random() - 0.5) * 36) }]);
 
   useEffect(() => {
-    if (!likes || !idle) return;
-    const pop = (n: number) => setPops((list) => [...list.slice(-PHONE_LIKES.most), { id: next.current++, n, x: Math.round((Math.random() - 0.5) * 36) }]);
-    const mode = document.documentElement.dataset.motion;
-    if (mode === 'off' || mode === 'reduced') { last.shown = likes; setShown(likes); return; }
-    let timer = 0;
-    const step = () => {
-      const left = likes - last.shown;
-      if (document.visibilityState !== 'hidden') {
-        if (left > 0) {
-          const n = Math.max(1, Math.min(left, Math.round((left * PHONE_LIKES.share + likes / PHONE_LIKES.steps) * (0.5 + Math.random()))));
-          last.shown += n;
-          setShown(last.shown);
-          pop(n);
-        } else pop(0);
-      }
-      timer = window.setTimeout(step, left > 0 ? PHONE_LIKES.stepMs * (0.6 + Math.random() * 0.8) : PHONE_LIKES.restMs * (0.6 + Math.random() * 0.8));
-    };
-    timer = window.setTimeout(step, PHONE_LIKES.stepMs);
-    return () => window.clearTimeout(timer);
-  }, [likes, idle]);
+    const was = seen.current;
+    seen.current = { id: newest?.id, likes, fans, day };
+    if (!idle || was.day !== day) return;
+    if (was.id === newest?.id && likes > was.likes) pop(likes - was.likes);
+    if (fans > was.fans) pop(fans - was.fans, true);
+  }, [newest?.id, likes, fans, day, idle]);
 
-  if (!likes || !shown) return null;
+  // Nothing new for a while: a lone heart.
+  useEffect(() => {
+    if (!newest || !idle) return;
+    const timer = window.setInterval(() => { if (document.visibilityState !== 'hidden') pop(0); }, PHONE_LIKES.restMs);
+    return () => window.clearInterval(timer);
+  }, [newest?.id, likes, idle]);
+
+  if (!likes) return null;
   return (
-    <div className="phone-likes" aria-label={tx(`${formatCompact(likes)} likes on today's posts`, `${formatCompact(likes)} like di post hari ini`)} role="img">
+    <div className="phone-likes" aria-label={tx(`${formatCompact(likes)} likes on your newest post`, `${formatCompact(likes)} like di post terbarumu`)} role="img">
       {pops.map((p) => (
-        <span key={p.id} className="phone-likes__pop" style={{ ['--x' as string]: `${p.x}px` }} onAnimationEnd={() => setPops((list) => list.filter((q) => q.id !== p.id))}>
-          <Icon name="heart" size={p.n ? 24 : 16} />{p.n > 0 && <b>+{formatCompact(p.n)}</b>}
+        <span key={p.id} className={`phone-likes__pop ${p.fan ? 'phone-likes__pop--fan' : ''}`} style={{ ['--x' as string]: `${p.x}px` }} onAnimationEnd={() => setPops((list) => list.filter((q) => q.id !== p.id))}>
+          <Icon name={p.fan ? 'followers' : 'heart'} size={p.n ? 24 : 16} />{p.n > 0 && <b>+{formatCompact(p.n)}</b>}
         </span>
       ))}
-      <span key={shown} className="phone-likes__count"><Icon name="heart" size={16} />{formatCompact(shown)}</span>
+      <span key={likes} className="phone-likes__count"><Icon name="heart" size={16} />{formatCompact(likes)}</span>
     </div>
   );
 }

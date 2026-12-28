@@ -19,7 +19,8 @@
 // SAFE TO EDIT: any text, both languages (docs/WRITING_GUIDE.md).
 // ─────────────────────────────────────────────────────────────
 
-import { DEBT, SKIP_RISK, type HeatBand, type ReputationBand, type TierName, type TroubleType } from '../config/gameConfig';
+import { DEBT, SKIP_RISK, type DaySlot, type HeatBand, type ReputationBand, type TierName, type TroubleType } from '../config/gameConfig';
+import type { LocationId } from './locations';
 import { tx } from '../text/language';
 import type { StatChange } from './actions';
 import { EVENT_LIBRARY } from './eventLibrary';
@@ -111,6 +112,11 @@ export type GameEvent = {
   repeat?: 'once' | 'season' | number;
   /** Content events: the content type id. These play only after posting that type (contentCheck). */
   content?: string;
+  /** Content events: only after a post made at these times of day, with one of these formats (data/contentMoves.ts), or at or not at these places (ADR-105). */
+  when?: DaySlot[];
+  moves?: string[];
+  places?: LocationId[];
+  notPlaces?: LocationId[];
   /** Job events: the job id. These play only after a shift of that job (jobCheck), never from the general chance pool. */
   job?: string;
   /** Relative weight among eligible chance events (default 1). */

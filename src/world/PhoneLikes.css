@@ -13,3 +13,6 @@
 html:is([data-motion='off'], [data-motion='reduced']) .phone-likes__pop { display: none; }
 html:is([data-motion='off'], [data-motion='reduced']) .phone-likes__count { animation: none; }
 @media (prefers-reduced-motion: reduce) { .phone-likes__pop { display: none; } .phone-likes__count { animation: none; } }
+/* ADR-105: a new follower goes up beside the hearts, slower and in its own colour. */
+.phone-likes__pop--fan { z-index: 1; left: calc(100% + 6px); bottom: 10%; animation-duration: 2.6s; }
+.phone-likes__pop--fan b { padding: 3px 7px; border-radius: 999px; background: var(--color-action); text-shadow: none; }

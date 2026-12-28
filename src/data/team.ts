@@ -16,7 +16,7 @@ export type TeamRole = 'Manager' | 'Moderator' | 'Editor';
 export const ROLES: { role: TeamRole; benefit: string }[] = [
   { role: 'Moderator', benefit: tx('Moderates every night, so your Night slot is free. More skill cools more Heat and wins over more haters.', 'Moderasi tiap malam, jadi slot Malam-mu bebas. Makin ahli, makin banyak Heat turun dan haters yang luluh.') },
   { role: 'Editor', benefit: tx('Makes every post better. More skill, better posts.', 'Bikin semua post lebih bagus. Makin ahli, makin bagus.') },
-  { role: 'Manager', benefit: tx('Gets you one more brand contract at a time. More skill means better pay from brands.', 'Memberi satu kontrak brand tambahan. Makin ahli, bayaran dari brand makin besar.') },
+  { role: 'Manager', benefit: tx('Tells you more about how a post will do, and gets you one more brand contract. Better managers predict more, know more trends and bring better pay.', 'Memberi tahu lebih banyak soal hasil post, dan menambah satu kontrak brand. Makin hebat, makin banyak yang bisa diperkirakan, makin banyak tren yang dia tahu, dan bayaran makin besar.') },
 ];
 
 /** A hired staff member. The wage is worked out from skill (game/team.ts). */

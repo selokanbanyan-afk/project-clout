@@ -6,25 +6,29 @@
 //
 // [wholesome, neutral, spicy]. A place may have several of each (a list): the
 // post's day and slot pick one, so posting at home every day doesn't repeat.
+// A line that only fits some times of day says so: { text, when: ['Evening'] }
+// (data/lines.ts). Each list keeps at least one plain line.
 // Gifted, brand-deal, collab and unboxing posts keep their own lines
 // (game/commands.ts). SAFE TO EXPERIMENT: rewrite any line freely.
 // ─────────────────────────────────────────────────────────────
 
 import { tx } from '../text/language';
 import type { ToneId } from './actions';
+import { pickLine, type Line, type LineContext } from './lines';
 import type { LocationId } from './locations';
 
-type CaptionSet = [string | string[], string | string[], string | string[]];
+type CaptionSet = [Line | Line[], Line | Line[], Line | Line[]];
 
 export const CAPTIONS: Record<LocationId, CaptionSet> = {
   home: [
     [
-      tx('slow morning. no notes ☕', 'pagi santai, nggak mau diganggu ☕'),
-      tx('made the bed AND breakfast. who am i', 'beresin kasur DAN bikin sarapan. siapa gue ini'),
+      { text: tx('slow morning. no notes ☕', 'pagi santai, nggak mau diganggu ☕'), when: ['Morning'] },
+      { text: tx('made the bed AND breakfast. who am i', 'beresin kasur DAN bikin sarapan. siapa gue ini'), when: ['Morning'] },
+      tx('slow day. no notes', 'hari santai, nggak mau diganggu'),
       tx('homebody and proud 🏡', 'anak rumahan garis keras 🏡'),
     ],
     [
-      tx('cozy day in ✨', 'rebahan produktif ✨'),
+      { text: tx('cozy day in ✨', 'rebahan produktif ✨'), when: ['Morning', 'Afternoon', 'Evening'] },
       tx('canceled plans, best plan', 'batal pergi, malah seneng'),
       tx('same room, new day', 'kamar yang sama, hari yang beda'),
     ],
@@ -55,13 +59,13 @@ export const CAPTIONS: Record<LocationId, CaptionSet> = {
     tx('they built this as my backdrop tbh', 'ini dibangun buat jadi background gue sih'),
   ],
   'city-park': [
-    tx('golden hour and grateful ☀️', 'golden hour, bersyukur dulu ☀️'),
-    tx('one more lap before dark', 'satu putaran lagi sebelum gelap'),
-    tx('the sun is just trying to look at me', 'mataharinya cuma mau ikut liat gue'),
+    [{ text: tx('golden hour and grateful ☀️', 'golden hour, bersyukur dulu ☀️'), when: ['Evening'] }, tx('fresh air and grateful 🌳', 'udara seger, bersyukur dulu 🌳')],
+    [{ text: tx('one more lap before dark', 'satu putaran lagi sebelum gelap'), when: ['Afternoon', 'Evening'] }, tx('one more lap', 'satu putaran lagi')],
+    [{ text: tx('the sun is just trying to look at me', 'mataharinya cuma mau ikut liat gue'), when: ['Morning', 'Afternoon'] }, tx('even the trees are looking at me', 'pohonnya aja ngeliatin gue')],
   ],
   'public-park': [
-    tx('picnic with the besties 🧺', 'piknik bareng bestie 🧺'),
-    tx('park day 🌳', 'sehari di taman 🌳'),
+    [{ text: tx('picnic with the besties 🧺', 'piknik bareng bestie 🧺'), when: ['Morning', 'Afternoon', 'Evening'] }, tx('at the park with the besties 🌳', 'di taman bareng bestie 🌳')],
+    [{ text: tx('park day 🌳', 'sehari di taman 🌳'), when: ['Morning', 'Afternoon'] }, tx('at the park 🌳', 'di taman 🌳')],
     tx('this bench has never looked better', 'bangku ini belum pernah sekeren ini'),
   ],
   garden: [
@@ -75,13 +79,13 @@ export const CAPTIONS: Record<LocationId, CaptionSet> = {
     tx('the tide came in just to see this', 'ombaknya naik cuma mau liat gue'),
   ],
   waterfront: [
-    tx('quiet evening by the water 🌅', 'sore yang tenang di pinggir air 🌅'),
+    [{ text: tx('quiet evening by the water 🌅', 'sore yang tenang di pinggir air 🌅'), when: ['Evening'] }, tx('quiet time by the water 🌊', 'waktu tenang di pinggir air 🌊')],
     tx('could stay here for hours', 'betah di sini berjam-jam'),
     tx('move, water. you\'re in my shot', 'air, minggir. lo masuk frame gue'),
   ],
   camping: [
-    tx('marshmallows and stars ⛺', 'marshmallow dan bintang ⛺'),
-    tx('off grid (for one night) ⛺', 'ngilang dari sinyal (semalem doang) ⛺'),
+    [{ text: tx('marshmallows and stars ⛺', 'marshmallow dan bintang ⛺'), when: ['Night'] }, tx('marshmallows and fresh air ⛺', 'marshmallow dan udara seger ⛺')],
+    tx('off grid (for one day) ⛺', 'ngilang dari sinyal (sehari doang) ⛺'),
     tx('no shower, no wifi, still hot', 'nggak mandi, nggak ada wifi, tetep cakep'),
   ],
   stores: [
@@ -90,7 +94,7 @@ export const CAPTIONS: Record<LocationId, CaptionSet> = {
     tx('the mannequins took notes', 'manekinnya nyatet gaya gue'),
   ],
   'cafe-terrace': [
-    tx('sun and a good book ☕', 'matahari sama buku bagus ☕'),
+    [{ text: tx('sun and a good book ☕', 'matahari sama buku bagus ☕'), when: ['Morning', 'Afternoon'] }, tx('a good book outside ☕', 'baca buku bagus di luar ☕')],
     tx('coffee outside ☕', 'ngopi di luar ☕'),
     tx('iced coffee, colder replies 🧊', 'es kopi, balesan chat lebih dingin 🧊'),
   ],
@@ -105,9 +109,9 @@ export const CAPTIONS: Record<LocationId, CaptionSet> = {
     tx('the van chose me tbh', 'van-nya emang milih gue sih'),
   ],
   rooftop: [
-    tx('grateful for this view 🌇', 'bersyukur bisa liat ini 🌇'),
-    tx('above it all 🌇', 'di atas segalanya 🌇'),
-    tx('looking down on all of you, lovingly 🌇', 'mantau kalian dari atas, penuh kasih 🌇'),
+    tx('grateful for this view 🏙️', 'bersyukur bisa liat ini 🏙️'),
+    tx('above it all 🏙️', 'di atas segalanya 🏙️'),
+    tx('looking down on all of you, lovingly 🏙️', 'mantau kalian dari atas, penuh kasih 🏙️'),
   ],
   'shopping-mall': [
     tx('got my mom something nice 💐', 'beliin nyokap sesuatu 💐'),
@@ -125,12 +129,12 @@ export const CAPTIONS: Record<LocationId, CaptionSet> = {
     tx('the barista spelled my name right. they\'re in love', 'baristanya nulis nama gue bener. fix naksir'),
   ],
   restaurant: [
-    tx('family dinner, full hearts 🍝', 'makan malam keluarga, hati kenyang 🍝'),
-    tx('dinner is served 🍝', 'makan malam dulu 🍝'),
+    [{ text: tx('family dinner, full hearts 🍝', 'makan malam keluarga, hati kenyang 🍝'), when: ['Evening', 'Night'] }, tx('a meal with family, full hearts 🍝', 'makan bareng keluarga, hati kenyang 🍝')],
+    [{ text: tx('dinner is served 🍝', 'makan malam dulu 🍝'), when: ['Evening', 'Night'] }, tx('food is served 🍝', 'makanannya datang 🍝')],
     tx('dressed better than the menu', 'lebih rapi dari buku menunya'),
   ],
   library: [
-    tx('quiet afternoon, new favorite book 📚', 'siang yang tenang, nemu buku favorit baru 📚'),
+    [{ text: tx('quiet afternoon, new favorite book 📚', 'siang yang tenang, nemu buku favorit baru 📚'), when: ['Afternoon'] }, tx('quiet hour, new favorite book 📚', 'suasana tenang, nemu buku favorit baru 📚')],
     tx('shh, studying 📚', 'ssst, lagi belajar 📚'),
     tx('got shushed for being this loud silently', 'diem aja gue ditegur saking hebohnya'),
   ],
@@ -160,7 +164,7 @@ export const CAPTIONS: Record<LocationId, CaptionSet> = {
     tx('not a guest here but nobody asked', 'bukan tamu sini, tapi nggak ada yang nanya'),
   ],
   cinema: [
-    tx('movie night with the crew 🍿', 'nobar sama anak-anak 🍿'),
+    [{ text: tx('movie night with the crew 🍿', 'malam ini nobar sama anak-anak 🍿'), when: ['Evening', 'Night'] }, tx('movie with the crew 🍿', 'nobar sama anak-anak 🍿')],
     tx('no spoilers pls 🍿', 'jangan spoiler ya 🍿'),
     tx('the real show was in row F 🍿', 'tontonan aslinya di baris F 🍿'),
   ],
@@ -190,7 +194,7 @@ export const CAPTIONS: Record<LocationId, CaptionSet> = {
     tx('nobody sends me flowers so i cut out the middleman', 'nggak ada yang ngirimin bunga, ya udah beli sendiri'),
   ],
   'pizza-place': [
-    tx('pizza night with the fam 🍕', 'malam pizza sekeluarga 🍕'),
+    [{ text: tx('pizza night with the fam 🍕', 'malam pizza sekeluarga 🍕'), when: ['Evening', 'Night'] }, tx('pizza with the fam 🍕', 'pizza sekeluarga 🍕')],
     tx('one slice, two slice, hello 🍕', 'satu slice, dua slice, eh abis 🍕'),
     tx('not sharing and not sorry 🍕', 'nggak bagi-bagi dan nggak nyesel 🍕'),
   ],
@@ -198,15 +202,7 @@ export const CAPTIONS: Record<LocationId, CaptionSet> = {
 
 const TONE_INDEX: Record<ToneId, number> = { wholesome: 0, neutral: 1, spicy: 2 };
 
-/** One of a caption's versions, chosen by the seed (the same seed always gives the same one). */
-export function pickCaption(lines: string | string[], seed: string): string {
-  if (typeof lines === 'string') return lines;
-  let h = 0;
-  for (let i = 0; i < seed.length; i++) h = (h * 31 + seed.charCodeAt(i)) >>> 0;
-  return lines[h % lines.length];
-}
-
-/** The caption a post at this place gets in this tone. */
-export function captionFor(location: LocationId, tone: ToneId, seed = ''): string {
-  return pickCaption((CAPTIONS[location] ?? CAPTIONS.home)[TONE_INDEX[tone]], seed);
+/** The caption a post at this place gets in this tone, at this time of day. */
+export function captionFor(location: LocationId, tone: ToneId, seed = '', slot?: LineContext['slot']): string {
+  return pickLine((CAPTIONS[location] ?? CAPTIONS.home)[TONE_INDEX[tone]], seed, { at: location, slot });
 }

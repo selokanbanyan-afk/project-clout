@@ -14,3 +14,4 @@
 .e2.e2 .out-card > .lock-overlay { position: absolute; top: 8px; right: 8px; left: auto; bottom: auto; margin: 0; translate: none; width: max-content; }
 /* A phone on its side, and wide panels: side by side would be too narrow for the words, so they only get lower. */
 @container app (max-height: 479px) and (orientation: landscape) { .e2.e2 .out-card { height: 104px; } }
+.out-card__new { display: flex; align-items: center; gap: 4px; font-size: 12px; }

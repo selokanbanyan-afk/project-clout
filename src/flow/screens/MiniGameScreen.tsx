@@ -20,6 +20,7 @@ import { beginMiniGame, cancelMiniGame, finishMiniGame, finishModeration } from 
 import { rivalFor } from '../../game/feed';
 import { difficulty, gameFor, rankOf, twistFor } from '../../game/minigames';
 import { weekOf } from '../../game/progress';
+import { partFor } from '../../game/series';
 import { updateState } from '../../game/store';
 import type { GameState } from '../../game/types';
 import { GAME_COMPONENTS } from '../minigames';
@@ -69,6 +70,8 @@ function contextFor(state: GameState, actionId: string): GameContext {
     find: actionId === 'unboxing' ? findFor(state, options?.boxId) : undefined,
     topic: options?.topic,
     brandId: offer?.brandId,
+    move: options?.move,
+    part: options ? partFor(state, options)?.part : undefined,
   };
 }
 

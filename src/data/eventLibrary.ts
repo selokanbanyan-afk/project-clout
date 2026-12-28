@@ -126,7 +126,7 @@ const OPPORTUNITY: GameEvent[] = [
     story: tx("Your ugliest laugh, taken from an old video, is now a trending sound that strangers use in their own videos.", "Ketawamu yang paling jelek, dari video lama, sekarang jadi sound viral yang dipakai orang asing di video mereka."), reactsTo: ["content:short-video"],
     choices: [
       ch(tx("Say it's your laugh", "Akui itu ketawamu"), tx("People come to check that you're real, and a lot of them follow you. \"WAIT that's a real person??\"", "Orang-orang datang buat ngecek, dan banyak yang follow kamu. \"LHO itu suara orang beneran??\""), { size: { fans: 3, haters: 1 } }),
-      ch(tx("Ask to be paid", "Minta bayaran"), tx("Flaunt pays you $40 for the sound, but people think it's greedy: \"bro is charging rent on a laugh\".", "Flaunt membayarmu $40 untuk sound itu, tapi orang menganggapmu pelit: \"ketawa aja ditagih, pelit amat\"."), { change: { money: 40 }, size: { haters: 2 } }),
+      ch(tx("Ask to be paid", "Minta bayaran"), tx("Flaunt pays you $40 for the sound, but people think it's greedy: \"now charging rent on a laugh\".", "Flaunt membayarmu $40 untuk sound itu, tapi orang menganggapmu pelit: \"ketawa aja ditagih, pelit amat\"."), { change: { money: 40 }, size: { haters: 2 } }),
     ],
   },
   {
@@ -367,7 +367,7 @@ const TROUBLE: GameEvent[] = [
   },
   {
     id: "concerning-fan-art", category: "chance", mood: "trouble", trouble: "Obsession", title: tx("Concerning Fan Art", "Fan Art yang Bikin Merinding"), cast: tx("A talented, intense artist", "Seniman berbakat, agak intens"), expression: "Upset",
-    story: tx("A fan painted a beautiful portrait of you as a duchess, but the background shows the street you actually live on.", "Seorang fans melukismu ala bangsawan dan hasilnya indah, tapi latarnya jalan tempat kamu benar-benar tinggal."),
+    story: tx("A fan painted a beautiful portrait of you as royalty, but the background shows the street you actually live on.", "Seorang fans melukismu ala bangsawan dan hasilnya indah, tapi latarnya jalan tempat kamu benar-benar tinggal."),
     choices: [
       ch(tx("Ask for a blur", "Minta diburamkan"), tx("They blur it within an hour and apologize. You keep your curtains closed from now on.", "Sejam kemudian sudah diburamkan dan dia minta maaf. Mulai sekarang gordenmu selalu kamu tutup."), { change: { heat: -4 } }),
       ch(tx("Repost the painting", "Repost lukisannya"), tx("The painting is a hit, but by evening someone in the comments has figured out your house number.", "Lukisannya viral, tapi sorenya ada yang di komentar sudah tahu nomor rumahmu."), { change: heat(10, "Obsession"), size: { fans: 2 } }),

@@ -27,7 +27,7 @@ export const HANGOUT_TALKS: HangoutTalk[] = [
   {
     id: 'talk-rude', them: ['arms_crossed', 'upset'], say: tx('Someone left a rude comment on my post. I want to answer it.', 'Ada yang komen kasar di post-ku. Aku mau balas.'),
     choices: [['join', tx('I\'ll reply too', 'Aku ikut balas')], ['argue', tx('Don\'t, it makes it worse', 'Jangan, makin parah')], ['cheer', tx('Your post was great', 'Post-mu bagus kok')]],
-    replies: { love: tx('I\'m glad I asked you about this.', 'Untung aku nanya ke kamu.'), ok: tx('Maybe. I\'ll look at it again tonight.', 'Mungkin. Nanti malam aku lihat lagi.'), hate: tx('I don\'t think you understand why I\'m angry.', 'Kayaknya kamu nggak ngerti kenapa aku marah.') },
+    replies: { love: tx('I\'m glad I asked you about this.', 'Untung aku nanya ke kamu.'), ok: tx('Maybe. I\'ll look at it again later.', 'Mungkin. Nanti aku lihat lagi.'), hate: tx('I don\'t think you understand why I\'m angry.', 'Kayaknya kamu nggak ngerti kenapa aku marah.') },
   },
   {
     id: 'talk-hair', them: ['think', 'smile'], say: tx('I\'m going to cut my hair very short tomorrow.', 'Besok aku mau potong rambut pendek banget.'),
@@ -54,7 +54,7 @@ export const HANGOUT_TALKS: HangoutTalk[] = [
   {
     id: 'talk-crush', them: ['weight_shift', 'smile'], say: tx('I like someone, but I\'m scared to send the first message.', 'Aku suka sama seseorang, tapi takut chat duluan.'),
     choices: [['listen', tx('What are they like?', 'Orangnya gimana?')], ['tease', tx('You? Scared?', 'Kamu? Takut?')], ['join', tx('Let\'s write it now', 'Ayo kita tulis')]],
-    replies: { love: tx('Okay. I\'ll send it tonight, thanks to you.', 'Oke. Nanti malam aku kirim, berkat kamu.'), ok: tx('Maybe I\'ll do it next week.', 'Mungkin minggu depan deh.'), hate: tx('Forget I said anything.', 'Lupain aja deh.') },
+    replies: { love: tx('Okay. I\'ll send it, thanks to you.', 'Oke. Aku kirim, berkat kamu.'), ok: tx('Maybe I\'ll do it next week.', 'Mungkin minggu depan deh.'), hate: tx('Forget I said anything.', 'Lupain aja deh.') },
   },
   {
     id: 'talk-gym', them: ['hips', 'bored'], say: tx('I paid for a gym for a year and I\'ve been there twice.', 'Aku bayar gym setahun dan baru datang dua kali.'),

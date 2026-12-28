@@ -1,9 +1,8 @@
 // ─────────────────────────────────────────────────────────────
 // HANGOUTS (M11 S4): spend time with someone. Pick a person, then a
-// spot. One button with fixed effects (R1): the cost, the slots, the
-// bond it adds and the Burnout it cools, shown up front. Dates appear
-// once there is a spark (or with your partner). People can say no:
-// the odds are words, never percentages, as in the relationship panel.
+// spot. The card shows the place, the cost and the slots; what it does for
+// the two of you, and whether they say yes, shows after (ADR-105). Dates
+// appear once there is a spark (or with your partner).
 // ─────────────────────────────────────────────────────────────
 
 import { useState } from 'react';
@@ -20,13 +19,10 @@ import './shoot.css';
 import { useFirstTime } from '../../components/FirstTime';
 import { findCreator } from '../../data/creators';
 import { HANGOUT_SPOTS } from '../../data/hangouts';
-import { ROMANCE } from '../../config/socialConfig';
-import { ODDS_LINES, ODDS_WORDS } from '../../data/socialLines';
 import { askHangout } from '../../game/commands';
-import { bookedWith, canDate, hangoutDecline, hangoutPeople, isPartner, spotState } from '../../game/hangouts';
+import { bookedWith, canDate, hangoutPeople, isPartner, spotState } from '../../game/hangouts';
 import { favourOf } from '../../game/favours';
-import { getHeatBand, slotsLeft } from '../../game/selectors';
-import { hangoutBondExtra } from '../../game/slots';
+import { slotsLeft } from '../../game/selectors';
 import { bondLevel, bondScore, roleOf } from '../../game/social';
 import { formatMoney } from '../../utils/format';
 import { tx } from '../../text/language';
@@ -40,11 +36,8 @@ export function HangoutsTab({ onCommitted, initialPerson }: { onCommitted: () =>
   const [asDate, setAsDate] = useState(false);
   const dating = canDate(state, who);
   const date = asDate && dating;
-  const decline = hangoutDecline(state, who);
-  const odds = decline <= ODDS_LINES.yes ? 'yes' : decline >= ODDS_LINES.no ? 'no' : 'maybe';
   // Who they are (ADR-090), and what they love and can't stand, once found out.
   const temper = personalityOf(who);
-  const oddsWords = `${ODDS_WORDS[odds]}${odds === 'no' && getHeatBand(state.player) === 'Danger' ? tx(': your Heat', ': Heat-mu') : ''}`;
 
   return (
     <div className="hang">
@@ -77,7 +70,6 @@ export function HangoutsTab({ onCommitted, initialPerson }: { onCommitted: () =>
             <span title={`${tx('Can\'t stand', 'Nggak suka')}: ${REACTIONS[temper.hates].name}`}><Icon name="hater" size={16} /><Icon name={REACTIONS[temper.hates].icon} size={16} />{REACTIONS[temper.hates].name}</span>
           </span>
         )}
-        <Chip tone={odds === 'no' ? 'warn' : 'plain'}>{oddsWords}</Chip>
       </div>
 
       <FavourCard key={who} id={who} />
@@ -111,8 +103,6 @@ export function HangoutsTab({ onCommitted, initialPerson }: { onCommitted: () =>
               <strong>{spot.name}</strong>
               <span className="job-card__meta">
                 <Stat icon="slot" value={spot.slots} label={tx('Slots', 'Slot')} tone="muted" />
-                <Stat icon="bond" value={`+${Math.round(spot.bond * (date ? ROMANCE.dateBond : 1) + hangoutBondExtra(state))}`} label={tx('Bond', 'Kedekatan')} tone="good" />
-                <Stat icon="heat" value={`▼${-spot.burnout}`} label={tx('Burnout goes down', 'Burnout turun')} tone="good" />
               </span>
               {usesNight && <Chip tone="warn">{tx('Takes tonight · no moderation', 'Sampai malam · tanpa moderasi')}</Chip>}
               {!can.ok && <LockOverlay why={can.why} />}

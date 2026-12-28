@@ -82,8 +82,9 @@ import { liveFavour, rivalPerson } from './social';
 import { beatsRival } from './rivalMove';
 import { carriesSeries, partFor, partProblem, seriesReach } from './series';
 import { carryFor, carryName, moodFor } from './slots';
-import { TOPIC_HEAT, findTrend } from '../data/trends';
+import { TOPIC_HEAT, type TrendDef } from '../data/trends';
 import type { Rng } from './rng';
+import { activeTrends } from './trendsNow';
 import { calendar, getFollowers, getTier, getHeatBand, outfitStyles, tierProgress, undressedHeat } from './selectors';
 import type { ComposerOptions, GameState } from './types';
 
@@ -309,10 +310,18 @@ export function bandwagonFor(state: GameState, trend: TrendCompat): { heat: numb
   return BANDWAGON.byTier[getTier(state.player)] ?? null;
 }
 
-/** Trend compatibility from content type, outfit style and location (D-02). Pose never counts. */
+/**
+ * Trend compatibility from content type, outfit style and location (D-02). Pose never counts. With more than one trend
+ * known (a good Manager, ADR-105), a post rides only the one it fits best; they never add up.
+ */
 export function trendCompat(state: GameState, contentId: string, options: ComposerOptions): TrendCompat {
-  const tag = state.trend.tag;
-  const def = findTrend(state.player.niche, tag);
+  const all = activeTrends(state).map((def) => compatWith(state, contentId, options, def));
+  if (!all.length) return compatWith(state, contentId, options, undefined);
+  return all.reduce((a, b) => (trendMultiplier(b) > trendMultiplier(a) ? b : a));
+}
+
+function compatWith(state: GameState, contentId: string, options: ComposerOptions, def: TrendDef | undefined): TrendCompat {
+  const tag = def?.tag ?? state.trend.tag;
   const content = TREND_CONTENT.includes(contentId);
   // Dec 16 (M10 expansion): the outfit matches if the trend's style is among its styles.
   const outfit = def?.kind === 'style' && outfitStyles(state).includes(def.main);

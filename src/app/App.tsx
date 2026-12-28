@@ -56,6 +56,8 @@ import { hideTitle } from './front';
 import { playCue } from '../audio/engine';
 import { FirstTimeHost } from '../components/FirstTime';
 import { PopTips } from '../components/PopTips';
+import { LikesTicker } from './LikesTicker';
+import { PlacesWatch } from './PlacesWatch';
 import { GoalPop } from '../components/GoalPop';
 import { setOpenPanel } from '../audio/director';
 import { tutorialSignal } from '../game/commands';
@@ -303,6 +305,8 @@ export function App() {
       {front === 'coldOpen' && <ColdOpen onOpen={open} />}
       {front === 'bridge' && <Bridge card={BRIDGE} onNext={() => hideTitle()} />}
       <PopTips />
+      <LikesTicker />
+      <PlacesWatch />
       {/* v0.9: the fade-through between front screens (app/front.ts). */}
       <FrontCurtain />
       {front === null && request?.id !== 'creator' && <GoalPop />}

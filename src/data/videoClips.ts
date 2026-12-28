@@ -21,8 +21,10 @@
 // ─────────────────────────────────────────────────────────────
 
 import type { ToneId } from './actions';
-import { captionFor, pickCaption } from './captions';
+import { captionFor } from './captions';
+import { pickLine, type Line } from './lines';
 import { findMove } from './contentMoves';
+import { DAY_SLOTS, type DaySlot } from '../config/gameConfig';
 import { tx } from '../text/language';
 import { findLocation, type LocationId } from './locations';
 
@@ -66,8 +68,8 @@ export type Clip = {
   /** A livestream, replayed: a VOD badge and hearts floating up. */
   live?: boolean;
   beats: Beat[];
-  /** [wholesome, neutral, spicy], a few of each (the post picks one); `{at}` is "at the beach" or "at home", `{place}` "the beach" or "my place". */
-  captions: [string[], string[], string[]];
+  /** [wholesome, neutral, spicy], a few of each (the post picks one that fits its place and time, data/lines.ts); `{at}` is "at the beach" or "at home", `{place}` "the beach" or "my place". */
+  captions: [Line[], Line[], Line[]];
 };
 
 export const CLIPS: Record<ClipId, Clip> = {
@@ -124,8 +126,8 @@ export const CLIPS: Record<ClipId, Clip> = {
       { s: 1, pose: 'shades', face: 'smug' },
     ],
     captions: [
-      [tx('a little walk {at} 🌤️', 'jalan-jalan kecil {at} 🌤️'), tx('walked slowly on purpose today', 'hari ini sengaja jalannya pelan')],
-      [tx('walking {at}', 'jalan {at}'), tx('no destination, good shoes', 'nggak ada tujuan, yang penting sepatunya')],
+      [tx('a little walk {at} 👟', 'jalan-jalan kecil {at} 👟'), tx('walked slowly on purpose today', 'hari ini sengaja jalannya pelan')],
+      [tx('walking {at}', 'jalan {at}'), { text: tx('no destination, good shoes', 'nggak ada tujuan, yang penting sepatunya'), not: ['home'] }],
       [tx('{place} is my runway now', '{place} resmi jadi runway gue'), tx('yes this is how i always walk', 'iya emang gini cara jalan gue')],
     ],
   },
@@ -139,9 +141,9 @@ export const CLIPS: Record<ClipId, Clip> = {
       { s: 0.8, pose: 'peace', face: 'smile' },
     ],
     captions: [
-      [tx('taste test {at}: so good 🥹', 'icip-icip {at}: enak banget 🥹'), tx('the cook waved at me after 🥹', 'abis itu dilambaiin sama yang masak 🥹')],
+      [tx('taste test {at}: so good 🥹', 'icip-icip {at}: enak banget 🥹'), { text: tx('the cook waved at me after 🥹', 'abis itu dilambaiin sama yang masak 🥹'), not: ['home'] }],
       [tx('rating everything {at}', 'nge-rate semua yang {at}'), tx('first bite face, unedited', 'muka gigitan pertama, tanpa editan')],
-      [tx('taste test {at}. they were scared of me', 'icip-icip {at}. yang jual sampe tegang'), tx('i said what i said. 6 out of 10', 'udah gue bilang ya. 6 dari 10')],
+      [{ text: tx('taste test {at}. they were scared of me', 'icip-icip {at}. yang jual sampe tegang'), not: ['home'] }, tx('i said what i said. 6 out of 10', 'udah gue bilang ya. 6 dari 10')],
     ],
   },
   vlog: {
@@ -154,7 +156,7 @@ export const CLIPS: Record<ClipId, Clip> = {
     ],
     captions: [
       [tx('come hang with me {at} 🫶', 'temenin gue {at} yuk 🫶'), tx('a small update and a big thank you 🫶', 'update dikit, makasihnya banyak 🫶')],
-      [tx('a day {at}', 'seharian {at}'), tx('talked too long, cut most of it', 'kepanjangan ngomong, udah gue potong')],
+      [{ text: tx('a day {at}', 'seharian {at}'), when: ['Evening', 'Night'] }, tx('talked too long, cut most of it', 'kepanjangan ngomong, udah gue potong')],
       [tx('storytime {at}. no i won\'t name names', 'storytime {at}. nggak, gue nggak sebut nama'), tx('saying this once and then turning comments on', 'ngomong sekali aja, silakan ribut di komen')],
     ],
   },
@@ -197,7 +199,7 @@ export const CLIPS: Record<ClipId, Clip> = {
     ],
     captions: [
       [tx('gg everyone, so fun {at} 🎮', 'gg semuanya, seru banget {at} 🎮'), tx('we lost and i had the best time 🎮', 'kalah, tapi seru parah 🎮')],
-      [tx('clutch round {at}', 'ronde clutch {at}'), tx('no sound on, my mom was sleeping', 'tanpa suara, nyokap lagi tidur')],
+      [tx('clutch round {at}', 'ronde clutch {at}'), tx('one hand was holding snacks', 'satu tangan sambil pegang camilan')],
       [tx('carried the whole lobby {at}. again', 'gendong satu lobby {at}. lagi'), tx('uninstall. respectfully', 'uninstall aja. dengan hormat')],
     ],
   },
@@ -438,10 +440,14 @@ export type ClipContext = {
   seed: string;
   /** What the player picked to happen in it (data/contentMoves.ts). */
   move?: string;
+  /** The time of day it was posted, for captions that only fit some (data/lines.ts); the player's is in the seed. */
+  slot?: DaySlot;
 };
 
 /** The player's seed: the day and slot of the post, known both in the composer and once posted. */
 export const playerClipSeed = (day: number, slotIndex: number): string => `player|${day}|${slotIndex}`;
+/** The time of day in a player's seed. */
+const seedSlot = (seed: string): DaySlot | undefined => (seed.startsWith('player|') ? DAY_SLOTS[Number(seed.split('|')[2])] : undefined);
 
 /** Video and livestream posts play; everything else is a picture. */
 export const isVideoKind = (kind: string): boolean => kind === 'video' || kind === 'stream';
@@ -488,13 +494,13 @@ export function placePhrase(at: string | undefined): string {
 const TONE_INDEX: Record<ToneId, number> = { wholesome: 0, neutral: 1, spicy: 2 };
 
 /** A video post's caption: its clip, at its place, in its tone. */
-export function clipCaption(clip: Clip, at: string | undefined, tone: ToneId, seed = ''): string {
-  return pickCaption(clip.captions[TONE_INDEX[tone] ?? 1], seed).replace('{at}', atPhrase(at)).replace('{place}', placePhrase(at));
+export function clipCaption(clip: Clip, at: string | undefined, tone: ToneId, seed = '', slot = seedSlot(seed)): string {
+  return pickLine(clip.captions[TONE_INDEX[tone] ?? 1], seed, { at, slot }).replace('{at}', atPhrase(at)).replace('{place}', placePhrase(at));
 }
 
 /** The caption for a video post from its context (composer, posting, creators' posts). */
 export function videoCaption(c: ClipContext, tone: ToneId): string {
-  return clipCaption(clipFor(c), c.at, tone, c.seed);
+  return clipCaption(clipFor(c), c.at, tone, c.seed, c.slot);
 }
 
 // Rig poses: stand model sass wave peace selfie hold shrug strut cheer sit sitphone sithold sitread read clip
@@ -508,6 +514,6 @@ export function videoCaption(c: ClipContext, tone: ToneId): string {
  * the place (data/captions.ts). The composer and the posted post use the same one.
  */
 export function contentCaption(o: { actionId: string; video: boolean; niche: string; at: LocationId; seed: string; move?: string }, tone: ToneId): string {
-  if (!o.video) return captionFor(o.at, tone, o.seed);
+  if (!o.video) return captionFor(o.at, tone, o.seed, seedSlot(o.seed));
   return videoCaption({ kind: o.actionId === 'livestream' ? 'stream' : 'video', actionId: o.actionId, niche: o.niche, at: o.at, seed: o.seed, move: o.move }, tone);
 }

@@ -69,7 +69,7 @@ Each day has four time slots (**Morning, Afternoon, Evening, Night**), spent one
 
 ## What the prototype does today
 
-The prototype was built in milestones. Each is recorded in [`docs/ARCHITECTURE_DECISIONS.md`](docs/ARCHITECTURE_DECISIONS.md) (ADR-001 to ADR-104).
+The prototype was built in milestones. Each is recorded in [`docs/ARCHITECTURE_DECISIONS.md`](docs/ARCHITECTURE_DECISIONS.md) (ADR-001 to ADR-105).
 
 | Milestone | What it added |
 |---|---|
@@ -90,7 +90,7 @@ The prototype was built in milestones. Each is recorded in [`docs/ARCHITECTURE_D
 | M12 Neon Editorial (ADR-038 to ADR-048) | The Neon rig for every character; moving homes and places with walking; looks and wardrobe in the Neon format; Netspace Smooth and the four-tab Flaunt |
 | M13 Homes and captures, v0.8 (ADR-049 to ADR-054) | Preview 12's homes (SD 7.3 slots, built-in furniture, 21 pets, window views); three captions per place, one per tone; post pictures captured from the scene, with place tags; the hangout scene's light fixed; the isometric town Map with seasons and holidays; Home customisation by tier; creators' captions follow their place |
 
-**Saving:** the game autosaves after every change, keeps a morning backup, and offers save codes you can copy between devices (Settings → Saves). Old saves are migrated to the current save version.
+**Saving:** the game autosaves after every change, keeps a morning backup, and offers 8-character save codes for playing on another device (Settings → Saves; `server/worker.js` keeps those saves for 90 days, ADR-105). Old saves are migrated to the current save version.
 
 **Where you start:** the game opens on **Maya's Day 6 demo** so there is something to look at. Settings → *New game* opens the character creator and starts on Day 1, and Settings → *Prototype tools* jumps to events, tiers, paydays, debt or a Heat band.
 
@@ -192,12 +192,13 @@ idle ──(Action panel)──► mini-game (manual) or straight on (automatic)
 .
 ├── index.html            The page that loads the game
 ├── package.json          Scripts and dependencies
+├── server/worker.js      The only server code: keeps saves behind short codes
 ├── vite.config.ts        Build settings (rarely touched)
 ├── tsconfig.json         TypeScript settings
 ├── CLAUDE.md             Working notes for AI-assisted development sessions
 ├── docs/
 │   ├── GAME_DESIGN_DOCUMENT.md      The vision (v0.5)
-│   └── ARCHITECTURE_DECISIONS.md    ADR-001 to ADR-104
+│   └── ARCHITECTURE_DECISIONS.md    ADR-001 to ADR-105
 ├── scripts/              Simulations (content model, events, economy); scripts/character/ installs the
 │                         character package and generates the clothing catalogue
 ├── art-source/           Editable source art (.aseprite) will live here
@@ -296,7 +297,7 @@ After changing balance values, run `npm test` and the simulations to see the eff
 | **Game Design Document v0.7** | The vision: concept, pillars, core loop, systems in summary | Selokan's design workspace |
 | **Systems Design v0.7** | Every rule, number and system; the source of truth for gameplay | Selokan's design workspace |
 | **Visual & Interface Design Bible v0.7** | Art direction, characters and rig, environments, interface | Selokan's design workspace |
-| **Architecture decisions** | ADR-001 to ADR-104: stack, structure and each milestone | [`docs/ARCHITECTURE_DECISIONS.md`](docs/ARCHITECTURE_DECISIONS.md) |
+| **Architecture decisions** | ADR-001 to ADR-105: stack, structure and each milestone | [`docs/ARCHITECTURE_DECISIONS.md`](docs/ARCHITECTURE_DECISIONS.md) |
 
 Where documents disagree, Systems Design wins for gameplay.
 

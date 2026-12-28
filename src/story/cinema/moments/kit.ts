@@ -76,7 +76,7 @@ export function shadow(ctx: Ctx, x: number, y: number, r = 24): void {
 export const peopleLayer = (people: Actor[], id = 'people', p = 1): LayerDef => ({ id, p, draw: (ctx, e) => drawPeople(ctx, e, people) });
 
 export function setOf(id: string, w: number, h: number, bg: string, layers: LayerDef[]): SetDef {
-  return { id, w, h, bg, ref: { x: w / 2, y: 155 }, layers };
+  return { id, w, h, bg, ref: { x: w / 2, y: 155 }, layers, walls: true };
 }
 /** The shopping street: the town's own shops, side by side. */
 const STREET: Slab[] = [{ at: 0, place: 'cafe-terrace' }, { at: 414, place: 'stores' }, { at: 828, place: 'city-street' }];
@@ -277,7 +277,7 @@ export function counter(ctx: Ctx, e: Env, at: number): void {
   if (e.T < T0 || e.T > OUT + 250) return;
   const k = ramp(e.T, T0, HIT - T0), hit = e.T >= HIT, n = hit ? at : Math.min(at - 1, Math.floor(at * (0.9 + 0.1 * k)));
   const s = n.toLocaleString('en-US'), z = Math.min(e.zoom === 2 ? 1 : 2, fitScale(at.toLocaleString('en-US'), 3, e.vw - 40)), w = textWidth(at.toLocaleString('en-US'), z) + 12 * z + 14, h = 8 * z + 10;
-  const x = Math.round(e.vw / 2 - w / 2), y = Math.round(e.vh * 0.03 - 60 * (1 - ramp(e.T, T0, 220)) - 60 * ramp(e.T, OUT, 250)) - (hit && e.T < HIT + 90 ? 3 : 0), ink = hit ? '#ffffff' : '#22163a';
+  const x = Math.round(e.vw / 2 - w / 2), y = Math.round(e.vh * 0.085 - 60 * (1 - ramp(e.T, T0, 220)) - 60 * ramp(e.T, OUT, 250)) - (hit && e.T < HIT + 90 ? 3 : 0), ink = hit ? '#ffffff' : '#22163a';
   box(ctx, x, y, w, h, hit ? '#e0406a' : '#fffaf0', '#22163a'); sprite(ctx, PERSON, x + 7, y + 5, { '#': ink }, z); text(ctx, s, x + 7 + 10 * z, y + 5 + Math.round(1.5 * z), ink, { scale: z });
 }
 

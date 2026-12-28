@@ -52,6 +52,11 @@ export const HEAD_VIEW: [number, number, number, number] = [44, 33, 40, 40];
 /** The same square centred on the whole head, hair included (lead, Dec 18): Brian's face in the tutorial, which sat high with the hair cut off. */
 export const TALK_VIEW: [number, number, number, number] = [44, 27, 40, 40];
 
+/** All of the hair, however tall or long (ADR-105). */
+export const HAIR_VIEW: [number, number, number, number] = [34, 20, 60, 72];
+/** The part of the body a piece of the starting outfit is on (ADR-105). */
+export const OUTFIT_VIEWS: Record<string, [number, number, number, number]> = { Tops: [32, 56, 64, 64], Bottoms: [32, 96, 64, 90], Shoes: [38, 148, 52, 42] };
+
 /** The Neon pose for a game pose id: the 45 v0.6 ids map through the converter; Neon ids pass straight through. */
 export function neonPose(pose: string): string | undefined {
   if (pose in FV.MAP.poses) return undefined; // the converter maps it (and adds the hand prop)

@@ -34,6 +34,9 @@ export type GameContext = {
   /** v0.8 our own games: a niche action's topic (genre, prank, dish, workout) and a gifted post's brand. */
   topic?: string;
   brandId?: string;
+  /** ADR-105: what the video shows (data/contentMoves.ts) and the part of a series it is, for Edit Bay's takes. */
+  move?: string;
+  part?: number;
 };
 
 /** A Van find as the Mystery Box shows it: pictures are URLs; a pet is drawn by the rig in its skin. */

@@ -33,7 +33,7 @@ export const UNFOLLOW = [tx('hey, i\'m unfollowing for now. your posts have been
 
 /** The player unfollowed their rival or their Best Friend (played for laughs). */
 export const RIVAL_UNFOLLOWED = [tx('you unfollowed me. bold. i took a screenshot', 'lo unfollow gue. berani juga. udah gue screenshot'), tx('saw you left. i didn\'t check. someone told me. i checked', 'liat lo pergi. nggak ngecek kok. ada yang bilang. oke gue ngecek')];
-export const BFF_UNFOLLOWED = [tx('BRO did you just UNFOLLOW me??? i\'m telling your mom', 'KAMU UNFOLLOW AKU??? aku bilangin ibumu ya'), tx('my phone says you unfollowed me. my phone is wrong, right?? RIGHT??', 'HP-ku bilang kamu unfollow aku. HP-ku salah kan?? KAN??')];
+export const BFF_UNFOLLOWED = [tx('EXCUSE ME did you just UNFOLLOW me??? i\'m telling your mom', 'KAMU UNFOLLOW AKU??? aku bilangin ibumu ya'), tx('my phone says you unfollowed me. my phone is wrong, right?? RIGHT??', 'HP-ku bilang kamu unfollow aku. HP-ku salah kan?? KAN??')];
 
 export type ReplyDef = {
   id: string;

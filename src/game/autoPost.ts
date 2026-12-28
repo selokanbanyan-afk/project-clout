@@ -15,6 +15,7 @@ import { movesFor, moveOptions } from '../data/contentMoves';
 import { LOCATIONS, type LocationDef } from '../data/locations';
 import { POSE_FAMILIES } from '../data/look';
 import { TOPIC_HEAT, topicsFor } from '../data/trends';
+import { placeOpen } from './places';
 import { seededRng } from './rng';
 import type { ComposerOptions, GameState } from './types';
 
@@ -23,6 +24,9 @@ export function placesFor(content: ContentDef): LocationDef[] {
   return LOCATIONS.filter((l) => !l.needs || content.options.includes(l.needs));
 }
 
+/** The ones the player has opened (ADR-105). */
+export const openPlaces = (state: GameState, content: ContentDef): LocationDef[] => placesFor(content).filter((l) => placeOpen(state, l.id));
+
 const CALM_TONES: ToneId[] = ['wholesome', 'neutral'];
 /** Faces that fit any post. */
 const FACES = EXPRESSIONS.map((e) => e.id).filter((id) => !['upset', 'angry', 'bored', 'shocked'].includes(id));
@@ -30,7 +34,7 @@ const FACES = EXPRESSIONS.map((e) => e.id).filter((id) => !['upset', 'angry', 'b
 /** A random, safe set-up for this kind of post. `rand`: the dice in the composer brings its own. */
 export function safePicks(state: GameState, content: ContentDef, rand: () => number): Partial<ComposerOptions> {
   const pick = <T,>(list: readonly T[]) => list[Math.min(list.length - 1, Math.floor(rand() * list.length))];
-  const places = content.options.includes('location') ? placesFor(content).filter((l) => !l.heat) : [];
+  const places = content.options.includes('location') ? openPlaces(state, content).filter((l) => !l.heat) : [];
   const topics = content.options.includes('topic') ? topicsFor(content.niche ?? state.player.niche, content.topics).filter((t) => !TOPIC_HEAT[t]) : [];
   const moves = movesFor(content.id)?.moves;
   const family = pick(POSE_FAMILIES);

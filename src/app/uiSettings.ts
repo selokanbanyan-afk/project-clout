@@ -23,11 +23,12 @@
 
 import { useSyncExternalStore } from 'react';
 import { LANGUAGE, tx } from '../text/language';
+import { themeOwned } from './themeShop';
 
 export const THEMES = [
-  // v0.9: the two plain ones, one colour behind the game.
-  { id: 'light', name: tx('Light', 'Terang'), note: tx('Plain light gray, no picture. Blue buttons.', 'Abu-abu terang polos, tanpa gambar. Tombol biru.') },
-  { id: 'dark', name: tx('Dark', 'Gelap'), note: tx('Plain dark gray, no picture. Easy on the eyes.', 'Abu-abu gelap polos, tanpa gambar. Nyaman di mata.') },
+  // v0.9: the two plain ones; since ADR-105 with a slow moving pattern behind the game.
+  { id: 'light', name: tx('Light', 'Terang'), note: tx('Soft gray with drifting hearts and slow color. Blue buttons.', 'Abu-abu lembut dengan hati dan warna yang bergerak pelan. Tombol biru.') },
+  { id: 'dark', name: tx('Dark', 'Gelap'), note: tx('Dark gray with drifting hearts and slow neon color. Easy on the eyes.', 'Abu-abu gelap dengan hati dan warna neon yang bergerak pelan. Nyaman di mata.') },
   // Dec 17: Nebula replaces Netspace (dark theme candidates). Netspace's colours stay as Netspace Classic.
   { id: 'nebula', name: 'Nebula', note: tx('Deep space, a ringed planet and a passing comet. Violet, lime and pink.', 'Luar angkasa, planet bercincin, dan komet lewat. Ungu, lime, dan pink.') },
   { id: 'netspace-classic', name: 'Netspace Classic', note: tx('The original. Sky blue patterns, no scene.', 'Versi asli. Motif biru langit, tanpa latar.') },
@@ -141,6 +142,7 @@ export function previewTheme(theme: ThemeId | null): void {
 
 /** Keep the previewed (or given) theme. */
 export function applyTheme(theme: ThemeId = current.preview ?? current.theme): void {
+  if (!themeOwned(theme)) return; // for sale and not bought (ADR-105)
   writeStored({ theme, motion: current.motionChoice ?? undefined });
   set({ theme, preview: null });
 }

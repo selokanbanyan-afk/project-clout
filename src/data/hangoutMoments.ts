@@ -54,7 +54,7 @@ export const HANGOUT_MOMENTS: HangoutMomentDef[] = [
     c('laugh', tx('Laugh at the crumbs', 'Ketawain remahnya'), tx('I have crumbs in my eyebrows, don\'t I? That\'s okay, it was worth it.', 'Ada remah di alisku, ya? Nggak apa-apa, sepadan kok.')),
   ] },
   { id: 'brian-dog', who: 'brian', them: ['phone', 'delighted'], say: tx('My dog is scared of a trash can near here. Want to help me bark at it for him?', 'Anjingku takut sama tong sampah dekat sini. Mau bantu aku gonggongin tongnya?'), choices: [
-    c('join', tx('Bark at it', 'Gonggongin'), tx('It didn\'t bark back, so we won! I\'m telling him tonight.', 'Tongnya nggak ngelawan, jadi kita menang! Nanti malam aku ceritain ke dia.')),
+    c('join', tx('Bark at it', 'Gonggongin'), tx('It didn\'t bark back, so we won! I\'m telling him when I get home.', 'Tongnya nggak ngelawan, jadi kita menang! Nanti di rumah aku ceritain ke dia.')),
     c('listen', tx('Ask about it', 'Tanya soal tongnya'), tx('It\'s a green can that stands on our corner, and he won\'t walk past it.', 'Tongnya hijau, ada di pojok jalan, dan dia nggak mau lewat situ.')),
     c('argue', tx('Say it\'s just trash', 'Bilang itu cuma tong'), tx('I know it\'s just a can. I wanted to do something nice for him.', 'Aku tahu itu cuma tong. Aku kan pengen nyenengin dia.')),
   ] },

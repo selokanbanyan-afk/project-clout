@@ -73,7 +73,7 @@ function card2(): Timeline {
     set: d.set,
     shots: [
       { id: '2a wide: through the dancing', at: 0, dur: 4200, cut: 'dip', from: { x: 250, y: 160 }, to: { x: 350, y: 160 }, focus: () => waiter.x },
-      { id: '2b close: over your shoulder', at: 4200, dur: 6000, zoom: 2, from: { x: 0, y: 0 }, to: { x: 0, y: 0 }, track: () => ({ x: waiter.x + 100, y: 150 }), focus: () => waiter.x + 30 },
+      { id: '2b close: over your shoulder', at: 4200, dur: 6000, zoom: 2, from: { x: 0, y: 0 }, to: { x: 0, y: 0 }, track: () => ({ x: waiter.x + 80, y: 150 }), focus: () => waiter.x + 14 },
     ],
     events: [
       { at: 0, run: () => { target = 330; } },
@@ -238,13 +238,13 @@ function card7(): Timeline {
     shots: [
       { id: '7a wide: soaked, nowhere to go', at: 0, dur: 4600, cut: 'dip', from: { x: 470, y: 150 }, to: { x: 600, y: 150 }, focus: 500 },
       { id: '7b close: Brian', at: 4600, dur: 3200, zoom: 2, from: { x: 664, y: 126 }, to: { x: 668, y: 122 }, focus: 668 },
-      { id: '7c the two of you', at: 7800, dur: 6000, from: { x: 560, y: 152 }, to: { x: 580, y: 150 }, focus: 668 },
+      { id: '7c the two of you', at: 7800, dur: 6000, from: { x: 610, y: 152 }, to: { x: 626, y: 150 }, focus: 630 },
     ],
     events: [
       { at: 0, run: () => { me.set('pockets', 'sad'); brian.walkTo(668, 84); brian.set('stand', 'calm'); } },
       { at: 4700, run: () => { brian.set('stand', 'shocked'); } },
       { at: 5600, run: () => { brian.set('wave', 'happy'); } },
-      { at: 7800, run: () => { me.back = false; me.set('stand', 'sad'); } },
+      { at: 7800, run: () => { me.back = false; me.place(592, 246); me.set('stand', 'sad'); } },
       { at: 8200, run: () => { brian.set('pockets', 'smile'); } },
     ],
     // The harbour at 3 a.m.: water, a gull, Brian's footsteps; he sees you; a warm note as he stays.

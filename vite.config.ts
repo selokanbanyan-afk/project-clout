@@ -35,7 +35,31 @@ const picturePack = (): Plugin => ({
   generateBundle() { this.emitFile({ type: 'asset', fileName: PACK, source: packPictures() }); },
 });
 
+// Short save codes while developing (`npm run dev`): kept in memory until the dev server stops. Online it is server/worker.js.
+const devSaves = (): Plugin => ({
+  name: 'dev-saves',
+  configureServer(server) {
+    const saves = new Map<string, Buffer>();
+    server.middlewares.use('/api/save', (req, res) => {
+      if (req.method === 'POST') {
+        const parts: Buffer[] = [];
+        req.on('data', (d: Buffer) => parts.push(d)).on('end', () => {
+          const code = Array.from({ length: 8 }, () => 'ABCDEFGHJKMNPQRSTUVWXYZ23456789'[Math.floor(Math.random() * 31)]).join('');
+          saves.set(code, Buffer.concat(parts));
+          res.setHeader('Content-Type', 'application/json');
+          res.end(JSON.stringify({ code }));
+        });
+        return;
+      }
+      const save = saves.get((req.url ?? '').slice(1));
+      res.statusCode = save ? 200 : 404;
+      if (save) res.setHeader('Content-Type', 'application/x-clout-save');
+      res.end(save);
+    });
+  },
+});
+
 // Vite settings. You rarely need to touch this file.
 export default defineConfig({
-  plugins: [react(), picturePack()],
+  plugins: [react(), picturePack(), devSaves()],
 });

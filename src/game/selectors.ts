@@ -35,10 +35,10 @@ import { findFurniture } from '../data/furniture';
 import { findHome } from '../data/homes';
 import { findNiche } from '../data/niches';
 import { traitValue } from '../data/traits';
-import { findTrend } from '../data/trends';
 import { BRAND_PIECE, FIRST_DAYS, GAMING_DONATIONS, TRAVEL_RULES, TREND_TIMING } from '../config/contentConfig';
 import { findPet } from '../data/pets';
 import { staffInRole, managerPay, staffWage } from './staff';
+import { activeTrends } from './trendsNow';
 import { JOB_GRADES } from '../data/jobGrades';
 import { AD_CONTRACT, AD_REVENUE, CONTRACTS, FAME_PAY, FAN_TIPS, JOB_PAY_BY_TIER, JOB_PAY_FLOOR, LIVING_COST_PER_SLOT, MONETISATION_FROM, ROYALTIES, SHOUTOUT_PAY_PER_FOLLOWER, TAX_RATE_BY_HOME_TIER } from '../config/economyConfig';
 import type { EventChoice } from '../data/events';
@@ -393,25 +393,28 @@ export function outfitStyle(state: GameState): string | null {
 }
 
 export function wearsTrend(state: GameState): boolean {
-  const def = findTrend(state.player.niche, state.trend.tag);
-  return def?.kind === 'style' && outfitStyles(state).includes(def.main);
+  const styles = outfitStyles(state);
+  return activeTrends(state).some((def) => def.kind === 'style' && styles.includes(def.main));
 }
 
 /** Does a shooting location suit today's trend? (v0.5: from data/trends.ts; trendCompat in game/performance.ts.) */
 export function locationFitsTrend(state: GameState, location: LocationId): boolean {
-  const def = findTrend(state.player.niche, state.trend.tag);
-  return Boolean(def && trendPlaces(location).some((p) => def.locations.includes(p)));
+  return Boolean(trendOfPlace(state, location));
 }
+/** ADR-105: which of today's trends a place, a pose, a piece of clothing or a topic suits (its tag, or undefined). */
+export const trendOfPlace = (state: GameState, location: LocationId) => activeTrends(state).find((d) => trendPlaces(location).some((p) => d.locations.includes(p)))?.tag;
+export const trendOfPose = (state: GameState, pose: string) => activeTrends(state).find((d) => d.poses.includes(pose))?.tag;
+export const trendOfTopic = (state: GameState, topic: string) => activeTrends(state).find((d) => d.kind === 'topic' && d.main === topic)?.tag;
+export const trendOfItem = (state: GameState, item: { style: string; styles?: string[] }) => activeTrends(state).find((d) => d.kind === 'style' && (item.styles ?? [item.style.toLowerCase()]).includes(d.main))?.tag;
 
 /** Does a pose suit today's trend? (v0.5: poses count, decided Dec 15.) */
 export function poseFitsTrend(state: GameState, pose: string): boolean {
-  return Boolean(findTrend(state.player.niche, state.trend.tag)?.poses.includes(pose));
+  return Boolean(trendOfPose(state, pose));
 }
 
 /** Today's trend topic, when the trend is about a topic (a genre, a prank, a dish, a workout). */
 export function trendTopic(state: GameState): string | null {
-  const def = findTrend(state.player.niche, state.trend.tag);
-  return def?.kind === 'topic' ? def.main : null;
+  return activeTrends(state).find((d) => d.kind === 'topic')?.main ?? null;
 }
 
 // ── Flaunt ──
@@ -504,8 +507,7 @@ export function comingTrendDay(state: GameState): number {
 
 /** Does this item count for today's style trend? (Items can carry several styles, Dec 16.) */
 export function itemRidesTrend(state: GameState, item: { style: string; styles?: string[] }): boolean {
-  const def = findTrend(state.player.niche, state.trend.tag);
-  return def?.kind === 'style' && (item.styles ?? [item.style.toLowerCase()]).includes(def.main);
+  return Boolean(trendOfItem(state, item));
 }
 
 /** Is the player out in their underwear (lead, Dec 17)? 'topless', 'underwear', 'both' or null. */

@@ -9,6 +9,7 @@
 // It only changes what is drawn: every action is the game's own command.
 // ─────────────────────────────────────────────────────────────
 
+import { activeTrends } from '../../game/trendsNow';
 import { tx } from '../../text/language';
 import { term } from '../../text/terms';
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
@@ -18,7 +19,6 @@ import { Icon, type IconName } from '../../components/Icon';
 import { BackButton } from '../../components/BackButton';
 import { PersonPic } from '../../character/PersonPic';
 import { findCreator } from '../../data/creators';
-import { findTrend } from '../../data/trends';
 import { markFeedSeen } from '../../game/flaunt';
 import { threads, unreadThreads } from '../../game/inbox';
 import { inviteStatus, requestStatus } from '../../game/quests';
@@ -146,7 +146,7 @@ function Feed({ seenAtOpen, onMake, ...post }: FeedProps) {
   const state = useGameState();
   const [all, setAll] = useState(false);
   const { trend, player } = state;
-  const def = trend.tag ? findTrend(player.niche, trend.tag) : undefined;
+  const trends = activeTrends(state), def = trends[0];
   const moments = (state.social.moments ?? []).filter((m) => m.day >= player.day - 1 && findCreator(m.who));
   const items = state.flaunt.feed.map((p, i) => ({ p, isNew: i >= seenAtOpen })).filter(({ p }) => p.day >= player.day - 7 && p.kind !== 'trend').reverse();
   const firstOld = items.findIndex((i) => !i.isNew);
@@ -157,6 +157,7 @@ function Feed({ seenAtOpen, onMake, ...post }: FeedProps) {
       {(trend.tag || latest) && (
         <div className="fz-list">
           {trend.tag && <Row pic={<Badge icon="trend" />} title={`#${trend.tag} ${tx('is trending', 'lagi trending')}`} sub={def?.kind === 'style' ? tx(`Wear a ${trend.tag} outfit to reach more people`, `Pakai outfit ${trend.tag} biar jangkauannya lebih luas`) : def ? `${tx('Post about', 'Posting tentang')} ${term(def.main)}` : tx('Match it to reach more people', 'Ikuti trennya biar jangkauannya lebih luas')} end={<Act kind="main" onClick={onMake}>{tx('Make post', 'Bikin post')}</Act>} />}
+          {trends.length > 1 && <Row pic={<Badge icon="trend" />} title={trends.slice(1).map((t) => `#${t.tag}`).join(' · ')} sub={tx('Your manager says these are trending too', 'Kata manajermu, ini juga lagi tren')} />}
           {latest && <Row pic={<PersonPic id={latest.who} />} title={findCreator(latest.who)?.handle} sub={moments.length > 1 ? `${verb} · ${tx(`and ${moments.length - 1} more`, `dan ${moments.length - 1} lainnya`)}` : verb} onOpen={() => (moments.length > 1 ? setAll(!all) : post.onOpenCreator(latest.who))}
             end={moments.length > 1 ? <Act onClick={() => setAll(!all)}>{all ? tx('Hide', 'Sembunyikan') : tx('Show all', 'Lihat semua')}</Act> : !follows(state, ME, latest.who) && <Follow state={state} id={latest.who} />} />}
           {all && moments.map((m) => <PersonRow key={m.id} state={state} id={m.who} why={`${m.kind === 'followed' ? tx('Followed you', 'Follow kamu') : tx('Followed you back', 'Follow kamu balik')} · ${tx('Day', 'Hari')} ${m.day}`} onOpen={post.onOpenCreator} />)}

@@ -6,9 +6,10 @@
    ───────────────────────────────────────────────────────────── */
 
 .e2[data-front="title"] .app > :not(.panel) { visibility: hidden; }
-/* Settings opens over the title, as a window in the middle. Centred with the translate property, not transform:
-   the window's unroll animation (e2-motion.css) animates transform and would undo the centring (v0.9). */
-.e2[data-front="title"] .app > .panel { position: fixed; z-index: 9; left: 50%; top: 50%; right: auto; bottom: auto; translate: -50% -50%; transform: none; width: min(560px, calc(100% - 24px)); height: auto; max-height: calc(100% - 24px); }
+/* Settings opens over the title, as a window in the middle. Centred with margins, never with translate:
+   the window's unroll animation (e2-motion.css) animates transform, and the build drops a `translate` next to `transform: none`,
+   which put the window's corner in the middle of the screen in the published game only (ADR-105). */
+.e2[data-front="title"] .app > .panel { position: fixed; z-index: 9; inset: 12px; margin: auto; width: min(560px, calc(100% - 24px)); height: fit-content; max-height: calc(100% - 24px); }
 .tt { position: fixed; inset: 0; z-index: 8; display: grid; grid-template: 'bar' auto 'main' 1fr 'foot' auto / 100%; padding: 10px; gap: 10px; box-sizing: border-box; }
 .tt-bar { grid-area: bar; position: relative; z-index: 2; }
 .tt-main { grid-area: main; position: relative; z-index: 1; }

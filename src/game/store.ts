@@ -12,6 +12,7 @@
 import { tx } from '../text/language';
 import { RIVAL_MIN_FOLLOWERS } from '../config/flauntConfig';
 import { DEFAULT_LOOK, DEFAULT_STARTER, MAYA_LOOK, normalizeLook, type CharacterLook, type StarterOutfit } from '../data/character';
+import { tidyOutfit } from '../data/clothing';
 import { DEMO_CREATOR, NEW_CREATOR } from '../config/gameConfig';
 import { DEMO_FEED } from '../data/feed';
 import { findNiche } from '../data/niches';
@@ -214,6 +215,8 @@ export function withDefaults(saved: GameState): GameState {
     ...saved,
     player,
     look: normalizeLook(saved.look),
+    // ADR-105: a save from before the rule may wear a dress and a top at once.
+    wardrobe: { ...fresh.wardrobe, ...saved.wardrobe, equipped: tidyOutfit(saved.wardrobe.equipped) },
     progress: { ...emptyProgress(followers, player.day), ...(saved.progress ?? {}) },
     weekly: { ...emptyWeekly(), ...(saved.weekly ?? {}) },
     pendingMilestone: saved.pendingMilestone ?? null,

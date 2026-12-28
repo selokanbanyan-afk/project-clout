@@ -191,6 +191,21 @@ export function wearKey(item: Pick<ClothingItem, 'slot' | 'part'>): string {
   return item.slot === 'Accessories' ? `Accessories:${item.part ?? 'neck'}` : item.slot;
 }
 
+/**
+ * An outfit with one piece put on (or that place emptied): a dress takes the place of the top and the bottom, and a top or
+ * a bottom takes the dress off again (ADR-105). Outerwear goes over anything.
+ */
+export function putOn(worn: Partial<Record<string, string>>, key: string, id: string | null): Partial<Record<string, string>> {
+  const next = { ...worn };
+  if (!id) { delete next[key]; return next; }
+  next[key] = id;
+  if (key === 'Dresses') { delete next.Tops; delete next.Bottoms; }
+  if (key === 'Tops' || key === 'Bottoms') delete next.Dresses;
+  return next;
+}
+/** A saved outfit made before that rule: the dress stays. */
+export const tidyOutfit = (worn: Partial<Record<string, string>>): Partial<Record<string, string>> => (worn.Dresses ? putOn(worn, 'Dresses', worn.Dresses) : worn);
+
 /** The styles an item counts for, lower case. */
 export function itemStyles(item: ClothingItem): string[] {
   return item.styles ?? [item.style.toLowerCase()];

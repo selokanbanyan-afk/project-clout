@@ -21,6 +21,7 @@ import { confirmNewGame } from '../app/newGame';
 import { enterGame } from '../app/preload';
 import { useGameState } from '../app/useGameState';
 import { THEMES, applyTheme, useUiSettings } from '../app/uiSettings';
+import { themeOwned } from '../app/themeShop';
 import type { PanelRequest } from '../app/panelTypes';
 import { CharacterView } from '../character/CharacterView';
 import { Avatar } from '../components/Avatar';
@@ -153,7 +154,7 @@ export function TitleScreen({ onOpen }: { onOpen: (r: PanelRequest | null) => vo
       {themes && (
         <div className={`tt-pop win ${themesLeaving ? 'is-leaving' : ''}`} role="dialog" aria-label={tx('Theme', 'Tema')}>
           {THEMES.map((t) => (
-            <button key={t.id} type="button" className={`tt-theme ${ui.theme === t.id ? 'on' : ''}`} onClick={() => applyTheme(t.id)}>
+            <button key={t.id} type="button" className={`tt-theme ${ui.theme === t.id ? 'on' : ''}`} disabled={!themeOwned(t.id)} onClick={() => applyTheme(t.id)}>
               <span className={`tt-theme__sw ${TH_CLASS[t.id] ?? ''}`} />{t.name}
             </button>
           ))}

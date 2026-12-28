@@ -110,7 +110,7 @@ export const COMMENTS: Record<CommentKind, string[]> = {
     tx('Nice Post!! Gain 10K Real Followers check bio 🔥🔥', 'Postingan bagus kak!! 10K followers aktif murah cek bio 🔥🔥'),
     tx('U WON!! 🎁 claim prize at link in bio', 'SELAMAT anda terpilih!! 🎁 klaim hadiah di link bio'),
     tx('great post! dm for collab $$$', 'Halo kak, minat kerja sama? DM ya $$$'),
-    tx('Hello dear 🌹 i like your photo. Message me', 'Hai cantik/ganteng 🌹 boleh kenalan? chat aku'),
+    tx('Hello dear 🌹 i like your photo. Message me', 'Hai 🌹 boleh kenalan? chat aku'),
     tx('I was poor. Then Mr. Henderson taught me to trade 📈', 'Dulu saya susah. Berkat Pak Hendra sekarang bisa beli mobil 📈'),
     tx('Your account will be DELETED. Verify here now ⚠️', 'Akun anda akan DIHAPUS. Verifikasi di sini ⚠️'),
     tx('Work from home $400/day no skills needed ask me how', 'Kerja dari rumah 3jt/hari tanpa skill, tanya aku caranya'),

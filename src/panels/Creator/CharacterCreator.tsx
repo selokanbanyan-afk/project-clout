@@ -20,6 +20,9 @@ import {
   kitWardrobe, randomLook, randomStarter, type CharacterLook, type Option, type StarterOutfit,
 } from '../../data/character';
 import { FaceFields, HairFields } from './LookFields';
+import { CreatorFigure, type Focus } from './CreatorFigure';
+import { LookThumb } from '../../character/LookThumb';
+import { OUTFIT_VIEWS } from '../../character/characterAssets';
 import { findClothing } from '../../data/clothing';
 import { NICHES, nicheLabel } from '../../data/niches';
 import { TRAITS } from '../../data/traits';
@@ -55,6 +58,17 @@ export function CharacterCreator({ onOpen }: PanelProps) {
   const [expr, setExpr] = useState('calm');
 
   const wardrobe = useMemo(() => kitWardrobe(outfit), [outfit]);
+  // ADR-105: the camera looks at what is being chosen: the last piece picked, or the row in the middle of the list.
+  const [part, setPart] = useState<Focus>('full');
+  const focus: Focus = tab === 'face' ? 'face' : tab === 'hair' ? 'hair' : tab === 'outfit' ? part : 'full';
+  const lookAtRow = () => {
+    const box = body.current?.getBoundingClientRect();
+    if (!box) return;
+    const middle = box.top + box.height / 2;
+    const rows = [...body.current!.querySelectorAll<HTMLElement>('[data-focus]')];
+    const off = (r: HTMLElement) => { const b = r.getBoundingClientRect(); return Math.max(b.top - middle, middle - b.bottom, 0); };
+    if (rows.length) setPart(rows.reduce((a, b) => (off(b) < off(a) ? b : a)).dataset.focus as Focus);
+  };
   const handleCheck = checkHandle(handle);
   const handleOk = handle.trim() !== '' && !handleCheck.error;
   const index = TABS.findIndex((t) => t.key === tab);
@@ -75,10 +89,8 @@ export function CharacterCreator({ onOpen }: PanelProps) {
   return (
     <div className="creator">
       <section className="creator__stage" aria-label={tx('Your character', 'Karaktermu')}>
-        <div className="creator__set">
-          {/* Lead, Dec 17: on the Body step the character is shown in their undergarments. */}
-          <CharacterView look={look} wardrobe={tab === 'body' ? [] : wardrobe} activity={{ kind: 'pose', pose: 'stand', expression: expr }} className="creator__figure" label={tx('Your character', 'Karaktermu')} />
-        </div>
+        {/* Lead, Dec 17: on the Body step the character is shown in their undergarments. */}
+        <CreatorFigure look={look} wardrobe={tab === 'body' ? [] : wardrobe} expression={expr} focus={focus} />
         <div className="creator__tools">
           <div className="seg" role="radiogroup" aria-label={tx('Preview expression', 'Ekspresi pratinjau')}>
             {PREVIEW_EXPRESSIONS.map((e) => (
@@ -103,7 +115,7 @@ export function CharacterCreator({ onOpen }: PanelProps) {
             );
           })}
         </ol>
-        <div ref={body} className="creator__body">
+        <div ref={body} className="creator__body" onScroll={tab === 'outfit' ? lookAtRow : undefined}>
           {tab === 'body' && (
             <>
               <p className="creator__lead mu">{tx('These three can\'t be changed once you start.', 'Tiga hal ini tidak bisa diubah setelah mulai.')}</p>
@@ -125,14 +137,14 @@ export function CharacterCreator({ onOpen }: PanelProps) {
 
           {tab === 'outfit' && <p className="creator__lead mu">{tx('You can buy more clothes at the shops.', 'Baju lainnya bisa dibeli di toko.')}</p>}
           {tab === 'outfit' && STARTER_CHOICES.map((c) => (
-            <Row key={c.slot} label={c.label}>
+            <Row key={c.slot} label={c.label} focus={c.slot}>
               <div className="creator__thumbs creator__thumbs--wide">
                 {c.items.map((id) => {
                   const item = findClothing(id)!;
                   const on = outfit[c.slot] === id;
                   return (
-                    <button key={id} type="button" className={`creator__thumb ${on ? 'on' : ''}`} aria-pressed={on} onClick={() => setOutfit((o) => ({ ...o, [c.slot]: id }))}>
-                      <CharacterView look={look} wardrobe={kitWardrobe({ ...outfit, [c.slot]: id })} activity={{ kind: 'still' }} className="creator__mini" label={item.name} />
+                    <button key={id} type="button" className={`creator__thumb ${on ? 'on' : ''}`} aria-pressed={on} onClick={() => { setOutfit((o) => ({ ...o, [c.slot]: id })); setPart(c.slot as Focus); }}>
+                      <LookThumb character={{ look, wardrobe: kitWardrobe({ ...outfit, [c.slot]: id }) }} view={OUTFIT_VIEWS[c.slot]} scale={2} />
                       <span>{item.name}</span>
                       <span className="mu">#{item.style}</span>
                     </button>
@@ -228,9 +240,9 @@ function BodyThumbs<T extends string>({ options, value, look, onPick }: { option
   );
 }
 
-export function Row({ label, note, children }: { label: string; note?: ReactNode; children: ReactNode }) {
+export function Row({ label, note, focus, children }: { label: string; note?: ReactNode; /** What the big picture looks at while this row is in the middle of the list. */ focus?: string; children: ReactNode }) {
   return (
-    <div className="creator__row">
+    <div className="creator__row" data-focus={focus}>
       <div className="creator__rowh"><b>{label}</b>{note && <span className="mu">{note}</span>}</div>
       {children}
     </div>

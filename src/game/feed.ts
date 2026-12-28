@@ -106,8 +106,8 @@ export function creatorPost(state: GameState, creatorId: string, rng: Rng, extra
   const placeCaption = !isVideoKind(creator.postKind) && record.captionIndex % 2 === 0 && own.length
     ? own[(record.captionIndex / 2) % own.length]
     : isVideoKind(creator.postKind)
-    ? videoCaption({ kind: creator.postKind, niche: creator.isRival ? state.player.niche : creator.niche, at, seed: id }, tone)
-    : captionFor(at, tone);
+    ? videoCaption({ kind: creator.postKind, niche: creator.isRival ? state.player.niche : creator.niche, at, seed: id, slot }, tone)
+    : captionFor(at, tone, id, slot);
   const post: FeedPost = {
     id,
     shot: { at },

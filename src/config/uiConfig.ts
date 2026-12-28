@@ -4,7 +4,7 @@
 export const GOAL_POP_MS = 5000;
 
 /**
- * v0.9 (ADR-103): likes on the Studio's phone after a post. The count climbs in about `steps` jumps, one every `stepMs`
- * (each takes `share` of what is left as well); once there, a lone heart about every `restMs`. `most`: hearts in the air at once.
+ * v0.9 (ADR-103, ADR-105): likes on the Studio's phone after a post. They climb as the post's own do (LIKE_CLIMB in contentConfig.ts);
+ * when nothing comes, a lone heart about every `restMs`. `most`: hearts in the air at once.
  */
-export const PHONE_LIKES = { steps: 24, share: 0.06, stepMs: 520, restMs: 2_600, most: 6 };
+export const PHONE_LIKES = { restMs: 2_600, most: 6 };

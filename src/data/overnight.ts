@@ -6,16 +6,9 @@
 // ─────────────────────────────────────────────────────────────
 
 import { tx } from '../text/language';
-import type { IconName } from '../components/Icon';
 import type { ToneId } from './actions';
 
 export type OvernightResult = 'cold' | 'warm' | 'boiled';
-
-export const OVERNIGHT_RISK: Record<ToneId, { name: string; icon: IconName }> = {
-  wholesome: { name: tx('Safe', 'Aman'), icon: 'chill' },
-  neutral: { name: tx('Medium', 'Sedang'), icon: 'trend' },
-  spicy: { name: tx('Wild', 'Liar'), icon: 'spicy' },
-};
 
 export const OVERNIGHT_LINES: Record<OvernightResult, Record<ToneId, string[]>> = {
   cold: {

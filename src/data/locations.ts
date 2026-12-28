@@ -15,6 +15,7 @@
 // ─────────────────────────────────────────────────────────────
 
 import type { TroubleType } from '../config/gameConfig';
+import type { BondLevel } from '../config/socialConfig';
 import { tx } from '../text/language';
 
 /** The first five keep their v0.5 ids (saves and trends use them); places added in M12 use the scene engine's ids. */
@@ -35,6 +36,17 @@ export const LOCATION_GROUPS: { id: LocationGroup; name: string }[] = [
   { id: 'shops', name: tx('Shops', 'Toko') },
 ];
 
+/**
+ * ADR-105: one way to open a place. `job`: work that shift. `buy`: buy something there (or move, for the property office).
+ * `hang`: hang out at that spot. `meet`: Go out and meet whoever is there. `friend`: know an insider well enough.
+ */
+export type PlaceKey =
+  | { how: 'job'; id: string }
+  | { how: 'buy'; what: 'clothes' | 'designer' | 'furniture' | 'gear' | 'box' | 'home' }
+  | { how: 'hang'; spot: string }
+  | { how: 'meet' }
+  | { how: 'friend'; who: string[]; level: BondLevel };
+
 export type LocationDef = {
   id: LocationId;
   name: string;
@@ -51,6 +63,8 @@ export type LocationDef = {
   trendAs?: LocationId[];
   /** Which content option makes it available ('location' or 'landmark'); none = always. */
   needs?: 'location' | 'landmark';
+  /** ADR-105: what opens this place for filming, any one of them (game/places.ts); none = open from the start. */
+  opens?: PlaceKey[];
   // v0.8 (M13-3): captions moved to data/captions.ts, three per place (one per tone).
 };
 
@@ -59,7 +73,43 @@ const at = (group: LocationGroup) => (id: LocationId, name: string, trendFit: st
   ({ id, name, group, reach: 1, trendFit, needs: 'location', ...extra });
 const out = at('outdoors'), town = at('town'), inside = at('indoors'), shop = at('shops');
 
-export const LOCATIONS: LocationDef[] = [
+const job = (id: string): PlaceKey => ({ how: 'job', id }), buy = (what: Extract<PlaceKey, { how: 'buy' }>['what']): PlaceKey => ({ how: 'buy', what });
+const hang = (spot: string): PlaceKey => ({ how: 'hang', spot }), knows = (level: BondLevel, ...who: string[]): PlaceKey => ({ how: 'friend', who, level });
+const MEET: PlaceKey = { how: 'meet' };
+/**
+ * ADR-105: home and the park are open from the start; every other place opens by going there: a shift, something bought,
+ * a hangout, or an insider for the special ones. The first key is the one a locked place shows. PLACEHOLDERS (OPEN).
+ */
+const OPENS: Partial<Record<LocationId, PlaceKey[]>> = {
+  'convenience-store': [job('convenience-store'), MEET],
+  restaurant: [job('waiting-tables'), hang('dinner'), MEET],
+  thrift: [buy('clothes'), MEET],
+  'electronics-store': [buy('gear'), job('internet-cafe'), MEET],
+  'furniture-store': [buy('furniture')],
+  'mystery-van': [buy('box'), MEET],
+  'real-estate-office': [buy('home')],
+  boutique: [buy('designer'), job('boutique-shift'), MEET],
+  'public-park': [hang('park'), job('charity-drive'), MEET],
+  'city-park': [hang('park'), job('festival-crew'), MEET],
+  garden: [MEET, hang('picnic')],
+  cafe: [hang('coffee'), MEET],
+  'cafe-terrace': [hang('coffee'), MEET],
+  'night-market': [hang('night-out'), job('street-food-stall'), MEET],
+  gym: [MEET, job('gym-front-desk')],
+  street: [MEET, job('flyer-promo')],
+  waterfront: [MEET, job('lookbook-shoot')],
+  cinema: [MEET, job('open-mic')],
+  beach: [MEET], stores: [MEET], 'shopping-mall': [MEET], library: [MEET], bakery: [MEET], florist: [MEET], 'pizza-place': [MEET],
+  // Insiders only: get to know the right person first.
+  office: [knows('Acquainted', 'sol')],
+  museum: [knows('Acquainted', 'hana')],
+  'hotel-lobby': [knows('Acquainted', 'kofi'), job('casino-promo')],
+  rooftop: [knows('Acquainted', 'imani'), hang('rooftop')],
+  camping: [knows('Friend', 'wren', 'arjun')],
+  landmark: [knows('Friend', 'harsh-critic', 'arjun', 'wren', 'sol'), job('paid-photoshoot')],
+};
+
+export const LOCATIONS: LocationDef[] = ([
   { id: 'home', name: tx('Home', 'Rumah'), group: 'indoors', reach: 1, trendFit: ['minimalist'] },
   { id: 'park', name: tx('Park', 'Taman'), group: 'outdoors', reach: 1, trendFit: ['cottagecore', 'sporty'], needs: 'location' },
   { id: 'thrift', name: tx('Thrift shop', 'Toko thrift'), group: 'shops', reach: 1, trendFit: ['y2k', 'grunge', 'vintage'], needs: 'location' },
@@ -94,7 +144,7 @@ export const LOCATIONS: LocationDef[] = [
   shop('bakery', tx('Bakery', 'Toko roti'), ['cottagecore', 'vintage'], { trendAs: ['home'] }),
   shop('florist', tx('Florist', 'Toko bunga'), ['cottagecore'], { trendAs: ['park'] }),
   shop('pizza-place', tx('Pizza place', 'Kedai pizza'), ['casual', 'streetwear'], { trendAs: ['street'] }),
-];
+] as LocationDef[]).map((l) => ({ ...l, opens: OPENS[l.id] }));
 
 /** The places a location counts as for today's trend: itself, plus its v0.5 stand-ins. */
 export function trendPlaces(id: LocationId): LocationId[] {

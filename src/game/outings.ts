@@ -22,6 +22,7 @@ import { sizeToCount } from './events';
 import { isActive } from './feed';
 import { bookedWith } from './hangouts';
 import { rollFor } from './network';
+import { placeUnlocked } from './places';
 import { rivalHere, rivalPlan } from './rivalMove';
 import { getFollowers, slotsLeft } from './selectors';
 import { hangoutBondExtra, slotsMatter } from './slots';
@@ -57,7 +58,7 @@ export function outingsNow(state: GameState): OutingNow[] {
       && !o.choices.some((ch) => ch.item && state.wardrobe.owned.includes(ch.item));
   });
   const order = (o: OutingDef) => rollFor(day * DAY_SLOTS.length + slotIndex, o.id, 41);
-  const rested = free.filter((o) => { const d = seen(o); return d === undefined || day - d >= OUTING.againDays; }).sort((a, b) => order(a) - order(b));
+  const rested = free.filter((o) => { const d = seen(o); return d === undefined || day - d >= OUTING.againDays; }).sort((a, b) => Number(placeUnlocked(state, a.at)) - Number(placeUnlocked(state, b.at)) || order(a) - order(b)); // Places not opened for filming yet come first (ADR-105).
   // Too few left: the ones seen longest ago.
   const rest = free.filter((o) => !rested.includes(o)).sort((a, b) => seen(a)! - seen(b)!);
   const picked: OutingDef[] = [];

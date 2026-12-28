@@ -73,7 +73,7 @@ export function PostCard({ post, onOpenPost, onOpenCreator, onSeeOffer, full = f
       <div className="fz-bar">
         {creatorId ? (
           <button type="button" className={`fz-like ${liked ? 'is-on' : ''}`} aria-pressed={liked} aria-label={liked ? tx('Liked', 'Disukai') : tx('Like', 'Suka')} onClick={() => toggleLike(post.id)}><Icon name="heart" size={16} filled={liked} />{formatCompact(post.likes)}</button>
-        ) : <span className="fz-like"><Icon name="heart" size={16} />{formatCompact(post.likes)}</span>}
+        ) : <span className="fz-like"><Icon name="heart" size={16} /><span key={post.likes} className={post.likesFinal && post.day === state.player.day ? 'fz-like__up' : undefined}>{formatCompact(post.likes)}</span></span>}
         {full ? <span><Icon name="comment" size={16} />{formatCompact(post.commentCount ?? post.comments.length)}</span>
           : <button type="button" onClick={() => onOpenPost(post.id)} aria-label={tx('Comments', 'Komentar')}><Icon name="comment" size={16} />{formatCompact(post.commentCount ?? post.comments.length)}</button>}
         {!!post.views && <span><Icon name="views" size={16} />{formatCompact(post.views)}</span>}
@@ -101,7 +101,7 @@ export function PostScreen({ id, ...rest }: { id: string } & Omit<Props, 'post' 
       {post.author === 'player' && post.earned && (
         <Block title={tx('Results', 'Hasil')}>
           <div className="fz-stats">
-            <Stat icon="fan" value={formatChange(post.earned.fans)} label="Fans" tone="good" />
+            <Stat icon="fan" value={formatChange(post.earned.fans + (post.likeFans ?? 0))} label={post.likeFans ? tx(`Fans, ${post.likeFans} of them since you posted`, `Fans, ${post.likeFans} datang setelah kamu posting`) : 'Fans'} tone="good" />
             <Stat icon="hater" value={formatChange(post.earned.haters)} label="Haters" tone="bad" />
             {post.earned.money ? <Stat icon="money" value={formatMoneyChange(post.earned.money)} label={tx('Money', 'Uang')} /> : null}
             {post.heat?.map((h, i) => <Stat key={i} icon="heat" value={`${heatArrows(h.points)} ${term(h.trouble)}`} label={`Heat: ${h.label}`} tone="bad" />)}

@@ -73,6 +73,8 @@ export type EventStageOverride = {
   place?: string;
   kind?: CastKind;
   count?: 1 | 2;
+  /** The first person's body, when the story says he or she but the cast line doesn't (a test checks). */
+  body?: 'feminine' | 'masculine';
   /** The opening, replacing the usual walk in and react. */
   opening?: StageBeat[];
   /** Per choice (by its position): the beats after choosing, replacing the verb rules. */
@@ -100,6 +102,9 @@ export const EVENT_STAGING: Record<string, EventStageOverride> = {
   'factory-lunch': { kind: 'thing' }, 'taste-sick': { kind: 'thing' },
   '3am-comments': { kind: 'online' }, 'casino-fan-lost-money': { kind: 'online' }, 'collab-stole-credit': { kind: 'online' },
   'photo-carousel-swipe': { kind: 'online' }, 'transition-sasha': { kind: 'online' }, 'video-stitch-chain': { kind: 'online' }, 'workout-join': { kind: 'online' },
+  // The story calls them she or he.
+  'jacket-3': { body: 'feminine' }, 'boutique-tags-on': { body: 'feminine' }, 'lookbook-other-model': { body: 'feminine' }, 'prank-stitch': { body: 'feminine' }, 'sample-sale': { body: 'feminine' },
+  'strange-customer': { body: 'masculine' }, 'netcafe-rage': { body: 'masculine' },
   'collab-sour-cancelled': { kind: 'person' }, 'gym-influencer-clash': { kind: 'person', count: 2 },
 };
 
@@ -175,7 +180,8 @@ export function extraFor(eventId: string, cast: string, index: number): { look: 
   const r = seeded(`${eventId}#${index}`);
   const pick = <T,>(list: readonly T[]): T => list[Math.floor(r() * list.length) % list.length];
   const role = EXTRA_ROLES.find((x) => x.match.test(cast));
-  const body = MASC.test(cast) ? 'masculine' : FEM.test(cast) ? 'feminine' : pick(['feminine', 'masculine', 'neutral'] as const);
+  const said = index === 0 ? EVENT_STAGING[eventId]?.body : undefined;
+  const body = said ?? (MASC.test(cast) ? 'masculine' : FEM.test(cast) ? 'feminine' : pick(['feminine', 'masculine', 'neutral'] as const));
   const look: CharacterLook = {
     body,
     build: pick(['slim', 'slim', 'curvy', 'broad'] as const),

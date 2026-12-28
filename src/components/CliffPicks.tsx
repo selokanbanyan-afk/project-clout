@@ -1,8 +1,8 @@
 // ─────────────────────────────────────────────────────────────
 // WHAT THE NEXT PART IS ABOUT (ADR-089, redone in ADR-098): after a part of
 // a series the player picks one of two ideas for the next one. Each says what
-// it needs (a place, a time, a caption, a friend) and how much further the
-// next part reaches, so the pick can be planned. Shown on the result of the
+// it needs (a place, a time, a caption, a friend), never what it brings
+// (ADR-105). Shown on the result of the
 // post, and on the series card if it was left open. Words: data/series.ts.
 // ─────────────────────────────────────────────────────────────
 
@@ -18,11 +18,11 @@ const NEED_ICON = (n: SeriesNeed): IconName => (n.place ? 'pin' : n.slot ? 'slot
 export function CliffPicks() {
   const choices = cliffChoices(useGameState());
   if (!choices) return null;
-  const { part, reach } = choices[0];
+  const { part } = choices[0];
   return (
     <div className="cliff" role="group" aria-label={tx(`What happens in part ${part}?`, `Apa yang terjadi di bagian ${part}?`)}>
       <strong>{tx(`What happens in part ${part}?`, `Apa yang terjadi di bagian ${part}?`)}</strong>
-      <span className="cliff__why">{tx('Pick one. You film it later as your next part, and it reaches', 'Pilih satu. Nanti kamu rekam jadi bagian berikutnya, dan jangkauannya')} <b>{Math.round((reach - 1) * 100)}% {tx('more', 'lebih banyak')}</b> {tx('new people', 'orang baru')}.</span>
+      <span className="cliff__why">{tx('Pick one. You film it later as your next part.', 'Pilih satu. Nanti kamu rekam jadi bagian berikutnya.')}</span>
       <div className="cliff__picks">
         {choices.map((c, i) => (
           <button key={c.text} type="button" className="cliff__pick" onClick={() => chooseCliff(i)}>

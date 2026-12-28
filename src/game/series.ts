@@ -22,6 +22,7 @@ import { findLocation } from '../data/locations';
 import { findPerson } from '../data/people';
 import { atPhrase } from '../data/videoClips';
 import { SERIES_LIST, findSeries, type SeriesDef, type SeriesNeed } from '../data/series';
+import { placeOpen } from './places';
 import { contentLock } from './selectors';
 import { slotsMatter } from './slots';
 import { bondScore, castText, rivalPerson } from './social';
@@ -47,9 +48,9 @@ export function seriesPart(state: GameState): SeriesPart | undefined {
   return { def, part: now.made + 1, caption: castText(state, turn.next), need };
 }
 
-/** Part 1 of a new one. */
-export function seriesOpening(def: SeriesDef): SeriesPart {
-  return { def, part: 1, caption: def.opening, need: {} };
+/** Part 1 of a new one: its words name the place, so it is filmed there (ADR-105). */
+export function seriesOpening(state: GameState, def: SeriesDef): SeriesPart {
+  return { def, part: 1, caption: castText(state, def.opening), need: { place: def.scene } };
 }
 
 /** The part this post would be (its composer said so), if it still fits the running series. */
@@ -58,7 +59,7 @@ export function partFor(state: GameState, options: ComposerOptions): SeriesPart 
   const running = seriesPart(state);
   if (findSeries(state.series?.now?.id)) return running?.def.id === options.series ? running : undefined;
   const def = findSeries(options.series);
-  return def && !newSeriesLock(state) ? seriesOpening(def) : undefined;
+  return def && !newSeriesLock(state) ? seriesOpening(state, def) : undefined;
 }
 
 /** What a part needs, in a few words. */
@@ -67,7 +68,7 @@ export function needWords(need: SeriesNeed): string {
   if (need.slot) return need.slot === 'Night' ? tx('Film it at night', 'Rekam malam hari') : tx(`Film it in the ${need.slot.toLowerCase()}`, `Rekam ${term(need.slot).toLowerCase()} hari`);
   if (need.tone) return tx(`Film it with a ${need.tone} caption`, `Pakai caption ${need.tone === 'neutral' ? 'netral' : need.tone}`);
   if (need.friend) return tx(`Film it with ${findPerson(need.friend)?.name}`, `Rekam bareng ${findPerson(need.friend)?.name}`);
-  return 'Anywhere';
+  return tx('Anywhere', 'Di mana saja');
 }
 
 /** Why the part can't be made in this slot, whatever the composer says (null = it can). */
@@ -93,10 +94,11 @@ export function newSeriesLock(state: GameState): string | null {
   return last && state.player.day < last + SERIES.restDays ? tx(`Again on Day ${last + SERIES.restDays}`, `Bisa lagi Hari ${last + SERIES.restDays}`) : null;
 }
 
-/** The ideas to start from: the ones not told yet, three at most; when all are told, the oldest again. */
+/** The ideas to start from, three at most: those whose place is open first (home always is), then the ones not told yet, then the oldest. */
 export function seriesIdeas(state: GameState): SeriesDef[] {
   const done = state.series?.done ?? {};
-  return [...SERIES_LIST].sort((a, b) => (done[a.id] ?? 0) - (done[b.id] ?? 0)).slice(0, 3);
+  const shut = (d: SeriesDef) => Number(!placeOpen(state, d.scene));
+  return [...SERIES_LIST].sort((a, b) => shut(a) - shut(b) || (done[a.id] ?? 0) - (done[b.id] ?? 0)).slice(0, 3);
 }
 
 /** How much further this part reaches: more with every part, a little less the longer the audience waits. */
@@ -135,8 +137,8 @@ export function cliffsOpen(state: GameState): string[] | undefined {
   return findSeries(now.id)?.turns[now.made - 1].map((t) => castText(state, t.cliff));
 }
 
-/** The same two endings with what each asks of the next part and how much further that part reaches, so the pick is a real choice. */
-export function cliffChoices(state: GameState): { text: string; need: SeriesNeed; lock: string | null; part: number; reach: number }[] | undefined {
+/** The same two endings with what each asks of the next part (never what it brings, ADR-105). */
+export function cliffChoices(state: GameState): { text: string; need: SeriesNeed; lock: string | null; part: number }[] | undefined {
   const cliffs = cliffsOpen(state);
   const now = state.series?.now;
   const def = findSeries(now?.id);
@@ -144,7 +146,7 @@ export function cliffChoices(state: GameState): { text: string; need: SeriesNeed
   return def.turns[now.made - 1].map((_, i) => {
     const next = seriesPart({ ...state, series: { ...state.series, now: { ...now, picks: [...now.picks, i] } } })!;
     // The time of day is no lock here: it is for another slot anyway.
-    return { text: cliffs[i], need: next.need, lock: next.need.friend ? seriesLock(state, next) : null, part: next.part, reach: SERIES.reach[next.part - 1] };
+    return { text: cliffs[i], need: next.need, lock: next.need.friend ? seriesLock(state, next) : null, part: next.part };
   });
 }
 

@@ -14,6 +14,7 @@ import { Button } from '../../components/Button';
 import type { PanelProps } from '../../app/panelTypes';
 import { loadGame, resetGame } from '../../game/commands';
 import { beginSaving, canSave, describeSave, exportCode, importCode, loadBackup, setAsideGame } from '../../game/save';
+import { loadShortCode, makeShortCode, tidyCode } from '../../game/shortCode';
 import { confirmNewGame } from '../../app/newGame';
 import { hideTitle, showTitle, useFront } from '../../app/front';
 import { enterGame } from '../../app/preload';
@@ -32,13 +33,24 @@ export function SavesSection({ close, onOpen }: { close: () => void; onOpen: Pan
   const state = useGameState();
   const [code, setCode] = useState('');
   const [pasted, setPasted] = useState('');
+  const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
   const backup = describeSave('backup');
   const current = describeSave('save');
   const inGame = useFront() === null;
 
-  const load = () => {
-    const { state: loaded, error } = importCode(pasted);
+  /** Makes a short code; without a connection, the long one. */
+  const make = async () => {
+    setBusy(true); setMessage(null); setCode('');
+    const short = await makeShortCode(state);
+    setCode(short ?? exportCode(state));
+    setBusy(false);
+  };
+  const load = async () => {
+    const short = tidyCode(pasted);
+    setBusy(true); setMessage(null);
+    const { state: loaded, error } = short ? await loadShortCode(short) : importCode(pasted);
+    setBusy(false);
     if (!loaded) { setMessage(error); return; }
     setMessage(null);
     // V3 (M9): loading a code replaces the game, so it is confirmed.
@@ -92,20 +104,30 @@ export function SavesSection({ close, onOpen }: { close: () => void; onOpen: Pan
         >
           {tx('Load this morning\'s backup', 'Muat cadangan pagi ini')}{backup ? ` (${tx('day', 'hari')} ${backup.day})` : ''}
         </Button>
-        <Button variant="secondary" onClick={() => setCode(exportCode(state))}>{tx('Make a save code', 'Buat kode simpanan')}</Button>
+        <Button variant="secondary" disabled={busy} onClick={() => void make()}>{tx('Make a save code', 'Buat kode simpanan')}</Button>
       </div>
       {code && (
         <div className="stack" style={{ gap: 'var(--space-1)' }}>
-          <span className="small muted">{tx('Copy this code and keep it somewhere safe', 'Salin kode ini dan simpan di tempat aman')} ({Math.round(code.length / 1024)} KB).</span>
-          <textarea className="text-input" readOnly rows={3} value={code} onFocus={(e) => e.currentTarget.select()} />
+          {tidyCode(code) ? (
+            <>
+              <strong className="save-code">{code}</strong>
+              <span className="small muted">{tx('Type this code on any device to go on from here. It lasts 90 days. Anyone who has it can load this game.', 'Ketik kode ini di perangkat mana pun untuk lanjut dari sini. Berlaku 90 hari. Siapa pun yang punya kodenya bisa memuat game ini.')}</span>
+            </>
+          ) : (
+            <>
+              <span className="small muted">{tx('A short code needs a connection. This long one works without it. Copy it and keep it somewhere safe.', 'Kode pendek butuh koneksi. Kode panjang ini bisa tanpa koneksi. Salin dan simpan di tempat aman.')}</span>
+              <textarea className="text-input" readOnly rows={3} value={code} onFocus={(e) => e.currentTarget.select()} />
+            </>
+          )}
           <Button variant="secondary" onClick={() => { void navigator.clipboard?.writeText(code); setMessage(COPIED); }}>{tx('Copy', 'Salin')}</Button>
         </div>
       )}
       <div className="stack" style={{ gap: 'var(--space-1)' }}>
         <span className="small muted">{tx('Load a save code. It replaces your current game.', 'Muat kode simpanan. Ini menggantikan game yang sekarang.')}</span>
-        <textarea className="text-input" rows={2} value={pasted} onChange={(e) => setPasted(e.target.value)} placeholder={tx('Paste a code that starts with CT1.', 'Tempel kode yang diawali CT1.')} />
-        <div><Button variant="secondary" disabled={!pasted.trim()} onClick={load}>{tx('Load code', 'Muat kode')}</Button></div>
+        <textarea className="text-input" rows={2} value={pasted} onChange={(e) => setPasted(e.target.value)} placeholder={tx('Your 8-character code', 'Kode 8 karaktermu')} autoCapitalize="characters" autoComplete="off" spellCheck={false} />
+        <div><Button variant="secondary" disabled={!pasted.trim() || busy} onClick={() => void load()}>{tx('Load code', 'Muat kode')}</Button></div>
       </div>
+      {busy && <p className="small muted">{tx('One moment…', 'Sebentar…')}</p>}
       {message && <p className={message === COPIED ? 'small' : 'inline-error'}>{message}</p>}
     </section>
 

@@ -88,7 +88,7 @@
 .st-post__av { width: 26px; height: 26px; border-radius: 50%; overflow: hidden; background: var(--surface2); image-rendering: pixelated; }
 .st-post__time { color: var(--mu); }
 .st-post__pic { position: relative; aspect-ratio: 1; border-radius: 12px; overflow: hidden; background: var(--story-night-2); }
-.st-post__pic img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 55% 70%; image-rendering: pixelated; scale: 1.6; filter: saturate(1.2) contrast(1.05); }
+.st-post__pic img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 12%; image-rendering: pixelated; scale: 1.3; transform-origin: 50% 12%; filter: saturate(1.2) contrast(1.05); }
 .st-post__blank { position: absolute; inset: 0; background: radial-gradient(circle at 60% 60%, var(--story-party-b), var(--story-night-2) 70%); }
 .st-post__splash { position: absolute; left: 10px; bottom: 10px; padding: 4px 8px; border-radius: 6px; font: 400 11px/1 var(--fd); letter-spacing: .1em; background: var(--story-white); color: var(--story-ink); rotate: -6deg; animation: st-pop .4s .6s cubic-bezier(.2,1.6,.4,1) both; }
 .st-post__cap { font: 400 14px/1.3 var(--fb); } .st-post__cap b { font-weight: 700; }
@@ -161,5 +161,5 @@
   .st-hearts { bottom: 120px; }
   .st-phone { top: 34%; height: 54vh; border-radius: 18px; padding: 6px; }
   .st-phone__screen { border-radius: 13px; } .st-post__head { font-size: 9px; } .st-post__av { width: 16px; height: 16px; }
-  .st-post { gap: 4px; padding: 8px; } .st-post__pic { aspect-ratio: 4 / 3; } .st-post__cap { font-size: 11px; } .st-post__row { font-size: 10px; }
+  .st-post { gap: 3px; padding: 5px 8px; } .st-post__pic { aspect-ratio: 16 / 10; } .st-post__cap { font-size: 11px; } .st-post__row { font-size: 10px; }
 }

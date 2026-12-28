@@ -101,3 +101,7 @@ html[data-motion='reduced'] .sx .typing i { animation: none; opacity: .6; }
 /* v0.9 (ADR-104): Indonesian lines are longer: a row's second line may wrap once instead of being cut off. */
 .fz-row__text > span { white-space: normal; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
 @container app (max-width: 420px) { .fz-head h2 { font-size: 15px; } }
+/* ADR-105: your post's likes go up while you watch, the same number as on the Studio's phone. */
+.fz-like__up { display: inline-block; animation: fz-like-up .3s ease-out; }
+@keyframes fz-like-up { 0% { transform: translateY(5px); color: var(--color-action); } 60% { color: var(--color-action); } }
+html:is([data-motion='off'], [data-motion='reduced']) .fz-like__up { animation: none; }

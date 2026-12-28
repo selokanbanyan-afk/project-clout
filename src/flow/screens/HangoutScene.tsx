@@ -2,7 +2,7 @@
 // HANGOUT SCENE (M11 S4; the spot's own scene since M12-2): the result
 // of a hangout or a date: the player and the other person at the spot,
 // drawn by the scene engine with its people about. A date with the
-// partner ends with a choice: Kiss, Hug or Say goodnight. Kissing is
+// partner ends with a choice, after the talk: Kiss, Hug or Say goodbye. Kissing is
 // the most the game shows: both characters' kiss face, close together,
 // a heart, and a fade. (Two-person hug and kiss poses are on the
 // missing-assets list.)
@@ -20,7 +20,7 @@ import { useMemo } from 'react';
 import { useGameState } from '../../app/useGameState';
 import { PersonPic } from '../../character/PersonPic';
 import { Stat } from '../../components/Bits';
-import { Icon } from '../../components/Icon';
+import { DAY_SLOTS } from '../../config/gameConfig';
 import { BOND_LEVELS } from '../../config/socialConfig';
 import { LANDING_STAGE, LOW_LOVE_STAGE, REACTIONS, replyTo, findMoment, landing } from '../../data/hangoutMoments';
 import { findCreator } from '../../data/creators';
@@ -46,6 +46,8 @@ export function HangoutScene({ scene }: { scene: Scene }) {
   const picked = event && scene.pick !== undefined ? event.choices[scene.pick] : undefined;
   const beats: StageBeat[] = useMemo(() => {
     // v0.9: the moment. They say their line after the hellos; once the player reacts, both do.
+    // A date's ending comes after the talk, and then plays its own beats.
+    if (scene.ending) return stage.beats;
     if (event && picked) {
       const how = landing(event, picked.react, scene.with);
       return [
@@ -57,13 +59,15 @@ export function HangoutScene({ scene }: { scene: Scene }) {
     if (event) return [...stage.beats, { at: stage.beats[stage.beats.length - 1].at, them: event.them, me: ['weight_shift', event.low ? 'calm' : 'happy'], look: true }];
     const hold = moment === 'hangout' ? SPOT_HOLD[scene.spot] : undefined;
     return hold ? [...stage.beats, { at: stage.beats[stage.beats.length - 1].at, them: hold }] : stage.beats;
-  }, [stage, moment, scene.spot, scene.with, event, picked]);
+  }, [stage, moment, scene.spot, scene.with, scene.ending, event, picked]);
   const who = findCreator(scene.with)?.handle ?? scene.with;
+  const slot = scene.slot ?? Math.max(0, state.day.slotIndex - 1);
+  const late = slot >= DAY_SLOTS.indexOf('Evening');
   return (
     <div className="hbox">
       <div className={`hscene hscene--${moment}`}>
         {/* The slot the hangout happened in (v0.8): by the time the result shows, the day has moved on. */}
-        <DuoScene who={scene.with} scene={spot?.scene ?? 'park'} slot={scene.slot ?? Math.max(0, state.day.slotIndex - 1)} night={spot?.night} beats={beats} apart={stage.apart} walkIn={stage.walkIn} label={`${spot?.name ?? tx('Hangout', 'Nongkrong')}: ${tx('you and', 'kamu dan')} ${who}`}>
+        <DuoScene who={scene.with} scene={spot?.scene ?? 'park'} slot={slot} night={spot?.night} beats={beats} apart={stage.apart} walkIn={stage.walkIn} label={`${spot?.name ?? tx('Hangout', 'Nongkrong')}: ${tx('you and', 'kamu dan')} ${who}`}>
           {scene.ending === 'kiss' && <span className="hscene__heart" aria-hidden="true">♥</span>}
         </DuoScene>
       </div>
@@ -74,20 +78,19 @@ export function HangoutScene({ scene }: { scene: Scene }) {
             <div className="hmoment__picks" role="group" aria-label={tx('How you react', 'Reaksimu')}>
               {event.choices.map((choice, i) => (
                 <button key={choice.react} type="button" className="hmoment__pick" onClick={() => reactToMoment(i)}>
-                  <Icon name={REACTIONS[choice.react].icon} size={32} />
-                  <strong>{REACTIONS[choice.react].name}</strong>
-                  <span>{choice.label}</span>
+                  {/* Only the answer: naming the reaction would give away how it lands (ADR-105). */}
+                  <strong>{choice.label}</strong>
                 </button>
               ))}
             </div>
           )}
         </div>
       )}
-      {scene.endings && !scene.ending && (
+      {scene.endings && !scene.ending && (!event || picked) && (
         <div className="hscene__endings" role="group" aria-label={tx('How the date ends', 'Akhir kencan')}>
-          <button type="button" className="btn btn--primary" onClick={() => chooseDateEnding('kiss')}>{tx('Kiss', 'Cium')}</button>
+          <button type="button" className="btn" onClick={() => chooseDateEnding('kiss')}>{tx('Kiss', 'Cium')}</button>
           <button type="button" className="btn" onClick={() => chooseDateEnding('hug')}>{tx('Hug', 'Peluk')}</button>
-          <button type="button" className="btn" onClick={() => chooseDateEnding('goodnight')}>{tx('Say goodnight', 'Ucapkan selamat malam')}</button>
+          <button type="button" className="btn" onClick={() => chooseDateEnding('goodnight')}>{late ? tx('Say goodnight', 'Ucapkan selamat malam') : tx('Say goodbye', 'Pamit')}</button>
         </div>
       )}
     </div>

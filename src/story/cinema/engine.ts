@@ -50,10 +50,16 @@ export type LayerDef = {
   make?: { key: string; draw: () => Promise<HTMLCanvasElement | null> };
   /** `src` only stands in for the made picture with this key: not loaded or drawn once that one is there. */
   spare?: string;
+  /** The picture goes on past both its sides, turned round, for screens wider than it is (ADR-105). */
+  mirror?: boolean;
   /** Live drawing in the layer's own coordinates. */
   draw?: (ctx: Ctx, env: Env) => void;
 };
-export type SetDef = { id: string; w: number; h: number; bg: string; ref: Cam; layers: LayerDef[] };
+export type SetDef = { id: string; w: number; h: number; bg: string; ref: Cam; layers: LayerDef[];
+  /** The picture fills exactly w × h: the camera (and its shake) stops at the edges, so no screen shape ever sees past them (ADR-105). */
+  walls?: boolean };
+/** Where a view's edge may be, so that all of it is inside the picture. A picture smaller than the view: left as it was. */
+export const inside = (edge: number, view: number, size: number): number => (view > size ? edge : Math.min(size - view, Math.max(0, edge)));
 export type Shot = {
   id: string;
   at: number; dur: number;
@@ -310,6 +316,11 @@ export class Stage {
       if (age < len) { const a = shot.shake * (1 - age / len); sx = Math.round(Math.sin(T * 0.091) * a); sy = Math.round(Math.cos(T * 0.137) * a * 0.6); }
     }
 
+    if (set.walls) {
+      const left = cam.x - vw / 2 - sx, top = cam.y - vh * this.aim - sy;
+      cam.x += inside(left, vw, set.w) - left; cam.y += inside(top, vh, set.h) - top;
+    }
+
     // Everything lands on whole screen pixels, so the art stays crisp while the camera glides.
     const snap = (v: number) => Math.round(v * px) / px;
     const wx = snap(cam.x - vw / 2) - sx, wy = snap(cam.y - vh * this.aim) - sy, ox = Math.floor(wx), oy = Math.floor(wy);
@@ -321,7 +332,10 @@ export class Stage {
       target.setTransform(px, 0, 0, px, Math.round(-lx * px), Math.round(-ly * px));
       const made = layer.make && this.made.get(layer.make.key), img = layer.src && !(layer.spare && this.made.has(layer.spare)) ? this.images.get(layer.src) : undefined;
       if (made) target.drawImage(made, 0, 0);
-      else if (img?.complete && img.naturalWidth) target.drawImage(img, 0, 0);
+      else if (img?.complete && img.naturalWidth) {
+        target.drawImage(img, 0, 0);
+        if (layer.mirror) for (const x of [0, img.naturalWidth * 2]) { target.save(); target.translate(x, 0); target.scale(-1, 1); target.drawImage(img, 0, 0); target.restore(); }
+      }
       layer.draw?.(target, env);
     }
     target.setTransform(px, 0, 0, px, 0, 0);

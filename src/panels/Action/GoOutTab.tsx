@@ -13,6 +13,8 @@ import { findLocation } from '../../data/locations';
 import { findPerson } from '../../data/people';
 import { locationScene } from '../../data/sceneMap';
 import { goOut, outingsNow } from '../../game/outings';
+import { placeUnlocked } from '../../game/places';
+import { Icon } from '../../components/Icon';
 import './GoOutTab.css';
 import { tx } from '../../text/language';
 
@@ -23,7 +25,7 @@ export function GoOutTab({ onCommitted }: { onCommitted: () => void }) {
     <div className="outs" data-tut="out.list">
       {[...outingsNow(state)].sort((a, b) => Number(Boolean(a.locked)) - Number(Boolean(b.locked))).map(({ def, known, locked }) => {
         const who = known ? findPerson(def.who)?.name ?? '' : tx('Someone', 'Seseorang');
-        const place = findLocation(def.at).name;
+        const place = findLocation(def.at).name, opens = !placeUnlocked(state, def.at) && findLocation(def.at).opens?.some((k) => k.how === 'meet');
         return (
           <button key={def.id} type="button" data-tut={known ? 'out.known' : 'out.stranger'} className={`out-card lockable ${known ? '' : 'is-stranger'}`} disabled={Boolean(locked)} onClick={() => { onCommitted(); goOut(def.id); }} title={locked ?? `${place}: ${who}`}>
             <PlacePic scene={locationScene(def.at)} night={state.day.slotIndex >= 3} />
@@ -31,6 +33,7 @@ export function GoOutTab({ onCommitted }: { onCommitted: () => void }) {
             <span className="out-card__text">
               <strong>{place}</strong>
               <span><b>{who}</b> · {def.see}</span>
+              {opens && <span className="out-card__new"><Icon name="camera" size={16} /> {tx('Opens this place for filming', 'Membuka tempat ini untuk rekam')}</span>}
             </span>
             <span className="out-card__slot"><Stat icon="slot" value={1} label="Slot" /></span>
             {locked && <LockOverlay why={locked} />}

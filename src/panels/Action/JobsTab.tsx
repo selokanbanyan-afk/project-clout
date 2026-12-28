@@ -53,7 +53,6 @@ export function JobsTab({ onCommitted }: { onCommitted: () => void }) {
             <strong>{jobTitle(job.id, tier)}</strong>
             <span className="job-card__meta">
               <Stat icon="slot" value={job.slots} label={tx('Slots', 'Slot')} tone="muted" />
-              {job.fans ? <Stat icon="fan" value={`+${job.fans}`} label={tx('Fans', 'Fans')} tone="good" /> : null}
             </span>
             {locked && <LockOverlay why={locked} />}
           </button>
@@ -88,7 +87,6 @@ function JobDetail({ job, onBack, onCommitted }: { job: JobDef; onBack: () => vo
         <h3>{jobTitle(job.id, tier)}</h3>
         <span className="job-card__meta">
           <Stat icon="slot" value={job.slots} label={tx('Slots', 'Slot')} />
-          {job.fans ? <Stat icon="fan" value={`+${job.fans}`} label={tx('Fans', 'Fans')} tone="good" /> : null}
           {job.niche && <Chip>{nicheLabel(job.niche)}</Chip>}
           {job.postsWork && <Chip>{tx('Makes a #work post', 'Jadi post #work')}</Chip>}
         </span>

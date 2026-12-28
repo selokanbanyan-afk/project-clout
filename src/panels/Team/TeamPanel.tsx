@@ -21,7 +21,7 @@ import { useFirstTime } from '../../components/FirstTime';
 import { Modal } from '../../components/Modal';
 import { ROLE_MIN_STAFF_TIER, STAFF_TIER_OPENS } from '../../config/economyConfig';
 import { ROLES, type StaffMember, type TeamRole } from '../../data/team';
-import { hiringFee, staffEffectText, staffEffectValue, staffWage } from '../../game/staff';
+import { hiringFee, managerKnows, staffEffectText, staffEffectValue, staffWage } from '../../game/staff';
 import { candidatesFor, hire, letGo, openStaffTier } from '../../game/team';
 import { askConfirm } from '../../components/ConfirmDialog';
 import { formatMoney } from '../../utils/format';
@@ -171,6 +171,8 @@ function PersonCard({ person, onOpen, action, showRole = false }: { person: Pers
           <Stat icon={EFFECT_ICON[person.role]} value={staffEffectValue(person)} label={staffEffectText(person)} tone="good" />
           {!action && <Stat icon="money" value={`${formatMoney(staffWage(person))}${tx('/wk', '/mgg')}`} label={tx('Weekly wage', 'Gaji per minggu')} />}
         </span>
+        {/* ADR-105: what a Manager shows you in the post settings. */}
+        {person.role === 'Manager' && <span className="team-card__knows">{managerKnows(person)}</span>}
       </button>
       {action}
     </article>

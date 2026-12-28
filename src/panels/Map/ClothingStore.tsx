@@ -7,15 +7,16 @@
 // a lock. ★ marks a piece that rides today's trend. Mega Sale Day takes
 // 30% off. Pictures: public/shops/clothes (data/shopPictures.js).
 
+import { activeTrends } from '../../game/trendsNow';
 import { tx } from '../../text/language';
 import { term } from '../../text/terms';
 import { useMemo, useState } from 'react';
 import { useGameState } from '../../app/useGameState';
 import { ItemPic, bodyFor } from '../../character/ItemPic';
 import { Icon } from '../../components/Icon';
-import { ACCESSORY_PARTS, CLOTHING, GRADES, PART_NAMES, WARDROBE_SLOTS, fitsBody, inStock, wearKey, type ClothingItem } from '../../data/clothing';
+import { ACCESSORY_PARTS, CLOTHING, GRADES, PART_NAMES, WARDROBE_SLOTS, fitsBody, inStock, putOn, wearKey, type ClothingItem } from '../../data/clothing';
 import { SHOP_PICTURES } from '../../data/shopPictures.js';
-import { hasReachedTier, itemRidesTrend } from '../../game/selectors';
+import { hasReachedTier, trendOfItem } from '../../game/selectors';
 import { buyClothing, storePrice } from '../../game/shopping';
 import { equip } from '../../game/style';
 import { SaleNote } from './SaleNote';
@@ -48,7 +49,7 @@ export function ClothingStore({ onBack }: { onBack: () => void }) {
   const locked = (c: ClothingItem) => !hasReachedTier(state.player, GRADES.find((g) => g.grade === c.grade)!.minTier);
   const stocked = (c: ClothingItem) => inStock(c, day);
   const isNew = (c: ClothingItem) => c.grade === 'Trendy' && !c.brandId && stocked(c);
-  const hot = (c: ClothingItem) => itemRidesTrend(state, c);
+  const hot = (c: ClothingItem) => Boolean(trendOfItem(state, c));
   const price = (c: ClothingItem) => storePrice(state, 'clothing', c.price);
   const own = (c: ClothingItem) => owned.includes(c.id);
 
@@ -62,9 +63,7 @@ export function ClothingStore({ onBack }: { onBack: () => void }) {
   /** Try a piece on, or take it off if it's already on. */
   const tryPiece = (c: ClothingItem) => {
     const key = wearKey(c);
-    const next = { ...worn };
-    if (next[key] === c.id) delete next[key];
-    else next[key] = c.id;
+    const next = putOn(worn, key, worn[key] === c.id ? null : c.id);
     setTryOn(JSON.stringify(next) === JSON.stringify(state.wardrobe.equipped) ? null : next);
   };
 
@@ -72,9 +71,9 @@ export function ClothingStore({ onBack }: { onBack: () => void }) {
   const wear = () => {
     if (!tryOn) return;
     for (const c of toBuy) buyClothing(c.id);
-    for (const key of new Set([...Object.keys(state.wardrobe.equipped), ...Object.keys(tryOn)])) {
-      if (state.wardrobe.equipped[key] !== tryOn[key]) equip(key, tryOn[key] ?? null);
-    }
+    // First what comes off, then what goes on (a dress and a top take each other off).
+    for (const key of Object.keys(state.wardrobe.equipped)) if (!tryOn[key]) equip(key, null);
+    for (const [key, id] of Object.entries(tryOn)) if (id && state.wardrobe.equipped[key] !== id) equip(key, id);
     setTryOn(null);
   };
 
@@ -94,7 +93,7 @@ export function ClothingStore({ onBack }: { onBack: () => void }) {
     <>
       <ShopHeader title={tx('Clothing Stores', 'Toko baju')} onBack={onBack}>
         <SaleNote store="clothing" />
-        {state.trend.tag && <Glass icon="star">{tx('Trending', 'Lagi tren')} <span className="cs-tag cs-hot">#{state.trend.tag}</span></Glass>}
+        {state.trend.tag && <Glass icon="star">{tx('Trending', 'Lagi tren')} <span className="cs-tag cs-hot">{activeTrends(state).map((t) => `#${t.tag}`).join(' ')}</span></Glass>}
       </ShopHeader>
       <div className="cs-main">
         <div className="cs-win cs-left" data-tut="store.look">
@@ -161,7 +160,7 @@ export function ClothingStore({ onBack }: { onBack: () => void }) {
                         {locked(c) && !own(c) && <span className="cs-lkb"><Icon name="lock" size={15} /></span>}
                       </div>
                       <div className="cs-nm">{c.name}</div>
-                      <div className={`cs-stl ${hot(c) ? 'cs-hot' : ''}`}>#{hot(c) ? state.trend.tag : term(c.style.toLowerCase())}</div>
+                      <div className={`cs-stl ${hot(c) ? 'cs-hot' : ''}`}>#{hot(c) ? trendOfItem(state, c) : term(c.style.toLowerCase())}</div>
                       <div className="cs-ft">
                         {own(c) ? <span className="cs-pr"><Icon name="check" size={13} />{tx('Owned', 'Ada')}</span> : <Price n={price(c)} />}
                         <span className="cs-sp" />

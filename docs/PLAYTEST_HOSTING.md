@@ -1,7 +1,7 @@
 # Playtest build: hosting Clout Tycoon in the browser
 
 The playtest build is a copy of the game on the web, for the team and a few trusted testers.
-It is **not** a public release. It runs on **Cloudflare Workers** (static files only) as the Worker
+It is **not** a public release. It runs on **Cloudflare Workers** (static files and one small server file) as the Worker
 `project-clout-playtest`, at **https://project-clout-playtest.selokanbanyan.workers.dev**, and is meant to sit
 behind **Cloudflare Access**: only email addresses on your list can open it (they type their email and
 get a one-time code).
@@ -18,12 +18,18 @@ your Mac ──push──► GitHub: version branch (e.g. v0.8-scenes-and-captur
                      https://project-clout-playtest.selokanbanyan.workers.dev  (behind Cloudflare Access)
 ```
 
-- The game is a static site: Vite builds it into `dist/` (HTML, JS, CSS, pictures, the scene engine).
-  There is no server, no database and no secret key anywhere in the project.
+- The game itself is a static site: Vite builds it into `dist/` (HTML, JS, CSS, pictures, the scene engine).
+  There is no secret key anywhere in the project.
+- `server/worker.js` is the only server code (ADR-105). It keeps the saves behind the short save codes at
+  `/api/save`: one small storage box (a Durable Object) per code, deleted 90 days after it was made or last
+  loaded. It stores no email, name or address, and allows 10 requests a minute for each visitor. The first
+  deploy creates the storage by itself (`migrations` in `wrangler.jsonc`); nothing to set up in the dashboard.
+  `npm run dev` has its own small version that forgets the codes when it stops.
 - `wrangler.jsonc` tells Cloudflare to upload `dist/` as the Worker's static files. Its `name` must match
   the Worker in the dashboard.
 - Saves stay in each tester's own browser (`localStorage`), per browser and per address. A refresh keeps
-  the game; clearing the browser's site data deletes it. Testers can copy a save code in Settings.
+  the game; clearing the browser's site data deletes it. Testers can make an 8-character save code
+  in Settings. Saves are not tied to an internet (IP) address.
 - `public/_headers` keeps the build out of search engines and hardens a few browser settings.
   `public/robots.txt` says the same to crawlers. `.nvmrc` asks the builder for Node 22 (Vite 8 needs 20.19+).
 
@@ -67,7 +73,7 @@ earlier build: Worker → **Deployments** → pick one → **Rollback**.
 ## What testers should know (limitations)
 
 - Saves live in the browser they played in: another browser, device or private window starts empty.
-  Use **Settings → Copy save code** to move a game.
+  Use **Settings → Saves → Make a save code** to move a game. Whoever has the code can load that game.
 - **Settings → Prototype tools** (add money, jump days…) are visible: they are test tools, not cheats to report.
 - The first load is about 650 KB of compressed code plus the pictures of the chosen theme and scenes; later visits come from the browser cache.
 - Tested in Chromium at 1280×720, 390×844 (phone) and 844×390 (phone sideways). Safari and Firefox

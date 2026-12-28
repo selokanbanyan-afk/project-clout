@@ -43,12 +43,12 @@ export function PostPreview({ content, options, match }: Props) {
           <span className="preview__pose">{pose}</span>
         </span>
         <span className={`preview__trend ${match.rides ? 'is-match' : ''}`} title={match.rides ? tx('Matches the trend', 'Cocok dengan tren') : tx('Not on trend', 'Tidak ikut tren')}>
-          #{state.trend.tag} {match.rides ? '✓' : '✗'}
+          #{match.tag} {match.rides ? '✓' : '✗'}
         </span>
       </div>
       <figcaption className="preview__caption">
         <strong>{state.player.handle}</strong> {caption}
-        {match.rides && <span className="post__tag"> #{state.trend.tag}</span>}
+        {match.rides && <span className="post__tag"> #{match.tag}</span>}
         {offer && <span className="post__tag"> #ad</span>}
       </figcaption>
     </figure>

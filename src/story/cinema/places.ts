@@ -86,7 +86,7 @@ function drawYachtLife(ctx: Ctx, e: Env): void {
 
 const offshore = bay(1200, 310, 198, 3, 0.3);
 export const SEA: SetDef = {
-  id: 'sea', w: 1200, h: 310, bg: '#0e0d2a', ref: { x: 600, y: 155 },
+  id: 'sea', w: 1200, h: 310, bg: '#0e0d2a', ref: { x: 600, y: 155 }, walls: true,
   layers: [
     { id: 'sky', p: 0.05, src: art('sea', 'sky'), spare: offshore.make!.key },
     { id: 'shore', p: 0.3, src: art('sea', 'shore'), spare: offshore.make!.key },
@@ -100,8 +100,8 @@ export const SEA: SetDef = {
 export const WATERLINE = 900;
 /** The surface, drawn over whatever is at the waterline: a lit edge that moves, then dark water. */
 function drawSurface(ctx: Ctx, e: Env): void {
-  ctx.fillStyle = '#0b1236'; ctx.fillRect(0, WATERLINE, 480, 100);
-  for (let x = 0; x < 480; x++) {
+  ctx.fillStyle = '#0b1236'; ctx.fillRect(-480, WATERLINE, 1440, 100);
+  for (let x = -480; x < 960; x++) {
     const y = WATERLINE + Math.round(Math.sin(x * 0.09 + e.S * 2.2) * 1.5);
     ctx.fillStyle = '#3a4c96'; ctx.fillRect(x, y, 1, 3);
     ctx.fillStyle = '#7f8fd8'; if (hash(x, Math.floor(e.T / 200)) < 0.4) ctx.fillRect(x, y, 1, 1);
@@ -118,8 +118,8 @@ export function makeFall(): { set: SetDef; front: LayerDef } {
     set: {
       id: 'fall', w: 480, h: 1000, bg: '#0e0d2a', ref: { x: 240, y: 500 },
       layers: [
-        { id: 'sky', p: 0.6, src: art('hull', 'sky') },
-        { id: 'side', p: 1, src: art('hull', 'side') },
+        { id: 'sky', p: 0.6, src: art('hull', 'sky'), mirror: true },
+        { id: 'side', p: 1, src: art('hull', 'side'), mirror: true },
         front,
         { id: 'surface', p: 1, draw: drawSurface },
       ],
@@ -146,9 +146,9 @@ export function makeUnder(): { set: SetDef; front: LayerDef } {
     set: {
       id: 'under', w: 600, h: 400, bg: '#031828', ref: { x: 300, y: 200 },
       layers: [
-        { id: 'water', p: 0.3, src: art('under', 'water') },
+        { id: 'water', p: 0.3, src: art('under', 'water'), mirror: true },
         { id: 'rays', p: 0.5, draw: rays },
-        { id: 'deep', p: 0.7, src: art('under', 'deep') },
+        { id: 'deep', p: 0.7, src: art('under', 'deep'), mirror: true },
         front,
       ],
     },
@@ -181,7 +181,7 @@ const morning = harbour(900, 0), night = harbour(1000, 3);
 
 // ── DAWN: the harbour at sunrise ──
 export const DAWN: SetDef = {
-  id: 'dawn', w: 900, h: 310, bg: '#241c44', ref: { x: 450, y: 155 },
+  id: 'dawn', w: 900, h: 310, bg: '#241c44', ref: { x: 450, y: 155 }, walls: true,
   layers: [
     { id: 'sky', p: 0.05, src: art('dawn', 'sky'), spare: morning.make!.key },
     { id: 'city', p: 0.3, src: art('dawn', 'city'), spare: morning.make!.key },
@@ -217,7 +217,7 @@ export function makeDock(): { set: SetDef; people: LayerDef } {
   return {
     people,
     set: {
-      id: 'dock', w: 1000, h: 310, bg: '#0e0d2a', ref: { x: 500, y: 155 },
+      id: 'dock', w: 1000, h: 310, bg: '#0e0d2a', ref: { x: 500, y: 155 }, walls: true,
       layers: [
         { id: 'sky', p: 0.05, src: art('dock', 'sky'), spare: night.make!.key },
         { id: 'city', p: 0.3, src: art('dock', 'city'), spare: night.make!.key },

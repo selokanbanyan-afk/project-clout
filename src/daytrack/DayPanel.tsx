@@ -19,6 +19,7 @@
 // Presentation only: every button calls the command the day track called.
 // ─────────────────────────────────────────────────────────────
 
+import { activeTrends } from '../game/trendsNow';
 import { useGameState } from '../app/useGameState';
 import { Button } from '../components/Button';
 import { askConfirm } from '../components/ConfirmDialog';
@@ -226,9 +227,9 @@ export function DayPanel({ onNextAction, onOpen }: { onNextAction: () => void; o
               <Button onClick={goToSleep} sub={tx(`End day ${player.day} · see how it went`, `Akhiri hari ${player.day} · lihat rekapnya`)}>{tx('Sleep', 'Tidur')}</Button>
             ) : nightModeration ? (
               <>
-                <Button tut="day.moderate" onClick={commentsToModerate(state).length ? moderateManually : moderateAutomatically} sub={tx('Night slot · cools Heat', 'Slot malam · Heat turun')}>{tx('Moderate comments', 'Moderasi komentar')}</Button>
+                <Button tut="day.moderate" onClick={commentsToModerate(state).length ? moderateManually : moderateAutomatically} sub={tx('Night slot', 'Slot malam')}>{tx('Moderate comments', 'Moderasi komentar')}</Button>
                 <span className="sec2"><Button variant="secondary" onClick={moderateAutomatically} sub={tx('Reduced rewards', 'Hasil berkurang')}>{tx('Auto-moderate', 'Moderasi otomatis')}</Button></span>
-                <span className="row2"><Button variant="tertiary" onClick={skipTonightsModeration} title={tx('Frees your Night slot. Risk: something may go wrong overnight and cost you money or fans.', 'Slot Malam jadi bebas. Risikonya: bisa ada kejadian yang bikin kamu rugi uang atau fans.')}>{tx('Skip tonight', 'Lewati malam ini')}</Button>{(tonight.favour.ready || state.tutorial.step === 'done') && <Button variant="tertiary" disabled={!tonight.favour.ready} onClick={() => setAsking(true)} title={tonight.favour.why ?? tx('Frees your Night slot. They won\'t do it as well as you.', 'Slot Malam-mu jadi bebas. Hasilnya tidak sebagus kamu.')}>{tonight.favour.ready ? tx(`Ask ${tonight.name}`, `Minta ${tonight.name}`) : <><Icon name="lock" size={16} /> {tonight.name} · {tonight.favour.why}</>}</Button>}</span>
+                <span className="row2"><Button variant="tertiary" onClick={skipTonightsModeration} title={tx('Frees your Night slot.', 'Slot Malam jadi bebas.')}>{tx('Skip tonight', 'Lewati malam ini')}</Button>{(tonight.favour.ready || state.tutorial.step === 'done') && <Button variant="tertiary" disabled={!tonight.favour.ready} onClick={() => setAsking(true)} title={tonight.favour.why ?? tx('Frees your Night slot.', 'Slot Malam-mu jadi bebas.')}>{tonight.favour.ready ? tx(`Ask ${tonight.name}`, `Minta ${tonight.name}`) : <><Icon name="lock" size={16} /> {tonight.name} · {tonight.favour.why}</>}</Button>}</span>
               </>
             ) : (
               <>
@@ -297,7 +298,7 @@ export function DayPanel({ onNextAction, onOpen }: { onNextAction: () => void; o
           </Note>
         )}
         {!news || (newsUp && trend.dayOfTrend === 1) ? null : trend.tag ? (
-          <Note late={late} index={n++} icon="trend" cap={tx('Trending today', 'Tren hari ini')} title={`#${trend.tag}${trend.dayOfTrend > 1 ? ` · ${tx('day', 'hari')} ${trend.dayOfTrend}` : ''}`} onClick={() => onOpen({ id: 'action', tab: 'content' })}>
+          <Note late={late} index={n++} icon="trend" cap={tx('Trending today', 'Tren hari ini')} title={`${activeTrends(state).map((t) => `#${t.tag}`).join(' ')}${trend.dayOfTrend > 1 ? ` · ${tx('day', 'hari')} ${trend.dayOfTrend}` : ''}`} onClick={() => onOpen({ id: 'action', tab: 'content' })}>
             <span className="mu">{trendLine(state)}{trend.next ? tx(` · then #${trend.next}, day ${comingTrendDay(state)}`, ` · lalu #${trend.next}, hari ${comingTrendDay(state)}`) : ''}</span>
           </Note>
         ) : (

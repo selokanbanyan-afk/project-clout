@@ -29,7 +29,11 @@ The look is **Netspace Smooth** (ADR-048): `src/styles/netspace.css`, loaded las
 
 ## Rewards and actions
 
-- Content shows ESTIMATES only (`game/performance.ts`); results are rolled. Jobs show FIXED pay.
+- Content shows ESTIMATES only (`game/performance.ts`); results are rolled. Jobs show FIXED pay. Which estimates show depends on the Manager: only likes without one (`MANAGER_ESTIMATES`, `estimatesSeen`). Never show an outcome hint outside `estimatesSeen` (ADR-105).
+- Likes after a post climb in the save itself (`game/likes.ts`): every screen reads `post.likes`, never its own animation. They bring a few followers, capped (`LIKES_PER_FOLLOWER`, `LIKES_FOLLOW_CAP`).
+- Filming places open one by one (`opens` in `data/locations.ts`, `game/places.ts`); home and the park are free. Anything that picks a place for the player uses `openPlaces` or `placeOpen`.
+- Several trends can run for a player with a good Manager: read them with `activeTrends`, not `state.trend`. A post rides its best match only.
+- Put clothes on with `putOn` (`data/clothing.ts`): a dress takes the place of top and bottom.
 - The composer has two steps: type (row click = customise; Auto-post on the right) → customise, ending in one CREATE button. The Studio shows the post preview. v0.9: customise works like a camera app (`panels/Action/ShootTools.tsx`, `shoot.css`): a row of tools (Place, Pose, Face, Vibe, Outfit, and Topic, Sound, Offer or Niche when used; videos and collabs have one tool of their own instead of Pose and Face, e.g. Format or Stream: `data/contentMoves.ts`, ADR-096) opens one tray of pictures at a time, a meter shows the trend match, and the dice picks for you. No drop-downs or cycling words: new choices are pictures (`PlacePic` for places, `LookThumb` for the character; a new place needs its picture from `scripts/scene/gen_place_pics.cjs`). The expression is per post; the place gives three captions, one per tone, and picking one picks the tone (`data/captions.ts`, ADR-050). Trends are never a setting: `trendCompat` reads the outfit's styles (or topic), place and pose, and anything that fits today's trend shows its #tag. Trends run once a week for three days (`TREND_TIMING`, ADR-078), the first on Day 5; Days 1–2 show only Brian's tutorial (`FIRST_DAYS`, ADR-076).
 - Lists of actions show what can be done now first. Content of another niche is hidden (ADR-096). Any other locked action is never removed from its list: it stays, darkened, with a lock and its reason (`contentLock` in `game/selectors.ts`); if the player can sort it out now, tapping it goes there (ADR-079).
 - Auto-post picks a random place, look and tool each time, never something that raises Heat (`game/autoPost.ts`, ADR-096).
@@ -59,11 +63,11 @@ The look is **Netspace Smooth** (ADR-048): `src/styles/netspace.css`, loaded las
 
 ## Playtest build
 
-Testers play on Cloudflare (the Worker `project-clout-playtest`, static files from `wrangler.jsonc`) behind Cloudflare Access, built from the `playtest` branch (`docs/PLAYTEST_HOSTING.md`, ADR-060). Never put keys or private data in the project: everything in `public/` and `src/` ends up on the web. The developer tools always show there; never hide them on playtest (only a build with `VITE_PUBLIC_RELEASE=1` does, `app/devTools.ts`).
+Testers play on Cloudflare (the Worker `project-clout-playtest`, static files from `wrangler.jsonc`, plus `server/worker.js` for short save codes) behind Cloudflare Access, built from the `playtest` branch (`docs/PLAYTEST_HOSTING.md`, ADR-060). Never put keys or private data in the project: everything in `public/` and `src/` ends up on the web. The developer tools always show there; never hide them on playtest (only a build with `VITE_PUBLIC_RELEASE=1` does, `app/devTools.ts`).
 
 ## Stack
 
-React 19 + TypeScript + Vite. Plain CSS with design tokens. No router, no state library, no CSS framework, no Phaser (the character uses the package runtime on a canvas). Vitest for tests. Decisions are in `docs/ARCHITECTURE_DECISIONS.md` (ADR-001 to ADR-104).
+React 19 + TypeScript + Vite. Plain CSS with design tokens. No router, no state library, no CSS framework, no Phaser (the character uses the package runtime on a canvas). Vitest for tests. Decisions are in `docs/ARCHITECTURE_DECISIONS.md` (ADR-001 to ADR-105).
 
 ## Rules
 

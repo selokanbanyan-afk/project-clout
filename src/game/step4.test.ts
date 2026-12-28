@@ -14,7 +14,7 @@ import { goOut, outingsNow } from './outings';
 import { assessPost } from './performance';
 import { beatsRival, rivalMorning, rivalPlan, rivalTease } from './rivalMove';
 import { autosave, deserialize, loadSave, midActivity, resumeGame, serialize } from './save';
-import { chooseCliff, cliffsOpen, endSeries, newSeriesLock, partFor, partProblem, seriesLock, seriesPart, seriesReach } from './series';
+import { chooseCliff, cliffsOpen, endSeries, newSeriesLock, partFor, partProblem, seriesIdeas, seriesLock, seriesPart, seriesReach } from './series';
 import { bondScore } from './social';
 import { createDay, createInitialState, getState, updateState } from './store';
 import type { GameState } from './types';
@@ -155,7 +155,10 @@ describe('series', () => {
   });
   it('is told in three posts, and each pick decides what the next one needs', () => {
     const def = SERIES_LIST[0];
-    put(game(0)); startAction('photo', 'auto', { ...DEFAULT_OPTIONS, series: def.id });
+    const s0 = game(0);
+    // A story's place must be open before it can start there; a story at home always can.
+    expect(seriesIdeas(s0)[0].scene).toBe('home');
+    put({ ...s0, progress: { ...s0.progress, stats: { ...s0.progress.stats, [`u_${def.scene}`]: 1 } } }); startAction('photo', 'auto', { ...DEFAULT_OPTIONS, series: def.id, location: def.scene });
     const first = flowNow(); if (first.phase !== 'result') throw new Error();
     expect(first.result.series).toEqual({ id: def.id, part: 1 });
     expect(cliffsOpen(getState())).toHaveLength(2);

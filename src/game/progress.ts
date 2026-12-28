@@ -93,7 +93,7 @@ export function trackAction(state: GameState, info: ActionInfo): GameState {
   if (info.kind === 'moderation' && info.mode === 'manual') inc('mods');
   if (info.kind === 'special') inc('specials');
   if (info.kind === 'outing') inc('outings');
-  if (info.kind === 'hangout') { inc('hangouts'); if (info.options.date) inc('dates'); }
+  if (info.kind === 'hangout') { inc('hangouts'); if (info.options.date) inc('dates'); inc(`h_${info.actionId.replace('hangout-', '')}`); }
   const stats = { ...state.progress.stats };
   for (const [k, n] of Object.entries(add)) stats[k] = (stats[k] ?? 0) + n;
   return checkRequest(withProgress(state, { stats }), info);

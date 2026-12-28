@@ -4,7 +4,7 @@
 // ─────────────────────────────────────────────────────────────
 
 import { tx } from '../text/language';
-import { findClothing, fitsBody, wearKey } from '../data/clothing';
+import { findClothing, fitsBody, putOn, tidyOutfit, wearKey } from '../data/clothing';
 import { updateState } from './store';
 import { normalizeLook } from '../data/character';
 import type { Look } from './types';
@@ -17,10 +17,7 @@ export function equip(key: string, itemId: string | null): void {
   updateState((state) => {
     const item = itemId ? findClothing(itemId) : undefined;
     if (itemId && (!state.wardrobe.owned.includes(itemId) || !item || wearKey(item) !== key || !fitsBody(item, state.look.body))) return state;
-    const equipped = { ...state.wardrobe.equipped };
-    if (itemId) equipped[key] = itemId;
-    else delete equipped[key];
-    return { ...state, wardrobe: { ...state.wardrobe, equipped } };
+    return { ...state, wardrobe: { ...state.wardrobe, equipped: putOn(state.wardrobe.equipped, key, itemId) } };
   });
 }
 
@@ -46,6 +43,6 @@ export function saveOutfit(index: number): void {
 export function wearOutfit(index: number): void {
   updateState((state) => {
     const outfit = state.wardrobe.outfits[index];
-    return outfit ? { ...state, wardrobe: { ...state.wardrobe, equipped: { ...outfit } } } : state;
+    return outfit ? { ...state, wardrobe: { ...state.wardrobe, equipped: { ...tidyOutfit(outfit) } } } : state;
   });
 }

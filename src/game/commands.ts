@@ -45,6 +45,8 @@ import { HOMES, findHome } from '../data/homes';
 import { findNiche } from '../data/niches';
 import { findBoxTier } from '../data/van';
 import { bandwagonFor, measureEngagement, rollPost, rollSidePost, type HeatEntry, type PostMode } from './performance';
+import { climbLikes, tickLikes } from './likes';
+import { notePlacesState, placeLock } from './places';
 import { defaultRng, seededRng } from './rng';
 import { addToFeed, applyChange, makeComments, newId, queueEvent, sortQueue, sumChanges } from './helpers';
 import { bondAtLeast, castText, rivalPerson } from './social';
@@ -57,7 +59,7 @@ import { BOND_SET } from '../config/socialConfig';
 import { rivalFor, afterActionFeed, creatorPost, likeBacks, morningFeed } from './feed';
 import { serveOvernight } from './overnight';
 import { MISSED_OFFER, OFFER_RETURN_DAYS } from '../config/flauntConfig';
-import { book, bookCallbacks, capGain, chanceCheck, contentCheck, fadeTags, jobCheck, markShown, nightTrouble, outcomeChange, queueDueBooked, rememberTags, reputationNight, rollOutcome, scheduledFor, startMeltdownCap, statCheck } from './events';
+import { book, bookCallbacks, capGain, chanceCheck, contentCheck, fadeTags, jobCheck, markShown, nightTrouble, outcomeChange, queueDueBooked, rememberTags, reputationNight, rollOutcome, scheduledFor, startMeltdownCap, statCheck, type PostFacts } from './events';
 import {
   NIGHT_INDEX,
   calendar,
@@ -127,7 +129,9 @@ export function startAction(actionId: string, mode: ActionMode, options?: Compos
   if (!action || state.flow.phase !== 'idle' || action.def.slots > slotsLeft(state)) return;
   // Tier, reputation, niche and opened specials are checked here too, not only on screen.
   const blocked = actionBlockedReason(state, actionId);
-  if (blocked) { updateState((s) => ({ ...s, toast: blocked })); return; }
+  // ADR-105: a post is made at a place the player has opened.
+  const shut = action.kind === 'content' && options && action.def.options.includes('location') ? placeLock(state, options.location)?.why : undefined;
+  if (blocked ?? shut) { updateState((s) => ({ ...s, toast: blocked ?? shut! })); return; }
   if (mode === 'manual') {
     updateState((state) => ({ ...state, flow: { phase: 'minigame', actionId, options } }));
   } else {
@@ -442,7 +446,7 @@ function resolveAction(state: GameState, actionId: string, mode: ActionMode, opt
   next = rememberTags(next, tags);
 
   // Earlier posts today keep climbing (SD 2.3).
-  next = climbLikes(next, 0.5);
+  next = climbLikes(next);
   if (post) {
     next = addToFeed(next, [post]);
     if (action.kind === 'content') {
@@ -472,7 +476,7 @@ function resolveAction(state: GameState, actionId: string, mode: ActionMode, opt
   const tierReached = celebrated !== next ? getTier(celebrated.player) : undefined;
   next = celebrated;
 
-  next = afterActionCheck(next, heatBefore, action.kind === 'content' ? actionId : undefined, action.kind === 'job' ? actionId : undefined, bandwagonChance);
+  next = afterActionCheck(next, heatBefore, action.kind === 'content' ? actionId : undefined, action.kind === 'job' ? actionId : undefined, bandwagonChance, { slot: slotName, move: options.move, at: options.location });
 
   const result: ActionResult = {
     actionId,
@@ -500,27 +504,27 @@ function resolveAction(state: GameState, actionId: string, mode: ActionMode, opt
   return { ...next, flow: { phase: 'result', result } };
 }
 
-/** Raise today's posts' likes part of the way to their final count. */
-function climbLikes(state: GameState, share: number): GameState {
-  const feed = state.flaunt.feed.map((p) =>
-    p.author === 'player' && p.day === state.player.day && p.likesFinal && p.likes < p.likesFinal
-      ? { ...p, likes: share >= 1 ? p.likesFinal : Math.round(p.likes + (p.likesFinal - p.likes) * share) }
-      : p,
-  );
-  return { ...state, flaunt: { ...state.flaunt, feed } };
+/** The likes of today's posts climb one small step, with the followers they bring (game/likes.ts, app/LikesTicker.tsx). */
+/** Places just opened for filming stay open, and the player is told (ADR-105; app/PlacesWatch.tsx). */
+export function notePlaces(): void {
+  updateState((state) => notePlacesState(state));
+}
+
+export function likesTick(): void {
+  updateState((state) => (state.flow.phase === 'idle' ? tickLikes(state, defaultRng) : state));
 }
 
 // ── Event checks (SD 9.4) ─────────────────────────────────────
 
 /** After each action: due follow-ups, stat events, and the chance event on chance days (SD 9.4). */
-function afterActionCheck(state: GameState, _heatBefore: number, contentId?: string, jobId?: string, bandwagonChance = 0): GameState {
+function afterActionCheck(state: GameState, _heatBefore: number, contentId?: string, jobId?: string, bandwagonChance = 0, post?: PostFacts): GameState {
   let next = queueDueBooked(state);
   next = statCheck(next, defaultRng);
   // A shift or a post may bring one of its own cards (a job's, a content type's);
   // then the general chance roll waits for the next action.
   const queuedBefore = next.eventQueue.length;
   next = jobCheck(next, jobId, defaultRng);
-  next = contentCheck(next, contentId, defaultRng, bandwagonChance);
+  next = contentCheck(next, contentId, defaultRng, bandwagonChance, post);
   if (next.eventQueue.length > queuedBefore) return next;
   return chanceCheck(next, contentId, defaultRng);
 }
@@ -781,7 +785,7 @@ function endOfDay(state: GameState): GameState {
     const quiet = findHome(next.owned.homeId).perk;
     const cooling = HEAT_DAILY_COOLING + (quiet?.kind === 'quiet' ? quiet.value : 0) + traitValue('nightCooling', next.player.trait, 0);
     const player = applyChange(next.player, { heat: -cooling });
-    next = climbLikes({ ...next, player }, 1);
+    next = climbLikes({ ...next, player }, true);
     // Payday: staff grow a little each week, up to their potential.
     if (payday && next.owned.team.length) next = { ...next, owned: { ...next.owned, team: growStaff(next.owned.team) } };
     const likesToday = next.flaunt.feed.filter((p) => p.author === 'player' && p.day === next.player.day).reduce((s, p) => s + p.likes, 0);

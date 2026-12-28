@@ -154,7 +154,7 @@ export const TUTORIAL_STEPS: TutorialStep[] = [
     id: 'd1.night', day: 1, title: tx('Night', 'Malam'), done: 'moderated', pointer: ['day.moderate'],
     lines: [
       { text: tx('Before bed, answer your comments. If you leave them, something can go wrong overnight.', 'Sebelum tidur, balas komentarmu. Kalau dibiarin, bisa ada masalah semalaman.') },
-      { text: tx('Like fans, reply to critics to win some of them over, and block trolls and bots.', 'Kasih like ke fans, balas yang ngritik biar sebagian luluh, dan blokir troll sama bot.') },
+      { text: tx('Like fans, reply to every hater to win some of them over, and block only the bots.', 'Kasih like ke fans, balas semua hater biar sebagian luluh, dan blokir bot aja.') },
     ],
     tips: [{ at: 'day.moderate', text: tx('Tap Moderate to start. Automatic works too, but does less.', 'Ketuk Moderasi buat mulai. Otomatis juga bisa, tapi hasilnya lebih sedikit.') }],
   },
@@ -285,5 +285,5 @@ export const FIRST_POST_COMMENTS = [
 /** The day-2 gift (D2-2, decision 6): one Basic piece for each body, "from the thrift shop". PLACEHOLDER picks. */
 export const TUTORIAL_GIFT: Record<string, string> = { feminine: 'sundress', masculine: 'cardigan-vest', neutral: 'hoodie' };
 
-/** {yacht} by body (decision 7: "Yacht Kid" is a placeholder; the lead names it). */
-export const YACHT_NAME: Record<string, string> = { masculine: tx('Yacht Guy', 'Cowok Yacht'), feminine: tx('Yacht Girl', 'Cewek Yacht'), neutral: tx('Yacht Kid', 'Bocah Yacht') };
+/** {yacht}: what the internet calls the player, the same for everybody (ADR-105). */
+export const YACHT_NAME = tx('Yacht Waiter', 'Pelayan Yacht');

@@ -17,6 +17,7 @@ import type { LocationId } from '../../data/locations';
 import { locationScene } from '../../data/sceneMap';
 import { SERIES } from '../../config/outingConfig';
 import { DEFAULT_OPTIONS } from '../../game/commands';
+import { placeLock } from '../../game/places';
 import { slotsLeft } from '../../game/selectors';
 import { cliffsOpen, endSeries, needWords, newSeriesLock, seriesContent, seriesIdeas, seriesLock, seriesOpening, seriesPart, seriesReach, seriesTitle, type SeriesPart } from '../../game/series';
 import type { ComposerOptions } from '../../game/types';
@@ -76,12 +77,16 @@ export function SeriesCard({ onStart }: { onStart: (contentId: string, options: 
         </ol>
         <strong className="series__ask">{tx('What is your series about?', 'Serialmu tentang apa?')}</strong>
         <div className="series__ideas" data-tut="series.ideas">
-          {seriesIdeas(state).map((def) => (
-            <button key={def.id} type="button" className="series__idea" onClick={() => film(seriesOpening(def))}>
+          {seriesIdeas(state).map((def) => {
+            const shut = placeLock(state, def.scene);
+            return (
+            <button key={def.id} type="button" className="series__idea lockable" disabled={Boolean(shut)} title={shut?.why} onClick={() => film(seriesOpening(state, def))}>
               <Pic at={def.scene} />
               <strong>{seriesTitle(state, def)}</strong>
+              {shut && <LockOverlay why={shut.why} />}
             </button>
-          ))}
+            );
+          })}
         </div>
         </>
       )}

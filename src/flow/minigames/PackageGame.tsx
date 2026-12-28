@@ -41,6 +41,7 @@ import { kitWardrobe, rigCharacter } from '../../data/character';
 import { jobGrade } from '../../data/jobGrades';
 import type { LocationId } from '../../data/locations';
 import { getTier } from '../../game/selectors';
+import { takesFor } from '../../data/editBayTakes';
 import { PACKAGE_BACKDROP, PACKAGE_GAMES, PACKAGE_LEVEL_MAX, PACKAGE_PLACE, QUIET_AT_HOME, type BackdropPattern, type GameId } from '../../data/minigames';
 import { findPerson, personCharacter } from '../../data/people';
 import type { GameState, OwnedPet } from '../../game/types';
@@ -352,8 +353,14 @@ const LOAD_EDITS: Partial<Record<GameId, [string, string][]>> = {
   editBay: [
     ['const bads = shuffle(Object.keys(BAD))', "const bads = shuffle(Object.keys(BAD).filter(k => !o.ctQuiet || (k !== 'passer' && k !== 'pet')))"],
     ['treat = n > 0 ?', 'treat = o.ctQuiet ? -1 : n > 0 ?'],
+    // ADR-105: the takes follow what is being filmed (data/editBayTakes.ts).
+    ['shuffle(CLIPS).slice(0, 3)', '(o.ctClips || shuffle(CLIPS).slice(0, 3))'],
   ],
   commentCheck: [
+    // ADR-105: a reply is the best move for every hater, trolls included; blocking one is second best (orange).
+    ["troll: 'block', bot: 'block' }, HALF = { fan: 'reply', ask: 'like', critic: 'block' }", "troll: 'reply', bot: 'block' }, HALF = { fan: 'reply', ask: 'like', critic: 'block', troll: 'block' }"],
+    ["(kind === 'critic' ? .25 : .5)", '.5'],
+    ["q ? '#ffd858'", "q ? '#ff9a3c'"],
     ["look: kind === 'bot' ? null : crowd[i % crowd.length] }));", "look: kind === 'bot' ? null : crowd[i % crowd.length] })); (o.ctComments || []).slice(0, N).forEach(c => { const q = queue.find(x => !x.own && x.kind === c.kind) || queue.find(x => !x.own && x.kind !== 'bot' && c.kind !== 'bot'); if (q) Object.assign(q, { own: true, kind: c.kind, text: c.text, handle: c.handle }); });"],
   ],
 };
@@ -441,7 +448,8 @@ export function packageGame(game: GameId) {
       const late = window.setTimeout(() => setSlow(true), SLOW_MS);
       const quiet = ctx.location === 'home' && QUIET_AT_HOME.includes(game);
       const comments = game === 'commentCheck' && ctx.comments?.length ? ctx.comments.map((c) => ({ kind: dutyKind(c), text: c.text, handle: c.author })) : undefined;
-      const load = loadPackageGame(game).then(async (api) => (quiet || comments ? (await editedGame(game)) ?? api : api));
+      const clips = game === 'editBay' ? takesFor({ move: ctx.move, slot: ctx.slot, at: ctx.location, part: ctx.part }) : undefined;
+      const load = loadPackageGame(game).then(async (api) => (quiet || comments || clips || game === 'commentCheck' ? (await editedGame(game)) ?? api : api));
       Promise.all([load, drawBackdrop(game, state, ctx).catch(() => null)]).then(([api, backdrop]) => {
         if (!alive || !host.current) return;
         const target = isolate(host.current);
@@ -467,6 +475,7 @@ export function packageGame(game: GameId) {
           place: backdrop?.pic ?? (ctx.location ? PACKAGE_PLACE[ctx.location] : undefined),
           ctQuiet: quiet,
           ctComments: comments,
+          ctClips: clips,
           onDone: (result: PackageResult) => {
             if (finished.current) return;
             finished.current = true;

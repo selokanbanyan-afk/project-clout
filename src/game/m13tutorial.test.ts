@@ -68,12 +68,12 @@ describe('M13 · new games, save v15 and tokens', () => {
     expect(s.tutorial.step).toBe('done');
     expect(s.story).toEqual({ coldOpen: 'legacy', flags: [] });
   });
-  it('fills {yacht} by body, beside the rival and pronoun tokens', () => {
+  it('fills {yacht} the same for everybody, beside the rival and pronoun tokens', () => {
     const s = createInitialState('new');
     const as = (body: 'feminine' | 'masculine' | 'neutral') => castText({ ...s, look: { ...s.look, body } }, 'is this {yacht}? ask {player.her}. {rival.handle}');
-    expect(as('masculine')).toBe('is this Yacht Guy? ask him. @sasha.slays');
-    expect(as('feminine')).toBe('is this Yacht Girl? ask her. @sasha.slays');
-    expect(as('neutral')).toBe('is this Yacht Kid? ask them. @sasha.slays');
+    expect(as('masculine')).toBe('is this Yacht Waiter? ask him. @sasha.slays');
+    expect(as('feminine')).toBe('is this Yacht Waiter? ask her. @sasha.slays');
+    expect(as('neutral')).toBe('is this Yacht Waiter? ask them. @sasha.slays');
   });
   it('the day-2 gift is a Basic piece that fits each body', () => {
     for (const [body, id] of Object.entries(TUTORIAL_GIFT)) {
@@ -96,7 +96,7 @@ describe('M13 · Brian walks the player through days 1 to 3', () => {
     const s1 = getState();
     expect(s1.story.firstPost).toBeTruthy();
     const post = s1.flaunt.feed.find((p) => p.id === s1.story.firstPost)!;
-    expect(post.comments[0].text).toMatch(/WAIT is this Yacht (Guy|Girl|Kid)\?\?/);
+    expect(post.comments[0].text).toMatch(/WAIT is this Yacht Waiter\?\?/);
     expect(s1.flow.phase === 'result' && s1.flow.result.post?.comments[1].text).toBe('10K followers, check bio');
     settle();
     expect(step()).toBe('d1.flaunt');

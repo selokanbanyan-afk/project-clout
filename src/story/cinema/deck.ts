@@ -218,7 +218,7 @@ export function makeDeck(): Deck {
   };
 
   deck.set = {
-    id: 'deck', w: 960, h: 310, bg: '#0e0d2a', ref: { x: 480, y: 155 },
+    id: 'deck', w: 960, h: 310, bg: '#0e0d2a', ref: { x: 480, y: 155 }, walls: true,
     layers: [
       { id: 'sky', p: 0.05, src: art('sky'), spare: harbour.make!.key },
       { id: 'city', p: 0.2, src: art('city'), spare: harbour.make!.key },

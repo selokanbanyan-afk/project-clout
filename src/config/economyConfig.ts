@@ -160,6 +160,20 @@ export const STAFF_EFFECT = {
   managerPayPerSkill: 0.005,
 };
 
+// ── ADR-105: what a Manager tells the player ──
+export type EstimatePart = 'likes' | 'fans' | 'money' | 'haters' | 'views' | 'heat' | 'viral' | 'why';
+/**
+ * The parts of a post's estimate the player can see: likes without a Manager, and what each Manager tier adds on top of
+ * the tiers below it. From `earlyAtSkill` a Manager also knows the first part of the next tier.
+ */
+export const MANAGER_ESTIMATES: { base: EstimatePart[]; byTier: Record<number, EstimatePart[]>; earlyAtSkill: number } = {
+  base: ['likes'],
+  byTier: { 1: ['fans', 'money'], 2: ['haters', 'views', 'heat'], 3: ['viral'], 4: ['why'] },
+  earlyAtSkill: 50,
+};
+/** How many of today's trends the player hears about, by Manager tier; one more from `moreAtSkill` in the tiers it names. All run on the same days. */
+export const MANAGER_TRENDS = { none: 1, byTier: { 1: 1, 2: 2, 3: 2, 4: 3 } as Record<number, number>, moreAtSkill: { tier: 3, skill: 70 } };
+
 // ── Milestone 6: a reference day's income by tier ──
 /**
  * What a typical day earns at each tier, used to size rewards that

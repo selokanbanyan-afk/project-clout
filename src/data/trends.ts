@@ -53,7 +53,7 @@ export const TRENDS: TrendDef[] = [
   fashion('JustADay', 'casual', ['home', 'park'], ['Stand', 'Wave']),
   fashion('GrandmaCore', 'vintage', ['thrift', 'home'], ['Stand']),
   fashion('QueueLife', 'streetwear', ['street'], ['Phone']),
-  fashion('GoatGirlSummer', 'cottagecore', ['park', 'home'], ['Wave']),
+  fashion('GoatSummer', 'cottagecore', ['park', 'home'], ['Wave']),
   fashion('LoudQuiet', 'grunge', ['street', 'thrift'], ['Hips']),
   fashion('GameFace', 'sporty', ['park'], ['Wave']),
   fashion('Y2K', 'Y2K', ['street', 'home'], ['Phone', 'Hips']),
@@ -112,7 +112,7 @@ export const TRENDS: TrendDef[] = [
   sport('GymFit', 'sporty', ['home', 'park'], ['Hips']),
   sport('RestDay', 'casual', ['home'], ['Phone']),
   sport('MatchDay', 'streetwear', ['street', 'landmark'], ['Wave']),
-  sport('CleanGirlRun', 'minimalist', ['park'], ['Stand']),
+  sport('CleanRun', 'minimalist', ['park'], ['Stand']),
   sport('VarsityVibes', 'preppy', ['park', 'street'], ['Wave']),
   sportTopic('HIIT', 'HIIT', ['park', 'home'], ['Stand']),
   sportTopic('MorningYoga', 'Yoga', ['park', 'home'], ['Stand']),
@@ -137,9 +137,18 @@ export function topicsFor(niche: string, only?: string[]): string[] {
   return [...new Set(trendsOf(niche).filter((t) => t.kind === 'topic' && (!only || only.includes(t.main))).map((t) => t.main))];
 }
 
+/** Tags that got a new name (ADR-105): old saves still have the old one. */
+const RENAMED: Record<string, string> = { goatgirlsummer: 'GoatSummer', cleangirlrun: 'CleanRun' };
+/** A tag without its #, under its present name. */
+export function trendName(tag: string): string {
+  const plain = tag.replace(/^#/, '');
+  return RENAMED[plain.toLowerCase()] ?? plain;
+}
+
 /** Any trend, from any niche (today's trend may come from another niche). The niche argument is kept for old callers. */
 export function findTrend(_niche: string, tag: string): TrendDef | undefined {
-  return TRENDS.find((t) => t.tag.toLowerCase() === tag.toLowerCase().replace(/^#/, ''));
+  const name = trendName(tag).toLowerCase();
+  return TRENDS.find((t) => t.tag.toLowerCase() === name);
 }
 
 /** Topics that add Heat whenever they're posted (OPEN amounts). */

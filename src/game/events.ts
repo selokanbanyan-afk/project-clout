@@ -25,6 +25,7 @@ import {
   MAX_EVENTS_PER_DAY,
   REPUTATION_BANDS,
   TROUBLE_TYPES,
+  type DaySlot,
   type ReputationBand,
   type TroubleType,
 } from '../config/gameConfig';
@@ -58,6 +59,7 @@ import {
   TYPICAL_DAILY_INCOME,
 } from '../config/eventsConfig';
 import type { StatChange } from '../data/actions';
+import type { LocationId } from '../data/locations';
 import { CHANCE_EVENTS, CONTENT_EVENT_POOL, EVENTS, JOB_EVENT_POOL, SCHEDULE, findEvent, type EventChoice, type GameEvent, type Outcome } from '../data/events';
 import { applyChange, queueEvent } from './helpers';
 import { BANDWAGON_EVENTS, COLLAB_SOUR } from '../data/contentEvents';
@@ -489,12 +491,23 @@ export function jobCheck(state: GameState, jobId: string | undefined, rng: Rng):
   return chosen ? queueEvent(next, chosen.id) : next;
 }
 
+/** What the content check knows about the post: its time of day, format and place (ADR-105). */
+export type PostFacts = { slot?: DaySlot; move?: string; at?: LocationId };
+
+/** Does this card fit the post? One about a dance only follows a dance; something not known fits no condition. */
+export function fitsPost(e: GameEvent, { slot, move, at }: PostFacts): boolean {
+  return (!e.when || (slot !== undefined && e.when.includes(slot)))
+    && (!e.moves || (move !== undefined && e.moves.includes(move)))
+    && (!e.places || (at !== undefined && e.places.includes(at)))
+    && !(at && e.notPlaces?.includes(at));
+}
+
 /**
  * The content check (Milestone 4 addition): after a post, one of that
  * content type's own cards may play (a video brings video events).
  * Same rules as the job check: at most one a day, none on tutorial days.
  */
-export function contentCheck(state: GameState, contentId: string | undefined, rng: Rng, bandwagonChance = 0): GameState {
+export function contentCheck(state: GameState, contentId: string | undefined, rng: Rng, bandwagonChance = 0, post: PostFacts = {}): GameState {
   if (!contentId || isTutorialDay(state.player.day) || state.day.contentEventFired || state.day.eventsToday >= MAX_EVENTS_PER_DAY) return state;
   // Bandwagoning (Dec 15, TB-02): a hard trend ride from Influencer may draw an accusation, ahead of the usual content roll.
   if (bandwagonChance > 0 && rng() < bandwagonChance) {
@@ -507,7 +520,7 @@ export function contentCheck(state: GameState, contentId: string | undefined, rn
     if (sour) return queueEvent({ ...state, day: { ...state.day, contentEventFired: true } }, sour.id);
   }
   if (rng() >= CONTENT_EVENT_CHANCE) return state;
-  const chosen = pickChance(state, rng, CONTENT_EVENT_POOL.filter((e) => e.content === contentId));
+  const chosen = pickChance(state, rng, CONTENT_EVENT_POOL.filter((e) => e.content === contentId && fitsPost(e, post)));
   const next = { ...state, day: { ...state.day, contentEventFired: true } };
   return chosen ? queueEvent(next, chosen.id) : next;
 }

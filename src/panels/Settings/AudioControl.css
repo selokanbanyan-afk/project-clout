@@ -4,3 +4,4 @@
 .audio-control__slider input { width: 100%; accent-color: var(--color-accent); }
 .audio-control__slider.is-off { opacity: 0.5; }
 .audio-control__value { text-align: right; color: var(--color-text-muted); font-variant-numeric: tabular-nums; }
+.save-code { font: 700 28px/1.2 ui-monospace, Menlo, Consolas, monospace; letter-spacing: .12em; user-select: all; }
