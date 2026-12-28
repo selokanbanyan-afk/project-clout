@@ -16,7 +16,7 @@ import { Burst } from '../../components/Burst';
 import { ChangeList, RewardChip, useCountUp } from '../../components/ChangeList';
 import '../../components/GoalPop.css';
 import { SlotNews } from '../../components/SlotChips';
-import { actionName } from '../../data/actions';
+import { actionName, findAction } from '../../data/actions';
 import { jobTitle } from '../../data/jobGrades';
 import { postPose } from '../../data/look';
 import { continueAfterResult } from '../../game/commands';
@@ -38,6 +38,8 @@ const REACH_BANNER = { ordinary: '', popular: tx('Popular! More people than usua
 export function ResultCard({ result, onOpen }: { result: ActionResult; onOpen: (r: PanelRequest | null) => void }) {
   const state = useGameState();
   const { post } = result;
+  // Only work has a mini-game to skip: an outing or a signed contract pays in full, so nothing is said there.
+  const how = result.mode === 'manual' ? ` · Manual${result.twist ? ` · ${result.twist}` : ''}` : ['outing', 'special'].includes(findAction(result.actionId)?.kind ?? '') ? '' : ` · ${tx('Automatic · reduced rewards', 'Otomatis · hasil berkurang')}`;
   // The post as Flaunt has it: it remembers the pose, the face and the outfit.
   const shown = state.flaunt.feed.find((p) => p.id === post?.id);
   // The money that actually moved: pay, the slot's living cost and any reward money, in one number.
@@ -52,7 +54,7 @@ export function ResultCard({ result, onOpen }: { result: ActionResult; onOpen: (
 
   return (
     <FlowFrame
-      kicker={result.hangout ? `${result.hangout.date ? tx('Date', 'Kencan') : tx('Hangout', 'Nongkrong')} · ${result.slots.map(term).join(' + ')}` : `${tx('Result', 'Hasil')} · ${result.slots.map(term).join(' + ')} · ${result.mode === 'auto' ? tx('Automatic · reduced rewards', 'Otomatis · hasil berkurang') : `Manual${result.twist ? ` · ${result.twist}` : ''}`}`}
+      kicker={result.hangout ? `${result.hangout.date ? tx('Date', 'Kencan') : tx('Hangout', 'Nongkrong')} · ${result.slots.map(term).join(' + ')}` : `${tx('Result', 'Hasil')} · ${result.slots.map(term).join(' + ')}${how}`}
       title={result.hangout ? hangoutTitle(result.hangout) : jobTitle(result.actionId, getTier(state.player), actionName(result.actionId))}
       badge={result.mode === 'auto' || result.hangout ? undefined : <ResultStars stars={result.stars ?? 0} />}
     >

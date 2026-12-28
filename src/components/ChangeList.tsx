@@ -100,7 +100,7 @@ export function RewardChip({ line }: { line: string }) {
   const name: ReactNode = cut > 0 ? line.slice(0, cut) : line;
   const amount = cut > 0 ? line.slice(cut + 3) : '';
   return (
-    <span className={`reward-chip ${isGoal ? 'reward-chip--goal' : ''}`} title={line}>
+    <span className={`reward-chip ${isGoal ? 'reward-chip--goal' : ''} ${amount ? '' : 'reward-chip--text'}`} title={line}>
       {isGoal && <span className="goal-card__check"><Icon name="check" size={16} /></span>}
       <span className="reward-chip__name">{name}</span>
       {amount && <b className="reward-chip__num">{amount}</b>}

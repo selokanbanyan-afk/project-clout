@@ -157,7 +157,8 @@ export type SpecialDef = {
   id: string;
   name: string;
   openedBy: string;
-  miniGame: string;
+  /** None for the ad contract: it is a choice (data/adContracts.ts). */
+  miniGame?: string;
   /** 4 = the whole day. */
   slots: number;
   reward: StatChange;
@@ -176,6 +177,7 @@ export const SPECIALS: SpecialDef[] = [
   { id: 'duel', name: tx('Flaunt Duel', 'Duel Flaunt'), openedBy: tx('Every week from 25K followers', 'Tiap minggu mulai 25K followers'), miniGame: 'Flaunt Duel', slots: 1, reward: {} },
   { id: 'popup-stall', name: tx('Pop-up stall', 'Lapak pop-up'), openedBy: tx('Every week from 35K followers', 'Tiap minggu mulai 35K followers'), miniGame: 'Exact Change', slots: 1, reward: {} },
   { id: 'merch-drop', name: tx('Merch drop', 'Rilis merch'), openedBy: tx('Every week from 1M followers', 'Tiap minggu mulai 1M followers'), miniGame: 'Merch Drop', slots: 1, reward: {} },
+  { id: 'ad-contract', name: tx('Ad contract', 'Kontrak iklan'), openedBy: tx('From 1K followers', 'Mulai 1K followers'), slots: 1, reward: {} },
   { id: 'rebrand-reveal', name: tx('Rebrand reveal', 'Pengumuman rebrand'), openedBy: tx('Choosing to rebrand', 'Memilih untuk rebrand'), miniGame: 'Fresh Coat', slots: 4, reward: {} },
 ];
 

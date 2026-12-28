@@ -105,7 +105,7 @@ export function SpecialTab({ onCommitted }: { onCommitted: () => void }) {
             </div>
           )}
           <ActionButtons
-            miniGame={s.miniGame}
+            miniGame={s.miniGame ?? null}
             manualOnly
             disabled={s.slots > slotsLeft(state) || (nicheOptions(state, s.id).length > 0 && !choice[s.id])}
             onManual={() => {

@@ -4,19 +4,22 @@ import { REACH_DUE } from '../config/contentConfig';
 import { AD_CONTRACT, TOWN_FINDS } from '../config/economyConfig';
 import { LUCKY } from '../config/eventsConfig';
 import { FOLLOWER_TIERS } from '../config/gameConfig';
+import { findAction } from '../data/actions';
+import { AD_CONTRACTS } from '../data/adContracts';
 import { REQUESTS } from '../data/goals';
 import { HANGOUT_TALKS } from '../data/hangoutTalks';
 import { PERSONALITIES } from '../data/personalities';
 import { TIER_STARS } from '../data/tierStars';
 import { TOWN_FINDS_LIST } from '../data/townFinds';
 import { findClothing } from '../data/clothing';
-import { applyEventChoice, startAction } from './commands';
+import { DEFAULT_OPTIONS, applyEventChoice, startAction } from './commands';
 import { chanceCheck } from './events';
 import { replyToMessage, sendMessage } from './inbox';
 import { dueFor } from './performance';
 import { closeQuest, openQuest, requestStatus } from './quests';
 import { SAVE_KEY, beginSaving, bringBackGame, deserialize, loadSave, serialize, setAsideGame } from './save';
 import { adContractNow, adContractPay, getHeat } from './selectors';
+import { weeklySpecials } from './specials';
 import { createDay, createInitialState, getState, updateState } from './store';
 import { findReady, pickUpFind, townFind } from './townFinds';
 import type { GameState } from './types';
@@ -59,6 +62,26 @@ describe('ad contracts', () => {
     const flow = getState().flow;
     expect(JSON.stringify(flow)).toContain('adPay');
     expect(adContractNow({ ...s, player: { ...s.player, day: 13 + AD_CONTRACT.days } })).toBeUndefined();
+  });
+
+  // Through the real button's command: the first version showed the contract but nothing happened on Sign.
+  it('can be signed in any free slot, whoever the sponsor is, and then pay', () => {
+    for (const deal of AD_CONTRACTS) for (const slotIndex of [0, 1, 2]) {
+      updateState(() => at(12, (s) => weeklySpecials({ ...s, day: { ...s.day, slotIndex }, player: { ...s.player, fans: 1_450 } })));
+      expect(getState().specials).toContain('ad-contract');
+      startAction('ad-contract', 'auto', { ...DEFAULT_OPTIONS, adContract: deal.id });
+      const s = getState();
+      expect(s.flow.phase, `${deal.id}, slot ${slotIndex}`).toBe('result');
+      expect(JSON.stringify(s.flow)).toContain(deal.brand);
+      expect(adContractNow(s)).toEqual({ id: deal.id, until: 12 + AD_CONTRACT.days });
+      expect(s.day.slotIndex).toBe(slotIndex + 1);
+      expect(s.day.carry).toBeUndefined();
+      expect(s.specials).not.toContain('ad-contract');
+      expect(weeklySpecials(s).specials).not.toContain('ad-contract');
+    }
+  });
+  it('every special the game opens can be started', () => {
+    for (const id of ['duel', 'popup-stall', 'merch-drop', 'expansion', 'rebrand-reveal', 'ad-contract', 'find-pet']) expect(findAction(id)?.kind, id).toBe('special');
   });
 
   it('the one that pays by reach pays less for an ordinary post and more for a Viral one', () => {

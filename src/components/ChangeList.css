@@ -61,6 +61,9 @@
   color: var(--ink);
 }
 .reward-chip__name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+/* A sentence (how a special went, what was signed) is read whole. */
+.reward-chip--text { padding: var(--space-2) var(--space-3); border-radius: var(--radius); }
+.reward-chip--text .reward-chip__name { white-space: normal; }
 .reward-chip__num {
   flex: none;
   padding: var(--space-1) var(--space-2);

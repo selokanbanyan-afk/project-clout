@@ -89,6 +89,8 @@ export function leftBy(state: GameState, action: AnyAction, who?: string): LeftB
     // Only someone who likes how it went comes along.
     : action.kind === 'outing' ? (who ? [{ kind: 'friend', who }] : [])
     : action.kind === 'moderation' ? [{ kind: 'notes' }]
+    // A special people watched. Signing a contract is not one: it leaves nothing.
+    : action.kind === 'special' && !action.def.miniGame ? []
     : [{ kind: 'high' }];
   const ready = list.find((c) => restingUntil(state, c.kind) === undefined);
   if (!list.length) return undefined;
