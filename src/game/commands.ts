@@ -504,14 +504,21 @@ function resolveAction(state: GameState, actionId: string, mode: ActionMode, opt
   return { ...next, flow: { phase: 'result', result } };
 }
 
-/** The likes of today's posts climb one small step, with the followers they bring (game/likes.ts, app/LikesTicker.tsx). */
 /** Places just opened for filming stay open, and the player is told (ADR-105; app/PlacesWatch.tsx). */
 export function notePlaces(): void {
   updateState((state) => notePlacesState(state));
 }
 
+/**
+ * The likes of today's posts climb one small step, with the followers they bring (game/likes.ts, app/LikesTicker.tsx).
+ * Those followers can reach a new tier: its cutscene then waits for the next result, so it never interrupts.
+ */
 export function likesTick(): void {
-  updateState((state) => (state.flow.phase === 'idle' ? tickLikes(state, defaultRng) : state));
+  updateState((state) => {
+    if (state.flow.phase !== 'idle') return state;
+    const next = tickLikes(state, defaultRng);
+    return next.player.fans > state.player.fans ? celebrateTierUp(next, state) : next;
+  });
 }
 
 // ── Event checks (SD 9.4) ─────────────────────────────────────
@@ -803,6 +810,8 @@ function endOfDay(state: GameState): GameState {
     // M11 S3 (S-D8): a fall to Controversial or worse costs Beloved followers and draws Controversial ones.
     if (rep.changed === 'worse') next = bandShiftNetwork(next, bandBefore);
     if (rep.changed) next = addToFeed(next, [headlinePost(next, 'Night', tx(`${next.player.handle} is now ${next.player.reputationBand}. ${rep.changed === 'worse' ? 'People have opinions.' : 'People are coming around.'}`, `${next.player.handle} sekarang ${term(next.player.reputationBand)}. ${rep.changed === 'worse' ? 'Netizen punya pendapat.' : 'Netizen mulai luluh.'}`))]);
+    // ADR-105: the day's last likes can bring the followers for a new tier: it is celebrated after the next result.
+    next = celebrateTierUp(next, state);
   }
   if (!next.day.endEventShown && next.eventQueue.length > 0 && next.day.eventsToday < MAX_EVENTS_PER_DAY) {
     const [first, ...rest] = sortQueue(next.eventQueue);

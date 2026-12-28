@@ -119,7 +119,7 @@ export const BRIEFS: Brief[] = [
   { id: 'w-wholesome', text: tx('Publish 4 wholesome posts', 'Terbitkan 4 post wholesome'), stat: 't_wholesome', target: 4, from: 100 },
   { id: 'w-spicy', text: tx('Publish 3 spicy posts', 'Terbitkan 3 post spicy'), stat: 't_spicy', target: 3, from: 500 },
   { id: 'w-mods', text: tx('Get 3 nights moderated', '3 malam termoderasi'), stat: 'mods', target: 3, from: 100 },
-  { id: 'w-street', text: tx('Moderate on 3 nights', 'Moderasi 3 malam'), stat: 'l_street', target: 2, from: 500 },
+  { id: 'w-street', text: tx('Post twice from the city street', 'Posting dua kali dari jalanan kota'), stat: 'l_street', target: 2, from: 500 },
   { id: 'w-video', text: tx('Publish 3 short videos', 'Terbitkan 3 video pendek'), stat: 'c_short-video', target: 3, from: 1_000 },
   { id: 'w-popular', text: tx('Have 2 posts go Popular', 'Bikin 2 post jadi Populer'), stat: 'pops', target: 2, from: 1_000 },
   { id: 'w-manual', text: tx('Play 8 mini-games', 'Mainkan 8 mini-game'), stat: 'manual', target: 8, from: 1_000 },

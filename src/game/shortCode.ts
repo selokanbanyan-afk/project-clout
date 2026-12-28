@@ -11,6 +11,7 @@ import type { GameState } from './types';
 
 const CODE = /^[A-HJKMNP-Z2-9]{8}$/;
 const TIMEOUT_MS = 12_000;
+const MAX_TEXT = 8_000_000;
 
 /** What was typed, as a code: capitals, no spaces or dashes. Null when it can't be a short code. */
 export function tidyCode(text: string): string | null {
@@ -20,7 +21,19 @@ export function tidyCode(text: string): string | null {
 
 const through = async (bytes: BlobPart, stream: GenericTransformStream) => new Response(new Blob([bytes]).stream().pipeThrough(stream)).arrayBuffer();
 export const packSave = (state: GameState): Promise<ArrayBuffer> => through(serialize(state), new CompressionStream('gzip'));
-export const unpackSave = async (bytes: ArrayBuffer): Promise<GameState | null> => deserialize(new TextDecoder().decode(await through(bytes, new DecompressionStream('gzip'))));
+/** Unpacks a save. One that grows past MAX_TEXT is no game (a long one is about 300 KB): it is dropped before it fills the memory. */
+export async function unpackSave(bytes: ArrayBuffer): Promise<GameState | null> {
+  const reader = new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip')).getReader();
+  const parts: Uint8Array<ArrayBuffer>[] = [];
+  for (let size = 0; ;) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    size += value.length;
+    if (size > MAX_TEXT) { await reader.cancel(); return null; }
+    parts.push(value);
+  }
+  return deserialize(await new Blob(parts).text());
+}
 
 /** Keeps the game online and returns its code, or null when that didn't work (no connection, or a build without the server). */
 export async function makeShortCode(state: GameState): Promise<string | null> {
@@ -41,7 +54,7 @@ export async function loadShortCode(code: string): Promise<{ state: GameState | 
     if (answer.status === 429) return fail(tx('Too many tries. Wait a minute, then try again.', 'Terlalu sering mencoba. Tunggu semenit, lalu coba lagi.'));
     if (!answer.ok || answer.headers.get('Content-Type') !== 'application/x-clout-save') return fail(tx('No game found for this code. Check the letters. Codes last 90 days.', 'Tidak ada game dengan kode ini. Cek lagi hurufnya. Kode berlaku 90 hari.'));
     const state = await unpackSave(await answer.arrayBuffer());
-    return state ? { state, error: null } : fail(tx('This code is from a newer version of the game.', 'Kode ini dari versi game yang lebih baru.'));
+    return state ? { state, error: null } : fail(tx('This code can\'t be loaded. It may be from a newer version of the game.', 'Kode ini tidak bisa dimuat. Mungkin dari versi game yang lebih baru.'));
   } catch {
     return fail(tx('Could not reach the server. Check your connection and try again.', 'Server tidak bisa dihubungi. Cek koneksimu dan coba lagi.'));
   }

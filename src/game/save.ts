@@ -295,7 +295,8 @@ export function deserialize(text: string): GameState | null {
     if (!file || typeof file !== 'object' || !file.state || typeof file.v !== 'number') return null;
     if (file.v > SAVE_VERSION) return null;
     const state = migrate(file).state;
-    if (!state.player || typeof state.player.day !== 'number') return null;
+    // A code can come from anyone: the numbers everything is counted from must be numbers.
+    if (!state.player || ![state.player.day, state.player.fans, state.player.haters, state.player.money].every(Number.isFinite)) return null;
     // A save from before ADR-089, or a save code, can be from the middle of a mini-game: back to the start of its slot.
     return withTonightStaffed(stepBack(freshWords(withDefaults(state))));
   } catch {

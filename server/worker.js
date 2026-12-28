@@ -54,12 +54,18 @@ export default {
     const path = new URL(request.url).pathname;
     if (path !== '/api/save' && !path.startsWith('/api/save/')) return path.startsWith('/api/') ? json({ error: 'not found' }, 404) : env.ASSETS.fetch(request);
 
+    // Only the game's own page may use this.
+    const origin = request.headers.get('Origin');
+    if (origin && origin !== new URL(request.url).origin) return json({ error: 'not allowed' }, 403);
+
     // A few tries a minute for each visitor. The address is only counted in memory, never stored.
     const { success } = await env.SAVE_LIMIT.limit({ key: request.headers.get('CF-Connecting-IP') ?? 'local' });
     if (!success) return json({ error: 'slow down' }, 429);
 
     if (path === '/api/save' && request.method === 'POST') {
-      if (Number(request.headers.get('Content-Length') ?? 0) > MAX_BYTES) return json({ error: 'too big' }, 413);
+      const size = Number(request.headers.get('Content-Length'));
+      if (!size) return json({ error: 'no size' }, 411);
+      if (size > MAX_BYTES) return json({ error: 'too big' }, 413);
       const bytes = new Uint8Array(await request.arrayBuffer());
       // A packed save starts with gzip's two marker bytes.
       if (bytes.length > MAX_BYTES) return json({ error: 'too big' }, 413);

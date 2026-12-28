@@ -11,8 +11,9 @@
 // "Open" is worked out from what the player did (so old saves keep every
 // place they earned), and kept in progress.stats `u_<place>` once told, so
 // a friendship that cools never closes a door.
-// Some places are open for one post: where the rival waits today, where the
-// next part of a series happens, or what a creator asked for.
+// A place can also open by itself: where the rival waits today, where the
+// next part of a series happens, or what a creator asked for. Whoever films
+// there then has been there, so it stays open.
 // ─────────────────────────────────────────────────────────────
 
 import { BOND_LEVELS } from '../config/socialConfig';

@@ -17,10 +17,10 @@ export function freshWords(state: GameState): GameState {
   const { trend, flaunt } = state;
   return {
     ...state,
-    trend: { ...trend, tag: tag(trend.tag), ...(trend.next ? { next: tag(trend.next) } : {}), ...(trend.last ? { last: tag(trend.last) } : {}) },
+    trend: { ...trend, tag: tag(trend.tag ?? ''), ...(trend.next ? { next: tag(trend.next) } : {}), ...(trend.last ? { last: tag(trend.last) } : {}) },
     flaunt: {
       ...flaunt,
-      feed: flaunt.feed.map((p) => ({ ...p, caption: words(p.caption), ...(p.trendTag ? { trendTag: tag(p.trendTag) } : {}), comments: p.comments.map((c) => ({ ...c, text: words(c.text) })) })),
+      feed: (flaunt.feed ?? []).map((p) => ({ ...p, caption: words(p.caption ?? ''), ...(p.trendTag ? { trendTag: tag(p.trendTag) } : {}), comments: (p.comments ?? []).map((c) => ({ ...c, text: words(c.text) })) })),
     },
   };
 }

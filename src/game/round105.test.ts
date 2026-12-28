@@ -10,7 +10,7 @@ import { OUTINGS } from '../data/outings';
 import { NICHE_TRENDS } from '../data/trends';
 import type { StaffMember } from '../data/team';
 import { openPlaces, autoOptions } from './autoPost';
-import { finishMiniGame, notePlaces, resetGame, startAction } from './commands';
+import { finishMiniGame, goToSleep, likesTick, notePlaces, resetGame, startAction } from './commands';
 import { climbLikes, likesMoving, tickLikes } from './likes';
 import { trendCompat } from './performance';
 import { placeLock, placeOpen } from './places';
@@ -30,23 +30,39 @@ beforeEach(() => { resetGame('new'); day(12); });
 
 describe('likes bring followers', () => {
   const posted = () => {
-    updateState((s) => ({ ...s, player: { ...s.player, fans: 900, haters: 50 } }));
+    updateState((s) => ({ ...s, player: { ...s.player, fans: 3000, haters: 50 } }));
     startAction('photo', 'manual', DEFAULT_OPTIONS); finishMiniGame(3);
     return getState();
   };
+  const mine = (s: GameState) => s.flaunt.feed.filter((p) => p.actionId === 'photo').at(-1)!;
+  it('a new tier reached by likes still gets its cutscene, and it waits for the next result', () => {
+    const near = (fans: number) => updateState((s) => ({ ...s, pendingCelebration: null, progress: { ...s.progress, peak: fans }, player: { ...s.player, fans, haters: 0 },
+      flaunt: { ...s.flaunt, feed: s.flaunt.feed.map((p) => (p.actionId === 'photo' ? { ...p, likes: 10, likesFinal: 3000, likesFrom: 10, likesStop: undefined, likeFans: 0, earned: { ...p.earned!, fans: 900 } } : p)) } }));
+    posted(); near(998);
+    updateState((s) => ({ ...s, flow: { phase: 'idle' } }));
+    for (let i = 0; i < 60; i++) likesTick();
+    expect(getState().player.fans).toBeGreaterThan(999);
+    expect(getState().pendingCelebration).toBe('Micro');
+    // Asleep before they arrive: the night brings them, and the cutscene is not lost.
+    near(998);
+    updateState((s) => ({ ...s, flow: { phase: 'idle' }, day: { ...s.day, moderation: 'skipped' } }));
+    goToSleep();
+    expect(getState().player.fans).toBeGreaterThan(999);
+    expect(getState().pendingCelebration).toBe('Micro');
+  });
   it('ends the same whether the player waits or not, and never passes the cap', () => {
     const s = posted();
     let slow = s;
     for (let i = 0; i < 400 && likesMoving(slow); i++) slow = tickLikes(slow, Math.random);
     const a = climbLikes(slow, true), b = climbLikes(s, true);
     expect(a.player.fans).toBe(b.player.fans);
-    const p = a.flaunt.feed.at(-1)!;
+    const p = mine(a);
     expect(p.likes).toBe(p.likesFinal);
     expect(p.likeFans ?? 0).toBeLessThanOrEqual(Math.ceil(LIKES_FOLLOW_CAP * (p.earned!.fans + p.earned!.haters)));
   });
   it('a step raises the post\'s own likes, the number every screen reads', () => {
-    const s = posted(), before = s.flaunt.feed.at(-1)!.likes;
-    expect(tickLikes(s, () => 0.5).flaunt.feed.at(-1)!.likes).toBeGreaterThan(before);
+    const s = posted(), before = mine(s).likes;
+    expect(mine(tickLikes(s, () => 0.5)).likes).toBeGreaterThan(before);
   });
 });
 

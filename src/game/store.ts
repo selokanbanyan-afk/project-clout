@@ -216,7 +216,7 @@ export function withDefaults(saved: GameState): GameState {
     player,
     look: normalizeLook(saved.look),
     // ADR-105: a save from before the rule may wear a dress and a top at once.
-    wardrobe: { ...fresh.wardrobe, ...saved.wardrobe, equipped: tidyOutfit(saved.wardrobe.equipped) },
+    wardrobe: { ...fresh.wardrobe, ...saved.wardrobe, equipped: tidyOutfit(saved.wardrobe?.equipped ?? {}) },
     progress: { ...emptyProgress(followers, player.day), ...(saved.progress ?? {}) },
     weekly: { ...emptyWeekly(), ...(saved.weekly ?? {}) },
     pendingMilestone: saved.pendingMilestone ?? null,

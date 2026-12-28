@@ -199,10 +199,10 @@ export const LIKE_CLIMB = { share: 0.5, steps: 24, stepShare: 0.06, stepMs: 700 
 
 /**
  * ADR-105: one new follower for every this many likes that arrive after posting, by tier, and never more than `LIKES_FOLLOW_CAP`
- * of what the post brought when it was made. Measured (Dec 28): about a tenth more followers from posts at every tier. A flat
+ * of what the post brought when it was made. Measured (Dec 28): with the cap, at most 15% more followers from a post. A flat
  * 1 for 10 would have been +24% at the start and +1,300% for a Celebrity.
  */
-export const LIKES_PER_FOLLOWER: Record<TierName, number> = { Nobody: 20, Micro: 120, Rising: 130, Influencer: 300, Celebrity: 450, Icon: 600 };
+export const LIKES_PER_FOLLOWER: Record<TierName, number> = { Nobody: 10, Micro: 60, Rising: 130, Influencer: 300, Celebrity: 450, Icon: 600 };
 export const LIKES_FOLLOW_CAP = 0.15;
 
 export const STILL_TRENDING = { days: 2, likesShare: 0.15, followersShare: 0.1 };
