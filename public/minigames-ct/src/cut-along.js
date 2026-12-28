@@ -6,9 +6,9 @@
   const MG = root.MiniGames, C = MG.core, K = MG.kit, ART = MG.art, { clamp, rnd } = C, SX = 128, TOP = 20, LONG = 700;
   // waves: [height, length] pairs that are added up; speed in pixels a second
   const PIECES = [
-    { name: TX('Sleeve', 'Lengan'), waves: [[30, 330]], speed: 82, cloth: ['#1b3777', '#2b5cb0', '#4686de', '#7bb3f5'], ramp: 'blue', print: 'denim' },
-    { name: TX('Hem', 'Kelim'), waves: [[26, 230], [9, 105]], speed: 94, cloth: ['#7a1f52', '#b83a72', '#e0588f', '#ff9abf'], ramp: 'pink', print: 'dots' },
-    { name: TX('Collar', 'Kerah'), waves: [[34, 250], [12, 92]], speed: 104, cloth: ['#0d4f4c', '#177266', '#289c85', '#8fe3c8'], ramp: 'teal', print: 'check' }
+    { name: TX('Sleeve', 'Lengan'), waves: [[30, 330]], speed: 74, cloth: ['#1b3777', '#2b5cb0', '#4686de', '#7bb3f5'], ramp: 'blue', print: 'denim' },
+    { name: TX('Hem', 'Kelim'), waves: [[26, 230], [9, 105]], speed: 86, cloth: ['#7a1f52', '#b83a72', '#e0588f', '#ff9abf'], ramp: 'pink', print: 'dots' },
+    { name: TX('Collar', 'Kerah'), waves: [[34, 250], [12, 92]], speed: 96, cloth: ['#0d4f4c', '#177266', '#289c85', '#8fe3c8'], ramp: 'teal', print: 'check' }
   ];
   const table = () => ART.keep('cutTable', 440, 216, g => { ART.planks(g, 0, 0, 440, 216, ART.WOOD, 24, 8); ART.shine(g, 0, 0, 440, 216, [[150, 46], [214, 12]], '#ffe9c0', .12); });
   const cloth = i => ART.keep('cloth' + i, LONG + 120, 176, (g, w, h) => {
@@ -36,9 +36,10 @@
         if (s.over) return; if (wait > 0) { if ((wait -= dt) <= 0) { n++; if (n >= PIECES.length) { n = PIECES.length - 1; finish(); } else begin(); } return; }
         aim = clamp(aim + keys * 190 * dt, 30, 186); if (!cutting) return;
         const v = (P().speed + 16 * s.a) * (s.rush ? 1.1 : 1), before = y, step = v * dt; y += clamp((aim - y) * 12, -250, 250) * dt; off += step; angle += (Math.atan2(y - before, step) - angle) * Math.min(1, dt * 12); snip += dt;
-        const d = Math.abs(y - line(off)), k = d < 4 ? 1 : d < 8 ? .75 : d < 14 ? .3 : 0; got += step * k; all += step; if (!trail.length || off - trail[trail.length - 1][0] > 3) trail.push([off, y]);
-        if (d > 18) { if (!off0) { off0 = 1; s.pop(TX('Off the line!', 'Melenceng!'), SX + 30, y - 16, K.RED); C.sfx('bad'); s.bump(3); } } else if (d < 10) off0 = 0;
-        for (const b of cuts) if (!b.done && off >= b.x) { b.done = true; if (d < 6) { b.got = true; buttons++; good++; K.note(good); s.pop(TX('Clean!', 'Mulus!'), SX, y - 18); s.burst(SX, y, [K.GOLD, '#fff'], 8); } else good = 0; }
+        // k: how good a cut is, by how far (pixels) the finger is off the line
+        const d = Math.abs(y - line(off)), k = d < 7 ? 1 : d < 12 ? .75 : d < 20 ? .35 : 0; got += step * k; all += step; if (!trail.length || off - trail[trail.length - 1][0] > 3) trail.push([off, y]);
+        if (d > 22) { if (!off0) { off0 = 1; s.pop(TX('Off the line!', 'Melenceng!'), SX + 30, y - 16, K.RED); C.sfx('bad'); s.bump(3); } } else if (d < 12) off0 = 0;
+        for (const b of cuts) if (!b.done && off >= b.x) { b.done = true; if (d < 10) { b.got = true; buttons++; good++; K.note(good); s.pop(TX('Clean!', 'Mulus!'), SX, y - 18); s.burst(SX, y, [K.GOLD, '#fff'], 8); } else good = 0; }
         if (off >= LONG) { pieces.push(quality()); wait = 1.3; cutting = cutting && true; C.sfx('good'); s.lcd(`${pieces.length}/3`); s.pop(quality() > .85 ? TX('Perfect cut!', 'Sempurna!') : quality() > .6 ? TX('Good cut', 'Rapi') : TX('A bit crooked', 'Agak miring'), 220, 50); }
       },
       paint(g) {

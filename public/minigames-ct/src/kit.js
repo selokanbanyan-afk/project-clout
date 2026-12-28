@@ -11,6 +11,8 @@
   const TX = root.CT_TX || (en => en); // both languages: TX('English', 'Indonesian')
   const CT = root.CTRig, MG = root.MiniGames, C = MG.core, { el, clamp } = C, K = MG.kit = {};
   K.MAX = 45;
+  /** Rush hour: how much of the time is left, and how much harder it gets. SAFE TO EDIT. */
+  K.RUSH = { time: .88, level: .12 };
   /** A post's topic as shown to the player (the topic itself is an id: never translate it in place). */
   const TOPIC = { 'Rage game': 'Game bikin emosi', Horror: 'Horor', Cozy: 'Santai', 'Spicy challenge': 'Tantangan pedas', 'Street food': 'Jajanan', 'Night market': 'Pasar malam', 'Hidden gem': 'Tempat tersembunyi', 'Landmark tour': 'Tur landmark', 'Home cooking': 'Masakan rumah', Running: 'Lari', Lifting: 'Angkat beban', 'Dance cardio': 'Kardio dansa' };
   K.topic = id => TX(id, TOPIC[id] || id);
@@ -22,6 +24,10 @@
   K.shape = (g, i, x, y, c = '#fff', k = 1) => { g.fillStyle = c; SHAPE[i].split('|').forEach((row, j) => [...row].forEach((b, q) => { if (b === '1') g.fillRect(Math.round(x + (q - 4.5) * k), Math.round(y + (j - 3.5) * k), k, k); })); };
   /** A rounded pixel box with an ink edge and a light top. */
   K.panel = (g, x, y, w, h, c, light, edge = K.INK) => { x = Math.round(x); y = Math.round(y); w = Math.round(w); h = Math.round(h); g.fillStyle = edge; g.fillRect(x + 1, y, w - 2, h); g.fillRect(x, y + 1, w, h - 2); g.fillStyle = c; g.fillRect(x + 2, y + 2, w - 4, h - 4); if (w > 9 && h > 9) { g.fillStyle = 'rgba(27,16,58,.17)'; g.fillRect(x + w - 4, y + 2, 2, h - 4); g.fillRect(x + 2, y + h - 4, w - 6, 2); } if (light) { g.fillStyle = light; g.fillRect(x + 2, y + 2, w - 4, 2); if (h > 9) g.fillRect(x + 2, y + 4, 1, h - 8); } };
+
+  const MARK = { '?': '.#####.|##...##|.....##|....##.|...##..|...##..|.......|...##..|...##..', '!': '..###..|..###..|..###..|..###..|..###..|...#...|.......|..###..|..###..' };
+  /** A big "?" or "!" in a speech box whose tip points at x, y (a head). Drawn from squares, never from a font, so it always shows. `age` (seconds) makes it pop in. */
+  K.mark = (g, q, x, y, age = 1, W = 288) => { const k = age < .12 ? 4 : 3, w = 7 * k + 14, h = 9 * k + 12, X = Math.round(clamp(x - w / 2, 3, W - w - 3)), Y = Math.max(3, Math.round(y - h - 8)), c = q === '?' ? '#7b4fd0' : K.RED; g.fillStyle = K.INK; g.fillRect(X - 2, Y - 2, w + 4, h + 4); for (let i = 0; i < 6; i++) g.fillRect(Math.round(x) - 7 + i, Y + h + 2 + i, 14 - i * 2, 1); g.fillStyle = '#fff'; g.fillRect(X, Y, w, h); g.fillStyle = c; g.fillRect(X + 3, Y + 3, w - 6, h - 6); g.fillStyle = '#fff'; MARK[q].split('|').forEach((row, j) => [...row].forEach((b, i) => { if (b === '#') g.fillRect(X + 7 + i * k, Y + 6 + j * k, k, k); })); };
 
   // ---------- sound: single notes (so a streak can climb a scale) and one held voice. Both follow the game's Effects setting.
   let ac = null; const audio = () => { if (!C.sound) return null; try { ac = ac || new (root.AudioContext || root.webkitAudioContext)(); if (ac.state === 'suspended') ac.resume(); return ac; } catch (e) { return null; } }, SCALE = [0, 2, 4, 7, 9];
@@ -42,12 +48,12 @@
         view.setAttribute('role', 'img'); view.setAttribute('aria-label', spec.name);
         const capEl = el('span', { className: 'cap', text: cap }), title = el('b', { text: spec.name }), film = el('i'), lcd = el('span', { className: 'lcd' }), icon = C.canvas(56, 56, 'px'), under = el('div', { className: 'under' });
         host.replaceChildren(el('div', { className: 'game ct-game' }, el('div', { className: 'brief talk slim' }, icon, el('div', {}, capEl, title, el('div', { className: 'film', title: TX('Time left', 'Sisa waktu') }, film)), lcd), stage, under));
-        const pops = [], bits = [], voices = [], calm = root.matchMedia && root.matchMedia('(prefers-reduced-motion: reduce)').matches; let bump = 0, bumped = false; let scene = null, wordFor = 0, clock = false, over = false, last = -1, game = null; const limit = Math.min(K.MAX, time) * (rush ? .8 : 1);
+        const pops = [], bits = [], voices = [], calm = root.matchMedia && root.matchMedia('(prefers-reduced-motion: reduce)').matches; let bump = 0, bumped = false; let scene = null, wordFor = 0, clock = false, over = false, last = -1, game = null; const limit = Math.min(K.MAX, time) * (rush ? K.RUSH.time : 1);
         g.imageSmoothingEnabled = false;
 
         const s = {
           W, H, o, g, life, keep, el, view, stage, under, rush, limit, t: 0, get scene() { return scene; }, get over() { return over; }, get left() { return Math.max(0, limit - s.t); },
-          a: clamp((o.level ?? 0) + (rush ? .3 : 0), 0, 1), me: o.character || CT.characters.remi, cast: C.shuffle(Object.values(C.cast)),
+          a: clamp((o.level ?? 0) + (rush ? K.RUSH.level : 0), 0, 1), me: o.character || CT.characters.remi, cast: C.shuffle(Object.values(C.cast)),
           cap: x => { if (capEl.textContent !== x) capEl.textContent = x; }, title: x => { if (title.textContent !== x) title.textContent = x; }, lcd: x => { x = String(x); if (lcd.textContent !== x) lcd.textContent = x; },
           icon: c => { const q = icon.getContext('2d'); q.imageSmoothingEnabled = false; q.clearRect(0, 0, 56, 56); const k = Math.max(1, Math.floor(56 / Math.max(c.width, c.height))), f = Math.min(k, 56 / Math.max(c.width, c.height)); q.drawImage(c, Math.round(28 - c.width * f / 2), Math.round(28 - c.height * f / 2), c.width * f, c.height * f); },
           say: (x, cls = '', sec = 1) => { word.textContent = x; word.className = TOP + ' show ' + cls; wordFor = sec; },
@@ -60,7 +66,7 @@
           tap: f => { view.style.touchAction = 'none'; life.on(view, 'pointerdown', e => { if (e.button || over || !scene) return; e.preventDefault(); const p = s.at(e); f(p.x, p.y, e); }); },
           drag: (down, move, up) => { let on = null; s.tap((x, y, e) => { on = e.pointerId; try { view.setPointerCapture(on); } catch (x) { /* a test's pointer */ } down(x, y); }); life.on(root, 'pointermove', e => { if (e.pointerId === on && !over) { const p = s.at(e); move(p.x, p.y); } }); for (const ev of ['pointerup', 'pointercancel']) life.on(root, ev, e => { if (e.pointerId === on) { on = null; const p = s.at(e); up(p.x, p.y, ev === 'pointercancel'); } }); },
           /** Press and hold: the button, the stage and Space or Enter all do the same. */
-          hold: (btn, set) => { const go = v => { if (over && v) return; btn.classList.toggle('down', v); set(v); }; for (const x of [btn, view]) { life.on(x, 'pointerdown', e => { if (e.button) return; e.preventDefault(); go(true); }); life.on(x, 'contextmenu', e => e.preventDefault()); } view.style.touchAction = 'none'; for (const ev of ['pointerup', 'pointercancel', 'blur']) life.on(root, ev, () => go(false)); s.key([' ', 'Enter'], () => go(true), () => go(false)); return go; },
+          hold: (btn, set) => { let finger = null; const go = v => { if (over && v) return; if (!v) finger = null; btn.classList.toggle('down', v); set(v); }; for (const x of [btn, view]) { life.on(x, 'pointerdown', e => { if (e.button) return; e.preventDefault(); finger = e.pointerId; go(true); }); life.on(x, 'contextmenu', e => e.preventDefault()); } view.style.touchAction = 'none'; for (const ev of ['pointerup', 'pointercancel', 'blur']) life.on(root, ev, e => { if (ev === 'blur' || finger === null || e.pointerId === finger) go(false); }); s.key([' ', 'Enter'], () => go(true), () => go(false)); return go; },
 
           bg: (dim = 0) => { g.drawImage(scene, wide ? 0 : -76, 0); if (dim) { g.fillStyle = `rgba(20,14,44,${dim})`; g.fillRect(0, 0, W, H); } },
           person: (look, pose = 'stand', face = 'calm') => keep('p' + s.idOf(look) + pose + face, () => C.person(look, { pose, expression: face })),

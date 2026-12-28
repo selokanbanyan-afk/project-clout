@@ -10,11 +10,11 @@ package's `minigames.css`. **Unlike the package, these files are ours: safe to e
 - `src/taste-test.js`: Too Hot to Handle (Taste test). Bite to heat up, hold the milk to cool: the hotter, the more views, but cross the edge and you cry.
 - `src/game-clip.js`: Clip That (Funny game clip). Three clips, each saves the last few seconds: catch the most stars. The strip shows what comes next.
 - `src/flat-lay.js`: Flat Lay (Gifted post). Lay out the brand's product and props to meet the brand's asks.
-- `src/gotcha.js`: Gotcha (Prank video). Bait on a string: reel them onto the X, not too close and not too far.
+- `src/gotcha.js`: Gotcha (Prank video). Bait on a string: reel them onto the X, not too close and not too far. The rules are the constants on top: a ? or ! always shows before anything can go wrong, and stays until it is over.
 - `src/last-rep.js`: Last Rep (Workout challenge). Hold for reps, let go to bank them. The red zone counts double; run out and the set is lost.
 - `src/art.js`: the drawing kit (wood, steel, tiles, felt, light, shading), the convenience store's wall, and the small run-time fixes to the package's props. `ART.keep(name, w, h, draw)` paints a picture once and reuses it.
 - `src/kit.js`: the shared frame (card, stage, clock, words, input, the end). Every game but Quick Change and Mystery Box is built on it.
-  `K.note` plays the next step of a scale, `K.drum` a beat, `s.burst` throws sparks, `s.bump` shakes the picture, `s.pop` shows a short word:
+  `K.mark` draws a big ? or ! in a box (squares, no font), `K.RUSH` is how much harder a rush round is, `K.note` plays the next step of a scale, `K.drum` a beat, `s.burst` throws sparks, `s.bump` shakes the picture, `s.pop` shows a short word:
   start a new one by copying the smallest, `double-act.js`. `time` is the most seconds a round may take (45 at most).
 - `src/strike-a-pose.js`: Paid photoshoot.
 - `src/art-director.js`: Lookbook shoot.

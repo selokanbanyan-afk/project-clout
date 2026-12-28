@@ -20,12 +20,12 @@
   }, s => {
     const me = { x: 70, y: 108 }, b = { x: 356, y: 108, t: 0 }, shots = [], fire = [], beams = [], stars = Array.from({ length: 40 }, () => ({ x: rnd(0, 440), y: rnd(0, 216), v: rnd(14, 60) })), held = {}; let hp = HP, hearts = 3, safe = 0, gun = 0, atk = 1.2, phase = 0, burst = 0, turn = 0, charge = 0, grazes = 0, hurt = 0, tilt = 0, supers = 0, p0 = null, wave = 0, dead = 0;
     s.drag((x, y) => { p0 = [x, y, me.x, me.y]; }, (x, y) => { if (p0) { me.x = clamp(p0[2] + (x - p0[0]) * 1.15, 16, 250); me.y = clamp(p0[3] + (y - p0[1]) * 1.15, 26, 202); } }, () => { p0 = null; }); s.key(['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'], k => { held[k] = 1; }, k => { held[k] = 0; });
-    const put = (a, v, x = b.x - 26, y = b.y) => shots.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v }), speed = () => (92 + 34 * s.a + 26 * (1 - hp / HP)) * (s.rush ? 1.08 : 1);
+    const put = (a, v, x = b.x - 26, y = b.y) => shots.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v }), speed = () => (84 + 32 * s.a + 24 * (1 - hp / HP)) * (s.rush ? 1.08 : 1);
     function attack() {
       const kind = PHASE[phase % PHASE.length], v = speed(); C.sfx('tick');
       if (kind === 'fan') { for (let i = -3; i <= 3; i++) put(Math.PI + i * .2 + (burst % 2) * .1, v); atk = .8; if (++burst > 3) next(); }
       else if (kind === 'aim') { const a = Math.atan2(me.y - b.y, me.x - b.x + 26); for (const i of [-.07, .07]) put(a + i, v * 1.3); atk = .34; if (++burst > 7) next(); }
-      else if (kind === 'wall') { const gap = clamp(me.y + rnd(-60, 60), 50, 176), half = 27 - 4 * s.a; for (let y = 24; y < 212; y += 15) if (Math.abs(y - gap) > half) shots.push({ x: 408, y, vx: -v * .95, vy: 0 }); atk = 1.25; if (++burst > 2) next(); }
+      else if (kind === 'wall') { const gap = clamp(me.y + rnd(-60, 60), 50, 176), half = 32 - 5 * s.a; for (let y = 24; y < 212; y += 15) if (Math.abs(y - gap) > half) shots.push({ x: 408, y, vx: -v * .95, vy: 0 }); atk = 1.25; if (++burst > 2) next(); }
       else { for (const q of [0, 2.09, 4.19]) put(turn + q, v * .85); turn += .37; atk = .15; if (++burst > 22) next(); }
     }
     const next = () => { phase++; burst = 0; atk = 1.1; if (phase > 1) beams.push({ y: me.y, t: 0 }); };
@@ -39,7 +39,7 @@
         b.t += dt; b.y = 112 + Math.sin(b.t * .9) * 46; if ((atk -= dt) <= 0) attack();
         if ((gun -= dt) <= 0) { gun = .13; fire.push({ x: me.x + 18, y: me.y, p: .62 }); } if (charge >= 1) { charge = 0; supers++; fire.push({ x: me.x + 20, y: me.y, p: 9, big: true }); C.sfx('good'); s.pop(TX('Super!', 'Super!'), me.x + 20, me.y - 22, '#7bd3ff'); }
         for (const f of fire) { f.x += (f.big ? 300 : 380) * dt; if (f.big) f.y += clamp(b.y - f.y, -120 * dt, 120 * dt); if (Math.hypot(f.x - b.x, f.y - b.y) < 36) { f.off = true; hp -= f.p; hurt = .06; if (f.big) { s.bump(5); s.burst(f.x, f.y, ['#7bd3ff', '#fff', K.GOLD], 20, 160); s.pop('-9', b.x, b.y - 40, '#7bd3ff'); } if (hp <= 0) { shots.length = 0; beams.length = 0; s.bump(8); end(); return; } } else if (f.x > 446) f.off = true; }
-        for (const q of shots) { q.x += q.vx * dt; q.y += q.vy * dt; const d = Math.hypot(q.x - me.x, q.y - me.y); if (d < 6.5) { hit(); break; } if (d < 19 && !q.near && safe <= 0) { q.near = true; grazes++; charge = Math.min(1, charge + .085); K.note(grazes % 10, .06); } if (q.x < -8 || q.x > 450 || q.y < 8 || q.y > 224) q.off = true; }
+        for (const q of shots) { q.x += q.vx * dt; q.y += q.vy * dt; const d = Math.hypot(q.x - me.x, q.y - me.y); if (d < 5.5) { hit(); break; } if (d < 19 && !q.near && safe <= 0) { q.near = true; grazes++; charge = Math.min(1, charge + .085); K.note(grazes % 10, .06); } if (q.x < -8 || q.x > 450 || q.y < 8 || q.y > 224) q.off = true; }
         for (const w of beams) { w.t += dt; if (w.t > 1 && w.t < 1.35 && Math.abs(me.y - w.y) < 14) hit(); if (w.t > 1 && !w.on) { w.on = true; s.bump(4); C.sfx('bad'); } }
         for (const l of [fire, shots]) for (let i = l.length - 1; i >= 0; i--) if (l[i].off) l.splice(i, 1); while (beams.length && beams[0].t > 1.45) beams.shift(); s.lcd('♥'.repeat(Math.max(0, hearts)) || '0');
       },

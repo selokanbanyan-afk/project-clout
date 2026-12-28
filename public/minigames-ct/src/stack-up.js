@@ -9,9 +9,9 @@
     how: TX('Build the pile as high as you can before time runs out. Perfect drops in a row pay more each time. A box that lands half off falls.', 'Susun kardus setinggi mungkin sebelum waktu habis. Makin banyak yang pas berturut-turut, makin besar poinnya. Kardus yang setengah meleset akan jatuh.'),
     tips: [TX('A quick good drop beats a slow perfect one, unless you’re on a streak.', 'Cepat dan lumayan lebih baik daripada lambat dan sempurna, kecuali kamu lagi streak.'), TX('Three crooked drops in a row and the top comes down.', 'Tiga kali miring berturut-turut, bagian atasnya roboh.')]
   }, s => {
-    const GOAL = 27 - Math.round(3 * s.a), TINT = [['#d59257', '#f0bc7f', '#8c4e37'], ['#e89f49', '#ffd08a', '#9c5222'], ['#b98a5e', '#dcb58a', '#6e4a35']], pile = [], falls = [], queue = shuffle(['bread', 'milk', 'car', 'banana', 'ramen', 'soap', 'chips', 'toast', 'soda', 'cake', 'bread', 'milk', 'car']);
+    const GOAL = 23 - Math.round(3 * s.a), TINT = [['#d59257', '#f0bc7f', '#8c4e37'], ['#e89f49', '#ffd08a', '#9c5222'], ['#b98a5e', '#dcb58a', '#6e4a35']], pile = [], falls = [], queue = shuffle(['bread', 'milk', 'car', 'banana', 'ramen', 'soap', 'chips', 'toast', 'soda', 'cake', 'bread', 'milk', 'car']);
     let wob = 0, cx = 0, squash = 0, end = 0, n = 0, box = null, cam = 0, lean = 0, streak = 0, points = 0, phase = rnd(0, 6), wait = 0;
-    const pace = () => 2.1 + .9 * s.a + Math.min(1.6, n * .1);
+    const pace = () => 1.9 + .8 * s.a + Math.min(1.4, n * .08);
     const next = () => { box = { w: any([48, 56, 64]) - Math.round(8 * s.a), good: queue[n % queue.length], tint: TINT[n % 3], x: X, y: 22, drop: false, v: 0 }; n++; s.title(streak > 1 ? TX(`Perfect x${streak}! Keep it going`, `Pas x${streak}! Lanjutkan`) : TX('Stack them high!', 'Susun yang tinggi!')); s.lcd(pile.length); };
     const top = () => GROUND - pile.length * BH, sway = i => Math.sin(s.now * 2.2) * Math.min(26, Math.abs(lean)) * .07 * Math.min(i, 9);
     const drop = () => { if (!box || box.drop) return; box.drop = true; C.sfx('tick'); };
@@ -20,7 +20,7 @@
       const base = pile[pile.length - 1], bx = base ? base.x + sway(pile.length - 1) : X, off = box.x - bx, reach = base ? (base.w + 10) / 2 : 46;
       if (Math.abs(off) > reach) { falls.push({ ...box, vx: Math.sign(off) * 50, vy: -20, r: 0 }); s.pop(TX('Oops', 'Ups'), box.x, box.y, K.RED); C.sfx('bad'); streak = 0; s.bump(3); wait = .8; }
       else {
-        const good = Math.abs(off) <= Math.max(4 - s.a, 66 * pace() * .032), q = good ? 1 : clamp(1.1 - Math.abs(off) / reach, .25, .9); if (good) { streak++; lean *= .6; } else { streak = 0; lean += off; }
+        const good = Math.abs(off) <= Math.max(5 - s.a, 66 * pace() * .046), q = good ? 1 : clamp(1.1 - Math.abs(off) / reach, .25, .9); if (good) { streak++; lean *= .6; } else { streak = 0; lean += off; }
         pile.push({ ...box, x: good && base ? base.x : box.x - (base ? sway(pile.length - 1) : 0) }); const pay = good ? Math.min(2, 1 + streak * .25) : q; points += pay; squash = .14; s.bump(good ? 4 : 2); s.burst(box.x - cx, top() + cam + BH - 2, good ? [K.GOLD, '#fff'] : ['#e8d3bb', '#cbb79f'], good ? 14 : 8, good ? 120 : 70); wob = q > .7 ? 0 : wob + 1; if (wob === 2) s.say(TX('It’s wobbling!', 'Goyang!'), 'poor', .9); else if (wob > 2 && pile.length > 4) { wob = 0; lean = 0; for (const i of [1, 2]) { const f = pile.pop(), side = Math.sign(off); falls.push({ ...f, x: f.x, y: top() + cam - BH + (i - 2) * BH, vx: side * (70 + i * 20), vy: -60, r: 0 }); } points -= 1.5; s.bump(7); C.sfx('bad'); s.say(TX('Timber!', 'Awas, roboh!'), 'poor', .9); } if (good) K.note(streak + 1, .2); else C.sfx('clue'); s.pop(good ? streak > 1 ? TX('Perfect x', 'Pas x') + streak : TX('Perfect', 'Pas') : q > .6 ? TX('Good', 'Bagus') : TX('Wobbly', 'Miring'), box.x, box.y - 4, good ? K.GOLD : '#fff');
       }
       box = null; wait = Math.max(wait, .22); s.lcd(pile.length);

@@ -18,7 +18,7 @@
     how: TX('Bite to heat up, hold the milk to cool down. The hotter it gets, the more views you get. Stay just inside x3, because past it you cry.', 'Gigit biar makin panas, tahan susu biar dingin. Makin panas, makin banyak views. Bertahan di x3, tapi kalau lewat kamu nangis.'),
     tips: [TX('A bite takes a moment to burn. The faint red bar shows how much is coming.', 'Pedasnya baru terasa sebentar lagi. Bar merah samar menunjukkan seberapa pedas.'), TX('Every new dish is hotter than the last.', 'Tiap makanan baru lebih pedas dari sebelumnya.')]
   }, s => {
-    const g = s.g, topic = MENU[s.o.topic] ? s.o.topic : 'Street food', dishes = MENU[topic], LO = .36, X2 = .58, X3 = .8 + .03 * s.a, SPICE = .15 + .03 * s.a + (topic === 'Spicy challenge' ? .02 : 0), GOAL = 55 - 4 * s.a, PER = 4;
+    const g = s.g, topic = MENU[s.o.topic] ? s.o.topic : 'Street food', dishes = MENU[topic], LO = .36, X2 = .58, X3 = .8 + .03 * s.a, SPICE = .15 + .03 * s.a + (topic === 'Spicy challenge' ? .02 : 0), GOAL = 50 - 3 * s.a, PER = 4;
     let heat = .2, glass = 1, pending = [], sip = false, eaten = 0, chew = 0, views = 0, cried = 0, tears = 0, mood = '', burst = 0, x3 = 0;
     const milk = s.button(TX('Hold for milk', 'Tahan: susu'), null, 'big hold'), bite = s.button(TX('Bite', 'Gigit'), () => eat(), 'pri big'), dish = () => dishes[Math.min(dishes.length - 1, Math.floor(eaten / PER))], hot = () => [1, 1.35, 1.75][Math.min(2, Math.floor(eaten / PER))];
     const card = () => { const [id, name] = dish(); s.icon(P.good(id)); s.title(name); }; s.cap(TX('Taste test · ', 'Tes rasa · ') + K.topic(topic)); card(); s.lcd('0');
@@ -34,7 +34,7 @@
         if (tears > 0) { tears -= dt; heat = Math.max(.3, heat - .35 * dt); pending = []; return; }
         pending = pending.filter(p => { if (s.now < p.at) return true; heat += p.a; burst = .3; return false; });
         if (sip && glass > 0) { heat -= .42 * dt; glass = Math.max(0, glass - .3 * dt); if (!glass) drink(false); } else glass = Math.min(1, glass + .1 * dt); heat = Math.max(0, heat - (.07 + .02 * Math.min(2, Math.floor(eaten / PER))) * dt);
-        if (heat >= 1) { tears = 1.7; cried++; x3 = 0; views = Math.max(0, views - 3); drink(false); C.sfx('bad'); s.say(TX('You’re crying on camera', 'Kamu nangis di kamera'), 'poor', 1.5); s.lcd(Math.round(views * 10) + 'k'); return; }
+        if (heat >= 1) { tears = 1.7; cried++; x3 = 0; views = Math.max(0, views - 2); drink(false); C.sfx('bad'); s.say(TX('You’re crying on camera', 'Kamu nangis di kamera'), 'poor', 1.5); s.lcd(Math.round(views * 10) + 'k'); return; }
         const z = zone(); views += [0, .8, 1.7, 3][z] * dt; x3 = z === 3 ? x3 + dt : 0; s.lcd(Math.round(views * 10) + 'k'); const m = z === 3 ? 'x3' : z ? 'ok' : 'low'; if (m !== mood) { mood = m; if (CHAT[m] && s.t > 1) s.say(any(CHAT[m]), m === 'x3' ? 'great' : '', .9); if (m === 'x3') C.sfx('good'); }
         if (views >= GOAL * 1.05) finish();
       },

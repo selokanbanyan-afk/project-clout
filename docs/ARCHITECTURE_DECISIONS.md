@@ -1043,4 +1043,5 @@ Status values: **Accepted** (team agreed), **Proposed** (awaiting team agreement
 - **The opening** uses the game's own waterfront (`harbour`, `bay`). The yacht, its deck and the sea below stay painted, because the game has no such place.
 - **Plain wording:** about 2,400 texts in both languages, and the opening story. **English words:** tiers, Heat, reach and rarity are the same in both languages.
 - **Light theme:** soft grey instead of white. **Indonesian** texts that left their boxes were fixed on two phones, a phone on its side and a desktop.
+- **Mini-games:** in Gotcha (Prank video) a large ? or ! always shows before anything can go wrong, and stays (`TELL`, `GRACE`); nobody grabs the bait without one. Ten other games are easier, rush hour and replays add less difficulty, and the livestream's buttons fit a phone on its side. Measured with scripted players: an average one now gets three stars in Gotcha.
 - **Not checked:** real phones, and whether the new numbers feel right to a person.

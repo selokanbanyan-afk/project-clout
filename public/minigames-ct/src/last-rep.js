@@ -13,7 +13,7 @@
     how: TX('Hold to do reps, let go to bank them and rest. In the red zone reps count double, but if you run out of energy you lose the whole set.', 'Tahan untuk repetisi, lepas untuk menyimpannya dan istirahat. Di zona merah nilainya dobel, tapi kalau tenaga habis, satu set hangus.'),
     tips: [TX('Let go at the very last moment and you get some energy back.', 'Lepas di detik terakhir dan sebagian tenagamu balik.'), TX('The red zone changes size after every set.', 'Ukuran zona merah berubah tiap set.'), TX('Only banked reps count.', 'Yang dihitung cuma repetisi yang sudah disimpan.')]
   }, s => {
-    const g = s.g, topic = WORK[s.o.topic] ? s.o.topic : 'HIIT', [name, up, down, hop] = WORK[topic], RED0 = .3 - .06 * s.a, GOAL = 64 - Math.round(4 * s.a), DRAIN = .2 + .05 * s.a, REST = .42;
+    const g = s.g, topic = WORK[s.o.topic] ? s.o.topic : 'HIIT', [name, up, down, hop] = WORK[topic], RED0 = .3 - .06 * s.a, GOAL = 58 - Math.round(4 * s.a), DRAIN = .2 + .05 * s.a, REST = .42;
     let keen = false, RED = RED0, held = false, air = 1, banked = 0, set = 0, reps = 0, phase = 0, down0 = 0, burns = 0, hit = 0, bank = 0, best = 0;
     const btn = s.button(TX('Hold to push', 'Tahan untuk latihan'), null, 'pri big hold'), lcd = () => s.lcd(`${banked}/${GOAL}`);
     s.cap(TX('Workout challenge · ', 'Tantangan olahraga · ') + K.topic(topic)); s.title(TX(`Bank ${GOAL} ${name}`, `Kumpulkan ${GOAL} ${name}`)); lcd();

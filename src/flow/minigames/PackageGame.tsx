@@ -220,6 +220,13 @@ const HOST_CSS = `
   .mg-host .game:has(> .stage) .tray { justify-content: center; gap: 6px; }
   .mg-host .game:has(> .stage) .tray .polaroid { width: 52px; }
   .mg-host .live .stage.shot { width: 236px; align-self: start; }
+  /* Livestream: the picture and chat on the left, the brief and the four buttons (2 by 2) on the right. */
+  .mg-host .game:has(> .live) { grid-template-columns: minmax(0, 1fr) minmax(180px, 36%); align-items: start; align-content: start; gap: 8px 12px; }
+  .mg-host .game:has(> .live) > .live { grid-column: 1; grid-row: 1 / span 6; }
+  .mg-host .game:has(> .live) > :not(.live) { grid-column: 2; }
+  .mg-host .game:has(> .live) > .live .stage.shot { width: 190px; margin: 0; }
+  .mg-host .game:has(> .live) .acts { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
+  .mg-host .game:has(> .live) .act canvas { max-width: 52px; }
 }
 `;
 

@@ -73,7 +73,7 @@ export const GAMES: Record<GameId, { name: string; how: string }> = {
   tasteTest: { name: tx('Too Hot to Handle', 'Kepedasan'), how: tx('Bite to heat up, hold the milk to cool down. The hotter it gets, the more views you get. Stay just inside x3, because past it you cry.', 'Gigit biar makin panas, tahan susu biar dingin. Makin panas, makin banyak views. Bertahan di x3, tapi kalau lewat kamu nangis.') },
   gameClip: { name: tx('Clip That', 'Klip Itu!'), how: tx('Every funny moment leaves stars on the strip. A clip saves whatever is inside the gold part. You only get three, so pick your moments.', 'Tiap momen lucu meninggalkan bintang di strip. Klip menyimpan yang ada di bagian emas. Cuma ada tiga klip, jadi pilih momennya.') },
   flatLay: { name: tx('Flat Lay', 'Foto dari Atas'), how: tx('Lay out the product and props to match the three little pictures, then take the photo. More props, more points. You have three photos before it gets dark.', 'Tata produk dan properti sesuai tiga gambar kecil, lalu ambil foto. Makin banyak properti, makin besar nilainya. Kamu punya tiga foto sebelum gelap.') },
-  gotcha: { name: tx('Gotcha', 'Kena Deh'), how: tx('The bait is on a string. Hold to reel it in so they follow it onto the X. Keep it close so they stay interested, but if they reach it, they grab it.', 'Umpannya pakai tali. Tahan untuk menariknya supaya mereka mengikuti sampai ke X. Dekat bikin mereka penasaran, tapi kalau kena, umpannya diambil.') },
+  gotcha: { name: tx('Gotcha', 'Kena Deh'), how: tx('Hold to reel the bait in so they follow it onto the X. Let go when it gets too far away, or they lose interest. ? means they look: let go. ! means they grab: hold.', 'Tahan untuk menarik umpan supaya mereka mengikuti sampai ke X. Lepas kalau umpannya kejauhan, nanti mereka bosan. ? artinya mereka curiga: lepas. ! artinya mereka mau ambil: tahan.') },
   lastRep: { name: tx('Last Rep', 'Repetisi Terakhir'), how: tx('Hold to do reps, let go to bank them and rest. In the red zone reps count double, but if you run out of energy you lose the whole set.', 'Tahan untuk repetisi, lepas untuk menyimpannya dan istirahat. Di zona merah nilainya dobel, tapi kalau tenaga habis, satu set hangus.') },
   strikeAPose: { name: tx('Strike a Pose', 'Tiru Posenya'), how: tx('A shadow falls on the backdrop. Tap the pose that matches it before the camera clicks.', 'Ada bayangan di latar. Ketuk pose yang cocok sebelum kameranya menjepret.') },
   artDirector: { name: tx('Art Director', 'Pengarah Gaya'), how: tx('The director has a look in mind. Tap a piece to change its color, take a photo, then read the notes. Find the look in five photos. A color can come up twice.', 'Sutradara sudah punya bayangan. Ketuk baju untuk ganti warnanya, ambil foto, lalu baca catatannya. Temukan look-nya dalam lima foto. Satu warna bisa muncul dua kali.') },
@@ -227,9 +227,10 @@ export const ROUND_LIMIT = 45;
 /**
  * Package games whose hardest levels run far past ROUND_LIMIT (more customers, more walking in). Their level stops
  * here, because the package itself is never edited. Measured with an average player: Shelf Memory took 91 s at level 1
- * and takes about 45 s at this one; Style Showdown 58 s and about 44 s. SAFE TO EDIT.
+ * and takes about 45 s at this one; Style Showdown 58 s and about 44 s; Quality Control 57 s and about 45 s (and its
+ * products get too small for a finger on a phone). SAFE TO EDIT.
  */
-export const PACKAGE_LEVEL_MAX: Partial<Record<GameId, number>> = { shelfMemory: 0.24, styleShowdown: 0.45 };
+export const PACKAGE_LEVEL_MAX: Partial<Record<GameId, number>> = { shelfMemory: 0.24, styleShowdown: 0.45, qualityControl: 0.45 };
 
 /** The package's ten background pictures (public/minigames/art/<name>.png). */
 export const PACKAGE_ART = [

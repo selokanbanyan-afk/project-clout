@@ -8,7 +8,7 @@
   const TX = root.CT_TX || (en => en); // both languages: TX('English', 'Indonesian')
   const CT = root.CTRig, MG = root.MiniGames, C = MG.core, ART = MG.art, K = MG.kit, { el, clamp, rnd, any } = C;
   const W = 288, H = 216, STRIP = 16, SX = 76, FEET = 206, MID = W / 2, TABLE = 170, INK = '#2d2438';
-  const RARITY = id => TX(id, { Common: 'Umum', Uncommon: 'Lumayan', Rare: 'Langka', Epic: 'Epik', Legendary: 'Legendaris' }[id] || id); // the rarity is an id: only shown through this
+  const RARITY = id => id; // rarity words stay English in both languages
   const RAYS = { Common: ['#c8cfe6', '#ffffff'], Rare: ['#4686de', '#c0deff'], Epic: ['#8d69d2', '#e2d1ff'], Legendary: ['#f7b92c', '#fff1a6'] };
   const REACT = { Common: ['clap', 'smile'], Rare: ['heart_hands', 'happy'], Epic: ['cheer', 'hyped'], Legendary: ['cheer', 'shocked'] };
   const CHAT = {
@@ -124,7 +124,7 @@
       function reveal() {
         state = 'reveal'; shown = 0; btn.disabled = true; btn.textContent = TX('Revealed', 'Terbuka'); title.textContent = find.name; hint.textContent = find.duplicate ? TX(`You had this one: ${find.tokens} tokens`, `Sudah punya: ${find.tokens} token`) : find.pet ? (find.newSkin ? TX('A new skin', 'Skin baru') : TX('A new pet', 'Peliharaan baru')) : TX('A new find', 'Barang baru');
         where.textContent = RARITY(find.rarity); sign.textContent = TX('Reveal', 'Isinya'); sign.className = 'sign go'; flash.classList.remove('go'); void flash.offsetWidth; flash.classList.add('go'); C.sfx(find.rarity === 'Legendary' || find.rarity === 'Epic' ? 'win' : 'good');
-        word.textContent = find.duplicate ? TX('already got this one 😭', 'yah udah punya 😭') : find.rarity === 'Legendary' ? TX('LEGENDARY?!?!', 'LEGENDARIS?!?!') : find.rarity === 'Epic' ? TX('EPIC PULL', 'EPIK WOI') : find.rarity === 'Rare' ? TX('ooh a rare one', 'wih langka nih') : TX('aw cute', 'lucu bangett'); word.className = 'word top show ' + (find.rarity === 'Legendary' || find.rarity === 'Epic' ? 'great' : ''); chat = 9;
+        word.textContent = find.duplicate ? TX('already got this one 😭', 'yah udah punya 😭') : find.rarity === 'Legendary' ? TX('LEGENDARY?!?!', 'LEGENDARY?!?!') : find.rarity === 'Epic' ? TX('EPIC PULL', 'EPIC WOI') : find.rarity === 'Rare' ? TX('ooh a rare one', 'wih Rare nih') : TX('aw cute', 'lucu bangett'); word.className = 'word top show ' + (find.rarity === 'Legendary' || find.rarity === 'Epic' ? 'great' : ''); chat = 9;
         const score = scores.reduce((x, y) => x + y, 0) / scores.length; life.after(3.2, () => { state = 'over'; life.stop(); if (o.onDone) o.onDone({ score, stars: C.stars(score), steps: scores, find: find.name }); });
       }
 
