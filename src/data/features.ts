@@ -40,73 +40,73 @@ export const BASICS: Basic[] = [
   {
     id: 'day', name: tx('Your day', 'Harimu'), icon: 'slot',
     words: {
-      what: tx('Every day has four slots: morning, afternoon, evening and night. Most things you do use one of them.', 'Tiap hari ada empat slot: pagi, siang, sore, dan malam. Kebanyakan kegiatan memakai satu slot.'),
+      what: tx('Here\'s your day: it has four slots (morning, afternoon, evening, night). Most actions use one slot.', 'Ini harimu: ada empat slot (pagi, siang, sore, malam). Kebanyakan kegiatan memakai satu slot.'),
       how: [
-        { icon: 'actions', text: tx('Open Action and pick what to do with the next slot.', 'Buka Action dan pilih kegiatan untuk slot berikutnya.') },
-        { icon: 'night', text: tx('The night slot is for answering comments. You can skip that and use the slot for something else.', 'Slot malam dipakai untuk membalas komentar. Boleh dilewati, lalu slotnya dipakai untuk hal lain.') },
-        { icon: 'map', text: tx('Shopping, changing clothes and looking at Flaunt never use a slot.', 'Belanja, ganti baju, dan buka Flaunt nggak pernah memakai slot.') },
+        { icon: 'actions', text: tx('Open Action to choose what to do in the next slot.', 'Buka Action untuk memilih kegiatan di slot berikutnya.') },
+        { icon: 'night', text: tx('Use the night slot to answer comments, or skip that and do something else.', 'Pakai slot malam untuk membalas komentar, atau lewati dan lakukan hal lain.') },
+        { icon: 'map', text: tx('Shopping, changing clothes and opening Flaunt are free. They don\'t use a slot.', 'Belanja, ganti baju, dan buka Flaunt nggak memakai slot.') },
       ],
     },
   },
   {
     id: 'posts', name: tx('Making posts', 'Bikin post'), icon: 'camera', goesTo: { id: 'action', tab: 'content' },
     words: {
-      what: tx('Posts bring you followers. More followers open better jobs, places and deals.', 'Post mendatangkan followers. Makin banyak followers, makin bagus kerjaan, tempat, dan deal yang terbuka.'),
+      what: tx('Here\'s how to make posts: choose a type, set it up and post it. Posts get you more followers.', 'Ini cara bikin post: pilih jenisnya, atur, lalu posting. Post menambah followers-mu.'),
       how: [
-        { icon: 'camera', text: tx('Set up the post, then play a short mini-game. More stars mean more followers.', 'Atur post-nya, lalu main mini-game singkat. Makin banyak bintang, makin banyak followers.') },
-        { icon: 'play', text: tx('Auto-post skips both. It is faster, but you get less.', 'Auto-post melewati keduanya. Lebih cepat, tapi hasilnya lebih sedikit.') },
-        { icon: 'heart', text: tx('A post keeps getting likes for a while, and some of those people follow you too.', 'Likes terus bertambah selama beberapa waktu, dan sebagian orang itu ikut follow kamu.') },
+        { icon: 'camera', text: tx('Play the mini-game well to get more stars. More stars means more followers.', 'Main mini-game dengan baik untuk dapat bintang. Makin banyak bintang, makin banyak followers.') },
+        { icon: 'play', text: tx('Use Auto-post to skip the mini-game. It\'s faster, but you get less.', 'Pakai Auto-post untuk melewati mini-game. Lebih cepat, tapi hasilnya lebih sedikit.') },
+        { icon: 'heart', text: tx('Your post keeps getting likes after you make it. Likes can bring a few more followers.', 'Post-mu terus dapat likes setelah dibuat. Likes bisa menambah sedikit followers.') },
       ],
     },
   },
   {
     id: 'flaunt', name: 'Flaunt', icon: 'flaunt', goesTo: { id: 'flaunt', tab: 'feed' },
     words: {
-      what: tx('Flaunt is the app everybody posts on. Your posts, and everyone else\'s, are here.', 'Flaunt adalah aplikasi tempat semua orang posting. Post-mu dan post orang lain ada di sini.'),
+      what: tx('Here\'s Flaunt: the app where you see your posts and other people\'s posts.', 'Ini Flaunt: aplikasi untuk melihat post-mu dan post orang lain.'),
       how: [
-        { icon: 'heart', text: tx('Like someone\'s posts to get to know them. It is free.', 'Like post seseorang biar kalian saling kenal. Gratis.') },
-        { icon: 'profile', text: tx('Your Profile shows all your posts and how they did.', 'Di Profil ada semua post-mu dan hasilnya.') },
+        { icon: 'heart', text: tx('Like other people\'s posts to get closer to them. It\'s free.', 'Like post orang lain supaya kalian makin dekat. Gratis.') },
+        { icon: 'profile', text: tx('Open Profile to see all your posts and how well they did.', 'Buka Profil untuk melihat semua post-mu dan hasilnya.') },
       ],
     },
   },
   {
     id: 'jobs', name: tx('Jobs', 'Kerja'), icon: 'job', goesTo: { id: 'action', tab: 'jobs' },
     words: {
-      what: tx('A job pays you money right away. You need it while your posts don\'t earn much yet.', 'Kerja langsung ngasih kamu uang. Kamu butuh ini selama post-mu belum menghasilkan banyak.'),
+      what: tx('Here are jobs: work a shift to earn money. This is the easiest way to get money at the start.', 'Ini kerja: ambil satu shift untuk dapat uang. Ini cara termudah dapat uang di awal.'),
       how: [
-        { icon: 'play', text: tx('Manual means you play the job\'s mini-game and earn more. Automatic is quicker and pays less.', 'Manual artinya kamu main mini-game dan dibayar lebih. Otomatis lebih cepat, tapi bayarannya lebih kecil.') },
-        { icon: 'heat', text: tx('Working all day long raises your Burnout, so mix it with other things.', 'Kerja seharian penuh menaikkan Burnout, jadi selingi dengan hal lain.') },
+        { icon: 'play', text: tx('Choose Manual to play a mini-game and earn more. Choose Automatic to finish faster and earn less.', 'Pilih Manual untuk main mini-game dan dibayar lebih. Pilih Otomatis untuk lebih cepat, tapi bayarannya lebih kecil.') },
+        { icon: 'heat', text: tx('Don\'t work all day. Too much work raises your Burnout.', 'Jangan kerja seharian. Terlalu banyak kerja menaikkan Burnout.') },
       ],
     },
   },
   {
     id: 'cash', name: tx('Cash', 'Uang'), icon: 'money',
     words: {
-      what: tx('Food, the bus and your home cost a little every day, even when you do nothing.', 'Makan, ongkos, dan rumahmu makan biaya tiap hari, walau kamu nggak ngapa-ngapain.'),
+      what: tx('Here\'s your cash: use it to buy things and pay your living costs. You pay living costs every day.', 'Ini uangmu: dipakai untuk beli barang dan bayar biaya hidup. Biaya hidup dibayar tiap hari.'),
       how: [
-        { icon: 'money', text: tx('Tap Cash at the top to see where your money goes.', 'Ketuk Uang di atas untuk lihat ke mana uangmu pergi.') },
-        { icon: 'warning', text: tx('Below zero you are in debt. After a few days you lose followers, and later your things.', 'Di bawah nol artinya kamu berutang. Setelah beberapa hari followers-mu berkurang, lalu barang-barangmu ikut hilang.') },
+        { icon: 'money', text: tx('Tap Cash at the top of the screen to see what you pay for.', 'Ketuk Uang di atas layar untuk melihat biaya apa saja yang kamu bayar.') },
+        { icon: 'warning', text: tx('Keep it above $0. If you stay in debt, you lose followers first, then your things.', 'Jaga supaya tetap di atas $0. Kalau terus berutang, followers-mu berkurang, lalu barangmu hilang.') },
       ],
     },
   },
   {
     id: 'comments', name: tx('Answering comments', 'Balas komentar'), icon: 'comment', goesTo: { id: 'action', tab: 'moderation' },
     words: {
-      what: tx('Every night you can answer the comments on your posts. It lowers your Heat and turns some haters into fans.', 'Tiap malam kamu bisa membalas komentar di post-mu. Heat-mu turun, dan sebagian haters jadi fans.'),
+      what: tx('Here\'s how to answer comments: at night, choose what to do with each comment. This lowers your Heat.', 'Ini cara membalas komentar: di malam hari, pilih tindakan untuk tiap komentar. Ini menurunkan Heat.'),
       how: [
-        { icon: 'heart', text: tx('Fans: like their comment.', 'Fans: kasih like.') },
-        { icon: 'comment', text: tx('Haters: reply. Some of them change their mind.', 'Haters: balas. Sebagian bakal berubah pikiran.') },
-        { icon: 'bot', text: tx('Bots: block them.', 'Bot: blokir.') },
+        { icon: 'heart', text: tx('Fan: like the comment.', 'Fan: kasih like.') },
+        { icon: 'comment', text: tx('Hater: reply. Some haters become fans.', 'Hater: balas. Sebagian hater jadi fan.') },
+        { icon: 'bot', text: tx('Bot: block it.', 'Bot: blokir.') },
       ],
     },
   },
   {
     id: 'heat', name: 'Heat', icon: 'heat',
     words: {
-      what: tx('Heat shows how much trouble you are in. The higher it is, the more often bad things happen to you.', 'Heat menunjukkan seberapa gawat situasimu. Makin tinggi, makin sering ada kejadian buruk.'),
+      what: tx('Here\'s your Heat: it shows how much trouble you\'re in. High Heat means more bad events.', 'Ini Heat: menunjukkan seberapa besar masalahmu. Heat tinggi berarti lebih banyak kejadian buruk.'),
       how: [
-        { icon: 'spicy', text: tx('It goes up when you post something spicy, overwork yourself or ignore your comments.', 'Naik kalau kamu posting yang Spicy, kebanyakan kerja, atau mengabaikan komentar.') },
-        { icon: 'chill', text: tx('It goes down when you answer comments, rest or see friends.', 'Turun kalau kamu membalas komentar, istirahat, atau ketemu teman.') },
+        { icon: 'spicy', text: tx('It goes up when you make Spicy posts, work too much or ignore comments.', 'Naik kalau kamu bikin post Spicy, terlalu banyak kerja, atau mengabaikan komentar.') },
+        { icon: 'chill', text: tx('It goes down when you answer comments, rest or hang out with friends.', 'Turun kalau kamu membalas komentar, istirahat, atau nongkrong sama teman.') },
       ],
     },
   },
@@ -118,10 +118,10 @@ export const PARTS: Part[] = [
   {
     id: 'goals', name: tx('Goals', 'Target'), icon: 'trophy', goesTo: { id: 'goals' },
     words: {
-      what: tx('A short list of things to do next. Each one you finish gives you a reward.', 'Daftar pendek hal yang bisa kamu lakukan berikutnya. Tiap target yang selesai ngasih hadiah.'),
+      what: tx('Here are your goals: a list of what to do next. Finish a goal to get a reward.', 'Ini targetmu: daftar hal yang bisa kamu lakukan berikutnya. Selesaikan target untuk dapat hadiah.'),
       how: [
-        { icon: 'pin', text: tx('Tap a goal to go to the place where you do it.', 'Ketuk target untuk langsung ke tempatnya.') },
-        { icon: 'check', text: tx('You don\'t have to hurry. Goals have no deadline.', 'Santai aja. Target nggak punya batas waktu.') },
+        { icon: 'pin', text: tx('Tap a goal to go to the right screen.', 'Ketuk target untuk membuka layar yang tepat.') },
+        { icon: 'check', text: tx('Take your time. Goals have no time limit.', 'Santai saja. Target nggak punya batas waktu.') },
       ],
     },
   },
@@ -129,20 +129,20 @@ export const PARTS: Part[] = [
   {
     id: 'map', name: tx('The Map', 'Map'), icon: 'map', goesTo: { id: 'map' },
     words: {
-      what: tx('The Map shows the town and its shops. Looking around is free and never uses a slot.', 'Map menunjukkan kota dan toko-tokonya. Lihat-lihat gratis dan nggak pernah memakai slot.'),
+      what: tx('Here\'s the Map: go to shops to buy things. Visiting a shop is free and doesn\'t use a slot.', 'Ini Map: datangi toko untuk membeli barang. Masuk toko gratis dan nggak memakai slot.'),
       how: [
-        { icon: 'style', text: tx('The clothing store is open first. The other shops open later.', 'Toko baju buka duluan. Toko lain menyusul.') },
-        { icon: 'camera', text: tx('What you wear is in the picture of every post you make.', 'Yang kamu pakai kelihatan di semua post-mu.') },
+        { icon: 'style', text: tx('Start with the clothing store. More shops open later.', 'Mulai dari toko baju. Toko lain terbuka nanti.') },
+        { icon: 'camera', text: tx('Buy clothes and wear them. They show in every post you make.', 'Beli baju dan pakai. Bajumu terlihat di semua post-mu.') },
       ],
     },
   },
   {
     id: 'people', name: tx('Other creators', 'Kreator lain'), icon: 'inbox', goesTo: { id: 'flaunt', tab: 'discover' },
     words: {
-      what: tx('Discover shows you who else is on Flaunt, and the Inbox is where they write to you.', 'Di Jelajahi ada siapa saja di Flaunt, dan di Inbox mereka mengirim pesan ke kamu.'),
+      what: tx('Here are other creators: follow them, message them and become friends.', 'Ini kreator lain: follow mereka, balas pesannya, dan jadi teman.'),
       how: [
-        { icon: 'profile', text: tx('Follow people you like. If they follow you back, you are mutuals and like each other\'s posts.', 'Follow orang yang kamu suka. Kalau dia follow balik, kalian mutual dan saling nge-like post.') },
-        { icon: 'mail', text: tx('Answer messages in the Inbox. There is no hurry, and it uses no slot.', 'Balas pesan di Inbox. Nggak perlu buru-buru, dan nggak memakai slot.') },
+        { icon: 'profile', text: tx('Open Discover to find and follow creators. If they follow you back, you like each other\'s posts.', 'Buka Jelajahi untuk mencari dan follow kreator. Kalau mereka follow balik, kalian saling kasih like.') },
+        { icon: 'mail', text: tx('Open the Inbox to read and answer messages. This doesn\'t use a slot.', 'Buka Inbox untuk membaca dan membalas pesan. Ini nggak memakai slot.') },
       ],
     },
   },
@@ -157,11 +157,11 @@ export const PARTS: Part[] = [
   {
     id: 'requests', name: tx('Requests and weekly briefs', 'Permintaan dan brief mingguan'), icon: 'mail', goesTo: { id: 'goals' }, opens: tx('Reach {n} followers', 'Capai {n} followers'),
     words: {
-      what: tx('Creators start asking you for a certain post, and pay you for it. There are also three small challenges every week.', 'Kreator mulai minta post tertentu dan membayarmu. Ada juga tiga tantangan kecil tiap minggu.'),
+      what: tx('Here are requests and weekly briefs: extra tasks that give you rewards.', 'Ini permintaan dan brief mingguan: tugas tambahan yang memberi hadiah.'),
       how: [
-        { icon: 'mail', text: tx('A request arrives in your Inbox. Say yes or no there.', 'Permintaannya masuk ke Inbox. Terima atau tolak di sana.') },
-        { icon: 'calendar', text: tx('If you say yes, make the post before the day they need it. If you miss it, nothing bad happens.', 'Kalau diterima, bikin post-nya sebelum harinya. Kalau telat, nggak ada hukuman.') },
-        { icon: 'trophy', text: tx('The weekly briefs are in Goals. They are optional, and new ones come every week.', 'Brief mingguan ada di Target. Nggak wajib, dan tiap minggu ganti.') },
+        { icon: 'mail', text: tx('Request: a creator asks you to make a certain post and pays you. Accept or decline it in your Inbox.', 'Permintaan: kreator minta post tertentu dan membayarmu. Terima atau tolak di Inbox.') },
+        { icon: 'calendar', text: tx('If you accept, make the post before the deadline. If you miss it, you just don\'t get paid.', 'Kalau diterima, bikin post-nya sebelum batas waktu. Kalau telat, kamu cuma nggak dibayar.') },
+        { icon: 'trophy', text: tx('Weekly briefs: three small tasks in Goals. You get new ones every week, and you can skip them.', 'Brief mingguan: tiga tugas kecil di Target. Tiap minggu ganti, dan boleh dilewati.') },
       ],
     },
   },
@@ -170,10 +170,10 @@ export const PARTS: Part[] = [
   {
     id: 'overnight', name: tx('Leave a post running', 'Biarkan post jalan semalaman'), icon: 'night', opens: tx('Answer comments yourself on {n} nights', 'Balas komentar sendiri {n} malam'),
     words: {
-      what: tx('At the end of the day you can leave one of today\'s posts running overnight. In the morning you see how it went.', 'Di akhir hari kamu bisa membiarkan satu post hari ini jalan semalaman. Paginya kamu lihat hasilnya.'),
+      what: tx('Here\'s how to leave a post running: pick one of today\'s posts at the end of the day, then see the result in the morning.', 'Ini cara membiarkan post jalan semalaman: pilih satu post hari ini di akhir hari, lalu lihat hasilnya besok pagi.'),
       how: [
-        { icon: 'dice', text: tx('It is a small bet: it can bring a few more fans, do nothing or cost you a few.', 'Ini taruhan kecil: fans bisa nambah sedikit, tetap, atau berkurang sedikit.') },
-        { icon: 'sleep', text: tx('You choose it on the screen that shows how your day went. You can also leave it.', 'Pilihannya ada di layar rekap harimu. Boleh juga dilewati.') },
+        { icon: 'dice', text: tx('You can gain a few fans, lose a few fans, or nothing changes.', 'Fans bisa bertambah sedikit, berkurang sedikit, atau tetap.') },
+        { icon: 'sleep', text: tx('You choose the post on the end-of-day screen. You can also skip it.', 'Pilih post-nya di layar akhir hari. Boleh juga dilewati.') },
       ],
     },
   },

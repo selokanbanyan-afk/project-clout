@@ -20,6 +20,7 @@ How Clout Tycoon sounds, in English and Indonesian. Read this before changing an
 | **Royale** | Always performing. | Mixes English in, Jaksel style. |
 | **Characters in dialogue** | Each their own way of talking. A cashier isn't a fan. | Match age and role: *Mbak, Mas, Kak, Bu, Pak*. |
 | **Mini-games** | Quick and useful: the rule in one breath, feedback in a few words. | *Kamu*, short. |
+| **Guide, "?" and first-time explanations** | For someone who has never played: "Here's the equipment store: buy and upgrade equipment to make better posts." What it is, what you do, what you get. Short, no jokes. | "Ini toko peralatan: beli dan upgrade…" Same order, *kamu*. |
 | **Buttons, menus, tooltips, toasts** | Plain. Say what happens. No jokes where the player needs an answer. | *Kamu*, short verbs: *Simpan, Beli, Tutup*. |
 
 ## Rules
