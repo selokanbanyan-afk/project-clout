@@ -374,7 +374,7 @@ const CHARITY: GameEvent[] = [
     id: 'charity-sasha-shows-up', mood: 'comedy', title: tx('{rival} Volunteers Too', '{rival} Ikut Jadi Relawan'), cast: tx('{rival.handle} (rival), holding a ladle', '{rival.handle} (rival), memegang centong'), expression: 'Smug',
     story: tx('{rival} comes to the soup kitchen with a film crew. {rival.She} serves one man the same bowl eleven times to get the shot.', '{rival} datang ke dapur umum membawa kru film. Demi satu adegan, dia menyajikan mangkuk yang sama kepada seorang bapak sebelas kali.'),
     choices: [
-      ch(tx('Just keep working', 'Lanjut bekerja saja'), tx('You feed sixty people in the background of {rival.his} video. The comments only talk about the background.', 'Kamu melayani enam puluh orang di latar belakang videonya. Komentarnya malah cuma membahas yang di latar belakang.'), { size: { fans: 2 } }),
+      ch(tx('Just keep working', 'Lanjut bekerja saja'), tx('You feed sixty people in the background of {rival.his} video. The comments only talk about the background.', 'Kamu melayani enam puluh orang di latar belakang videonya. Komentarnya malah cuma membahas kamu.'), { size: { fans: 2 } }),
       ch(tx('Film {rival.him} doing it', 'Rekam kelakuannya'), tx('You post take eleven and it spreads: "let him EAT". {rival.She} knows it was you. Your ladle is in the shot.', 'Kamu memposting adegan yang kesebelas, dan videonya menyebar: "kasian bapaknya LAPER". Dia tahu itu ulahmu, karena centongmu ikut terekam.'), { change: heat(4, 'Outrage'), size: { fans: 2, haters: 1 } }),
     ],
   }),
@@ -410,8 +410,8 @@ const FESTIVAL: GameEvent[] = [
     id: 'festival-fan-mob', mood: 'trouble', trouble: 'Obsession', title: tx('Recognized at the Gate', 'Dikenali di Gerbang'), cast: tx('A crowd of your followers in glitter', 'Kerumunan followers-mu, penuh glitter'), expression: 'Shocked',
     story: tx('You\'re checking tickets at the festival gate when a fan screams your name. Now there are two lines, and one is for you.', 'Kamu sedang memeriksa tiket di gerbang festival saat seorang fans meneriakkan namamu. Sekarang antreannya ada dua, dan yang satu untuk bertemu kamu.'),
     choices: [
-      ch(tx('Take quick selfies', 'Layani selfie sebentar'), tx('You take forty selfies in ten minutes. The people with actual tickets start booing.', 'Kamu berselfie empat puluh kali dalam sepuluh menit. Orang-orang yang cuma mau masuk mulai menyorakimu.'), { change: heat(6, 'Obsession'), size: { fans: 2 } }),
-      ch(tx('Tickets, please', 'Tolong tiketnya, Kak'), tx('You keep the line moving. One fan posts that you asked for their ticket "like a stranger".', 'Antrean tetap lancar. Seorang fans memposting keluhan: kamu menagih tiketnya "kayak nggak kenal".'), { size: { fans: -1 } }),
+      ch(tx('Take quick selfies', 'Layani selfie sebentar'), tx('You take forty selfies in ten minutes. The people with actual tickets start booing.', 'Kamu berselfie empat puluh kali dalam sepuluh menit. Orang-orang yang sudah punya tiket mulai protes.'), { change: heat(6, 'Obsession'), size: { fans: 2 } }),
+      ch(tx('Tickets, please', 'Tolong tiketnya, Kak'), tx('You keep the line moving. One fan posts that you asked for their ticket "like a stranger".', 'Antrean tetap lancar. Seorang fans memposting keluhan: kamu menagih tiketnya seolah tidak kenal.'), { size: { fans: -1 } }),
     ],
   }),
   job('festival-crew', {
@@ -549,7 +549,7 @@ const OPEN_MIC: GameEvent[] = [
     story: tx('Nobody laughs at your best joke. Then someone coughs, and the cough gets a laugh.', 'Lelucon terbaikmu tidak ditertawakan siapa pun. Lalu ada yang batuk, dan malah batuknya yang ditertawakan.'),
     choices: [
       ch(tx('Joke about the cough', 'Jadikan batuknya bahan lelucon'), tx('You offer the cougher the rest of your set. People finally laugh, and it goes fine from there.', 'Kamu menawari orang yang batuk itu untuk menggantikanmu. Penonton akhirnya tertawa, dan setelah itu semuanya lancar.'), { size: { fans: 1 } }),
-      ch(tx('Good night, everybody!', 'Sekian, selamat malam!'), tx('You leave the stage early. At 3 a.m. you\'re still lying awake, fixing the second joke.', 'Kamu turun panggung lebih awal. Jam 3 pagi kamu masih belum tidur, memperbaiki lelucon kedua.'), { change: heat(4, 'Burnout') }),
+      ch(tx('Good night, everybody!', 'Sekian, selamat malam!'), tx('You leave the stage early. At 3 a.m. you\'re still lying awake, fixing the joke that flopped.', 'Kamu turun panggung lebih awal. Jam 3 pagi kamu masih belum tidur, memperbaiki lelucon yang gagal tadi.'), { change: heat(4, 'Burnout') }),
     ],
   }),
   job('open-mic', {
@@ -572,7 +572,7 @@ const OPEN_MIC: GameEvent[] = [
     id: 'openmic-stolen', mood: 'trouble', trouble: 'Legal', title: tx('Someone Stole Your Joke', 'Materimu Dicuri'), cast: tx('The comic before you, telling your joke', 'Komika sebelum kamu, sedang membawakan materimu'), expression: 'Shocked',
     story: tx('The comedian before you is telling your joke, word for word. It\'s getting a bigger laugh than it ever gets for you.', 'Komika sebelum kamu membawakan leluconmu, sama persis kata demi kata. Yang tertawa malah lebih banyak daripada waktu kamu yang membawakannya.'),
     choices: [
-      ch(tx('Accuse them online', 'Bongkar di Flaunt'), tx('You post that the joke is yours. Half the comments pick a side, and the other half want proof.', 'Kamu memposting bahwa lelucon itu buatanmu. Separuh komentar memilih kubu, separuhnya lagi minta bukti.'), { change: heat(8, 'Outrage'), size: { fans: 1, haters: 2 } }),
+      ch(tx('Accuse them online', 'Bongkar di Flaunt'), tx('You post that the joke is yours. Half the comments pick a side, and the other half want proof.', 'Kamu memposting bahwa lelucon itu buatanmu. Separuh komentar sudah saling serang, separuhnya lagi minta bukti.'), { change: heat(8, 'Outrage'), size: { fans: 1, haters: 2 } }),
       ch(tx('Write a better joke', 'Tulis lelucon lebih bagus'), tx('You open with "you already heard my first joke". It gets a bigger laugh than the thief did.', 'Kamu membuka penampilanmu dengan "lelucon pertama saya tadi sudah kalian dengar". Tawanya lebih keras daripada tawa untuk si pencuri.'), { size: { fans: 1 } }),
     ],
   }),
@@ -693,8 +693,8 @@ const GYM: GameEvent[] = [
     id: 'gym-transformation', mood: 'opportunity', title: tx('A Member\'s Big Change', 'Perubahan Besar Seorang Member'), cast: tx('A member with an old photo', 'Member dengan foto lama'), expression: 'Delighted',
     story: tx('A year ago, this member of your gym couldn\'t climb the stairs. Now she runs up them, and she wants you to tell her story.', 'Setahun lalu, member gym-mu ini tidak kuat naik tangga. Sekarang dia naik sambil berlari, dan dia ingin kamu membagikan ceritanya.'),
     choices: [
-      ch(tx('Make the video', 'Buatkan videonya'), tx('You film her running up the stairs. By the weekend, the gym has nineteen new members and an empty elevator.', 'Kamu merekamnya berlari naik tangga. Belum sampai akhir pekan, gym-mu dapat sembilan belas member baru. Liftnya sekarang kosong.'), { size: { fans: 2 } }),
-      ch(tx('Suggest keeping it private', 'Sarankan disimpan sendiri saja'), tx('You tell her what comments can be like. She puts the old photo back in her bag and hugs you.', 'Kamu menceritakan betapa jahatnya komentar orang nanti. Dia memasukkan lagi foto lamanya ke tas, lalu memelukmu.'), { change: { heat: -2 } }),
+      ch(tx('Make the video', 'Buatkan videonya'), tx('You film her running up the stairs. By the weekend, the gym has nineteen new members and an empty elevator.', 'Kamu merekamnya berlari naik tangga. Belum sampai akhir pekan, gym-mu dapat sembilan belas member baru, dan tidak ada lagi yang naik lift.'), { size: { fans: 2 } }),
+      ch(tx('Suggest keeping it private', 'Sarankan jangan diposting'), tx('You tell her what comments can be like. She puts the old photo back in her bag and hugs you.', 'Kamu menceritakan betapa jahatnya komentar orang nanti. Dia memasukkan lagi foto lamanya ke tas, lalu memelukmu.'), { change: { heat: -2 } }),
     ],
   }),
   job('gym-front-desk', {
@@ -710,7 +710,7 @@ const GYM: GameEvent[] = [
     story: tx('A man is filming in the locker room. Three members come to you about it, one still in a towel.', 'Ada pria yang merekam di ruang ganti. Tiga member melapor kepadamu, salah satunya masih berbalut handuk.'),
     choices: [
       ch(tx('Ban him', 'Keluarkan dia'), tx('You make him delete the video and cut up his card. He storms out, and the members clap.', 'Kamu menyuruhnya menghapus video itu, lalu menggunting kartu member-nya. Dia pergi sambil marah-marah, dan para member bertepuk tangan.'), { size: { fans: 1, haters: 1 } }),
-      ch(tx('Pretend to be busy', 'Pura-pura sibuk'), tx('You wipe down a very clean bench. A member posts about it and spells your name right.', 'Kamu mengelap bangku yang sudah bersih sekali. Seorang member memposting kejadian itu, dan ejaan namamu benar semua.'), { change: heat(6, 'Obsession'), size: { haters: 1 } }),
+      ch(tx('Pretend to be busy', 'Pura-pura sibuk'), tx('You wipe down a very clean bench. A member posts about it, with your full name.', 'Kamu mengelap bangku yang sudah bersih sekali. Seorang member memposting kejadian itu, lengkap dengan namamu, tanpa salah ketik.'), { change: heat(6, 'Obsession'), size: { haters: 1 } }),
     ],
   }),
   job('gym-front-desk', {

@@ -99,7 +99,7 @@ const OPPORTUNITY: GameEvent[] = [
   },
   {
     id: "laundromat-runway", category: "chance", mood: "comedy", title: tx("Runway at the Laundromat", "Catwalk di Tempat Laundry"), cast: tx("Three aunties with opinions", "Tiga ibu-ibu yang banyak pendapat"), expression: "Smug",
-    story: tx("You're filming a runway walk at the laundromat. Three aunties waiting for their dryers start scoring you out loud.", "Kamu sedang merekam gaya catwalk di tempat laundry. Tiga ibu-ibu yang menunggu cucian mulai memberimu nilai, dan suara mereka keras."), reactsTo: ["risk:location", "content:short-video"],
+    story: tx("You're filming a runway walk at the laundromat. Three aunties waiting for their dryers start scoring you out loud.", "Kamu sedang merekam gaya catwalk di tempat laundry. Tiga ibu-ibu yang menunggu cucian mulai memberimu nilai, keras-keras pula."), reactsTo: ["risk:location", "content:short-video"],
     choices: [
       ch(tx("Let them judge", "Biarkan mereka menilaimu"), tx("You get a 4, a 6 and \"put a jacket on\". The third auntie is now the star of your comments.", "Kamu mendapat nilai 4, 6, dan \"pakai jaket, Nak, nanti masuk angin\". Sekarang ibu ketiga jadi bintang di kolom komentarmu."), { size: { fans: 2 } }),
       ch(tx("No scores, please", "Tolong jangan dinilai, Bu"), tx("They film you saying it. Their video does better than yours: \"who says no to three aunties\".", "Ucapanmu mereka rekam. Video mereka lebih ramai dari videomu: \"kok tega sih sama ibu-ibu\"."), { size: { haters: 1 } }),
@@ -268,7 +268,7 @@ const TROUBLE: GameEvent[] = [
     story: tx("A clip shows you sighing at a barista, and people are furious. In the full video, you're sighing at your bank app.", "Di sebuah klip, kamu terlihat mendengus kepada barista, dan orang-orang marah besar. Di video lengkapnya, kamu mendengus melihat aplikasi bankmu."),
     choices: [
       ch(tx("Post the full clip", "Posting video lengkapnya"), tx("The full video clears your name, but it takes a day. Some fans left in the first hour.", "Video lengkapnya membersihkan namamu, tapi butuh sehari. Sebagian fans sudah telanjur pergi di jam pertama."), { change: { heat: -6 }, size: { fans: -1 } }),
-      ch(tx("No comment", "Aku tidak mau berkomentar"), tx("The barista posts that you were nice, and nine people like it. Everyone else believes the clip, and fans keep leaving.", "Barista itu memposting bahwa kamu ramah, dan yang menyukainya sembilan orang. Sisanya percaya klip itu, dan fans-mu terus berkurang."), { change: heat(8, "Outrage"), size: { fans: -2 } }),
+      ch(tx("No comment", "Aku tidak mau berkomentar"), tx("The barista posts that you were nice, and nine people like it. Everyone else believes the clip, and fans keep leaving.", "Barista itu memposting bahwa kamu ramah, tapi like-nya cuma sembilan. Sisanya percaya klip itu, dan fans-mu terus berkurang."), { change: heat(8, "Outrage"), size: { fans: -2 } }),
     ],
   },
   {
@@ -396,7 +396,7 @@ const TROUBLE: GameEvent[] = [
     story: tx("You've posted every day for 30 days. It's 2 a.m., today's post isn't done, and you have no ideas left.", "Kamu sudah posting 30 hari berturut-turut. Sekarang jam 2 pagi, post hari ini belum jadi, dan kamu sudah kehabisan ide."),
     choices: [
       ch(tx("Skip it, I'm sleeping", "Libur, aku mau tidur"), tx("The streak is gone, but you sleep for nine hours. Some fans ask if you're okay, and a few unfollow.", "Streak-mu putus, tapi kamu tidur sembilan jam. Sebagian fans menanyakan kabarmu, dan beberapa berhenti mengikutimu."), { change: { heat: -6 }, size: { fans: -1 } }),
-      ch(tx("Post something anyway", "Posting seadanya"), tx("You post a blurry 2 a.m. selfie, and the comments all say \"same\". The streak survives. You barely do.", "Kamu memposting selfie buram jam 2 pagi, dan komentarnya kompak: \"sama\". Streak-mu selamat. Kamunya nyaris tidak."), { change: heat(8, "Burnout"), size: { fans: 1 } }),
+      ch(tx("Post something anyway", "Posting seadanya"), tx("You post a blurry 2 a.m. selfie, and the comments all say \"same\". The streak survives. You barely do.", "Kamu memposting selfie buram jam 2 pagi, dan komentarnya kompak: \"sama\". Streak-mu selamat. Kamunya yang hampir tumbang."), { change: heat(8, "Burnout"), size: { fans: 1 } }),
     ],
   },
   {
@@ -412,7 +412,7 @@ const TROUBLE: GameEvent[] = [
     story: tx("You fell asleep while filming, and the video got posted anyway. It's forty minutes of you snoring, with captions.", "Kamu ketiduran saat merekam, dan videonya malah terunggah. Isinya empat puluh menit suara dengkuranmu, lengkap dengan subtitle."),
     choices: [
       ch(tx("Laugh about it", "Tertawakan saja"), tx("You laugh along and pin the funniest comment. Some people now play your snoring to fall asleep.", "Kamu ikut tertawa dan menyematkan komentar paling lucu. Sekarang ada yang memutar dengkuranmu sebagai pengantar tidur."), { size: { fans: 1 } }),
-      ch(tx("I planned that", "Itu memang disengaja, kok"), tx("You call it an ASMR experiment. Then people reach the part where you mumble, \"Mom, five more minutes.\"", "Kamu menyebutnya eksperimen ASMR. Sampai akhirnya terdengar kamu mengigau, \"Lima menit lagi, Bu.\""), { change: heat(4, "Burnout"), size: { haters: 1 } }),
+      ch(tx("I planned that", "Itu memang disengaja, kok"), tx("You call it an ASMR experiment. Then people reach the part where you mumble, \"Mom, five more minutes.\"", "Kamu menyebutnya eksperimen ASMR. Lalu di tengah video, terdengar kamu mengigau, \"Lima menit lagi, Bu.\""), { change: heat(4, "Burnout"), size: { haters: 1 } }),
     ],
   },
   {
@@ -427,7 +427,7 @@ const TROUBLE: GameEvent[] = [
     id: "3am-comments", category: "chance", mood: "trouble", trouble: "Burnout", title: tx("Reading Every Comment at 3 a.m.", "Membaca Semua Komentar Jam 3 Pagi"), cast: tx("Your own face, lit by your phone", "Wajahmu sendiri, diterangi layar HP"), expression: "Upset",
     story: tx("It's 3 a.m. and you've read every mean comment about you. One says your laugh sounds like a door, and now you can't stop hearing it.", "Sekarang jam 3 pagi dan kamu sudah membaca semua komentar jahat tentangmu. Ada yang bilang tawamu mirip suara pintu, dan sekarang itu terus terngiang."),
     choices: [
-      ch(tx("Put your phone away", "Letakkan HP-mu"), tx("It takes a few tries, but you fall asleep. In the morning, your laugh sounds like a laugh again.", "Setelah beberapa kali mencoba, akhirnya kamu tertidur. Paginya, tawamu sudah terdengar seperti tawa lagi."), { change: { heat: -4 } }),
+      ch(tx("Put your phone away", "Letakkan HP-mu"), tx("It takes a few tries, but you fall asleep. In the morning, your laugh sounds like a laugh again.", "Setelah beberapa kali mencoba, akhirnya kamu tertidur. Paginya, tawamu sudah normal lagi."), { change: { heat: -4 } }),
       ch(tx("Reply to every hater", "Balas semua haters-mu"), tx("You argue until 5 a.m. and win a few. You're exhausted, and you have more haters than when you started.", "Kamu berdebat sampai jam 5 pagi dan sempat menang beberapa kali. Kamu kelelahan, dan haters-mu malah bertambah."), { change: heat(8, "Burnout"), size: { haters: 2 } }),
     ],
   },

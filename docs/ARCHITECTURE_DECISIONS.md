@@ -1094,5 +1094,6 @@ Status values: **Accepted** (team agreed), **Proposed** (awaiting team agreement
 - **English:** all event texts follow those rules. Tutorial, guide, goals and mini-games keep their plain explanations, because clear instructions matter more there.
 - **Indonesian:** everything outside Flaunt is neat and warm (*tidak, sudah, saja*), with *aku / kamu*. This replaces the *nggak* rule of ADR-107.
 - **Some people say *gue / lo*** (lead, Dec 29): the chaotic, the cocky and the blunt (`SAYS_GUE`, which replaces `SAYS_AKU`); everyone else says *aku / kamu*, on Flaunt too. **Rejected:** everybody *gue / lo* on Flaunt, and one person talking differently online and face to face.
+- **Checked again after the rewrite** (blind, 50 cards per reading, old against new): the new English won 48 (2 ties), the new Indonesian 34. The Indonesian was then polished once more and won 39 of 50 other cards (6 lost, 5 ties).
 - **Only the style is borrowed.** No line of either game is in ours.
 - **Not checked:** by native readers. The readers were AI.

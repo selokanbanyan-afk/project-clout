@@ -91,7 +91,7 @@ export const FLAUNTIES_EVENTS: GameEvent[] = [
     story: tx('You won by four thousand votes, and they all came from one apartment. The organizer would like you to explain that.', 'Kamu menang dengan selisih empat ribu suara, dan semuanya berasal dari satu kamar kos. Panitianya minta penjelasan.'),
   }, [
     ch(tx('Give the trophy back', 'Kembalikan pialanya'), tx('You hand it over and say you\'d rather win fairly. The room goes quiet, then everyone claps.', 'Kamu menyerahkan pialanya dan bilang lebih baik menang dengan jujur. Ruangan hening, lalu semua orang bertepuk tangan.'), { change: { heat: -4 }, size: { fans: 1 } }),
-    ch(tx('I\'m keeping it', 'Pialanya tetap punyaku'), tx('You take the trophy home, and your fans cheer. The organizer writes that down.', 'Kamu membawa pulang pialanya, dan fans-mu bersorak. Panitianya mencatat sesuatu.'), { change: heat(8, 'Legal'), size: { fans: 3 }, flag: 'trophy:flaunty', followUp: 'flaunties-recount', followUpDays: 6 }),
+    ch(tx('I\'m keeping it', 'Pialanya tetap punyaku'), tx('You take the trophy home, and your fans cheer. The organizer writes your name down.', 'Kamu membawa pulang pialanya, dan fans-mu bersorak. Panitianya mencatat namamu.'), { change: heat(8, 'Legal'), size: { fans: 3 }, flag: 'trophy:flaunty', followUp: 'flaunties-recount', followUpDays: 6 }),
   ]),
   day({
     id: 'flaunties-after', title: tx('The Morning After', 'Pagi Setelahnya'), cast: tx('Your best friend, Brian, and his dog', 'Sahabatmu, Brian, dan anjingnya'), expression: 'Happy',
