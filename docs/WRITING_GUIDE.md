@@ -16,7 +16,7 @@ How Clout Tycoon sounds, in English and Indonesian. Read this before changing an
 | **Cutscenes, chapter cards** | Second person, present tense. Full sentences that say what happens and who everybody is (ADR-104). | *Kamu*, standard but warm. No slang in the narration. |
 | **Event cards** (narration) | Plain, second person. Say what happens in one or two full sentences; the joke is in what happens. | *Kamu*, everyday spoken Indonesian. |
 | **Brian** | Kind, practical, a bit silly. Says the useful thing first, then maybe one joke. | **aku / kamu**, *nggak, udah, sama*. Never gue/lo. |
-| **Flaunt** (comments, captions, messages) | Real people typing: lowercase, uneven, specific, about *this* post. | **gue / lo**, real Indonesian internet: *wkwk, spill, gemes, kak, bestie, ngakak*. Localize the joke, don't translate it. |
+| **Flaunt** (comments, captions, messages) | Real people typing: lowercase, uneven, specific, about *this* post. | **gue / lo**, real Indonesian internet: *wkwk, spill, gemes, kak, bestie, ngakak*. Localize the joke, don't translate it. Gentle people say *aku / kamu* everywhere (see "Who says aku"). |
 | **Royale** | Always performing. | Mixes English in, Jaksel style. |
 | **Characters in dialogue** | Each their own way of talking. A cashier isn't a fan. | Match age and role: *Mbak, Mas, Kak, Bu, Pak*. |
 | **Mini-games** | Quick and useful: the rule in one breath, feedback in a few words. | *Kamu*, short. |
@@ -33,6 +33,17 @@ How Clout Tycoon sounds, in English and Indonesian. Read this before changing an
 6. **American spelling** in English (*favorite, color, mom, cozy*). A character may have their own slang.
 7. **No em dashes** in dialogue or posts. No semicolons on Flaunt.
 8. Keep each line about as long as the one it replaces. Indonesian runs longer: cut words, not meaning.
+
+9. **End an outcome on something you can see**, not on "people love it" or "it goes well". Not "You sell stickers of the fall and make a bit of money." but "You make a bit of money from the stickers, and someone puts one on an ATM."
+10. **Clear still beats specific.** The outcome must say who gained or lost what. If a nice detail hides that, keep the plain line.
+11. **In Indonesian narration write *nggak*,** not *tidak*. Cutscenes and chapter cards stay standard. Read each line aloud: if it sounds like English with Indonesian words, write it again from the meaning.
+12. **Choice buttons** in hangouts have at most four words (a test checks).
+
+## Who says aku
+
+Brian, Beth, June, Priya, Noor, Wren, Otto, Ash, Sam and Raven say *aku / kamu*. Everybody else says *gue / lo*. The list is `SAYS_AKU` in `src/data/personalities.ts`.
+
+Lines several people share (favours, talks at a hangout) are written once with *gue / lo*; the game changes the words for the people on the list. Brian never borrows the lines of his personality: his are `BRIAN` in `src/data/voices.ts`.
 
 ## Glossary
 

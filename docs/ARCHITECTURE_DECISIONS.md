@@ -1079,3 +1079,11 @@ Status values: **Accepted** (team agreed), **Proposed** (awaiting team agreement
 - **Places:** the night market is open only in the Evening and at Night (`when`). "Go there" on a place that opens by meeting someone puts it among the three places of Go out (`social.headed`), or says at which time to come back.
 - **Rejected:** opening by day alone (nothing to work for), by goals alone (players get stuck), and hiding closed screens (the lead asked for dark with a lock).
 - **Not checked:** real phones, and how the pace feels to someone who has never played. All opening numbers are PLACEHOLDERS (OPEN).
+
+## ADR-107: The copywriting audit (v0.9)
+- **Status:** Accepted pending review (Dec 29, 2026). The lead asked for every text in the game to be scored, checked and rewritten where weak.
+- **How:** every English and Indonesian pair got a score from 1 to 5 against `docs/WRITING_GUIDE.md`; weak ones were rewritten. Readers who weren't told which version was new then compared the changed lines, and lines where the old one won went back or were written again.
+- **Shared lines follow the speaker:** a line several people say is written with *gue / lo*, and `spoken` (`game/personality.ts`) turns it into *aku / kamu* for `SAYS_AKU`. **Rejected:** lines without any pronoun (they sounded stiff), and two copies of every line.
+- **Brian has his own lines** (`OWN_VOICE`): he borrowed the Hype voice, which says *gue*, although he says *aku* everywhere else.
+- **Left out:** the old wireframe mini-games, which nobody plays, and words painted into pictures.
+- **Not checked:** by native Indonesian readers. The scores come from AI readers.
