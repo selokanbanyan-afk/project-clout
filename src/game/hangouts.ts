@@ -43,7 +43,7 @@ import { getFollowers, getHeatBand, getTier } from './selectors';
 import { addBond, bestFriendPerson, bondLevel, bondScore, knowsYou, rivalPerson, roleOf, stanceOf } from './social';
 import { updateState } from './store';
 import { hangoutBondExtra } from './slots';
-import { firstDays } from './features';
+import { firstDays, partOpen } from './features';
 import type { ActionResult, ComposerOptions, GameState, Romance } from './types';
 
 const EVENING = DAY_SLOTS.indexOf('Evening');
@@ -394,6 +394,8 @@ function bffStory(state: GameState, bf: string): GameState {
   const due = b.beat === 0 ? BFF_STORY_START : b.beatDay + BFF_STORY_GAP;
   if (state.player.day < due) return state;
   const beat = BFF_STORY[b.beat];
+  // ADR-106: the request waits until requests are open, so it is a real one.
+  if (beat.kind === 'request' && !partOpen(state, 'requests')) return state;
   let next = state;
   if (beat.kind === 'request') {
     const req = REQUESTS.find((r) => r.id === `bff-stall-${bf}`);

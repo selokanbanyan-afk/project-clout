@@ -153,6 +153,7 @@ export const PARTS: Part[] = [
   { id: 'equipment', name: tx('Equipment store', 'Toko peralatan'), icon: 'equipment', goesTo: { id: 'map', store: 'equipment' }, opens: tx('Make {n} posts', 'Bikin {n} post'), words: { first: 'store:equipment' } },
   { id: 'out', name: tx('Go out', 'Jalan'), icon: 'town', goesTo: { id: 'action', tab: 'out' }, opens: tx('Hang out with someone once', 'Nongkrong sekali sama seseorang'), words: { first: 'out' } },
   { id: 'timing', name: tx('Best time of day', 'Waktu terbaik'), icon: 'morning', goesTo: { id: 'action', tab: 'content' }, opens: tx('Work {n} shifts', 'Kerja {n} shift'), words: { first: 'mood' } },
+  { id: 'realestate', name: tx('Real-Estate Office', 'Kantor properti'), icon: 'home', goesTo: { id: 'map', store: 'realestate' }, opens: tx('Have ${n} saved', 'Punya tabungan ${n}'), words: { first: 'store:realestate' } },
   {
     id: 'requests', name: tx('Requests and weekly briefs', 'Permintaan dan brief mingguan'), icon: 'mail', goesTo: { id: 'goals' }, opens: tx('Reach {n} followers', 'Capai {n} followers'),
     words: {
@@ -165,7 +166,6 @@ export const PARTS: Part[] = [
     },
   },
   { id: 'furniture', name: tx('Furniture store', 'Toko furnitur'), icon: 'home', goesTo: { id: 'map', store: 'furniture' }, opens: tx('Buy one piece of equipment', 'Beli satu peralatan'), words: { first: 'store:furniture' } },
-  { id: 'realestate', name: tx('Real-Estate Office', 'Kantor properti'), icon: 'home', goesTo: { id: 'map', store: 'realestate' }, opens: tx('Have ${n} saved', 'Punya tabungan ${n}'), words: { first: 'store:realestate' } },
   { id: 'series', name: tx('Series', 'Serial'), icon: 'clip', goesTo: { id: 'action', tab: 'content' }, opens: tx('Make {n} posts', 'Bikin {n} post'), words: { first: 'series' } },
   {
     id: 'overnight', name: tx('Leave a post running', 'Biarkan post jalan semalaman'), icon: 'night', opens: tx('Answer comments yourself on {n} nights', 'Balas komentar sendiri {n} malam'),

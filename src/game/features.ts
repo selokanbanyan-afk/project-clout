@@ -13,7 +13,7 @@
 // it has everything open: old saves, the demo, the tests and the tools.
 // ─────────────────────────────────────────────────────────────
 
-import { OPENING_DAYS, OPENING_KEYS, TUTORIAL_LAST_DAY } from '../config/openingConfig';
+import { OPENING_DAYS, OPENING_GAP, OPENING_KEYS, TUTORIAL_LAST_DAY } from '../config/openingConfig';
 import { FIRST_DAYS } from '../config/contentConfig';
 import { PARTS, findPart, type DayPartId, type KeyPartId, type PartId, type PartPlace } from '../data/features';
 import { tx } from '../text/language';
@@ -75,35 +75,44 @@ export function lockLine(lock: PartLock): string {
 
 const dueOn = (state: GameState, id: KeyPartId, day: number) => COUNT[id](state) >= OPENING_KEYS[id].target || day >= OPENING_KEYS[id].byDay;
 
+/** The closed ones that may open on `day`, in the order they will: reached with `ahead` first, then the list's order. */
+const dueKeys = (state: GameState, opened: GameState['progress']['opened'], day: number): KeyPartId[] => {
+  const jumps = (id: KeyPartId) => Number(Boolean(OPENING_KEYS[id].ahead) && COUNT[id](state) >= OPENING_KEYS[id].target);
+  return PARTS.map((p) => p.id).filter((id): id is KeyPartId => !isDayPart(id) && opened?.[id] === undefined && dueOn(state, id, day)).sort((a, b) => jumps(b) - jumps(a));
+};
+
+/** Is it long enough since the last opening? */
+const rested = (opened: GameState['progress']['opened'], day: number) => day - Math.max(TUTORIAL_LAST_DAY, ...Object.values(opened ?? {})) >= OPENING_GAP;
+
 /** What the coming mornings open, the first one first. */
 export function nextParts(state: GameState): PartId[] {
   const shut = PARTS.map((p) => p.id).filter((id) => !partOpen(state, id));
   const days = shut.filter(isDayPart).sort((a, b) => OPENING_DAYS[a] - OPENING_DAYS[b]);
   const keys = shut.filter((id): id is KeyPartId => !isDayPart(id));
   const tomorrow = state.player.day + 1;
-  return [...days, ...keys.filter((id) => dueOn(state, id, tomorrow)), ...keys.filter((id) => !dueOn(state, id, tomorrow))];
+  return [...days, ...(state.progress.opened ? dueKeys(state, state.progress.opened, tomorrow) : []), ...keys.filter((id) => !dueOn(state, id, tomorrow))];
 }
 
 /** What tomorrow morning opens (what is known tonight). */
 export function opensTomorrow(state: GameState): PartId | undefined {
   const id = nextParts(state)[0];
   if (!id) return undefined;
-  return (isDayPart(id) ? OPENING_DAYS[id] <= state.player.day + 1 : dueOn(state, id, state.player.day + 1)) ? id : undefined;
+  return (isDayPart(id) ? OPENING_DAYS[id] <= state.player.day + 1 : dueOn(state, id, state.player.day + 1) && rested(state.progress.opened, state.player.day + 1)) ? id : undefined;
 }
 
 /** The parts that opened this morning. */
 export const openedToday = (state: GameState): PartId[] => (state.player.day < 2 ? [] : PARTS.map((p) => p.id).filter((id) => state.progress.opened?.[id] === state.player.day));
 
-/** The morning (`state` is already on the new day; `from` = the day before): what is due opens, one part a day after the tutorial's own. */
+/** The morning (`state` is already on the new day; `from` = the day before): what is due opens; after the tutorial's own, one part at a time with days between. */
 export function openParts(state: GameState, from = state.player.day - 1): GameState {
   if (!state.progress.opened) return state;
   const opened = { ...state.progress.opened };
   for (let day = Math.max(1, from + 1); day <= state.player.day; day++) {
     const today = (Object.keys(OPENING_DAYS) as DayPartId[]).filter((id) => opened[id] === undefined && OPENING_DAYS[id] <= day);
     for (const id of today) opened[id] = day;
-    if (today.length || day <= TUTORIAL_LAST_DAY) continue;
-    const next = PARTS.find((p) => !isDayPart(p.id) && opened[p.id] === undefined && dueOn(state, p.id as KeyPartId, day));
-    if (next) opened[next.id] = day;
+    if (today.length || !rested(opened, day)) continue;
+    const next = dueKeys(state, opened, day)[0];
+    if (next) opened[next] = day;
   }
   return { ...state, progress: { ...state.progress, opened } };
 }

@@ -1,6 +1,6 @@
 // ADR-106: a new game opens a part at a time; every other save has everything open.
 import { beforeEach, describe, expect, it } from 'vitest';
-import { OPENING_DAYS, OPENING_KEYS, TUTORIAL_LAST_DAY } from '../config/openingConfig';
+import { OPENING_DAYS, OPENING_GAP, OPENING_KEYS, TUTORIAL_LAST_DAY } from '../config/openingConfig';
 import { BASICS, PARTS, partWords, type PartId } from '../data/features';
 import { GOALS } from '../data/goals';
 import { TUTORIAL_STEPS } from '../data/story/tutorial';
@@ -20,6 +20,12 @@ function days(to: number, play: (s: GameState) => GameState = (s) => s): GameSta
   const list = [getState()];
   while (list.at(-1)!.player.day < to) { const s = play(list.at(-1)!); list.push(morningOf({ ...s, eventQueue: [], flow: { phase: 'idle' } }, s.player.day + 1)); }
   return list;
+}
+
+/** After the tutorial's own, no two openings closer than the gap. */
+function spaced(s: GameState) {
+  const at = Object.values(s.progress.opened!).filter((d) => d > TUTORIAL_LAST_DAY).sort((a, b) => a - b);
+  for (let i = 1; i < at.length; i++) expect(at[i] - at[i - 1], `day ${at[i]}`).toBeGreaterThanOrEqual(OPENING_GAP);
 }
 
 describe('ADR-106 · the game opens step by step', () => {
@@ -54,20 +60,23 @@ describe('ADR-106 · the game opens step by step', () => {
     for (const [id, part] of Object.entries(need)) expect(TUTORIAL_STEPS.find((x) => x.id === id)!.day, id).toBe(OPENING_DAYS[part as keyof typeof OPENING_DAYS]);
   });
 
-  it('someone who does nothing still gets everything, never more than one new part a day after the tutorial', () => {
-    const list = days(25);
+  it('someone who does nothing still gets everything, one part at a time with days between', () => {
+    const list = days(32);
     expect(nextParts(list.at(-1)!)).toEqual([]);
-    for (const s of list) if (s.player.day > TUTORIAL_LAST_DAY) expect(openedToday(s).length, `day ${s.player.day}`).toBeLessThanOrEqual(1);
-    for (const [id, k] of Object.entries(OPENING_KEYS)) expect(list.at(-1)!.progress.opened![id as PartId], id).toBeGreaterThanOrEqual(Math.min(k.byDay, 7));
+    spaced(list.at(-1)!);
+    for (const [id, k] of Object.entries(OPENING_KEYS)) expect(list.at(-1)!.progress.opened![id as PartId], id).toBeLessThanOrEqual(k.byDay);
   });
 
-  it('someone who does it all at once still gets one a day', () => {
+  it('someone who does it all at once still gets them one at a time, the team first in line', () => {
     updateState((s) => ({ ...s, player: { ...s.player, fans: 5_000, money: 5_000 }, progress: { ...s.progress, stats: { posts: 50, jobs: 50, hangouts: 5, gear: 3, mods: 20 } } }));
-    for (const s of days(18)) if (s.player.day > TUTORIAL_LAST_DAY) expect(openedToday(s).length).toBeLessThanOrEqual(1);
+    const last = days(30).at(-1)!;
+    spaced(last);
+    expect(last.progress.opened!.team).toBe(8);
+    expect(nextParts(last)).toEqual([]);
   });
 
   it('the strip at night says what opens tomorrow, and it does', () => {
-    const list = days(22);
+    const list = days(30);
     for (let i = 1; i < list.length; i++) {
       const told = opensTomorrow(list[i - 1]);
       if (told) expect(openedToday(list[i]), `day ${list[i].player.day}`).toContain(told);
@@ -76,7 +85,7 @@ describe('ADR-106 · the game opens step by step', () => {
   });
 
   it('nothing arrives for a closed part', () => {
-    for (const s of days(20)) {
+    for (const s of days(30)) {
       const d = s.player.day;
       if (!partOpen(s, 'people') || firstDays(s)) expect((s.social.inbox ?? []).filter((m) => !m.kind.startsWith('tutorial')), `messages, day ${d}`).toEqual([]);
       if (!partOpen(s, 'trend')) expect(s.trend.tag, `trend, day ${d}`).toBe('');
@@ -93,7 +102,7 @@ describe('ADR-106 · the game opens step by step', () => {
   });
 
   it('the board always has a goal that can be done now, and no far-off ones while near ones wait', () => {
-    for (const s of days(20).slice(1)) {
+    for (const s of days(30).slice(1)) {
       const goals = openGoals(s);
       expect(goals.length).toBe(3);
       expect(goals.some((g) => !goalClosedBy(s, g)), `day ${s.player.day}`).toBe(true);

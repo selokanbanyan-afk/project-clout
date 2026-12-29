@@ -4,8 +4,9 @@
 //   DAYS   the first parts: one theme a day, whatever the player does
 //   KEYS   the later ones: `target` is what opens it (data/features.ts says
 //          what is counted), `byDay` opens it anyway, so nobody gets stuck.
-//          At most ONE of these opens a day, always in the morning, in the
-//          order of data/features.ts.
+//          They open one at a time, at least OPENING_GAP days apart, always in
+//          the morning, in the order of data/features.ts. One with `ahead`
+//          goes first once its target is reached.
 //
 // PLACEHOLDERS. SAFE TO EXPERIMENT. Keep DAYS in step with Brian's tutorial
 // (data/story/tutorial.ts), which shows each of them on its day.
@@ -23,27 +24,32 @@ export const OPENING_DAYS = {
   trend: 6,
 } as const;
 
-export const OPENING_KEYS = {
+type OpeningKeys = Record<'equipment' | 'out' | 'timing' | 'requests' | 'realestate' | 'furniture' | 'series' | 'overnight' | 'offers' | 'van' | 'team', { target: number; byDay: number; ahead?: boolean }>;
+
+/** Days from one opening to the next (2 = every second day), so there is time to try each one. `byDay` follows it. */
+export const OPENING_GAP = 2;
+
+export const OPENING_KEYS: OpeningKeys = {
   /** Posts made. */
   equipment: { target: 8, byDay: 8 },
   /** Hangouts done. */
-  out: { target: 1, byDay: 9 },
+  out: { target: 1, byDay: 10 },
   /** Shifts worked. */
-  timing: { target: 4, byDay: 10 },
-  /** Followers. */
-  requests: { target: 150, byDay: 11 },
-  /** Equipment upgrades bought. */
-  furniture: { target: 1, byDay: 12 },
+  timing: { target: 4, byDay: 12 },
   /** Dollars in hand. */
-  realestate: { target: 300, byDay: 13 },
+  realestate: { target: 300, byDay: 14 },
+  /** Followers. */
+  requests: { target: 150, byDay: 16 },
+  /** Equipment upgrades bought. */
+  furniture: { target: 1, byDay: 18 },
   /** Posts made. */
-  series: { target: 16, byDay: 14 },
+  series: { target: 16, byDay: 20 },
   /** Nights moderated by hand. */
-  overnight: { target: 5, byDay: 15 },
+  overnight: { target: 5, byDay: 22 },
   /** Followers. */
-  offers: { target: 500, byDay: 16 },
+  offers: { target: 500, byDay: 24 },
   /** Goals reached. */
-  van: { target: 8, byDay: 17 },
+  van: { target: 8, byDay: 26 },
   /** Followers. */
-  team: { target: 1_000, byDay: 21 },
-} as const;
+  team: { target: 1_000, byDay: 28, ahead: true },
+};
