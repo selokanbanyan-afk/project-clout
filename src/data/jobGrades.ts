@@ -27,7 +27,7 @@ export const JOB_GRADES: Record<string, [JobGrade, JobGrade]> = {
     { name: tx('Flagship opening', 'Peresmian toko utama'), description: tx('You cut the ribbon. Then you still do the shelves.', 'Kamu gunting pita. Habis itu tetap ngisi rak.'), scene: 'stores' },
   ],
   'waiting-tables': [
-    { name: tx('Guest waiter night', 'Pelayan tamu semalam'), description: tx('Same tray, better tips, more selfies.', 'Nampan sama, tip lebih besar, selfie lebih banyak.'), scene: 'cafe-terrace' },
+    { name: tx('Guest waiter night', 'Semalam jadi pelayan'), description: tx('Same tray, better tips, more selfies.', 'Nampan sama, tip lebih besar, selfie lebih banyak.'), scene: 'cafe-terrace' },
     { name: tx('Gala dinner host', 'Host gala dinner'), description: tx('Black tie. You carry one plate per table, very slowly.', 'Baju resmi. Satu piring per meja, jalannya pelan sekali.'), scene: 'hotel-lobby' },
   ],
   factory: [

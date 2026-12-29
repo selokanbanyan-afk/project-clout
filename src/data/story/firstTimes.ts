@@ -37,10 +37,10 @@ export const FIRST_TIMES = {
   mood: {
     title: tx('The best time of day', 'Waktu terbaik dalam sehari'),
     at: 'slot.now',
-    what: tx('Here\'s the best time of day: each slot gives a bonus to one kind of action.', 'Ini waktu terbaik: tiap slot memberi bonus untuk satu jenis kegiatan.'),
+    what: tx('Here\'s the best time of day: each slot gives a bonus to one kind of action.', 'Tiap waktu ada untungnya: tiap slot memberi bonus untuk satu jenis kegiatan.'),
     how: [
-      { at: 'action.tab.hangouts', icon: 'duo', text: tx('Morning: hang out. You get closer to people faster.', 'Pagi: nongkrong. Kalian lebih cepat dekat.') },
-      { at: 'action.tab.content', icon: 'money', text: tx('Afternoon: work. Jobs pay more. Evening: post. More people see it.', 'Siang: kerja. Bayarannya lebih besar. Sore: posting. Lebih banyak yang lihat.') },
+      { at: 'action.tab.hangouts', icon: 'duo', text: tx('Morning: hang out. You get closer to people faster.', 'Pagi: nongkrong. Kamu lebih cepat dekat sama orang.') },
+      { at: 'action.tab.content', icon: 'money', text: tx('Afternoon: jobs pay more. Evening: more people see your post.', 'Siang: bayaran kerja lebih besar. Sore: post-mu dilihat lebih banyak orang.') },
       { at: 'slot.now', icon: 'dice', text: tx('Night: posting is risky. A post can do very well or very badly.', 'Malam: posting itu berisiko. Hasilnya bisa bagus banget atau jelek banget.') },
     ],
   },
@@ -60,7 +60,7 @@ export const FIRST_TIMES = {
     what: tx('Here are hangouts: spend a slot with someone to become closer friends.', 'Ini nongkrong: pakai satu slot bareng seseorang supaya makin dekat.'),
     how: [
       { at: 'hang.people', icon: 'bond', text: tx('Close friends help you. For example, they can send their followers to your post.', 'Teman dekat membantumu. Misalnya, mereka bisa mengajak followers-nya ke post-mu.') },
-      { at: 'hang.spots', icon: 'camera', text: tx('Post right after a hangout to have your friend in it. More people will see it.', 'Posting tepat setelah nongkrong supaya temanmu ikut di post-nya. Lebih banyak orang akan lihat.') },
+      { at: 'hang.spots', icon: 'camera', text: tx('Post right after a hangout to have your friend in it. More people will see it.', 'Posting tepat setelah nongkrong supaya temanmu ikut di post-nya. Jadinya lebih banyak yang lihat.') },
       { at: 'hang.spots', icon: 'heat', text: tx('Hangouts lower your Burnout. Burnout is the Heat you get from working and posting too much.', 'Nongkrong menurunkan Burnout. Burnout adalah Heat dari terlalu banyak kerja dan posting.') },
     ],
   },
@@ -119,7 +119,7 @@ export const FIRST_TIMES = {
     what: tx('Here\'s your team: hire people to help you. You pay once to hire them, then every week.', 'Ini timmu: rekrut orang untuk membantumu. Bayar sekali saat merekrut, lalu tiap minggu.'),
     how: [
       { at: 'team.Editor', icon: 'star', text: tx('Editor: makes your posts better.', 'Editor: bikin post-mu lebih bagus.') },
-      { at: 'team.Manager', icon: 'money', text: tx('Manager: gets you more money.', 'Manajer: menambah penghasilanmu.') },
+      { at: 'team.Manager', icon: 'money', text: tx('Manager: gets you better pay.', 'Manajer: menambah penghasilanmu.') },
       { at: 'team.Moderator', icon: 'comment', text: tx('Moderator: answers your comments every night, so you can use the night slot for something else.', 'Moderator: mengurus komentarmu tiap malam, jadi slot malam bisa dipakai untuk hal lain.') },
     ],
   },
@@ -137,7 +137,7 @@ export const FIRST_TIMES = {
     at: 'store.look',
     what: tx('Here\'s the equipment store: buy and upgrade equipment to make better posts. Better posts bring more followers.', 'Ini toko peralatan: beli dan upgrade peralatan supaya post-mu lebih bagus. Post yang bagus menambah followers.'),
     how: [
-      { at: 'store.items', icon: 'camera', text: tx('There are four kinds: camera, light, sound and editing. Each one helps all your posts.', 'Ada empat jenis: kamera, lampu, suara, dan editing. Semuanya membantu semua post-mu.') },
+      { at: 'store.items', icon: 'camera', text: tx('There are four kinds: camera, light, sound and editing. Each one helps all your posts.', 'Ada empat jenis: kamera, lampu, suara, dan editing. Semuanya berpengaruh ke tiap post-mu.') },
       { at: 'store.look', icon: 'money', text: tx('Better equipment also has a small running cost. You can see it before you buy.', 'Peralatan yang lebih bagus juga punya biaya rawat kecil. Biayanya terlihat sebelum kamu beli.') },
     ],
   },
@@ -167,19 +167,19 @@ export const FIRST_TIMES = {
       { at: 'store.items', icon: 'box', text: tx('Boxes have clothes, furniture and pet items. Some are common, some are very rare.', 'Isinya baju, furnitur, dan barang peliharaan. Ada yang umum, ada yang langka banget.') },
       { at: 'store.steps', icon: 'slot', text: tx('These four steps show how it works. You can read them here any time.', 'Empat langkah ini menjelaskan caranya. Kamu bisa membacanya di sini kapan saja.') },
       { at: 'store.tokens', icon: 'star', text: tx('If you get an item you already have, you get tokens instead. Goals also give tokens.', 'Kalau dapat barang yang sudah kamu punya, kamu dapat token. Target juga memberi token.') },
-      { at: 'store.look', icon: 'play', text: tx('Keep a box closed to open it in an Unboxing video.', 'Simpan kotak yang belum dibuka untuk membukanya di video Unboxing.') },
+      { at: 'store.look', icon: 'play', text: tx('Don\'t open a box yet if you want to open it in an Unboxing video.', 'Jangan buka kotaknya dulu kalau mau membukanya di video Unboxing.') },
     ],
   },
   'carry:uniform': {
     title: tx('Straight from work', 'Langsung dari kerja'),
     at: 'slot.now',
-    what: tx('You just finished work and are still in your work clothes. This gives you a bonus in this slot.', 'Kamu baru selesai kerja dan masih pakai baju kerja. Ini memberimu bonus di slot ini.'),
+    what: tx('You just finished work and are still in your work clothes. This gives you a bonus in this slot.', 'Kamu baru selesai kerja dan masih pakai baju kerja. Kamu dapat bonus di slot ini.'),
     how: [{ at: 'action.tab.content', icon: 'views', text: tx('Post now: more people see it.', 'Posting sekarang: lebih banyak orang lihat.') }, { at: 'action.tab.hangouts', icon: 'duo', text: tx('Or hang out now: you get closer to your friend.', 'Atau nongkrong sekarang: kamu makin dekat dengan temanmu.') }, { at: 'slot.now', icon: 'slot', text: tx('The bonus only works in this slot.', 'Bonusnya cuma berlaku di slot ini.') }],
   },
   'carry:buzz': {
     title: tx('People recognize you', 'Orang-orang mengenalimu'),
     at: 'slot.now',
-    what: tx('You just posted, and some customers will recognize you. This gives you a bonus in this slot.', 'Kamu baru posting, dan sebagian pelanggan akan mengenalimu. Ini memberimu bonus di slot ini.'),
+    what: tx('You just posted, and some customers will recognize you. This gives you a bonus in this slot.', 'Kamu baru posting, dan sebagian pelanggan akan mengenalimu. Kamu dapat bonus di slot ini.'),
     how: [{ at: 'action.tab.jobs', icon: 'money', text: tx('Work now: you earn more tips.', 'Kerja sekarang: tip-nya lebih besar.') }, { at: 'slot.now', icon: 'slot', text: tx('The bonus only works in this slot.', 'Bonusnya cuma berlaku di slot ini.') }],
   },
   'carry:friend': {
@@ -198,7 +198,7 @@ export const FIRST_TIMES = {
     title: tx('You read all your comments', 'Kamu baca semua komentarmu'),
     at: 'slot.now',
     what: tx('You just answered your comments, so you know what people don\'t like.', 'Kamu baru membalas komentar, jadi kamu tahu apa yang orang nggak suka.'),
-    how: [{ at: 'action.tab.content', icon: 'hater', text: tx('Post now: you get about half as many new haters.', 'Posting sekarang: haters barunya kira-kira cuma setengah.') }, { at: 'slot.now', icon: 'slot', text: tx('The bonus only works in this slot.', 'Bonusnya cuma berlaku di slot ini.') }],
+    how: [{ at: 'action.tab.content', icon: 'hater', text: tx('Post now: you get about half as many new haters.', 'Posting sekarang: haters barunya kira-kira cuma setengah dari biasanya.') }, { at: 'slot.now', icon: 'slot', text: tx('The bonus only works in this slot.', 'Bonusnya cuma berlaku di slot ini.') }],
   },
   'carry:high': {
     title: tx('People are still watching', 'Orang-orang masih nonton'),

@@ -155,7 +155,7 @@ export const HANGOUT_MOMENTS: HangoutMomentDef[] = [
   ] },
   { id: 'nova-low', who: 'nova', low: true, them: ['hand_on_neck', 'upset'], say: tx('I turned the camera off last night and just sat there. It was very quiet.', 'Semalem gue matiin kamera terus duduk aja. Sepi banget.'), choices: [
     c('tease', tx('Tease her about viewers', 'Godain soal penontonnya'), tx('I turned it off because I wanted zero viewers. That wasn\'t funny.', 'Gue matiin karena emang pengen nol penonton. Itu nggak lucu.')),
-    c('listen', tx('Ask if quiet helps', 'Tanya butuh tenang nggak'), tx('Sometimes I do. Thanks for not sharing that with anyone.', 'Kadang iya. Makasih udah nggak cerita ke siapa-siapa.')),
+    c('listen', tx('Ask about the quiet', 'Tanya soal sepinya'), tx('Sometimes I need it. Thanks for not sharing that with anyone.', 'Kadang gue butuh. Makasih udah nggak cerita ke siapa-siapa.')),
     c('argue', tx('Tell her to rest', 'Suruh dia libur'), tx('My mom says the same thing, and she\'s usually right.', 'Nyokap gue bilang hal yang sama, dan dia biasanya bener.')),
   ] },
 

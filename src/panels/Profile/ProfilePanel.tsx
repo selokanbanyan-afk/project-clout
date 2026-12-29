@@ -50,7 +50,7 @@ export function ProfilePanel({ onOpen }: PanelProps) {
   const money: [string, string][] = [
     [tx('Per slot used', 'Per slot'), formatMoney(livingCostPerSlot(state))],
     [tx('Per night', 'Per malam'), formatMoney(getDailyFixedCosts(state))],
-    [tx('Household tax', 'Pajak rumah'), `${formatMoney(getHouseholdTax(state))}${tx('/day', '/hari')}`],
+    [tx('Household tax', 'Pajak rumah'), `${formatMoney(getHouseholdTax(state))}${tx('/night', '/malam')}`],
     [tx('Per week', 'Per minggu'), formatMoney(getWeeklyCosts(state))],
   ];
 

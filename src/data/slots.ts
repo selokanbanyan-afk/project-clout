@@ -27,7 +27,7 @@ export const SLOT_MOODS: Record<DaySlot, SlotMood> = {
 };
 
 /** What the night did to a post, on its result. */
-export const NIGHT_WORDS = { fly: tx('This night post did well', 'Post malam ini sukses besar'), flop: tx('This night post did badly', 'Post malam ini jeblok'), /** A flop that still reached everyone (Popular or better). */ both: tx('Many people disliked it', 'Banyak yang nggak suka') };
+export const NIGHT_WORDS = { fly: tx('This night post did well', 'Post malam ini sukses'), flop: tx('This night post did badly', 'Post malam ini jeblok'), /** A flop that still reached everyone (Popular or better). */ both: tx('Many people disliked it', 'Banyak yang nggak suka') };
 
 export type CarryKind = 'uniform' | 'buzz' | 'friend' | 'coffee' | 'notes' | 'high';
 

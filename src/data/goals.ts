@@ -213,6 +213,6 @@ export const ACHIEVEMENTS: Achievement[] = [
   { id: 'a-platinum', name: tx('Platinum hands', 'Tangan platinum'), text: tx('Reach Platinum in any mini-game', 'Capai Platinum di mini-game apa pun'), done: (s) => threesIn(60)(s) > 0 },
   { id: 'a-villain', name: tx('Love to hate', 'Dibenci tapi ditonton'), text: tx('Get an Infamous reputation', 'Punya reputasi Infamous'), done: (s) => ['Infamous', 'Notorious'].includes(s.player.reputationBand) },
   { id: 'a-saint', name: tx('Nobody\'s enemy', 'Nggak punya musuh'), text: tx('Be Beloved with 10K followers', 'Jadi Beloved dengan 10K followers'), done: (s) => s.player.reputationBand === 'Beloved' && followers(s) >= 10_000 },
-  { id: 'a-duels', name: tx('Undisputed', 'Nggak terkalahkan'), text: tx('Win 5 Duels', 'Menangkan 5 Duel'), done: (s) => st('duels')(s) >= 5 },
+  { id: 'a-duels', name: tx('Undisputed', 'Tak terkalahkan'), text: tx('Win 5 Duels', 'Menangkan 5 Duel'), done: (s) => st('duels')(s) >= 5 },
   { id: 'a-hybrid', name: tx('Two hats', 'Dua dunia'), text: tx('Add a secondary niche', 'Tambah niche kedua'), done: (s) => Boolean(s.player.niche2) },
 ];

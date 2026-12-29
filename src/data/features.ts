@@ -40,11 +40,11 @@ export const BASICS: Basic[] = [
   {
     id: 'day', name: tx('Your day', 'Harimu'), icon: 'slot',
     words: {
-      what: tx('Here\'s your day: it has four slots (morning, afternoon, evening, night). Most actions use one slot.', 'Ini harimu: ada empat slot (pagi, siang, sore, malam). Kebanyakan kegiatan memakai satu slot.'),
+      what: tx('Here\'s your day: it has four slots (morning, afternoon, evening, night). Most actions use one slot.', 'Satu hari punya empat slot (pagi, siang, sore, malam). Kebanyakan kegiatan memakai satu slot.'),
       how: [
         { icon: 'actions', text: tx('Open Action to choose what to do in the next slot.', 'Buka Action untuk memilih kegiatan di slot berikutnya.') },
         { icon: 'night', text: tx('Use the night slot to answer comments, or skip that and do something else.', 'Pakai slot malam untuk membalas komentar, atau lewati dan lakukan hal lain.') },
-        { icon: 'map', text: tx('Shopping, changing clothes and opening Flaunt are free. They don\'t use a slot.', 'Belanja, ganti baju, dan buka Flaunt nggak memakai slot.') },
+        { icon: 'map', text: tx('Shopping, changing clothes and opening Flaunt don\'t use a slot.', 'Belanja, ganti baju, dan buka Flaunt nggak memakai slot.') },
       ],
     },
   },
@@ -53,7 +53,7 @@ export const BASICS: Basic[] = [
     words: {
       what: tx('Here\'s how to make posts: choose a type, set it up and post it. Posts get you more followers.', 'Ini cara bikin post: pilih jenisnya, atur, lalu posting. Post menambah followers-mu.'),
       how: [
-        { icon: 'camera', text: tx('Play the mini-game well to get more stars. More stars means more followers.', 'Main mini-game dengan baik untuk dapat bintang. Makin banyak bintang, makin banyak followers.') },
+        { icon: 'camera', text: tx('Play the mini-game well to get more stars. More stars mean more followers.', 'Main mini-game dengan baik supaya dapat lebih banyak bintang. Makin banyak bintang, makin banyak followers.') },
         { icon: 'play', text: tx('Use Auto-post to skip the mini-game. It\'s faster, but you get less.', 'Pakai Auto-post untuk melewati mini-game. Lebih cepat, tapi hasilnya lebih sedikit.') },
         { icon: 'heart', text: tx('Your post keeps getting likes after you make it. Likes can bring a few more followers.', 'Post-mu terus dapat likes setelah dibuat. Likes bisa menambah sedikit followers.') },
       ],
@@ -84,7 +84,7 @@ export const BASICS: Basic[] = [
     words: {
       what: tx('Here\'s your cash: use it to buy things and pay your living costs. You pay living costs every day.', 'Ini uangmu: dipakai untuk beli barang dan bayar biaya hidup. Biaya hidup dibayar tiap hari.'),
       how: [
-        { icon: 'money', text: tx('Tap Cash at the top of the screen to see what you pay for.', 'Ketuk Uang di atas layar untuk melihat biaya apa saja yang kamu bayar.') },
+        { icon: 'money', text: tx('Tap Cash at the top of the screen to see what you pay for.', 'Ketuk Uang di bagian atas layar untuk melihat biaya apa saja yang kamu bayar.') },
         { icon: 'warning', text: tx('Keep it above $0. If you stay in debt, you lose followers first, then your things.', 'Jaga supaya tetap di atas $0. Kalau terus berutang, followers-mu berkurang, lalu barangmu hilang.') },
       ],
     },
@@ -103,7 +103,7 @@ export const BASICS: Basic[] = [
   {
     id: 'heat', name: 'Heat', icon: 'heat',
     words: {
-      what: tx('Here\'s your Heat: it shows how much trouble you\'re in. High Heat means more bad events.', 'Ini Heat: menunjukkan seberapa besar masalahmu. Heat tinggi berarti lebih banyak kejadian buruk.'),
+      what: tx('Here\'s your Heat: it shows how much trouble you\'re in. High Heat means more bad events.', 'Ini Heat, ukuran seberapa besar masalahmu. Heat tinggi berarti lebih banyak kejadian buruk.'),
       how: [
         { icon: 'spicy', text: tx('It goes up when you make Spicy posts, work too much or ignore comments.', 'Naik kalau kamu bikin post Spicy, terlalu banyak kerja, atau mengabaikan komentar.') },
         { icon: 'chill', text: tx('It goes down when you answer comments, rest or hang out with friends.', 'Turun kalau kamu membalas komentar, istirahat, atau nongkrong sama teman.') },
@@ -139,7 +139,7 @@ export const PARTS: Part[] = [
   {
     id: 'people', name: tx('Other creators', 'Kreator lain'), icon: 'inbox', goesTo: { id: 'flaunt', tab: 'discover' },
     words: {
-      what: tx('Here are other creators: follow them, message them and become friends.', 'Ini kreator lain: follow mereka, balas pesannya, dan jadi teman.'),
+      what: tx('Here are other creators: follow them, answer their messages and become friends.', 'Ini kreator lain: follow mereka, balas pesan mereka, dan jadi teman.'),
       how: [
         { icon: 'profile', text: tx('Open Discover to find and follow creators. If they follow you back, you like each other\'s posts.', 'Buka Jelajahi untuk mencari dan follow kreator. Kalau mereka follow balik, kalian saling kasih like.') },
         { icon: 'mail', text: tx('Open the Inbox to read and answer messages. This doesn\'t use a slot.', 'Buka Inbox untuk membaca dan membalas pesan. Ini nggak memakai slot.') },
@@ -172,7 +172,7 @@ export const PARTS: Part[] = [
     words: {
       what: tx('Here\'s how to leave a post running: pick one of today\'s posts at the end of the day, then see the result in the morning.', 'Ini cara membiarkan post jalan semalaman: pilih satu post hari ini di akhir hari, lalu lihat hasilnya besok pagi.'),
       how: [
-        { icon: 'dice', text: tx('You can gain a few fans, lose a few fans, or nothing changes.', 'Fans bisa bertambah sedikit, berkurang sedikit, atau tetap.') },
+        { icon: 'dice', text: tx('You can gain a few fans, lose a few, or see no change.', 'Fans bisa bertambah sedikit, berkurang sedikit, atau tetap.') },
         { icon: 'sleep', text: tx('You choose the post on the end-of-day screen. You can also skip it.', 'Pilih post-nya di layar akhir hari. Boleh juga dilewati.') },
       ],
     },
