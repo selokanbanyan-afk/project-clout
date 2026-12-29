@@ -67,7 +67,7 @@ export const CONTENT_MOVES: Record<string, MoveTool> = {
     { id: 'laugh', name: tx('You both laugh', 'Ketawa bareng'), does: tx('You tell them it was a prank and laugh together', 'Kamu bilang itu prank, lalu kalian ketawa'), trend: 'Wave', pose: 'clap', face: 'happy' },
     { id: 'straight', name: tx('Straight face', 'Muka datar'), does: tx('You act as if nothing happened', 'Kamu pura-pura nggak ada apa-apa'), trend: 'Stand', pose: 'arms_crossed', face: 'bored', end: [{ s: 1.4, pose: 'crossed', face: 'bored' }] },
     { id: 'replay', name: tx('Show them the video', 'Kasih lihat'), does: tx('They watch their own reaction on your phone', 'Dia nonton reaksinya sendiri di HP-mu'), trend: 'Phone', pose: 'phone', face: 'happy', end: [{ s: 1.3, pose: 'phone', face: 'happy' }] },
-    { id: 'bow', name: tx('Take a bow', 'Selebrasi'), does: tx('You celebrate that it worked', 'Kamu merayakan prank yang berhasil'), trend: 'Hips', pose: 'finger_guns', face: 'smug', end: [{ s: 1.2, pose: 'finger_guns', face: 'smug' }] },
+    { id: 'bow', name: tx('Take a bow', 'Selebrasi'), does: tx('You celebrate that it worked', 'Kamu selebrasi karena prank-nya berhasil'), trend: 'Hips', pose: 'finger_guns', face: 'smug', end: [{ s: 1.2, pose: 'finger_guns', face: 'smug' }] },
   ] },
   'taste-test': { tool: tx('Verdict', 'Penilaian'), icon: 'food', ask: tx('What do you tell viewers about it?', 'Kamu bilang apa ke penonton?'), moves: [
     { id: 'love', name: tx('Love it', 'Enak banget'), does: tx('You tell everyone to try it', 'Kamu suruh semua orang coba'), trend: 'Wave', pose: 'heart_hands', face: 'delighted' },
@@ -79,7 +79,7 @@ export const CONTENT_MOVES: Record<string, MoveTool> = {
     { id: 'coach', name: tx('Follow along', 'Ikuti aku'), does: tx('You show each move so viewers can join in', 'Kamu contohkan tiap gerakan biar penonton ikut'), trend: 'Stand', pose: 'stretch', face: 'smile', end: [{ s: 1.3, pose: 'stretch', face: 'smile' }], captions: [tx('do this one with me, go at your own pace 💪', 'yuk bareng gue, pelan-pelan aja 💪'), tx('follow along workout {at}', 'ikutin workout gue {at}'), tx('try to keep up with me', 'coba kalau bisa ngimbangin gue')] },
     { id: 'record', name: tx('Beat your record', 'Pecah rekor'), does: tx('You try to do more than last time', 'Kamu coba lebih banyak dari terakhir kali'), trend: 'Wave', pose: 'fist_pump', face: 'delighted', end: [{ s: 1.3, pose: 'cheer', face: 'hyped' }] },
     { id: 'progress', name: tx('Show your progress', 'Progresmu'), does: tx('You compare with how you started', 'Kamu bandingkan dengan waktu baru mulai'), trend: 'Hips', pose: 'flex', face: 'smug' },
-    { id: 'honest', name: tx('Honest update', 'Apa adanya'), does: tx('You film how tired you\'re at the end', 'Kamu rekam secapek apa kamu di akhir'), trend: 'Phone', pose: 'selfie', face: 'pout', end: [{ s: 1.4, pose: 'selfie', face: 'pout' }], captions: [tx('that was hard, but I finished 🥲', 'berat banget, tapi kelar juga 🥲'), tx('how I look after leg day', 'muka gue habis leg day'), tx('this workout nearly ended me', 'hampir tamat gue gara-gara workout ini')] },
+    { id: 'honest', name: tx('Honest update', 'Apa adanya'), does: tx('You film how tired you are at the end', 'Kamu rekam secapek apa kamu di akhir'), trend: 'Phone', pose: 'selfie', face: 'pout', end: [{ s: 1.4, pose: 'selfie', face: 'pout' }], captions: [tx('that was hard, but I finished 🥲', 'berat banget, tapi kelar juga 🥲'), tx('how I look after leg day', 'muka gue habis leg day'), tx('this workout nearly ended me', 'hampir tamat gue gara-gara workout ini')] },
   ] },
   unboxing: { tool: tx('Reaction', 'Reaksi'), icon: 'face', ask: tx('How do you react to what\'s inside?', 'Reaksimu pas lihat isinya?'), moves: [
     { id: 'slow', name: tx('Slow reveal', 'Pelan-pelan'), does: tx('You keep viewers waiting before you show it', 'Kamu bikin penonton nunggu dulu'), trend: 'Stand', pose: 'unboxing', face: 'calm' },
@@ -95,7 +95,7 @@ export const CONTENT_MOVES: Record<string, MoveTool> = {
     { id: 'price', name: tx('Say the price', 'Sebut harga'), does: tx('You tell viewers how little it cost', 'Kamu bilang semurah apa modalnya'), trend: 'Hips', pose: 'hips', face: 'smug', end: [{ s: 1.2, pose: 'hips', face: 'smug' }], captions: [tx('four dollars and a lot of patience 🧵', 'modal empat dolar dan banyak sabar 🧵'), tx('what this cost me', 'total modal gue'), tx('four dollars. what did yours cost?', 'empat dolar. punya lo berapa?')] },
   ] },
   'couture-reveal': { tool: tx('Entrance', 'Pembukaan'), icon: 'star', ask: tx('How do you show the gown?', 'Gaunnya ditunjukkan gimana?'), moves: [
-    { id: 'still', name: tx('Stand still', 'Diam'), does: tx('One long look at the whole gown', 'Satu tatapan panjang ke seluruh gaun'), trend: 'Stand', pose: 'model_stand', face: 'calm' },
+    { id: 'still', name: tx('Stand still', 'Diam'), does: tx('One long look at the whole gown', 'Kamera merekam seluruh gaun pelan-pelan'), trend: 'Stand', pose: 'model_stand', face: 'calm' },
     { id: 'kiss', name: tx('Blow a kiss', 'Kiss bye'), does: tx('You thank everyone who watched you sew', 'Kamu berterima kasih ke yang nemenin kamu jahit'), trend: 'Wave', pose: 'heart_hands', face: 'delighted', end: [{ s: 1.2, pose: 'blow_kiss', face: 'kiss' }] },
     { id: 'beads', name: tx('Show the beads', 'Maniknya'), does: tx('You go close enough to count them', 'Kamu dekatkan sampai maniknya bisa dihitung'), trend: 'Phone', pose: 'show_product', face: 'smile', end: [{ s: 1.3, pose: 'present', face: 'smile' }] },
     { id: 'runway', name: tx('Walk away', 'Jalan pergi'), does: tx('You leave and the train follows', 'Kamu pergi, ekor gaunnya mengikuti'), trend: 'Hips', pose: 'over_shoulder', face: 'smug', end: [{ s: 1.3, pose: 'over_shoulder', face: 'smug' }] },
@@ -114,7 +114,7 @@ export const CONTENT_MOVES: Record<string, MoveTool> = {
   ] },
   'speedrun': { tool: tx('Finish', 'Akhir'), icon: 'motion', ask: tx('What do viewers see at the end?', 'Penonton lihat apa di akhir?'), moves: [
     { id: 'clock', name: tx('Just the clock', 'Timer-nya aja'), does: tx('The time and nothing else', 'Cuma waktunya, nggak ada yang lain'), trend: 'Stand', pose: 'arms_crossed', face: 'calm', end: [{ s: 1.3, pose: 'crossed', face: 'calm' }] },
-    { id: 'cheer', name: tx('Jump off the chair', 'Loncat girang'), does: tx('You celebrate very loudly', 'Kamu selebrasi kencang banget'), trend: 'Wave', pose: 'fist_pump', face: 'hyped' },
+    { id: 'cheer', name: tx('Jump off the chair', 'Loncat girang'), does: tx('You celebrate very loudly', 'Kamu selebrasi sampai teriak-teriak'), trend: 'Wave', pose: 'fist_pump', face: 'hyped' },
     { id: 'face', name: tx('Your face', 'Mukamu'), does: tx('The camera is on you as the clock stops', 'Kameranya ke kamu pas timer berhenti'), trend: 'Phone', pose: 'phone', face: 'shocked', end: [{ s: 1.3, pose: 'phone', face: 'shocked' }] },
     { id: 'casual', name: tx('Act casual', 'Sok santai'), does: tx('You shrug as if it was easy', 'Kamu angkat bahu seolah gampang'), trend: 'Hips', pose: 'finger_guns', face: 'smug', end: [{ s: 1.2, pose: 'finger_guns', face: 'smug' }] },
   ] },

@@ -103,7 +103,7 @@ export function StoryCard({ card, text, onNext, onSkip, onBack, overlay = false,
             <span className="story-card__handle">{card.post.handle}</span>
             <span className="story-card__shot" />
             <span className="story-card__caption">{card.post.caption}</span>
-            <span className="story-card__views">▶ {card.post.views} {tx('views', 'tayangan')}</span>
+            <span className="story-card__views">▶ {card.post.views} {tx('views', 'views')}</span>
           </div>
         )}
         {drawn && (

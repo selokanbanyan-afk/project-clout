@@ -162,7 +162,7 @@ describe('M11 S2 · following', () => {
     const { collabOdds } = await import('./flaunt');
     let s: GameState = { ...base(), player: { ...base().player, fans: 9_000, haters: 1_000 } };
     s = { ...s, social: { ...s.social, bonds: { ...s.social.bonds, june: { score: 10, history: [] } } } };
-    expect(collabOdds(s, 'june').reason).toBe('Needs Mutual or Friend');
+    expect(collabOdds(s, 'june').reason).toBe('Mutuals or friends only');
     s = setFollow(setFollow(s, 'me', 'june', true), 'june', 'me', true);
     expect(collabOdds(s, 'june').allowed).toBe(true);
     s = { ...s, social: { ...s.social, bonds: { ...s.social.bonds, priya: { score: 15, history: [] } } } };

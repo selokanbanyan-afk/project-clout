@@ -86,7 +86,7 @@ export function shootTools(state: GameState, content: ContentDef, options: Compo
     // ADR-106: the vibe and the outfit come on day 2.
     partOpen(state, 'look') && { id: 'vibe', name: tx('Vibe', 'Nada'), icon: 'vibe', tut: 'composer.tone', value: tone.label },
     partOpen(state, 'look') && { id: 'outfit', name: 'Outfit', icon: 'swap', tut: 'composer.outfit', value: outfitStyle(state) ? `#${outfitStyle(state)}` : tx('No style', 'Tanpa gaya'), fit: styled ? fit(match.outfit) : undefined },
-    has('music') && { id: 'sound', name: tx('Sound', 'Suara'), icon: 'sound', value: options.music ? tx('Trending', 'Lagi tren') : tx('Your own', 'Punyamu') },
+    has('music') && { id: 'sound', name: tx('Sound', 'Sound'), icon: 'sound', value: options.music ? tx('Trending', 'Lagi tren') : tx('Your own', 'Punyamu') },
     Boolean(state.player.niche2) && { id: 'niche', name: tx('For', 'Untuk'), icon: NICHE_ICON[(options.forNiche === 'secondary' ? state.player.niche2 : state.player.niche) ?? ''] ?? 'star', value: term((options.forNiche === 'secondary' ? state.player.niche2 : state.player.niche) ?? '') },
   ];
   return list.filter((t): t is Tool => Boolean(t));
@@ -201,7 +201,7 @@ function Filters<T extends string>({ label, list, active, onPick }: { label: str
         <button key={f.id} type="button" role="tab" aria-selected={f.id === active} className={`shoot-filter ${f.id === active ? 'is-on' : ''}`} onClick={() => onPick(f.id)}>
           {f.icon && <Icon name={f.icon} size={16} />}{f.name}
           {f.hot && <b className="shoot-filter__hot" title={tx('Something here fits today\'s trend', 'Ada yang cocok dengan tren hari ini')}>#</b>}
-          {f.here && f.id !== active && <i className="shoot-filter__here" aria-label="(picked)" />}
+          {f.here && f.id !== active && <i className="shoot-filter__here" aria-label={tx('(picked)', '(dipilih)')} />}
         </button>
       ))}
     </div>
@@ -257,7 +257,7 @@ function PlaceTray({ state, content, options, set, onOpen }: TrayProps) {
           const first = carriesSeries(content) && beatsRival(state, l.id);
           return (
             <Card key={l.id} name={l.name} on={l.id === options.location} lock={lock?.why} onPick={() => { if (lock) setAsked(l.id); else { setAsked(null); set({ location: l.id }); } }} hot={fits && `#${fits}`}
-              title={[l.name, first && tx(`Get here before ${rivalPerson(state).name}`, `Duluan sebelum ${rivalPerson(state).name}`), seesHeat && l.heat && `Heat ${heatArrows(l.heat.points)} ${term(l.heat.trouble)}`].filter(Boolean).join(' · ')}
+              title={[l.name, first && tx(`Get here before ${rivalPerson(state).name}`, `Datang sebelum ${rivalPerson(state).name}`), seesHeat && l.heat && `Heat ${heatArrows(l.heat.points)} ${term(l.heat.trouble)}`].filter(Boolean).join(' · ')}
               note={(first || (seesHeat && l.heat)) && !lock && <>{first && <b className="is-first">{tx('Be first', 'Duluan')}</b>}{seesHeat && l.heat && <Icon name="heat" size={16} />}</>}>
               {l.id === 'home' ? <HomePic state={state} /> : <PlacePic scene={locationScene(l.id)} />}
             </Card>
@@ -395,9 +395,9 @@ function TopicTray({ state, content, options, set }: TrayProps) {
 
 function SoundTray({ state, options, set }: TrayProps) {
   return (
-    <Cards label={tx('Sound', 'Suara')} kind="tile" show="sound">
-      <Card name={tx('Your own sound', 'Suaramu sendiri')} on={!options.music} onPick={() => set({ music: false })} ><Icon name="chill" size={32} /></Card>
-      <Card name={tx('Trending sound', 'Suara yang lagi tren')} on={options.music} onPick={() => set({ music: true })} note={estimatesSeen(state).includes('heat') && <Icon name="heat" size={16} />}><Icon name="sound" size={32} /></Card>
+    <Cards label={tx('Sound', 'Sound')} kind="tile" show="sound">
+      <Card name={tx('Your own sound', 'Sound-mu sendiri')} on={!options.music} onPick={() => set({ music: false })} ><Icon name="chill" size={32} /></Card>
+      <Card name={tx('Trending sound', 'Sound yang lagi tren')} on={options.music} onPick={() => set({ music: true })} note={estimatesSeen(state).includes('heat') && <Icon name="heat" size={16} />}><Icon name="sound" size={32} /></Card>
     </Cards>
   );
 }
@@ -408,7 +408,7 @@ function OfferTray({ state, content, options, set, offers }: TrayProps) {
     <Cards label={tx('Offer', 'Tawaran')} kind="tile" show="offer">
       {offers.map((o) => {
         const s = state.flaunt.offers[o.id];
-        const when = o.contract ? tx(`${s?.progress ?? 0}/${o.contract.posts} posts · day ${s?.dueDay}`, `${s?.progress ?? 0}/${o.contract.posts} post · hari ${s?.dueDay}`) : tx(`By day ${s?.dueDay}`, `Maks. hari ${s?.dueDay}`);
+        const when = o.contract ? tx(`${s?.progress ?? 0}/${o.contract.posts} posts · by day ${s?.dueDay}`, `${s?.progress ?? 0}/${o.contract.posts} post · sampai hari ${s?.dueDay}`) : tx(`By day ${s?.dueDay}`, `Sampai hari ${s?.dueDay}`);
         return (
           <Card key={o.id} name={findBrand(o.brandId)?.name ?? 'Brand'} on={options.offerId === o.id} onPick={() => set({ offerId: o.id })} title={o.requirement} className="shoot-card--wide">
             <Icon name={o.contract ? 'deal' : 'gift'} size={32} /><span className="small">{when}</span>

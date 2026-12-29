@@ -222,7 +222,7 @@ function PopoverBody({ id, go }: { id: WellId; go: (r: PanelRequest) => void }) 
         <PopRow label={tx('Start of day', 'Awal hari')} value={formatMoney(day.start.money)} />
         <PopRow label={tx('Today so far', 'Hari ini')} value={formatMoneyChange(player.money - day.start.money)} />
         <PopRow label={tx('Living costs', 'Biaya hidup')} value={`${formatMoney(living.paid)} / ${formatMoney(living.total)}`} />
-        <PopRow label={tx('Still due tonight', 'Sisa malam ini')} value={formatMoney(due.total)} />
+        <PopRow label={tx('Still due tonight', 'Sisa biaya malam ini')} value={formatMoney(due.total)} />
         {!day.settledCosts && royalties(state) > 0 && <PopRow label={tx('Royalties tonight', 'Royalti malam ini')} value={formatMoneyChange(royalties(state))} />}
         <button type="button" className="link" onClick={() => go({ id: 'cash' })}>{tx('See the breakdown', 'Lihat rinciannya')}</button>
       </>

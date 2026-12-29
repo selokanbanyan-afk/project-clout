@@ -53,7 +53,7 @@ export function HomePanel({ request, onOpen }: PanelProps) {
       <div className="row" style={{ gap: 'var(--space-3)', alignItems: 'baseline' }}>
         <strong>{home.name}</strong>
         <span className="small muted">Tier {home.tier}/8</span>
-        <Stat icon="money" value={`${formatMoney(home.dailyCost)}${tx('/night', '/malam')}`} label={tx('Daily cost', 'Biaya harian')} tone="muted" />
+        <Stat icon="money" value={`${formatMoney(home.dailyCost)}${tx('/day', '/hari')}`} label={tx('Daily cost', 'Biaya harian')} tone="muted" />
       </div>
       <Tabs
         tabs={[{ key: 'furnish', label: tx('Furnish', 'Tata') }, { key: 'estate', label: tx('Real estate', 'Properti') }, { key: 'pets', label: tx('Pets', 'Peliharaan') }, { key: 'customise', label: tx('Customize', 'Ubah tampilan') }]}
@@ -107,7 +107,7 @@ function Furnish({ home, initialSlot, onShop }: { home: HomeDef; initialSlot?: s
               <span className={diff > 0 ? 'is-gain' : diff < 0 ? 'is-loss' : 'muted'}>{diff ? `${diff > 0 ? '+' : '−'}${Math.abs(diff)}% ${tx('home bonus', 'bonus rumah')}` : tx('Same home bonus', 'Bonus rumah sama')}</span>
               {current && <span className="muted">{tx('Replaces', 'Menggantikan')} {current.name}</span>}
             </span>
-            <Button onClick={() => { placeItem(slot.id, tried.id); setTrying(null); }}>{tx('Place it', 'Taruh')}</Button>
+            <Button onClick={() => { placeItem(slot.id, tried.id); setTrying(null); }}>{tx('Place it', 'Pasang')}</Button>
             <Button variant="secondary" onClick={() => setTrying(null)}>{tx('Cancel', 'Batal')}</Button>
           </div>
         )}
@@ -181,13 +181,13 @@ function RealEstate({ current, onVisit }: { current: HomeDef; onVisit: () => voi
 
   const rows: [string, (h: HomeDef) => string][] = [
     [tx('Price', 'Harga'), (h) => (h.price ? formatMoney(h.price) : tx('Free', 'Gratis'))],
-    [tx('Daily cost', 'Biaya harian'), (h) => `${formatMoney(h.dailyCost)}${tx('/night', '/malam')}`],
-    [tx('Household tax', 'Pajak rumah tangga'), (h) => `${(((h.taxRate ?? TAX_RATE_BY_HOME_TIER[h.tier - 1]) ?? 0) * 100).toFixed(1)}%${tx(' a night', ' per malam')}`],
+    [tx('Daily cost', 'Biaya harian'), (h) => `${formatMoney(h.dailyCost)}${tx('/day', '/hari')}`],
+    [tx('Household tax', 'Pajak rumah'), (h) => `${(((h.taxRate ?? TAX_RATE_BY_HOME_TIER[h.tier - 1]) ?? 0) * 100).toFixed(1)}%${tx(' a night', ' per malam')}`],
     [tx('Furniture slots', 'Slot furnitur'), (h) => String(count(h, 'furniture'))],
     [tx('Niche slots', 'Slot niche'), (h) => String(count(h, 'niche'))],
     [tx('Signature slots', 'Slot andalan'), (h) => String(count(h, 'signature'))],
     [tx('Pets at home', 'Peliharaan di rumah'), (h) => String(h.petSlots)],
-    [tx('Customize', 'Bisa diubah'), (h) => h.customisation.join(', ') || tx('Nothing', 'Tidak ada')],
+    [tx('Customize', 'Bisa diubah'), (h) => h.customisation.join(', ') || tx('Nothing', 'Nggak ada')],
   ];
 
   return (
@@ -211,7 +211,7 @@ function RealEstate({ current, onVisit }: { current: HomeDef; onVisit: () => voi
           ))}
         </tbody>
       </table>
-      <Button variant="primary" onClick={onVisit}>{tx('Go to the Real Estate Office', 'Ke Kantor Properti')}</Button>
+      <Button variant="primary" onClick={onVisit}>{tx('Go to the Real-Estate Office', 'Ke Kantor properti')}</Button>
       <p className="small muted">{tx('There are more homes to pick from at the office. When you move, your current home sells for half its price.', 'Di kantornya ada lebih banyak pilihan rumah. Kalau pindah, rumahmu sekarang terjual setengah harga.')}</p>
     </>
   );
@@ -242,7 +242,7 @@ function Pets({ home }: { home: HomeDef }) {
               name={p.name}
               priceLabel={`${formatMoney(p.weeklyFood)}${tx('/wk', '/mgg')}`}
               state={mine ? 'owned' : 'locked'}
-              why={tx('Yin and Yang Van', 'Yin and Yang Van')}
+              why={tx('Yin and Yang Van', 'Van Yin dan Yang')}
               picture={<PetPic species={p.id} coat={mine?.coat} shiny={mine?.shiny} accessories={mine?.accessories} />}
               onOpen={() => setDetail(p)}
             >
@@ -259,7 +259,7 @@ function Pets({ home }: { home: HomeDef }) {
           {state.owned.pets.some((q) => q.species === detail.id) ? (
             <Button variant="secondary" onClick={() => { rehomePet(detail.id); setDetail(null); }}>{tx('Rehome', 'Carikan rumah baru')}</Button>
           ) : (
-            <p className="small muted">{tx('You can find this one in the Yin and Yang Van\'s boxes.', 'Bisa kamu temukan di kotak Yin and Yang Van.')}</p>
+            <p className="small muted">{tx('You can find this one in the Yin and Yang Van\'s boxes.', 'Bisa kamu temukan di kotak Van Yin dan Yang.')}</p>
           )}
         </Modal>
       )}

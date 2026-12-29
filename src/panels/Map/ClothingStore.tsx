@@ -91,7 +91,7 @@ export function ClothingStore({ onBack }: { onBack: () => void }) {
 
   return (
     <>
-      <ShopHeader title={tx('Clothing Stores', 'Toko baju')} onBack={onBack}>
+      <ShopHeader title={tx('Clothing store', 'Toko baju')} onBack={onBack}>
         <SaleNote store="clothing" />
         {state.trend.tag && <Glass icon="star">{tx('Trending', 'Lagi tren')} <span className="cs-tag cs-hot">{activeTrends(state).map((t) => `#${t.tag}`).join(' ')}</span></Glass>}
       </ShopHeader>
@@ -106,14 +106,14 @@ export function ClothingStore({ onBack }: { onBack: () => void }) {
                 <button key={c.id} type="button" className={`cs-it cs-g-${c.grade} ${own(c) ? 'cs-own' : ''}`} onClick={() => tryPiece(c)} title={tx(`Take off ${c.name}`, `Lepas ${c.name}`)}>
                   <div className="cs-pic" style={{ ['--pic' as string]: '52px' }}><Picture c={c} body={state.look.body} /></div>
                   <div className="cs-nm cs-one">{c.name}</div>
-                  <div className="cs-ft">{own(c) ? <span className="cs-pr"><Icon name="check" size={12} />{tx('Owned', 'Ada')}</span> : <Price n={price(c)} />}</div>
+                  <div className="cs-ft">{own(c) ? <span className="cs-pr"><Icon name="check" size={12} />{tx('Owned', 'Punya')}</span> : <Price n={price(c)} />}</div>
                 </button>
               )) : <p className="cs-mu">{tx('Pick something to try on.', 'Pilih baju untuk dicoba.')}</p>}
             </div>
             {shut ? <div className="cs-row cs-sm"><Icon name="lock" size={16} />{tx(`${shut.grade} clothes unlock at ${GRADES.find((g) => g.grade === shut.grade)!.minTier}`, `Baju ${term(shut.grade)} terbuka di tier ${term(GRADES.find((g) => g.grade === shut.grade)!.minTier)}`)}</div>
               : away ? <div className="cs-row cs-sm">{tx(`${away.name} isn't in stock this week`, `${away.name} lagi kosong minggu ini`)}</div> : null}
             <div className="cs-row cs-actions">
-              <Pill big onClick={() => setTryOn(null)} disabled={!tryOn}>{tx('Reset', 'Ulang')}</Pill>
+              <Pill big onClick={() => setTryOn(null)} disabled={!tryOn}>{tx('Reset', 'Reset')}</Pill>
               {toBuy.length
                 ? <Gel onClick={wear} disabled={!!shut || !!away || total > state.player.money} price={total}>{tx(`Buy ${toBuy.length} ${toBuy.length > 1 ? 'pieces' : 'piece'}`, `Beli ${toBuy.length} barang`)}</Gel>
                 : <Gel onClick={wear} disabled={!tryOn}>{tryOn ? tx('Wear this', 'Pakai ini') : tx('Wearing this', 'Lagi dipakai')}</Gel>}
@@ -162,7 +162,7 @@ export function ClothingStore({ onBack }: { onBack: () => void }) {
                       <div className="cs-nm">{c.name}</div>
                       <div className={`cs-stl ${hot(c) ? 'cs-hot' : ''}`}>#{hot(c) ? trendOfItem(state, c) : term(c.style.toLowerCase())}</div>
                       <div className="cs-ft">
-                        {own(c) ? <span className="cs-pr"><Icon name="check" size={13} />{tx('Owned', 'Ada')}</span> : <Price n={price(c)} />}
+                        {own(c) ? <span className="cs-pr"><Icon name="check" size={13} />{tx('Owned', 'Punya')}</span> : <Price n={price(c)} />}
                         <span className="cs-sp" />
                         {!stocked(c) && !own(c) && <span className="cs-mu" style={{ fontSize: 11 }}>{tx('Not this week', 'Minggu ini kosong')}</span>}
                       </div>

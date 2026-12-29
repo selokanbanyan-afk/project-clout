@@ -80,11 +80,11 @@ function slotView(state: GameState, index: number): { note: string; status: Stat
   if (index === NIGHT_INDEX) {
     if (state.day.moderation === 'done') return { note: tx('Moderated', 'Dimoderasi'), status: 'done' };
     if (current) return { note: '', status: 'now' };
-    if (past) return { note: tx('Unused', 'Kosong'), status: 'done' };
+    if (past) return { note: tx('Unused', 'Terlewat'), status: 'done' };
     return { note: state.day.moderation === 'scheduled' ? tx('Moderation', 'Moderasi') : state.day.moderation === 'staff' ? tx('Moderator', 'Moderator') : state.day.moderation === 'friend' ? coverFriend(state).name : tx('Free', 'Bebas'), status: '' };
   }
   if (current) return { note: '', status: 'now' };
-  return past ? { note: tx('Unused', 'Kosong'), status: 'done' } : { note: tx('Free', 'Bebas'), status: '' };
+  return past ? { note: tx('Unused', 'Terlewat'), status: 'done' } : { note: tx('Free', 'Bebas'), status: '' };
 }
 
 /** "Fashion posts with a Y2K outfit fit best" (a style trend) or "Posts about … fit best" (a topic). */
@@ -234,7 +234,7 @@ export function DayPanel({ onNextAction, onOpen }: { onNextAction: () => void; o
               <>
                 <Button tut="day.moderate" onClick={commentsToModerate(state).length ? moderateManually : moderateAutomatically} sub={tx('Night slot', 'Slot malam')}>{tx('Moderate comments', 'Moderasi komentar')}</Button>
                 <span className="sec2"><Button variant="secondary" onClick={moderateAutomatically} sub={tx('Reduced rewards', 'Hasil berkurang')}>{tx('Auto-moderate', 'Moderasi otomatis')}</Button></span>
-                <span className="row2"><Button variant="tertiary" onClick={skipTonightsModeration} title={tx('Frees your Night slot.', 'Slot Malam jadi bebas.')}>{tx('Skip tonight', 'Lewati malam ini')}</Button>{(tonight.favour.ready || state.tutorial.step === 'done') && <Button variant="tertiary" disabled={!tonight.favour.ready} onClick={() => setAsking(true)} title={tonight.favour.why ?? tx('Frees your Night slot.', 'Slot Malam-mu jadi bebas.')}>{tonight.favour.ready ? tx(`Ask ${tonight.name}`, `Minta ${tonight.name}`) : <><Icon name="lock" size={16} /> {tonight.name} · {tonight.favour.why}</>}</Button>}</span>
+                <span className="row2"><Button variant="tertiary" onClick={skipTonightsModeration} title={tx('Frees your Night slot.', 'Slot Malam jadi bebas.')}>{tx('Skip tonight', 'Lewati malam ini')}</Button>{(tonight.favour.ready || state.tutorial.step === 'done') && <Button variant="tertiary" disabled={!tonight.favour.ready} onClick={() => setAsking(true)} title={tonight.favour.why ?? tx('Frees your Night slot.', 'Slot Malam jadi bebas.')}>{tonight.favour.ready ? tx(`Ask ${tonight.name}`, `Minta tolong ${tonight.name}`) : <><Icon name="lock" size={16} /> {tonight.name} · {tonight.favour.why}</>}</Button>}</span>
               </>
             ) : (
               <>
@@ -254,7 +254,7 @@ export function DayPanel({ onNextAction, onOpen }: { onNextAction: () => void; o
         )}
         {!newsUp && openSpecials.length > 0 && (
           <Note late={late} index={n++} tone="alert" icon="star" cap={tx('Special action open', 'Aksi spesial terbuka')} title={openSpecials[0].name} onClick={() => onOpen({ id: 'action', tab: 'special' })}>
-            <span className="mu">{openSpecials.length > 1 ? `${tx(`and ${openSpecials.length - 1} more`, `dan ${openSpecials.length - 1} lagi`)} · ` : ''}{tx('Action → Special', 'Action → Spesial')}</span>
+            <span className="mu">{openSpecials.length > 1 ? `${tx(`and ${openSpecials.length - 1} more`, `dan ${openSpecials.length - 1} lainnya`)} · ` : ''}{tx('Action → Special', 'Action → Spesial')}</span>
           </Note>
         )}
         {!newsUp && fresh.map((id) => (
@@ -270,7 +270,7 @@ export function DayPanel({ onNextAction, onOpen }: { onNextAction: () => void; o
         ))}
         {!newsUp && plan && (
           <Note late={late} index={n++} tone={plan.beat ? undefined : 'alert'} icon="pin" cap={`${rivalPerson(state).name} · ${rivalWhen(state, plan)}`} title={findLocation(plan.place).name} onClick={() => onOpen({ id: 'action', tab: rivalHere(state) ? 'out' : 'content' })}>
-            <span className="mu">{plan.beat ? tx('You got there first', 'Kamu duluan sampai') : rivalHere(state) ? tx('Join in, or let it be', 'Ikut gabung, atau biarkan') : tx('Post there first, or join in', 'Posting duluan di sana, atau ikut gabung')}</span>
+            <span className="mu">{plan.beat ? tx('You got there first', 'Kamu sampai duluan') : rivalHere(state) ? tx('Join in, or let it be', 'Ikut gabung, atau biarkan') : tx('Post there first, or join in', 'Posting duluan di sana, atau ikut gabung')}</span>
           </Note>
         )}
         {/* v0.9 (ADR-087): what the last action left, for this slot only. */}
@@ -299,7 +299,7 @@ export function DayPanel({ onNextAction, onOpen }: { onNextAction: () => void; o
         )}
         {deals.length > 0 && (
           <Note late={late} index={n++} tone="alert" icon="mail" cap={tx('Quest: post for a brand', 'Quest: post buat brand')} title={findBrand(deals[0].brandId)?.name ?? 'Brand deal'} onClick={() => onOpen({ id: 'flaunt', tab: 'offers' })}>
-            <span className="mu">{(() => { const e = state.flaunt.offers[deals[0].id]; return e?.dueDay ? tx(`Due by day ${e.dueDay}`, `Paling lambat hari ${e.dueDay}`) : term(deals[0].type); })()}{deals.length > 1 ? ` · ${tx(`and ${deals.length - 1} more`, `dan ${deals.length - 1} lagi`)}` : ''}</span>
+            <span className="mu">{(() => { const e = state.flaunt.offers[deals[0].id]; return e?.dueDay ? tx(`Due by day ${e.dueDay}`, `Paling lambat hari ${e.dueDay}`) : term(deals[0].type); })()}{deals.length > 1 ? ` · ${tx(`and ${deals.length - 1} more`, `dan ${deals.length - 1} lainnya`)}` : ''}</span>
           </Note>
         )}
         {mail.length > 0 && (

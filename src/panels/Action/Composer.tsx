@@ -90,7 +90,7 @@ const LOCK_FIX: Record<NonNullable<ContentLock['fix']>, PanelRequest> = {
 function blockedReason(state: GameState, content: ContentDef, offerId?: string): string | null {
   const lock = contentLock(state, content);
   if (lock) return lock.why;
-  if (content.slots > slotsLeft(state)) return tx('Not enough slots', 'Slot tidak cukup');
+  if (content.slots > slotsLeft(state)) return tx('Not enough slots', 'Slot nggak cukup');
   if (content.id === 'gifted') {
     const offer = acceptedOffers(state).find((o) => o.id === offerId);
     if (offer?.giftItemId && !Object.values(state.wardrobe.equipped).includes(offer.giftItemId)) return tx(`Wear the ${findClothing(offer.giftItemId)?.name}`, `Pakai ${findClothing(offer.giftItemId)?.name}`);
@@ -169,7 +169,7 @@ function ContentPicker({ onPick, onCommitted, onOpen }: { onPick: (id: string) =
                   <span className="stat" title={`${tx('Fits your niche', 'Cocok dengan niche-mu')}: ${fit}/3`}><span className="fit">{[1, 2, 3].map((n) => <i key={n} className={n <= fit ? 'on' : ''} />)}</span></span>
                   <span className="stat"><Icon name="slot" size={16} /><b>{c.slots}<span className="w-word"> {c.slots === 1 ? 'slot' : tx('slots', 'slot')}</span></b></span>
                   {auto && sees.includes('fans') && <span className="stat fans" title={tx('Fans you might get with Auto-post', 'Perkiraan fans kalau pakai Auto-post')}><Icon name="fan" size={16} /><span className="w-word">Fans </span><b className="up">+{formatRange(auto.range.fans)}</b></span>}
-                  {auto && <span className="stat likes" title={tx('Likes you might get with Auto-post', 'Perkiraan like kalau pakai Auto-post')}><Icon name="heart" size={16} /><b>{formatRange(auto.range.likes)}</b></span>}
+                  {auto && <span className="stat likes" title={tx('Likes you might get with Auto-post', 'Perkiraan likes kalau pakai Auto-post')}><Icon name="heart" size={16} /><b>{formatRange(auto.range.likes)}</b></span>}
                   {autoOnly && <span className="stat">{tx('Auto-post only', 'Cuma Auto-post')}</span>}
                   {c.id === 'unboxing' && <span className="stat">{itemName(findBoxTier(boxToFilm(state) ?? '').name)}</span>}
                 </span>
@@ -337,19 +337,19 @@ function EstimateRow({ sees, estimate, tips, ad }: { /** What the player's Manag
   const viral = estimate.chances.viral;
   const on = (part: EstimatePart) => sees.includes(part);
   return (
-    <div className="estimate" aria-live="polite" title={tx('Just an estimate. No two posts do the same, and a popular or viral one can beat these numbers.', 'Cuma perkiraan. Tiap post beda hasilnya, dan yang populer atau viral bisa jauh melewati angka ini.')}>
+    <div className="estimate" aria-live="polite" title={tx('Just an estimate. No two posts do the same, and a Popular or Viral one can beat these numbers.', 'Cuma perkiraan. Tiap post beda hasilnya, dan yang Popular atau Viral bisa jauh melewati angka ini.')}>
       <span className="section-title">{tx('What to expect', 'Perkiraan hasil')}</span>
       <div className="estimate__row">
-        <Stat icon="heart" value={formatRange(estimate.range.likes)} label={tx('Likes', 'Like')} />
+        <Stat icon="heart" value={formatRange(estimate.range.likes)} label={tx('Likes', 'Likes')} />
         {on('fans') && <Stat icon="fan" value={`+${formatRange(estimate.range.fans)}`} label="Fans" tone="good" />}
         {on('haters') && <Stat icon="hater" value={`+${formatRange(estimate.range.haters)}`} label="Haters" tone="bad" />}
-        {on('views') && estimate.range.views && <Stat icon="views" value={formatRange(estimate.range.views)} label={tx('Views', 'Tayangan')} />}
-        {on('viral') && <Stat icon="viral" value={viral[0] === viral[1] ? formatPercent(viral[0]) : `${formatPercent(viral[0])}–${formatPercent(viral[1])}`} label={tx(`Chance to go viral. Three stars raise it. Popular: ${formatPercent(estimate.chances.popular[0])}`, `Peluang viral. Bintang tiga menaikkannya. Populer: ${formatPercent(estimate.chances.popular[0])}`)} />}
+        {on('views') && estimate.range.views && <Stat icon="views" value={formatRange(estimate.range.views)} label={tx('Views', 'Views')} />}
+        {on('viral') && <Stat icon="viral" value={viral[0] === viral[1] ? formatPercent(viral[0]) : `${formatPercent(viral[0])}–${formatPercent(viral[1])}`} label={tx(`Chance to go viral. Three stars raise it. Popular: ${formatPercent(estimate.chances.popular[0])}`, `Peluang viral. Bintang tiga menaikkannya. Popular: ${formatPercent(estimate.chances.popular[0])}`)} />}
         {on('money') && tips && tips[1] > 0 && <Stat icon="money" value={`+$${tips[0]}–${tips[1]}`} label={tx('Tips from fans. More stars, more tips.', 'Tip dari fans. Makin banyak bintang, makin besar tip-nya.')} tone="good" />}
         {on('money') && ad ? <Stat icon="money" value={`+$${ad.toLocaleString('en-US')}`} label={tx('From your ad contract, for a normal post.', 'Dari kontrak iklanmu, untuk post biasa.')} tone="good" /> : null}
         {on('heat') && heatTotal > 0 && <Stat icon="heat" value={heatArrows(heatTotal)} label={`Heat: ${estimate.heat.map((h) => `${h.label} (${term(h.trouble)})`).join(', ')}`} tone="bad" />}
       </div>
-      {!on('why') && <span className="estimate__more small muted"><Icon name="lock" size={16} /> {on('fans') ? tx('More with a better manager', 'Lebih lengkap dengan manajer lebih hebat') : tx('More with a manager', 'Lebih lengkap dengan manajer')}</span>}
+      {!on('why') && <span className="estimate__more small muted"><Icon name="lock" size={16} /> {on('fans') ? tx('More with a better manager', 'Lebih lengkap dengan manajer yang lebih bagus') : tx('More with a manager', 'Lebih lengkap dengan manajer')}</span>}
       {on('why') && <details className="estimate__why">
         <summary title={tx('What moves these numbers', 'Yang memengaruhi angka ini')} aria-label={tx('What moves these numbers', 'Yang memengaruhi angka ini')}><Icon name="info" size={16} /></summary>
         <ul className="small">

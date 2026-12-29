@@ -52,7 +52,7 @@ export const MILESTONE_WORDS: Record<number, MomentWords> = {
     say: {},
   },
   500: {
-    about: tx('You buy milk at the corner store. The clerk recognizes you, takes your photo, and hangs it in the gap on the wall of local faces.', 'Kamu beli susu di warung. Kasirnya mengenalimu, memotretmu, dan memajang fotonya di tempat kosong pada dinding wajah warga.'),
+    about: tx('You buy milk at the corner store. The clerk recognizes you, takes your photo, and hangs it in the gap on the wall of local faces.', 'Kamu beli susu di minimarket. Kasirnya mengenalimu, memotretmu, dan memajang fotonya di celah kosong di antara foto-foto warga sekitar.'),
     say: { beep: 'BEEP' },
   },
   2_500: {
@@ -60,11 +60,11 @@ export const MILESTONE_WORDS: Record<number, MomentWords> = {
     say: {},
   },
   5_000: {
-    about: tx('You post a photo and hearts float up into the sky. Down comes your first ad money, in a beam of light: three cents. You are thrilled.', 'Kamu posting foto dan hati-hati melayang ke langit. Turunlah uang iklan pertamamu, dalam seberkas cahaya: tiga sen. Kamu girang.'),
+    about: tx('You post a photo and hearts float up into the sky. Down comes your first ad money, in a beam of light: three cents. You are thrilled.', 'Kamu posting foto, dan gambar hati melayang ke langit. Lalu turunlah uang iklan pertamamu dalam seberkas cahaya: tiga sen. Kamu girang bukan main.'),
     say: { pay: '+$0.03' },
   },
   25_000: {
-    about: tx('You and {rival} meet at sunset for a duel with phones. You both draw. Your photo gets 25,000 hearts; {rival.handle}\'s battery dies.', 'Kamu dan {rival} bertemu saat matahari terbenam untuk duel HP. Kalian sama-sama mencabut. Fotomu dapat 25.000 hati; baterai {rival.handle} habis.'),
+    about: tx('You and {rival} meet at sunset for a duel with phones. You both draw. Your photo gets 25,000 hearts; {rival.handle}\'s battery dies.', 'Kamu dan {rival} bertemu saat matahari terbenam untuk duel HP. Kalian mencabut HP bersamaan. Fotomu dapat 25.000 hati; baterai {rival.handle} habis.'),
     say: {},
   },
   35_000: {
@@ -92,7 +92,7 @@ export const MILESTONE_WORDS: Record<number, MomentWords> = {
     say: { w1: '{wrong1}!', w2: '{wrong2}?', w3: '{wrong3}!!!' },
   },
   25_000_000: {
-    about: tx('At midnight you walk past a painting of yourself that covers a whole building. A stranger loves it, and hands you their phone to take a photo in front of it. They never recognise you. The painting winks.', 'Tengah malam kamu melewati lukisan dirimu yang menutupi satu gedung. Orang asing menyukainya, lalu memberimu HP-nya untuk memotret dia di depannya. Dia nggak pernah mengenalimu. Lukisannya mengedip.'),
+    about: tx('At midnight you walk past a painting of yourself that covers a whole building. A stranger loves it, and hands you their phone to take a photo in front of it. They never recognize you. The painting winks.', 'Tengah malam kamu melewati lukisan dirimu yang menutupi satu gedung. Orang asing yang mengaguminya menyodorkan HP dan minta difoto di depannya. Dia nggak sadar itu kamu. Lukisannya mengedip.'),
     say: {},
   },
 };

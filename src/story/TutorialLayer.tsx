@@ -90,7 +90,7 @@ export const isStill = () => document.documentElement.dataset.motion === 'off';
 
 const askSkip = () => askConfirm({
   title: tx('Skip the tutorial?', 'Lewati tutorialnya?'),
-  body: tx('No more pop-ups or pointers. New parts of the game still open one at a time. If you know the game already, you can open everything in Menu › Guide.', 'Tidak ada pop-up dan penunjuk lagi. Bagian baru game tetap terbuka satu per satu. Kalau sudah kenal gamenya, buka semuanya lewat Menu › Panduan.'),
+  body: tx('No more pop-ups or pointers. New parts of the game still open one at a time. If you know the game already, you can open everything in Menu › Guide.', 'Nggak ada pop-up dan penunjuk lagi. Bagian baru game tetap terbuka satu per satu. Kalau sudah kenal gamenya, buka semuanya lewat Menu › Panduan.'),
   confirm: tx('Skip tutorial', 'Lewati tutorial'), keep: tx('Keep going', 'Lanjutkan'),
   onConfirm: () => setTutorialTips(false),
 });

@@ -121,7 +121,7 @@ export function CharacterCreator({ onOpen }: PanelProps) {
         <div ref={body} className="creator__body" onScroll={tab === 'outfit' ? lookAtRow : undefined}>
           {tab === 'body' && (
             <>
-              <p className="creator__lead mu">{tx('These three can\'t be changed once you start.', 'Tiga hal ini tidak bisa diubah setelah mulai.')}</p>
+              <p className="creator__lead mu">{tx('These three can\'t be changed once you start.', 'Tiga hal ini nggak bisa diubah setelah mulai.')}</p>
               <Row label={tx('Body type', 'Tipe badan')} note={tx('Also sets your pronouns', 'Juga menentukan kata gantimu dalam bahasa Inggris')}>
                 <BodyThumbs options={BODIES} value={look.body} look={(body) => ({ ...look, body })} onPick={(body) => setLook((l) => ({ ...l, body }))} />
               </Row>
@@ -209,7 +209,7 @@ export function CharacterCreator({ onOpen }: PanelProps) {
                 <Fact label={tx('Hair', 'Rambut')} to={() => setTab('hair')}>{HAIRSTYLES.find((h) => h.id === look.hair.id)?.name}, {HAIR_COLOURS.find((c) => c.id === look.hair.color)?.name}</Fact>
                 <Fact label={tx('Outfit', 'Outfit')} to={() => setTab('outfit')}>{Object.values(outfit).map((id) => findClothing(id!)?.name).join(', ')}</Fact>
               </dl>
-              <p className="small muted">{tx('Happy with your body and skin tone? They\'re set from here. Hair, face and makeup can change later in Style.', 'Sudah cocok dengan badan dan warna kulitnya? Setelah ini tidak bisa diubah. Rambut, wajah, dan makeup bisa diganti nanti di Gaya.')}</p>
+              <p className="small muted">{tx('Happy with your body and skin tone? They\'re set from here. Hair, face and makeup can change later in Style.', 'Sudah cocok dengan badan dan warna kulitnya? Setelah ini nggak bisa diubah. Rambut, wajah, dan makeup bisa diganti nanti di Gaya.')}</p>
               {/* M13 C3: off = no pop-ups, pointers or lock; the story still plays. */}
               <label className="creator__tips"><input type="checkbox" checked={tips} onChange={(e) => setTips(e.target.checked)} /> {tx('Show Brian\'s tips', 'Tampilkan tips Brian')}</label>
             </div>
@@ -217,7 +217,7 @@ export function CharacterCreator({ onOpen }: PanelProps) {
         </div>
 
         <footer className="creator__foot">
-          <Button variant="tertiary" onClick={backToTitle}>{tx('Back to title', 'Layar judul')}</Button>
+          <Button variant="tertiary" onClick={backToTitle}>{tx('Back to title', 'Ke layar judul')}</Button>
           <span className="creator__steps">{index + 1} / {TABS.length}</span>
           {index > 0 && <Button variant="secondary" onClick={() => setTab(TABS[index - 1].key)}>{tx('Back', 'Kembali')}</Button>}
           {tab !== 'review'

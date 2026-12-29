@@ -151,7 +151,7 @@ export function askHangout(personId: string, spotId: string, asDate: boolean): v
   const ok = spotState(state, personId, spot, asDate);
   if (!ok.ok) { updateState((s) => ({ ...s, toast: ok.why })); return; }
   if (Math.random() < hangoutDecline(state, personId)) {
-    updateState((s) => ({ ...hangoutRefused(s, personId), toast: tx('They answered in your Inbox.', 'Mereka udah balas di Inbox.') }));
+    updateState((s) => ({ ...hangoutRefused(s, personId), toast: tx('They answered in your Inbox.', 'Dia udah balas di Inbox.') }));
     return;
   }
   updateState((s) => resolveAction(s, hangoutActionId(spot.id), 'auto', { ...DEFAULT_OPTIONS, withPerson: personId, date: asDate }));
@@ -787,7 +787,7 @@ function endOfDay(state: GameState): GameState {
     // Van Special (Milestone 7): the cursed hamster wheel, now and then a noise complaint.
     const noisy = Object.values(next.owned.placed).includes('cursed-wheel') && seededRng(next.player.day * 977 + 3)() < VAN_SPECIAL_EFFECTS.wheelChance;
     const fine = noisy ? VAN_SPECIAL_EFFECTS.wheelFine : 0;
-    if (noisy) next = { ...next, toast: tx(`The hamster wheel ran all night. The neighbors complained: ${formatMoney(fine)}.`, `Roda hamsternya muter semalaman. Tetangga komplain: ${formatMoney(fine)}.`) };
+    if (noisy) next = { ...next, toast: tx(`The hamster wheel ran all night. The neighbors complained and you paid ${formatMoney(fine)}.`, `Roda hamsternya muter semalaman. Tetangga komplain dan kamu bayar ${formatMoney(fine)}.`) };
     // Daily trouble and the hater tilt come before the night's cooling (SD 3.4, 3.7).
     next = nightTrouble({ ...next, player: applyChange(next.player, { money: -(living + fixed + weekly + tax + fine) }) });
     const quiet = findHome(next.owned.homeId).perk;
@@ -939,7 +939,7 @@ export function loseAsset(state: GameState): GameState {
   if (kind === 'equipment') {
     const line = EQUIPMENT_LINES.reduce((best, l) => (owned.equipment[l.id] > owned.equipment[best.id] ? l : best), EQUIPMENT_LINES[0]);
     owned.equipment = { ...owned.equipment, [line.id]: owned.equipment[line.id] - 1 };
-    toast = tx(`${line.name} repossessed: down one tier`, `${line.name} disita: turun satu tingkat`);
+    toast = tx(`${line.name} repossessed: down one tier`, `${line.name} disita: turun satu tier`);
   } else if (kind === 'team') {
     // The most recent hire leaves; a Moderator covering tonight hands moderation back (TM-02).
     const leaving = owned.team[owned.team.length - 1];
@@ -955,7 +955,7 @@ export function loseAsset(state: GameState): GameState {
     const current = findHome(owned.homeId);
     const lower = HOMES.find((h) => h.tier === current.tier - 1) ?? current;
     Object.assign(owned, refitRoom(owned, lower));
-    toast = tx(`Moved down to ${lower.name}`, `Pindah ke ${lower.name}`);
+    toast = tx(`Debt: you moved down to ${lower.name}`, `Karena utang, kamu turun ke ${lower.name}`);
   }
   return { ...state, owned, player: { ...state.player, debt: { ...state.player.debt, assetTurn: turn } }, toast };
 }
@@ -1032,7 +1032,7 @@ export function morningOf(state: GameState, day: number): GameState {
       ...next,
       player: { ...next.player, fans: next.player.fans - lost },
       flaunt: { ...next.flaunt, brandPausedUntil: { ...next.flaunt.brandPausedUntil, [brandId]: day + MISSED_OFFER.pauseDays } },
-      toast: tx(`You missed a brand's deadline. No offers from them for a season, and ${lost} fans left.`, `Kamu lewat tenggat brand. Nggak ada tawaran dari mereka selama satu musim, dan ${lost} fans pergi.`),
+      toast: tx(`You missed a brand's deadline. No offers from them for a season, and ${lost} fans left.`, `Kamu melewatkan tenggat brand. Nggak ada tawaran dari mereka selama satu musim, dan ${lost} fans pergi.`),
     };
     if (Math.random() < MISSED_OFFER.rivalTakesChance) {
       const brand = findBrand(brandId);

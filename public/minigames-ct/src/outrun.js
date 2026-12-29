@@ -12,7 +12,7 @@
   K.game('outrun', {
     id: 'outrun', name: TX('Outrun', 'Kabur!'), time: 30, wide: true, cap: TX('Hide from the haters', 'Sembunyi dari haters'), place: 'city-park-afternoon',
     how: TX('Tap to jump, hold to jump farther, and stay down under the birds. Jump at the last moment to get a burst of speed. Reach your ride!', 'Ketuk untuk lompat, tahan biar lebih jauh, dan jangan lompat saat ada burung. Lompat di detik terakhir untuk tambah kecepatan. Kejar taksimu!'),
-    tips: [TX('Close calls and hearts give points. Safe jumps don’t.', 'Poin datang dari lompatan nyaris dan hati. Lompatan aman nggak dapat poin.'), TX('Hold for the wide puddles.', 'Tahan untuk genangan yang lebar.')]
+    tips: [TX('Close calls and hearts give points. Safe jumps don’t.', 'Lompatan mepet dan hati dapat poin. Lompatan aman nggak dapat.'), TX('Hold for the wide puddles.', 'Tahan untuk genangan yang lebar.')]
   }, s => {
     const BASE = 160 + 28 * s.a, LEN = BASE * 22, things = [], hearts = []; let d = 0, y = 0, vy = 0, held = false, gap = 92, hurt = 0, hits = 0, got = 0, said = 0;
     { let x = 380, last = ''; while (x < LEN - 220) { const k = any(['bin', 'bin', 'puddle', 'bird', 'cone', 'pair'].filter(q => q !== last)); last = k; things.push({ k: k === 'pair' ? 'cone' : k, x, w: k === 'puddle' ? 84 : k === 'bird' ? 26 : 20 }); if (k === 'pair') things.push({ k: 'cone', x: x + 26, w: 20, twin: true }); if (Math.random() < .55) hearts.push({ x: x + (k === 'bird' ? 0 : 12), y: k === 'bird' ? 28 : 112 }); x += rnd(210, 300) - 25 * s.a + (k === 'puddle' ? 40 : 0) + 40 * x / LEN; } }

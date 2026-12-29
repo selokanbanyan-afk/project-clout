@@ -121,7 +121,7 @@ function questCard(state: GameState, m: InboxMessage): { status: QuestStatus; la
   const invite = inviteStatus(state, m);
   if (invite) {
     const label = { asked: tx('Invite', 'Undangan'), accepted: tx('Hangout booked', 'Janjian jadi'), declined: tx('Invite declined', 'Undangan ditolak'), done: tx('Hangout day passed', 'Harinya sudah lewat'), missed: tx('Invite expired', 'Undangan kedaluwarsa') }[invite.status];
-    return { status: invite.status, label, task: `${invite.spot} · ${tx('day', 'hari')} ${invite.day}`, line: invite.status === 'accepted' ? tx('Go to Action → Hangouts on that day. Beside the Studio you get a reminder.', 'Buka Action → Nongkrong di hari itu. Nanti ada pengingat di samping Studio.') : undefined };
+    return { status: invite.status, label, task: `${invite.spot} · ${tx('day', 'hari')} ${invite.day}`, line: invite.status === 'accepted' ? tx('Go to Action → Hangouts on that day. You get a reminder beside the Studio.', 'Buka Action → Nongkrong di hari itu. Nanti ada pengingat di samping Studio.') : undefined };
   }
   const status = requestStatus(state, m);
   const request = status && REQUESTS.find((r) => r.id === m.ref);
@@ -149,7 +149,7 @@ export function Replies({ from }: { from: string }) {
   const asks = waits.kind === 'request' || waits.kind === 'invite' || waits.kind === 'tutorialInvite';
   return (
     <div className="replies" role="group" aria-label={tx('Reply', 'Balas')}>
-      <p className="replies__label">{waits.kind === 'request' ? tx('Will you do it?', 'Mau kamu lakukan?') : asks ? tx('Will you go?', 'Mau ikut?') : tx('Pick a reply', 'Pilih balasan')}</p>
+      <p className="replies__label">{waits.kind === 'request' ? tx('Will you do it?', 'Kamu mau?') : asks ? tx('Will you go?', 'Mau ikut?') : tx('Pick a reply', 'Pilih balasan')}</p>
       {repliesFor(state, waits).map((r) => {
         const yes = r.acceptRequest || r.book;
         return (

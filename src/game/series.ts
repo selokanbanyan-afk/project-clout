@@ -82,7 +82,7 @@ export function seriesLock(state: GameState, p: SeriesPart): string | null {
 export function partProblem(state: GameState, p: SeriesPart, options: ComposerOptions): string | null {
   return seriesLock(state, p)
     ?? (p.need.place && options.location !== p.need.place ? tx(`Part ${p.part} is at the ${findLocation(p.need.place).name}`, `Bagian ${p.part} di ${findLocation(p.need.place).name}`) : null)
-    ?? (p.need.tone && options.tone !== p.need.tone ? tx(`Part ${p.part} needs a ${p.need.tone} vibe`, `Bagian ${p.part} butuh vibe ${p.need.tone === 'neutral' ? 'netral' : p.need.tone}`) : null);
+    ?? (p.need.tone && options.tone !== p.need.tone ? tx(`Part ${p.part} needs a ${p.need.tone} vibe`, `Bagian ${p.part} butuh nada ${p.need.tone === 'neutral' ? 'netral' : p.need.tone}`) : null);
 }
 
 /** Why a new series can't start (null = it can). */

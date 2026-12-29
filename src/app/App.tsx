@@ -255,7 +255,7 @@ export function App() {
   const slot = DAY_SLOTS[state.day.slotIndex];
   const canAct = slotsLeft(state) > 0 && !(state.day.slotIndex === NIGHT_INDEX && state.day.moderation === 'scheduled');
   // v0.9: a store inside the Map is titled with its name (the shop page no longer repeats it).
-  const titleFor = (r: PanelRequest) => (r.id === 'action' && slot && canAct ? tx(`Choose ${A_OR_AN(slot)} ${slot.toLowerCase()} action`, `Pilih kegiatan ${term(slot).toLowerCase()}`)
+  const titleFor = (r: PanelRequest) => (r.id === 'action' && slot && canAct ? tx(`Choose ${A_OR_AN(slot)} ${slot.toLowerCase()} action`, `Pilih aksi ${term(slot).toLowerCase()}`)
     : r.id === 'map' && r.store ? STORE_NAMES[r.store] : findPanel(r.id)?.label ?? '');
   // The open panel last: it sits over a panel fading out beneath it. A leaving panel keeps its key, so it is the same
   // instance (its step, scroll and draft) while it fades.

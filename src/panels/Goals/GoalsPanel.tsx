@@ -132,7 +132,7 @@ export function GoalsPanel({ onOpen }: PanelProps) {
             <b className="goal__pay">{x.goal ? goalReward(x.goal) : ''}</b>
             <span className="goal__why">{x.kind === 'home' ? `${x.name}. ${x.goal?.why ?? tx('More room for furniture, so your posts do better.', 'Lebih banyak tempat untuk furnitur, jadi hasil post-mu lebih bagus.')}` : `${x.name} (${x.helps}). ${tx('It helps every post you make.', 'Membantu semua post-mu.')}`}</span>
             <span className="goal__bar"><GoalBar value={x.have} target={x.price} done={x.ready} /><b>{formatMoney(x.have)}/{formatMoney(x.price)}</b></span>
-            <span className="goal__how"><Icon name={x.kind === 'home' ? 'home' : 'camera'} size={16} />{x.ready ? tx('You can afford it now', 'Uangmu sudah cukup') : x.kind === 'home' ? tx('Map → Real-Estate Office', 'Map → Kantor Properti') : tx('Map → Equipment', 'Map → Peralatan')}<i aria-hidden="true">›</i></span>
+            <span className="goal__how"><Icon name={x.kind === 'home' ? 'home' : 'camera'} size={16} />{x.ready ? tx('You can afford it now', 'Uangmu sudah cukup') : x.kind === 'home' ? tx('Map → Real-Estate Office', 'Map → Kantor properti') : tx('Map → Equipment store', 'Map → Toko peralatan')}<i aria-hidden="true">›</i></span>
           </button>
         ))}
       </section>}
@@ -164,7 +164,7 @@ export function GoalsPanel({ onOpen }: PanelProps) {
         {Object.entries(p.mastery).length ? Object.entries(p.mastery).map(([id, m]) => (
           <div key={id} className="row small" style={{ justifyContent: 'space-between' }}>
             <span>{GAMES[id as GameId]?.name ?? id}</span>
-            <span>{term(rankOf(m.threes))} · {tx(`${m.threes} of ${m.plays} with three stars`, `${m.threes} dari ${m.plays} bintang tiga`)}</span>
+            <span>{term(rankOf(m.threes))} · {tx(`${m.threes} of ${m.plays} with three stars`, `bintang tiga ${m.threes} dari ${m.plays} kali main`)}</span>
           </div>
         )) : <span className="small muted">{tx('Win three stars to level up: Bronze at 3, Silver at 10, Gold at 25, Platinum at 60.', 'Dapat tiga bintang untuk naik level: Perunggu 3 kali, Perak 10, Emas 25, Platinum 60.')}</span>}
       </section>}
@@ -183,7 +183,7 @@ export function GoalsPanel({ onOpen }: PanelProps) {
           {trait ? ` · ${trait.name}: ${trait.note}` : ''}
         </span>
         <Button variant="secondary" onClick={() => onOpen({ id: 'tiers' })}>{tx('See all tiers', 'Lihat semua tier')}</Button>
-        <span className="small muted">{tx('Tokens', 'Token')}: {state.van.tokens}{nextMilestone ? ` · ${tx(`next milestone: ${nextMilestone.name}, at ${formatNumber(nextMilestone.at)} followers`, `pencapaian berikutnya: ${nextMilestone.name}, di ${formatNumber(nextMilestone.at)} followers`)}` : ''}</span>
+        <span className="small muted">{tx('Tokens', 'Token')}: {state.van.tokens}{nextMilestone ? ` · ${tx(`next milestone: ${nextMilestone.name}, at ${formatNumber(nextMilestone.at)} followers`, `milestone berikutnya: ${nextMilestone.name}, di ${formatNumber(nextMilestone.at)} followers`)}` : ''}</span>
       </section>
     </div>
   );

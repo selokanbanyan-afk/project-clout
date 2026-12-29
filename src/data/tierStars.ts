@@ -31,7 +31,7 @@ export const TIER_STARS: Record<TierName, TierStar> = {
     wear: ['k-sweater-oversized-oat', 'k-skirt-pleated-tennis-lilac', 'k-sneakers-white-coral', 'k-glasses-round-thick'],
   },
   Rising: {
-    id: 'star_blaze', name: 'Blaze', handle: '@blaze.all.day', followers: 92_000, known: tx('Got famous with one dance and still does that dance', 'Terkenal karena satu dance dan masih dance itu terus'),
+    id: 'star_blaze', name: 'Blaze', handle: '@blaze.all.day', followers: 92_000, known: tx('Got famous with one dance and still does that dance', 'Terkenal karena satu joget, dan sampai sekarang jogetnya itu-itu aja'),
     look: { body: 'masculine', build: 'slim', skin: 'tone10', face: face({ shape: 'square', eyes: 'almond', iris: 'dark', brows: 'bold' }), hair: hair('two_block', 'cherry') },
     wear: ['k-jacket-oversized-windbreaker', 'k-tee-oversized-star', 'k-pants-parachute-khaki', 'k-sneakers-chunky-black'],
   },

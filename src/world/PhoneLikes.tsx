@@ -51,7 +51,7 @@ export function PhoneLikes({ state }: { state: GameState }) {
 
   if (!likes) return null;
   return (
-    <div className="phone-likes" aria-label={tx(`${formatCompact(likes)} likes on your newest post`, `${formatCompact(likes)} like di post terbarumu`)} role="img">
+    <div className="phone-likes" aria-label={tx(`${formatCompact(likes)} likes on your newest post`, `${formatCompact(likes)} likes di post terbarumu`)} role="img">
       {pops.map((p) => (
         <span key={p.id} className={`phone-likes__pop ${p.fan ? 'phone-likes__pop--fan' : ''}`} style={{ ['--x' as string]: `${p.x}px` }} onAnimationEnd={() => setPops((list) => list.filter((q) => q.id !== p.id))}>
           <Icon name={p.fan ? 'followers' : 'heart'} size={p.n ? 24 : 16} />{p.n > 0 && <b>+{formatCompact(p.n)}</b>}

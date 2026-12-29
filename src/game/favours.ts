@@ -20,6 +20,7 @@ import { pickTrend } from './commands';
 import { firstDays } from './features';
 import { applyChange } from './helpers';
 import { sendMessage } from './inbox';
+import { spoken } from './personality';
 import { weekOf } from './progress';
 import { comingTrendDay, NIGHT_INDEX, slotsLeft } from './selectors';
 import { bestFriendPerson, bondLevel, bondScore, liveFavour } from './social';
@@ -48,7 +49,7 @@ function noUse(state: GameState, kind: FavourKind): string | undefined {
   if (special) return state.specials.includes(special) ? tx('Already open', 'Udah terbuka') : undefined;
   switch (kind) {
     case 'tip': return state.trend.next ? tx('You know the next one', 'Kamu udah tahu yang berikutnya') : undefined;
-    case 'paint': return shirtToPaint(state) ? undefined : stylesWanted(state).length ? tx('You have that shirt', 'Kamu udah punya kaosnya') : tx('Needs an outfit trend', 'Butuh tren outfit');
+    case 'paint': return shirtToPaint(state) ? undefined : stylesWanted(state).length ? tx('You have that shirt', 'Kamu udah punya kausnya') : tx('Needs an outfit trend', 'Butuh tren outfit');
     case 'raid': return liveFavour(state, 'raid') ? tx('Raid is waiting', 'Raid-nya nunggu post-mu') : undefined;
     case 'cover': return state.day.moderation === 'staff' ? tx('Your moderator has it', 'Udah dipegang moderatormu') : state.day.slotIndex > NIGHT_INDEX || !['scheduled', 'skipped'].includes(state.day.moderation) ? tx('Tonight is done', 'Malam ini udah beres') : undefined;
     case 'pass': return slotsLeft(state) < 1 ? tx('No slots left', 'Slot habis') : undefined;
@@ -74,7 +75,7 @@ export function favourOf(state: GameState, id: string): FavourNow | null {
     : again > day ? tx(`Again on Day ${again}`, `Bisa lagi Hari ${again}`)
     : Object.values(state.social.favours?.used ?? {}).some((u) => u?.day === day) ? tx('One favor a day', 'Satu bantuan per hari')
     : noUse(state, kind);
-  return { kind, def, ...(OWN_LINES[id] ?? { offer: def.offer, done: def.done }), ready: !why, why };
+  return { kind, def, ...(OWN_LINES[id] ?? { offer: spoken(id, def.offer), done: spoken(id, def.done) }), ready: !why, why };
 }
 
 /** The friend who could cover tonight: the Best Friend. */

@@ -91,7 +91,7 @@ export function HangoutsTab({ onCommitted, initialPerson }: { onCommitted: () =>
                 if (!usesNight) { go(); return; }
                 askConfirm({
                   title: tx(`${spot.name} runs into the night`, `${spot.name} sampai malam`),
-                  body: <>{tx('It takes your Night slot, so you', 'Slot Malam-mu terpakai, jadi kamu')} <strong>{tx('can\'t moderate comments tonight', 'tidak bisa moderasi komentar malam ini')}</strong>.</>,
+                  body: <>{tx('It takes your Night slot, so you', 'Slot Malam-mu terpakai, jadi kamu')} <strong>{tx('can\'t moderate comments tonight', 'nggak bisa moderasi komentar malam ini')}</strong>.</>,
                   confirm: date ? tx('Go on the date', 'Berangkat kencan') : tx('Hang out anyway', 'Tetap berangkat'),
                   keep: tx('Not now', 'Nanti dulu'),
                   onConfirm: go,

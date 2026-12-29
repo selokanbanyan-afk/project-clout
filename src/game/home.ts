@@ -35,7 +35,7 @@ export function fitsSlot(item: FurnitureItem | undefined, slot: HomeSlot | undef
 
 /** Why a piece can't go in a slot ('' = it can): for the Home screen's greyed rows. */
 export function whyNot(item: FurnitureItem | undefined, slot: HomeSlot, home: HomeDef): string {
-  if (!item || item.kind !== slot.kind || !item.fits || !slotCats(slot).includes(item.fits)) return tx('Wrong slot', 'Slot tidak cocok');
+  if (!item || item.kind !== slot.kind || !item.fits || !slotCats(slot).includes(item.fits)) return tx('Wrong slot', 'Slotnya nggak cocok');
   if (item.size === 'large' && slot.size === 'small') return tx('Needs a large slot', 'Butuh slot besar');
   if (home.tier < minHomeTier(item)) return tx(`Needs a tier ${minHomeTier(item)} home`, `Butuh rumah tier ${minHomeTier(item)}`);
   if (!(slot.fits ?? []).includes(item.piece ?? '')) return tx('Too big for this slot', 'Terlalu besar untuk slot ini');

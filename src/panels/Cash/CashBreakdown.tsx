@@ -26,7 +26,7 @@ export function CashBreakdown(_props: PanelProps) {
             </tr>
           ))}
           <tr>
-            <td>{tx('Still due tonight', 'Sisa malam ini')}{due.weekly ? tx(' (with the weekly costs)', ' (dengan biaya mingguan)') : ''}</td>
+            <td>{tx('Still due tonight', 'Sisa biaya malam ini')}{due.weekly ? tx(' (with the weekly costs)', ' (dengan biaya mingguan)') : ''}</td>
             <td className={due.total ? 'is-loss' : ''}>{formatMoneyChange(-due.total)}</td>
           </tr>
           {!state.day.settledCosts && royalties(state) > 0 && (

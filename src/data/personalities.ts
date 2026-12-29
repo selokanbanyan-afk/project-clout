@@ -42,6 +42,13 @@ export const PERSONALITIES: Record<PersonalityId, Personality> = {
   Steady: { icon: 'bond', line: tx('Rarely unfollows you over drama. You get closer when you listen, less close when you laugh.', 'Jarang unfollow karena drama. Makin dekat kalau kamu dengerin, menjauh kalau kamu ketawa.'), loves: 'listen', hates: 'laugh', leans: { hangout: 1.1, collab: 1.1, follow: 0.9, like: 1, invite: 0.9, spark: 1, leave: 0.5 } },
 };
 
+/**
+ * In Indonesian these people say "aku / kamu". Everybody else says "gue / lo".
+ * Lines several people share are written with gue and lo; `spoken`
+ * (game/personality.ts) swaps the words for the people in this list.
+ */
+export const SAYS_AKU = new Set(['brian', 'beth', 'june', 'priya', 'noor', 'wren', 'otto', 'ash', 'sam', 'raven']);
+
 export const PERSONALITY_OF: Record<string, PersonalityId> = {
   brian: 'Hype', beth: 'Hype', lena: 'Hype', tori: 'Hype', 'supplement-guru': 'Hype',
   sasha: 'Proud', simon: 'Proud', imani: 'Proud', kofi: 'Proud', lux: 'Proud',

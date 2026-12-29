@@ -96,7 +96,7 @@ export function goOut(id: string): void {
 
 /** A choice the player can't pay for (null = it can be picked). */
 export function outingChoiceLock(state: GameState, choice: OutingChoice): string | null {
-  return choice.pays && state.player.money < choice.pays ? tx('Not enough cash', 'Uangnya kurang') : null;
+  return choice.pays && state.player.money < choice.pays ? tx('Not enough money', 'Uangnya belum cukup') : null;
 }
 
 /** What the choice did: the bond, what it gave, what it cost. */

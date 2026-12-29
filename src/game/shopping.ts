@@ -51,7 +51,7 @@ export function buyClothing(id: string): void {
   updateState((state) => {
     const item = findClothing(id);
     if (!item || state.wardrobe.owned.includes(id)) return state;
-    if (!fitsBody(item, state.look.body)) return withToast(state, tx(`${item.name} isn't made for your body.`, `${item.name} nggak ada ukuran untuk tubuhmu.`));
+    if (!fitsBody(item, state.look.body)) return withToast(state, tx(`${item.name} is made for another body type.`, `${item.name} dibuat untuk tipe badan lain.`));
     const paid = pay(state, storePrice(state, 'clothing', item.price));
     if (!paid) return withToast(state, tx('Not enough money.', 'Uangnya belum cukup.'));
     return withToast(bumpStat({ ...paid, wardrobe: { ...paid.wardrobe, owned: [...paid.wardrobe.owned, id] } }, 'clothes'), tx(`${item.name} is in your wardrobe. Open Style to wear it.`, `${item.name} masuk ke lemarimu. Buka Gaya untuk memakainya.`));
@@ -64,7 +64,7 @@ export function buyFurniture(id: string): void {
     if (!item) return state;
     const paid = pay(state, storePrice(state, 'furniture', item.price));
     if (!paid) return withToast(state, tx('Not enough money.', 'Uangnya belum cukup.'));
-    return withToast({ ...paid, owned: { ...paid.owned, storage: [...paid.owned.storage, id] } }, tx(`${item.name} is in storage. Click a slot in the Studio to place it.`, `${item.name} ada di gudang. Klik slot di Studio untuk memasangnya.`));
+    return withToast({ ...paid, owned: { ...paid.owned, storage: [...paid.owned.storage, id] } }, tx(`${item.name} is in storage. Open Home in the Studio to place it.`, `${item.name} ada di gudang. Buka Rumah di Studio untuk memasangnya.`));
   });
 }
 
@@ -118,8 +118,8 @@ export function buyVanSpecialState(state: GameState, id: string): GameState {
   if (special.gives === 'clothing' && state.wardrobe.owned.includes(id)) return withToast(state, tx(`You already own the ${special.name.toLowerCase()}.`, `Kamu sudah punya ${special.name.toLowerCase()}.`));
   const paid = pay(state, special.price);
   if (!paid) return withToast(state, tx('Not enough money.', 'Uangnya belum cukup.'));
-  if (special.gives === 'clothing') return withToast({ ...paid, wardrobe: { ...paid.wardrobe, owned: [...paid.wardrobe.owned, id] } }, tx(`${special.name} is in your wardrobe. Yang waves goodbye. Yin counts the money.`, `${special.name} masuk ke lemarimu. Yang melambai. Yin menghitung uangnya.`));
-  return withToast({ ...paid, owned: { ...paid.owned, storage: [...paid.owned.storage, id] } }, tx(`${special.name} is in storage. Yang waves goodbye. Yin counts the money.`, `${special.name} ada di gudang. Yang melambai. Yin menghitung uangnya.`));
+  if (special.gives === 'clothing') return withToast({ ...paid, wardrobe: { ...paid.wardrobe, owned: [...paid.wardrobe.owned, id] } }, tx(`${special.name} is in your wardrobe. Yang waves goodbye while Yin counts the money.`, `${special.name} masuk ke lemarimu. Si Yang melambai, si Yin menghitung uangnya.`));
+  return withToast({ ...paid, owned: { ...paid.owned, storage: [...paid.owned.storage, id] } }, tx(`${special.name} is in storage. Yang waves goodbye while Yin counts the money.`, `${special.name} ada di gudang. Si Yang melambai, si Yin menghitung uangnya.`));
 }
 
 export function buyVanSpecial(id: string): void {

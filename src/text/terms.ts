@@ -70,7 +70,7 @@ const ID: Record<string, string> = {
   Cherry: 'Merah ceri', Cobalt: 'Biru kobalt', 'One color': 'Satu warna', Split: 'Belah dua', 'Dyed tips': 'Ujung diwarnai', Streaks: 'Highlight',
   Round: 'Bulat', Square: 'Kotak', Heart: 'Hati', Almond: 'Almond', Upturned: 'Naik', Sleepy: 'Sayu', Downturned: 'Turun', Doe: 'Besar',
   Brown: 'Cokelat', Dark: 'Gelap', Green: 'Hijau', Gray: 'Abu-abu', Soft: 'Lembut', Arched: 'Melengkung', Thick: 'Tebal', Straight: 'Lurus',
-  Bold: 'Tegas', Thin: 'Tipis', Sharp: 'Tajam', Button: 'Mungil', Wide: 'Lebar', Snub: 'Pesek', Full: 'Tebal', Natural: 'Alami', Red: 'Merah',
+  Bold: 'Tegas', Thin: 'Tipis', Sharp: 'Tajam', Button: 'Mungil', Wide: 'Lebar', Snub: 'Mungil bulat', Full: 'Tebal', Natural: 'Alami', Red: 'Merah',
   None: 'Tanpa', Winged: 'Wing', Smoke: 'Smokey', Rose: 'Mawar', Freckles: 'Bintik', Mole: 'Tahi lalat', Bandage: 'Plester', Stars: 'Bintang',
   Stubble: 'Brewok tipis', Mustache: 'Kumis', Goatee: 'Janggut kambing', Beard: 'Janggut',
   // Poses

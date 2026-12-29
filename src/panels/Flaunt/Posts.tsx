@@ -111,7 +111,7 @@ export function PostScreen({ id, ...rest }: { id: string } & Omit<Props, 'post' 
       )}
       {(post.comments.length > 0 || likedBy.length > 0) && (
         <Block title={tx('Comments', 'Komentar')}>
-          {likedBy.length > 0 && <p className="fz-note"><Icon name="heart" size={16} /> {tx('Liked by', 'Disukai')} {likedBy.join(', ')}</p>}
+          {likedBy.length > 0 && <p className="fz-note"><Icon name="heart" size={16} /> {tx('Liked by', 'Disukai oleh')} {likedBy.join(', ')}</p>}
           <ul className="fz-comments">{post.comments.map((c, i) => <li key={i}><b>{c.author}</b> {c.text}</li>)}</ul>
         </Block>
       )}

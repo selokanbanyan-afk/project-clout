@@ -75,7 +75,7 @@ export function ChangeList({ change, extra = [], hero = false, moneyLabel = tx('
     ...extra.map(([label, amount]) => <Stat key={label} icon="money" value={formatMoneyChange(amount)} label={label} tone="muted" />),
   ].filter(Boolean);
 
-  if (items.length === 0) return hero ? <div className="change-row change-row--hero"><span className="change-none">{tx('No change', 'Tidak ada perubahan')}</span></div> : <p className="muted small">{tx('No change.', 'Tidak ada perubahan.')}</p>;
+  if (items.length === 0) return hero ? <div className="change-row change-row--hero"><span className="change-none">{tx('No change', 'Nggak ada perubahan')}</span></div> : <p className="muted small">{tx('No change.', 'Nggak ada perubahan.')}</p>;
   return <div className={`change-row ${hero ? 'change-row--hero' : ''}`}>{items}</div>;
 }
 

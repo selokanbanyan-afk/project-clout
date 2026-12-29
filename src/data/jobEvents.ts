@@ -29,7 +29,7 @@ const STORE: GameEvent[] = [
     id: 'store-famous-customer', mood: 'opportunity', title: tx('@nova.void Buys Gum', '@nova.void Beli Permen Karet'), cast: tx('@nova.void, sunglasses at 11 p.m.', '@nova.void, pakai kacamata hitam jam 11 malam'), expression: 'Shocked',
     story: tx('@nova.void, a famous creator, comes in wearing sunglasses at 11 p.m. to buy a pack of gum. You\'re the only one who recognizes her.', '@nova.void, kreator terkenal, masuk pakai kacamata hitam jam 11 malam buat beli permen karet. Cuma kamu yang mengenalinya.'),
     choices: [
-      ch(tx('Ask for a selfie', 'Minta selfie'), tx('She agrees to a quick one. The photo is blurry, but it still does very well.', 'Dia mau, asal cepat. Fotonya blur, tapi tetap rame.'), { size: { fans: 2 }, rolled: { bad: { outcome: tx('She says no, then posts that she can\'t even buy gum in peace. Her fans figure out which store it was.', 'Dia menolak, lalu posting kalau beli permen karet saja nggak bisa tenang. Fans-nya langsung tahu tokonya.'), size: { haters: 2 } } } }),
+      ch(tx('Ask for a selfie', 'Minta selfie'), tx('She agrees to a quick one. It\'s so blurry you can only make out her sunglasses, and it still takes off.', 'Dia mau, asal cepat. Fotonya blur, cuma kacamatanya yang kelihatan, tapi tetap rame.'), { size: { fans: 2 }, rolled: { bad: { outcome: tx('She says no, then posts that she can\'t even buy gum in peace. Her fans figure out which store it was.', 'Dia menolak, lalu posting kalau beli permen karet saja nggak bisa tenang. Fans-nya langsung tahu tokonya.'), size: { haters: 2 } } } }),
       ch(tx('Just sell the gum', 'Layani seperti biasa'), tx('You treat her like any other customer. She likes that and follows you on her way out.', 'Kamu layani dia seperti pelanggan lain. Dia suka, lalu follow kamu waktu keluar.'), { size: { fans: 1 } }),
     ],
   }),
@@ -37,8 +37,8 @@ const STORE: GameEvent[] = [
     id: 'store-3am-philosopher', mood: 'comedy', title: tx('The 3 a.m. Philosopher', 'Filsuf Jam 3 Pagi'), cast: tx('A man holding one banana', 'Bapak-bapak dengan satu pisang'), expression: 'Smug',
     story: tx('At 3 a.m., a man buying one banana asks you: "Your followers. If you put the phone down, do they still exist?" He wants to debate it.', 'Jam 3 pagi, bapak yang beli satu pisang bertanya: "Followers kamu itu, kalau HP-nya ditaruh, mereka masih ada nggak?" Dia mau berdebat.'),
     choices: [
-      ch(tx('Record the debate', 'Rekam debatnya'), tx('He wins the debate easily, and people love him for it: "banana guy for president"', 'Dia menang telak, dan orang-orang suka sama dia: "bapak pisang for presiden"'), { size: { fans: 2, haters: 1 } }),
-      ch(tx('Just sell the banana', 'Scan pisangnya saja'), tx('He pays, tells you to think about it, and leaves. You think about it for the rest of your shift.', 'Dia bayar, menyuruhmu memikirkannya, lalu pergi. Kamu kepikiran sampai shift selesai.'), {}),
+      ch(tx('Record the debate', 'Rekam debatnya'), tx('He wins easily, and the comments already have a slogan for him: "banana guy for president"', 'Dia menang telak, dan komentarnya sudah bikin slogan buat dia: "bapak pisang for presiden"'), { size: { fans: 2, haters: 1 } }),
+      ch(tx('Just sell the banana', 'Scan pisangnya saja'), tx('He pays, tells you to think about it, and leaves. You think about it for the rest of your shift.', 'Dia bayar, bilang "coba dipikirin ya, Dek", lalu pergi. Kamu kepikiran sampai shift selesai.'), {}),
     ],
   }),
   job('convenience-store', {
@@ -74,7 +74,7 @@ const WAITER: GameEvent[] = [
     story: tx('A customer in a cape orders "the usual" and won\'t explain, but you\'ve never seen him before.', 'Pelanggan berjubah pesan "yang biasa" dan nggak mau menjelaskan, padahal kamu belum pernah lihat dia.'),
     choices: [
       ch(tx('Ask your manager', 'Tanya manajer'), tx('Your manager knows him and brings him a plain omelet. He doesn\'t leave you a tip.', 'Manajermu kenal dia dan membawakan telur dadar polos. Kamu nggak dikasih tip.'), {}),
-      ch(tx('Film him for content', 'Rekam buat konten'), tx('People love the man in the cape, but he sees the video and asks you in writing to take it down.', 'Orang-orang suka si pria berjubah, tapi dia lihat videonya dan minta dihapus secara tertulis.'), { change: heat(6, 'Outrage'), size: { fans: 2, haters: 1 }, rolled: { bad: { outcome: tx('He turns out to have 400K followers and a lawyer, and he posts your face to complain about you.', 'Ternyata dia punya 400 ribu followers dan pengacara, dan dia posting wajahmu buat protes.'), change: heat(10, 'Legal'), size: { fans: -2, haters: 2 } } } }),
+      ch(tx('Film him for content', 'Rekam buat konten'), tx('The man in the cape is a hit. Then he sees the video and sends you a handwritten letter asking you to take it down.', 'Pria berjubah itu langsung rame. Lalu dia lihat videonya dan minta dihapus lewat surat tulisan tangan.'), { change: heat(6, 'Outrage'), size: { fans: 2, haters: 1 }, rolled: { bad: { outcome: tx('He turns out to have 400K followers and a lawyer, and he posts your face to complain about you.', 'Ternyata dia punya 400 ribu followers dan pengacara, dan dia posting wajahmu buat protes.'), change: heat(10, 'Legal'), size: { fans: -2, haters: 2 } } } }),
     ],
   }),
   job('waiting-tables', {
@@ -82,7 +82,7 @@ const WAITER: GameEvent[] = [
     story: tx('A man at table six wants to propose, and the ring is hidden in a soufflé. The soufflé is starting to collapse, and he\'s panicking.', 'Pria di meja enam mau melamar, dan cincinnya disembunyikan di soufflé. Soufflé-nya mulai kempes, dan dia panik.'),
     choices: [
       ch(tx('Rush the soufflé over', 'Cepat antar soufflé-nya'), tx('The soufflé arrives in one piece and she says yes. He tips you double, and they tag you in their post.', 'Soufflé-nya sampai dengan selamat dan lamarannya diterima. Tip-mu dobel, dan mereka nge-tag kamu.'), { change: { money: 30 }, size: { fans: 1 } }),
-      ch(tx('Film the proposal', 'Rekam lamarannya'), tx('She asks to talk outside instead of answering. The awkward video gets a lot of attention: "NOT IN FRONT OF THE SOUFFLÉ 💀"', 'Bukannya menjawab, dia ngajak bicara di luar. Video canggungnya jadi rame: "KASIAN SOUFFLÉ-NYA 💀"'), { size: { fans: 2, haters: 1 }, rolled: { bad: { outcome: tx('She says no. They ask you to delete the video, you refuse, and people think that\'s cruel.', 'Dia ditolak. Mereka minta videonya dihapus, kamu menolak, dan orang menganggapmu tega.'), change: heat(6, 'Outrage'), size: { haters: 2 } }, unique: { outcome: tx('She says yes, loves the video, and hires you to film weddings.', 'Lamarannya diterima, dia suka videonya, dan kamu dibayar buat merekam nikahan.'), change: { money: 80 }, size: { fans: 2 } } } }),
+      ch(tx('Film the proposal', 'Rekam lamarannya'), tx('She asks to talk outside instead of answering. The awkward video gets a lot of attention: "NOT IN FRONT OF THE SOUFFLÉ 💀"', 'Bukannya menjawab, dia ngajak bicara di luar. Video canggungnya jadi rame: "KASIAN SOUFFLÉ-NYA 💀"'), { size: { fans: 2, haters: 1 }, rolled: { bad: { outcome: tx('She says no. They ask you to delete the video, you refuse, and people think that\'s cruel.', 'Dia ditolak. Mereka minta videonya dihapus, kamu menolak, dan orang menganggapmu tega.'), change: heat(6, 'Outrage'), size: { haters: 2 } }, unique: { outcome: tx('She says yes, loves the video, and pays you to film the wedding too.', 'Lamarannya diterima, dia suka videonya, dan kamu dibayar buat merekam nikahannya juga.'), change: { money: 80 }, size: { fans: 2 } } } }),
     ],
   }),
   job('waiting-tables', {
@@ -98,7 +98,7 @@ const WAITER: GameEvent[] = [
     story: tx('A famous food critic is at table two, and your manager is very nervous about how you\'ll serve her.', 'Kritikus makanan terkenal duduk di meja dua, dan manajermu gugup banget soal pelayananmu.'),
     choices: [
       ch(tx('Give your very best', 'Kerahkan semuanya'), tx('Your service is perfect and the review mentions you by name, but you\'re so tired that you sleep through two alarms.', 'Pelayananmu sempurna dan namamu disebut di ulasannya, tapi kamu capek banget sampai bablas dua alarm.'), { change: { money: 40, ...heat(6, 'Burnout') }, size: { fans: 1 } }),
-      ch(tx('Serve her as usual', 'Layani seperti biasa'), tx('The review only says "a waiter was present", but your manager is happy enough to frame it.', 'Di ulasannya cuma tertulis "ada pelayan", tapi manajermu cukup senang sampai membingkainya.'), {}),
+      ch(tx('Serve her as usual', 'Layani seperti biasa'), tx('The review only says "a waiter was present", but your manager is happy enough to frame it.', 'Di ulasannya cuma tertulis "ada pelayan", tapi manajermu saking senangnya langsung membingkainya.'), {}),
     ],
   }),
   job('waiting-tables', {
@@ -113,7 +113,7 @@ const WAITER: GameEvent[] = [
     id: 'waiter-recognised', mood: 'trouble', trouble: 'Obsession', title: tx('Table Four Knows You', 'Meja Empat Kenal Kamu'), cast: tx('Four fans and a birthday cake', 'Empat fans dan kue ulang tahun'), expression: 'Shocked',
     story: tx('Four fans booked a table because you work here. They brought a cake with your face on it and want you to join them.', 'Empat fans reservasi karena kamu kerja di sini. Mereka bawa kue bergambar wajahmu dan ngajak kamu makan bareng.'),
     choices: [
-      ch(tx('Eat the cake', 'Makan kuenya'), tx('You eat the cake with them, and they film it and tag the restaurant.', 'Kamu makan kuenya bareng mereka, dan mereka merekam sambil nge-tag restorannya.'), { change: heat(6, 'Obsession'), size: { fans: 2 } }),
+      ch(tx('Eat the cake', 'Makan kuenya'), tx('You eat a slice of your own forehead while four phones film it, and they tag the restaurant.', 'Kamu makan sepotong jidatmu sendiri sambil direkam empat HP, lalu mereka nge-tag restorannya.'), { change: heat(6, 'Obsession'), size: { fans: 2 } }),
       ch(tx('Keep working', 'Tetap kerja'), tx('They leave a good tip but only one star, because you wouldn\'t eat the cake.', 'Tip-nya gede tapi bintangnya cuma satu, karena kamu nggak mau makan kuenya.'), { size: { fans: -1 } }),
     ],
   }),
@@ -133,7 +133,7 @@ const FACTORY: GameEvent[] = [
     id: 'factory-overtime', mood: 'trouble', trouble: 'Burnout', title: tx('Overtime Again', 'Lembur Lagi'), cast: tx('A supervisor with a clipboard', 'Supervisor dengan papan jalan'), expression: 'Upset',
     story: tx('Your supervisor asks you to stay for a second shift at one and a half times the pay. You\'re already exhausted.', 'Supervisormu minta kamu lanjut satu shift lagi dengan bayaran satu setengah kali. Kamu sudah capek banget.'),
     choices: [
-      ch(tx('Take the double', 'Ambil lemburnya'), tx('You earn good money, but you\'re so tired that you fall asleep on the bus and miss your stop.', 'Uangnya lumayan, tapi saking capeknya kamu ketiduran di bus sampai terminal terakhir.'), { change: { money: 60, ...heat(8, 'Burnout') } }),
+      ch(tx('Take the overtime', 'Ambil lemburnya'), tx('You earn good money, but you\'re so tired that you fall asleep on the bus and miss your stop.', 'Uangnya lumayan, tapi saking capeknya kamu ketiduran di bus sampai terminal terakhir.'), { change: { money: 60, ...heat(8, 'Burnout') } }),
       ch(tx('Go home', 'Pulang'), tx('You sleep for twelve hours and feel much better.', 'Kamu tidur dua belas jam dan merasa jauh lebih segar.'), { change: { heat: -3 } }),
     ],
   }),
@@ -157,15 +157,15 @@ const FACTORY: GameEvent[] = [
     id: 'factory-lunch', mood: 'comedy', title: tx('Someone Ate Your Lunch', 'Bekalmu Dimakan Orang'), cast: tx('A sticky note that says "SOME PEOPLE."', 'Catatan tempel bertuliskan "ADA AJA ORANG."'), expression: 'Smug',
     story: tx('Someone ate your lunch from the break-room fridge again. An angry note on the door shows that you\'re not the only victim.', 'Bekalmu di kulkas pantry dimakan orang lagi. Ada catatan marah di pintunya, berarti korbannya bukan cuma kamu.'),
     choices: [
-      ch(tx('Post about the thief', 'Jadikan konten'), tx('You post "Who Ate My Lunch, part 1", and people love guessing who did it.', 'Kamu posting "Siapa yang Makan Bekal Gue, part 1", dan orang-orang seru menebak pelakunya.'), { size: { fans: 1 }, rolled: { bad: { outcome: tx('The thief was your supervisor\'s nephew, and your working hours get cut because of the post.', 'Pelakunya keponakan supervisor, dan jam kerjamu dikurangi gara-gara post itu.'), change: { money: -40 } }, unique: { outcome: tx('The thief confesses on camera and brings a cake to say sorry, and people find it touching.', 'Pelakunya ngaku di depan kamera sambil bawa kue permintaan maaf, dan orang-orang terharu.'), size: { fans: 3 } } } }),
+      ch(tx('Post about the thief', 'Jadikan konten'), tx('You post "Who Ate My Lunch, part 1", and within an hour the comments have a list of suspects.', 'Kamu posting "Siapa yang Makan Bekal Gue, part 1", dan sejam kemudian komentarnya sudah punya daftar tersangka.'), { size: { fans: 1 }, rolled: { bad: { outcome: tx('The thief was your supervisor\'s nephew, and your working hours get cut because of the post.', 'Pelakunya keponakan supervisor, dan jam kerjamu dikurangi gara-gara post itu.'), change: { money: -40 } }, unique: { outcome: tx('The thief confesses on camera with an apology cake, and even the night shift gets teary.', 'Pelakunya ngaku di depan kamera sambil bawa kue permintaan maaf, sampai anak shift malam ikut terharu.'), size: { fans: 3 } } } }),
       ch(tx('Bring two lunches', 'Bawa dua bekal'), tx('Someone eats both lunches, and the note on the fridge now says "THANK YOU."', 'Dua-duanya dimakan orang, dan catatan di kulkas sekarang bertuliskan "MAKASIH."'), { change: { money: -10 } }),
     ],
   }),
   job('factory', {
-    id: 'factory-defect', mood: 'opportunity', title: tx('The Defect Bin', 'Kotak Barang Cacat'), cast: tx('A bin of slightly wrong products', 'Satu kotak barang yang agak salah'), expression: 'Delighted',
+    id: 'factory-defect', mood: 'opportunity', title: tx('The Defect Bin', 'Kotak Barang Cacat'), cast: tx('A bin of slightly wrong products', 'Satu kotak barang yang ada cacatnya dikit'), expression: 'Delighted',
     story: tx('The factory is throwing out a box of rejected products that look completely fine. Your supervisor says you can have them.', 'Pabrik mau membuang satu kotak barang reject yang kelihatannya baik-baik saja. Kata supervisormu boleh kamu ambil.'),
     choices: [
-      ch(tx('Unbox them online', 'Unboxing di Flaunt'), tx('People enjoy looking for what\'s wrong with the products, but nobody can find it.', 'Orang-orang seru mencari cacatnya di mana, tapi nggak ada yang nemu.'), { size: { fans: 1 } }),
+      ch(tx('Unbox them online', 'Unboxing di Flaunt'), tx('The comments zoom in on every inch looking for the defect, but nobody can find it.', 'Komentarnya sibuk zoom sana-sini mencari cacatnya, tapi nggak ada yang nemu.'), { size: { fans: 1 } }),
       ch(tx('Sell them', 'Jual'), tx('You make decent money. One buyer complains that the left one is slightly bigger than the right.', 'Uangnya lumayan. Satu pembeli protes karena yang kiri agak lebih besar dari yang kanan.'), { change: { money: 50 } }),
     ],
   }),
@@ -193,7 +193,7 @@ const BOUTIQUE: GameEvent[] = [
     id: 'boutique-window', mood: 'opportunity', title: tx('Decorate the Shop Window', 'Tata Etalase'), cast: tx('Two bare mannequins and a deadline', 'Dua manekin polos dan satu tenggat'), expression: 'Delighted',
     story: tx('The person who decorates the shop window quit this morning. Your manager gives you one hour to do it instead.', 'Penata etalase toko resign tadi pagi. Manajermu memberimu waktu satu jam buat menggantikannya.'),
     choices: [
-      ch(tx('Try something bold', 'Tampil berani'), tx('People stop to take photos of your window, and it gets a lot of praise online.', 'Orang-orang berhenti buat memotret etalasemu, dan banyak yang memujinya di internet.'), { size: { fans: 2 }, rolled: { bad: { outcome: tx('The window worries people so much that a customer asks if everyone\'s okay, and your manager takes it down.', 'Etalasenya bikin orang khawatir sampai ada yang nanya apa semua baik-baik saja, jadi manajermu membongkarnya.'), change: { money: -15 } }, unique: { outcome: tx('A trend account names yours the window of the week, and your manager puts you in charge of it from now on.', 'Akun tren memilih etalasemu jadi yang terbaik minggu ini, dan mulai sekarang kamu yang mengurusnya.'), size: { fans: 3 }, flag: 'job:window-stylist' } } }),
+      ch(tx('Try something bold', 'Coba yang berani'), tx('People stop to take photos of your window, and one of them misses the bus for it.', 'Orang-orang berhenti buat memotret etalasemu, sampai ada yang ketinggalan bus.'), { size: { fans: 2 }, rolled: { bad: { outcome: tx('The window worries people so much that a customer asks if everyone\'s okay, and your manager takes it down.', 'Etalasenya bikin orang khawatir sampai ada yang nanya apa semua baik-baik saja, jadi manajermu membongkarnya.'), change: { money: -15 } }, unique: { outcome: tx('A trend account names yours the window of the week, and your manager puts you in charge of it from now on.', 'Akun tren memilih etalasemu jadi yang terbaik minggu ini, dan mulai sekarang kamu yang mengurusnya.'), size: { fans: 3 }, flag: 'job:window-stylist' } } }),
       ch(tx('Keep it classic', 'Main aman'), tx('You use a simple beige coat and bag, and the coat sells that afternoon.', 'Kamu pasang mantel dan tas krem yang sederhana, dan sorenya mantelnya laku.'), { change: { money: 10 } }),
     ],
   }),
@@ -202,14 +202,14 @@ const BOUTIQUE: GameEvent[] = [
     story: tx('A customer wants to buy everything you\'re wearing. Half of it is from this shop, but you found the rest on a sidewalk.', 'Pelanggan mau beli semua yang kamu pakai. Setengahnya dari toko ini, tapi setengahnya lagi kamu nemu di pinggir jalan.'),
     choices: [
       ch(tx('Sell her similar clothes', 'Jual yang mirip'), tx('You put together a similar outfit from the shop, and she buys all of it.', 'Kamu susun outfit yang mirip dari toko, dan dia borong semuanya.'), { change: { money: 25 } }),
-      ch(tx('Tell the truth', 'Jujur aja'), tx('You tell her you found the skirt on the street. She posts that as a fashion tip, and people take it seriously.', 'Kamu bilang bawahannya nemu di jalan. Dia posting itu sebagai tips fashion, dan orang menganggapnya serius.'), { size: { fans: 1 } }),
+      ch(tx('Tell the truth', 'Jujur aja'), tx('You tell her you found half of it on a sidewalk. She posts that as a fashion tip, and people take it seriously.', 'Kamu bilang setengahnya nemu di pinggir jalan. Dia posting itu sebagai tips fashion, dan orang menganggapnya serius.'), { size: { fans: 1 } }),
     ],
   }),
   job('boutique-shift', {
     id: 'boutique-dressing-room', mood: 'trouble', trouble: 'Obsession', title: tx('Fitting Room Three', 'Kamar Pas Nomor Tiga'), cast: tx('A fan behind a curtain', 'Seorang fans di balik tirai'), expression: 'Shocked',
     story: tx('A fan has been in the fitting room for two hours, trying on everything you\'ve ever worn in a post. Other customers are waiting.', 'Seorang fans sudah dua jam di kamar pas, nyobain semua yang pernah kamu pakai di post. Pelanggan lain menunggu.'),
     choices: [
-      ch(tx('Ask them to leave', 'Minta keluar'), tx('They leave quietly, then give the shop a one-star review that\'s all about you.', 'Dia pergi baik-baik, lalu kasih toko ini ulasan satu bintang yang isinya soal kamu.'), { size: { fans: -1 } }),
+      ch(tx('Ask them to leave', 'Minta dia keluar'), tx('They leave quietly, then give the shop a one-star review that\'s all about you.', 'Dia pergi baik-baik, lalu kasih toko ini ulasan satu bintang yang isinya soal kamu.'), { size: { fans: -1 } }),
       ch(tx('Take a photo together', 'Foto bareng'), tx('They\'re thrilled and post the photo, but the caption tells everyone when you work.', 'Dia senang banget dan posting fotonya, tapi caption-nya membocorkan jam kerjamu.'), { change: heat(8, 'Obsession'), size: { fans: 1 } }),
     ],
   }),
@@ -226,7 +226,7 @@ const BOUTIQUE: GameEvent[] = [
 // ── Paid photoshoot ($400, Rising, Beloved/Relatable) ────────
 const PHOTOSHOOT: GameEvent[] = [
   job('paid-photoshoot', {
-    id: 'shoot-diva-photographer', mood: 'trouble', trouble: 'Burnout', title: tx('Marco Won\'t Stop Shooting', 'Marco Nggak Mau Berhenti'), cast: tx('Marco, photographer, one name only', 'Marco, fotografer, satu kata saja'), expression: 'Upset',
+    id: 'shoot-diva-photographer', mood: 'trouble', trouble: 'Burnout', title: tx('Marco Won\'t Stop Shooting', 'Marco Nggak Mau Berhenti'), cast: tx('Marco, photographer, one name only', 'Marco, fotografer, namanya cuma satu kata'), expression: 'Upset',
     story: tx('You\'ve been modeling for five hours, and Marco, the photographer, still wants more photos. You\'re exhausted.', 'Kamu sudah lima jam jadi model, dan Marco, fotografernya, masih mau foto lagi. Kamu capek banget.'),
     choices: [
       ch(tx('Keep going', 'Lanjut terus'), tx('One of the next photos is the best anyone has ever taken of you, but your feet are numb.', 'Salah satu foto berikutnya jadi foto terbaikmu sepanjang masa, tapi kakimu mati rasa.'), { change: heat(8, 'Burnout'), size: { fans: 2 } }),
@@ -237,8 +237,8 @@ const PHOTOSHOOT: GameEvent[] = [
     id: 'shoot-retouch', mood: 'trouble', trouble: 'Outrage', title: tx('Where Did Your Ears Go?', 'Telingamu ke Mana?'), cast: tx('The final photos, missing two ears', 'Foto final, kurang dua telinga'), expression: 'Shocked',
     story: tx('The brand released your photos, but they edited them so much that your ears are gone. People are making fun of it.', 'Brand-nya merilis fotomu, tapi editannya kebangetan sampai telingamu hilang. Orang-orang ngetawain.'),
     choices: [
-      ch(tx('Post the original', 'Posting foto aslinya'), tx('People love seeing the real photo: "THE EARS ARE BACK". The brand isn\'t happy about it.', 'Orang-orang suka foto aslinya: "TELINGANYA BALIK". Brand-nya nggak senang.'), { size: { fans: 2 }, rolled: { bad: { outcome: tx('The brand says you broke the contract and keeps part of your fee.', 'Brand-nya bilang kamu melanggar kontrak dan menahan sebagian bayaranmu.'), change: { money: -150, ...heat(6, 'Legal') }, size: { fans: 1 } } } }),
-      ch(tx('Say nothing', 'Diam saja'), tx('People assume you asked for the editing and criticize you for it.', 'Orang mengira kamu yang minta diedit begitu dan mengkritikmu.'), { change: heat(6, 'Outrage'), size: { haters: 2 } }),
+      ch(tx('Post the original', 'Posting foto aslinya'), tx('You post the real photo and the comments throw a party: "THE EARS ARE BACK". The brand isn\'t happy about it.', 'Kamu posting foto aslinya dan komentarnya langsung pesta: "TELINGANYA BALIK". Brand-nya nggak senang.'), { size: { fans: 2 }, rolled: { bad: { outcome: tx('The brand says you broke the contract and keeps part of your fee.', 'Brand-nya bilang kamu melanggar kontrak dan menahan sebagian bayaranmu.'), change: { money: -150, ...heat(6, 'Legal') }, size: { fans: 1 } } } }),
+      ch(tx('Say nothing', 'Diam saja'), tx('People assume you asked for the editing, so you get all the blame.', 'Orang mengira kamu yang minta diedit begitu, jadi kamu yang kena semprot.'), { change: heat(6, 'Outrage'), size: { haters: 2 } }),
     ],
   }),
   job('paid-photoshoot', {
@@ -303,9 +303,9 @@ const LOOKBOOK: GameEvent[] = [
   }),
   job('lookbook-shoot', {
     id: 'lookbook-real-fur', mood: 'trouble', trouble: 'Outrage', title: tx('That Fur Is Real', 'Itu Bulu Asli'), cast: tx('A coat that used to be several animals', 'Mantel yang dulunya beberapa ekor hewan'), expression: 'Upset',
-    story: tx('The last outfit is a coat, and the label says it\'s real fur. Your name will be printed under the photo.', 'Outfit terakhir adalah mantel, dan di labelnya tertulis bulu asli. Namamu bakal ada di bawah fotonya.'),
+    story: tx('The last outfit is a coat, and the label says it\'s real fur. Your name will be printed under the photo.', 'Outfit terakhirnya mantel, dan di labelnya tertulis bulu asli. Namamu bakal dicetak di bawah fotonya.'),
     choices: [
-      ch(tx('Refuse to wear it', 'Tolak memakainya'), tx('They cut your fee, but an assistant tells people that you refused, and they\'re proud of you.', 'Bayaranmu dipotong, tapi seorang asisten cerita kalau kamu menolak, dan orang-orang bangga.'), { hiddenCost: true, change: { money: -200 }, size: { fans: 2 } }),
+      ch(tx('Refuse to wear it', 'Tolak memakainya'), tx('They cut your fee, but an assistant tells people you refused, and fans send you thank-you drawings of foxes.', 'Bayaranmu dipotong, tapi seorang asisten cerita kalau kamu menolak, dan fans mengirimimu gambar rubah sebagai ucapan makasih.'), { hiddenCost: true, change: { money: -200 }, size: { fans: 2 } }),
       ch(tx('Wear it anyway', 'Tetap pakai'), tx('You\'re paid in full with a bonus, but people are angry and send you photos of foxes.', 'Kamu dibayar penuh plus bonus, tapi orang-orang marah dan mengirimimu foto rubah.'), { change: { money: 200, ...heat(12, 'Outrage') }, size: { fans: -1, haters: 3 } }),
     ],
   }),
@@ -342,7 +342,7 @@ const CHARITY: GameEvent[] = [
     id: 'charity-donation-box', mood: 'comedy', title: tx('Nobody Is Donating', 'Nggak Ada yang Nyumbang'), cast: tx('A donation box shaped like a sad dog', 'Kotak sumbangan berbentuk anjing sedih'), expression: 'Upset',
     story: tx('After three hours, your donation box, which is shaped like a sad dog, only has two coins and a button in it.', 'Setelah tiga jam, kotak sumbanganmu yang berbentuk anjing sedih cuma berisi dua koin dan satu kancing.'),
     choices: [
-      ch(tx('Do the dog\'s voice', 'Isi suara anjingnya'), tx('You beg for coins in the dog\'s voice. People love it, and the box is full by four.', 'Kamu minta sumbangan pakai suara anjing. Orang-orang suka, dan jam empat kotaknya penuh.'), { size: { fans: 2 } }),
+      ch(tx('Do the dog\'s voice', 'Isi suara anjingnya'), tx('You beg for coins in a sad dog voice. Kids drag their parents over, and the box is full by four.', 'Kamu minta sumbangan pakai suara anjing sedih. Anak-anak menyeret orang tuanya, dan jam empat kotaknya penuh.'), { size: { fans: 2 } }),
       ch(tx('Donate your own money', 'Isi pakai uangmu'), tx('You put in $20. A kid sees you and asks their mom to give something too.', 'Kamu masukkan $20. Seorang anak melihat dan minta mamanya ikut nyumbang.'), { change: { money: -20 } }),
     ],
   }),
@@ -358,7 +358,7 @@ const CHARITY: GameEvent[] = [
     id: 'charity-old-lady', mood: 'opportunity', title: tx('Three Hundred Scarves', 'Tiga Ratus Syal'), cast: tx('A 94-year-old who knits faster than you type', 'Nenek 94 tahun yang rajutannya lebih cepat dari ketikanmu'), expression: 'Delighted',
     story: tx('An old lady has knitted three hundred scarves for charity and asks if you can help them go viral.', 'Seorang nenek merajut tiga ratus syal buat amal dan minta kamu bantu bikin viral.'),
     choices: [
-      ch(tx('Feature her scarves', 'Promosikan syalnya'), tx('The scarves sell out in an hour, people adore her, and she gives you a scarf.', 'Syalnya ludes dalam sejam, orang-orang sayang sama beliau, dan kamu dikasih satu syal.'), { size: { fans: 2 }, rolled: { bad: { outcome: tx('Resellers buy all the scarves and sell them for three times the price, and people blame you.', 'Syalnya diborong reseller dan dijual tiga kali lipat, dan orang menyalahkanmu.'), size: { haters: 1 } }, unique: { outcome: tx('A fashion brand wants her scarves. You negotiate a good price for her, and she insists on paying you.', 'Ada brand fashion yang mau syalnya. Kamu bantu nego harga bagus, dan beliau maksa memberimu bagian.'), change: { money: 200 }, size: { fans: 2 } } } }),
+      ch(tx('Feature her scarves', 'Promosikan syalnya'), tx('The scarves sell out in an hour, strangers start calling her grandma, and she gives you a scarf.', 'Syalnya ludes dalam sejam, orang-orang ikut memanggil beliau nenek, dan kamu dikasih satu syal.'), { size: { fans: 2 }, rolled: { bad: { outcome: tx('Resellers buy all the scarves and sell them for three times the price, and people blame you.', 'Syalnya diborong reseller dan dijual tiga kali lipat, dan orang menyalahkanmu.'), size: { haters: 1 } }, unique: { outcome: tx('A fashion brand wants her scarves. You negotiate a good price for her, and she insists on paying you.', 'Ada brand fashion yang mau syalnya. Kamu bantu nego harga bagus, dan beliau maksa memberimu bagian.'), change: { money: 200 }, size: { fans: 2 } } } }),
       ch(tx('Just buy one', 'Beli satu saja'), tx('It\'s itchy but very warm, and she puts it on you herself before you go.', 'Gatal tapi hangat banget, dan beliau sendiri yang memakaikannya ke kamu.'), { change: { money: -15 } }),
     ],
   }),
@@ -367,7 +367,7 @@ const CHARITY: GameEvent[] = [
     story: tx('You agreed to help at every charity event in town, and two of them are at the same time tomorrow. You\'re worn out.', 'Kamu mengiyakan semua acara amal di kota, dan besok ada dua yang jamnya bareng. Kamu sudah kecapekan.'),
     choices: [
       ch(tx('Cancel some of them', 'Batalkan beberapa'), tx('You apologize to four organizers. Most of them understand, and you finally get some sleep.', 'Kamu minta maaf ke empat panitia. Kebanyakan maklum, dan akhirnya kamu bisa tidur.'), { change: { heat: -4 } }),
-      ch(tx('Do all of them', 'Datangi semuanya'), tx('You manage to do every event and people love you for it, but your back hurts.', 'Semua acara berhasil kamu datangi dan orang-orang sayang kamu, tapi punggungmu sakit.'), { change: heat(8, 'Burnout'), size: { fans: 1 } }),
+      ch(tx('Do all of them', 'Datangi semuanya'), tx('You make it to every event and the organizers cheer, but by the last one you can\'t stand up straight.', 'Semua acara kamu datangi dan panitianya bersorak, tapi di acara terakhir punggungmu sudah susah lurus.'), { change: heat(8, 'Burnout'), size: { fans: 1 } }),
     ],
   }),
   job('charity-drive', {
@@ -394,7 +394,7 @@ const FESTIVAL: GameEvent[] = [
     id: 'festival-mud', mood: 'comedy', title: tx('Your Shoe Is Lost in the Mud', 'Sepatumu Hilang di Lumpur'), cast: tx('Mud, in every direction', 'Lumpur, ke segala arah'), expression: 'Upset',
     story: tx('The rain turned the festival into a swamp. An hour ago your left shoe got stuck in the mud, and you can\'t find it.', 'Hujan bikin festivalnya jadi rawa. Sejam yang lalu sepatu kirimu tersangkut di lumpur dan belum ketemu.'),
     choices: [
-      ch(tx('Film the search', 'Rekam pencariannya'), tx('People enjoy the video, and by evening strangers are helping you dig for the shoe.', 'Orang suka videonya, dan sorenya orang-orang nggak dikenal ikut bantu gali.'), { size: { fans: 2 } }),
+      ch(tx('Film the search', 'Rekam pencariannya'), tx('By evening, a dozen strangers who saw your video are digging in the mud with you.', 'Sorenya, belasan orang nggak dikenal yang nonton videomu ikut menggali lumpur.'), { size: { fans: 2 } }),
       ch(tx('Buy new boots', 'Beli sepatu bot'), tx('Only one stall sells boots, so it charges you far too much.', 'Cuma ada satu kios yang jual bot, jadi harganya mahal banget.'), { change: { money: -45 } }),
     ],
   }),
@@ -426,7 +426,7 @@ const FESTIVAL: GameEvent[] = [
     id: 'festival-stage-dive', mood: 'comedy', title: tx('A Singer Jumps at You', 'Penyanyi Loncat ke Arahmu'), cast: tx('A singer, already in the air', 'Penyanyi yang sudah telanjur melayang'), expression: 'Shocked',
     story: tx('A singer jumps off the stage expecting the crowd to catch them, but they jumped the wrong way and only you are there.', 'Penyanyinya loncat dari panggung supaya ditangkap penonton, tapi salah arah dan di situ cuma ada kamu.'),
     choices: [
-      ch(tx('Catch the singer', 'Tangkap'), tx('You catch them, and people say you deserve a raise.', 'Ketangkap, dan kata orang kamu harus naik gaji.'), { size: { fans: 3 }, rolled: { bad: { outcome: tx('You both fall over, but nobody is hurt. People make jokes about it all week.', 'Kalian jatuh bareng, tapi nggak ada yang luka. Seminggu orang-orang bercandain itu.'), size: { fans: 1, haters: 2 } } } }),
+      ch(tx('Catch the singer', 'Tangkap'), tx('You catch them mid-chorus, they keep singing, and people say you deserve a raise.', 'Ketangkap, dia lanjut nyanyi, dan kata orang kamu harus naik gaji.'), { size: { fans: 3 }, rolled: { bad: { outcome: tx('You both fall over, but nobody is hurt. All week, people ask if you\'ve dropped anyone lately.', 'Kalian jatuh bareng, tapi nggak ada yang luka. Seminggu penuh orang nanya, "hari ini jatuhin siapa?"'), size: { fans: 1, haters: 2 } } } }),
       ch(tx('Dodge', 'Menghindar'), tx('The singer lands safely on a pile of bean bags and finishes the song.', 'Dia mendarat dengan aman di tumpukan bean bag, lalu menyelesaikan lagunya.'), {}),
     ],
   }),
@@ -437,8 +437,8 @@ const FLYER: GameEvent[] = [
     id: 'flyer-what-app', mood: 'comedy', title: tx('What Does the App Do?', 'Ini Aplikasi Apa?'), cast: tx('A curious grandmother', 'Nenek yang penasaran'), expression: 'Shocked',
     story: tx('A grandmother asks what the app on your flyer does. The flyer only says WIN BIG, and you don\'t know either.', 'Seorang nenek nanya aplikasi di brosurmu buat apa. Di brosurnya cuma tertulis MENANG BESAR, dan kamu juga nggak tahu.'),
     choices: [
-      ch(tx('Make something up', 'Ngarang jawaban'), tx('You say it\'s for recipes, so she downloads it and asks you where to find the soups.', 'Kamu bilang buat resep, jadi dia langsung download dan nanya bagian sup di mana.'), { change: heat(3, 'Legal') }),
-      ch(tx('Admit you don\'t know', 'Ngaku nggak tahu'), tx('She likes your honesty, gives you some candy, and uses the flyer for her shopping list.', 'Dia suka kejujuranmu, ngasih kamu permen, dan memakai brosurnya buat daftar belanja.'), {}),
+      ch(tx('Make something up', 'Ngarang jawaban'), tx('You say it\'s for recipes, so she downloads it and asks you where to find the soups.', 'Kamu bilang buat resep, jadi beliau langsung download dan nanya bagian sup di mana.'), { change: heat(3, 'Legal') }),
+      ch(tx('Admit you don\'t know', 'Ngaku nggak tahu'), tx('She likes your honesty, gives you some candy, and uses the flyer for her shopping list.', 'Beliau suka kejujuranmu, ngasih kamu permen, dan memakai brosurnya buat daftar belanja.'), {}),
     ],
   }),
   job('flyer-promo', {
@@ -470,7 +470,7 @@ const FLYER: GameEvent[] = [
     story: tx('The rain has soaked your two hundred flyers and stuck them together, but your boss still wants them handed out today.', 'Hujan bikin dua ratus brosurmu basah dan lengket, tapi bosmu tetap mau semuanya habis hari ini.'),
     choices: [
       ch(tx('Make a sculpture', 'Bikin patung'), tx('You build a small horse from the wet flyers, and an art account shares it as a statement about advertising.', 'Kamu bikin kuda kecil dari brosur basah, dan akun seni membagikannya sebagai kritik soal iklan.'), { size: { fans: 1 } }),
-      ch(tx('Bin them, go home', 'Buang, lalu pulang'), tx('You still get paid, because your boss never finds out.', 'Kamu tetap dibayar, karena bosmu nggak pernah tahu.'), {}),
+      ch(tx('Toss them, go home', 'Buang, lalu pulang'), tx('You still get paid, because your boss never finds out.', 'Kamu tetap dibayar, karena bosmu nggak pernah tahu.'), {}),
     ],
   }),
   job('flyer-promo', {
@@ -488,7 +488,7 @@ const CASINO: GameEvent[] = [
     id: 'casino-big-win', mood: 'opportunity', title: tx('A Fake Casino Win', 'Menang Kasino Settingan'), cast: tx('A casino marketer with a script', 'Marketing kasino dengan naskah'), expression: 'Smug',
     story: tx('A casino wants to film you pretending to win a lot of money. If you post the video, you can keep the money.', 'Sebuah kasino mau merekam kamu pura-pura menang besar. Kalau videonya kamu posting, uangnya buat kamu.'),
     choices: [
-      ch(tx('Film the fake win', 'Rekam kemenangan palsu'), tx('You act surprised and keep the money, and your viewers really believe you won.', 'Kamu pura-pura kaget dan uangnya buat kamu, dan penontonmu beneran percaya kamu menang.'), { change: { money: 300, ...heat(10, 'Legal') }, size: { haters: 1 }, rolled: { bad: { outcome: tx('A watchdog account spots the script in your video and shows everyone that the win was fake.', 'Akun pengawas melihat naskahnya di videomu dan menunjukkan ke semua orang kalau itu settingan.'), change: { money: 300, ...heat(16, 'Legal') }, size: { fans: -2, haters: 3 } } } }),
+      ch(tx('Film the fake win', 'Rekam kemenangan palsu'), tx('You act surprised and keep the money, and your viewers really believe you won.', 'Kamu pura-pura kaget dan mengantongi uangnya. Penontonmu beneran percaya kamu menang.'), { change: { money: 300, ...heat(10, 'Legal') }, size: { haters: 1 }, rolled: { bad: { outcome: tx('A watchdog account spots the script in your video and shows everyone that the win was fake.', 'Akun pengawas melihat naskahnya di videomu dan menunjukkan ke semua orang kalau itu settingan.'), change: { money: 300, ...heat(16, 'Legal') }, size: { fans: -2, haters: 3 } } } }),
       ch(tx('Refuse to fake it', 'Tolak pura-pura'), tx('You only get the basic pay, but you didn\'t lie to your viewers.', 'Kamu cuma dapat tarif dasar, tapi nggak membohongi penontonmu.'), {}),
     ],
   }),
@@ -540,7 +540,7 @@ const OPEN_MIC: GameEvent[] = [
     id: 'openmic-crowd-work', mood: 'opportunity', title: tx('Talk to the Audience', 'Ngobrol Sama Penonton'), cast: tx('A couple in the front row, first date', 'Pasangan di baris depan, kencan pertama'), expression: 'Delighted',
     story: tx('During your comedy set, you ask a couple how long they\'ve been together. They say they only met forty minutes ago.', 'Pas stand-up, kamu nanya satu pasangan sudah berapa lama jadian. Ternyata mereka baru kenal empat puluh menit.'),
     choices: [
-      ch(tx('Keep joking with them', 'Olah terus'), tx('You interview them on stage. By the end they\'re holding hands, and the audience loves it.', 'Kamu wawancarai mereka. Di akhir mereka gandengan tangan, dan penonton suka banget.'), { size: { fans: 2 }, rolled: { bad: { outcome: tx('You find out one of them still lives with an ex, and the date ends right there. People say you ruined it for a joke.', 'Ternyata salah satunya masih serumah sama mantannya, dan kencannya langsung bubar. Kata orang, kamu merusaknya demi lawakan.'), size: { haters: 1 } } } }),
+      ch(tx('Keep joking with them', 'Lanjut bercandain mereka'), tx('You interview them on stage. By the end they\'re holding hands, and someone in the back row is crying.', 'Kamu wawancarai mereka. Di akhir mereka gandengan tangan, dan ada penonton belakang yang nangis.'), { size: { fans: 2 }, rolled: { bad: { outcome: tx('You find out one of them still lives with an ex, and the date ends right there. People say you ruined it for a joke.', 'Ternyata salah satunya masih serumah sama mantannya, dan kencannya langsung bubar. Kata orang, kamu merusaknya demi lawakan.'), size: { haters: 1 } } } }),
       ch(tx('Leave them alone', 'Jangan diganggu'), tx('You move on to other jokes. Later they thank you for that and say they have a second date.', 'Kamu lanjut ke materi lain. Malamnya mereka berterima kasih dan bilang mau kencan lagi.'), { size: { fans: 1 } }),
     ],
   }),
@@ -553,7 +553,7 @@ const OPEN_MIC: GameEvent[] = [
     ],
   }),
   job('open-mic', {
-    id: 'openmic-heckler', mood: 'trouble', trouble: 'Outrage', title: tx('Someone Interrupts Your Show', 'Penonton Menyela'), cast: tx('A man on his fourth drink', 'Penonton di gelas keempat'), expression: 'Smug',
+    id: 'openmic-heckler', mood: 'trouble', trouble: 'Outrage', title: tx('Someone Interrupts Your Show', 'Penonton Menyela'), cast: tx('A man on his fourth drink', 'Bapak yang lagi di gelas keempat'), expression: 'Smug',
     story: tx('A drunk man in the front row interrupts your best joke by yelling "SAY SOMETHING FUNNY". Someone is filming.', 'Penonton mabuk di depan menyela lelucon terbaikmu dengan teriak "MANA LUCUNYA". Ada yang merekam.'),
     choices: [
       ch(tx('Make fun of him', 'Ejek balik'), tx('You say his friends moved to another table an hour ago. Everyone laughs, and the clip spreads.', 'Kamu bilang temannya sudah pindah meja dari sejam yang lalu. Semua ketawa, dan klipnya nyebar.'), { change: heat(6, 'Outrage'), size: { fans: 2, haters: 1 }, rolled: { bad: { outcome: tx('You go too far, and the clip that spreads makes you look like a bully.', 'Kamu kebablasan, dan klip yang nyebar bikin kamu kelihatan nge-bully.'), change: heat(10, 'Outrage'), size: { haters: 2 } } } }),
@@ -570,10 +570,10 @@ const OPEN_MIC: GameEvent[] = [
   }),
   job('open-mic', {
     id: 'openmic-stolen', mood: 'trouble', trouble: 'Legal', title: tx('Someone Stole Your Joke', 'Materimu Dicuri'), cast: tx('The comic before you, telling your joke', 'Komika sebelum kamu, membawakan materimu'), expression: 'Shocked',
-    story: tx('The comedian on before you is telling your joke word for word, and it\'s getting bigger laughs than when you tell it.', 'Komika sebelum kamu membawakan leluconmu, kata per kata, dan ketawanya lebih besar daripada waktu kamu.'),
+    story: tx('The comedian on before you is telling your joke word for word, and it\'s getting bigger laughs than when you tell it.', 'Komika sebelum kamu membawakan leluconmu kata per kata, dan yang ketawa lebih banyak daripada waktu kamu yang cerita.'),
     choices: [
       ch(tx('Accuse them online', 'Bongkar di Flaunt'), tx('People argue about who wrote the joke, and some ask you for proof.', 'Orang-orang ribut soal siapa yang nulis leluconnya, dan ada yang minta bukti.'), { change: heat(8, 'Outrage'), size: { fans: 1, haters: 2 } }),
-      ch(tx('Write a better joke', 'Tulis yang lebih bagus'), tx('You open by saying they\'ve already heard your first joke, and the audience loves it.', 'Kamu buka dengan bilang materi pertamamu tadi sudah mereka dengar, dan penonton suka banget.'), { size: { fans: 1 } }),
+      ch(tx('Write a better joke', 'Tulis yang lebih bagus'), tx('You open with "you already heard my first joke", and it gets a bigger laugh than the thief did.', 'Kamu buka dengan "materi pertama saya tadi sudah kalian dengar", dan ketawanya ngalahin si pencuri.'), { size: { fans: 1 } }),
     ],
   }),
   job('open-mic', {
@@ -591,8 +591,8 @@ const NET_CAFE: GameEvent[] = [
     id: 'netcafe-lan', mood: 'opportunity', title: tx('Gaming Tournament Night', 'Malam Turnamen Game'), cast: tx('Thirty players and too many energy drinks', 'Tiga puluh pemain dan kebanyakan minuman energi'), expression: 'Happy',
     story: tx('You\'re hosting a tournament at the internet café. Thirty players are competing for a $20 gift card and taking it very seriously.', 'Kamu jadi host turnamen di warnet. Tiga puluh pemain rebutan voucher $20, dan mereka serius banget.'),
     choices: [
-      ch(tx('Stream the finals', 'Siarkan finalnya'), tx('You comment on the final as if it were a world cup, and viewers love it.', 'Kamu mengomentari finalnya serasa piala dunia, dan penonton suka banget.'), { size: { fans: 2 } }),
-      ch(tx('Play in it yourself', 'Ikut main'), tx('You lose in the first round to a twelve-year-old, and people enjoy that a lot.', 'Kamu kalah di babak pertama dari bocah dua belas tahun, dan penonton suka banget.'), { size: { fans: 1 } }),
+      ch(tx('Stream the finals', 'Siarkan finalnya'), tx('You comment on the final as if it were a world cup, lose your voice, and gain some fans.', 'Kamu mengomentari finalnya serasa piala dunia. Suaramu habis, tapi fans-mu nambah.'), { size: { fans: 2 } }),
+      ch(tx('Play in it yourself', 'Ikut main'), tx('You lose in the first round to a twelve-year-old, who pats you on the back on camera.', 'Kamu kalah di babak pertama dari bocah dua belas tahun, dan dia menepuk-nepuk punggungmu di depan kamera.'), { size: { fans: 1 } }),
     ],
   }),
   job('internet-cafe', {
@@ -607,7 +607,7 @@ const NET_CAFE: GameEvent[] = [
     id: 'netcafe-pro', mood: 'opportunity', title: tx('A Pro on PC 7', 'Pro Player di PC 7'), cast: tx('A pro player on a losing streak', 'Pro player yang lagi kalah terus'), expression: 'Upset',
     story: tx('A professional gamer is practicing at your café, but he keeps losing and blames the mouse. The mouse is fine.', 'Pro player lagi latihan di warnetmu, tapi dia kalah terus dan menyalahkan mouse-nya. Padahal mouse-nya baik-baik saja.'),
     choices: [
-      ch(tx('Give him a tip', 'Kasih saran'), tx('You tell him he\'s moving out of cover too early. He tries it, wins, and follows you.', 'Kamu bilang dia kecepetan keluar dari tempat sembunyi. Dia coba, menang, lalu follow kamu.'), { size: { fans: 2 }, rolled: { bad: { outcome: tx('He\'s rude about your tip while he\'s live, and his viewers come to insult you.', 'Dia nggak suka saranmu dan lagi live, jadi penontonnya datang mengejekmu.'), size: { haters: 2 } } } }),
+      ch(tx('Give him a tip', 'Kasih saran'), tx('You tell him he\'s moving out of cover too early. He tries it, wins, and follows you.', 'Kamu bilang dia kecepetan keluar dari tempat sembunyi. Dia coba, menang, lalu follow kamu.'), { size: { fans: 2 }, rolled: { bad: { outcome: tx('He\'s rude about your tip while he\'s live, and his viewers come to insult you.', 'Dia ngomel soal saranmu waktu lagi live, dan penontonnya datang mengejekmu.'), size: { haters: 2 } } } }),
       ch(tx('Give him another mouse', 'Ganti mouse-nya'), tx('You give him the same kind of mouse and call it a tournament model. He feels better and wins four games in a row.', 'Kamu kasih mouse yang sama tapi bilang itu khusus turnamen. Dia jadi pede dan menang empat kali berturut-turut.'), { size: { fans: 1 } }),
     ],
   }),
@@ -632,7 +632,7 @@ const NET_CAFE: GameEvent[] = [
     story: tx('The café owner found an old arcade machine that still works, but it takes coins without giving any back.', 'Pemilik warnet nemu mesin dingdong tua yang masih nyala, tapi koin yang masuk nggak pernah keluar lagi.'),
     choices: [
       ch(tx('Try for a record', 'Coba cetak rekor'), tx('You set the café\'s record, and your name goes at the top of a handwritten scoreboard.', 'Kamu cetak rekor warnet, dan namamu paling atas di papan skor tulisan tangan.'), { size: { fans: 1 } }),
-      ch(tx('Film it eating coins', 'Rekam mesinnya'), tx('People love the video and come to the café just to put coins in it.', 'Orang suka videonya dan datang ke warnet cuma buat memasukkan koin.'), { size: { fans: 2 } }),
+      ch(tx('Film it eating coins', 'Rekam mesinnya'), tx('The machine becomes famous for its appetite, and people come to the café just to feed it coins.', 'Mesinnya jadi terkenal doyan makan, dan orang datang ke warnet cuma buat menyuapinya koin.'), { size: { fans: 2 } }),
     ],
   }),
 ];
@@ -658,15 +658,15 @@ const STREET_FOOD: GameEvent[] = [
     id: 'streetfood-critic', mood: 'trouble', trouble: 'Outrage', title: tx('The Critic Orders', 'Kritikus Pesan Makanan'), cast: tx('A food critic who types while chewing', 'Kritikus yang ngetik sambil ngunyah'), expression: 'Smug',
     story: tx('A food critic orders at your stall. After one bite, she starts typing her review and doesn\'t stop.', 'Seorang kritikus makanan pesan di lapakmu. Setelah satu gigitan, dia mulai ngetik ulasan dan nggak berhenti.'),
     choices: [
-      ch(tx('Ask what she thinks', 'Tanya pendapatnya'), tx('She tells you on camera for nine minutes. It\'s honest, and half the comments agree with her.', 'Dia menjawab di depan kamera sembilan menit. Jujur, dan setengah komentar setuju sama dia.'), { size: { fans: 1, haters: 1 }, rolled: { bad: { outcome: tx('Her review says that eating at your stall takes courage, and some people stay away.', 'Di ulasannya, makan di lapakmu disebut butuh nyali, dan sebagian orang jadi nggak mau datang.'), change: heat(6, 'Outrage'), size: { haters: 2 } }, unique: { outcome: tx('She calls it the best food in the city, and by evening the line goes around the corner.', 'Dia menyebutnya makanan terenak di kota, dan sorenya antrean sampai tikungan.'), change: { money: 80 }, size: { fans: 3 } } } }),
-      ch(tx('Give her free dessert', 'Kasih pencuci mulut gratis'), tx('She eats it, but her review mentions that you gave her free food.', 'Dia habiskan, tapi di ulasannya dia tulis bahwa kamu memberinya makanan gratis.'), { hiddenCost: true, change: { money: -10 } }),
+      ch(tx('Ask what she thinks', 'Tanya pendapatnya'), tx('She tells you on camera for nine minutes. It\'s honest, and half the comments agree with her.', 'Dia menjawab di depan kamera selama sembilan menit. Jawabannya jujur, dan separuh komentar setuju.'), { size: { fans: 1, haters: 1 }, rolled: { bad: { outcome: tx('Her review says that eating at your stall takes courage, and some people stay away.', 'Di ulasannya, makan di lapakmu disebut butuh nyali, dan sebagian orang jadi nggak mau datang.'), change: heat(6, 'Outrage'), size: { haters: 2 } }, unique: { outcome: tx('She calls it the best food in the city, and by evening the line goes around the corner.', 'Dia menyebutnya makanan terenak di kota, dan sorenya antrean sampai tikungan.'), change: { money: 80 }, size: { fans: 3 } } } }),
+      ch(tx('Give her free dessert', 'Kasih pencuci mulut gratis'), tx('She eats it, but her review mentions that you gave her free food.', 'Pencuci mulutnya habis, tapi di ulasannya tertulis kalau kamu ngasih makanan gratis.'), { hiddenCost: true, change: { money: -10 } }),
     ],
   }),
   job('street-food-stall', {
     id: 'streetfood-tourists', mood: 'opportunity', title: tx('A Busload of Tourists', 'Satu Bus Turis'), cast: tx('Forty tourists and one flag', 'Empat puluh turis dan satu bendera'), expression: 'Delighted',
     story: tx('A tour bus stops at your food stall, and forty hungry tourists want to eat at the same time.', 'Bus wisata berhenti di lapakmu, dan empat puluh turis lapar mau makan bersamaan.'),
     choices: [
-      ch(tx('Serve everyone', 'Layani semuanya'), tx('You sell everything you have, and forty tourists post about your stall.', 'Semua jualanmu ludes, dan empat puluh turis memposting lapakmu.'), { change: { money: 70 }, size: { fans: 2 } }),
+      ch(tx('Serve everyone', 'Layani semuanya'), tx('You sell everything you have, and forty tourists post about your stall.', 'Semua jualanmu ludes, dan empat puluh turis posting soal lapakmu.'), { change: { money: 70 }, size: { fans: 2 } }),
       ch(tx('Do tricks while cooking', 'Masak sambil atraksi'), tx('You throw and flip the food for them, and the guide adds your stall to the tour.', 'Kamu masak sambil lempar-lempar bahan, dan pemandunya memasukkan lapakmu ke rute tur.'), { size: { fans: 2 } }),
     ],
   }),
@@ -674,15 +674,15 @@ const STREET_FOOD: GameEvent[] = [
     id: 'streetfood-inspector', mood: 'trouble', trouble: 'Legal', title: tx('The Health Inspector', 'Petugas Kesehatan'), cast: tx('A health inspector with a clipboard', 'Petugas dinas kesehatan dengan papan jalan'), expression: 'Shocked',
     story: tx('A health inspector makes a surprise visit to your stall, and the thermometer in your fridge is broken.', 'Petugas dinas kesehatan datang mendadak ke lapakmu, dan termometer kulkasmu rusak.'),
     choices: [
-      ch(tx('Show her everything', 'Tunjukkan semuanya'), tx('She fines you a little for the broken thermometer, but your stall passes.', 'Kamu kena denda kecil karena termometernya rusak, tapi lapakmu lolos.'), { hiddenCost: true, change: { money: -30 } }),
+      ch(tx('Show her everything', 'Tunjukkan semuanya'), tx('She gives you a small fine for the broken thermometer, but your stall passes.', 'Kamu kena denda kecil karena termometernya rusak, tapi lapakmu lolos.'), { hiddenCost: true, change: { money: -30 } }),
       ch(tx('Offer her free food', 'Tawari makanan gratis'), tx('She doesn\'t take it and writes in her report that you offered.', 'Dia menolak dan mencatat tawaranmu di laporannya.'), { change: heat(8, 'Legal'), rolled: { bad: { outcome: tx('She thinks it\'s a bribe and puts a warning notice on your stall for everyone to see.', 'Dia menganggapnya suap dan menempel surat peringatan di lapakmu, jadi semua orang lihat.'), change: heat(12, 'Legal'), size: { haters: 1 } } } }),
     ],
   }),
   job('street-food-stall', {
     id: 'streetfood-gull', mood: 'comedy', title: tx('A Seagull Steals Food', 'Camar Mencuri Makanan'), cast: tx('One seagull with no fear', 'Seekor camar yang nggak kenal takut'), expression: 'Shocked',
-    story: tx('A seagull lands on the counter of your stall and steals a whole wrap in front of you.', 'Seekor camar mendarat di meja lapakmu dan mencuri satu porsi utuh di depan matamu.'),
+    story: tx('A seagull lands on the counter of your stall and steals a whole wrap in front of you.', 'Seekor camar mendarat di meja lapakmu dan mencuri satu kebab utuh di depan matamu.'),
     choices: [
-      ch(tx('Film the seagull', 'Rekam camarnya'), tx('People love the video, and the seagull gets more new followers than you do.', 'Orang suka videonya, dan si camar dapat lebih banyak followers baru dari kamu.'), { size: { fans: 2 } }),
+      ch(tx('Film the seagull', 'Rekam camarnya'), tx('By evening the seagull has its own fan page, and it\'s growing faster than yours.', 'Sorenya si camar sudah punya fan page sendiri, dan followers-nya nambah lebih cepat dari kamu.'), { size: { fans: 2 } }),
       ch(tx('Chase it', 'Kejar'), tx('You run after it, but it flies up to a lamppost and eats the wrap there.', 'Kamu kejar, tapi dia terbang ke tiang lampu dan makan di sana.'), {}),
     ],
   }),
@@ -690,10 +690,10 @@ const STREET_FOOD: GameEvent[] = [
 
 const GYM: GameEvent[] = [
   job('gym-front-desk', {
-    id: 'gym-transformation', mood: 'opportunity', title: tx('A Member\'s Big Change', 'Perubahan Besar Seorang Member'), cast: tx('A member with an old photo', 'Member dengan foto lama'), expression: 'Delighted',
+    id: 'gym-transformation', mood: 'opportunity', title: tx('A Member\'s Big Change', 'Member yang Berubah Total'), cast: tx('A member with an old photo', 'Member dengan foto lama'), expression: 'Delighted',
     story: tx('A year ago, a member of your gym couldn\'t climb the stairs. Now she\'s fit and wants you to share her story to help others.', 'Setahun lalu, seorang member gym nggak kuat naik tangga. Sekarang dia bugar dan mau kamu ceritakan kisahnya biar menginspirasi.'),
     choices: [
-      ch(tx('Make the video', 'Bikin videonya'), tx('You film her running up the stairs, and people are so inspired that they join a gym.', 'Kamu rekam dia lari naik tangga, dan orang-orang terinspirasi sampai daftar gym.'), { size: { fans: 2 } }),
+      ch(tx('Make the video', 'Bikin videonya'), tx('You film her running up the stairs, and by the weekend your gym has nineteen new members.', 'Kamu rekam dia lari naik tangga, dan sebelum akhir pekan gym-mu dapat sembilan belas member baru.'), { size: { fans: 2 } }),
       ch(tx('Suggest keeping it private', 'Sarankan disimpan sendiri'), tx('You warn her that comments can be mean. She decides to keep it to herself and hugs you.', 'Kamu ingatkan komentar orang bisa jahat. Dia memutuskan menyimpannya sendiri, lalu memelukmu.'), { change: { heat: -2 } }),
     ],
   }),
@@ -706,7 +706,7 @@ const GYM: GameEvent[] = [
     ],
   }),
   job('gym-front-desk', {
-    id: 'gym-mirror-filmer', mood: 'trouble', trouble: 'Obsession', title: tx('Filming in the Locker Room', 'Ngerekam di Ruang Ganti'), cast: tx('A man with a phone and no shame', 'Orang dengan HP dan tanpa rasa malu'), expression: 'Upset',
+    id: 'gym-mirror-filmer', mood: 'trouble', trouble: 'Obsession', title: tx('Filming in the Locker Room', 'Ngerekam di Ruang Ganti'), cast: tx('A man with a phone and no shame', 'Orang yang bawa HP dan nggak tahu malu'), expression: 'Upset',
     story: tx('Members tell you that a man is filming people in the locker room, and they want you to stop him.', 'Para member bilang ada orang merekam di ruang ganti, dan mereka mau kamu menghentikannya.'),
     choices: [
       ch(tx('Ban him', 'Keluarkan dia'), tx('You make him delete the video and cancel his membership. He\'s furious, but the members clap.', 'Kamu suruh dia hapus videonya dan mencabut keanggotaannya. Dia marah, tapi para member tepuk tangan.'), { size: { fans: 1, haters: 1 } }),
@@ -717,15 +717,15 @@ const GYM: GameEvent[] = [
     id: 'gym-6am', mood: 'comedy', title: tx('The 6 a.m. Regular', 'Langganan Jam 6 Pagi'), cast: tx('Gary, 71, there before the lights are on', 'Pak Gary, 71, datang sebelum lampu nyala'), expression: 'Delighted',
     story: tx('Gary, 71, comes to your gym every morning at 6. He shyly asks if he could be in one of your videos.', 'Pak Gary, 71, datang ke gym-mu tiap jam 6 pagi. Dengan malu-malu beliau nanya boleh ikut di videomu nggak.'),
     choices: [
-      ch(tx('Make him the star', 'Bikin video soal beliau'), tx('People love Gary and ask about his routine, and he happily reads every comment out loud.', 'Orang-orang suka Pak Gary dan nanya rutinitasnya, dan beliau senang membacakan semua komentarnya.'), { size: { fans: 2 } }),
-      ch(tx('Say maybe next time', 'Bilang lain kali'), tx('Gary says there\'s no rush, and the next day he brings you another protein bar.', 'Kata Pak Gary nggak usah buru-buru, dan besoknya beliau bawakan kamu protein bar.'), {}),
+      ch(tx('Make him the star', 'Bikin video soal beliau'), tx('The comments all want Gary\'s routine, and he reads every single one out loud at the front desk.', 'Komentarnya ramai menanyakan rutinitas Pak Gary, dan beliau membacakan semuanya keras-keras di meja resepsionis.'), { size: { fans: 2 } }),
+      ch(tx('Say maybe next time', 'Bilang lain kali'), tx('Gary says there\'s no rush, and the next day he brings you a protein bar.', 'Kata Pak Gary nggak usah buru-buru, dan besoknya beliau bawakan kamu protein bar.'), {}),
     ],
   }),
   job('gym-front-desk', {
     id: 'gym-guru', mood: 'trouble', trouble: 'Legal', title: tx('The Shake Salesman', 'Penjual Shake'), cast: tx('A man with a cooler full of unlabeled bottles', 'Orang dengan kotak es berisi botol tanpa label'), expression: 'Smug',
     story: tx('A man is selling unlabeled shakes in your gym. He offers you 10% of the money if you don\'t tell anyone.', 'Ada orang jualan shake tanpa label di gym-mu. Dia menawarkan 10% uangnya kalau kamu nggak bilang siapa-siapa.'),
     choices: [
-      ch(tx('Make him leave', 'Suruh dia pergi'), tx('You walk him out with his cooler. A member films it, and people are glad you did it.', 'Kamu antar dia keluar bareng kotak esnya. Seorang member merekam, dan orang-orang senang.'), { size: { fans: 1 } }),
+      ch(tx('Make him leave', 'Suruh dia pergi'), tx('You walk him out with his cooler. A member films it, and the other members hold the door for you.', 'Kamu antar dia keluar bareng kotak esnya. Seorang member merekam, dan yang lain membukakan pintu buatmu.'), { size: { fans: 1 } }),
       ch(tx('Take the 10%', 'Ambil 10%-nya'), tx('You take the cash, but someone will ask what was in those shakes sooner or later.', 'Uangnya kamu terima, tapi cepat atau lambat bakal ada yang nanya isi shake-nya apa.'), { change: { money: 50, ...heat(8, 'Legal') } }),
     ],
   }),
@@ -734,7 +734,7 @@ const GYM: GameEvent[] = [
     story: tx('The person working the evening shift is sick, and your manager asks if you can stay and work it too.', 'Yang jaga sore sakit, dan manajermu nanya kamu bisa lanjut kerja nggak.'),
     choices: [
       ch(tx('Work the extra shift', 'Ambil shift-nya'), tx('You get extra pay, but you\'re so tired that you clean the same treadmill twice.', 'Kamu dapat bayaran tambahan, tapi saking capeknya treadmill yang sama kamu lap dua kali.'), { change: { money: 30, ...heat(5, 'Burnout') } }),
-      ch(tx('Go home', 'Pulang'), tx('You go home and fall asleep right away.', 'Kamu pulang dan langsung tidur.'), { change: { heat: -2 } }),
+      ch(tx('Go home', 'Pulang'), tx('You go home and fall asleep with one shoe still on.', 'Kamu pulang dan ketiduran, sepatunya masih nempel sebelah.'), { change: { heat: -2 } }),
     ],
   }),
 ];

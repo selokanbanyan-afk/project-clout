@@ -115,7 +115,7 @@ export function specialOutcome(state: GameState, id: string, score: number, opti
       return { state: next, change: win ? sized(state, show) : sized(state, 1, 1), text: win ? tx('The front row stood up and clapped. Your phone won\'t stop buzzing.', 'Barisan depan berdiri dan tepuk tangan. HP-mu bunyi terus.') : tx('You took a wrong turn and modeled the fire exit. A few people clapped.', 'Kamu salah belok dan jalan catwalk ke pintu darurat. Ada yang tepuk tangan.') };
     case 'dance-off': {
       if (win) next = addRapport(next, 'lena', r.danceOffRapport, tx('You won the dance-off together', 'Kalian menang dance-off bareng'));
-      return { state: next, change: win ? sized(state, show) : sized(state, 1), text: win ? tx('The crowd is chanting your handle. Lena is already planning the next one.', 'Penonton neriakin namamu. Lena udah ngerencanain yang berikutnya.') : tx('You fell, and kept the beat on the way down. People liked the honesty.', 'Kamu jatuh, tapi tetap sesuai ketukan. Orang suka kejujurannya.') };
+      return { state: next, change: win ? sized(state, show) : sized(state, 1), text: win ? tx('The crowd is chanting your handle. Lena is already planning the next one.', 'Penonton neriakin namamu. Lena udah ngerencanain yang berikutnya.') : tx('You fell, and kept the beat on the way down. People liked the honesty.', 'Kamu jatuh, tapi jatuhnya pas sama ketukan. Penonton malah suka.') };
     }
     case 'find-pet': {
       // The pet that ran away in debt comes home. Not found: the search stays open for another try.

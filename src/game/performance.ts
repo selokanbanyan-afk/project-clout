@@ -436,7 +436,7 @@ export function assessPost(state: GameState, contentId: string, options: Compose
   const fFatigue = postsToday && !liveFavour(state, 'pep') ? add({ id: 'fatigue', label: tx(`Post ${postsToday + 1} today: people are tired`, `Post ke-${postsToday + 1} hari ini: penonton bosan`), value: POST_FATIGUE[Math.min(POST_FATIGUE.length - 1, postsToday)], acts: 'discovery' }) : 1;
   // Milestone 5: the home (placed furniture, niche items, signature pieces, the listing's perk) and an Editor lift quality.
   const homeLift = homeFactor(state, content.id);
-  const fHome = homeLift !== 1 ? add({ id: 'home', label: tx('Your home (furniture, niche pieces, perk)', 'Rumahmu (furnitur, barang niche, bonus)'), value: homeLift, acts: 'discovery' }) : 1;
+  const fHome = homeLift !== 1 ? add({ id: 'home', label: tx('Your home (furniture, niche items, perk)', 'Rumahmu (furnitur, barang niche, bonus)'), value: homeLift, acts: 'discovery' }) : 1;
   const editorLift = editorQuality(state);
   const fEditor = editorLift !== 1 ? add({ id: 'editor', label: tx('Your editor', 'Editormu'), value: editorLift, acts: 'discovery' }) : 1;
   const partner = partnerEffect(state, content.id);

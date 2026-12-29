@@ -15,8 +15,8 @@
   const CHAT = { low: [TX('boring', 'kurang pedes'), TX('is that even hot', 'segitu doang?')], x3: [TX('THIS IS CINEMA', 'KONTEN BANGET INI'), TX('your FACE omg', 'mukanya WKWK')], high: [TX('drink the milk!!', 'minum susunya!!'), TX('someone help', 'tolongin woi')] };
   K.game('tasteTest', {
     id: 'taste', name: TX('Too Hot to Handle', 'Kepedasan'), time: 24, place: 'night-market-evening', cap: TX('Taste test', 'Tes rasa'),
-    how: TX('Bite to heat up, hold the milk to cool down. The hotter it gets, the more views you get. Stay just inside x3, because past it you cry.', 'Gigit biar makin panas, tahan susu biar dingin. Makin panas, makin banyak views. Bertahan di x3, tapi kalau lewat kamu nangis.'),
-    tips: [TX('A bite takes a moment to burn. The faint red bar shows how much is coming.', 'Pedasnya baru terasa sebentar lagi. Bar merah samar menunjukkan seberapa pedas.'), TX('Every new dish is hotter than the last.', 'Tiap makanan baru lebih pedas dari sebelumnya.')]
+    how: TX('Bite to heat up, hold the milk to cool down. The hotter it gets, the more views you get, up to x3. Go past that and you cry.', 'Gigit biar makin pedas, tahan susu biar reda. Makin pedas, makin banyak views, sampai x3. Lewat dari itu, kamu nangis.'),
+    tips: [TX('A bite takes a moment to burn. The faint red bar shows how much is coming.', 'Pedasnya baru terasa sesaat setelah digigit. Bar merah samar menunjukkan seberapa pedas nanti.'), TX('Every new dish is hotter than the last.', 'Tiap makanan baru lebih pedas dari sebelumnya.')]
   }, s => {
     const g = s.g, topic = MENU[s.o.topic] ? s.o.topic : 'Street food', dishes = MENU[topic], LO = .36, X2 = .58, X3 = .8 + .03 * s.a, SPICE = .15 + .03 * s.a + (topic === 'Spicy challenge' ? .02 : 0), GOAL = 50 - 3 * s.a, PER = 4;
     let heat = .2, glass = 1, pending = [], sip = false, eaten = 0, chew = 0, views = 0, cried = 0, tears = 0, mood = '', burst = 0, x3 = 0;

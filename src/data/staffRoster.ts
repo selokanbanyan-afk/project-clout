@@ -53,12 +53,12 @@ export const STAFF_ROSTER: RosterPerson[] = [
     wear: ['white-tee', 'jeans', 'canvas-shoes'],
   },
   {
-    id: 'staff_bea', name: 'Bea', tier: 1, roles: ['Editor'], note: tx('Learned editing from one tutorial. At 2× speed.', 'Belajar ngedit dari satu tutorial. Di kecepatan 2×.'),
+    id: 'staff_bea', name: 'Bea', tier: 1, roles: ['Editor'], note: tx('Learned editing from one tutorial, at 2× speed.', 'Belajar ngedit dari satu tutorial, diputar 2×.'),
     look: { body: 'feminine', build: 'curvy', skin: 'tone8', face: face({ shape: 'round', iris: 'dark' }), hair: hair('ponytail', 'black') },
     wear: ['hoodie', 'k-joggers-grey', 'k-sneakers-white-coral'],
   },
   {
-    id: 'staff_cal', name: 'Cal', tier: 1, roles: ['Manager'], note: tx('Used to manage a car wash. Very clean deals.', 'Dulu mengurus cuci mobil. Kesepakatannya selalu bersih.'),
+    id: 'staff_cal', name: 'Cal', tier: 1, roles: ['Manager'], note: tx('Used to manage a car wash. Very clean deals.', 'Dulu megang cucian mobil. Deal-nya selalu bersih.'),
     look: { body: 'masculine', build: 'broad', skin: 'tone2', face: face({ shape: 'square', iris: 'blue', brows: 'thick', beard: 'stubble' }), hair: hair('buzz', 'ashbrown') },
     wear: ['polo-shirt', 'cargo-pants', 'canvas-shoes'],
   },
@@ -68,24 +68,24 @@ export const STAFF_ROSTER: RosterPerson[] = [
     wear: ['striped-tee', 'k-jeans-straight-black', 'k-flats-ballet-black'],
   },
   {
-    id: 'staff_eli', name: 'Eli', tier: 1, roles: ['Manager'], note: tx('Owns one tie. It is for emergencies.', 'Punya satu dasi. Buat keadaan darurat.'),
+    id: 'staff_eli', name: 'Eli', tier: 1, roles: ['Manager'], note: tx('Owns one tie and saves it for emergencies.', 'Punya satu dasi, disimpan buat keadaan darurat.'),
     look: { body: 'masculine', build: 'slim', skin: 'tone6', face: face({ shape: 'square', brows: 'flat', nose: 'straight' }), hair: hair('side_part', 'chestnut') },
     wear: ['k-shirt-oxford-blue', 'k-jeans-skinny-dark', 'k-sneakers-high-black'],
   },
   {
-    id: 'staff_fen', name: 'Fen', tier: 1, roles: ['Editor'], note: tx('Exports everything twice. Just in case.', 'Export semuanya dua kali. Jaga-jaga.'),
+    id: 'staff_fen', name: 'Fen', tier: 1, roles: ['Editor'], note: tx('Exports everything twice. Both files are called "final".', 'Export semuanya dua kali. Dua-duanya dikasih nama "final".'),
     look: { body: 'neutral', build: 'curvy', skin: 'tone9', face: face({ shape: 'round', eyes: 'doe', iris: 'dark' }), hair: hair('curls', 'darkbrown') },
     wear: ['k-hoodie-sage', 'jeans', 'canvas-shoes'],
   },
   {
-    id: 'staff_hana', name: 'Hana', tier: 1, roles: ['Editor', 'Manager'], note: tx('Brings snacks to every meeting.', 'Bawa camilan ke setiap rapat.'),
+    id: 'staff_hana', name: 'Hana', tier: 1, roles: ['Editor', 'Manager'], note: tx('Brings snacks to every meeting, even the video calls.', 'Bawa camilan ke setiap rapat, yang online juga.'),
     look: { body: 'feminine', build: 'broad', skin: 'tone4', face: face({ eyes: 'monolid', iris: 'dark' }), hair: hair('long', 'darkbrown') },
     wear: ['k-shirt-chambray-rolled', 'k-jeans-straight-black', 'k-sneakers-white-coral'],
   },
 
   // ── Tier 2 (from Rising): a bit of personality. One accent piece each ──
   {
-    id: 'staff_gio', name: 'Gio', tier: 2, roles: ['Editor'], note: tx('Hears the beat drop before it happens.', 'Dengar beat drop sebelum kejadian.'),
+    id: 'staff_gio', name: 'Gio', tier: 2, roles: ['Editor'], note: tx('Hears the beat drop before it happens.', 'Udah dengar beat drop-nya sebelum bunyi.'),
     look: { body: 'masculine', build: 'slim', skin: 'tone5', face: face({ eyes: 'almond', brows: 'bold' }), hair: hair('quiff', 'black') },
     wear: ['k-tee-ringer-vintage', 'jeans', 'k-sneakers-retro-green', 'k-headphones-over-white'],
   },
@@ -100,7 +100,7 @@ export const STAFF_ROSTER: RosterPerson[] = [
     wear: ['plaid-flannel', 'k-jeans-baggy-light', 'k-sneakers-skate-black', 'k-beanie-black-slouch'],
   },
   {
-    id: 'staff_kai', name: 'Kai', tier: 2, roles: ['Manager'], note: tx('Answers emails in under a minute.', 'Balas email kurang dari semenit.'),
+    id: 'staff_kai', name: 'Kai', tier: 2, roles: ['Manager'], note: tx('Answers emails in under a minute, even at weddings.', 'Balas email kurang dari semenit, di kondangan sekalipun.'),
     look: { body: 'feminine', build: 'curvy', skin: 'tone7', face: face({ shape: 'heart', iris: 'hazel', lipColor: 'nude' }), hair: hair('buns', 'auburn') },
     wear: ['k-sweater-oversized-oat', 'k-leggings-black', 'k-boots-shearling-tan', 'k-hairbow-red'],
   },
@@ -110,7 +110,7 @@ export const STAFF_ROSTER: RosterPerson[] = [
     wear: ['baby-tee', 'k-skirt-pleated-tennis-lilac', 'k-sneakers-white-coral', 'k-glasses-round-thick'],
   },
   {
-    id: 'staff_noor', name: 'Noor', tier: 2, roles: ['Manager', 'Editor'], note: tx('Negotiates like it\'s a sport.', 'Negosiasi kayak lagi tanding.'),
+    id: 'staff_noor', name: 'Noor', tier: 2, roles: ['Manager', 'Editor'], note: tx('Stretches before every negotiation.', 'Selalu pemanasan dulu sebelum negosiasi.'),
     look: { body: 'neutral', build: 'broad', skin: 'tone12', face: face({ eyes: 'almond', iris: 'dark', lips: 'full' }), hair: hair('locs', 'darkbrown') },
     wear: ['k-shirt-camp-floral', 'k-trousers-wide-cream', 'k-sandals-strappy-tan'],
   },
@@ -122,7 +122,7 @@ export const STAFF_ROSTER: RosterPerson[] = [
     wear: ['k-tee-band-skull', 'k-skirt-mini-leather', 'k-tights-fishnet', 'combat-boots', 'k-choker-spiked', 'k-piercing-septum'],
   },
   {
-    id: 'staff_remi', name: 'Remi', tier: 3, roles: ['Manager', 'Editor'], note: tx('Knows every brand manager by first name.', 'Kenal semua brand manager, nama depannya.'),
+    id: 'staff_remi', name: 'Remi', tier: 3, roles: ['Manager', 'Editor'], note: tx('Knows every brand manager by name, and their cats too.', 'Hafal nama semua brand manager, sampai nama kucingnya.'),
     look: { body: 'masculine', build: 'slim', skin: 'tone9', face: face({ eyes: 'almond', iris: 'dark', brows: 'bold' }), hair: hair('curly_fade', 'platinum') },
     wear: ['k-jacket-oversized-windbreaker', 'k-tee-oversized-star', 'k-pants-parachute-khaki', 'k-sneakers-chunky-black', 'van-gold-chain', 'k-sunglasses-tiny-oval'],
   },
@@ -147,19 +147,19 @@ export const STAFF_ROSTER: RosterPerson[] = [
     wear: ['k-vest-battle-denim', 'k-hoodie-zip-black', 'k-pants-cargo-tech', 'k-sneakers-tech-black', 'k-belt-chain-silver', 'k-bracelet-studded'],
   },
   {
-    id: 'staff_uma', name: 'Uma', tier: 3, roles: ['Editor', 'Manager', 'Moderator'], note: tx('Has opinions about fonts. Strong ones.', 'Punya pendapat soal font. Pendapat yang keras.'),
+    id: 'staff_uma', name: 'Uma', tier: 3, roles: ['Editor', 'Manager', 'Moderator'], note: tx('Won\'t open an email if the font is wrong.', 'Nggak mau buka email kalau font-nya salah.'),
     look: { body: 'neutral', build: 'slim', skin: 'tone10', face: face({ eyes: 'cat', iris: 'hazel', liner: 'thin' }), hair: hair('pixie', 'mint') },
     wear: ['k-shirt-bowling-retro', 'k-jorts-baggy', 'van-patterned-socks', 'k-canvas-hightop-red', 'k-bandana-red', 'n-pin-star-teal'],
   },
 
   // ── Tier 4 (from Celebrity): striking. Big silhouettes, sparkle, unusual hair, lots of extras ──
   {
-    id: 'staff_xan_velour', name: 'Xan Velour', tier: 4, roles: ['Editor'], note: tx('Edits in one take. Live. Blindfolded.', 'Ngedit sekali jalan. Live. Mata ditutup.'),
+    id: 'staff_xan_velour', name: 'Xan Velour', tier: 4, roles: ['Editor'], note: tx('Edits live, in one take, wearing a blindfold.', 'Ngedit live, sekali jadi, sambil tutup mata.'),
     look: { body: 'masculine', build: 'slim', skin: 'tone12', face: face({ eyes: 'cat', iris: 'amber', brows: 'sharp', liner: 'wing', marks: ['stars'] }), hair: hair('mohawk', 'cherry', 'black', 'split') },
     wear: ['van-holographic-jacket', 'k-top-mesh-black', 'k-pants-leather-black', 'k-boots-platform-goth', 'van-statement-sunglasses', 'k-necklace-cross-silver', 'n-gloves-fingerless-black', 'n-piercing-brow-lime'],
   },
   {
-    id: 'staff_yuki_starr', name: 'Yuki Starr', tier: 4, roles: ['Moderator', 'Editor'], note: tx('Trolls behave just because Yuki is watching.', 'Troll langsung sopan cuma karena dilihatin.'),
+    id: 'staff_yuki_starr', name: 'Yuki Starr', tier: 4, roles: ['Moderator', 'Editor'], note: tx('Trolls behave just because Yuki is watching.', 'Troll langsung sopan kalau tahu Yuki lagi lihat.'),
     look: { body: 'feminine', build: 'curvy', skin: 'tone3', face: face({ shape: 'heart', eyes: 'doe', iris: 'blue', liner: 'wing', shadow: 'lilac', lipColor: 'pink', marks: ['stars'] }), hair: hair('twin_tails', 'pink', 'mint', 'split') },
     wear: ['k-dress-prom-tulle', 'k-coat-puffer-cream', 'k-heels-platform-pink', 'k-ears-cat', 'k-earrings-star-dangle', 'van-angel-wings', 'n-gloves-lace-hot-pink'],
   },

@@ -101,7 +101,7 @@ export const PACKAGE_TEXT: Record<string, Swap[]> = {
     t('Collab with ${pal.name}', 'Collab with ${pal.name}', 'Collab dengan ${pal.name}'),
     t('${MOVES[id][0]}, key ${MOVES[id][2]}', '${MOVES[id][0]}, key ${MOVES[id][2]}', '${MOVES[id][0]}, tombol ${MOVES[id][2]}'),
     t('In sync ${hits} of ${N}', 'In sync ${hits} of ${N}', 'Kompak ${hits} dari ${N}'),
-    s('Too soon', 'Too soon', 'Kecepatan'), s('Wrong move', 'Wrong move', 'Salah gerakan'), s('Missed', 'Missed', 'Kelewat'),
+    s('Too soon', 'Too soon', 'Kecepetan'), s('Wrong move', 'Wrong move', 'Salah gerakan'), s('Missed', 'Missed', 'Kelewat'),
   ],
 
   'pitch-perfect': [
@@ -128,10 +128,10 @@ export const PACKAGE_TEXT: Record<string, Swap[]> = {
         edgy: ['Ibumu nggak bakal setuju. Bagus.', 'Cobain. Kecuali kamu takut.', 'Aturannya dibaca. Lalu dilanggar.'],
         loud: ['KERASIN VOLUMENYA. MENTOK.', 'SATU GANG DENGAR AKU BUKA INI', 'AKU NGGAK BISA TENANG SOAL INI'],
         fast: ['Sepuluh detik, beres.', 'Kedip sekali, udah kelewat.', 'Buat kamu yang udah telat dari tadi.'],
-        effortless: ['Tinggal pakai, terus pergi.', 'Nggak usaha. Tetap oke.', 'Bangun tidur langsung begini.'],
+        effortless: ['Tinggal pakai, terus pergi.', 'Nggak niat. Tetap oke.', 'Bangun tidur langsung begini.'],
         clean: ['Garis simpel, tanpa tambahan.', 'Tiga bahan. Udah, itu aja.', 'Polos, rapi, selesai.'],
         everyday: ['Senin sampai Minggu, andalanku sama.', 'Udah jadi penghuni tetap tasku.', 'Belanja, nyuci, terus ini.'],
-        luxurious: ['Selembut sutra, harganya juga.', 'Hotel bintang lima pakainya ini.', 'Kuminum teh di dekatnya, kelingking naik.'],
+        luxurious: ['Selembut sutra, harganya juga.', 'Hotel bintang lima pakainya ini.', 'Minum teh di dekatnya, kelingking langsung naik.'],
       })}`),
     code('B.brief.join(\', \')', 'B.brief.map(say_).join(\', \')', 'B.brief.map(say_).join(\', \')'),
     code('text: B.never', 'text: say_(B.never)', 'text: say_(B.never)'),
@@ -172,7 +172,7 @@ export const PACKAGE_TEXT: Record<string, Swap[]> = {
   ],
 
   'table-service': [
-    s('Quick service scores more.', 'The faster they eat, the better you score.', 'Makin cepat disajikan, makin tinggi nilainya.'), s('Wrong dish? Tap the tray to empty it.', 'Wrong dish? Tap the tray to empty it.', 'Salah ambil? Ketuk nampan untuk mengosongkannya.'),
+    s('Quick service scores more.', 'The faster you serve, the better you score.', 'Makin cepat disajikan, makin tinggi nilainya.'), s('Wrong dish? Tap the tray to empty it.', 'Wrong dish? Tap the tray to empty it.', 'Salah ambil? Ketuk nampan untuk mengosongkannya.'),
     bank('FOOD = {', '};', `FOOD = ${JSON.stringify({ latte: ['a latte', 'Latte'], cake: ['a slice of cake', 'Cake'], croissant: ['a croissant', 'Croissant'], donut: ['a donut', 'Donut'], boba: ['a boba', 'Boba'], toast: ['avocado toast', 'Avo toast'] })};`,
       `FOOD = ${JSON.stringify({ latte: ['latte', 'Latte'], cake: ['sepotong kue', 'Kue'], croissant: ['croissant', 'Croissant'], donut: ['donat', 'Donat'], boba: ['boba', 'Boba'], toast: ['roti alpukat', 'Roti alpukat'] })};`),
     bank("const ASK = ['%, please.'", ';\n', words({
@@ -252,7 +252,7 @@ export const PACKAGE_TEXT: Record<string, Swap[]> = {
     code("w.tags.join(' · ')", `w.tags.map(x => (${JSON.stringify(STYLE_EN)})[x] || x).join(' · ')`, `w.tags.map(x => (${JSON.stringify(STYLE_ID)})[x] || x).join(' · ')`),
     code('text: theme[0]', `text: (${JSON.stringify(STYLE_EN)})[theme[0]] || theme[0]`, `text: (${JSON.stringify(STYLE_ID)})[theme[0]] || theme[0]`),
     code('text: theme[1]', `text: (${JSON.stringify(STYLE_EN)})[theme[1]] || theme[1]`, `text: (${JSON.stringify(STYLE_ID)})[theme[1]] || theme[1]`),
-    s(' · seen', ' · seen', ' · bekas'), s('Theme: ', 'Theme: ', 'Tema: '), s('Walk the runway', 'Walk the runway', 'Jalan di runway'),
+    s(' · seen', ' · seen', ' · sudah'), s('Theme: ', 'Theme: ', 'Tema: '), s('Walk the runway', 'Walk the runway', 'Jalan di runway'),
     s('Perfectly on theme!', 'Perfectly on theme!', 'Pas banget temanya!'), s('The judges approve.', 'The judges approve.', 'Juri setuju.'), s('A mixed look.', 'Halfway on theme.', 'Setengah cocok.'), s('Off theme.', 'Off theme.', 'Melenceng dari tema.'),
     s('You on the runway in the outfit you picked.', 'You on the runway in the outfit you picked.', 'Kamu di runway dengan outfit pilihanmu.'), s('Time left', 'Time left', 'Sisa waktu'),
     t('Look ${r + 1} of ${LOOKS}', 'Look ${r + 1} of ${LOOKS}', 'Look ${r + 1} dari ${LOOKS}'),

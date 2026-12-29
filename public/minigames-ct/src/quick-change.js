@@ -21,7 +21,7 @@
 
   MG.quickChange = {
     id: 'change', name: TX('Quick Change', 'Ganti Cepat'),
-    how: TX('Count along with the beat and cut right on the move: the clap, the top of the jump, the half-turn or the hand on the lens. One outfit becomes the next.', 'Ikuti ketukannya dan potong pas di gerakannya: tepuk tangan, puncak lompatan, setengah putaran, atau tangan di lensa. Outfit-nya langsung ganti.'),
+    how: TX('Count the beat and press Cut right at the peak of the move: the clap, the top of the jump, the half-turn or the hand on the lens. One outfit becomes the next.', 'Ikuti ketukannya, lalu tekan Potong pas di puncak gerakan: tepuk tangan, titik tertinggi lompatan, setengah putaran, atau tangan di lensa. Outfit-nya langsung ganti.'),
     tips: [TX('Cut on the beat with the gold light. Listen for the drum.', 'Potong di ketukan berlampu emas. Dengarkan drumnya.'), TX('It gets faster, and the last cut counts double.', 'Makin lama makin cepat, dan potongan terakhir nilainya dobel.'), TX('If you cut early or late, everyone can see the edit.', 'Kalau kecepetan atau telat, editannya kelihatan.')],
     mount(host, o = {}) {
       const a = clamp(o.level ?? 0, 0, 1), me = o.character || CT.characters.remi, life = C.life(), S = CT.styles.neon, N = 5;

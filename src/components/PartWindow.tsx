@@ -40,7 +40,7 @@ function PartWindow({ id, here, still, onOpen }: { id: TopicId; still?: boolean;
           <div className="part__lock">
             <Icon name="lock" size={16} />
             <span>
-              <b>{done ? tx('You did it. This opens soon, in the morning.', 'Sudah selesai. Ini segera buka, di pagi hari.') : lock.target === undefined ? lock.why : tx(`To open it: ${lock.why}`, `Cara membukanya: ${lock.why}`)}</b>
+              <b>{done ? tx('You did it. This opens soon, in the morning.', 'Syaratnya sudah terpenuhi. Sebentar lagi terbuka, di pagi hari.') : lock.target === undefined ? lock.why : tx(`To open it: ${lock.why}`, `Cara membukanya: ${lock.why}`)}</b>
               {lock.target !== undefined && lock.target > 1 && !done && <span className="part__bar"><GoalBar value={lock.value!} target={lock.target} /><i>{lock.value!.toLocaleString('en-US')} / {lock.target.toLocaleString('en-US')}</i></span>}
             </span>
           </div>

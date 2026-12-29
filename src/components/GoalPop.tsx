@@ -65,7 +65,7 @@ export function GoalPop() {
       <span className="goal-pop__text" role="status">
         <span className="goal-pop__cap">{tx('Goal reached', 'Target tercapai')}</span>
         <b>{done.text}</b>
-        {next && <span className="goal-pop__next">Next: {next.text}</span>}
+        {next && <span className="goal-pop__next">{tx('Next', 'Berikutnya')}: {next.text}</span>}
       </span>
       <b className="goal-pop__pay">+{goalReward(done)}</b>
     </button>

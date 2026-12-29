@@ -37,7 +37,7 @@ export function GoOutTab({ onCommitted }: { onCommitted: () => void }) {
             <span className="out-card__text">
               <strong>{place}</strong>
               <span><b>{who}</b> · {def.see}</span>
-              {opens && <span className="out-card__new"><Icon name="camera" size={16} /> {tx('Opens this place for filming', 'Membuka tempat ini untuk rekam')}</span>}
+              {opens && <span className="out-card__new"><Icon name="camera" size={16} /> {tx('Opens this place for filming', 'Tempat ini jadi bisa dipakai rekam')}</span>}
             </span>
             <span className="out-card__slot"><Stat icon="slot" value={1} label="Slot" /></span>
             {locked && <LockOverlay why={locked} />}

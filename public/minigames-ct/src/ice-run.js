@@ -14,7 +14,7 @@
   K.game('iceRun', {
     id: 'ice', name: TX('Ice Run', 'Lari di Es'), time: 45, wide: true, cap: TX('Speedrun', 'Speedrun'),
     how: TX('The floor is ice. Swipe to push off, and you slide until something stops you. Reach the flag in every room before time runs out.', 'Lantainya es. Usap untuk meluncur, dan kamu baru berhenti kalau ada yang menahan. Capai bendera di tiap ruangan sebelum waktu habis.'),
-    tips: [TX('Work backward. What could stop you next to the flag?', 'Pikirkan dari belakang. Apa yang bisa menahanmu di dekat bendera?'), TX('The boxes on the side show the fewest slides possible. Match that for a gold split.', 'Kotak di samping menunjukkan luncuran paling sedikit. Samai untuk split emas.'), TX('You can\'t get stuck. There\'s always a way out.', 'Kamu tidak akan terjebak. Selalu ada jalan keluar.'), TX('Keyboard: arrow keys.', 'Keyboard: tombol panah.')]
+    tips: [TX('Work backward. What could stop you next to the flag?', 'Pikirkan dari belakang. Apa yang bisa menahanmu di dekat bendera?'), TX('The boxes on the side show the fewest slides possible. Match that for a gold split.', 'Kotak di samping menunjukkan luncuran paling sedikit. Samai untuk split emas.'), TX('You can\'t get stuck. There\'s always a way out.', 'Kamu nggak akan terjebak. Selalu ada jalan keluar.'), TX('Keyboard: arrow keys.', 'Keyboard: tombol panah.')]
   }, s => {
     const splits = [], trail = []; let n = 0, room = make(STEPS[0]), px = room.sx, py = room.sy, from = null, to = null, t = 0, moves = 0, wait = 0, start = 0, gold = 0, closest = 0, face = 1, queued = null;
     const col = (s.me.look && s.me.look.top && s.me.look.top.color) || '#e0447a';

@@ -51,7 +51,7 @@ export function SlotNews({ news, big = false }: { news: NonNullable<ActionResult
       {left && (
         <span className="slot-news__next">
           <span className="small muted">{tx('Next slot', 'Slot berikutnya')}</span>
-          <SlotChip tone="carry" icon={CARRIES[left.kind].icon} name={carryName(left)} does={CARRIES[left.kind].next} locked={left.again ? tx(`Again on day ${left.again}`, `Lagi di hari ${left.again}`) : undefined} />
+          <SlotChip tone="carry" icon={CARRIES[left.kind].icon} name={carryName(left)} does={CARRIES[left.kind].next} locked={left.again ? tx(`Again on Day ${left.again}`, `Bisa lagi Hari ${left.again}`) : undefined} />
         </span>
       )}
     </div>

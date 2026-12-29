@@ -19,7 +19,7 @@
 
   K.game('gameClip', {
     id: 'clip', name: TX('Clip That', 'Klip Itu!'), time: 36, cap: TX('Funny game clip', 'Klip game lucu'),
-    how: TX('Every funny moment leaves stars on the strip. A clip saves whatever is inside the gold part. You only get three, so pick your moments.', 'Tiap momen lucu meninggalkan bintang di strip. Klip menyimpan yang ada di bagian emas. Cuma ada tiga klip, jadi pilih momennya.'),
+    how: TX('Every funny moment leaves stars on the strip. Press Clip it to save whatever is inside the gold part. You only get three clips, so pick your moments.', 'Tiap momen lucu meninggalkan bintang di strip. Tekan Klip! untuk menyimpan yang ada di bagian emas. Cuma ada tiga klip, jadi pilih momennya.'),
     tips: [TX('A moment only counts if it’s all the way inside the gold.', 'Momennya baru dihitung kalau seluruhnya ada di bagian emas.'), TX('Two moments close together fit in one clip.', 'Dua momen yang berdekatan muat dalam satu klip.'), TX('The empty boxes on the right show what’s coming.', 'Kotak kosong di kanan menunjukkan apa yang akan datang.')]
   }, s => {
     let g = s.g; const genre = GENRE[s.o.topic] ? s.o.topic : 'Retro', G = GENRE[genre], CLIPS = 3, SPAN = 4.6 - .6 * s.a, PX = 288 / 9, TIME = s.limit, NOW = W - 62, [big, mid] = G.moments, pet = s.o.pet || { species: 'cat', coat: Object.keys(CT.pets.cat.coats)[0] };

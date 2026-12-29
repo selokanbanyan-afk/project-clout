@@ -100,7 +100,7 @@ function GameRunner({ game, title, started, onStart, onDone, onBack }: { game: G
           {tips.length > 0 && <ul className="mg-tips small">{tips.map((t) => <li key={t}>{t}</li>)}</ul>}
           <p className="small">
             {tx('Difficulty', 'Kesulitan')} {'◆'.repeat(1 + Math.round(level * 4))}{'◇'.repeat(4 - Math.round(level * 4))} · {rankOf(mastery?.threes ?? 0)}
-            {mastery ? tx(` · ${mastery.plays} played, ${mastery.threes} with three stars`, ` · ${mastery.plays} kali main, ${mastery.threes} bintang tiga`) : ''}
+            {mastery ? tx(` · ${mastery.plays} played, ${mastery.threes} with three stars`, ` · ${mastery.plays} kali main, ${mastery.threes} kali dapat bintang tiga`) : ''}
           </p>
           {twist && <p className="mg-twist"><strong>{tx('Today’s twist', 'Twist hari ini')}: {TWISTS[twist].name}.</strong> {TWISTS[twist].note}</p>}
           <div className="row" style={{ gap: 'var(--space-2)' }}>

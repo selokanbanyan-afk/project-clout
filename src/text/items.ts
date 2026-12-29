@@ -27,7 +27,7 @@ const CLOTHES: Record<string, string> = {
   'Denim mini skirt': 'Rok mini denim', 'Platform sneakers': 'Sneakers platform', 'Butterfly clips': 'Jepit kupu-kupu', 'Prairie dress': 'Dress prairie', 'Plaid flannel': 'Kemeja flanel kotak',
   'Combat boots': 'Boots kombat', 'Tinted shades': 'Kacamata lensa warna', 'Baguette bag': 'Tas baguette', 'Tennis skirt': 'Rok tenis', 'Chain necklace': 'Kalung rantai',
   'Knit cardigan': 'Kardigan rajut', 'Granny cardigan vest': 'Rompi rajut nenek', 'Cargo pants': 'Celana kargo', 'Polo shirt': 'Kaus polo', 'Studded belt bag': 'Tas pinggang bertabur stud',
-  'Floral tea dress': 'Dress teh bunga-bunga', 'Oversized logo hoodie': 'Hoodie logo oversized', 'Pleated plaid skirt': 'Rok lipit kotak', 'Cropped leather jacket': 'Jaket kulit crop',
+  'Floral tea dress': 'Dress bunga-bunga', 'Oversized logo hoodie': 'Hoodie logo oversized', 'Pleated plaid skirt': 'Rok lipit kotak', 'Cropped leather jacket': 'Jaket kulit crop',
   'Designer blazer': 'Blazer desainer', 'Designer heels': 'Heels desainer', 'Couture gown': 'Gaun couture', 'ThreadBare butterfly top': 'Atasan kupu-kupu ThreadBare',
   'Basic shirt': 'Kaus basic', 'Glitter sneakers': 'Sneakers glitter', 'Patterned socks': 'Kaus kaki motif', 'Bucket hat': 'Bucket hat', 'Holographic jacket': 'Jaket hologram',
   'Statement sunglasses': 'Kacamata hitam heboh', 'Silk scarf': 'Syal sutra', 'Velvet blazer': 'Blazer beludru', 'Angel wings': 'Sayap malaikat', 'Gold chain': 'Rantai emas',

@@ -125,7 +125,7 @@ function PhonePost({ shot, done, post, author }: { shot: string | null; done: bo
           <div className="st-post__head"><PersonPic id={author} className="st-post__av" /><b>{post.handle}</b><span className="st-post__time">· {tx('2m', '2 mnt')}</span></div>
           <div className="st-post__pic">{shot ? <img src={shot} alt="" /> : <div className="st-post__blank" />}<span className="st-post__splash">{tx('SPLASH', 'BYURR')}</span></div>
           <div className="st-post__cap"><b>{post.caption}</b></div>
-          <div className="st-post__row"><span>▶ {fmt} {tx('views', 'tayangan')}</span><span>♥ {fmt === '0' ? '0' : `${(views / 9e6).toFixed(1)}M`}</span></div>
+          <div className="st-post__row"><span>▶ {fmt} {tx('views', 'views')}</span><span>♥ {fmt === '0' ? '0' : `${(views / 9e6).toFixed(1)}M`}</span></div>
         </div>
       </div>
       <svg className="st-crack" viewBox="0 0 200 400" preserveAspectRatio="none"><polyline points="0,168 38,182 61,171 92,206 118,196 141,231 166,222 200,248" /><polyline points="92,206 99,238 90,262" /><polyline points="141,231 152,258" /></svg>

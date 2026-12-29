@@ -83,12 +83,12 @@ export function spotState(state: GameState, id: string, spot: HangoutSpot, asDat
   const left = DAY_SLOTS.length - state.day.slotIndex;
   if (asDate && !spot.date) return { ok: false, why: tx('Not a date spot', 'Bukan tempat kencan') };
   if (!asDate && spot.dateOnly) return { ok: false, why: tx('Dates only', 'Khusus kencan') };
-  if (asDate && !canDate(state, id)) return { ok: false, why: r.partner && r.partner !== id ? tx("You're dating someone", 'Kamu udah punya pacar') : tx('No spark yet', 'Belum ada percikan') };
+  if (asDate && !canDate(state, id)) return { ok: false, why: r.partner && r.partner !== id ? tx("You're dating someone", 'Kamu udah punya pacar') : tx('No spark yet', 'Belum ada chemistry') };
   const close = roleOf(state, id) === 'bestFriend' || r.partner === id;
   if (!close && !levelAtLeast(bondScore(state, id), spot.needs)) return { ok: false, why: `${tx('Needs', 'Butuh')} ${term(spot.needs)}` };
   if (spot.evening && state.day.slotIndex < EVENING) return { ok: false, why: term('Evening') };
   if (spot.slots > left) return { ok: false, why: tx(`Needs ${spot.slots} slots`, `Butuh ${spot.slots} slot`) };
-  if (state.player.money < spot.cost) return { ok: false, why: tx('Not enough cash', 'Uangnya kurang') };
+  if (state.player.money < spot.cost) return { ok: false, why: tx('Not enough money', 'Uangnya belum cukup') };
   if (state.social.hungOut?.[id] === state.player.day) return { ok: false, why: tx('Seen them today', 'Udah ketemu hari ini') };
   return { ok: true };
 }
@@ -228,7 +228,7 @@ export function officialOdds(state: GameState, id: string): { allowed: boolean; 
   const r = romanceOf(state);
   const need = romanceNeed(state, id);
   if (r.partner) return { allowed: false, decline: 1, why: r.partner === id ? tx('Already together', 'Udah pacaran') : tx('You\'re dating someone', 'Kamu udah punya pacar') };
-  if (r.sparks[id] === undefined) return { allowed: false, decline: 1, why: tx('No spark yet', 'Belum ada percikan') };
+  if (r.sparks[id] === undefined) return { allowed: false, decline: 1, why: tx('No spark yet', 'Belum ada chemistry') };
   if ((r.dates[id] ?? 0) < need.dates) return { allowed: false, decline: 1, why: tx(`${need.dates - (r.dates[id] ?? 0)} more date${need.dates - (r.dates[id] ?? 0) === 1 ? '' : 's'}`, `${need.dates - (r.dates[id] ?? 0)} kencan lagi`) };
   if (r.askedOn?.[id] === state.player.day) return { allowed: false, decline: 1, why: tx('Asked today', 'Udah ditanya hari ini') };
   const over = Math.max(0, bondScore(state, id) - need.bond) / Math.max(1, 100 - need.bond);

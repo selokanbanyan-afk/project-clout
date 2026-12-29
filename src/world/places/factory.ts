@@ -280,16 +280,16 @@ export function factoryCrowd() {
   const it = (id: string, color: string, color2 = '#ffffff', pattern = 'solid') => ({ id, color, color2, pattern });
   return {
     cast: {
-      tony: { name: tx('Big Tony', 'Bang Tony'), role: tx('Forklift operator', 'Operator forklift'), says: [tx('Mind the forks. They have feelings. So do I.', 'Awas garpunya. Dia punya perasaan. Aku juga.'), tx('Twelve years on this machine. She purrs.', 'Dua belas tahun bareng mesin ini. Suaranya kayak kucing.')], look: { build: 'broad', skin: '#8a4b35', face: face('square', 'round', 'thick', 'wide', '#3a1f1a', { beard: 'beard' }), hair: hair('buzz', INKY), hat: it('cap', '#ffc94d', W), top: it('tee', '#4a6ea8', W), outer: it('vest', HIVIS), bottom: it('cargo', '#4b4660'), shoes: it('boots', '#5a3a2e') } },
+      tony: { name: tx('Big Tony', 'Bang Tony'), role: tx('Forklift operator', 'Operator forklift'), says: [tx('Mind the forks, they have feelings. So do I.', 'Awas garpunya, dia punya perasaan. Aku juga.'), tx('Twelve years on this machine. She purrs.', 'Dua belas tahun bareng mesin ini. Suaranya kayak kucing.')], look: { build: 'broad', skin: '#8a4b35', face: face('square', 'round', 'thick', 'wide', '#3a1f1a', { beard: 'beard' }), hair: hair('buzz', INKY), hat: it('cap', '#ffc94d', W), top: it('tee', '#4a6ea8', W), outer: it('vest', HIVIS), bottom: it('cargo', '#4b4660'), shoes: it('boots', '#5a3a2e') } },
       dolores: { name: 'Dolores', role: tx('Shift supervisor', 'Pengawas shift'), says: [tx('Clipboard says you\'re on the line. Clipboard is never wrong.', 'Kata papan klip, kamu di jalur produksi. Papan klip nggak pernah salah.'), tx('Break is at three. Three exactly.', 'Istirahat jam tiga. Tepat jam tiga.')], look: { build: 'curvy', skin: '#e9a981', face: face('oval', 'almond', 'arched', 'straight', '#4a86d8', { lipColor: '#c9505f' }), hair: hair('bob', '#b9bdd0'), top: it('shirt', W), outer: it('vest', LIME), bottom: it('straight', '#4b4660'), shoes: it('boots', INKY) } },
-      ade: { name: 'Ade', role: tx('Line worker', 'Buruh pabrik'), says: [tx('Box, box, box, box. Box.', 'Kotak, kotak, kotak, kotak. Kotak.'), tx('The belt hums in B-flat. I checked.', 'Sabuknya bunyi di nada B-flat. Udah saya cek.')], look: { skin: '#63372b', face: face('round', 'sleepy', 'soft', 'button', '#6b4226'), hair: hair('afro', INKY), hat: it('beanie', '#3fb5b0'), top: it('long_tee', '#6b6880'), outer: it('vest', LIME), bottom: it('cargo', '#35407f'), shoes: it('sneakers', W) } },
+      ade: { name: 'Ade', role: tx('Line worker', 'Buruh pabrik'), says: [tx('Box, box, box, box. Box.', 'Kotak, kotak, kotak, kotak. Kotak.'), tx('The belt hums in B-flat. I checked.', 'Ban berjalannya bunyi di nada B-flat. Udah saya cek.')], look: { skin: '#63372b', face: face('round', 'sleepy', 'soft', 'button', '#6b4226'), hair: hair('afro', INKY), hat: it('beanie', '#3fb5b0'), top: it('long_tee', '#6b6880'), outer: it('vest', LIME), bottom: it('cargo', '#35407f'), shoes: it('sneakers', W) } },
     },
     scene: {
       wear: 'casual',
       staff: [['dolores', 'clip', 206, 74], ['ade', 'wipe', 166, 66], ['tony', 'idle', 168, 112]],
       spots: [['back', 286, 66]],
       roam: [], pass: [], n: [1, 1, 0], kids: 0,
-      says: [tx('The coffee here is technically a liquid.', 'Kopi di sini secara teknis cairan.'), tx('I can hear the belt in my sleep.', 'Suara sabuknya kebawa sampai mimpi.'), tx('Is it Friday? It feels like a Friday.', 'Ini Jumat bukan sih? Rasanya kayak Jumat.')],
+      says: [tx('The coffee here is technically a liquid.', 'Kopi di sini yang penting cair.'), tx('I can hear the belt in my sleep.', 'Suara ban berjalannya kebawa sampai mimpi.'), tx('Is it Friday? It feels like a Friday.', 'Ini Jumat bukan sih? Rasanya kayak Jumat.')],
     },
   };
 }

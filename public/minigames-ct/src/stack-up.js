@@ -6,8 +6,8 @@
   const MG = root.MiniGames, C = MG.core, K = MG.kit, ART = MG.art, P = MG.props, { rnd, any, clamp, shuffle } = C, BH = 30, GROUND = 200, X = 188;
   K.game('stackUp', {
     id: 'stack', name: TX('Stack Up', 'Susun Tinggi'), time: 32, cap: TX('Charity drive', 'Penggalangan donasi'),
-    how: TX('Build the pile as high as you can before time runs out. Perfect drops in a row pay more each time. A box that lands half off falls.', 'Susun kardus setinggi mungkin sebelum waktu habis. Makin banyak yang pas berturut-turut, makin besar poinnya. Kardus yang setengah meleset akan jatuh.'),
-    tips: [TX('A quick good drop beats a slow perfect one, unless you’re on a streak.', 'Cepat dan lumayan lebih baik daripada lambat dan sempurna, kecuali kamu lagi streak.'), TX('Three crooked drops in a row and the top comes down.', 'Tiga kali miring berturut-turut, bagian atasnya roboh.')]
+    how: TX('Tap to drop each box, and build the pile as high as you can before time runs out. Perfect drops in a row pay more each time. A box that lands half off falls.', 'Ketuk untuk menjatuhkan kardus, dan susun setinggi mungkin sebelum waktu habis. Makin banyak yang pas berturut-turut, makin besar poinnya. Kardus yang setengah meleset akan jatuh.'),
+    tips: [TX('A quick good drop beats a slow perfect one, unless you’re on a streak.', 'Cepat tapi lumayan lebih untung daripada sempurna tapi lama, kecuali kamu lagi streak.'), TX('Three crooked drops in a row and the top comes down.', 'Tiga kali miring berturut-turut, bagian atasnya roboh.')]
   }, s => {
     const GOAL = 23 - Math.round(3 * s.a), TINT = [['#d59257', '#f0bc7f', '#8c4e37'], ['#e89f49', '#ffd08a', '#9c5222'], ['#b98a5e', '#dcb58a', '#6e4a35']], pile = [], falls = [], queue = shuffle(['bread', 'milk', 'car', 'banana', 'ramen', 'soap', 'chips', 'toast', 'soda', 'cake', 'bread', 'milk', 'car']);
     let wob = 0, cx = 0, squash = 0, end = 0, n = 0, box = null, cam = 0, lean = 0, streak = 0, points = 0, phase = rnd(0, 6), wait = 0;

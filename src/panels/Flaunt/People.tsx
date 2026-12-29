@@ -142,10 +142,10 @@ function Theirs({ id, view, onView, onOpenPost, onOpenList, onOpenThread, onHang
         </div>
       </div>
       <div className="fz-dos">
-        <Do icon="message" name={tx('Message', 'Pesan')} sub={thread ? tx('Open chat', 'Buka chat') : tx('None yet', 'Belum ada')} onClick={thread ? () => onOpenThread(id) : undefined} tip={thread ? undefined : tx('They have to write first', 'Tunggu mereka chat duluan')} />
+        <Do icon="message" name={tx('Message', 'Pesan')} sub={thread ? tx('Open chat', 'Buka chat') : tx('None yet', 'Belum ada')} onClick={thread ? () => onOpenThread(id) : undefined} tip={thread ? undefined : tx('They have to write first', 'Tunggu dia chat duluan')} />
         <Do icon="bond" name={tx('Hang out', 'Nongkrong')} sub={ODDS_WORDS[hang]} tone={hang} onClick={() => onHangout(id)} />
         {favour && <Do icon={favour.def.icon} name={favour.def.name} sub={favour.why ?? tx('Ask a favor', 'Minta tolong')} tone={favour.ready ? 'yes' : undefined} tip={favour.ready ? favour.def.does : `${favour.def.does} · ${favour.why}`} onClick={favour.ready ? () => setAsking(true) : undefined} />}
-        {r.readyToCollab ? <Do icon="star" name="Collab" sub={`${tx('Agreed · by day', 'Setuju · maks. hari')} ${state.flaunt.collab!.untilDay}`} tone="yes" onClick={onMake} />
+        {r.readyToCollab ? <Do icon="star" name="Collab" sub={`${tx('Agreed · by day', 'Setuju · paling lambat hari ')} ${state.flaunt.collab!.untilDay}`} tone="yes" onClick={onMake} />
           : r.collab && <Do icon="star" name="Collab" sub={r.collab.words} tone={r.collab.kind} tip={r.collab.reason} onClick={r.collab.kind === 'locked' ? undefined : () => requestCollab(id)} />}
       </div>
       {asking && <FavourWindow id={id} onClose={() => setAsking(false)} />}
@@ -174,8 +174,8 @@ function Bond({ id }: { id: string }) {
       <section className="fz-block"><h3>{r.level}</h3><BondBar score={r.score} /><p>{r.next}</p>{r.stance && <p><b>{r.stance[0].toUpperCase() + r.stance.slice(1)}</b> · {r.stanceLine}</p>}</section>
       {rom.partner === id ? (
         <div className="fz-list">
-          <Row pic={<Badge icon="heart" />} title={tx('Together', 'Pacaran')} sub={`${tx('Since Day', 'Sejak Hari')} ${rom.since} · ${rom.public ? tx('public', 'go public') : tx('private', 'diam-diam')}`} end={!rom.public && <Act kind="main" onClick={() => askConfirm({ title: tx('Go public?', 'Go public?'), body: tx('You post a photo of the two of you. It brings fans, some haters, and Obsession Heat.', 'Kamu posting foto berdua. Fans nambah, haters juga, dan Heat Obsesi naik.'), confirm: tx('Post it', 'Posting'), keep: tx('Not yet', 'Nanti dulu'), onConfirm: goPublic })}>{tx('Go public', 'Go public')}</Act>} />
-          <Row pic={<Badge icon="close" />} title={tx('Break up', 'Putus')} sub={tx('Your bond drops', 'Kedekatan turun')} end={<Act onClick={() => askConfirm({ title: tx('Break up?', 'Yakin putus?'), body: tx('Your bond drops, and they will message you about it.', 'Kedekatan turun, dan mereka bakal chat kamu soal ini.'), confirm: tx('Break up', 'Putus'), keep: tx('Stay together', 'Tetap bareng'), onConfirm: breakUp })}>{tx('Break up', 'Putus')}</Act>} />
+          <Row pic={<Badge icon="heart" />} title={tx('Together', 'Pacaran')} sub={`${tx('Since Day', 'Sejak Hari')} ${rom.since} · ${rom.public ? tx('public', 'udah go public') : tx('private', 'diam-diam')}`} end={!rom.public && <Act kind="main" onClick={() => askConfirm({ title: tx('Go public?', 'Go public?'), body: tx('You post a photo of the two of you. It brings fans, some haters, and Obsession Heat.', 'Kamu posting foto berdua. Fans nambah, haters juga, dan Heat Obsession naik.'), confirm: tx('Post it', 'Posting'), keep: tx('Not yet', 'Nanti dulu'), onConfirm: goPublic })}>{tx('Go public', 'Go public')}</Act>} />
+          <Row pic={<Badge icon="close" />} title={tx('Break up', 'Putus')} sub={tx('Your bond drops', 'Kedekatan turun')} end={<Act onClick={() => askConfirm({ title: tx('Break up?', 'Yakin putus?'), body: tx('Your bond drops, and they will message you about it.', 'Kedekatan turun, dan dia bakal chat kamu soal ini.'), confirm: tx('Break up', 'Putus'), keep: tx('Stay together', 'Tetap bareng'), onConfirm: breakUp })}>{tx('Break up', 'Putus')}</Act>} />
         </div>
       ) : rom.sparks[id] !== undefined && (
         <div className="fz-list"><Row pic={<Badge icon="heart" />} title={tx('Ask to be official', 'Ajak jadian')} sub={official.allowed ? ODDS_WORDS[oddsOf(official.decline)] : official.why} end={official.allowed ? <Act kind="main" onClick={() => askOfficial(id)}>{tx('Ask', 'Ajak')}</Act> : <span className="fz-state">{tx('Not yet', 'Belum')}</span>} /></div>

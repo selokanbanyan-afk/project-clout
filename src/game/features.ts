@@ -69,7 +69,7 @@ export function partLock(state: GameState, id: PartId): PartLock | null {
 /** One line for a lock: what to do and how far it is. */
 export function lockLine(lock: PartLock): string {
   if (lock.target === undefined) return lock.why;
-  if (lock.value === lock.target) return tx('Opens soon, in the morning', 'Segera buka, di pagi hari');
+  if (lock.value === lock.target) return tx('Opens soon, in the morning', 'Sebentar lagi terbuka, di pagi hari');
   return lock.target > 1 ? `${lock.why} (${lock.value!.toLocaleString('en-US')}/${lock.target.toLocaleString('en-US')})` : lock.why;
 }
 

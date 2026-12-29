@@ -20,9 +20,9 @@ import { TUTORIAL_INVITE } from './story/tutorial';
 export const COLLAB_NO: Record<'danger' | 'hot' | 'haters' | 'booked' | 'unsure', string[]> = {
   // S-D6: in Danger Heat everyone says no, a Close friend included.
   danger: [tx('love you but your Heat is at Danger rn, my manager would faint. ask me when it cools?', 'sayang sih, tapi Heat lo lagi Danger, manajer gue bisa pingsan. nanti kalo udah turun ya?'), tx('can\'t be in your comments rn, they\'re on fire 💀 sorry!! ask me later', 'nggak berani masuk komen lo sekarang, lagi kebakaran 💀 maaf!! nanti lagi ya')],
-  hot: [tx('your Heat\'s pretty high rn. try me in a few days?', 'Heat lo lagi tinggi nih. coba lagi beberapa hari lagi?'), tx('would love to but let things calm down first ok?', 'mau banget, tapi tunggu suasananya adem dulu ya?')],
+  hot: [tx('your Heat\'s pretty high rn. try me in a few days?', 'Heat lo lagi tinggi nih. ajak gue lagi kalau udah adem ya?'), tx('would love to but let things calm down first ok?', 'mau banget, tapi tunggu suasananya adem dulu ya?')],
   haters: [tx('i read your comments and my audience is like, twelve. sorry', 'gue baca komen lo, sementara penonton gue banyak bocil. maaf ya'), tx('your haters followed me home last time i liked your post. not this one', 'terakhir gue like post lo, haters-nya ikut ke akun gue. skip dulu ya')],
-  booked: [tx('fully booked this week 😭 next one\'s yours', 'minggu ini full 😭 berikutnya buat lo deh'), tx('no time this week, ask me again after?', 'minggu ini nggak sempet, abis itu tanya lagi ya?')],
+  booked: [tx('fully booked this week 😭 next one\'s yours', 'minggu ini full 😭 berikutnya buat lo deh'), tx('no time this week, ask me again after?', 'minggu ini nggak sempet. minggu depan ajak lagi ya?')],
   unsure: [tx('we don\'t really know each other yet? say hi more first', 'kita kan belum terlalu kenal? sering-sering nyapa dulu dong'), tx('maybe later! i\'ve seen like two of your posts', 'nanti deh! post lo baru dua yang gue liat')],
 };
 
@@ -68,7 +68,7 @@ export const REPLIES: Record<MessageKind, ReplyDef[]> = {
     { id: 'ignore', label: tx('Ignore', 'Abaikan'), bond: 0, answers: [] },
   ],
   unfollow: [
-    { id: 'fair', label: tx('Fair enough', 'Bisa dimengerti'), bond: 0, answers: [tx('thanks for getting it. take care', 'makasih udah ngerti. jaga diri ya')] },
+    { id: 'fair', label: tx('Fair enough', 'Oke, paham'), bond: 0, answers: [tx('thanks for getting it. take care', 'makasih udah ngerti. jaga diri ya')] },
     { id: 'better', label: tx('I\'ll do better', 'Gue bakal berubah'), bond: 2, answers: [tx('i hope so. i really liked your old stuff', 'semoga ya. gue suka banget post lo yang dulu')] },
     { id: 'bye', label: tx('Bye then', 'Ya udah, dah'), bond: -5, answers: [tx('and that\'s why', 'nah, ini alesannya')] },
   ],
@@ -103,7 +103,7 @@ export const REPLIES: Record<MessageKind, ReplyDef[]> = {
   ],
   spark: [
     { id: 'date', label: tx('Like a date?', 'Kayak nge-date?'), bond: 1, answers: [tx('...yeah. like a date', '...iya. kayak nge-date'), tx('i was hoping you\'d say that', 'gue nungguin lo bilang gitu')], spark: 'date' },
-    { id: 'friends', label: tx('As friends!', 'Sebagai temen!'), bond: 0, answers: [tx('totally. as friends. yep', 'iya dong. temen. iya'), tx('right!! yes. that\'s what i meant', 'nah!! iya. itu maksud gue')], spark: 'friends' },
+    { id: 'friends', label: tx('As friends!', 'Temenan aja!'), bond: 0, answers: [tx('totally. as friends. yep', 'iya dong. temen. iya'), tx('right!! yes. that\'s what i meant', 'nah!! iya. itu maksud gue')], spark: 'friends' },
   ],
   officialYes: [
     { id: 'happy', label: '🥰', bond: 1, answers: [tx('ok i need to go scream into a pillow brb', 'bentar gue mau teriak di bantal dulu')] },
@@ -127,7 +127,7 @@ export const REPLIES: Record<MessageKind, ReplyDef[]> = {
   ],
   bffCheckIn: [
     { id: 'love', label: tx('Love you!', 'Sayang kamu!'), bond: 1, answers: [tx('love you more. now go drink some water', 'aku lebih sayang. sekarang minum air putih sana')] },
-    { id: 'fine', label: tx('I\'m fine', 'Aku nggak apa-apa'), bond: 0, answers: [tx('ok. i\'m here if that changes', 'oke. kalau berubah pikiran, aku ada')] },
+    { id: 'fine', label: tx('I\'m fine', 'Aku nggak apa-apa'), bond: 0, answers: [tx('ok. i\'m here if that changes', 'oke. kalau ternyata kenapa-kenapa, aku ada')] },
   ],
   bffStory: [
     { id: 'yes', label: tx('Of course!', 'Pasti dong!'), bond: 2, answers: [tx('best friend ever. i\'m putting it on a cookie', 'sahabat terbaik. mau aku tulis di atas kukis')] },

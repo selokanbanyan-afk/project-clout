@@ -105,8 +105,8 @@ export function RealEstateOffice({ onBack }: { onBack: () => void }) {
               {slotFact(s.signature, 'upgrades', tx('Signature', 'Andalan'), now.signature)}
               {slotFact(s.pet, 'heart', tx('Pets', 'Peliharaan'), now.pet)}
               <Fact label={tx('Bonus cap', 'Bonus maks.')}><b>{capPct(h.tier)}%</b>{diff(capPct(h.tier), capPct(current.tier), '%')}</Fact>
-              <Fact label={tx('Cost a day', 'Biaya per hari')}><b>{money(h.dailyCost)}</b>{!live && <span className="cs-mu cs-sm"> {tx('now', 'kini')} {money(current.dailyCost)}</span>}</Fact>
-              <Fact label={tx('Property tax', 'Pajak properti')}><b>{tax(h)}%</b></Fact>
+              <Fact label={tx('Daily cost', 'Biaya harian')}><b>{money(h.dailyCost)}</b>{!live && <span className="cs-mu cs-sm"> {tx('now', 'kini')} {money(current.dailyCost)}</span>}</Fact>
+              <Fact label={tx('Household tax', 'Pajak rumah')}><b>{tax(h)}%</b></Fact>
             </div>
             {same.length > 0 && (
               <div className="cs-row" style={{ gap: 8, alignItems: 'stretch' }}>

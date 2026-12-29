@@ -75,7 +75,7 @@ export function morningNews(evening: GameState, morning: GameState): NewsItem[] 
   for (const id of morning.specials) {
     if (evening.specials.includes(id)) continue;
     const special = SPECIALS.find((s) => s.id === id);
-    if (special) list.push({ id: `special-${id}`, kind: 'special', cap: tx('Special action open', 'Kegiatan spesial terbuka'), title: special.name });
+    if (special) list.push({ id: `special-${id}`, kind: 'special', cap: tx('Special action open', 'Aksi spesial terbuka'), title: special.name });
   }
 
   // Only people the player was waiting for: strangers who follow would be news nearly every morning.

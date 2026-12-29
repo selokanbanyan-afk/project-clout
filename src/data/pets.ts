@@ -37,12 +37,12 @@ export const PET_TIER_RULES: Record<PetTier, { fromHome: number; weeklyFood: num
 
 /** One line each (SD 7.5's characters for the older five; the rest are PLACEHOLDERS). */
 const CHARACTER: Record<string, string> = {
-  hamster: tx('Small and quiet. Shows up in photos you take at home', 'Kecil dan tenang. Ikut muncul di foto di rumah'),
-  bunny: tx('Likes to chew cables. Shows up in photos you take at home', 'Suka gigit kabel. Ikut muncul di foto di rumah'),
-  cat: tx('Does whatever it wants. Shows up in photos you take at home', 'Semaunya sendiri. Ikut muncul di foto di rumah'),
-  dog: tx('Always wants to go outside. Shows up in photos you take at home', 'Maunya jalan-jalan terus. Ikut muncul di foto di rumah'),
-  parrot: tx('Repeats what you say. Shows up in photos you take at home', 'Suka meniru omonganmu. Ikut muncul di foto di rumah'),
-  axolotl: tx('An unusual water animal. Shows up in photos you take at home', 'Hewan air yang unik. Ikut muncul di foto di rumah'),
+  hamster: tx('Small and quiet. Shows up in photos you take at home', 'Kecil dan tenang. Ikut muncul kalau kamu foto di rumah'),
+  bunny: tx('Likes to chew cables. Shows up in photos you take at home', 'Suka gigit kabel. Ikut muncul kalau kamu foto di rumah'),
+  cat: tx('Does whatever it wants. Shows up in photos you take at home', 'Semaunya sendiri. Ikut muncul kalau kamu foto di rumah'),
+  dog: tx('Always wants to go outside. Shows up in photos you take at home', 'Maunya jalan-jalan terus. Ikut muncul kalau kamu foto di rumah'),
+  parrot: tx('Repeats what you say. Shows up in photos you take at home', 'Suka meniru omonganmu. Ikut muncul kalau kamu foto di rumah'),
+  axolotl: tx('An unusual water animal. Shows up in photos you take at home', 'Hewan air yang unik. Ikut muncul kalau kamu foto di rumah'),
 };
 
 /**

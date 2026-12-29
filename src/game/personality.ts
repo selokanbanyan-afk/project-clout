@@ -5,8 +5,9 @@
 // it? The pool is data/personalities.ts, the words are data/voices.ts.
 // ─────────────────────────────────────────────────────────────
 
-import { LEANS, PERSONALITIES, PERSONALITY_OF, type LeanId, type Personality, type PersonalityId } from '../data/personalities';
-import { SIGNATURE, VOICES, type VoiceKey } from '../data/voices';
+import { LEANS, PERSONALITIES, PERSONALITY_OF, SAYS_AKU, type LeanId, type Personality, type PersonalityId } from '../data/personalities';
+import { OWN_VOICE, SIGNATURE, VOICES, type VoiceKey } from '../data/voices';
+import { LANGUAGE } from '../text/language';
 
 export function personalityOf(id: string): (Personality & { id: PersonalityId }) | undefined {
   const p = PERSONALITY_OF[id];
@@ -20,8 +21,17 @@ export function lean(id: string, what: LeanId): number {
 
 /** Their lines for this: their own and their personality's, or the shared ones. */
 export function voice(id: string, key: VoiceKey, shared: string[]): string[] {
+  const own = OWN_VOICE[id]?.[key];
+  if (own) return own;
   const p = PERSONALITY_OF[id];
   return p ? [...(SIGNATURE[id]?.[key] ?? []), ...VOICES[p][key]] : shared;
+}
+
+const AKU: Record<string, string> = { gue: 'aku', lo: 'kamu', Gue: 'Aku', Lo: 'Kamu', GUE: 'AKU', LO: 'KAMU' };
+
+/** A line several people share, as this person says it: "gue / lo" becomes "aku / kamu" for those who talk that way. */
+export function spoken(id: string, line: string): string {
+  return LANGUAGE === 'id' && SAYS_AKU.has(id) ? line.replace(/\b(gue|lo)\b/gi, (word) => AKU[word] ?? word) : line;
 }
 
 /** What stands out about someone, the strongest first: two or three chips for a profile. */

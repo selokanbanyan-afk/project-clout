@@ -96,7 +96,7 @@ function JobDetail({ job, onBack, onCommitted }: { job: JobDef; onBack: () => vo
             <strong>{tx('Locked.', 'Terkunci.')}</strong> {locked}
           </p>
         )}
-        {noSlots && !locked && <p className="action-notice small">{tx('Not enough slots left today.', 'Slot hari ini tidak cukup.')}</p>}
+        {noSlots && !locked && <p className="action-notice small">{tx('Not enough slots left today.', 'Slot hari ini nggak cukup.')}</p>}
       </div>
       <div data-tut="action.job.go"><ActionButtons miniGame={job.miniGame} disabled={Boolean(locked) || noSlots} onManual={() => commit('manual')} onAuto={() => commit('auto')} /></div>
     </>

@@ -37,7 +37,7 @@ describe('v0.8 · videos in Flaunt', () => {
 
   it('a video post\'s caption follows its clip; a picture keeps its place caption', () => {
     const seed = playerClipSeed(3, 0);
-    expect(contentCaption({ actionId: 'workout-challenge', video: true, niche: 'Sport', at: 'gym', seed }, 'neutral')).toBe('workout at the gym');
+    expect(contentCaption({ actionId: 'workout-challenge', video: true, niche: 'Sport', at: 'gym', seed }, 'neutral')).toBe('finally worked out at the gym');
     expect(contentCaption({ actionId: 'photo', video: false, niche: 'Fashion', at: 'beach', seed }, 'spicy')).toBe(captionFor('beach', 'spicy'));
   });
 });

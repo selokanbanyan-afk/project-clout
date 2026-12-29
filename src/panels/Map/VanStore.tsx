@@ -175,7 +175,7 @@ export function VanStore({ onBack }: { onBack: () => void }) {
         <div className="cs-win cs-right"><div className="cs-body">
           <div className="cs-pettabs">{PETS.map((p) => <button key={p.id} type="button" className={`cs-it cs-tab cs-ptab cs-r-${p.rarity} ${p.id === petId ? 'cs-sel' : ''}`} aria-pressed={p.id === petId} onClick={() => setPetId(p.id)}><span className="cs-tp"><ShopPic path={p.skins![0].picture} w={56} h={44} /></span><span>{itemName(p.name)}</span></button>)}</div>
           <div className="cs-scr">
-            <div className="cs-sec"><h3>{tx('Skins', 'Skin')}</h3><span className="cs-mu cs-sm">{it.skins!.filter((k) => found.includes(k.id)).length} {tx('of', 'dari')} {it.skins!.length} {tx('found', 'ketemu')}{mine ? tx(' · click one to wear it', ' · klik untuk memakainya') : ''}</span></div>
+            <div className="cs-sec"><h3>{tx('Skins', 'Skin')}</h3><span className="cs-mu cs-sm">{it.skins!.filter((k) => found.includes(k.id)).length} {tx('of', 'dari')} {it.skins!.length} {tx('found', 'ketemu')}{mine ? tx(' · tap one to put it on', ' · ketuk untuk memakaikannya') : ''}</span></div>
             <div className="cs-grid cs-auto" style={{ ['--cell' as string]: '120px' }}>{it.skins!.map((k) => <SkinCard key={k.id} name={skinName(k.name)} picture={k.picture} rarity={it.rarity} got={found.includes(k.id)} wearing={!!mine && !mine.shiny && mine.coat === k.id} onWear={mine && found.includes(k.id) ? () => wearPetSkin(sp, k.id) : undefined} />)}</div>
             <div className="cs-sec"><h3>{tx('Shinies', 'Shiny')}</h3><span className="cs-mu cs-sm">1 {tx('in', 'dari')} {shinyOneIn(it.rarity)} {tx('of this pet', 'peliharaan ini')}</span></div>
             <div className="cs-grid cs-auto" style={{ ['--cell' as string]: '150px' }}>{(it.shinies ?? []).map((k) => <SkinCard key={k.id} name={skinName(k.name)} picture={k.picture} rarity="Legendary" got={found.includes(`*${k.id}`)} wearing={mine?.shiny === k.id} onWear={mine && found.includes(`*${k.id}`) ? () => wearPetSkin(sp, `*${k.id}`) : undefined} />)}</div>
@@ -220,7 +220,7 @@ export function VanStore({ onBack }: { onBack: () => void }) {
             <div className="cs-row cs-odds" style={{ gap: 6 }}>{RARITIES.filter((r) => t.odds[r] > 0).map((r) => <div key={r} className={`cs-odd cs-r-${r}`}><span>{term(r)}</span><b>{t.odds[r]}%</b></div>)}</div>
             {meters.map(([n, a, m, cls]) => (
               <div key={n}>
-                <div className="cs-row cs-sm" style={{ marginBottom: 3 }}><span>{tx(`${n} guaranteed by box ${m}`, `${n} pasti dapat di kotak ke-${m}`)}</span><span className="cs-sp" /><span className="cs-num">{a} / {m}</span></div>
+                <div className="cs-row cs-sm" style={{ marginBottom: 3 }}><span>{tx(`${n} guaranteed by box ${m}`, `${n} dijamin, paling lambat kotak ke-${m}`)}</span><span className="cs-sp" /><span className="cs-num">{a} / {m}</span></div>
                 <div className="cs-mtr"><i className={cls} style={{ width: `${(a / m) * 100}%` }} /></div>
               </div>
             ))}

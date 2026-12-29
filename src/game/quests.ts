@@ -27,7 +27,7 @@ export function questTask(r: Request): string {
   if (n.job) return tx(`Work one shift: ${findAction(n.job)?.def.name ?? n.job}`, `Kerja satu shift: ${findAction(n.job)?.def.name ?? n.job}`);
   const bits = [
     n.location && tx(`at: ${findLocation(n.location as LocationId).name}`, `di: ${findLocation(n.location as LocationId).name}`),
-    n.tone && tx(`tone: ${term(n.tone)}`, `nada: ${term(n.tone)}`),
+    n.tone && tx(`vibe: ${term(n.tone)}`, `nada: ${term(n.tone)}`),
     n.style && tx(`outfit style: ${term(n.style)}`, `gaya outfit: ${term(n.style)}`),
     n.stars && tx(`${n.stars} stars in the mini-game`, `${n.stars} bintang di mini-game`),
   ].filter(Boolean);

@@ -133,25 +133,25 @@ const CORE_EVENTS: GameEvent[] = [
     expression: 'Delighted', story: tx('Your Flaunt account is live, but nobody has seen it yet. The app\'s mascot suggests completing your profile so people can find you.', 'Akun Flaunt-mu sudah aktif, tapi belum ada yang lihat. Maskot aplikasinya menyarankan kamu melengkapi profil supaya orang menemukanmu.'),
     choices: [
       { label: tx('Post an introduction', 'Posting perkenalan'), outcome: tx('Three accounts say hi to you, and one of them is a bot.', 'Tiga akun menyapamu, dan salah satunya bot.'), change: {}, size: { fans: 1 } },
-      { label: tx('Leave your profile empty', 'Biarkan profil kosong'), outcome: tx('You leave your bio empty, and the mascot sends you a reminder about it.', 'Bio-mu kamu kosongkan, dan maskotnya mengirim pengingat.'), change: {} },
+      { label: tx('Leave your profile empty', 'Biarkan profil kosong'), outcome: tx('You leave your bio empty, and the mascot reminds you about it four times before lunch.', 'Bio-mu tetap kosong, dan maskotnya mengingatkanmu empat kali sebelum siang.'), change: {} },
     ],
   },
   // M13 (plan D1-8): the story card after the first job of a new game. Never drawn by chance and never in
   // SCHEDULE; game/tutorial.ts queues it. Flags starting "story:" go to the story's own flags.
   {
     id: 'yacht-receipt', category: 'scheduled', title: tx('Are you {yacht}?', 'Kamu {yacht}, ya?'), cast: tx('A customer', 'Seorang pelanggan'),
-    expression: 'Shocked', story: tx('A customer keeps looking from you to their phone. They show you the video of your fall and ask if that\'s you.', 'Seorang pelanggan terus melihatmu lalu HP-nya. Dia menunjukkan video kamu jatuh dan bertanya apa itu kamu.'),
+    expression: 'Shocked', story: tx('A customer keeps looking from you to their phone. They show you the video of your fall and ask if that\'s you.', 'Seorang pelanggan bolak-balik melihat kamu dan HP-nya. Dia menunjukkan video kamu jatuh dan bertanya itu kamu atau bukan.'),
     choices: [
       { label: tx('Say it isn\'t you', 'Bilang bukan'), outcome: tx('They say you really look like that person, and leave you a tip just in case.', 'Katanya kamu mirip banget sama orang itu, dan dia tetap kasih tip buat jaga-jaga.'), change: {}, flag: 'story:saidNo' },
-      { label: tx('Sign their receipt', 'Tanda tangani struknya'), outcome: tx('You sign it "{yacht}", and they post a photo of it right away.', 'Kamu tulis "{yacht}", dan dia langsung memposting fotonya.'), change: {}, size: { fans: 1 }, flag: 'story:ownedTheMeme' },
+      { label: tx('Sign their receipt', 'Tanda tangani struknya'), outcome: tx('You sign it "{yacht}", and they post a photo of it right away.', 'Kamu tulis "{yacht}", dan dia langsung posting fotonya.'), change: {}, size: { fans: 1 }, flag: 'story:ownedTheMeme' },
     ],
   },
   {
     id: 'valentines', category: 'scheduled', title: tx("Valentine's Day", "Hari Valentine"), cast: tx('Couples in the feed', 'Pasangan-pasangan di feed'),
     expression: 'Happy', story: tx('It\'s Valentine\'s Day, and your whole feed is couples in matching hoodies. You could post something about being single.', 'Hari Valentine, dan isi feed-mu cuma pasangan pakai hoodie kembar. Kamu bisa posting soal jadi jomblo.'),
     choices: [
-      { label: tx('Post about self-love', 'Posting self-love'), outcome: tx('You post yourself with a cake for two and one fork, and people relate: "needed this tbh".', 'Kamu posting diri sendiri dengan kue buat berdua dan satu garpu, dan banyak yang relate: "butuh banget lihat ini".'), change: {}, size: { fans: 2 } },
-      { label: tx('Make fun of couples', 'Ledek para pasangan'), outcome: tx('Many people laugh, but the couples get annoyed and reply to you together.', 'Banyak yang ketawa, tapi para pasangan kesal dan ramai-ramai membalasmu.'), change: { heat: 10, trouble: 'Outrage' }, size: { fans: 1, haters: 2 } },
+      { label: tx('Post about self-love', 'Posting self-love'), outcome: tx('You post yourself with a cake for two and one fork, and people relate: "needed this tbh".', 'Kamu posting foto bareng kue buat berdua dan satu garpu, dan banyak yang relate: "butuh banget lihat ini".'), change: {}, size: { fans: 2 } },
+      { label: tx('Make fun of couples', 'Ledek para pasangan'), outcome: tx('Many people laugh, but the couples get annoyed and reply to you two at a time.', 'Banyak yang ketawa, tapi para pasangan kesal dan membalasmu berdua-berdua.'), change: { heat: 10, trouble: 'Outrage' }, size: { fans: 1, haters: 2 } },
     ],
   },
 
@@ -162,8 +162,8 @@ const CORE_EVENTS: GameEvent[] = [
     causePost: { authorId: 'sasha', caption: tx('copy my fit harder bestie 🙄 #Y2K', 'niru outfit gue yang niat dikit dong bestie 🙄 #Y2K') },
     reactsTo: ['trend:'], niche: 'Fashion', repeat: 'once', weight: 3,
     choices: [
-      { label: tx('Apologize publicly', 'Minta maaf terbuka'), outcome: tx('People calm down. {rival} likes your apology and pins it to show everyone {rival.she} was right.', 'Orang-orang tenang. {rival} nge-like permintaan maafmu dan menyematkannya supaya semua lihat dia benar.'), change: { heat: -8 }, size: { fans: -1 }, followUp: 'sasha-collab', followUpDays: 3, feedPost: tx('hey {rival.handle} genuinely didn\'t mean to copy, sorry if it came off that way 💕', 'hai {rival.handle} sumpah nggak niat niru, maaf ya kalau kesannya gitu 💕') },
-      { label: tx('Argue back online', 'Serang balik'), outcome: tx('The argument grows, and everyone picks a side.', 'Ributnya makin besar, dan semua orang memilih kubu.'), change: { heat: 10, trouble: 'Outrage' }, size: { fans: 2, haters: 3 }, followUp: 'sasha-receipts', followUpDays: 3, flag: 'feud:sasha', feedPost: tx('wore it first. posted it first. but go off i guess 💅', 'gue yang pake duluan. gue yang posting duluan. tapi yaudah lanjut aja 💅') },
+      { label: tx('Apologize publicly', 'Minta maaf terbuka'), outcome: tx('Things calm down. {rival} likes your apology, then pins it so everyone can see {rival.she} was right.', 'Suasana mereda. {rival} nge-like permintaan maafmu, terus nge-pin biar semua orang lihat dia yang benar.'), change: { heat: -8 }, size: { fans: -1 }, followUp: 'sasha-collab', followUpDays: 3, feedPost: tx('hey {rival.handle} genuinely didn\'t mean to copy, sorry if it came off that way 💕', 'hai {rival.handle} sumpah nggak niat niru, maaf ya kalau kesannya gitu 💕') },
+      { label: tx('Argue back online', 'Serang balik'), outcome: tx('The argument grows until even people\'s moms are picking a side.', 'Ributnya makin besar, sampai ibu-ibu pun ikut pilih kubu.'), change: { heat: 10, trouble: 'Outrage' }, size: { fans: 2, haters: 3 }, followUp: 'sasha-receipts', followUpDays: 3, flag: 'feud:sasha', feedPost: tx('wore it first. posted it first. but go off i guess 💅', 'gue yang pake duluan. gue yang posting duluan. tapi yaudah lanjut aja 💅') },
       { label: tx('Mock {rival.his} post', 'Ledek post-nya'), outcome: tx('You duet {rival.his} accusation in the same outfit while calmly eating popcorn, and people take your side.', 'Kamu duet tuduhannya dengan outfit yang sama sambil santai makan popcorn, dan orang-orang memihakmu.'), change: { heat: 8, trouble: 'Outrage' }, size: { fans: 3, haters: 2 }, requires: ['Infamous'], flag: 'feud:sasha' },
     ],
   },
@@ -173,7 +173,7 @@ const CORE_EVENTS: GameEvent[] = [
     causePost: { authorId: 'sasha', caption: tx('since some of u wanted receipts 🧾 ➡️', 'nih yang kemarin minta bukti 🧾 ➡️') },
     choices: [
       { label: tx('Explain on a livestream', 'Jelaskan lewat live'), outcome: tx('You can now do a livestream to tell your side in Action → Special.', 'Sekarang kamu bisa livestream buat menjelaskan versimu di Action → Spesial.'), change: {}, opensSpecial: 'damage-control' },
-      { label: tx('Stay quiet', 'Diam saja'), outcome: tx('People take your silence as proof that {rival.she} is right, and stop waiting for your side.', 'Orang menganggap diammu sebagai bukti, dan berhenti menunggu versimu.'), change: { heat: 4, trouble: 'Outrage' }, size: { fans: -2 } },
+      { label: tx('Stay quiet', 'Diam saja'), outcome: tx('People take your silence as proof that {rival.she} is right, and stop waiting for your side.', 'Orang mengira kamu diam karena memang salah, dan nggak ada lagi yang menunggu penjelasanmu.'), change: { heat: 4, trouble: 'Outrage' }, size: { fans: -2 } },
     ],
   },
   {
@@ -200,7 +200,7 @@ const CORE_EVENTS: GameEvent[] = [
     expression: 'Smug', story: tx('Yin offers to sell you followers that arrive by Friday. Yang says it\'s better to grow slowly with real people.', 'Yin menawarkan followers yang sudah masuk hari Jumat. Kata Yang, lebih baik tumbuh pelan-pelan dengan orang asli.'),
     repeat: 'season',
     choices: [
-      { label: tx("Take Yang's advice", "Ikuti saran Yang"), outcome: tx('You say no to Yin and keep your real followers. Yang is pleased.', 'Kamu menolak Yin dan tetap dengan followers asli. Yang senang.'), change: {} },
+      { label: tx("Take Yang's advice", "Ikuti saran Yang"), outcome: tx('You say no to Yin and keep your real followers. Yang gives you a very slow thumbs-up.', 'Kamu menolak Yin dan tetap dengan followers asli. Yang mengacungkan jempol pelan-pelan banget.'), change: {} },
       { label: tx("Buy Yin's followers", "Beli followers dari Yin"), outcome: tx('Your follower count jumps, though the new accounts write strange comments like "Nice Post Dear".', 'Jumlah followers-mu melonjak, walaupun akun barunya komentar aneh kayak "Bagus Sekali Kak".'), change: { money: -40 }, size: { fans: 3 }, rolled: { bad: { outcome: tx('The followers were bots and Flaunt deletes them all overnight. Some of your real fans notice and leave.', 'Followers-nya ternyata bot dan Flaunt menghapus semuanya dalam semalam. Sebagian fans aslimu tahu dan pergi.'), change: { money: -40, heat: 8, trouble: 'Legal' }, size: { fans: -2 } } } },
     ],
   },
@@ -210,7 +210,7 @@ const CORE_EVENTS: GameEvent[] = [
     id: 'friends-warning', category: 'stat', title: tx("A friend's warning", "Peringatan teman"), cast: tx('An old friend', 'Teman lama'),
     expression: 'Upset', story: tx('Your Heat just passed 50. A friend texts: "hey u good?? ur name is all over my feed and not in a fun way"', 'Heat-mu baru lewat 50. Seorang teman kirim pesan: "eh lo gapapa?? nama lo di feed gue semua, dan bukan yang bagus-bagus"'),
     choices: [
-      { label: tx('Take a break', 'Rehat dulu'), outcome: tx('You leave your phone in another room for the evening, and things calm down.', 'Semalaman HP-mu kamu taruh di kamar lain, dan suasananya mereda.'), change: { heat: -10 } },
+      { label: tx('Take a break', 'Rehat dulu'), outcome: tx('You leave your phone in another room for the evening, and things calm down.', 'Semalaman kamu tinggalkan HP di kamar lain, dan suasananya mereda.'), change: { heat: -10 } },
       { label: tx('Ignore it', 'Abaikan'), outcome: tx('You keep posting, and the replies keep getting angrier.', 'Kamu lanjut posting, dan balasannya makin marah.'), change: {}, size: { haters: 1 } },
     ],
   },
@@ -270,7 +270,7 @@ const CORE_EVENTS: GameEvent[] = [
     choices: [{ label: tx('Let them take it', 'Biarkan disita'), outcome: tx('They politely take one of your things and close the door behind them.', 'Dengan sopan mereka mengambil satu barangmu lalu menutup pintu.'), change: {} }],
   },
   {
-    id: 'unmoderated', category: 'stat', trouble: 'Obsession', title: tx('Nobody checked your comments', 'Komentarmu tak dicek'), cast: tx('A scam bot in your comments', 'Bot penipu di komentarmu'),
+    id: 'unmoderated', category: 'stat', trouble: 'Obsession', title: tx('Nobody checked your comments', 'Komentarmu nggak dicek'), cast: tx('A scam bot in your comments', 'Bot penipu di komentarmu'),
     expression: 'Shocked', story: tx('Nobody checked your comments last night. A scam bot pretended to be you, and some of your fans sent it money.', 'Semalam nggak ada yang mengecek komentarmu. Bot penipu menyamar jadi kamu, dan beberapa fans mengirim uang.'),
     choices: [
       { label: tx('Refund the fans', 'Ganti uang mereka'), outcome: tx('You pay the fans back. It costs you, but they\'re grateful and stay.', 'Kamu ganti uang mereka. Lumayan keluar uang, tapi mereka berterima kasih dan bertahan.'), change: { money: -SKIP_RISK.refund } },

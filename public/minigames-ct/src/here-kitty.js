@@ -16,7 +16,7 @@
   K.game('hereKitty', {
     id: 'kitty', name: TX('Here, Kitty', 'Pus, Pus!'), time: 45, cap: TX('Find the runaway pet', 'Cari peliharaan yang kabur'),
     how: TX('Look in a bush. A wrong one shows how many steps away your pet is, and diagonals count as one. Later your pet moves as you look, so old numbers turn gray: they can be one off.', 'Intip satu semak. Kalau salah, muncul angka: berapa langkah lagi ke peliharaanmu. Diagonal dihitung satu. Nanti dia ikut bergerak, jadi angka lama berubah abu-abu: bisa meleset satu.'),
-    tips: [TX('The right bush fits every number.', 'Semak yang benar cocok dengan semua angka.'), TX('When it moves, some leaves rustle. It’s in there.', 'Kalau dia bergerak, ada daun yang goyang. Dia di situ.'), TX('Four looks is perfect the first time, five after that.', 'Empat kali intip itu sempurna di ronde pertama, lima di ronde berikutnya.')]
+    tips: [TX('The right bush fits every number.', 'Semak yang benar cocok dengan semua angka.'), TX('When it moves, some leaves rustle. It’s in there.', 'Kalau dia bergerak, ada daun yang goyang. Dia di situ.'), TX('For a perfect score, find it in four looks the first time and in five after that.', 'Biar sempurna, temukan dalam empat kali intip di ronde pertama, dan lima di ronde berikutnya.')]
   }, s => {
     const pet = s.o.pet || { species: 'cat', coat: Object.keys(CT.pets.cat.coats)[0] }, FINDS = 3; let patch = null, at = -1, looks = [], creep = 0, wrong = 0, found = 0, points = 0, wait = 0, sel = 14, keys = false, rustle = 0;
     const sprout = Array.from({ length: CO * RO }, () => ({ f: any(['#ff9abf', '#ffd858', '#ffffff', '']), k: Math.random() })), dist = (a, b) => Math.max(Math.abs(a % CO - b % CO), Math.abs(Math.floor(a / CO) - Math.floor(b / CO)));

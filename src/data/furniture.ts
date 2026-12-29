@@ -172,7 +172,7 @@ export const FURNITURE: FurnitureItem[] = CATALOGUE.map((listed) => {
   const item = { ...listed, name: itemName(listed.name) };
   if (item.special) return item;
   const b = furnitureBonus(item);
-  if (!b) return { ...item, bonus: tx('None', 'Tidak ada') };
+  if (!b) return { ...item, bonus: tx('None', 'Nggak ada') };
   const pct = tx(`+${Math.round(b * 100)}% post quality`, `+${Math.round(b * 100)}% kualitas post`);
   return { ...item, bonus: item.niche ? tx(`${item.niche} only: ${pct}`, `Khusus ${term(item.niche)}: ${pct}`) : pct };
 });

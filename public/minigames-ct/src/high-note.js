@@ -18,7 +18,7 @@
     const at = x => { const p = line.find(p => x >= p.x0 && x <= p.x1); return p ? { p, y: p.y0 + (p.y1 - p.y0) * ((1 - Math.cos((x - p.x0) / (p.x1 - p.x0) * Math.PI)) / 2) } : null; };
     song = s.voice('triangle'); const hz = q => 220 * 2 ** ((BOT - q) / (BOT - TOP) * 1.6);
     const btn = s.button(TX('Hold to sing higher', 'Tahan biar nadanya naik'), null, 'pri big hold'); s.hold(btn, x => { held = x; });
-    const finish = () => { const k = total ? on / total : 0, score = .85 * Math.min(1, k / .85) + .15 * got / stars.length; s.end(score, score >= .85 ? TX('Standing ovation!', 'Tepuk tangan berdiri!') : score >= .5 ? TX('A nice round of applause', 'Lumayan, ada tepuk tangan') : TX('One person clapped', 'Yang tepuk tangan satu'), { inTune: k }); };
+    const finish = () => { const k = total ? on / total : 0, score = .85 * Math.min(1, k / .85) + .15 * got / stars.length; s.end(score, score >= .85 ? TX('Standing ovation!', 'Semua berdiri tepuk tangan!') : score >= .5 ? TX('A nice round of applause', 'Lumayan, ada tepuk tangan') : TX('One person clapped', 'Cuma satu yang tepuk tangan'), { inTune: k }); };
     let tune = false, big = false; s.title(TX('Stay on the melody', 'Ikuti melodinya')); s.lcd('0%');
     return {
       frame(dt) {

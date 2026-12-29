@@ -59,7 +59,7 @@
         [TX('Everyone falls in love', 'Semua jatuh cinta'), () => { set('dusk'); me('clap', 'hyped', 112, pal); me('hold', 'smug', 150); thing(HX + 4, HY); heart(118, 48 + bob()); heart(136, 60 + bob(5), 1); heart(188, 58 + bob(4)); }, 1]
       ],
       boss: [
-        [TX('A boring rainy day', 'Hari hujan yang bosan'), () => { set('dim'); me('think', 'bored', 126); ART.block(g, 156, 44, 42, 50, ART.STONE); R(g, '#7f8fc0', 161, 49, 32, 40); R(g, '#e6eaf6', 176, 49, 2, 40); for (let i = 0; i < 9; i++) R(g, '#dbe8ff', 163 + i * 3.4, 50 + (s.now * 60 + i * 17) % 34, 1, 5); }],
+        [TX('A boring rainy day', 'Hari hujan yang membosankan'), () => { set('dim'); me('think', 'bored', 126); ART.block(g, 156, 44, 42, 50, ART.STONE); R(g, '#7f8fc0', 161, 49, 32, 40); R(g, '#e6eaf6', 176, 49, 2, 40); for (let i = 0; i < 9; i++) R(g, '#dbe8ff', 163 + i * 3.4, 50 + (s.now * 60 + i * 17) % 34, 1, 5); }],
         [TX('A new console', 'Konsol baru'), () => { set('room'); me('hold', 'smile'); thing(HX, HY + bob()); for (const [x, y] of [[156, 74], [196, 74]]) spark(x, y, K.GOLD, 3); }, 1],
         [TX('The monster attacks', 'Monster menyerang'), () => { set('night'); me('hold', 'shocked', 116); beast(174, 68 + bob(6, 3)); thing(162, 110 + bob(14, 1)); }, 1],
         [TX('The monster is beaten', 'Monsternya kalah'), () => { set('night'); rays(174, 68, '#ff9d5c', .6); me('hold', 'hyped', 116); beast(174, 70, true); thing(162, 110 + bob(14, 1)); for (const [x, y] of [[146, 48], [196, 50], [192, 96]]) spark(x, y, K.GOLD, 4); }, 1],

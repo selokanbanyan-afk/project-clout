@@ -20,7 +20,7 @@
 
   MG.mysteryBox = {
     id: 'unbox', name: TX('Mystery Box', 'Kotak Misteri'),
-    how: TX('Shake it, peel the tape, then lift the lid as slowly as you dare. Longer pays more, but let go when it creaks or the lid flies off.', 'Kocok, kupas lakbannya, lalu angkat tutupnya sepelan mungkin. Makin lama makin bagus, tapi lepas saat berderit atau tutupnya terlempar.'),
+    how: TX('Shake it, peel the tape, then hold to lift the lid for as long as you dare. Longer pays more, but let go when it creaks, or the lid flies off.', 'Kocok, kupas lakbannya, lalu tahan untuk mengangkat tutupnya selama kamu berani. Makin lama makin bagus, tapi lepas begitu berderit, kalau nggak tutupnya terlempar.'),
     tips: [TX('Tap at the far end of each swing for the loudest rattle.', 'Ketuk di ujung ayunan supaya bunyinya paling keras.'), TX('The lid creaks and shakes just before it flies off. A soft bump is nothing to worry about.', 'Tutupnya berderit dan bergetar sebelum terlempar. Getaran kecil nggak apa-apa.'), TX('A good shake and a clean peel make the warning come earlier.', 'Kocokan dan kupasan yang bagus bikin peringatannya datang lebih awal.')],
     mount(host, o = {}) {
       const a = clamp(o.level ?? 0, 0, 1), me = o.character || CT.characters.remi, life = C.life(), S = CT.styles.neon;

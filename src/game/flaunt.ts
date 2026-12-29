@@ -71,7 +71,7 @@ export function collabOdds(state: GameState, creatorId: string): { allowed: bool
   if (!hasReachedTier(state.player, 'Rising')) return { allowed: false, decline: 1, reason: tx('Collabs unlock at Rising', 'Collab terbuka di Rising'), lock: tx('Needs Rising', 'Butuh Rising') };
   // M11 S2 (brief): ask a mutual follow or a Friend.
   const friend = points >= BOND_SET.collab;
-  if (!friend && !isMutual(state, creatorId)) return { allowed: false, decline: 1, reason: tx('Needs Mutual or Friend', 'Butuh Mutual atau Teman'), lock: tx('Needs Mutual or Friend', 'Butuh Mutual atau Teman') };
+  if (!friend && !isMutual(state, creatorId)) return { allowed: false, decline: 1, reason: tx('Mutuals or friends only', 'Khusus mutual atau teman'), lock: tx('Mutuals or friends only', 'Khusus mutual atau teman') };
   if (state.flaunt.collabAskedOn[creatorId] === state.player.day) return { allowed: false, decline: 1, reason: tx('Already asked today', 'Udah diajak hari ini'), lock: tx('Asked today', 'Udah diajak hari ini') };
   const done = state.flaunt.collabedOn ?? {};
   const again = Math.max((done[creatorId] ?? -Infinity) + COLLAB.againDays, Math.max(-Infinity, ...Object.values(done)) + COLLAB.everyDays);

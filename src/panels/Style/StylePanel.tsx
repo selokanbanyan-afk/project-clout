@@ -61,7 +61,7 @@ export function StylePanel({ onOpen }: PanelProps) {
           <strong>{style ? `#${style}` : tx('No style', 'Tanpa gaya')}</strong>
           {/* Lead, Dec 17: underwear or topless is fine at home, but any action or post brings a lot of Heat. */}
           {undressed(state) && (
-            <span title={tx('Going out like this brings a lot of Legal Heat', 'Keluar rumah begini bikin Heat Hukum naik banyak')}><Chip tone="dark"><Icon name="heat" size={12} /> {undressed(state) === 'topless' ? tx('Topless', 'Tanpa atasan') : tx('In underwear', 'Cuma pakai dalaman')}</Chip></span>
+            <span title={tx('Going out like this brings a lot of Legal Heat', 'Keluar rumah begini bikin Heat Legal naik banyak')}><Chip tone="dark"><Icon name="heat" size={12} /> {undressed(state) === 'topless' ? tx('Topless', 'Tanpa atasan') : tx('In underwear', 'Cuma pakai dalaman')}</Chip></span>
           )}
           {state.trend.tag && (
             <span title={trending ? tx(`Your outfit fits a trend: ${tags}`, `Outfit-mu cocok dengan tren: ${tags}`) : tx(`Trending today: ${tags}`, `Tren hari ini: ${tags}`)}>
@@ -94,7 +94,7 @@ export function StylePanel({ onOpen }: PanelProps) {
               const key = wearKey(c!);
               const worn = wardrobe.equipped[key] === c!.id;
               return (
-                <button key={c!.id} type="button" data-tut={c!.id === giftId && !worn ? 'style.gift' : undefined} disabled={!fitsBody(c!, look.body) && !worn} className={`style__item ${worn ? 'is-worn' : ''}`} onClick={() => equip(key, worn ? null : c!.id)} aria-pressed={worn} title={!fitsBody(c!, look.body) ? tx('Doesn\'t fit your body', 'Tidak muat di badanmu') : `${worn ? tx('Take off', 'Lepas') : tx('Wear', 'Pakai')}${c!.part ? ` · ${term(PART_NAMES[c!.part] ?? c!.part)}: ${tx('one at a time', 'satu saja')}` : ''}`}>
+                <button key={c!.id} type="button" data-tut={c!.id === giftId && !worn ? 'style.gift' : undefined} disabled={!fitsBody(c!, look.body) && !worn} className={`style__item ${worn ? 'is-worn' : ''}`} onClick={() => equip(key, worn ? null : c!.id)} aria-pressed={worn} title={!fitsBody(c!, look.body) ? tx('Made for another body type', 'Dibuat untuk tipe badan lain') : `${worn ? tx('Take off', 'Lepas') : tx('Wear', 'Pakai')}${c!.part ? ` · ${term(PART_NAMES[c!.part] ?? c!.part)}: ${tx('one at a time', 'satu saja')}` : ''}`}>
                   <span className="style__swatch" aria-hidden="true"><ItemPic item={c!} body={bodyFor(c!, look.body)} /></span>
                   <strong className="small">{c!.name}</strong>
                   {trendOfItem(state, c!) ? <span className="trend-tag">#{trendOfItem(state, c!)}</span> : <span className="small muted">#{c!.style}</span>}
@@ -108,7 +108,7 @@ export function StylePanel({ onOpen }: PanelProps) {
 
       {tab === 'looks' && (
         <div className="stack creator">
-          <p className="small muted">{tx('You can change your hair, face and makeup any time. Body, build and skin tone are set for good.', 'Rambut, wajah, dan makeup bisa diganti kapan saja. Badan, postur, dan warna kulit tidak bisa diubah lagi.')}</p>
+          <p className="small muted">{tx('You can change your hair, face and makeup any time. Body, build and skin tone are set for good.', 'Rambut, wajah, dan makeup bisa diganti kapan saja. Badan, postur, dan warna kulit nggak bisa diubah lagi.')}</p>
           <HairFields look={look} onLook={(next) => setLook({ hair: next.hair, face: next.face })} />
           <FaceFields look={look} onFace={(face) => setLook({ face: { ...look.face, ...face } })} />
         </div>
@@ -120,7 +120,7 @@ export function StylePanel({ onOpen }: PanelProps) {
             <div key={i} className="style__outfit">
               <button type="button" className="style__outfit-pic" disabled={!o} onClick={() => wearOutfit(i)} title={o ? `${tx('Wear', 'Pakai')}: ${Object.values(o).map((id) => findClothing(id!)?.name).filter(Boolean).join(', ')}` : tx('Empty', 'Kosong')}>
                 {o ? <LookThumb character={rigCharacter(look, kitWardrobe(o)) as RigCharacter} /> : <Icon name="style" size={32} />}
-                <strong>{o ? tx(`Wear ${i + 1}`, `Pakai ${i + 1}`) : tx('Empty', 'Kosong')}</strong>
+                <strong>{o ? tx(`Wear outfit ${i + 1}`, `Pakai outfit ${i + 1}`) : tx('Empty', 'Kosong')}</strong>
               </button>
               <button type="button" className="pill" onClick={() => saveOutfit(i)} title={tx('Save what you wear now here', 'Simpan yang kamu pakai sekarang di sini')}><Icon name="save" size={16} /> {tx('Save here', 'Simpan di sini')}</button>
             </div>

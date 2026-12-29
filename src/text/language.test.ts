@@ -38,6 +38,16 @@ describe('two languages', () => {
     for (const p of pairs().filter((x) => x.where.endsWith('data/story/tutorial.ts'))) expect(p.id, p.id).not.toMatch(/\b(gue|gw|lo|elu|lu)\b/i);
   });
 
+  it('shared lines follow the speaker: gentle people say aku and kamu, everyone else gue and lo', async () => {
+    await inIndonesian();
+    const { spoken, voice } = await import('../game/personality');
+    expect(spoken('june', 'Lo mau nggak? Gue bantuin lo.')).toBe('Kamu mau nggak? Aku bantuin kamu.');
+    expect(spoken('kevin', 'Gue bantuin lo.')).toBe('Gue bantuin lo.');
+    expect(spoken('june', 'halo, logo')).toBe('halo, logo');
+    const { VOICES } = await import('../data/voices');
+    for (const key of Object.keys(VOICES.Hype) as (keyof typeof VOICES.Hype)[]) for (const line of voice('brian', key, ['gue'])) expect(line, key).not.toMatch(/\b(gue|gw|lo|elu|lu)\b/i);
+  });
+
   it('two weeks of the game play in Indonesian: no rule depends on the English words', async () => {
     const { commands: c, store, language } = await inIndonesian();
     expect(language.LANGUAGE).toBe('id');

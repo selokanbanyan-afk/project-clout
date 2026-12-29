@@ -81,7 +81,7 @@ export function SpecialTab({ onCommitted }: { onCommitted: () => void }) {
   const running = adContractNow(state);
   useFirstTime(canSign ? 'adContract' : open.length > 0 && 'special');
   const locked = SPECIALS.filter((s) => !state.specials.includes(s.id) && !(s.id === 'ad-contract' && running));
-  const slotsOf = (n: number) => (n === 4 ? tx('Day', 'Sehari') : n);
+  const slotsOf = (n: number) => (n === 4 ? tx('All day', 'Sehari') : n);
 
   return (
     <>

@@ -26,7 +26,7 @@ export const offerStatus = (state: GameState, id: string) => state.flaunt.offers
 function blocked(state: GameState, o: OfferDef): string | null {
   if (!hasReachedTier(state.player, o.minTier)) return `${tx('Needs', 'Butuh')} ${term(o.minTier)}`;
   const paused = state.flaunt.brandPausedUntil[o.brandId] ?? 0;
-  if (paused > state.player.day) return `${tx('Paused to Day', 'Jeda sampai Hari')} ${paused}`;
+  if (paused > state.player.day) return `${tx('Paused until Day', 'Jeda sampai Hari')} ${paused}`;
   const pending = OFFERS.filter((x) => x.contract && offerStatus(state, x.id) === 'applied').length;
   if (o.contract && activeContracts(state).length + pending >= contractSlots(state)) return tx('Contracts full', 'Kontrak penuh');
   return null;
@@ -79,7 +79,7 @@ export function OfferSheet({ id, onClose, onMake }: { id: string; onClose: () =>
         [tx('To do', 'Syarat'), o.requirement], [tx('Fit', 'Kecocokan'), FIT[offerFit(state, o)]],
         [tx('Due', 'Tenggat'), due ? `${tx('Day', 'Hari')} ${due}` : o.contract ? tx(`Runs ${o.contract.days} days once accepted`, `Jalan ${o.contract.days} hari setelah diterima`) : tx(`${o.dueInDays} days after they accept`, `${o.dueInDays} hari setelah diterima`)],
       ]} />
-      {s === 'open' ? <Button disabled={!!why} sub={why ?? tx('They answer next Morning', 'Dijawab besok pagi')} onClick={() => { applyToOffer(id); onClose(); }}>{tx('Apply', 'Ajukan')}</Button>
+      {s === 'open' ? <Button disabled={!!why} sub={why ?? tx('They answer tomorrow morning', 'Dijawab besok pagi')} onClick={() => { applyToOffer(id); onClose(); }}>{tx('Apply', 'Ajukan')}</Button>
         : s === 'accepted' || s === 'active' ? <Button onClick={() => { onClose(); onMake(); }}>{tx('Make post', 'Bikin post')}</Button>
         : <Button variant="secondary" disabled>{STATUS[s]}</Button>}
     </Modal>,

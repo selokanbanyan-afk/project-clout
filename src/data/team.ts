@@ -16,7 +16,7 @@ export type TeamRole = 'Manager' | 'Moderator' | 'Editor';
 export const ROLES: { role: TeamRole; benefit: string }[] = [
   { role: 'Moderator', benefit: tx('Moderates every night, so your Night slot is free. More skill cools more Heat and wins over more haters.', 'Moderasi tiap malam, jadi slot Malam-mu bebas. Makin ahli, makin banyak Heat turun dan haters yang luluh.') },
   { role: 'Editor', benefit: tx('Makes every post better. More skill, better posts.', 'Bikin semua post lebih bagus. Makin ahli, makin bagus.') },
-  { role: 'Manager', benefit: tx('Tells you more about how a post will do, and gets you one more brand contract. Better managers predict more, know more trends and bring better pay.', 'Memberi tahu lebih banyak soal hasil post, dan menambah satu kontrak brand. Makin hebat, makin banyak yang bisa diperkirakan, makin banyak tren yang dia tahu, dan bayaran makin besar.') },
+  { role: 'Manager', benefit: tx('Tells you more about how a post will do, and gets you one more brand contract. Better managers predict more, know more trends and bring better pay.', 'Kasih tahu lebih banyak soal hasil post, plus satu kontrak brand lagi. Makin jago, perkiraannya makin lengkap, makin tahu tren, dan bayaranmu makin besar.') },
 ];
 
 /** A hired staff member. The wage is worked out from skill (game/team.ts). */
@@ -54,6 +54,6 @@ export const MOD_BOT_NAMES = ['ModBot 2000', 'Filtr-9', 'CommentCop v2', 'B.L.O.
 export const MOD_BOT_NOTES = [
   tx('Blocked its own developer', 'Memblokir pembuatnya sendiri'),
   tx('Thinks every emoji is spam', 'Mengira semua emoji itu spam'),
-  tx('Runs all night. Can\'t read', 'Jalan semalaman. Tidak bisa baca'),
+  tx('Runs all night. Can\'t read', 'Nyala semalaman. Nggak bisa baca'),
   tx('Learned manners from your comments', 'Belajar sopan santun dari kolom komentarmu'),
 ];

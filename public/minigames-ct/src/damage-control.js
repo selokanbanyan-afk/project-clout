@@ -21,7 +21,7 @@
   const hud = () => ART.keep('dc-hud', 288, 27, g => { const R = ART.r; R(g, '#1d1a33', 0, 0, 288, 24); R(g, '#2e2c4d', 0, 0, 288, 2); R(g, '#454569', 0, 22, 288, 1); R(g, K.INK, 0, 23, 288, 2); R(g, 'rgba(20,14,44,.3)', 0, 25, 288, 2); });
   K.game('damageControl', {
     id: 'damage', name: TX('Damage Control', 'Redam Masalah'), time: 40, cap: TX('Damage-control livestream', 'Livestream klarifikasi'), place: 'rooftop-evening',
-    how: TX('Mean comments are coming. Tap a face to clear every comment with that face. The more you clear at once, the more people you win back.', 'Komentar jahat berdatangan. Ketuk satu wajah untuk hapus semua komentar berwajah itu. Makin banyak sekaligus, makin banyak orang yang balik.'),
+    how: TX('Mean comments are coming. Tap a face to clear every comment with that face. The more you clear at once, the more people you win back.', 'Komentar jahat berdatangan. Ketuk satu wajah untuk hapus semua komentar berwajah itu. Makin banyak yang hilang sekaligus, makin banyak orang yang suka lagi sama kamu.'),
     tips: [TX('Wait for a few of the same face, then clear them together.', 'Tunggu sampai wajah yang sama terkumpul, lalu hapus sekaligus.'), TX('If a comment reaches you, you lose a heart.', 'Kalau komentarnya sampai ke kamu, hatimu berkurang satu.'), TX('Keyboard: 1, 2 and 3.', 'Keyboard: 1, 2, dan 3.')]
   }, s => {
     // NUMBERS: seconds for a comment to reach you, seconds between comments, points to win, points for 1, 2, 3… at once

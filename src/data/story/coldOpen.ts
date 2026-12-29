@@ -62,8 +62,8 @@ export const COLD_OPEN: StoryCardDef[] = [
       '{rival}, kreator lain di pesta itu, merekam dan mempostingnya. Paginya video itu sudah 40 juta views, dan komentar teratasnya *"WKWKWK tolol banget"*. Kamu dipecat, tidak dibayar, dan layar HP-mu retak.') },
   { id: 'overboard-7', backdrop: 'dark',
     text: tx(
-      'It\'s 3 a.m. and you\'re sitting on the dock, soaked, with nowhere to go. An old friend finds you: *"Wait, is that you? Come on, get up. I have a spare room above a bakery, and you can stay there."* It\'s Brian.',
-      'Jam 3 pagi, kamu duduk di dermaga, basah kuyup dan tidak punya tujuan. Seorang teman lama menemukanmu: *"Lho? Ini kamu? Ayo, bangun. Aku punya kamar kosong di atas toko roti, kamu bisa tinggal di sana."* Itu Brian.') },
+      'That same night, at 3 a.m., you\'re sitting on the dock, soaked, with nowhere to go. An old friend finds you: *"Wait, is that you? Come on, get up. I have a spare room above a bakery, and you can stay there."* It\'s Brian.',
+      'Malam itu juga, jam 3 pagi, kamu duduk di dermaga, basah kuyup dan tidak punya tujuan. Seorang teman lama menemukanmu: *"Lho? Ini kamu? Ayo, bangun. Aku punya kamar kosong di atas toko roti, kamu bisa tinggal di sana."* Itu Brian.') },
 ];
 
 /** After card 7: the title card, then the creator. */

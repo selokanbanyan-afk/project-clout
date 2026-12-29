@@ -195,7 +195,7 @@ export function contentLock(state: GameState, content: ContentDef): ContentLock 
   const requires = contentRequirements(state.player, content);
   if (!meetsRequirements(state.player, requires)) return { why: tx(`Unlocks at ${describeRequirements(requires)}`, `Terbuka di ${describeRequirements(requires)}`) };
   if (content.id === 'unboxing' && !Object.values(state.van.boxes).some((n) => n > 0)) return { why: tx('Needs a box from the Van', 'Butuh kotak dari Van'), fix: 'van' };
-  if (content.id === 'collab' && !(state.flaunt.collab && state.flaunt.collab.untilDay >= state.player.day)) return { why: tx('Needs a creator who said yes', 'Butuh kreator yang udah mau'), fix: 'creators' };
+  if (content.id === 'collab' && !(state.flaunt.collab && state.flaunt.collab.untilDay >= state.player.day)) return { why: tx('Needs a creator who said yes', 'Butuh kreator yang udah setuju'), fix: 'creators' };
   if (content.id === 'brand-deal' && !activeContracts(state).length) return { why: tx('Needs a brand contract', 'Butuh kontrak brand'), fix: 'offers' };
   if (content.id === 'gifted' && !acceptedOffers(state).length) return { why: tx('Needs a gift offer', 'Butuh tawaran hadiah'), fix: 'offers' };
   return null;
@@ -208,7 +208,7 @@ export function contentLock(state: GameState, content: ContentDef): ContentLock 
  */
 export function actionBlockedReason(state: GameState, actionId: string): string | null {
   const action = findAction(actionId);
-  if (!action) return tx('Unknown action', 'Kegiatan nggak dikenal');
+  if (!action) return tx('Unknown action', 'Aksi nggak dikenal');
   const ownNiche = (niche?: string) => !niche || niche === state.player.niche || niche === state.player.niche2;
   if (action.kind === 'content') {
     return contentLock(state, action.def)?.why ?? null;

@@ -67,7 +67,7 @@ export const TUTORIAL_STEPS: TutorialStep[] = [
     pointer: ['status.followers', 'status.cash'],
     lines: [],
     tips: [
-      { at: 'status.followers', text: tx('These are your followers: everyone who sees your posts. More followers open better jobs, places and deals.', 'Ini followers-mu: semua orang yang lihat post-mu. Makin banyak, makin bagus kerjaan, tempat, dan deal-nya.') },
+      { at: 'status.followers', text: tx('These are your followers: the people who see your posts. More followers open better jobs and deals.', 'Ini followers-mu: orang-orang yang lihat post-mu. Makin banyak, makin bagus kerjaan dan deal-nya.') },
       { at: 'status.cash', text: tx('This is your cash. Food and the bus cost a little every day, so don\'t let it run out.', 'Ini uangmu. Makan dan ongkos keluar sedikit tiap hari, jadi jangan sampai habis.') },
     ],
   },
@@ -102,7 +102,7 @@ export const TUTORIAL_STEPS: TutorialStep[] = [
   {
     id: 'd1.minigame', day: 1, title: tx('The mini-game', 'Mini-game'), done: 'result', pointer: ['nav.action', 'action.tab.content', 'action.content.photo', 'composer.create'],
     // Only seen after backing out of the mini-game: the way back in.
-    lines: [{ text: tx('Read the rule, then play. You can\'t fail, and playing well earns you more.', 'Baca aturannya, terus main. Kamu nggak bisa gagal, dan main bagus bikin hasilnya lebih banyak.') }],
+    lines: [{ text: tx('Read the rule, then play. You can\'t fail, and playing well earns you more.', 'Baca aturannya, terus main. Kamu nggak bisa gagal, dan makin bagus mainmu, makin banyak hasilnya.') }],
     tips: [
       { at: 'nav.action', text: tx('Open Action to go back to your photo.', 'Buka Action buat balik ke fotomu.') },
       { at: 'action.content.photo', text: tx('Tap Photo to continue.', 'Ketuk Foto buat lanjut.') },
@@ -132,7 +132,7 @@ export const TUTORIAL_STEPS: TutorialStep[] = [
     ],
     tips: [
       { at: 'nav.action', text: tx('Open Action to find a job.', 'Buka Action buat cari kerjaan.') },
-      { at: 'action.tab.jobs', text: tx('Open Jobs. A job pays you money for a slot.', 'Buka Kerja. Kerjaan ngasih kamu uang dengan memakai slot.') },
+      { at: 'action.tab.jobs', text: tx('Open Jobs. A job takes a slot and pays you money.', 'Buka Kerja. Kerja makan satu slot, dan kamu dibayar.') },
       { at: 'action.job.first', text: tx('Pick this one. You don\'t need any experience for it.', 'Pilih yang ini. Nggak perlu pengalaman.') },
       { at: 'action.job.go', text: tx('Manual lets you play a mini-game for more pay. Automatic is quicker but pays less.', 'Manual artinya kamu main mini-game dan dibayar lebih. Otomatis lebih cepat, tapi bayarannya lebih kecil.') },
     ],
@@ -184,7 +184,7 @@ export const TUTORIAL_STEPS: TutorialStep[] = [
     tips: [
       { at: 'studio.character', text: tx('Tap your character to change clothes.', 'Ketuk karaktermu buat ganti baju.') },
       { at: 'style.gift.slot', text: tx('Your gift is in this section. Open it.', 'Hadiahmu ada di bagian ini. Buka.') },
-      { at: 'style.gift', text: tx('Tap it to put it on.', 'Ketuk buat memakainya.') },
+      { at: 'style.gift', text: tx('Tap it to put it on.', 'Ketuk buat pakai.') },
       { at: 'style.wardrobe', text: tx('All the clothes you own are here. You can buy more in the shops.', 'Semua baju yang kamu punya ada di sini. Kalau mau nambah, beli di toko.') },
     ],
   },
@@ -213,7 +213,7 @@ export const TUTORIAL_STEPS: TutorialStep[] = [
   {
     id: 'd4.follow', day: 4, title: tx('Following people', 'Follow orang'), done: 'follow2', pointer: ['nav.flaunt', 'flaunt.tab.discover', 'flaunt.follow'],
     lines: [
-      { text: tx('You also need other creators on Flaunt, so let\'s follow a few.', 'Kamu juga butuh kreator lain di Flaunt, jadi ayo follow beberapa.') },
+      { text: tx('Flaunt is no fun on your own, so let\'s follow a few people.', 'Main Flaunt sendirian nggak seru, jadi ayo follow beberapa orang.') },
       { text: tx('Follow two creators. If they follow you back, you\'re mutuals, and mutuals like each other\'s posts.', 'Follow dua kreator. Kalau mereka follow balik, kalian jadi mutual, dan mutual saling nge-like post.') },
     ],
     tips: [
@@ -247,7 +247,7 @@ export const TUTORIAL_STEPS: TutorialStep[] = [
       { at: 'action.hangout.booked', text: tx('Pick me. Today\'s plan is with me.', 'Pilih aku. Hari ini janjiannya sama aku.') },
       { at: 'action.hangout.spot', text: tx('Pick the park, because that\'s where we agreed to meet.', 'Pilih taman, karena kita janjiannya di sana.') },
     ],
-    after: [{ text: tx('That was fun. Your Burnout went down and we got closer.', 'Tadi seru. Burnout-mu turun dan kita jadi makin dekat.'), face: 'happy' }],
+    after: [{ text: tx('That was fun! Your Burnout went down and we got closer. The ducks got my pastry.', 'Tadi seru! Burnout-mu turun dan kita makin dekat. Kueku malah dimakan bebek.'), face: 'happy' }],
   },
   {
     id: 'd5.notBooked', day: 5, title: tx('Hanging out', 'Nongkrong'), done: 'open:hangouts', pointer: ['nav.action', 'action.tab.hangouts'],

@@ -77,7 +77,7 @@ export function managerTrends(m: Pick<StaffMember, 'tier' | 'skill'> | undefined
 export const trendsSeen = (state: GameState): number => managerTrends(staffInRole(state, 'Manager'));
 
 const PART_WORDS: Record<EstimatePart, string> = {
-  likes: tx('likes', 'like'), fans: 'fans', money: tx('money', 'uang'), haters: 'haters', views: tx('views', 'tayangan'), heat: 'Heat', viral: tx('chance to go viral', 'peluang viral'), why: tx('the reasons', 'alasannya'),
+  likes: tx('likes', 'likes'), fans: 'fans', money: tx('money', 'uang'), haters: 'haters', views: tx('views', 'views'), heat: 'Heat', viral: tx('chance to go viral', 'peluang viral'), why: tx('the reasons', 'alasannya'),
 };
 /** "Predicts likes, fans and money. Knows 2 trends." */
 export function managerKnows(m: Pick<StaffMember, 'tier' | 'skill'>): string {

@@ -51,7 +51,7 @@ export function ElectronicStore({ onBack }: { onBack: () => void }) {
           {!roomy && <div className="cs-row cs-sm"><Icon name="lock" size={16} />{tx(`You need the ${HOMES[STUDIO_SET_MIN_HOME_TIER - 1]?.name} or bigger to put up a set`, `Butuh ${HOMES[STUDIO_SET_MIN_HOME_TIER - 1]?.name} atau lebih besar untuk pasang set`)}</div>}
           <div className="cs-row cs-actions">
             {ownsSet(set.id)
-              ? <Gel onClick={() => putUpStudioSet(up ? null : set.id)} disabled={!roomy}>{up ? tx('Take down', 'Turunkan') : tx('Put up', 'Pasang')}</Gel>
+              ? <Gel onClick={() => putUpStudioSet(up ? null : set.id)} disabled={!roomy}>{up ? tx('Take down', 'Lepas') : tx('Put up', 'Pasang')}</Gel>
               : <Gel onClick={() => buyStudioSet(set.id)} disabled={price(set.price) > state.player.money} price={price(set.price)}>{tx('Buy set', 'Beli set')}</Gel>}
           </div>
         </div>
@@ -82,7 +82,7 @@ export function ElectronicStore({ onBack }: { onBack: () => void }) {
           </div>
           <div className="cs-row cs-actions">
             {next ? <Gel onClick={() => buyEquipment(line.id)} disabled={price(t.price) > state.player.money} price={price(t.price)}>{tx(`Upgrade ${line.name.toLowerCase()}`, `Tingkatkan ${line.name.toLowerCase()}`)}</Gel>
-              : <Gel onClick={() => undefined} disabled>{pick.tier === have ? tx('In use', 'Dipakai') : pick.tier < have ? tx('You have better', 'Punyamu lebih bagus') : tx(`Buy the ${line.tiers[have + 1].name} first`, `Beli ${line.tiers[have + 1].name} dulu`)}</Gel>}
+              : <Gel onClick={() => undefined} disabled>{pick.tier === have ? tx('In use', 'Dipakai') : pick.tier < have ? tx('You own a better one', 'Punyamu lebih bagus') : tx(`Buy the ${line.tiers[have + 1].name} first`, `Beli ${line.tiers[have + 1].name} dulu`)}</Gel>}
           </div>
         </div>
       </>
@@ -91,7 +91,7 @@ export function ElectronicStore({ onBack }: { onBack: () => void }) {
 
   return (
     <>
-      <ShopHeader title={tx('Equipment Store', 'Toko peralatan')} onBack={onBack}>
+      <ShopHeader title={tx('Equipment store', 'Toko peralatan')} onBack={onBack}>
         <SaleNote store="equipment" />
         <Glass icon="home">{tx(`Studio in ${home.name}`, `Studio di ${home.name}`)}</Glass>
       </ShopHeader>
@@ -106,7 +106,7 @@ export function ElectronicStore({ onBack }: { onBack: () => void }) {
                 {l.tiers.map((q, i) => {
                   const have = gear[l.id], sel = !('set' in pick) && pick.line === l.id && pick.tier === i;
                   return (
-                    <button key={i} type="button" className={`cs-it ${sel ? 'cs-sel' : ''} ${i <= have ? 'cs-own' : ''} ${i === have && !sel ? 'cs-use' : ''}`} aria-pressed={sel} onClick={() => { setPick({ line: l.id, tier: i }); setBrowsing(false); }} title={`${q.name} · upkeep $${q.upkeep.toLocaleString('en-US')}/day`}>
+                    <button key={i} type="button" className={`cs-it ${sel ? 'cs-sel' : ''} ${i <= have ? 'cs-own' : ''} ${i === have && !sel ? 'cs-use' : ''}`} aria-pressed={sel} onClick={() => { setPick({ line: l.id, tier: i }); setBrowsing(false); }} title={`${q.name} · ${tx('upkeep', 'biaya rawat')} $${q.upkeep.toLocaleString('en-US')}/${tx('day', 'hari')}`}>
                       <div className={`cs-pic cs-q${i > 6 ? 4 : i > 5 ? 3 : i > 3 ? 2 : 1}`} style={{ ['--pic' as string]: '56px', opacity: i < have ? 0.55 : 1 }}><ShopPic path={gearPic(l.id, i)} w={80} h={50} /></div>
                       <div className="cs-nm">{q.name}</div>
                       <div className="cs-ft">

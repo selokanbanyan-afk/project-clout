@@ -50,7 +50,7 @@ export function ProfilePanel({ onOpen }: PanelProps) {
   const money: [string, string][] = [
     [tx('Per slot used', 'Per slot'), formatMoney(livingCostPerSlot(state))],
     [tx('Per night', 'Per malam'), formatMoney(getDailyFixedCosts(state))],
-    [tx('Household tax', 'Pajak rumah tangga'), `${formatMoney(getHouseholdTax(state))}${tx('/night', '/malam')}`],
+    [tx('Household tax', 'Pajak rumah'), `${formatMoney(getHouseholdTax(state))}${tx('/day', '/hari')}`],
     [tx('Per week', 'Per minggu'), formatMoney(getWeeklyCosts(state))],
   ];
 
@@ -82,7 +82,7 @@ export function ProfilePanel({ onOpen }: PanelProps) {
         </Button>
         {DEV_TOOLS && <Button variant="secondary" onClick={() => askRestartDemo(() => onOpen(null))} title="Maya, Day 6">Restart demo</Button>}
         {/* v0.9: through the character creator, like the title's New Game (it used to skip it, so everyone got the default body). */}
-        <Button variant="secondary" onClick={() => confirmNewGame(() => enterGame('new', () => { setAsideGame(); onOpen(null); }))} title={tx('Day 1', 'Hari 1')}>{tx('New creator', 'Kreator baru')}</Button>
+        <Button variant="secondary" onClick={() => confirmNewGame(() => enterGame('new', () => { setAsideGame(); onOpen(null); }))} title={tx('Day 1', 'Hari 1')}>{tx('New game', 'Game baru')}</Button>
       </div>
     </>
   );

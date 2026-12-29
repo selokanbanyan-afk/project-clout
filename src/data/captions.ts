@@ -23,8 +23,8 @@ export const CAPTIONS: Record<LocationId, CaptionSet> = {
   home: [
     [
       { text: tx('slow morning. no notes ☕', 'pagi santai, nggak mau diganggu ☕'), when: ['Morning'] },
-      { text: tx('made the bed AND breakfast. who am i', 'beresin kasur DAN bikin sarapan. siapa gue ini'), when: ['Morning'] },
-      tx('slow day. no notes', 'hari santai, nggak mau diganggu'),
+      { text: tx('made the bed AND breakfast. who am i', 'beresin kasur DAN bikin sarapan. tumben banget gue'), when: ['Morning'] },
+      tx('did nothing today. did it well', 'hari ini nggak ngapa-ngapain. sukses besar'),
       tx('homebody and proud 🏡', 'anak rumahan garis keras 🏡'),
     ],
     [
@@ -59,18 +59,18 @@ export const CAPTIONS: Record<LocationId, CaptionSet> = {
     tx('they built this as my backdrop tbh', 'ini dibangun buat jadi background gue sih'),
   ],
   'city-park': [
-    [{ text: tx('golden hour and grateful ☀️', 'golden hour, bersyukur dulu ☀️'), when: ['Evening'] }, tx('fresh air and grateful 🌳', 'udara seger, bersyukur dulu 🌳')],
+    [{ text: tx('golden hour and grateful ☀️', 'golden hour, bersyukur dulu ☀️'), when: ['Evening'] }, tx('met every cat in this park 🌳', 'udah kenalan sama semua kucing di taman ini 🌳')],
     [{ text: tx('one more lap before dark', 'satu putaran lagi sebelum gelap'), when: ['Afternoon', 'Evening'] }, tx('one more lap', 'satu putaran lagi')],
     [{ text: tx('the sun is just trying to look at me', 'mataharinya cuma mau ikut liat gue'), when: ['Morning', 'Afternoon'] }, tx('even the trees are looking at me', 'pohonnya aja ngeliatin gue')],
   ],
   'public-park': [
     [{ text: tx('picnic with the besties 🧺', 'piknik bareng bestie 🧺'), when: ['Morning', 'Afternoon', 'Evening'] }, tx('at the park with the besties 🌳', 'di taman bareng bestie 🌳')],
-    [{ text: tx('park day 🌳', 'sehari di taman 🌳'), when: ['Morning', 'Afternoon'] }, tx('at the park 🌳', 'di taman 🌳')],
+    [{ text: tx('park day 🌳', 'sehari di taman 🌳'), when: ['Morning', 'Afternoon'] }, tx('found the good bench 🌳', 'dapet bangku yang paling enak 🌳')],
     tx('this bench has never looked better', 'bangku ini belum pernah sekeren ini'),
   ],
   garden: [
     tx('watering the flowers and myself 🌸', 'nyiram bunga, sekalian minum 🌸'),
-    tx('garden era 🌸', 'lagi masa berkebun 🌸'),
+    tx('garden era 🌸', 'era berkebun gue dimulai 🌸'),
     tx('the roses asked for my skincare 🌹', 'mawarnya nanya skincare gue apa 🌹'),
   ],
   beach: [
@@ -79,12 +79,12 @@ export const CAPTIONS: Record<LocationId, CaptionSet> = {
     tx('the tide came in just to see this', 'ombaknya naik cuma mau liat gue'),
   ],
   waterfront: [
-    [{ text: tx('quiet evening by the water 🌅', 'sore yang tenang di pinggir air 🌅'), when: ['Evening'] }, tx('quiet time by the water 🌊', 'waktu tenang di pinggir air 🌊')],
+    [{ text: tx('quiet evening by the water 🌅', 'sore yang tenang di pinggir air 🌅'), when: ['Evening'] }, tx('phone on silent, water on loud 🌊', 'HP di-silent, suara airnya yang kenceng 🌊')],
     tx('could stay here for hours', 'betah di sini berjam-jam'),
     tx('move, water. you\'re in my shot', 'air, minggir. lo masuk frame gue'),
   ],
   camping: [
-    [{ text: tx('marshmallows and stars ⛺', 'marshmallow dan bintang ⛺'), when: ['Night'] }, tx('marshmallows and fresh air ⛺', 'marshmallow dan udara seger ⛺')],
+    [{ text: tx('marshmallows and stars ⛺', 'marshmallow dan bintang ⛺'), when: ['Night'] }, tx('burned the marshmallow, ate it anyway ⛺', 'marshmallow-nya gosong, tetep dimakan ⛺')],
     tx('off grid (for one day) ⛺', 'ngilang dari sinyal (sehari doang) ⛺'),
     tx('no shower, no wifi, still hot', 'nggak mandi, nggak ada wifi, tetep cakep'),
   ],
@@ -94,8 +94,8 @@ export const CAPTIONS: Record<LocationId, CaptionSet> = {
     tx('the mannequins took notes', 'manekinnya nyatet gaya gue'),
   ],
   'cafe-terrace': [
-    [{ text: tx('sun and a good book ☕', 'matahari sama buku bagus ☕'), when: ['Morning', 'Afternoon'] }, tx('a good book outside ☕', 'baca buku bagus di luar ☕')],
-    tx('coffee outside ☕', 'ngopi di luar ☕'),
+    [{ text: tx('sun and a good book ☕', 'kopi, matahari, buku bagus ☕'), when: ['Morning', 'Afternoon'] }, tx('three pages in and i ordered cake ☕', 'baru tiga halaman udah pesen kue ☕')],
+    tx('sat outside so people can see i have plans ☕', 'duduk di luar biar keliatan punya acara ☕'),
     tx('iced coffee, colder replies 🧊', 'es kopi, balesan chat lebih dingin 🧊'),
   ],
   'night-market': [
@@ -110,7 +110,7 @@ export const CAPTIONS: Record<LocationId, CaptionSet> = {
   ],
   rooftop: [
     tx('grateful for this view 🏙️', 'bersyukur bisa liat ini 🏙️'),
-    tx('above it all 🏙️', 'di atas segalanya 🏙️'),
+    tx('above it all 🏙️', 'lagi di atas angin 🏙️'),
     tx('looking down on all of you, lovingly 🏙️', 'mantau kalian dari atas, penuh kasih 🏙️'),
   ],
   'shopping-mall': [
@@ -129,14 +129,14 @@ export const CAPTIONS: Record<LocationId, CaptionSet> = {
     tx('the barista spelled my name right. they\'re in love', 'baristanya nulis nama gue bener. fix naksir'),
   ],
   restaurant: [
-    [{ text: tx('family dinner, full hearts 🍝', 'makan malam keluarga, hati kenyang 🍝'), when: ['Evening', 'Night'] }, tx('a meal with family, full hearts 🍝', 'makan bareng keluarga, hati kenyang 🍝')],
-    [{ text: tx('dinner is served 🍝', 'makan malam dulu 🍝'), when: ['Evening', 'Night'] }, tx('food is served 🍝', 'makanannya datang 🍝')],
+    [{ text: tx('family dinner, full hearts 🍝', 'makan malam keluarga, hati kenyang 🍝'), when: ['Evening', 'Night'] }, tx('family table, everyone talking at once 🍝', 'makan sekeluarga, semua ngomong barengan 🍝')],
+    [{ text: tx('dinner is served 🍝', 'makan malam dulu 🍝'), when: ['Evening', 'Night'] }, tx('got the picture, now nobody talk to me 🍝', 'udah difoto, sekarang jangan ajak ngomong 🍝')],
     tx('dressed better than the menu', 'lebih rapi dari buku menunya'),
   ],
   library: [
-    [{ text: tx('quiet afternoon, new favorite book 📚', 'siang yang tenang, nemu buku favorit baru 📚'), when: ['Afternoon'] }, tx('quiet hour, new favorite book 📚', 'suasana tenang, nemu buku favorit baru 📚')],
+    [{ text: tx('quiet afternoon, new favorite book 📚', 'siang yang tenang, nemu buku favorit baru 📚'), when: ['Afternoon'] }, tx('found a book older than me and i like it 📚', 'nemu buku yang lebih tua dari gue, dan seru 📚')],
     tx('shh, studying 📚', 'ssst, lagi belajar 📚'),
-    tx('got shushed for being this loud silently', 'diem aja gue ditegur saking hebohnya'),
+    tx('got shushed for my outfit. i wasn\'t even talking', 'diem aja gue ditegur saking hebohnya'),
   ],
   museum: [
     tx('art makes me so happy 🖼️', 'liat karya seni tuh bikin seneng 🖼️'),
@@ -146,7 +146,7 @@ export const CAPTIONS: Record<LocationId, CaptionSet> = {
   gym: [
     tx('proud of today ngl 💪', 'hari ini bangga sama diri sendiri 💪'),
     tx('leg day. the stairs home are my enemy', 'leg day. tangga rumah jadi musuh'),
-    tx('came for the gains, stayed for the mirrors', 'niat latihan, betah gara-gara kaca'),
+    tx('one set, nine mirror selfies', 'satu set latihan, sembilan mirror selfie'),
   ],
   office: [
     tx('i really do love my team 💼', 'sayang banget sama tim gue 💼'),
@@ -160,7 +160,7 @@ export const CAPTIONS: Record<LocationId, CaptionSet> = {
   ],
   'hotel-lobby': [
     tx('a little treat for working hard ✨', 'self reward abis kerja keras ✨'),
-    tx('checked in ✨', 'udah check-in ✨'),
+    tx('sitting in the lobby like i have a meeting ✨', 'duduk di lobi kayak lagi nunggu klien ✨'),
     tx('not a guest here but nobody asked', 'bukan tamu sini, tapi nggak ada yang nanya'),
   ],
   cinema: [
@@ -180,7 +180,7 @@ export const CAPTIONS: Record<LocationId, CaptionSet> = {
   ],
   'electronics-store': [
     tx('saving up for this one 🎧', 'lagi nabung buat yang ini 🎧'),
-    tx('new gear who dis', 'gear baru, siapa ya'),
+    tx('read every spec sheet. understood two words', 'udah baca semua spek. yang ngerti dua kata'),
     tx('i pressed every button in here', 'semua tombol di sini udah gue pencet'),
   ],
   bakery: [

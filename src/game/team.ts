@@ -121,11 +121,11 @@ export function staffTonight(day: GameState['day']): GameState['day'] {
 /** Hire a candidate: pays the fee; one person per role (let the current one go first). */
 export function hireStaff(state: GameState, candidate: StaffMember): GameState {
   if (state.owned.team.some((m) => m.id === candidate.id)) return state;
-  if (candidate.tier > openStaffTier(state.player)) return { ...state, toast: tx('You need a higher follower tier to hire them.', 'Tier followers-mu belum cukup buat rekrut mereka.') };
+  if (candidate.tier > openStaffTier(state.player)) return { ...state, toast: tx('You need a higher follower tier to hire them.', 'Tier followers-mu belum cukup buat rekrut dia.') };
   if (candidate.tier < ROLE_MIN_STAFF_TIER[candidate.role]) return state;
   if (staffInRole(state, candidate.role)) return { ...state, toast: tx(`You already have a ${candidate.role.toLowerCase()}. Let them go first.`, `Kamu udah punya ${term(candidate.role).toLowerCase()}. Berhentikan dulu yang sekarang.`) };
   const fee = hiringFee(candidate);
-  if (state.player.money < fee) return { ...state, toast: tx('Not enough money for the hiring fee.', 'Uangnya kurang buat biaya rekrut.') };
+  if (state.player.money < fee) return { ...state, toast: tx('Not enough money for the hiring fee.', 'Uangnya belum cukup buat biaya rekrut.') };
   const member = { ...candidate, hiredDay: state.player.day };
   return {
     ...state,

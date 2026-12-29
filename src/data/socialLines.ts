@@ -13,8 +13,8 @@ export const NEXT_LEVEL: Record<BondLevel, string> = {
   Disliked: tx('Stranger at −4, Enemy at −30. Another clash could push it there.', 'Orang Asing di −4, Musuh di −30. Satu ribut lagi bisa sampai ke sana.'),
   Stranger: tx('Acquainted at +5. Like their posts on different days.', 'Kenal di +5. Like post mereka di hari yang berbeda.'),
   Acquainted: tx('Friend at +15, and friends do you favors. Do a collab, finish a request, or take their side.', 'Teman di +15, dan teman suka bantu kamu. Collab bareng, penuhi permintaannya, atau bela mereka.'),
-  Friend: tx('Close friend at +30, and their favors come back sooner. They\'ll usually say yes to collabs while your Heat is below Danger.', 'Teman Dekat di +30, dan bantuannya lebih cepat ada lagi. Biasanya mau diajak collab selama Heat-mu di bawah Bahaya.'),
-  'Close friend': tx('This is as close as it gets. Their favors come back sooner.', 'Ini udah paling dekat. Bantuannya lebih cepat ada lagi.'),
+  Friend: tx('Close friend at +30, and their favors come back sooner. They\'ll usually say yes to collabs while your Heat is below Danger.', 'Teman Dekat di +30, dan kamu bisa minta tolong lebih sering. Biasanya mau diajak collab selama Heat-mu belum Danger.'),
+  'Close friend': tx('This is as close as it gets. Their favors come back sooner.', 'Ini udah paling dekat. Kamu bisa minta tolong lebih sering.'),
 };
 
 /** One line per stance. */
