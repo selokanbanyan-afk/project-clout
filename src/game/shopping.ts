@@ -88,7 +88,7 @@ export function buyStudioSetState(state: GameState, id: string): GameState {
   const sets = [...(paid.owned.sets ?? []), id];
   const roomy = findHome(paid.owned.homeId).tier >= STUDIO_SET_MIN_HOME_TIER;
   const owned = { ...paid.owned, sets, setUp: roomy && !paid.owned.setUp ? id : paid.owned.setUp ?? null };
-  return withToast({ ...paid, owned }, roomy ? tx(`${set.name} bought. Put it up or swap it at the Equipment store.`, `${set.name} terbeli. Pasang atau tukar di Toko peralatan.`) : tx(`${set.name} bought. You need a bigger home to put it up.`, `${set.name} terbeli. Butuh rumah yang lebih besar untuk memasangnya.`));
+  return withToast({ ...paid, owned }, roomy ? tx(`${set.name} bought. Put it up or swap it at the Equipment store.`, `${set.name} sudah dibeli. Pasang atau tukar di Toko peralatan.`) : tx(`${set.name} bought. You need a bigger home to put it up.`, `${set.name} sudah dibeli. Butuh rumah yang lebih besar untuk memasangnya.`));
 }
 
 export function buyStudioSet(id: string): void {
@@ -97,7 +97,7 @@ export function buyStudioSet(id: string): void {
 
 /** Whether the twins are selling right now (only at night, VAN_OPEN_SLOTS). */
 export const vanOpen = (state: GameState): boolean => VAN_OPEN_SLOTS.includes(state.day.slotIndex);
-const SHUT = tx('The van is shut until tonight.', 'Van-nya tutup sampai nanti malam.');
+const SHUT = tx('The van is shut until tonight.', 'Van tutup sampai nanti malam.');
 
 export function buyBox(tierId: string): void {
   updateState((state) => {
@@ -235,12 +235,12 @@ export function swapForFind(id: string): void {
     // The twins make swaps themselves, so they wait for the night too.
     if (!vanOpen(state)) return withToast(state, SHUT);
     const cost = VAN_SWAP_COST[item.rarity];
-    if (state.van.tokens < cost) return withToast(state, tx('Not enough tokens.', 'Token-nya belum cukup.'));
+    if (state.van.tokens < cost) return withToast(state, tx('Not enough tokens.', 'Token-mu belum cukup.'));
     const owned = vanOwned(state);
     const got = item.group === 'pet' ? rollPet(item, owned.pets) : { pet: null, duplicate: owned.ids.includes(item.id), newSkin: false };
     if (got.duplicate) return withToast(state, tx('You already have every skin of this pet.', 'Semua skin peliharaan ini sudah kamu punya.'));
     const paid = { ...state, van: { ...state.van, tokens: state.van.tokens - cost } };
-    return withToast(grantFind(paid, { item, rarity: item.rarity, ...got, tokens: 0, counter: { sinceEpic: 0, sinceLegendary: 0 } }, 'Collection'), tx(`${itemName(item.name)} is yours.`, `${itemName(item.name)} jadi milikmu.`));
+    return withToast(grantFind(paid, { item, rarity: item.rarity, ...got, tokens: 0, counter: { sinceEpic: 0, sinceLegendary: 0 } }, 'Collection'), tx(`${itemName(item.name)} is yours.`, `${itemName(item.name)} sekarang milikmu.`));
   });
 }
 

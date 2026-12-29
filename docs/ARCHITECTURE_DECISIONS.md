@@ -1087,3 +1087,12 @@ Status values: **Accepted** (team agreed), **Proposed** (awaiting team agreement
 - **Brian has his own lines** (`OWN_VOICE`): he borrowed the Hype voice, which says *gue*, although he says *aku* everywhere else.
 - **Left out:** the old wireframe mini-games, which nobody plays, and words painted into pictures.
 - **Not checked:** by native Indonesian readers. The scores come from AI readers.
+
+## ADR-108: Two references for the words: BitLife and Genshin Impact (v0.9)
+- **Status:** Accepted (Dec 29, 2026). The lead found the English still a bit off and named BitLife; for Indonesian they named Genshin Impact's Indonesian version.
+- **How:** real texts of both games (fan wikis) were compared with ours. Two writers each rewrote 36 events, and two readers who didn't know which version was which scored them: 28 of 36 cards went to version A in one reading, 18 of 36 in the other; the old text won one card. The rules of version A are now "Event cards" in `docs/WRITING_GUIDE.md`.
+- **English:** all event texts follow those rules. Tutorial, guide, goals and mini-games keep their plain explanations, because clear instructions matter more there.
+- **Indonesian:** everything outside Flaunt is neat and warm (*tidak, sudah, saja*), with *aku / kamu*. This replaces the *nggak* rule of ADR-107.
+- **Some people say *gue / lo*** (lead, Dec 29): the chaotic, the cocky and the blunt (`SAYS_GUE`, which replaces `SAYS_AKU`); everyone else says *aku / kamu*, on Flaunt too. **Rejected:** everybody *gue / lo* on Flaunt, and one person talking differently online and face to face.
+- **Only the style is borrowed.** No line of either game is in ours.
+- **Not checked:** by native readers. The readers were AI.

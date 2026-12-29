@@ -339,7 +339,7 @@ function Reveal({ box, phase, onClose, onAgain, canAgain }: { box: string; phase
   const it = f.id ? VAN_POOL.items.find((x) => x.id === f.id) : undefined;
   const pet = f.pet;
   const where = f.duplicate ? tx(`You already have this one, so you get ${f.tokens} tokens`, `Yang ini sudah punya, jadi kamu dapat ${f.tokens} token`)
-    : pet ? (f.newSkin ? tx('New skin! Put it on in the Pets tab', 'Skin baru! Pakaikan di tab Peliharaan') : tx('New pet! It lives with you now', 'Peliharaan baru! Sekarang tinggal bareng kamu'))
+    : pet ? (f.newSkin ? tx('New skin! Put it on in the Pets tab', 'Skin baru! Pakaikan di tab Peliharaan') : tx('New pet! It lives with you now', 'Peliharaan baru! Sekarang tinggal bersamamu'))
       : it?.group === 'acc' ? tx('New! Put it on a pet in the Pets tab', 'Baru! Pakaikan ke peliharaan di tab Peliharaan')
         : it?.group === 'furn' ? tx('New! It\'s in your storage', 'Baru! Ada di gudangmu') : tx('New! It\'s in your wardrobe', 'Baru! Ada di lemarimu');
   const skin = pet ? (pet.shiny ? it?.shinies?.find((s) => s.id === pet.shiny)?.name : it?.skins?.find((s) => s.id === pet.coat)?.name) : undefined;

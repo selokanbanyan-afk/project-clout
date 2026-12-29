@@ -22,9 +22,9 @@ export const LEANS: Record<LeanId, { name: string; icon: IconName; bad?: boolean
   hangout: { name: tx('Says yes to hangouts', 'Mau diajak nongkrong'), icon: 'duo' },
   collab: { name: tx('Says yes to collabs', 'Mau diajak collab'), icon: 'camera' },
   follow: { name: tx('Follows back', 'Follow balik'), icon: 'follow' },
-  like: { name: tx('Likes your posts', 'Nge-like post-mu'), icon: 'heart' },
-  invite: { name: tx('Invites you out', 'Ngajak kamu keluar'), icon: 'mail' },
-  spark: { name: tx('Falls for you', 'Naksir kamu'), icon: 'sweet' },
+  like: { name: tx('Likes your posts', 'Menyukai post-mu'), icon: 'heart' },
+  invite: { name: tx('Invites you out', 'Mengajakmu keluar'), icon: 'mail' },
+  spark: { name: tx('Falls for you', 'Jatuh cinta'), icon: 'sweet' },
   leave: { name: tx('Unfollows over drama', 'Unfollow kalau ada drama'), icon: 'close', bad: true },
 };
 
@@ -32,22 +32,24 @@ export type PersonalityId = 'Hype' | 'Proud' | 'Chaotic' | 'Gentle' | 'Blunt' | 
 export type Personality = { icon: IconName; line: string; loves: Reaction; hates: Reaction; leans: Record<LeanId, number> };
 
 export const PERSONALITIES: Record<PersonalityId, Personality> = {
-  Hype: { icon: 'star', line: tx('Often says yes to plans and invites you out. You get closer when you join in, less close when you argue.', 'Sering mau diajak dan sering ngajak kamu. Makin dekat kalau kamu ikutan, menjauh kalau kamu debat.'), loves: 'join', hates: 'argue', leans: { hangout: 1.6, collab: 1.2, follow: 1.2, like: 1.2, invite: 1.5, spark: 1, leave: 0.8 } },
-  Proud: { icon: 'trophy', line: tx('Harder to win over, and quicker to unfollow over drama. You get closer when you cheer them on, less close when you laugh.', 'Susah didekati, dan lebih cepat unfollow kalau ada drama. Makin dekat kalau kamu semangati, menjauh kalau kamu ketawa.'), loves: 'cheer', hates: 'laugh', leans: { hangout: 0.7, collab: 0.7, follow: 0.7, like: 0.7, invite: 0.7, spark: 0.8, leave: 1.5 } },
-  Chaotic: { icon: 'laugh', line: tx('Often says yes to collabs and rarely unfollows over drama. You get closer when you laugh, less close when you only listen.', 'Sering mau diajak collab dan jarang unfollow karena drama. Makin dekat kalau kamu ketawa, menjauh kalau kamu cuma dengerin.'), loves: 'laugh', hates: 'listen', leans: { hangout: 1.1, collab: 1.4, follow: 1.2, like: 0.8, invite: 1.3, spark: 1.2, leave: 0.6 } },
-  Gentle: { icon: 'chill', line: tx('Often likes your posts, but may unfollow over drama. You get closer when you listen, less close when you tease.', 'Sering nge-like post-mu, tapi bisa unfollow kalau ada drama. Makin dekat kalau kamu dengerin, menjauh kalau kamu godain.'), loves: 'listen', hates: 'tease', leans: { hangout: 1.2, collab: 0.9, follow: 1.1, like: 1.4, invite: 1, spark: 1.1, leave: 1.2 } },
-  Blunt: { icon: 'comment', line: tx('Rarely likes your posts and is quicker to unfollow over drama. You get closer when you argue, less close when you cheer.', 'Jarang nge-like post-mu dan lebih cepat unfollow kalau ada drama. Makin dekat kalau kamu debat, menjauh kalau kamu semangati.'), loves: 'argue', hates: 'cheer', leans: { hangout: 0.8, collab: 1.2, follow: 0.8, like: 0.5, invite: 0.9, spark: 0.8, leave: 1.4 } },
-  Cocky: { icon: 'spicy', line: tx('Rarely follows back. You get closer when you tease them, less close when you join in.', 'Jarang follow balik. Makin dekat kalau kamu godain, menjauh kalau kamu ikutan.'), loves: 'tease', hates: 'join', leans: { hangout: 0.9, collab: 1, follow: 0.6, like: 0.9, invite: 1, spark: 1.4, leave: 1.1 } },
-  Shy: { icon: 'night', line: tx('Often follows back and likes your posts, but rarely invites you out. You get closer when you join in, less close when you tease.', 'Sering follow balik dan nge-like post-mu, tapi jarang ngajak keluar. Makin dekat kalau kamu ikutan, menjauh kalau kamu godain.'), loves: 'join', hates: 'tease', leans: { hangout: 0.8, collab: 0.7, follow: 1.4, like: 1.6, invite: 0.5, spark: 0.8, leave: 0.8 } },
-  Steady: { icon: 'bond', line: tx('Rarely unfollows you over drama. You get closer when you listen, less close when you laugh.', 'Jarang unfollow karena drama. Makin dekat kalau kamu dengerin, menjauh kalau kamu ketawa.'), loves: 'listen', hates: 'laugh', leans: { hangout: 1.1, collab: 1.1, follow: 0.9, like: 1, invite: 0.9, spark: 1, leave: 0.5 } },
+  Hype: { icon: 'star', line: tx('Often says yes to plans and invites you out. You get closer when you join in, less close when you argue.', 'Sering mau diajak dan sering mengajakmu. Makin dekat kalau kamu ikut serta, menjauh kalau kamu mendebat.'), loves: 'join', hates: 'argue', leans: { hangout: 1.6, collab: 1.2, follow: 1.2, like: 1.2, invite: 1.5, spark: 1, leave: 0.8 } },
+  Proud: { icon: 'trophy', line: tx('Harder to win over, and quicker to unfollow over drama. You get closer when you cheer them on, less close when you laugh.', 'Sulit didekati, dan lebih cepat unfollow kalau ada drama. Makin dekat kalau kamu menyemangati, menjauh kalau kamu tertawa.'), loves: 'cheer', hates: 'laugh', leans: { hangout: 0.7, collab: 0.7, follow: 0.7, like: 0.7, invite: 0.7, spark: 0.8, leave: 1.5 } },
+  Chaotic: { icon: 'laugh', line: tx('Often says yes to collabs and rarely unfollows over drama. You get closer when you laugh, less close when you only listen.', 'Sering mau diajak collab dan jarang unfollow karena drama. Makin dekat kalau kamu tertawa, menjauh kalau kamu hanya mendengarkan.'), loves: 'laugh', hates: 'listen', leans: { hangout: 1.1, collab: 1.4, follow: 1.2, like: 0.8, invite: 1.3, spark: 1.2, leave: 0.6 } },
+  Gentle: { icon: 'chill', line: tx('Often likes your posts, but may unfollow over drama. You get closer when you listen, less close when you tease.', 'Sering menyukai post-mu, tapi bisa unfollow kalau ada drama. Makin dekat kalau kamu mendengarkan, menjauh kalau kamu menggoda.'), loves: 'listen', hates: 'tease', leans: { hangout: 1.2, collab: 0.9, follow: 1.1, like: 1.4, invite: 1, spark: 1.1, leave: 1.2 } },
+  Blunt: { icon: 'comment', line: tx('Rarely likes your posts and is quicker to unfollow over drama. You get closer when you argue, less close when you cheer.', 'Jarang menyukai post-mu dan lebih cepat unfollow kalau ada drama. Makin dekat kalau kamu mendebat, menjauh kalau kamu menyemangati.'), loves: 'argue', hates: 'cheer', leans: { hangout: 0.8, collab: 1.2, follow: 0.8, like: 0.5, invite: 0.9, spark: 0.8, leave: 1.4 } },
+  Cocky: { icon: 'spicy', line: tx('Rarely follows back. You get closer when you tease them, less close when you join in.', 'Jarang follow balik. Makin dekat kalau kamu menggoda, menjauh kalau kamu ikut serta.'), loves: 'tease', hates: 'join', leans: { hangout: 0.9, collab: 1, follow: 0.6, like: 0.9, invite: 1, spark: 1.4, leave: 1.1 } },
+  Shy: { icon: 'night', line: tx('Often follows back and likes your posts, but rarely invites you out. You get closer when you join in, less close when you tease.', 'Sering follow balik dan menyukai post-mu, tapi jarang mengajakmu keluar. Makin dekat kalau kamu ikut serta, menjauh kalau kamu menggoda.'), loves: 'join', hates: 'tease', leans: { hangout: 0.8, collab: 0.7, follow: 1.4, like: 1.6, invite: 0.5, spark: 0.8, leave: 0.8 } },
+  Steady: { icon: 'bond', line: tx('Rarely unfollows you over drama. You get closer when you listen, less close when you laugh.', 'Jarang unfollow karena drama. Makin dekat kalau kamu mendengarkan, menjauh kalau kamu tertawa.'), loves: 'listen', hates: 'laugh', leans: { hangout: 1.1, collab: 1.1, follow: 0.9, like: 1, invite: 0.9, spark: 1, leave: 0.5 } },
 };
 
 /**
- * In Indonesian these people say "aku / kamu". Everybody else says "gue / lo".
+ * In Indonesian these people say "gue / lo": the chaotic, the cocky and the
+ * blunt. Everybody else says "aku / kamu". The same person talks the same way
+ * everywhere: in the Inbox, under a post and face to face (ADR-108).
  * Lines several people share are written with gue and lo; `spoken`
- * (game/personality.ts) swaps the words for the people in this list.
+ * (game/personality.ts) swaps the words for everyone who isn't in this list.
  */
-export const SAYS_AKU = new Set(['brian', 'beth', 'june', 'priya', 'noor', 'wren', 'otto', 'ash', 'sam', 'raven']);
+export const SAYS_GUE = new Set(['rio', 'kiki', 'bea', 'joke-thief', 'rage-streamer', 'nova', 'dae', 'theo', 'sol', 'harsh-critic', 'ivy', 'hana', 'marcus']);
 
 export const PERSONALITY_OF: Record<string, PersonalityId> = {
   brian: 'Hype', beth: 'Hype', lena: 'Hype', tori: 'Hype', 'supplement-guru': 'Hype',

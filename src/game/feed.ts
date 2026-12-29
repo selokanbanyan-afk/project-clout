@@ -16,7 +16,7 @@
 // ─────────────────────────────────────────────────────────────
 
 import { tx } from '../text/language';
-import { lean } from './personality';
+import { captioned, lean } from './personality';
 import { captionFor } from '../data/captions';
 import { isVideoKind, videoCaption } from '../data/videoClips';
 import { creatorSpot, creatorTone } from '../data/postScenes';
@@ -105,9 +105,9 @@ export function creatorPost(state: GameState, creatorId: string, rng: Rng, extra
   const own = creator.isRival ? creator.nicheCaptions?.[state.player.niche] ?? creator.captions : creator.captions;
   const placeCaption = !isVideoKind(creator.postKind) && record.captionIndex % 2 === 0 && own.length
     ? own[(record.captionIndex / 2) % own.length]
-    : isVideoKind(creator.postKind)
+    : captioned(creator.id, isVideoKind(creator.postKind)
     ? videoCaption({ kind: creator.postKind, niche: creator.isRival ? state.player.niche : creator.niche, at, seed: id, slot }, tone)
-    : captionFor(at, tone, id, slot);
+    : captionFor(at, tone, id, slot));
   const post: FeedPost = {
     id,
     shot: { at },

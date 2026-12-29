@@ -86,7 +86,7 @@ export function shootTools(state: GameState, content: ContentDef, options: Compo
     // ADR-106: the vibe and the outfit come on day 2.
     partOpen(state, 'look') && { id: 'vibe', name: tx('Vibe', 'Nada'), icon: 'vibe', tut: 'composer.tone', value: tone.label },
     partOpen(state, 'look') && { id: 'outfit', name: 'Outfit', icon: 'swap', tut: 'composer.outfit', value: outfitStyle(state) ? `#${outfitStyle(state)}` : tx('No style', 'Tanpa gaya'), fit: styled ? fit(match.outfit) : undefined },
-    has('music') && { id: 'sound', name: tx('Sound', 'Sound'), icon: 'sound', value: options.music ? tx('Trending', 'Lagi tren') : tx('Your own', 'Punyamu') },
+    has('music') && { id: 'sound', name: tx('Sound', 'Sound'), icon: 'sound', value: options.music ? tx('Trending', 'Sedang tren') : tx('Your own', 'Punyamu') },
     Boolean(state.player.niche2) && { id: 'niche', name: tx('For', 'Untuk'), icon: NICHE_ICON[(options.forNiche === 'secondary' ? state.player.niche2 : state.player.niche) ?? ''] ?? 'star', value: term((options.forNiche === 'secondary' ? state.player.niche2 : state.player.niche) ?? '') },
   ];
   return list.filter((t): t is Tool => Boolean(t));
@@ -114,7 +114,7 @@ export function TrendMeter({ state, match, contentId }: { state: GameState; matc
           <span className="trend-meter__bar" role="meter" aria-label={tx('Trend match', 'Cocok tren')} aria-valuemin={0} aria-valuemax={100} aria-valuenow={pct}>
             {parts.map(([n, w, on]) => <i key={n} className={on ? 'is-on' : ''} style={{ flexGrow: w * 10 }} />)}
           </span>
-          <b key={pct} className="trend-meter__pct">{pct >= 100 ? tx('Perfect!', 'Pas banget!') : `${pct}%`}</b>
+          <b key={pct} className="trend-meter__pct">{pct >= 100 ? tx('Perfect!', 'Pas sekali!') : `${pct}%`}</b>
           {match.repeat && match.rides && <span className="small muted" title={tx('You already used this trend this week, so it helps less', 'Tren ini sudah kamu pakai minggu ini, jadi efeknya berkurang')}>{tx('again', 'lagi')}</span>}
         </>
       ) : <span className="small muted">{tx('not for this post', 'bukan untuk post ini')}</span>}
@@ -397,7 +397,7 @@ function SoundTray({ state, options, set }: TrayProps) {
   return (
     <Cards label={tx('Sound', 'Sound')} kind="tile" show="sound">
       <Card name={tx('Your own sound', 'Sound-mu sendiri')} on={!options.music} onPick={() => set({ music: false })} ><Icon name="chill" size={32} /></Card>
-      <Card name={tx('Trending sound', 'Sound yang lagi tren')} on={options.music} onPick={() => set({ music: true })} note={estimatesSeen(state).includes('heat') && <Icon name="heat" size={16} />}><Icon name="sound" size={32} /></Card>
+      <Card name={tx('Trending sound', 'Sound yang sedang tren')} on={options.music} onPick={() => set({ music: true })} note={estimatesSeen(state).includes('heat') && <Icon name="heat" size={16} />}><Icon name="sound" size={32} /></Card>
     </Cards>
   );
 }

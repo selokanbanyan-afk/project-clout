@@ -42,7 +42,7 @@ export function PostPreview({ content, options, match }: Props) {
           <span className="preview__outfit">{style ? `#${style}` : tx('no outfit', 'tanpa outfit')}</span>
           <span className="preview__pose">{pose}</span>
         </span>
-        <span className={`preview__trend ${match.rides ? 'is-match' : ''}`} title={match.rides ? tx('Matches the trend', 'Cocok dengan tren') : tx('Not on trend', 'Nggak ikut tren')}>
+        <span className={`preview__trend ${match.rides ? 'is-match' : ''}`} title={match.rides ? tx('Matches the trend', 'Cocok dengan tren') : tx('Not on trend', 'Tidak ikut tren')}>
           #{match.tag} {match.rides ? '✓' : '✗'}
         </span>
       </div>

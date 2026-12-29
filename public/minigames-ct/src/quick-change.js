@@ -21,8 +21,8 @@
 
   MG.quickChange = {
     id: 'change', name: TX('Quick Change', 'Ganti Cepat'),
-    how: TX('Count the beat and press Cut right at the peak of the move: the clap, the top of the jump, the half-turn or the hand on the lens. One outfit becomes the next.', 'Ikuti ketukannya, lalu tekan Potong pas di puncak gerakan: tepuk tangan, titik tertinggi lompatan, setengah putaran, atau tangan di lensa. Outfit-nya langsung ganti.'),
-    tips: [TX('Cut on the beat with the gold light. Listen for the drum.', 'Potong di ketukan berlampu emas. Dengarkan drumnya.'), TX('It gets faster, and the last cut counts double.', 'Makin lama makin cepat, dan potongan terakhir nilainya dobel.'), TX('If you cut early or late, everyone can see the edit.', 'Kalau kecepetan atau telat, editannya kelihatan.')],
+    how: TX('Count the beat and press Cut right at the peak of the move: the clap, the top of the jump, the half-turn or the hand on the lens. One outfit becomes the next.', 'Ikuti ketukan dan tekan Potong tepat di puncak gerakan: tepuk tangan, titik tertinggi lompatan, setengah putaran, atau tangan di lensa. Outfit akan langsung berganti.'),
+    tips: [TX('Cut on the beat with the gold light. Listen for the drum.', 'Potong di ketukan berlampu emas. Dengarkan drumnya.'), TX('It gets faster, and the last cut counts double.', 'Makin lama makin cepat, dan potongan terakhir bernilai dobel.'), TX('If you cut early or late, everyone can see the edit.', 'Jika terlalu cepat atau terlambat, semua orang bisa melihat editannya.')],
     mount(host, o = {}) {
       const a = clamp(o.level ?? 0, 0, 1), me = o.character || CT.characters.remi, life = C.life(), S = CT.styles.neon, N = 5;
       const looks = (o.outfits && o.outfits.length > 1 ? o.outfits : [me, ...shuffle(Object.values(C.cast)).map(p => dressAs(me, p.look))]).slice(0, N + 1);
@@ -86,7 +86,7 @@
         if (u() < -.15) { word.textContent = TX('Wait for the move', 'Tunggu gerakannya'); word.className = 'word top show poor'; C.sfx('bad'); return; }
         cutAt = t; const err = t - hit, e = Math.abs(err), score = e <= WIN ? 1 : clamp(1 - (e - WIN) / SPAN, 0, 1);
         C.sfx('shutter'); if (score >= .8) { flash.classList.remove('go'); void flash.offsetWidth; flash.classList.add('go'); } else shake = 1;
-        settle(score, e <= WIN ? TX('Seamless!', 'Mulus banget!') : e < WIN + .07 ? TX('Smooth cut', 'Potongan halus') : err < 0 ? TX('Too early', 'Kecepetan') : TX('Too late', 'Telat'));
+        settle(score, e <= WIN ? TX('Seamless!', 'Mulus sekali!') : e < WIN + .07 ? TX('Smooth cut', 'Potongan halus') : err < 0 ? TX('Too early', 'Belum!') : TX('Too late', 'Telat'));
       }
       function settle(score, say) {
         rounds.push({ move: order[n], score, say }); word.textContent = say; word.className = 'word top show ' + (score >= .8 ? 'great' : score >= .5 ? '' : 'poor'); C.sfx(score >= .5 ? 'good' : 'bad');
@@ -98,7 +98,7 @@
       life.loop(dt => {
         if (!scene || state === 'over' || state === 'load') return;
         if (frozen > 0) { frozen -= dt; return; } t += dt; if (shake > 0) shake = Math.max(0, shake - dt * 3);
-        if (state === 'play') { lights(); if (t > hit + SPAN + WIN + .1 && cutAt == null) { cutAt = t; shake = 1; settle(0, TX('Missed the beat', 'Ketukannya lewat')); } }
+        if (state === 'play') { lights(); if (t > hit + SPAN + WIN + .1 && cutAt == null) { cutAt = t; shake = 1; settle(0, TX('Missed the beat', 'Ketukannya terlewat')); } }
         else if (state === 'after' && (wait -= dt) <= 0) { next(); return; }
         const f = Math.floor(t * 24); if (f !== drawn) { drawn = f; paint(); }
       });

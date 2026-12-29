@@ -187,7 +187,7 @@ function RealEstate({ current, onVisit }: { current: HomeDef; onVisit: () => voi
     [tx('Niche slots', 'Slot niche'), (h) => String(count(h, 'niche'))],
     [tx('Signature slots', 'Slot andalan'), (h) => String(count(h, 'signature'))],
     [tx('Pets at home', 'Peliharaan di rumah'), (h) => String(h.petSlots)],
-    [tx('Customize', 'Bisa diubah'), (h) => h.customisation.join(', ') || tx('Nothing', 'Nggak ada')],
+    [tx('Customize', 'Bisa diubah'), (h) => h.customisation.join(', ') || tx('Nothing', 'Tidak ada')],
   ];
 
   return (
@@ -212,7 +212,7 @@ function RealEstate({ current, onVisit }: { current: HomeDef; onVisit: () => voi
         </tbody>
       </table>
       <Button variant="primary" onClick={onVisit}>{tx('Go to the Real-Estate Office', 'Ke Kantor properti')}</Button>
-      <p className="small muted">{tx('There are more homes to pick from at the office. When you move, your current home sells for half its price.', 'Di kantornya ada lebih banyak pilihan rumah. Kalau pindah, rumahmu sekarang terjual setengah harga.')}</p>
+      <p className="small muted">{tx('There are more homes to pick from at the office. When you move, your current home sells for half its price.', 'Di kantornya ada lebih banyak pilihan rumah. Kalau pindah, rumahmu yang sekarang terjual setengah harga.')}</p>
     </>
   );
 }

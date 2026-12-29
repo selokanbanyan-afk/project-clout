@@ -90,7 +90,7 @@ const LOCK_FIX: Record<NonNullable<ContentLock['fix']>, PanelRequest> = {
 function blockedReason(state: GameState, content: ContentDef, offerId?: string): string | null {
   const lock = contentLock(state, content);
   if (lock) return lock.why;
-  if (content.slots > slotsLeft(state)) return tx('Not enough slots', 'Slot nggak cukup');
+  if (content.slots > slotsLeft(state)) return tx('Not enough slots', 'Slot tidak cukup');
   if (content.id === 'gifted') {
     const offer = acceptedOffers(state).find((o) => o.id === offerId);
     if (offer?.giftItemId && !Object.values(state.wardrobe.equipped).includes(offer.giftItemId)) return tx(`Wear the ${findClothing(offer.giftItemId)?.name}`, `Pakai ${findClothing(offer.giftItemId)?.name}`);
@@ -192,7 +192,7 @@ function ContentPicker({ onPick, onCommitted, onOpen }: { onPick: (id: string) =
           );
         })}
       </ul>
-      <div className="note"><Icon name="info" size={16} /><span>{tx('Pick one to set up your post and play its mini-game. Auto-post skips all that, for smaller results.', 'Pilih satu untuk mengatur post dan main mini-game-nya. Auto-post melewati semuanya, tapi hasilnya lebih kecil.')}</span></div>
+      <div className="note"><Icon name="info" size={16} /><span>{tx('Pick one to set up your post and play its mini-game. Auto-post skips all that, for smaller results.', 'Pilih satu untuk mengatur post dan memainkan mini-game-nya. Auto-post melewati semuanya, tapi hasilnya lebih kecil.')}</span></div>
     </>
   );
 }
@@ -337,7 +337,7 @@ function EstimateRow({ sees, estimate, tips, ad }: { /** What the player's Manag
   const viral = estimate.chances.viral;
   const on = (part: EstimatePart) => sees.includes(part);
   return (
-    <div className="estimate" aria-live="polite" title={tx('Just an estimate. No two posts do the same, and a Popular or Viral one can beat these numbers.', 'Cuma perkiraan. Tiap post beda hasilnya, dan yang Popular atau Viral bisa jauh melewati angka ini.')}>
+    <div className="estimate" aria-live="polite" title={tx('Just an estimate. No two posts do the same, and a Popular or Viral one can beat these numbers.', 'Cuma perkiraan. Hasil tiap post berbeda, dan yang Popular atau Viral bisa jauh melewati angka ini.')}>
       <span className="section-title">{tx('What to expect', 'Perkiraan hasil')}</span>
       <div className="estimate__row">
         <Stat icon="heart" value={formatRange(estimate.range.likes)} label={tx('Likes', 'Likes')} />

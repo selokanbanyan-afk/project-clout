@@ -116,7 +116,7 @@ export function peopleYouMayKnow(state: GameState): { id: string; why: string }[
     const by = followedBy(state, c.id)[0];
     if (by) add(c.id, tx(`Followed by ${by.handle}`, `Di-follow ${by.handle}`));
   }
-  for (const c of activeCreators(state)) if (c.niche === state.player.niche) add(c.id, tx(`${c.niche}, like you`, `${term(c.niche)}, sama kayak kamu`));
+  for (const c of activeCreators(state)) if (c.niche === state.player.niche) add(c.id, tx(`${c.niche}, like you`, `${term(c.niche)}, sama sepertimu`));
   return out.slice(0, 8);
 }
 

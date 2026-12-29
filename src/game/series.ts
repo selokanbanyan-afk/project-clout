@@ -65,16 +65,16 @@ export function partFor(state: GameState, options: ComposerOptions): SeriesPart 
 /** What a part needs, in a few words. */
 export function needWords(need: SeriesNeed): string {
   if (need.place) return tx(`Film it ${atPhrase(need.place)}`, `Rekam ${atPhrase(need.place)}`);
-  if (need.slot) return need.slot === 'Night' ? tx('Film it at night', 'Rekam malam hari') : tx(`Film it in the ${need.slot.toLowerCase()}`, `Rekam ${term(need.slot).toLowerCase()} hari`);
-  if (need.tone) return tx(`Film it with a ${need.tone} caption`, `Pakai caption ${need.tone === 'neutral' ? 'netral' : need.tone}`);
-  if (need.friend) return tx(`Film it with ${findPerson(need.friend)?.name}`, `Rekam bareng ${findPerson(need.friend)?.name}`);
+  if (need.slot) return need.slot === 'Night' ? tx('Film it at night', 'Rekam di malam hari') : tx(`Film it in the ${need.slot.toLowerCase()}`, `Rekam di ${term(need.slot).toLowerCase()} hari`);
+  if (need.tone) return tx(`Film it with a ${need.tone} caption`, `Rekam dengan caption ${need.tone === 'neutral' ? 'netral' : need.tone}`);
+  if (need.friend) return tx(`Film it with ${findPerson(need.friend)?.name}`, `Rekam bersama ${findPerson(need.friend)?.name}`);
   return tx('Anywhere', 'Di mana saja');
 }
 
 /** Why the part can't be made in this slot, whatever the composer says (null = it can). */
 export function seriesLock(state: GameState, p: SeriesPart): string | null {
-  if (p.need.slot && DAY_SLOTS[state.day.slotIndex] !== p.need.slot) return tx(`Only in the ${p.need.slot}`, `Cuma ${term(p.need.slot)}`).replace('in the Night', 'at Night');
-  if (p.need.friend && bondScore(state, p.need.friend) < FRIEND) return tx(`Be ${findPerson(p.need.friend)?.name}'s friend first`, `Temenan dulu sama ${findPerson(p.need.friend)?.name}`);
+  if (p.need.slot && DAY_SLOTS[state.day.slotIndex] !== p.need.slot) return tx(`Only in the ${p.need.slot}`, `Hanya ${term(p.need.slot)}`).replace('in the Night', 'at Night');
+  if (p.need.friend && bondScore(state, p.need.friend) < FRIEND) return tx(`Be ${findPerson(p.need.friend)?.name}'s friend first`, `Berteman dulu dengan ${findPerson(p.need.friend)?.name}`);
   return null;
 }
 
@@ -89,7 +89,7 @@ export function partProblem(state: GameState, p: SeriesPart, options: ComposerOp
 export function newSeriesLock(state: GameState): string | null {
   if (!slotsMatter(state)) return tx('After your first days', 'Setelah hari-hari pertamamu');
   // A story that no longer exists (its data was replaced) doesn't hold up a new one.
-  if (state.series?.now && findSeries(state.series.now.id)) return tx('One at a time', 'Satu-satu dulu');
+  if (state.series?.now && findSeries(state.series.now.id)) return tx('One at a time', 'Satu per satu');
   const last = Math.max(0, ...Object.values(state.series?.done ?? {}));
   return last && state.player.day < last + SERIES.restDays ? tx(`Again on Day ${last + SERIES.restDays}`, `Bisa lagi Hari ${last + SERIES.restDays}`) : null;
 }

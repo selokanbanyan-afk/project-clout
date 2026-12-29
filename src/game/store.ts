@@ -90,7 +90,7 @@ function initialCreators(playerFollowers: number): GameState['flaunt']['creators
  */
 export function initialSocial(body: string, isDemo: boolean): Social {
   const bf = bestFriendIdFor(body);
-  const bonds: Social['bonds'] = { [bf]: { score: BEST_FRIEND_START, history: [{ day: 1, text: tx('Best friends since forever', 'Sahabat dari dulu'), delta: BEST_FRIEND_START }] } };
+  const bonds: Social['bonds'] = { [bf]: { score: BEST_FRIEND_START, history: [{ day: 1, text: tx('Best friends since forever', 'Sahabat sejak dulu'), delta: BEST_FRIEND_START }] } };
   const follows: [string, string][] = [['me', bf], [bf, 'me']];
   if (isDemo) {
     bonds.june = { score: 5, history: [] };
@@ -99,7 +99,7 @@ export function initialSocial(body: string, isDemo: boolean): Social {
     follows.push(['me', 'june'], ['june', 'me'], ['me', 'priya'], ['me', 'theo'], ['rio', 'me']);
   }
   // M11 S3: the demo has one finished conversation, so the Inbox isn't empty.
-  const inbox: Social['inbox'] = isDemo ? [{ id: 'msg-demo-june', day: 4, slot: 'Evening', from: 'june', kind: 'thanks', text: tx('thank you for liking my bread post!! it took me nine tries', 'makasih udah like post roti gue!! itu percobaan kesembilan'), picked: 'anytime', answer: '🫶', read: true }] : [];
+  const inbox: Social['inbox'] = isDemo ? [{ id: 'msg-demo-june', day: 4, slot: 'Evening', from: 'june', kind: 'thanks', text: tx('thank you for liking my bread post!! it took me nine tries', 'makasih udah like post roti aku!! itu percobaan kesembilan'), picked: 'anytime', answer: '🫶', read: true }] : [];
   return { follows, bonds, known: isDemo ? ['june', 'priya', 'theo', 'rio', 'sasha', 'lena', 'nova'] : [], moments: [], considerOn: isDemo ? { priya: 7, theo: 7 } : {}, requests: {}, inbox };
 }
 

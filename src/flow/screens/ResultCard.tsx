@@ -33,7 +33,7 @@ import { VideoPlayer, playable } from '../../world/VideoPlayer';
 import { tx } from '../../text/language';
 import { term } from '../../text/terms';
 
-const REACH_BANNER = { ordinary: '', popular: tx('Popular! More people than usual are seeing this', 'Popular! Yang lihat lebih banyak dari biasanya'), viral: tx('VIRAL! Everyone is sharing your post', 'VIRAL! Semua orang nge-share post-mu'), mega: tx('MEGA-VIRAL! The whole internet is watching', 'VIRAL BANGET! Seisi internet lagi nonton') } as const;
+const REACH_BANNER = { ordinary: '', popular: tx('Popular! More people than usual are seeing this', 'Popular! Yang melihat lebih banyak dari biasanya'), viral: tx('VIRAL! Everyone is sharing your post', 'VIRAL! Semua orang membagikan post-mu'), mega: tx('MEGA-VIRAL! The whole internet is watching', 'MEGA-VIRAL! Seisi internet menonton') } as const;
 
 export function ResultCard({ result, onOpen }: { result: ActionResult; onOpen: (r: PanelRequest | null) => void }) {
   const state = useGameState();
@@ -90,8 +90,8 @@ export function ResultCard({ result, onOpen }: { result: ActionResult; onOpen: (
         {/* v0.9: the numbers count up once the stars have popped (rstar-pop: .15 s + .18 s a star, .45 s each). */}
         <ChangeList change={{ ...result.change, money: net }} moneyLabel={moneyLabel} hero countDelay={result.mode === 'auto' || result.hangout ? 200 : STAR_POP_MS.first + STAR_POP_MS.step * Math.max(0, (result.stars ?? 0) - 1) + STAR_POP_MS.finish} />
         <Growth state={state} fans={result.change.fans ?? 0} haters={result.change.haters ?? 0} />
-        {result.tips && <div className="change-row"><Stat icon="money" value={`+${formatMoney(result.tips)} ${tx('in tips', 'dari tip')}`} label={tx('Fans tip your posts while your account is small. From 5K followers, ads pay you instead.', 'Fans kasih tip selama akunmu masih kecil. Mulai 5K followers, kamu dibayar iklan.')} tone="good" /></div>}
-        {result.adPay && <div className="change-row"><Stat icon="money" value={`+${formatMoney(result.adPay)} ${tx('ad contract', 'kontrak iklan')}`} label={tx('Your ad contract pays for every post while it runs.', 'Kontrak iklanmu membayar tiap post selama masih jalan.')} tone="good" /></div>}
+        {result.tips && <div className="change-row"><Stat icon="money" value={`+${formatMoney(result.tips)} ${tx('in tips', 'dari tip')}`} label={tx('Fans tip your posts while your account is small. From 5K followers, ads pay you instead.', 'Fans memberi tip selama akunmu masih kecil. Mulai 5K followers, kamu dibayar dari iklan.')} tone="good" /></div>}
+        {result.adPay && <div className="change-row"><Stat icon="money" value={`+${formatMoney(result.adPay)} ${tx('ad contract', 'kontrak iklan')}`} label={tx('Your ad contract pays for every post while it runs.', 'Kontrak iklanmu membayar tiap post selama masih berlaku.')} tone="good" /></div>}
         {result.heat && result.heat.length > 0 && (
           <div className="change-row">
             {result.heat.map((h, i) => (

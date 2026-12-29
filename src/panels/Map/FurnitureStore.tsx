@@ -119,7 +119,7 @@ export function FurnitureStore({ onBack }: { onBack: () => void }) {
           <div className="cs-body" style={{ gap: 7 }}>
             <div className="cs-row"><h2>{item.name}</h2><span className="cs-sp" /><span className="cs-num" style={{ fontSize: 18 }}>{money(price(item))}</span></div>
             <div className="cs-row">
-              <Fact label={tx('Goes in', 'Tempat')}>{slot ? slot.label : tx('No slot in this home', 'Nggak ada slot di rumah ini')}</Fact>
+              <Fact label={tx('Goes in', 'Tempat')}>{slot ? slot.label : tx('No slot in this home', 'Tidak ada slot di rumah ini')}</Fact>
               <Fact label={tx('Post quality', 'Kualitas post')}><b className="cs-gain">+{pct(furnitureBonus(item))}%</b></Fact>
               <Fact label={tx('Upkeep', 'Biaya rawat')}><b>${item.upkeep}{tx('/day', '/hari')}</b></Fact>
             </div>

@@ -35,7 +35,7 @@ export function GuidePanel(_: PanelProps) {
   );
   return (
     <div className="guide">
-      <p className="small" style={{ margin: 0 }}>{tx('Tap anything to read what it is and how to use it.', 'Ketuk apa saja untuk baca apa itu dan cara memakainya.')}</p>
+      <p className="small" style={{ margin: 0 }}>{tx('Tap anything to read what it is and how to use it.', 'Ketuk apa saja untuk membaca penjelasan dan cara memakainya.')}</p>
       <section>
         <h3 className="section-title">{tx('Open now', 'Sudah terbuka')}</h3>
         <ul className="guide__list">{open.map((t) => row(t))}</ul>
@@ -47,7 +47,7 @@ export function GuidePanel(_: PanelProps) {
           <ul className="guide__list">{shut.map((t) => row(t, lockLine(partLock(state, t.id)!)))}</ul>
           <p><Button variant="secondary" onClick={() => askConfirm({
             title: tx('Open everything now?', 'Buka semuanya sekarang?'),
-            body: tx('For players who already know the game. All parts open at once, and this can\'t be undone.', 'Untuk yang sudah kenal gamenya. Semua bagian terbuka sekaligus, dan ini nggak bisa dibatalkan.'),
+            body: tx('For players who already know the game. All parts open at once, and this can\'t be undone.', 'Untuk yang sudah kenal game-nya. Semua bagian terbuka sekaligus, dan ini tidak bisa dibatalkan.'),
             confirm: tx('Open everything', 'Buka semuanya'), keep: tx('One at a time', 'Satu per satu'), onConfirm: openAllParts,
           })}>{tx('Open everything now', 'Buka semuanya sekarang')}</Button></p>
         </section>

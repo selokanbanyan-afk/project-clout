@@ -41,7 +41,7 @@ function SignContract({ onCommitted }: { onCommitted: () => void }) {
   return (
     <div className="reward sign" data-tut="special.contract">
       <span className="row" style={{ justifyContent: 'space-between' }}>
-        <strong className="special-name"><Icon name="money" size={32} />{tx('Sign an ad contract', 'Tanda tangan kontrak iklan')}</strong>
+        <strong className="special-name"><Icon name="money" size={32} />{tx('Sign an ad contract', 'Tanda tangani kontrak iklan')}</strong>
         <Stat icon="slot" value={1} label={tx('Slots', 'Slot')} tone="muted" />
       </span>
       <span className="small">{tx(`Pick a sponsor. For ${AD_CONTRACT.days} days, every post you make pays extra.`, `Pilih sponsor. Selama ${AD_CONTRACT.days} hari, tiap post-mu dibayar tambahan.`)}</span>
@@ -118,7 +118,7 @@ export function SpecialTab({ onCommitted }: { onCommitted: () => void }) {
               const leaving = formatCompact(Math.round(state.player.fans * cost.fansLeave));
               askConfirm({
                 title: tx(`Rebrand to ${to}?`, `Rebrand ke ${to}?`),
-                body: <>{tx(`You leave ${from} behind. About`, `Kamu meninggalkan ${from}. Sekitar`)} <b>{leaving} fans</b> {tx(`will leave, and you grow more slowly for ${cost.rebuildDays} days. It takes ${s.slots === 4 ? 'the whole day' : `${s.slots} slots`}.`, `akan pergi, dan pertumbuhanmu melambat selama ${cost.rebuildDays} hari. Ini makan ${s.slots === 4 ? 'waktu seharian' : `${s.slots} slot`}.`)}</>,
+                body: <>{tx(`You leave ${from} behind. About`, `Kamu meninggalkan ${from}. Sekitar`)} <b>{leaving} fans</b> {tx(`will leave, and you grow more slowly for ${cost.rebuildDays} days. It takes ${s.slots === 4 ? 'the whole day' : `${s.slots} slots`}.`, `akan pergi, dan pertumbuhanmu melambat selama ${cost.rebuildDays} hari. Prosesnya memakan ${s.slots === 4 ? 'waktu seharian' : `${s.slots} slot`}.`)}</>,
                 confirm: tx(`Rebrand to ${to}`, `Rebrand ke ${to}`),
                 keep: tx(`Stay in ${from}`, `Tetap di ${from}`),
                 onConfirm: go,

@@ -20,14 +20,14 @@ export type SlotUse = 'content' | 'jobs' | 'hangouts';
 export type SlotMood = { name: string; does: string; icon: IconName; helps: SlotUse };
 
 export const SLOT_MOODS: Record<DaySlot, SlotMood> = {
-  Morning: { name: tx('Good company', 'Teman ngobrol'), does: tx('Hangouts bring you closer', 'Nongkrong bikin lebih dekat'), icon: 'duo', helps: 'hangouts' },
+  Morning: { name: tx('Good company', 'Teman ngobrol'), does: tx('Hangouts bring you closer', 'Nongkrong mempererat hubungan'), icon: 'duo', helps: 'hangouts' },
   Afternoon: { name: tx('Payday', 'Jam cuan'), does: tx('Jobs pay more', 'Kerja dibayar lebih'), icon: 'money', helps: 'jobs' },
   Evening: { name: tx('Prime time', 'Jam ramai'), does: tx('Posts reach more people', 'Post menjangkau lebih banyak'), icon: 'views', helps: 'content' },
-  Night: { name: tx('Wild card', 'Untung-untungan'), does: tx('Posts can flop or do great', 'Post bisa jeblok atau meledak'), icon: 'dice', helps: 'content' },
+  Night: { name: tx('Wild card', 'Untung-untungan'), does: tx('Posts can flop or do great', 'Post bisa gagal atau meledak'), icon: 'dice', helps: 'content' },
 };
 
 /** What the night did to a post, on its result. */
-export const NIGHT_WORDS = { fly: tx('This night post did well', 'Post malam ini sukses'), flop: tx('This night post did badly', 'Post malam ini jeblok'), /** A flop that still reached everyone (Popular or better). */ both: tx('Many people disliked it', 'Banyak yang nggak suka') };
+export const NIGHT_WORDS = { fly: tx('This night post did well', 'Post malam ini sukses'), flop: tx('This night post did badly', 'Post malam ini gagal'), /** A flop that still reached everyone (Popular or better). */ both: tx('Many people disliked it', 'Banyak yang tidak suka') };
 
 export type CarryKind = 'uniform' | 'buzz' | 'friend' | 'coffee' | 'notes' | 'high';
 
@@ -35,12 +35,12 @@ export type CarryKind = 'uniform' | 'buzz' | 'friend' | 'coffee' | 'notes' | 'hi
 export type CarryDef = { name: string; icon: IconName; next: string; did: string; helps: SlotUse[] };
 
 export const CARRIES: Record<CarryKind, CarryDef> = {
-  uniform: { name: tx('{item}', '{item}'), icon: 'style', next: tx('Post or hang out in it', 'Post atau nongkrong pakai ini'), did: tx('You\'re still wearing it', 'Masih kamu pakai'), helps: ['content', 'hangouts'] },
+  uniform: { name: tx('{item}', '{item}'), icon: 'style', next: tx('Post or hang out in it', 'Pakai saat post atau nongkrong'), did: tx('You\'re still wearing it', 'Masih kamu kenakan'), helps: ['content', 'hangouts'] },
   buzz: { name: tx('Recognized', 'Dikenali orang'), icon: 'star', next: tx('Better tips at a job', 'Tip kerja lebih besar'), did: tx('They recognized you', 'Mereka mengenalimu'), helps: ['jobs'] },
   friend: { name: tx('{who} comes along', '{who} ikut'), icon: 'duo', next: tx('They join your next post', 'Dia ikut di post berikutnya'), did: tx('They were in your post', 'Dia ada di post-mu'), helps: ['content'] },
-  coffee: { name: tx('Caffeinated', 'Habis ngopi'), icon: 'food', next: tx('Easier mini-game', 'Mini-game lebih gampang'), did: tx('Coffee made it easier', 'Lebih gampang karena kopi'), helps: ['content', 'jobs'] },
+  coffee: { name: tx('Caffeinated', 'Efek kopi'), icon: 'food', next: tx('Easier mini-game', 'Mini-game lebih mudah'), did: tx('Coffee made it easier', 'Lebih mudah berkat kopi'), helps: ['content', 'jobs'] },
   notes: { name: tx('Read the room', 'Paham suasana'), icon: 'comment', next: tx('Next post gets fewer haters', 'Post berikutnya, haters lebih sedikit'), did: tx('You got fewer haters', 'Haters berkurang'), helps: ['content'] },
-  high: { name: tx('People still watching', 'Orang masih nonton'), icon: 'viral', next: tx('Better chance to be Popular', 'Peluang jadi Popular lebih besar'), did: tx('People kept watching', 'Orang tetap nonton'), helps: ['content'] },
+  high: { name: tx('People still watching', 'Masih ditonton'), icon: 'viral', next: tx('Better chance to be Popular', 'Peluang jadi Popular lebih besar'), did: tx('People kept watching', 'Tetap ditonton'), helps: ['content'] },
 };
 
 /** Every job (data/actions.ts JOBS) needs one. */
@@ -62,4 +62,4 @@ export const JOB_ITEM: Record<string, string> = {
 };
 
 /** The caption of a post made straight from a job. */
-export const DAY_IN_LIFE = tx('a day at my job, {item} and all', 'sehari di tempat kerja gue, lengkap sama {item}');
+export const DAY_IN_LIFE = tx('a day at my job, {item} and all', 'sehari di tempat kerjaku, lengkap sama {item}');

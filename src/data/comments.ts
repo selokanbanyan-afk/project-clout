@@ -58,7 +58,7 @@ export const COMMENTS: Record<CommentKind, string[]> = {
     tx('ok i was having a bad day and then this', 'tadi bad mood, liat ini langsung mendingan'),
     tx('how do you make it look so easy', 'kok keliatannya gampang banget sih'),
     tx('MOTHER 🙏', 'IBUUU 🙏'),
-    tx('sent this to my sister and she just replied "who is that??"', 'gue kirim ke kakak gue, dia cuma bales "ini siapa??"'),
+    tx('sent this to my sister and she just replied "who is that??"', 'aku kirim ke kakakku, dia cuma bales "ini siapa??"'),
     tx('early!!', 'pertamax!!'),
     tx('the expression 😭', 'ekspresinya 😭'),
     tx('needed this today thank u', 'pas banget lagi butuh ini, makasih kak'),
@@ -75,8 +75,8 @@ export const COMMENTS: Record<CommentKind, string[]> = {
     tx('this is going in the group chat', 'masuk grup nih'),
     tx('can\'t explain why i\'ve watched this account for 20 minutes', 'nggak ngerti kenapa gue udah 20 menit di akun ini'),
     tx('ignore the haters fr', 'nggak usah didengerin yang julid'),
-    tx('ok this one is my favorite', 'fix ini favorit gue'),
-    tx('my mom likes this. my MOM', 'nyokap gue ngelike ini. NYOKAP'),
+    tx('ok this one is my favorite', 'fix ini favoritku'),
+    tx('my mom likes this. my MOM', 'mamaku ngelike ini. MAMAKU'),
     tx('so real for this', 'relate parah'),
     tx('teach me', 'ajarin dong kak'),
     tx('🔥🔥🔥', '🔥🔥🔥'),
@@ -89,9 +89,9 @@ export const COMMENTS: Record<CommentKind, string[]> = {
     tx('ok and?', 'terus?'),
     tx('ratio', 'ratio'),
     tx('i\'ve seen this exact post like four times today', 'hari ini udah empat kali liat post kayak gini'),
-    tx('why is this on my page', 'ngapain ini lewat di beranda gue'),
+    tx('why is this on my page', 'ngapain ini lewat di berandaku'),
     tx('people really will like anything huh', 'apa aja di-like ya sekarang'),
-    tx('unfollowed. telling you so you know', 'unfollow. sengaja bilang biar lo tau'),
+    tx('unfollowed. telling you so you know', 'unfollow. sengaja bilang biar kamu tau'),
     tx('my little cousin does this better', 'sepupu gue yang SD lebih jago'),
     tx('this could have been a draft', 'mending disimpen di draft aja'),
     tx('not me wasting my data on this', 'kuota gue kebuang buat ginian'),
@@ -101,7 +101,7 @@ export const COMMENTS: Record<CommentKind, string[]> = {
     tx('ok but why the face', 'tapi kenapa mukanya gitu'),
     tx('everyone\'s a creator now', 'semua orang jadi konten kreator sekarang'),
     tx('no offense but the lighting', 'bukan mau jahat ya, tapi lighting-nya'),
-    tx('liked by mistake, taking it back', 'kepencet like, gue tarik lagi'),
+    tx('liked by mistake, taking it back', 'kepencet like, udah ditarik lagi'),
     tx('can we bring back shame', 'rasa malu tolong dibalikin'),
     tx('y\'all are too nice in here', 'pada baik banget sih di sini'),
     tx('scrolling past this was my cardio', 'jempol gue olahraga ngelewatin ini'),
@@ -122,10 +122,10 @@ export const COMMENTS: Record<CommentKind, string[]> = {
 /** Lines that are only true about the player: never under other creators' posts. */
 export const ABOUT_PLAYER: { fan: string[]; hater: string[] } = {
   fan: [
-    tx('been here since you had like 40 followers. so proud', 'gue di sini dari followers lo masih 40-an. bangga bgt'),
+    tx('been here since you had like 40 followers. so proud', 'aku di sini dari followers kamu masih 40-an. bangga bgt'),
     tx('wait i know you from the yacht thing right? followed for this tho', 'eh lo yang di yacht itu kan? tapi gue follow gara-gara ini'),
-    tx('you replied to me once and i still think about it', 'lo pernah bales komen gue sekali, masih gue inget'),
-    tx('how are you not famous', 'kok lo belum terkenal sih'),
+    tx('you replied to me once and i still think about it', 'kamu pernah bales komenku sekali, masih aku inget sampe sekarang'),
+    tx('how are you not famous', 'kok kamu belum terkenal sih'),
     tx('the glow up from the yacht to THIS', 'dari yacht ke SINI, glow up banget'),
   ],
   hater: [
@@ -144,8 +144,8 @@ export const SITUATIONS: Record<Situation, Lines> = {
   home: {
     fan: [
       tx('your place looks so cozy??', 'rumahnya nyaman banget keliatannya??'),
-      tx('home posts are my favorite, more pls', 'post di rumah favorit gue, banyakin dong'),
-      tx('zooming in on the shelf like a detective', 'gue zoom raknya kayak detektif'),
+      tx('home posts are my favorite, more pls', 'post di rumah favoritku, banyakin dong'),
+      tx('zooming in on the shelf like a detective', 'sampe nge-zoom raknya kayak detektif'),
       tx('i can hear how quiet it is', 'tenangnya sampe kedengeran'),
     ],
     hater: [
@@ -158,7 +158,7 @@ export const SITUATIONS: Record<Situation, Lines> = {
     fan: [
       tx('it\'s 1am and now i\'m hungry thanks a lot', 'jam 1 pagi gue jadi laper, makasih ya'),
       tx('ok but what did you ORDER', 'spill pesen APA'),
-      tx('take me with you next time i\'ll be normal', 'lain kali ajak gue, janji nggak malu-maluin'),
+      tx('take me with you next time i\'ll be normal', 'lain kali ajak aku, janji nggak malu-maluin'),
       tx('was it good?? be honest', 'enak nggak?? jujur'),
     ],
     hater: [
@@ -183,8 +183,8 @@ export const SITUATIONS: Record<Situation, Lines> = {
   shopping: {
     fan: [
       tx('did you BUY anything tho', 'jadi beli apa kak'),
-      tx('my wallet just left the room', 'dompet gue langsung kabur'),
-      tx('i worked there once, the mirrors are magic', 'gue pernah kerja di situ, kacanya emang nipu'),
+      tx('my wallet just left the room', 'dompetku langsung kabur'),
+      tx('i worked there once, the mirrors are magic', 'aku pernah kerja di situ, kacanya emang nipu'),
       tx('haul when??', 'haul-nya kapan??'),
     ],
     hater: [
@@ -195,7 +195,7 @@ export const SITUATIONS: Record<Situation, Lines> = {
   },
   quiet: {
     fan: [
-      tx('this is the calmest thing on my feed', 'paling adem di beranda gue'),
+      tx('this is the calmest thing on my feed', 'paling adem di berandaku'),
       tx('pretending this is me and not that i\'m failing two classes', 'anggap aja ini gue, bukan yang lagi remedial dua mapel'),
       tx('how did you take this without getting shushed', 'kok bisa foto di situ nggak ditegur'),
     ],
@@ -206,7 +206,7 @@ export const SITUATIONS: Record<Situation, Lines> = {
   },
   gym: {
     fan: [
-      tx('ok fine i\'ll go tomorrow', 'iya iya besok gue nge-gym'),
+      tx('ok fine i\'ll go tomorrow', 'iya iya besok aku nge-gym'),
       tx('drop the routine', 'spill program latihannya'),
       tx('i got tired watching this', 'nontonnya aja gue ngos-ngosan'),
     ],
@@ -232,7 +232,7 @@ export const SITUATIONS: Record<Situation, Lines> = {
       tx('watched it six times', 'udah gue tonton enam kali'),
       tx('the ENDING', 'ENDING-NYA'),
       tx('0:03 is so funny to me', 'detik ke-3 lucu banget sumpah'),
-      tx('it loops so well i didn\'t notice', 'looping-nya mulus, gue nggak sadar'),
+      tx('it loops so well i didn\'t notice', 'looping-nya mulus, sampe nggak sadar'),
     ],
     hater: [
       tx('lost me in the first second', 'detik pertama udah males'),
@@ -269,7 +269,7 @@ export const SITUATIONS: Record<Situation, Lines> = {
     fan: [
       tx('get that money!!', 'cuan terus kak!!'),
       tx('ok but is it actually good', 'tapi beneran bagus nggak kak'),
-      tx('first ad i didn\'t skip', 'iklan pertama yang nggak gue skip'),
+      tx('first ad i didn\'t skip', 'iklan pertama yang nggak aku skip'),
     ],
     hater: [
       tx('another ad', 'iklan lagi'),
@@ -279,7 +279,7 @@ export const SITUATIONS: Record<Situation, Lines> = {
   },
   work: {
     fan: [
-      tx('you served me today and you were so nice', 'tadi gue dilayanin sama lo, ramah banget'),
+      tx('you served me today and you were so nice', 'tadi aku dilayanin sama kamu, ramah banget'),
       tx('love that you still work a normal job', 'suka deh masih kerja biasa'),
       tx('hope they let you sit down', 'semoga dikasih duduk ya'),
     ],
@@ -291,7 +291,7 @@ export const SITUATIONS: Record<Situation, Lines> = {
   milestone: {
     fan: [
       tx('DESERVED', 'PANTES BANGET'),
-      tx('we did it (i liked every post)', 'kita berhasil (gue like semua post-nya)'),
+      tx('we did it (i liked every post)', 'kita berhasil (aku like semua post-nya)'),
       tx('crying like it\'s my own kid', 'terharu kayak anak sendiri'),
       tx('knew it from day one', 'udah tau dari awal'),
     ],
@@ -301,7 +301,7 @@ export const SITUATIONS: Record<Situation, Lines> = {
     fan: [
       tx('best one of this trend and i\'ve seen all of them', 'paling bagus dari semua yang ikut tren ini'),
       tx('ok NOW i get this trend', 'oh BARU ngerti gue sama tren ini'),
-      tx('was waiting for you to do this one', 'udah nungguin lo ikutan'),
+      tx('was waiting for you to do this one', 'udah nungguin kamu ikutan'),
     ],
     hater: [
       tx('this trend is over', 'trennya udah basi'),

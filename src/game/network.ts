@@ -120,7 +120,7 @@ export function requestFollowBack(id: string): void {
     if (followRequestState(state, id).kind !== 'available') return state;
     const [lo, hi] = FOLLOW_REQUEST.answerDays;
     const answerDay = state.player.day + lo + Math.floor(rollFor(state.player.day, id, 7) * (hi - lo + 1));
-    return { ...meet(state, [id]), social: { ...state.social, requests: { ...(state.social.requests ?? {}), [id]: { sentDay: state.player.day, answerDay } } }, toast: tx('Request sent. They answer within a few days.', 'Permintaan terkirim. Dijawab dalam beberapa hari.') };
+    return { ...meet(state, [id]), social: { ...state.social, requests: { ...(state.social.requests ?? {}), [id]: { sentDay: state.player.day, answerDay } } }, toast: tx('Request sent. They answer within a few days.', 'Permintaan terkirim. Jawabannya datang dalam beberapa hari.') };
   });
 }
 

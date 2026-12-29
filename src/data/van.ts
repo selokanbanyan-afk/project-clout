@@ -70,12 +70,12 @@ export const CONTENTS_SPLIT = tx('About 50% outfit pieces · 35% furniture · 15
  * PLACEHOLDER numbers (config/economyConfig.ts VAN_SPECIAL_EFFECTS).
  */
 export const VAN_SPECIALS = [
-  { id: 'haunted-ring-light', name: itemName('Haunted ring light'), what: tx('A small light for your room: +1%, and +10% in Halloween week', 'Lampu kecil buat kamarmu: +1%, dan +10% di minggu Halloween'), catch: tx('Turns itself on at night. Your pet has noticed', 'Suka nyala sendiri malam-malam. Peliharaanmu sudah sadar'), price: 90, gives: 'furniture' as const },
-  { id: 'used-crown', name: itemName('Slightly used crown'), what: tx('Headwear that counts as Designer grade', 'Topi yang dihitung kelas Designer'), catch: tx('Still warm when you pick it up', 'Masih hangat waktu kamu pegang'), price: 45, gives: 'clothing' as const },
-  { id: 'cheap-designer-bag', name: itemName('Suspiciously cheap designer bag'), what: tx('A bag that counts as Designer grade, at a tenth of the price', 'Tas yang dihitung kelas Designer, harganya sepersepuluh'), catch: tx('Wear it in a post and a fan may spot the fake (Legal Heat)', 'Kalau dipakai di post, fans bisa sadar ini palsu (Heat Legal)'), price: 160, gives: 'clothing' as const },
-  { id: 'follower-fertiliser', name: itemName('Follower fertiliser'), what: tx('A potted plant: +0% to +4%, different every day', 'Tanaman pot: +0% sampai +4%, beda tiap hari'), catch: tx('Some days it just stands there', 'Kadang seharian cuma berdiri di situ'), price: 30, gives: 'furniture' as const },
-  { id: 'cursed-wheel', name: itemName('Cursed hamster wheel'), what: tx('A small piece for your room: +1%', 'Barang kecil buat kamarmu: +1%'), catch: tx('The hamster never stops. Sometimes the neighbors complain', 'Hamsternya nggak pernah berhenti. Kadang tetangga protes'), price: 40, gives: 'furniture' as const },
-  { id: 'half-mirror', name: itemName('Half-and-half mirror'), what: tx('Wall decor: +3% on odd days, nothing on even days', 'Hiasan dinding: +3% di hari ganjil, nol di hari genap'), catch: tx('Each half shows a slightly different you', 'Tiap sisi memantulkan kamu yang agak berbeda'), price: 75, gives: 'furniture' as const },
+  { id: 'haunted-ring-light', name: itemName('Haunted ring light'), what: tx('A small light for your room: +1%, and +10% in Halloween week', 'Lampu kecil untuk kamarmu: +1%, dan +10% di minggu Halloween'), catch: tx('Turns itself on at night. Your pet has noticed', 'Menyala sendiri di malam hari. Peliharaanmu sudah sadar'), price: 90, gives: 'furniture' as const },
+  { id: 'used-crown', name: itemName('Slightly used crown'), what: tx('Headwear that counts as Designer grade', 'Topi yang setara kelas Designer'), catch: tx('Still warm when you pick it up', 'Masih hangat saat kamu ambil'), price: 45, gives: 'clothing' as const },
+  { id: 'cheap-designer-bag', name: itemName('Suspiciously cheap designer bag'), what: tx('A bag that counts as Designer grade, at a tenth of the price', 'Tas yang setara kelas Designer, dengan harga sepersepuluhnya'), catch: tx('Wear it in a post and a fan may spot the fake (Legal Heat)', 'Kalau dipakai di post, fans bisa sadar ini palsu (Heat Legal)'), price: 160, gives: 'clothing' as const },
+  { id: 'follower-fertiliser', name: itemName('Follower fertiliser'), what: tx('A potted plant: +0% to +4%, different every day', 'Tanaman pot: +0% sampai +4%, berubah setiap hari'), catch: tx('Some days it just stands there', 'Kadang cuma berdiri di situ seharian'), price: 30, gives: 'furniture' as const },
+  { id: 'cursed-wheel', name: itemName('Cursed hamster wheel'), what: tx('A small piece for your room: +1%', 'Barang kecil untuk kamarmu: +1%'), catch: tx('The hamster never stops. Sometimes the neighbors complain', 'Hamsternya tidak pernah berhenti. Kadang tetangga protes'), price: 40, gives: 'furniture' as const },
+  { id: 'half-mirror', name: itemName('Half-and-half mirror'), what: tx('Wall decor: +3% on odd days, nothing on even days', 'Hiasan dinding: +3% di hari ganjil, nol di hari genap'), catch: tx('Each half shows a slightly different you', 'Setiap sisi memantulkan kamu yang sedikit berbeda'), price: 75, gives: 'furniture' as const },
 ];
 
 /**
@@ -85,24 +85,24 @@ export const VAN_SPECIALS = [
 export const VAN_OPEN_SLOTS: readonly number[] = [3];
 
 export const TWINS = {
-  yin: { name: 'Yin', look: tx('A black cat with one white whisker', 'Kucing hitam dengan satu kumis putih'), manner: tx('Talks in riddles and never lowers a price', 'Bicaranya teka-teki, harganya nggak pernah turun'), coat: 'midnight' },
+  yin: { name: 'Yin', look: tx('A black cat with one white whisker', 'Kucing hitam dengan satu kumis putih'), manner: tx('Talks in riddles and never lowers a price', 'Bicaranya penuh teka-teki, harganya tidak pernah turun'), coat: 'midnight' },
   yang: { name: 'Yang', look: tx('A white cat with one black whisker', 'Kucing putih dengan satu kumis hitam'), manner: tx('Purrs, smiles, offers you "a little gift"', 'Mendengkur, tersenyum, menawarkan "hadiah kecil"'), coat: 'snow' },
 };
 
 /** What a twin says at the van: always the next useful thing to do (ADR-104: explained, not riddled). */
 export const TWIN_SAYS = {
-  open: (n: number) => tx(`You have ${n} closed ${n === 1 ? 'box' : 'boxes'} here. Press Open now, or film it as an Unboxing post for more views.`, `Kamu punya ${n} kotak yang belum dibuka di sini. Tekan Buka sekarang, atau rekam jadi post Unboxing biar Views-nya lebih banyak.`),
+  open: (n: number) => tx(`You have ${n} closed ${n === 1 ? 'box' : 'boxes'} here. Press Open now, or film it as an Unboxing post for more views.`, `Kamu punya ${n} kotak yang belum dibuka di sini. Tekan Buka sekarang, atau rekam sebagai post Unboxing untuk mendapatkan lebih banyak views.`),
   swap: (n: number) => tx(`You have ${n} tokens. You can swap them for an item in the Collection tab.`, `Kamu punya ${n} token. Tukar dengan barang di tab Koleksi.`),
-  first: tx('Pick a box below and buy it. You find out what\'s inside when you open it.', 'Pilih kotak di bawah, lalu beli. Isinya baru ketahuan pas kamu buka.'),
-  again: tx('Expensive boxes have better chances for Epic and Legendary items.', 'Kotak yang lebih mahal punya peluang lebih besar buat barang Epic dan Legendary.'),
+  first: tx('Pick a box below and buy it. You find out what\'s inside when you open it.', 'Pilih kotak di bawah, lalu beli. Isinya baru terungkap saat kamu membukanya.'),
+  again: tx('Expensive boxes have better chances for Epic and Legendary items.', 'Kotak yang lebih mahal punya peluang lebih besar untuk barang Epic dan Legendary.'),
 };
 
 /** The van explained in four steps, always on its first tab (ADR-104). */
 export const BOX_STEPS: { icon: 'money' | 'box' | 'star' | 'gift'; name: string; text: string }[] = [
-  { icon: 'money', name: tx('Buy', 'Beli'), text: tx('Boxes are sold only at night. A box you buy waits in your storage.', 'Kotak cuma dijual malam. Kotak yang dibeli masuk gudangmu.') },
-  { icon: 'box', name: tx('Open', 'Buka'), text: tx('Open it here, or film it with Unboxing in Action. Both give one item.', 'Buka di sini, atau rekam lewat Unboxing di Action. Dua-duanya dapat satu barang.') },
-  { icon: 'star', name: tx('Repeat', 'Dobel'), text: tx('If you already own the item, you get tokens. A pet you own unlocks a new skin.', 'Kalau barangnya sudah punya, kamu dapat token. Kalau peliharaan, terbuka skin baru.') },
-  { icon: 'gift', name: tx('Swap', 'Tukar'), text: tx('Pay with tokens in the Collection tab to choose exactly the item you want.', 'Bayar pakai token di tab Koleksi untuk memilih sendiri barang yang kamu mau.') },
+  { icon: 'money', name: tx('Buy', 'Beli'), text: tx('Boxes are sold only at night. A box you buy waits in your storage.', 'Kotak hanya dijual di malam hari. Kotak yang dibeli masuk ke gudangmu.') },
+  { icon: 'box', name: tx('Open', 'Buka'), text: tx('Open it here, or film it with Unboxing in Action. Both give one item.', 'Buka di sini, atau rekam lewat Unboxing di Action. Keduanya memberi satu barang.') },
+  { icon: 'star', name: tx('Repeat', 'Dobel'), text: tx('If you already own the item, you get tokens. A pet you own unlocks a new skin.', 'Kalau barangnya sudah kamu miliki, kamu mendapatkan token. Kalau peliharaan, skin baru terbuka.') },
+  { icon: 'gift', name: tx('Swap', 'Tukar'), text: tx('Pay with tokens in the Collection tab to choose exactly the item you want.', 'Bayar dengan token di tab Koleksi untuk memilih sendiri barang yang kamu inginkan.') },
 ];
 
 /** A box, with its name in the player's language (BOX_TIERS keeps the names saves and ids use). */

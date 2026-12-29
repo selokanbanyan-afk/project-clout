@@ -28,7 +28,7 @@ import { term } from '../text/terms';
 function tipFits(niche: string, tag?: string): string | null {
   const def = tag ? findTrend(niche, tag) : undefined;
   const main = def?.main === 'y2k' ? 'Y2K' : def ? term(def.main) : '';
-  return def ? (def.kind === 'style' ? tx(`Wear ${main}`, `Pakai outfit ${main}`) : tx(`Post about ${main}`, `Bikin post tentang ${main}`)) : null;
+  return def ? (def.kind === 'style' ? tx(`Wear ${main}`, `Pakai outfit ${main}`) : tx(`Post about ${main}`, `Buat post tentang ${main}`)) : null;
 }
 
 export function FavourWindow({ id, onClose }: { id: string; onClose: () => void }) {

@@ -425,9 +425,9 @@ export function assessPost(state: GameState, contentId: string, options: Compose
   const fTrait = traitReach !== 1 ? add({ id: 'trait', label: tx(`${findTrait(player.trait)?.name ?? 'Trait'} trait`, `Sifat ${findTrait(player.trait)?.name ?? ''}`), value: traitReach, acts: 'discovery' }) : 1;
   const fEquipment = add({ id: 'equipment', label: tx('Equipment', 'Peralatan'), value: equipmentFactor(state, content.id), acts: 'discovery' });
   const fGrade = add({ id: 'grade', label: tx('Outfit grade', 'Kelas outfit'), value: gradeFactor(state), acts: 'discovery' });
-  const fRepeat = repeated ? add({ id: 'outfit-repeat', label: tx('Outfit worn recently', 'Outfit baru aja dipakai'), value: OUTFIT_REPEAT.discovery, acts: 'discovery' }) : 1;
+  const fRepeat = repeated ? add({ id: 'outfit-repeat', label: tx('Outfit worn recently', 'Outfit baru saja dipakai'), value: OUTFIT_REPEAT.discovery, acts: 'discovery' }) : 1;
   const fTrend = trend.rides
-    ? add({ id: 'trend', label: tx(`#${trend.tag} (day ${trend.trendDay}${trend.repeat ? ', used this week' : ''})`, `#${trend.tag} (hari ${trend.trendDay}${trend.repeat ? ', udah dipakai minggu ini' : ''})`), value: trendMultiplier(trend), acts: 'discovery' })
+    ? add({ id: 'trend', label: tx(`#${trend.tag} (day ${trend.trendDay}${trend.repeat ? ', used this week' : ''})`, `#${trend.tag} (hari ${trend.trendDay}${trend.repeat ? ', sudah dipakai minggu ini' : ''})`), value: trendMultiplier(trend), acts: 'discovery' })
     : 1;
   const fLocation = location.reach !== 1 ? add({ id: 'location', label: location.name, value: location.reach, acts: 'discovery' }) : 1;
   // Post fatigue (v0.5, decided Dec 15): each post after the first today reaches fewer new people.
@@ -440,7 +440,7 @@ export function assessPost(state: GameState, contentId: string, options: Compose
   const editorLift = editorQuality(state);
   const fEditor = editorLift !== 1 ? add({ id: 'editor', label: tx('Your editor', 'Editormu'), value: editorLift, acts: 'discovery' }) : 1;
   const partner = partnerEffect(state, content.id);
-  const fPartner = partner && partner.reach !== 1 ? add({ id: 'partner', label: `${tx('Collab with', 'Collab bareng')} ${partner.partner.handle}`, value: partner.reach, acts: 'discovery' }) : 1;
+  const fPartner = partner && partner.reach !== 1 ? add({ id: 'partner', label: `${tx('Collab with', 'Collab dengan')} ${partner.partner.handle}`, value: partner.reach, acts: 'discovery' }) : 1;
   const raid = raidEffect(state, content.id);
   const fRaid = raid ? add({ id: 'raid', label: tx(`${raid.name}'s raid`, `Raid dari ${raid.name}`), value: raid.reach, acts: 'discovery' }) : 1;
 
@@ -452,18 +452,18 @@ export function assessPost(state: GameState, contentId: string, options: Compose
   const fCarry = carry && carryReach !== 1 ? add({ id: 'carry', label: carryName(carry), value: carryReach, acts: 'discovery' }) : 1;
 
   // ADR-089: there before the rival, and the part of a series people waited for.
-  const fFirst = carriesSeries(content) && beatsRival(state, options.location) ? add({ id: 'first', label: tx(`There before ${rivalPerson(state).name}`, `Duluan dari ${rivalPerson(state).name}`), value: RIVAL_MOVE.beatReach, acts: 'discovery' }) : 1;
+  const fFirst = carriesSeries(content) && beatsRival(state, options.location) ? add({ id: 'first', label: tx(`There before ${rivalPerson(state).name}`, `Lebih dulu dari ${rivalPerson(state).name}`), value: RIVAL_MOVE.beatReach, acts: 'discovery' }) : 1;
   const part = carriesSeries(content) ? partFor(state, options) : undefined;
   const partLift = part && !partProblem(state, part, options) ? seriesReach(state, part.part) : 1;
   const fSeries = partLift !== 1 ? add({ id: 'series', label: tx(`Part ${part!.part} of 3`, `Bagian ${part!.part} dari 3`), value: partLift, acts: 'discovery' }) : 1;
 
   // ADR-090: Hot Heat gets you noticed (the chances below); in Danger the feed hides you.
-  const fDanger = getHeatBand(player) === 'Danger' ? add({ id: 'danger', label: tx('Danger Heat: the feed hides you', 'Heat Danger: feed nyembunyiin kamu'), value: DANGER_REACH, acts: 'discovery' }) : 1;
+  const fDanger = getHeatBand(player) === 'Danger' ? add({ id: 'danger', label: tx('Danger Heat: the feed hides you', 'Heat Danger: feed menyembunyikanmu'), value: DANGER_REACH, acts: 'discovery' }) : 1;
 
   // Content, tone and sound act on the whole post.
   const fContent = content.likes !== 1 ? add({ id: 'content', label: content.name, value: content.likes, acts: 'all' }) : content.likes;
   const fTone = tone.likes !== 1 ? add({ id: 'tone', label: `${tx(options.tone[0].toUpperCase() + options.tone.slice(1), { wholesome: 'Wholesome', neutral: 'Netral', spicy: 'Spicy' }[options.tone])}: caption`, value: tone.likes, acts: 'all' }) : 1;
-  const fSound = music ? add({ id: 'sound', label: tx('Trending sound', 'Sound yang lagi tren'), value: SOUND.likes, acts: 'all' }) : 1;
+  const fSound = music ? add({ id: 'sound', label: tx('Trending sound', 'Sound yang sedang tren'), value: SOUND.likes, acts: 'all' }) : 1;
   const engagement = measureEngagement(state);
   const fEngagement = add({ id: 'engagement', label: tx('Engagement (last 7 days)', 'Engagement (7 hari terakhir)'), value: engagement, acts: 'all' });
   const fBuzz = partner?.band ? add({ id: 'partner-buzz', label: tx(`${partner.partner.handle}'s ${partner.partner.repBand.toLowerCase()} crowd`, `Penonton ${partner.partner.handle} (${term(partner.partner.repBand)})`), value: partner.band.engagement, acts: 'all' }) : 1;
@@ -522,14 +522,14 @@ export function assessPost(state: GameState, contentId: string, options: Compose
   // ADR-086: with a friend's pass, the landmark's guard looks the other way.
   const passed = location.id === 'landmark' && Boolean(liveFavour(state, 'pass'));
   if (location.heat && !passed) heat.push({ points: Math.round(location.heat.points * heatMult(location.heat.trouble)), trouble: location.heat.trouble, label: location.name });
-  if (music) heat.push({ points: Math.round(SOUND.heat * heatMult(SOUND.trouble)), trouble: SOUND.trouble, label: tx('Trending sound', 'Sound yang lagi tren') });
+  if (music) heat.push({ points: Math.round(SOUND.heat * heatMult(SOUND.trouble)), trouble: SOUND.trouble, label: tx('Trending sound', 'Sound yang sedang tren') });
   // v0.5: some topics carry Heat (a harsh prank burns).
   const topicHeat = options.topic && content.options.includes('topic') ? TOPIC_HEAT[options.topic] : undefined;
   if (topicHeat) heat.push({ points: Math.round(topicHeat.points * heatMult(topicHeat.trouble)), trouble: topicHeat.trouble, label: tx(`${options.topic} topic`, `Topik ${term(options.topic ?? '')}`) });
   // Dec 15 (TB-02): from Influencer, riding a trend hard looks like bandwagoning.
   const band = bandwagonFor(state, trend);
   if (band) heat.push({ points: Math.round(band.heat * heatMult('Outrage')), trouble: 'Outrage', label: tx('Jumping on every trend', 'Ikut-ikutan tren') });
-  if (partner?.band) heat.push({ points: Math.round(partner.band.heat * heatMult('Outrage')), trouble: 'Outrage', label: `${tx('Collab with', 'Collab bareng')} ${partner.partner.handle}` });
+  if (partner?.band) heat.push({ points: Math.round(partner.band.heat * heatMult('Outrage')), trouble: 'Outrage', label: `${tx('Collab with', 'Collab dengan')} ${partner.partner.handle}` });
   // Lead, Dec 17: posting in your underwear or topless.
   const bare = undressedHeat(state);
   if (bare) heat.push(bare);

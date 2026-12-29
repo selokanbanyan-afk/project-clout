@@ -108,7 +108,7 @@ export function HangoutBond({ scene }: { scene: { bondFrom?: number; bondTo?: nu
   const share = (n: number) => Math.max(0, Math.min(100, ((n - min) / ((next?.min ?? 100) - min)) * 100));
   const up = bondLevel(from) !== bondLevel(to) && to > from;
   return (
-    <div className={`hbond ${up ? 'is-up' : ''}`} title={next ? `${term(next.name)}: ${next.min}` : tx('As close as it gets', 'Udah sedekat-dekatnya')}>
+    <div className={`hbond ${up ? 'is-up' : ''}`} title={next ? `${term(next.name)}: ${next.min}` : tx('As close as it gets', 'Sudah sedekat mungkin')}>
       <Stat icon="bond" value={change > 0 ? `+${change}` : change < 0 ? `−${-change}` : '0'} label={tx('Bond', 'Kedekatan')} tone={change < 0 ? 'bad' : change > 0 ? 'good' : 'muted'} size="big" />
       <span className="hbond__meter" role="meter" aria-label={tx('Bond', 'Kedekatan')} aria-valuemin={-100} aria-valuemax={100} aria-valuenow={Math.round(to)}><i style={{ width: `${share(to)}%` }} /></span>
       <strong>{term(BOND_LEVELS[at].name)}{up && '!'}</strong>
@@ -119,5 +119,5 @@ export function HangoutBond({ scene }: { scene: { bondFrom?: number; bondTo?: nu
 /** The result card's title for a hangout. */
 export function hangoutTitle(scene: Scene): string {
   const who = findCreator(scene.with)?.handle ?? scene.with;
-  return `${scene.date ? tx('Date', 'Kencan') : findSpot(scene.spot)?.name ?? tx('Hangout', 'Nongkrong')} ${tx('with', 'bareng')} ${who}`;
+  return `${scene.date ? tx('Date', 'Kencan') : findSpot(scene.spot)?.name ?? tx('Hangout', 'Nongkrong')} ${tx('with', 'bersama')} ${who}`;
 }

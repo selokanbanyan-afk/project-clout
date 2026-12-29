@@ -10,8 +10,8 @@
   const lamp = on => ART.keep('lamp' + on, 38, 34, g => { const R = ART.r; ART.block(g, 5, 3, 11, 28, ART.NIGHT); R(g, '#63668c', 8, 8, 3, 2); R(g, '#63668c', 8, 13, 3, 2); C.oval(g, 20, 17, 15, 15, K.INK); C.oval(g, 20, 17, 13, 13, '#747a9d'); C.oval(g, 19, 16, 12, 12, '#a4aac9'); C.oval(g, 20, 17, 10, 10, on ? '#f7b92c' : '#454569'); C.oval(g, 20, 17, 9, 9, on ? '#ffe58a' : '#565a80'); if (on) C.oval(g, 20, 17, 5, 5, '#fffbe0'); for (let i = 0; i < 6; i++) R(g, '#ffffff', 13 + i, 15 - i, 2, 1); R(g, '#ffffff', 18, 22, 1, 1); });
   K.game('liveWire', {
     id: 'wire', name: TX('Live Wire', 'Sambung Kabel'), time: 42, cap: TX('Festival crew', 'Kru festival'),
-    how: TX('Tap a cable to turn it. Connect the generator on the left to every stage light on the right before the headliner goes on.', 'Ketuk kabel untuk memutarnya. Sambungkan genset di kiri ke semua lampu panggung di kanan sebelum bintang utamanya tampil.'),
-    tips: [TX('Glowing cables have power.', 'Kabel yang menyala artinya ada listriknya.'), TX('Work back from the lights. They only take a cable from the left.', 'Mulai dari lampunya. Lampu cuma menerima kabel dari kiri.'), TX('You don’t need every cable.', 'Nggak semua kabel harus dipakai.')]
+    how: TX('Tap a cable to turn it. Connect the generator on the left to every stage light on the right before the headliner goes on.', 'Ketuk kabel untuk memutarnya. Sambungkan genset di kiri ke semua lampu panggung di kanan sebelum bintang utama tampil.'),
+    tips: [TX('Glowing cables have power.', 'Kabel yang menyala berarti dialiri listrik.'), TX('Work back from the lights. They only take a cable from the left.', 'Mulailah dari lampu. Lampu hanya menerima kabel dari kiri.'), TX('You don’t need every cable.', 'Tidak semua kabel harus dipakai.')]
   }, s => {
     const BOARDS = 3, CO = 5, RO = 5; let tries = 0, b = 0, cells = [], src = 2, lamps = [], live = new Set(), far = new Map(), lead = 0, done = 0, turns = 0, wait = 0, spin = null, sel = 0, keys = false;
     const idx = (x, y) => y * CO + x, rot = m => ((m << 1) | (m >> 3)) & 15;
@@ -32,7 +32,7 @@
     }
     s.tap((x, y) => { keys = false; const X = Math.floor((x - OX) / SZ), Y = Math.floor((y - OY) / SZ); if (X >= 0 && Y >= 0 && X < CO && Y < RO) turn(idx(X, Y)); });
     s.key(['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown'], k => { keys = true; const x = sel % CO + (k === 'ArrowRight') - (k === 'ArrowLeft'), y = Math.floor(sel / CO) + (k === 'ArrowDown') - (k === 'ArrowUp'); if (x >= 0 && y >= 0 && x < CO && y < RO) sel = idx(x, y); }); s.key([' ', 'Enter'], () => { keys = true; turn(sel); });
-    const finish = () => { const part = done >= BOARDS ? 0 : lit() / lamps.length * .5; s.end(done >= BOARDS ? .8 + .2 * Math.min(1, s.left / (s.limit * .3)) : (done + part) / BOARDS * .8, done >= BOARDS ? TX('The show is on!', 'Pertunjukan mulai!') : TX(`${done} of ${BOARDS} boards lit`, `${done} dari ${BOARDS} papan nyala`), { boards: done, turns }); };
+    const finish = () => { const part = done >= BOARDS ? 0 : lit() / lamps.length * .5; s.end(done >= BOARDS ? .8 + .2 * Math.min(1, s.left / (s.limit * .3)) : (done + part) / BOARDS * .8, done >= BOARDS ? TX('The show is on!', 'Pertunjukan dimulai!') : TX(`${done} of ${BOARDS} boards lit`, `${done} dari ${BOARDS} papan menyala`), { boards: done, turns }); };
     make();
     return {
       frame(dt) { lead += dt * 34; if (spin && (spin.t += dt) > .1) spin = null; if (wait > 0 && (wait -= dt) <= 0) { b++; if (b >= BOARDS) finish(); else make(); } },

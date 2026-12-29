@@ -2,6 +2,8 @@
 
 How Clout Tycoon sounds, in English and Indonesian. Read this before changing any text.
 
+**The two references (lead, Dec 29; ADR-108).** English events follow **BitLife**: a strange thing said with a straight face. Indonesian follows the Indonesian version of **Genshin Impact**: neat, warm, *aku / kamu*. We copy how they sound, never their lines. We leave out BitLife's crude jokes and its puns.
+
 ## How text works
 
 - `tx('English', 'Indonesian')` from `src/text/language.ts`: both languages side by side, wherever text is written. Change one, check the other.
@@ -13,15 +15,15 @@ How Clout Tycoon sounds, in English and Indonesian. Read this before changing an
 
 | Where | English | Indonesian |
 |---|---|---|
-| **Cutscenes, chapter cards** | Second person, present tense. Full sentences that say what happens and who everybody is (ADR-104). | *Kamu*, standard but warm. No slang in the narration. |
-| **Event cards** (narration) | Plain, second person. Say what happens in one or two full sentences; the joke is in what happens. | *Kamu*, everyday spoken Indonesian. |
-| **Brian** | Kind, practical, a bit silly. Says the useful thing first, then maybe one joke. | **aku / kamu**, *nggak, udah, sama*. Never gue/lo. |
-| **Flaunt** (comments, captions, messages) | Real people typing: lowercase, uneven, specific, about *this* post. | **gue / lo**, real Indonesian internet: *wkwk, spill, gemes, kak, bestie, ngakak*. Localize the joke, don't translate it. Gentle people say *aku / kamu* everywhere (see "Who says aku"). |
+| **Cutscenes, chapter cards** | Second person, present tense. Full sentences that say what happens and who everybody is (ADR-104). | *Kamu*, like a Genshin quest description: full sentences, epic but warm. |
+| **Event cards** (narration) | The BitLife way: see "Event cards" below. | *Kamu*, neat and plain: *tidak, sudah, saja, untuk*. Same timing: the odd fact last. |
+| **Brian** | Kind, practical, a bit silly. Says the useful thing first, then maybe one joke. | **aku / kamu**, *enggak, sudah*, and lots of *ya, kan, kok, deh, loh*. The playful helper. Never gue/lo. |
+| **Flaunt** (comments, captions, messages) | Real people typing: lowercase, uneven, specific, about *this* post. | Real Indonesian internet: *wkwk, spill, gemes, kak, bestie, nggak, udah*. Localize the joke, don't translate it. **Some** say *gue / lo*, the rest *aku / kamu* (see "Who says gue"). |
 | **Royale** | Always performing. | Mixes English in, Jaksel style. |
-| **Characters in dialogue** | Each their own way of talking. A cashier isn't a fan. | Match age and role: *Mbak, Mas, Kak, Bu, Pak*. |
+| **Characters in dialogue** | Each their own way of talking. A cashier isn't a fan. | *Aku / kamu*, neat but alive: *ya, sih, dong, kok*. Match age and role: *Mbak, Mas, Kak, Bu, Pak*. |
 | **Mini-games** | Quick and useful: the rule in one breath, feedback in a few words. | *Kamu*, short. |
 | **Guide, "?" and first-time explanations** | For someone who has never played: "Here's the equipment store: buy and upgrade equipment to make better posts." What it is, what you do, what you get. Short, no jokes. | "Ini toko peralatan: beli dan upgrade…" Same order, *kamu*. |
-| **Buttons, menus, tooltips, toasts** | Plain. Say what happens. No jokes where the player needs an answer. | *Kamu*, short verbs: *Simpan, Beli, Tutup*. |
+| **Buttons, menus, tooltips, toasts** | Plain. Say what happens. No jokes where the player needs an answer. | *Kamu*, short verbs: *Simpan, Beli, Tutup*. Goals start with a verb: *Kumpulkan 3…*. Effects: *Meningkatkan … sebesar 5%*. |
 
 ## Rules
 
@@ -36,14 +38,24 @@ How Clout Tycoon sounds, in English and Indonesian. Read this before changing an
 
 9. **End an outcome on something you can see**, not on "people love it" or "it goes well". Not "You sell stickers of the fall and make a bit of money." but "You make a bit of money from the stickers, and someone puts one on an ATM."
 10. **Clear still beats specific.** The outcome must say who gained or lost what. If a nice detail hides that, keep the plain line.
-11. **In Indonesian narration write *nggak*,** not *tidak*. Cutscenes and chapter cards stay standard. Read each line aloud: if it sounds like English with Indonesian words, write it again from the meaning.
+11. **Outside Flaunt, Indonesian is neat:** *tidak, sudah, saja, untuk, seperti, sangat*, not *nggak, udah, aja, buat, kayak, banget*. Never stiff: no *Anda, merupakan, dikarenakan*. Read each line aloud: if it sounds like English with Indonesian words, write it again from the meaning.
 12. **Choice buttons** in hangouts have at most four words (a test checks).
 
-## Who says aku
+## Event cards
 
-Brian, Beth, June, Priya, Noor, Wren, Otto, Ash, Sam and Raven say *aku / kamu*. Everybody else says *gue / lo*. The list is `SAYS_AKU` in `src/data/personalities.ts`.
+1. **Story:** you're there and something happens. One or two sentences.
+2. **Result:** present tense. "You" and what you do, then one consequence. The reader must know what you did and who gained or lost what. At most about 18 words.
+3. **Stop at the joke.** The strangest fact goes last, in its own short sentence. Cut the *so, even, which means* that explains it. Not "You announce a harder version, which means you have to do it first." but "You announce a harder version. Then you realize you have to do it first."
+4. **Don't explain feelings.** Not "He says it's fine, but he's clearly hurt." but "He says it's fine. It's not fine."
+5. **Exact things, not vague ones:** a number, an object or a quote instead of "a very high price" or "people dislike them".
+6. **About one button in four is something you'd say:** "It's not for sale", "Those aren't mine". It must stay clear what you choose, and it must not give the result away.
+7. **The code reads the English `cast` line and the buttons** to draw the picture (`src/data/eventStaging.ts`): who walks in, and your pose. When you change one, look at the card in the game.
 
-Lines several people share (favours, talks at a hangout) are written once with *gue / lo*; the game changes the words for the people on the list. Brian never borrows the lines of his personality: his are `BRIAN` in `src/data/voices.ts`.
+## Who says gue
+
+Rio, Kiki, Bea, Jax, Zed (chaotic), Nova, Dae, Theo, Sol (cocky), Hugo, Ivy, Hana, Marcus (blunt) and Royale say *gue / lo*. Everybody else says *aku / kamu*, and so does the player. The same person talks the same way everywhere. The list is `SAYS_GUE` in `src/data/personalities.ts`. Under a post, commenters nobody knows are a mix. Never mix *gue* with *kamu* in one line.
+
+Lines several people share (favours, talks at a hangout) are written once with *gue / lo* as whole words, never *-ku* or *-mu*; the game swaps them for everyone who isn't on the list. Brian never borrows the lines of his personality: his are `BRIAN` in `src/data/voices.ts`.
 
 ## Glossary
 

@@ -93,7 +93,7 @@ function Block({ title, children }: { title: string; children: ReactNode }) {
 export function PostScreen({ id, ...rest }: { id: string } & Omit<Props, 'post' | 'full'>) {
   const state = useGameState();
   const post = state.flaunt.feed.find((p) => p.id === id);
-  if (!post) return <p className="fz-note">{tx('This post is gone. Flaunt keeps the last 7 days.', 'Post ini udah hilang. Flaunt cuma nyimpan 7 hari terakhir.')}</p>;
+  if (!post) return <p className="fz-note">{tx('This post is gone. Flaunt keeps the last 7 days.', 'Post ini sudah hilang. Flaunt hanya menyimpan 7 hari terakhir.')}</p>;
   const likedBy = [...new Set(post.likedBy ?? [])].map((x) => findCreator(x)?.handle).filter(Boolean);
   return (
     <>

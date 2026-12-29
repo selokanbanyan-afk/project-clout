@@ -18,7 +18,7 @@ import { formatMoney } from '../../utils/format';
 import { Act, Badge, Row } from './Rows';
 
 const STATUS: Record<string, string> = { applied: tx('Applied', 'Terkirim'), accepted: tx('Accepted', 'Diterima'), active: tx('Running', 'Berjalan'), declined: tx('Declined', 'Ditolak'), done: tx('Done', 'Selesai'), missed: tx('Missed', 'Terlewat') };
-const FIT: Record<string, string> = { low: tx('Low fit', 'Kurang cocok'), good: tx('Good fit', 'Cocok'), great: tx('Great fit', 'Cocok banget') };
+const FIT: Record<string, string> = { low: tx('Low fit', 'Kurang cocok'), good: tx('Good fit', 'Cocok'), great: tx('Great fit', 'Sangat cocok') };
 
 export const offerStatus = (state: GameState, id: string) => state.flaunt.offers[id]?.status ?? 'open';
 
@@ -56,7 +56,7 @@ export function OfferList({ onSee, onMake }: { onSee: (id: string) => void; onMa
         return (
           <Row key={o.id} tut={s === 'open' && !why ? 'offers.open' : due ? 'offers.due' : undefined} pic={<Badge letter={findBrand(o.brandId)?.name.slice(0, 1)} />} title={findBrand(o.brandId)?.name} sub={sub} tip={FIT[offerFit(state, o)]}
             tone={due ? 'new' : why || (s !== 'open' && s !== 'applied') ? 'quiet' : undefined} onOpen={() => onSee(o.id)}
-            end={due ? <Act kind="main" onClick={onMake}>{tx('Make post', 'Bikin post')}</Act> : s === 'open' && !why ? <Act onClick={() => onSee(o.id)}>{tx('See offer', 'Lihat tawaran')}</Act> : <span className="fz-state">{why ?? STATUS[s]}</span>} />
+            end={due ? <Act kind="main" onClick={onMake}>{tx('Make post', 'Buat post')}</Act> : s === 'open' && !why ? <Act onClick={() => onSee(o.id)}>{tx('See offer', 'Lihat tawaran')}</Act> : <span className="fz-state">{why ?? STATUS[s]}</span>} />
         );
       })}
     </div>
@@ -77,10 +77,10 @@ export function OfferSheet({ id, onClose, onMake }: { id: string; onClose: () =>
         [tx('Offer', 'Tawaran'), term(o.type)], [tx('You get', 'Kamu dapat'), o.reward], ...(o.contract || o.pay ? [[tx('Pays', 'Bayaran'), pays(state, o)] as [string, string]] : []),
         ...(o.contract ? [[tx('Goal', 'Target'), tx(`${o.contract.posts} Brand deal posts in ${o.contract.days} days`, `${o.contract.posts} post Brand deal dalam ${o.contract.days} hari`)] as [string, string]] : []),
         [tx('To do', 'Syarat'), o.requirement], [tx('Fit', 'Kecocokan'), FIT[offerFit(state, o)]],
-        [tx('Due', 'Tenggat'), due ? `${tx('Day', 'Hari')} ${due}` : o.contract ? tx(`Runs ${o.contract.days} days once accepted`, `Jalan ${o.contract.days} hari setelah diterima`) : tx(`${o.dueInDays} days after they accept`, `${o.dueInDays} hari setelah diterima`)],
+        [tx('Due', 'Tenggat'), due ? `${tx('Day', 'Hari')} ${due}` : o.contract ? tx(`Runs ${o.contract.days} days once accepted`, `Berlaku ${o.contract.days} hari setelah diterima`) : tx(`${o.dueInDays} days after they accept`, `${o.dueInDays} hari setelah diterima`)],
       ]} />
       {s === 'open' ? <Button disabled={!!why} sub={why ?? tx('They answer tomorrow morning', 'Dijawab besok pagi')} onClick={() => { applyToOffer(id); onClose(); }}>{tx('Apply', 'Ajukan')}</Button>
-        : s === 'accepted' || s === 'active' ? <Button onClick={() => { onClose(); onMake(); }}>{tx('Make post', 'Bikin post')}</Button>
+        : s === 'accepted' || s === 'active' ? <Button onClick={() => { onClose(); onMake(); }}>{tx('Make post', 'Buat post')}</Button>
         : <Button variant="secondary" disabled>{STATUS[s]}</Button>}
     </Modal>,
     document.querySelector('.game')!,

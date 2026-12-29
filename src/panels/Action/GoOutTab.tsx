@@ -26,7 +26,7 @@ export function GoOutTab({ onCommitted }: { onCommitted: () => void }) {
   const away = headed && !now.some((o) => o.def.at === headed);
   return (
     <div className="outs" data-tut="out.list">
-      {away && <p className="small"><Icon name="info" size={16} /> {tx('Nobody is there right now.', 'Sekarang lagi nggak ada orang di sana.')} {keyWords({ how: 'meet' }, headed).when}.</p>}
+      {away && <p className="small"><Icon name="info" size={16} /> {tx('Nobody is there right now.', 'Sedang tidak ada orang di sana.')} {keyWords({ how: 'meet' }, headed).when}.</p>}
       {[...now].sort((a, b) => Number(Boolean(a.locked)) - Number(Boolean(b.locked))).map(({ def, known, locked }) => {
         const who = known ? findPerson(def.who)?.name ?? '' : tx('Someone', 'Seseorang');
         const place = findLocation(def.at).name, opens = !placeUnlocked(state, def.at) && findLocation(def.at).opens?.some((k) => k.how === 'meet');
@@ -37,7 +37,7 @@ export function GoOutTab({ onCommitted }: { onCommitted: () => void }) {
             <span className="out-card__text">
               <strong>{place}</strong>
               <span><b>{who}</b> · {def.see}</span>
-              {opens && <span className="out-card__new"><Icon name="camera" size={16} /> {tx('Opens this place for filming', 'Tempat ini jadi bisa dipakai rekam')}</span>}
+              {opens && <span className="out-card__new"><Icon name="camera" size={16} /> {tx('Opens this place for filming', 'Membuka tempat ini untuk rekaman')}</span>}
             </span>
             <span className="out-card__slot"><Stat icon="slot" value={1} label="Slot" /></span>
             {locked && <LockOverlay why={locked} />}

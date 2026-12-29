@@ -71,7 +71,7 @@ export function EventCard({ eventId, chosen, result, onOpen }: Props) {
             const noTime = !slotsAllow(state, choice);
             const locked = noTime || !choiceAvailable(player, choice);
             if (locked && event.hideLocked) return null;
-            const need = [noTime ? tx('Not enough free slots today', 'Slot hari ini nggak cukup') : '', choice.requires?.map(term).join(' / '), choice.heatMin !== undefined ? `Heat ${choice.heatMin}+` : '', choice.heatMax !== undefined ? tx(`Heat under ${choice.heatMax + 1}`, `Heat di bawah ${choice.heatMax + 1}`) : ''].filter(Boolean).join(' · ');
+            const need = [noTime ? tx('Not enough free slots today', 'Slot hari ini tidak cukup') : '', choice.requires?.map(term).join(' / '), choice.heatMin !== undefined ? `Heat ${choice.heatMin}+` : '', choice.heatMax !== undefined ? tx(`Heat under ${choice.heatMax + 1}`, `Heat di bawah ${choice.heatMax + 1}`) : ''].filter(Boolean).join(' · ');
             return (
               <div key={choice.label} className="choice">
                 <button type="button" className={`btn lg event__choice ${locked ? 'off' : ''}`} disabled={locked} onClick={() => (isNotice(event) ? closeNotice() : chooseEventOption(i))}>{t(choice.label)}</button>
@@ -92,7 +92,7 @@ export function EventCard({ eventId, chosen, result, onOpen }: Props) {
             {picked.clearDebt && <p className="small">{tx('Your debt is gone. You’re back at $0.', 'Utangmu lunas. Saldomu kembali ke $0.')}</p>}
             {(result?.followUp || result?.feedPost) && (
               <span className="row small muted" style={{ gap: 'var(--space-3)' }}>
-                {result?.followUp && <span title={tx('What you chose will come back in a later event', 'Pilihanmu akan muncul lagi di event lain')}>↻ {tx('This will come up again', 'Ini bakal muncul lagi')}</span>}
+                {result?.followUp && <span title={tx('What you chose will come back in a later event', 'Pilihanmu akan muncul lagi di event lain')}>↻ {tx('This will come up again', 'Ini akan muncul lagi')}</span>}
                 {result?.feedPost && <span title={tx('Your post about this is on Flaunt', 'Post-mu soal ini ada di Flaunt')}><Icon name="flaunt" size={12} /> {tx('You posted about it', 'Kamu posting soal ini')}</span>}
               </span>
             )}

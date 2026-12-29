@@ -20,8 +20,8 @@
   });
   K.game('cutAlong', {
     id: 'cut', name: TX('Cut Along', 'Gunting Lurus'), time: 40, wide: true, cap: TX('Thrift flip', 'Rombak baju thrift'),
-    how: TX('Hold to cut and slide up or down to steer. Keep the scissors on the chalk line, through all three pieces.', 'Tahan untuk menggunting, geser ke atas atau bawah untuk mengarahkan. Ikuti garis kapurnya sampai ketiga potong selesai.'),
-    tips: [TX('Watch the line ahead, not the scissors.', 'Lihat garis di depan, bukan guntingnya.'), TX('Lost the line? Let go to stop, then line up again.', 'Melenceng? Lepas untuk berhenti, lalu luruskan lagi.'), TX('Cut right through a gold button for extra points.', 'Gunting tepat lewat kancing emas untuk poin tambahan.'), TX('Keyboard: hold Space to cut, up and down to steer.', 'Keyboard: tahan Spasi untuk menggunting, panah atas dan bawah untuk mengarahkan.')]
+    how: TX('Hold to cut and slide up or down to steer. Keep the scissors on the chalk line, through all three pieces.', 'Tahan untuk menggunting, geser ke atas atau bawah untuk mengarahkan. Ikuti garis kapur hingga ketiga potongan selesai.'),
+    tips: [TX('Watch the line ahead, not the scissors.', 'Lihat garis di depan, bukan guntingnya.'), TX('Lost the line? Let go to stop, then line up again.', 'Melenceng? Lepaskan untuk berhenti, lalu luruskan lagi.'), TX('Cut right through a gold button for extra points.', 'Gunting tepat melewati kancing emas untuk mendapat poin tambahan.'), TX('Keyboard: hold Space to cut, up and down to steer.', 'Keyboard: tahan Spasi untuk menggunting, panah atas dan bawah untuk mengarahkan.')]
   }, s => {
     let n = 0, off = 0, y = 108, aim = 108, cutting = false, keys = 0, wait = 0, got = 0, all = 0, last = 'none', good = 0, buttons = 0, snip = 0, angle = 0, off0 = 0, trail = [], cuts = [], pieces = [];
     const phase = PIECES.map(() => rnd(0, 6.28)), P = () => PIECES[n], TOTAL = PIECES.length * LONG;

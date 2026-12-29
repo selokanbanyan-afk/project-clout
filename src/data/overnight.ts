@@ -12,18 +12,18 @@ export type OvernightResult = 'cold' | 'warm' | 'boiled';
 
 export const OVERNIGHT_LINES: Record<OvernightResult, Record<ToneId, string[]>> = {
   cold: {
-    wholesome: [tx('{n} people saw it and scrolled past', '{n} orang lihat, terus lanjut scroll'), tx('Everyone was asleep, so few people saw it', 'Semua orang tidur, jadi sedikit yang lihat')],
-    neutral: [tx('The algorithm barely showed it to anyone', 'Algoritmanya nyaris nggak nunjukin ke siapa-siapa'), tx('{n} people saw it, but few liked it', '{n} orang lihat, tapi sedikit yang suka')],
-    spicy: [tx('{n} people woke up annoyed by it', '{n} orang bangun tidur langsung kesal lihat ini'), tx('A group chat made fun of you at 3 a.m.', 'Satu grup chat ngetawain kamu jam 3 pagi')],
+    wholesome: [tx('{n} people saw it and scrolled past', '{n} orang melihatnya, lalu lanjut scroll'), tx('Almost everyone slept through it', 'Hampir semua orang sudah tidur waktu itu')],
+    neutral: [tx('The algorithm hid it behind a cat video', 'Algoritma menguburnya di bawah video kucing'), tx('{n} people saw it. Few of them liked it', '{n} orang melihatnya, tapi sedikit yang suka')],
+    spicy: [tx('{n} people woke up annoyed by it', '{n} orang bangun tidur dan langsung kesal karenanya'), tx('A group chat made fun of you at 3 a.m.', 'Sebuah grup chat menertawakanmu jam 3 pagi')],
   },
   warm: {
-    wholesome: [tx('{n} aunties shared it overnight', '{n} tante nge-share ini semalam'), tx('{n} people sent it to their moms', '{n} orang ngirim ini ke ibunya')],
-    neutral: [tx('{n} people saw it over breakfast', '{n} orang lihat post-mu pas sarapan'), tx('It got shared in {n} group chats', 'Di-share ke {n} grup chat')],
-    spicy: [tx('{n} people are politely arguing about it', '{n} orang debat soal ini dengan sopan'), tx('People are split, but {n} of them love it', 'Ada yang nggak suka, tapi {n} orang suka banget')],
+    wholesome: [tx('{n} aunties shared it overnight', '{n} tante membagikannya semalam'), tx('{n} people sent it to their moms', '{n} orang mengirimnya ke ibu mereka')],
+    neutral: [tx('{n} people saw it over breakfast', '{n} orang melihatnya sambil sarapan'), tx('It got shared in {n} group chats', 'Dibagikan ke {n} grup chat')],
+    spicy: [tx('{n} people are politely arguing about it', '{n} orang memperdebatkannya dengan sopan'), tx('People are split, but {n} of them love it', 'Pendapat orang terbelah, tapi {n} orang suka sekali')],
   },
   boiled: {
-    wholesome: [tx('A nurse shared it, then {n} more nurses did', 'Satu perawat nge-share, lalu {n} perawat ikut'), tx('{n} people were moved to tears by it', '{n} orang nangis terharu')],
-    neutral: [tx('Someone famous liked it, then {n} more people did', 'Orang terkenal nge-like, lalu {n} orang ikutan'), tx('{n} people woke up to your post everywhere', '{n} orang bangun dan post-mu ada di mana-mana')],
-    spicy: [tx('{n} people argued, and most took your side', '{n} orang ribut, kebanyakan membelamu'), tx('Someone made a remix, and {n} people love it', 'Ada yang bikin remix, dan {n} orang suka')],
+    wholesome: [tx('A nurse shared it. Then {n} more nurses did', 'Seorang perawat membagikannya. Lalu {n} perawat lain ikut'), tx('{n} people cried over it, the good kind', '{n} orang menangis karena terharu')],
+    neutral: [tx('Someone famous liked it. {n} people copied them', 'Seorang artis menyukainya. {n} orang ikut-ikutan'), tx('{n} people woke up to your post everywhere', '{n} orang bangun tidur, post-mu sudah ada di mana-mana')],
+    spicy: [tx('{n} people argued. Most took your side', '{n} orang berdebat, dan kebanyakan membelamu'), tx('Someone made a remix, and {n} people love it', 'Ada yang membuat remix-nya, dan {n} orang suka')],
   },
 };

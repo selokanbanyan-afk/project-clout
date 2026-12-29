@@ -67,7 +67,7 @@ export function HangoutsTab({ onCommitted, initialPerson }: { onCommitted: () =>
           <span className="hang-knows">
             <b title={temper.line}><Icon name={temper.icon} size={16} />{term(temper.id)}</b>
             <span title={`${tx('Loves', 'Suka')}: ${REACTIONS[temper.loves].name}`}><Icon name="heart" size={16} /><Icon name={REACTIONS[temper.loves].icon} size={16} />{REACTIONS[temper.loves].name}</span>
-            <span title={`${tx('Can\'t stand', 'Nggak suka')}: ${REACTIONS[temper.hates].name}`}><Icon name="hater" size={16} /><Icon name={REACTIONS[temper.hates].icon} size={16} />{REACTIONS[temper.hates].name}</span>
+            <span title={`${tx('Can\'t stand', 'Tidak suka')}: ${REACTIONS[temper.hates].name}`}><Icon name="hater" size={16} /><Icon name={REACTIONS[temper.hates].icon} size={16} />{REACTIONS[temper.hates].name}</span>
           </span>
         )}
       </div>
@@ -91,13 +91,13 @@ export function HangoutsTab({ onCommitted, initialPerson }: { onCommitted: () =>
                 if (!usesNight) { go(); return; }
                 askConfirm({
                   title: tx(`${spot.name} runs into the night`, `${spot.name} sampai malam`),
-                  body: <>{tx('It takes your Night slot, so you', 'Slot Malam-mu terpakai, jadi kamu')} <strong>{tx('can\'t moderate comments tonight', 'nggak bisa moderasi komentar malam ini')}</strong>.</>,
+                  body: <>{tx('It takes your Night slot, so you', 'Slot Malam-mu terpakai, jadi kamu')} <strong>{tx('can\'t moderate comments tonight', 'tidak bisa memoderasi komentar malam ini')}</strong>.</>,
                   confirm: date ? tx('Go on the date', 'Berangkat kencan') : tx('Hang out anyway', 'Tetap berangkat'),
                   keep: tx('Not now', 'Nanti dulu'),
                   onConfirm: go,
                 });
               }}
-              title={can.ok ? `${date ? tx('Date', 'Kencan') : tx('Hang out', 'Nongkrong')}: ${spot.name}${usesNight ? tx(' · takes your Night: no moderation', ' · makan slot Malam: tanpa moderasi') : ''}` : can.why}
+              title={can.ok ? `${date ? tx('Date', 'Kencan') : tx('Hang out', 'Nongkrong')}: ${spot.name}${usesNight ? tx(' · takes your Night: no moderation', ' · memakai slot Malam: tanpa moderasi') : ''}` : can.why}
             >
               <span className="card-pic"><PlacePic scene={spot.scene} night={spot.night} /><span className="card-pic__tag">{spot.cost ? formatMoney(spot.cost) : tx('Free', 'Gratis')}</span></span>
               <strong>{spot.name}</strong>

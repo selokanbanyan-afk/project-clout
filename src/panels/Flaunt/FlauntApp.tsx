@@ -138,7 +138,7 @@ export function FlauntApp({ request, onOpen }: PanelProps) {
 function Messages({ onOpenThread }: { onOpenThread: (from: string) => void }) {
   const state = useGameState();
   const list = threads(state);
-  if (!list.length) return <Empty title={tx('No messages yet', 'Belum ada pesan')} line={tx('Creators write to you here. Pick a reply to answer.', 'Kreator bakal chat kamu di sini. Pilih balasan buat jawab.')} />;
+  if (!list.length) return <Empty title={tx('No messages yet', 'Belum ada pesan')} line={tx('Creators write to you here. Pick a reply to answer.', 'Kreator akan mengirim pesan ke sini. Pilih balasan untuk menjawab.')} />;
   return (
     <div className="fz-list">
       {list.map((t) => <Row key={t.from} tut={t.last.kind === 'tutorialInvite' && !t.last.picked ? 'inbox.thread' : undefined} pic={<PersonPic id={t.from} />} title={findCreator(t.from)?.handle ?? t.from} sub={(() => { const ask = t.messages.some((m) => (requestStatus(state, m) ?? inviteStatus(state, m)?.status) === 'asked'); return ask ? <><b className="quest-tag">{tx('Wants an answer', 'Minta jawaban')}</b> {t.last.answer ?? t.last.text}</> : t.last.answer ?? t.last.text; })()} tone={t.unread ? 'new' : undefined} onOpen={() => onOpenThread(t.from)} end={<span className="fz-state">{t.unread && <i aria-label={tx('Unread', 'Belum dibaca')} />}{tx('Day', 'Hari')} {t.last.day}</span>} />)}
@@ -162,14 +162,14 @@ function Feed({ seenAtOpen, onMake, ...post }: FeedProps) {
     <>
       {(trend.tag || latest) && (
         <div className="fz-list">
-          {trend.tag && <Row pic={<Badge icon="trend" />} title={`#${trend.tag} ${tx('is trending', 'lagi trending')}`} sub={def?.kind === 'style' ? tx(`Wear a ${trend.tag} outfit to reach more people`, `Pakai outfit ${trend.tag} biar jangkauannya lebih luas`) : def ? `${tx('Post about', 'Posting tentang')} ${term(def.main)}` : tx('Match it to reach more people', 'Ikuti trennya biar jangkauannya lebih luas')} end={<Act kind="main" onClick={onMake}>{tx('Make post', 'Bikin post')}</Act>} />}
-          {trends.length > 1 && <Row pic={<Badge icon="trend" />} title={trends.slice(1).map((t) => `#${t.tag}`).join(' · ')} sub={tx('Your manager says these are trending too', 'Kata manajermu, ini juga lagi trending')} />}
+          {trend.tag && <Row pic={<Badge icon="trend" />} title={`#${trend.tag} ${tx('is trending', 'sedang tren')}`} sub={def?.kind === 'style' ? tx(`Wear a ${trend.tag} outfit to reach more people`, `Pakai outfit ${trend.tag} agar jangkauannya lebih luas`) : def ? `${tx('Post about', 'Posting tentang')} ${term(def.main)}` : tx('Match it to reach more people', 'Ikuti trennya agar jangkauannya lebih luas')} end={<Act kind="main" onClick={onMake}>{tx('Make post', 'Buat post')}</Act>} />}
+          {trends.length > 1 && <Row pic={<Badge icon="trend" />} title={trends.slice(1).map((t) => `#${t.tag}`).join(' · ')} sub={tx('Your manager says these are trending too', 'Kata manajermu, ini juga sedang tren')} />}
           {latest && <Row pic={<PersonPic id={latest.who} />} title={findCreator(latest.who)?.handle} sub={moments.length > 1 ? `${verb} · ${tx(`and ${moments.length - 1} more`, `dan ${moments.length - 1} lainnya`)}` : verb} onOpen={() => (moments.length > 1 ? setAll(!all) : post.onOpenCreator(latest.who))}
             end={moments.length > 1 ? <Act onClick={() => setAll(!all)}>{all ? tx('Hide', 'Sembunyikan') : tx('Show all', 'Lihat semua')}</Act> : !follows(state, ME, latest.who) && <Follow state={state} id={latest.who} />} />}
           {all && moments.map((m) => <PersonRow key={m.id} state={state} id={m.who} why={`${m.kind === 'followed' ? tx('Followed you', 'Follow kamu') : tx('Followed you back', 'Follow kamu balik')} · ${tx('Day', 'Hari')} ${m.day}`} onOpen={post.onOpenCreator} />)}
         </div>
       )}
-      {items.map(({ p }, i) => <div key={p.id} className="fz-item">{i === firstOld && i > 0 && <p className="fz-note">{tx('You\'re all caught up. Older posts below', 'Udah kebaca semua. Di bawah ini post lama')}</p>}<PostCard post={p} {...post} /></div>)}
+      {items.map(({ p }, i) => <div key={p.id} className="fz-item">{i === firstOld && i > 0 && <p className="fz-note">{tx('You\'re all caught up. Older posts below', 'Semua sudah dibaca. Di bawah ini post lama')}</p>}<PostCard post={p} {...post} /></div>)}
     </>
   );
 }

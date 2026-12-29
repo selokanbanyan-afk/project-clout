@@ -22,11 +22,11 @@ export type TraitDef = {
 };
 
 export const TRAITS: TraitDef[] = [
-  { id: 'wholesome', name: tx('Wholesome', 'Wholesome'), note: tx('Heat drops 1 extra point every night, and you start with fewer haters', 'Heat turun 1 poin ekstra tiap malam, dan haters awalmu lebih sedikit'), startHaterShare: 0.14 },
+  { id: 'wholesome', name: tx('Wholesome', 'Wholesome'), note: tx('Heat drops 1 extra point every night, and you start with fewer haters', 'Heat turun 1 poin ekstra setiap malam, dan haters awalmu lebih sedikit'), startHaterShare: 0.14 },
   { id: 'edgy', name: tx('Edgy', 'Nyeleneh'), note: tx('Spicy posts reach 10% more people, but you start with more haters', 'Post Spicy menjangkau 10% lebih banyak orang, tapi haters awalmu lebih banyak'), startHaterShare: 0.26 },
-  { id: 'hustler', name: tx('Hustler', 'Pekerja keras'), note: tx('Jobs pay 10% more', 'Bayaran kerja naik 10%') },
-  { id: 'charming', name: tx('Charming', 'Supel'), note: tx('You get closer to other people 50% faster', 'Kamu akrab dengan orang lain 50% lebih cepat') },
-  { id: 'thrifty', name: tx('Thrifty', 'Hemat'), note: tx('Living costs are 10% lower', 'Biaya hidup turun 10%') },
+  { id: 'hustler', name: tx('Hustler', 'Pekerja keras'), note: tx('Jobs pay 10% more', 'Meningkatkan bayaran kerja sebesar 10%') },
+  { id: 'charming', name: tx('Charming', 'Supel'), note: tx('You get closer to other people 50% faster', 'Kedekatan dengan orang lain naik 50% lebih cepat') },
+  { id: 'thrifty', name: tx('Thrifty', 'Hemat'), note: tx('Living costs are 10% lower', 'Menurunkan biaya hidup sebesar 10%') },
   { id: 'night-owl', name: tx('Night owl', 'Anak malam'), note: tx('What you do at night earns 15% more money and followers', 'Kegiatan di slot Malam menghasilkan 15% lebih banyak uang dan followers') },
   { id: 'steady-hands', name: tx('Steady hands', 'Tangan stabil'), note: tx('Mini-games are a little easier', 'Mini-game sedikit lebih mudah') },
   { id: 'thick-skin', name: tx('Thick skin', 'Muka tebal'), note: tx('Heat from Outrage rises 15% slower', 'Heat Outrage naik 15% lebih lambat') },

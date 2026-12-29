@@ -5,7 +5,7 @@
 // it? The pool is data/personalities.ts, the words are data/voices.ts.
 // ─────────────────────────────────────────────────────────────
 
-import { LEANS, PERSONALITIES, PERSONALITY_OF, SAYS_AKU, type LeanId, type Personality, type PersonalityId } from '../data/personalities';
+import { LEANS, PERSONALITIES, PERSONALITY_OF, SAYS_GUE, type LeanId, type Personality, type PersonalityId } from '../data/personalities';
 import { OWN_VOICE, SIGNATURE, VOICES, type VoiceKey } from '../data/voices';
 import { LANGUAGE } from '../text/language';
 
@@ -27,11 +27,18 @@ export function voice(id: string, key: VoiceKey, shared: string[]): string[] {
   return p ? [...(SIGNATURE[id]?.[key] ?? []), ...VOICES[p][key]] : shared;
 }
 
-const AKU: Record<string, string> = { gue: 'aku', lo: 'kamu', Gue: 'Aku', Lo: 'Kamu', GUE: 'AKU', LO: 'KAMU' };
+const AKU: Record<string, string> = { gue: 'aku', lo: 'kamu', Gue: 'Aku', Lo: 'Kamu', GUE: 'AKU', LO: 'KAMU', nggak: 'enggak', Nggak: 'Enggak' };
 
-/** A line several people share, as this person says it: "gue / lo" becomes "aku / kamu" for those who talk that way. */
+/** A line several people share, as this person says it: "gue / lo" becomes "aku / kamu" for everyone who talks that way (SAYS_GUE lists the others). */
 export function spoken(id: string, line: string): string {
-  return LANGUAGE === 'id' && SAYS_AKU.has(id) ? line.replace(/\b(gue|lo)\b/gi, (word) => AKU[word] ?? word) : line;
+  return LANGUAGE === 'id' && !SAYS_GUE.has(id) ? line.replace(/\b(gue|lo|nggak)\b/gi, (word) => AKU[word] ?? word) : line;
+}
+
+const GUE: Record<string, string> = { aku: 'gue', kamu: 'lo', Aku: 'Gue', Kamu: 'Lo', AKU: 'GUE', KAMU: 'LO' };
+
+/** A caption written with "aku / kamu" (the player's own words), as this person would post it: "gue / lo" for the few who talk that way. */
+export function captioned(id: string, line: string): string {
+  return LANGUAGE === 'id' && SAYS_GUE.has(id) ? line.replace(/\b(aku|kamu)\b/gi, (word) => GUE[word] ?? word) : line;
 }
 
 /** What stands out about someone, the strongest first: two or three chips for a profile. */

@@ -101,8 +101,8 @@ export function staffEffectValue(m: Pick<StaffMember, 'role' | 'skill' | 'tier'>
 /** What a member does at their current skill, in words (the Team screen). */
 export function staffEffectText(m: Pick<StaffMember, 'role' | 'skill' | 'tier'>): string {
   if (m.role === 'Editor') return `${tx('Post quality', 'Kualitas post')} +${(m.skill * STAFF_EFFECT.editorQualityPerSkill * 100).toFixed(1)}%`;
-  if (m.role === 'Manager') return `${managerKnows(m)} ${tx('One more contract slot. Contracts and shout-outs pay', 'Tambah satu slot kontrak. Bayaran kontrak dan shout-out')} +${(m.skill * STAFF_EFFECT.managerPayPerSkill * 100).toFixed(1)}%`;
+  if (m.role === 'Manager') return `${managerKnows(m)} ${tx('One more contract slot. Contracts and shout-outs pay', 'Menambah satu slot kontrak. Bayaran kontrak dan shout-out')} +${(m.skill * STAFF_EFFECT.managerPayPerSkill * 100).toFixed(1)}%`;
   const { coolingMin, coolingMax } = STAFF_EFFECT.moderator;
   const share = (MODERATION_WIN_OVER.base + MODERATION_WIN_OVER.perScore * (m.skill / 100)) * 100;
-  return tx(`Moderates every night, so the Night slot is free. Heat −${Math.round(coolingMin + ((coolingMax - coolingMin) * m.skill) / 100)}, wins over ${share.toFixed(1)}% of haters, gets it wrong ${Math.round(moderatorMistakeChance(m) * 100)}% of nights`, `Moderasi tiap malam, jadi slot Malam bebas. Heat −${Math.round(coolingMin + ((coolingMax - coolingMin) * m.skill) / 100)}, ${share.toFixed(1)}% haters luluh, salah di ${Math.round(moderatorMistakeChance(m) * 100)}% malam`);
+  return tx(`Moderates every night, so the Night slot is free. Heat −${Math.round(coolingMin + ((coolingMax - coolingMin) * m.skill) / 100)}, wins over ${share.toFixed(1)}% of haters, gets it wrong ${Math.round(moderatorMistakeChance(m) * 100)}% of nights`, `Memoderasi setiap malam, jadi slot Malam bebas. Heat −${Math.round(coolingMin + ((coolingMax - coolingMin) * m.skill) / 100)}, ${share.toFixed(1)}% haters luluh, keliru di ${Math.round(moderatorMistakeChance(m) * 100)}% malam`);
 }

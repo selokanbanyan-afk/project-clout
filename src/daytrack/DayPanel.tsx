@@ -259,7 +259,7 @@ export function DayPanel({ onNextAction, onOpen }: { onNextAction: () => void; o
         )}
         {!newsUp && fresh.map((id) => (
           <Note key={id} late={late} index={n++} tone="alert" icon={findPart(id)!.icon} cap={tx('New today', 'Baru hari ini')} title={findPart(id)!.name} onClick={() => showPart(id)}>
-            <span className="mu">{tx('Tap to see what it is', 'Ketuk untuk lihat ini apa')}</span>
+            <span className="mu">{tx('Tap to see what it is', 'Ketuk untuk melihatnya')}</span>
           </Note>
         ))}
         {/* v0.9 (ADR-080): what last night's Tomorrow strip promised. */}
@@ -293,12 +293,12 @@ export function DayPanel({ onNextAction, onOpen }: { onNextAction: () => void; o
         )}
         {/* v0.9 (ADR-104): a creator's request the player said yes to. */}
         {quest?.accepted && (
-          <Note key={quest.request.id} late={late} index={n++} tone="alert" icon="trophy" cap={tx(`Quest for ${findPerson(quest.request.who)?.name ?? quest.request.who} · by day ${quest.until}`, `Quest buat ${findPerson(quest.request.who)?.name ?? quest.request.who} · sampai hari ${quest.until}`)} title={questTask(quest.request)} onClick={() => onOpen({ id: 'action', tab: quest.request.need.job ? 'jobs' : 'content' })}>
+          <Note key={quest.request.id} late={late} index={n++} tone="alert" icon="trophy" cap={tx(`Quest for ${findPerson(quest.request.who)?.name ?? quest.request.who} · by day ${quest.until}`, `Quest untuk ${findPerson(quest.request.who)?.name ?? quest.request.who} · sampai hari ${quest.until}`)} title={questTask(quest.request)} onClick={() => onOpen({ id: 'action', tab: quest.request.need.job ? 'jobs' : 'content' })}>
             <span className="mu">+{formatMoney(quest.pay)}</span>
           </Note>
         )}
         {deals.length > 0 && (
-          <Note late={late} index={n++} tone="alert" icon="mail" cap={tx('Quest: post for a brand', 'Quest: post buat brand')} title={findBrand(deals[0].brandId)?.name ?? 'Brand deal'} onClick={() => onOpen({ id: 'flaunt', tab: 'offers' })}>
+          <Note late={late} index={n++} tone="alert" icon="mail" cap={tx('Quest: post for a brand', 'Quest: post untuk brand')} title={findBrand(deals[0].brandId)?.name ?? 'Brand deal'} onClick={() => onOpen({ id: 'flaunt', tab: 'offers' })}>
             <span className="mu">{(() => { const e = state.flaunt.offers[deals[0].id]; return e?.dueDay ? tx(`Due by day ${e.dueDay}`, `Paling lambat hari ${e.dueDay}`) : term(deals[0].type); })()}{deals.length > 1 ? ` · ${tx(`and ${deals.length - 1} more`, `dan ${deals.length - 1} lainnya`)}` : ''}</span>
           </Note>
         )}

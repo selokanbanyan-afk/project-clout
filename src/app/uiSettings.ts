@@ -50,7 +50,7 @@ export const DEFAULT_THEME: ThemeId = 'nostalgic';
 export const MOTION_OPTIONS = [
   { id: 'full', name: tx('Full', 'Penuh'), note: tx('The background moves, and screens slide in', 'Latar bergerak, dan layar meluncur masuk') },
   { id: 'reduced', name: tx('Reduced', 'Sedikit'), note: tx('Only clouds and light move, slowly. Numbers change at once', 'Cuma awan dan cahaya yang bergerak pelan. Angka langsung berganti') },
-  { id: 'off', name: tx('Off', 'Mati'), note: tx('Nothing moves, and screens switch at once. Cutscenes still play', 'Nggak ada yang bergerak, dan layar langsung berganti. Cutscene tetap diputar') },
+  { id: 'off', name: tx('Off', 'Mati'), note: tx('Nothing moves, and screens switch at once. Cutscenes still play', 'Tidak ada yang bergerak, dan layar langsung berganti. Cutscene tetap diputar') },
 ] as const;
 export type MotionSetting = (typeof MOTION_OPTIONS)[number]['id'];
 

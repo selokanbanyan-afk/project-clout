@@ -93,12 +93,12 @@ export function ClothingStore({ onBack }: { onBack: () => void }) {
     <>
       <ShopHeader title={tx('Clothing store', 'Toko baju')} onBack={onBack}>
         <SaleNote store="clothing" />
-        {state.trend.tag && <Glass icon="star">{tx('Trending', 'Lagi tren')} <span className="cs-tag cs-hot">{activeTrends(state).map((t) => `#${t.tag}`).join(' ')}</span></Glass>}
+        {state.trend.tag && <Glass icon="star">{tx('Trending', 'Sedang tren')} <span className="cs-tag cs-hot">{activeTrends(state).map((t) => `#${t.tag}`).join(' ')}</span></Glass>}
       </ShopHeader>
       <div className="cs-main">
         <div className="cs-win cs-left" data-tut="store.look">
-          <ShopScene place={STORE_SCENE.clothing} label={tryOn ? tx('You, trying this on in the boutique', 'Kamu, lagi coba baju ini di butik') : tx('You in the boutique', 'Kamu di butik')} pose={TRY_ON.pose} offset={TRY_ON.offset} wardrobe={worn}>
-            <div className="cs-over" style={{ left: 12, top: 12 }}><Glass icon="star">{tryOn ? tx('Trying on', 'Lagi dicoba') : tx('Your outfit', 'Bajumu')}</Glass></div>
+          <ShopScene place={STORE_SCENE.clothing} label={tryOn ? tx('You, trying this on in the boutique', 'Kamu sedang mencoba baju ini di butik') : tx('You in the boutique', 'Kamu di butik')} pose={TRY_ON.pose} offset={TRY_ON.offset} wardrobe={worn}>
+            <div className="cs-over" style={{ left: 12, top: 12 }}><Glass icon="star">{tryOn ? tx('Trying on', 'Sedang dicoba') : tx('Your outfit', 'Bajumu')}</Glass></div>
           </ShopScene>
           <div className="cs-body">
             <div className="cs-fit">
@@ -111,12 +111,12 @@ export function ClothingStore({ onBack }: { onBack: () => void }) {
               )) : <p className="cs-mu">{tx('Pick something to try on.', 'Pilih baju untuk dicoba.')}</p>}
             </div>
             {shut ? <div className="cs-row cs-sm"><Icon name="lock" size={16} />{tx(`${shut.grade} clothes unlock at ${GRADES.find((g) => g.grade === shut.grade)!.minTier}`, `Baju ${term(shut.grade)} terbuka di tier ${term(GRADES.find((g) => g.grade === shut.grade)!.minTier)}`)}</div>
-              : away ? <div className="cs-row cs-sm">{tx(`${away.name} isn't in stock this week`, `${away.name} lagi kosong minggu ini`)}</div> : null}
+              : away ? <div className="cs-row cs-sm">{tx(`${away.name} isn't in stock this week`, `${away.name} sedang kosong minggu ini`)}</div> : null}
             <div className="cs-row cs-actions">
               <Pill big onClick={() => setTryOn(null)} disabled={!tryOn}>{tx('Reset', 'Reset')}</Pill>
               {toBuy.length
                 ? <Gel onClick={wear} disabled={!!shut || !!away || total > state.player.money} price={total}>{tx(`Buy ${toBuy.length} ${toBuy.length > 1 ? 'pieces' : 'piece'}`, `Beli ${toBuy.length} barang`)}</Gel>
-                : <Gel onClick={wear} disabled={!tryOn}>{tryOn ? tx('Wear this', 'Pakai ini') : tx('Wearing this', 'Lagi dipakai')}</Gel>}
+                : <Gel onClick={wear} disabled={!tryOn}>{tryOn ? tx('Wear this', 'Pakai ini') : tx('Wearing this', 'Sedang dipakai')}</Gel>}
             </div>
           </div>
         </div>
@@ -138,7 +138,7 @@ export function ClothingStore({ onBack }: { onBack: () => void }) {
                 return <Pill key={g} on={filter === g} onClick={() => setFilter(g)} count={g === 'New in' ? newCount : g === 'Owned' ? owned.length : undefined} label={shutG ? tx(`${g}: opens at ${lock.minTier}`, `${term(g)}: terbuka di tier ${term(lock.minTier)}`) : undefined}>{shutG && <Icon name="lock" size={12} />}{term(g)}</Pill>;
               })}
               <span className="cs-sp" />
-              <Pill on={trendOnly} onClick={() => setTrendOnly(!trendOnly)}><Icon name="star" size={16} />{tx('On trend', 'Lagi tren')}</Pill>
+              <Pill on={trendOnly} onClick={() => setTrendOnly(!trendOnly)}><Icon name="star" size={16} />{tx('On trend', 'Sedang tren')}</Pill>
               <label className="cs-pill cs-search"><Icon name="search" size={15} /><input type="search" aria-label={tx('Search clothes', 'Cari baju')} placeholder={tx('Search', 'Cari')} value={find} onChange={(e) => setFind(e.target.value)} /></label>
             </div>
             <div className="cs-row cs-filters">
@@ -170,7 +170,7 @@ export function ClothingStore({ onBack }: { onBack: () => void }) {
                   );
                 })}
               </div>
-              {list.length === 0 && <p className="cs-mu">{tx('Nothing here. Try another filter.', 'Nggak ada. Coba filter lain.')}</p>}
+              {list.length === 0 && <p className="cs-mu">{tx('Nothing here. Try another filter.', 'Tidak ada. Coba filter lain.')}</p>}
             </div>
           </div>
         </div>

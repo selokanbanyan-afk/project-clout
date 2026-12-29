@@ -52,10 +52,10 @@ export async function loadShortCode(code: string): Promise<{ state: GameState | 
   try {
     const answer = await fetch(`/api/save/${code}`, { signal: AbortSignal.timeout(TIMEOUT_MS) });
     if (answer.status === 429) return fail(tx('Too many tries. Wait a minute, then try again.', 'Terlalu sering mencoba. Tunggu semenit, lalu coba lagi.'));
-    if (!answer.ok || answer.headers.get('Content-Type') !== 'application/x-clout-save') return fail(tx('No game found for this code. Check the letters. Codes last 90 days.', 'Nggak ada game dengan kode ini. Cek lagi hurufnya. Kode berlaku 90 hari.'));
+    if (!answer.ok || answer.headers.get('Content-Type') !== 'application/x-clout-save') return fail(tx('No game found for this code. Check the letters. Codes last 90 days.', 'Tidak ada simpanan dengan kode ini. Periksa lagi hurufnya. Kode berlaku 90 hari.'));
     const state = await unpackSave(await answer.arrayBuffer());
-    return state ? { state, error: null } : fail(tx('This code can\'t be loaded. It may be from a newer version of the game.', 'Kode ini nggak bisa dimuat. Mungkin dari versi game yang lebih baru.'));
+    return state ? { state, error: null } : fail(tx('This code can\'t be loaded. It may be from a newer version of the game.', 'Kode ini tidak bisa dimuat. Mungkin dari versi game yang lebih baru.'));
   } catch {
-    return fail(tx('Could not reach the server. Check your connection and try again.', 'Server nggak bisa dihubungi. Cek koneksimu dan coba lagi.'));
+    return fail(tx('Could not reach the server. Check your connection and try again.', 'Server tidak bisa dihubungi. Periksa koneksimu dan coba lagi.'));
   }
 }

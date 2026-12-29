@@ -92,7 +92,7 @@ export function SavesSection({ close, onOpen }: { close: () => void; onOpen: Pan
     <section className="settings-row" aria-label={tx('Save and load', 'Simpan dan muat')}>
       <h3 className="settings-row__title">{tx('Save and load', 'Simpan dan muat')}</h3>
       <p className="settings-row__note">
-        {canSave() ? tx('Your game saves itself after everything you do.', 'Game tersimpan otomatis setiap kali kamu melakukan sesuatu.') : tx('This browser isn\'t saving your game (private mode, or its storage is full). Make a save code to keep it.', 'Browser ini nggak menyimpan game-mu (mode privat, atau penyimpanan penuh). Buat kode simpanan supaya nggak hilang.')}
+        {canSave() ? tx('Your game saves itself after everything you do.', 'Game tersimpan otomatis setiap kali kamu melakukan sesuatu.') : tx('This browser isn\'t saving your game (private mode, or its storage is full). Make a save code to keep it.', 'Browser ini tidak menyimpan game-mu (mode privat, atau penyimpanan penuh). Buat kode simpanan supaya tidak hilang.')}
         {current && ` ${tx('Last save', 'Terakhir disimpan')}: ${current.handle}, ${tx('day', 'hari')} ${current.day}, ${when(current.savedAt)}.`}
       </p>
       <div className="row" style={{ gap: 'var(--space-2)', flexWrap: 'wrap' }}>

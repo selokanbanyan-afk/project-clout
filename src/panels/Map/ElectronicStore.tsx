@@ -48,7 +48,7 @@ export function ElectronicStore({ onBack }: { onBack: () => void }) {
           <div className="cs-row"><h2>{set.name}</h2><span className="cs-sp" /><span className="cs-num" style={{ fontSize: 18 }}>{money(price(set.price))}</span></div>
           <div className="cs-mu cs-sm">{set.blurb}</div>
           <Fact label={tx('Film as if you were at', 'Rekam seolah-olah kamu di')} className="cs-flat">{set.standsFor.map((p) => findLocation(p).name).join(', ')}</Fact>
-          {!roomy && <div className="cs-row cs-sm"><Icon name="lock" size={16} />{tx(`You need the ${HOMES[STUDIO_SET_MIN_HOME_TIER - 1]?.name} or bigger to put up a set`, `Butuh ${HOMES[STUDIO_SET_MIN_HOME_TIER - 1]?.name} atau lebih besar untuk pasang set`)}</div>}
+          {!roomy && <div className="cs-row cs-sm"><Icon name="lock" size={16} />{tx(`You need the ${HOMES[STUDIO_SET_MIN_HOME_TIER - 1]?.name} or bigger to put up a set`, `Butuh ${HOMES[STUDIO_SET_MIN_HOME_TIER - 1]?.name} atau lebih besar untuk memasang set`)}</div>}
           <div className="cs-row cs-actions">
             {ownsSet(set.id)
               ? <Gel onClick={() => putUpStudioSet(up ? null : set.id)} disabled={!roomy}>{up ? tx('Take down', 'Lepas') : tx('Put up', 'Pasang')}</Gel>

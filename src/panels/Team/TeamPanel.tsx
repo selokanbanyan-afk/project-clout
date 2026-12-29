@@ -143,7 +143,7 @@ function Recruitment({ filter, onFilter, onOpen }: { filter: TeamRole | 'all'; o
           <PersonCard key={c.id} person={c} showRole onOpen={() => onOpen(c)} action={<Button variant="secondary" disabled={filled(c.role) || state.player.money < hiringFee(c)} onClick={() => confirmHire(c)} title={filled(c.role) ? tx(`Let your current ${c.role.toLowerCase()} go first`, `Berhentikan ${term(c.role).toLowerCase()}-mu yang sekarang dulu`) : undefined}>{hireText(c)}</Button>} />
         ))}
       </div>
-      {candidates.length === 0 && !roles.some((r) => ROLE_MIN_STAFF_TIER[r] > openStaffTier(state.player)) && <p className="small muted">{openStaffTier(state.player) === 0 ? tx(`You can hire once you're ${STAFF_TIER_OPENS[1]}.`, `Kamu bisa merekrut setelah jadi ${term(STAFF_TIER_OPENS[1])}.`) : tx('Nobody is looking for work this week.', 'Minggu ini belum ada yang cari kerja.')}</p>}
+      {candidates.length === 0 && !roles.some((r) => ROLE_MIN_STAFF_TIER[r] > openStaffTier(state.player)) && <p className="small muted">{openStaffTier(state.player) === 0 ? tx(`You can hire once you're ${STAFF_TIER_OPENS[1]}.`, `Kamu bisa merekrut setelah jadi ${term(STAFF_TIER_OPENS[1])}.`) : tx('Nobody is looking for work this week.', 'Minggu ini belum ada yang mencari kerja.')}</p>}
       {roles.filter((r) => ROLE_MIN_STAFF_TIER[r] > openStaffTier(state.player)).map((r) => (
         <p key={r} className="small muted">{tx(`${r}s are available once you're ${STAFF_TIER_OPENS[ROLE_MIN_STAFF_TIER[r]]}.`, `${term(r)} tersedia setelah kamu jadi ${term(STAFF_TIER_OPENS[ROLE_MIN_STAFF_TIER[r]])}.`)}</p>
       ))}

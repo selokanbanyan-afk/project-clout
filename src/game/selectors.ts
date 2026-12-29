@@ -176,7 +176,7 @@ export function contentRequirements(player: PlayerStats, content: { id: string; 
 }
 
 export function describeRequirements(requires?: Requirements): string {
-  if (!requires) return tx('None', 'Nggak ada');
+  if (!requires) return tx('None', 'Tidak ada');
   const parts: string[] = [];
   if (requires.tier) parts.push(`${term(requires.tier)}+`);
   if (requires.reputation) parts.push(requires.reputation.map(term).join(tx(' or ', ' atau ')));
@@ -195,7 +195,7 @@ export function contentLock(state: GameState, content: ContentDef): ContentLock 
   const requires = contentRequirements(state.player, content);
   if (!meetsRequirements(state.player, requires)) return { why: tx(`Unlocks at ${describeRequirements(requires)}`, `Terbuka di ${describeRequirements(requires)}`) };
   if (content.id === 'unboxing' && !Object.values(state.van.boxes).some((n) => n > 0)) return { why: tx('Needs a box from the Van', 'Butuh kotak dari Van'), fix: 'van' };
-  if (content.id === 'collab' && !(state.flaunt.collab && state.flaunt.collab.untilDay >= state.player.day)) return { why: tx('Needs a creator who said yes', 'Butuh kreator yang udah setuju'), fix: 'creators' };
+  if (content.id === 'collab' && !(state.flaunt.collab && state.flaunt.collab.untilDay >= state.player.day)) return { why: tx('Needs a creator who said yes', 'Butuh kreator yang sudah setuju'), fix: 'creators' };
   if (content.id === 'brand-deal' && !activeContracts(state).length) return { why: tx('Needs a brand contract', 'Butuh kontrak brand'), fix: 'offers' };
   if (content.id === 'gifted' && !acceptedOffers(state).length) return { why: tx('Needs a gift offer', 'Butuh tawaran hadiah'), fix: 'offers' };
   return null;
@@ -208,7 +208,7 @@ export function contentLock(state: GameState, content: ContentDef): ContentLock 
  */
 export function actionBlockedReason(state: GameState, actionId: string): string | null {
   const action = findAction(actionId);
-  if (!action) return tx('Unknown action', 'Aksi nggak dikenal');
+  if (!action) return tx('Unknown action', 'Aksi tidak dikenal');
   const ownNiche = (niche?: string) => !niche || niche === state.player.niche || niche === state.player.niche2;
   if (action.kind === 'content') {
     return contentLock(state, action.def)?.why ?? null;
@@ -484,7 +484,7 @@ export function checkHandle(raw: string): { handle: string; error: string | null
   const handle = `@${name}`;
   if (name.length < 3) return { handle, error: tx('At least 3 characters.', 'Minimal 3 karakter.') };
   if (name.length > 20) return { handle, error: tx('At most 20 characters.', 'Maksimal 20 karakter.') };
-  if (!/^[A-Za-z0-9._]+$/.test(name)) return { handle, error: tx('Only letters, numbers, "." and "_".', 'Cuma huruf, angka, "." dan "_".') };
+  if (!/^[A-Za-z0-9._]+$/.test(name)) return { handle, error: tx('Only letters, numbers, "." and "_".', 'Hanya huruf, angka, "." dan "_".') };
   return { handle, error: null };
 }
 
@@ -526,6 +526,6 @@ export function undressed(state: GameState): 'topless' | 'underwear' | 'both' | 
 export function undressedHeat(state: GameState): { points: number; trouble: 'Legal'; label: string } | null {
   const u = undressed(state);
   if (!u) return null;
-  const label = u === 'both' ? tx('Out in your underwear, no top', 'Keluar pakai dalaman, tanpa atasan') : u === 'topless' ? tx('Out without a top', 'Keluar tanpa atasan') : tx('Out in your underwear', 'Keluar pakai dalaman');
+  const label = u === 'both' ? tx('Out in your underwear, no top', 'Keluar memakai dalaman, tanpa atasan') : u === 'topless' ? tx('Out without a top', 'Keluar tanpa atasan') : tx('Out in your underwear', 'Keluar memakai dalaman');
   return { points: UNDRESSED_HEAT[u], trouble: UNDRESSED_HEAT.trouble, label };
 }

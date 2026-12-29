@@ -8,19 +8,19 @@
   // sky, far, ground, hero, hazard; the moments the genre has
   const GENRE = {
     Horror: { glow: '#e6eaf6', top: '#8d69d2', sky: '#120c22', far: '#2a2147', ground: '#3b3355', hazard: '#6d102c', moments: ['ghost', 'pit'], say: TX('JUMP SCARE', 'JUMP SCARE') },
-    Cozy: { glow: '#fff1a6', top: '#d3f2a0', round: true, sky: '#bfe0fb', far: '#a1d765', ground: '#6fb54a', hazard: '#f7b92c', moments: ['chickens', 'pit'], say: TX('CHICKEN STAMPEDE', 'AYAM NGAMUK') },
+    Cozy: { glow: '#fff1a6', top: '#d3f2a0', round: true, sky: '#bfe0fb', far: '#a1d765', ground: '#6fb54a', hazard: '#f7b92c', moments: ['chickens', 'pit'], say: TX('CHICKEN STAMPEDE', 'BADAI AYAM') },
     Shooter: { glow: '#ffd8a5', top: '#9197ba', sky: '#8fa4c4', far: '#63668c', ground: '#454569', hazard: '#d33344', moments: ['multi', 'pit'], say: TX('TRIPLE KILL', 'TRIPLE KILL') },
-    Speedrun: { glow: '#c0deff', top: '#6fb54a', round: true, sky: '#2b5cb0', far: '#4686de', ground: '#245c2c', hazard: '#d33344', moments: ['glitch', 'pit'], say: TX('WALL CLIP', 'NEMBUS TEMBOK') },
+    Speedrun: { glow: '#c0deff', top: '#6fb54a', round: true, sky: '#2b5cb0', far: '#4686de', ground: '#245c2c', hazard: '#d33344', moments: ['glitch', 'pit'], say: TX('WALL CLIP', 'TEMBUS TEMBOK') },
     Retro: { glow: '#a8f0b0', top: '#a1d765', sky: '#0d2a16', far: '#1c4d2a', ground: '#2e7a3f', hazard: '#d3f2a0', moments: ['pit', 'glitch'], say: TX('GAME OVER', 'GAME OVER') },
     'Rage game': { glow: '#ffd858', top: '#ff9d92', sky: '#f25d5a', far: '#a31b38', ground: '#6d102c', hazard: '#1d1a33', moments: ['pit', 'glitch'], say: TX('RAGE QUIT', 'RAGE QUIT') }
   };
-  const SAY = { pit: TX('GAME OVER', 'GAME OVER'), glitch: TX('WALL CLIP', 'NEMBUS TEMBOK') };
+  const SAY = { pit: TX('GAME OVER', 'GAME OVER'), glitch: TX('WALL CLIP', 'TEMBUS TEMBOK') };
   const REACT = { ghost: 'shocked', pit: 'angry', chickens: 'silly', multi: 'hyped', glitch: 'shocked', near: 'wink' };
 
   K.game('gameClip', {
     id: 'clip', name: TX('Clip That', 'Klip Itu!'), time: 36, cap: TX('Funny game clip', 'Klip game lucu'),
-    how: TX('Every funny moment leaves stars on the strip. Press Clip it to save whatever is inside the gold part. You only get three clips, so pick your moments.', 'Tiap momen lucu meninggalkan bintang di strip. Tekan Klip! untuk menyimpan yang ada di bagian emas. Cuma ada tiga klip, jadi pilih momennya.'),
-    tips: [TX('A moment only counts if it’s all the way inside the gold.', 'Momennya baru dihitung kalau seluruhnya ada di bagian emas.'), TX('Two moments close together fit in one clip.', 'Dua momen yang berdekatan muat dalam satu klip.'), TX('The empty boxes on the right show what’s coming.', 'Kotak kosong di kanan menunjukkan apa yang akan datang.')]
+    how: TX('Funny moments leave stars on the strip. Press Clip it to save the stars inside the gold part. You only get three clips, so choose well.', 'Momen lucu meninggalkan bintang di strip. Tekan Klip! untuk menyimpan bintang di bagian emas. Kamu hanya punya tiga klip, jadi pilih baik-baik.'),
+    tips: [TX('A moment only counts if it’s all the way inside the gold.', 'Momen baru dihitung jika seluruhnya berada di bagian emas.'), TX('Two moments close together fit in one clip.', 'Dua momen yang berdekatan muat dalam satu klip.'), TX('The empty boxes on the right show what’s coming.', 'Kotak kosong di kanan menunjukkan apa yang akan datang.')]
   }, s => {
     let g = s.g; const genre = GENRE[s.o.topic] ? s.o.topic : 'Retro', G = GENRE[genre], CLIPS = 3, SPAN = 4.6 - .6 * s.a, PX = 288 / 9, TIME = s.limit, NOW = W - 62, [big, mid] = G.moments, pet = s.o.pet || { species: 'cat', coat: Object.keys(CT.pets.cat.coats)[0] };
     // the stream, written before you start: moments of three sizes, closer together towards the end
@@ -64,10 +64,10 @@
       if (state !== 'live' || s.over) return; got = now(); clips++; stars += got; for (const e of evs) if (inside(e, t)) e.used = true; state = 'rewind'; hold = 0; k0 = t; C.sfx('shutter'); s.flash(); lcd();
       const c = C.canvas(96, 72, 'px'), was = g, big = C.canvas(W, H), top = evs.filter(e => inside(e, t)).sort((a, b) => b.v - a.v)[0]; g = big.getContext('2d'); g.imageSmoothingEnabled = false; paintGame(top ? top.at + .5 : t); g = was; c.getContext('2d').drawImage(big, 0, 0, W, STRIP, 0, 0, 96, 72); const slot = tray.children[clips - 1]; slot.className = 'polaroid' + (got > 3 ? ' great' : ''); slot.replaceChildren(c, s.el('span', { text: got ? '★'.repeat(Math.min(6, got)) : TX('none', 'nihil') }));
     }
-    const finish = () => { const k = stars / best; s.end(Math.min(1, k ** 1.6 * 1.05), k >= .85 ? TX('Going viral!', 'Bakal viral!') : k >= .5 ? TX('Good highlights', 'Highlight-nya oke') : TX('You missed the good bits', 'Momen serunya kelewat'), { stars, best, genre }); };
+    const finish = () => { const k = stars / best; s.end(Math.min(1, k ** 1.6 * 1.05), k >= .85 ? TX('Going viral!', 'Pasti viral!') : k >= .5 ? TX('Good highlights', 'Highlight yang bagus') : TX('You missed the good bits', 'Momen serunya terlewat'), { stars, best, genre }); };
     return {
       waits: false,
-      frame(dt) { if (s.over) return; if (state === 'rewind') { if ((hold += dt) > .7) { state = 'live'; s.run(true); if (got) { s.pop('+' + got, 200, 120, got > 3 ? K.GOLD : '#fff'); K.note(got * 2); if (got > 3) { s.burst(144, 90, [K.GOLD, '#fff', '#ff9abf'], 22, 150); s.say(TX('Huge clip!', 'Klip mantap!'), 'great', .8); } else if (got === 3) s.say(TX('Nice save', 'Dapat!'), '', .7); } else { s.pop(TX('Empty clip', 'Klip kosong'), 200, 120, K.RED); C.sfx('bad'); } if (clips >= CLIPS) finish(); } else s.run(false); return; } const was = evs.filter(e => e.at <= t).length; t += dt; const e = evs.filter(e => e.at <= t); if (e.length > was) { const v = e[e.length - 1].v; if (v > 1) { C.sfx(v === 3 ? 'call' : 'bad'); s.bump(v * 2); } else C.sfx('tick'); } },
+      frame(dt) { if (s.over) return; if (state === 'rewind') { if ((hold += dt) > .7) { state = 'live'; s.run(true); if (got) { s.pop('+' + got, 200, 120, got > 3 ? K.GOLD : '#fff'); K.note(got * 2); if (got > 3) { s.burst(144, 90, [K.GOLD, '#fff', '#ff9abf'], 22, 150); s.say(TX('Huge clip!', 'Klip hebat!'), 'great', .8); } else if (got === 3) s.say(TX('Nice save', 'Dapat!'), '', .7); } else { s.pop(TX('Empty clip', 'Klip kosong'), 200, 120, K.RED); C.sfx('bad'); } if (clips >= CLIPS) finish(); } else s.run(false); return; } const was = evs.filter(e => e.at <= t).length; t += dt; const e = evs.filter(e => e.at <= t); if (e.length > was) { const v = e[e.length - 1].v; if (v > 1) { C.sfx(v === 3 ? 'call' : 'bad'); s.bump(v * 2); } else C.sfx('tick'); } },
       paint(g1) { g = g1; if (state === 'rewind') { const q = clamp(hold / .6, 0, 1); paintGame(k0 - SPAN * q); g.fillStyle = 'rgba(20,14,44,.28)'; for (let y = 0; y < STRIP; y += 3) g.fillRect(0, y, W, 1); for (let i = 0; i < 4; i++) { g.fillStyle = 'rgba(255,255,255,.35)'; g.fillRect(0, (i * 53 + Math.floor(s.now * 400)) % STRIP, W, 2); } for (const [d, c] of [[2, K.INK], [0, '#fff']]) for (const x of [122, 144]) for (let j = 0; j < 16; j++) { g.fillStyle = c; g.fillRect(x + j + d, 92 - j + d, 1, 1 + j * 2); } } else paintGame(t); strip(); },
       timeout: finish, clip, peek: () => ({ t, state, clips, stars, now: now(), best, evs: evs.map(e => ({ v: e.v, at: e.at, end: e.end, used: !!e.used })), SPAN })
     };

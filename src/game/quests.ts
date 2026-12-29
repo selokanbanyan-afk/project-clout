@@ -31,7 +31,7 @@ export function questTask(r: Request): string {
     n.style && tx(`outfit style: ${term(n.style)}`, `gaya outfit: ${term(n.style)}`),
     n.stars && tx(`${n.stars} stars in the mini-game`, `${n.stars} bintang di mini-game`),
   ].filter(Boolean);
-  return [n.content ? tx(`Post: ${findAction(n.content)?.def.name}`, `Posting: ${findAction(n.content)?.def.name}`) : tx('Make any post', 'Bikin post apa saja'), ...bits].join(' · ');
+  return [n.content ? tx(`Post: ${findAction(n.content)?.def.name}`, `Posting: ${findAction(n.content)?.def.name}`) : tx('Make any post', 'Buat post apa saja'), ...bits].join(' · ');
 }
 
 /** The quest the player said yes to and hasn't finished. */

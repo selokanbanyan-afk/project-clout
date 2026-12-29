@@ -422,7 +422,7 @@ export function importCode(code: string): { state: GameState | null; error: stri
     const state = deserialize(fromBase64(body));
     return state ? { state, error: null } : { state: null, error: tx('This code is from a newer version of the game.', 'Kode ini dari versi game yang lebih baru.') };
   } catch {
-    return { state: null, error: tx('This code can\'t be read. Copy it again.', 'Kode ini nggak bisa dibaca. Salin ulang, ya.') };
+    return { state: null, error: tx('This code can\'t be read. Copy it again.', 'Kode ini tidak bisa dibaca. Salin ulang, ya.') };
   }
 }
 

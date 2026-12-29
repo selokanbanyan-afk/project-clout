@@ -114,7 +114,7 @@ export function StudioScene({ state, home, onSelect, activity = { kind: 'idle' }
     <main className="stage win" aria-label={preview ? `${tx('Post preview', 'Pratinjau post')} · ${preview.label}` : `Studio · ${home.name}`}>
       <div className={`wb set set--scene ${preview ? 'set--preview' : ''}`}>
         <SceneView place={place} actors={actors} motion={motion} fit="height" walkOnClick={!preview}
-          label={preview ? `${preview.label}: ${tx('your character', 'karaktermu')}, ${poseName(preview.pose)}` : `${home.name}: ${tx('your character walking around', 'karaktermu jalan-jalan')}`}
+          label={preview ? `${preview.label}: ${tx('your character', 'karaktermu')}, ${poseName(preview.pose)}` : `${home.name}: ${tx('your character walking around', 'karaktermu berjalan-jalan')}`}
           onActorClick={() => onSelect({ kind: 'character' })}>
           <span className="set__where">{preview ? preview.label : home.name}</span>
           {!preview && <PhoneLikes state={state} />}

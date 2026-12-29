@@ -45,9 +45,9 @@ export function Discover({ onOpenCreator }: { onOpenCreator: (id: string) => voi
   return (
     <>
       <label className="fz-search"><Icon name="search" size={16} /><input type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder={tx('Search creators you\'ve met', 'Cari kreator yang pernah kamu temui')} aria-label={tx('Search creators you\'ve met', 'Cari kreator yang pernah kamu temui')} /></label>
-      {!q.trim() && <div className="fz-chips" role="tablist" aria-label={tx('Show', 'Tampilkan')}>{['For you', ...niches].map((n) => <button key={n} type="button" role="tab" aria-selected={pick === n} className={pick === n ? 'is-on' : ''} onClick={() => setPick(n)}>{n === 'For you' ? tx('For you', 'Buat kamu') : term(n)}</button>)}</div>}
+      {!q.trim() && <div className="fz-chips" role="tablist" aria-label={tx('Show', 'Tampilkan')}>{['For you', ...niches].map((n) => <button key={n} type="button" role="tab" aria-selected={pick === n} className={pick === n ? 'is-on' : ''} onClick={() => setPick(n)}>{n === 'For you' ? tx('For you', 'Untukmu') : term(n)}</button>)}</div>}
       {rows.length ? <div className="fz-list">{rows.map((r) => <PersonRow key={r.id} state={state} id={r.id} why={r.why} onOpen={onOpenCreator} />)}</div>
-        : <Empty title={q.trim() ? `${tx('No match for', 'Nggak ketemu:')} “${q}”` : tx('Nobody new today', 'Belum ada orang baru hari ini')} line={q.trim() ? tx('Search only finds creators you\'ve met.', 'Cuma kreator yang pernah kamu temui yang bisa dicari.') : tx('Try a niche above.', 'Coba pilih niche di atas.')} />}
+        : <Empty title={q.trim() ? `${tx('No match for', 'Tidak ketemu:')} “${q}”` : tx('Nobody new today', 'Belum ada orang baru hari ini')} line={q.trim() ? tx('Search only finds creators you\'ve met.', 'Cuma kreator yang pernah kamu temui yang bisa dicari.') : tx('Try a niche above.', 'Coba pilih niche di atas.')} />}
     </>
   );
 }
@@ -60,7 +60,7 @@ export function FollowList({ whose, filter, onFilter, onOpenCreator, onDiscover 
     <>
       <Switch label={tx('Show', 'Tampilkan')} value={filter} onChange={onFilter} options={(['followers', 'following', 'mutuals'] as const).map((f) => ({ key: f, label: { followers: tx('Followers', 'Followers'), following: tx('Following', 'Following'), mutuals: tx('Mutuals', 'Mutual') }[f], count: get(f).length }))} />
       {list.length ? <div className="fz-list">{list.map((c) => <PersonRow key={c.id} state={state} id={c.id} onOpen={onOpenCreator} />)}</div>
-        : <Empty title={tx('No creators here yet', 'Belum ada kreator di sini')} line={tx('Follow a few you like. Some will follow you back.', 'Follow yang kamu suka. Ada yang bakal follow balik.')}><Act kind="main" onClick={onDiscover}>{tx('Discover', 'Jelajahi')}</Act></Empty>}
+        : <Empty title={tx('No creators here yet', 'Belum ada kreator di sini')} line={tx('Follow a few you like. Some will follow you back.', 'Follow yang kamu suka. Beberapa akan follow balik.')}><Act kind="main" onClick={onDiscover}>{tx('Discover', 'Jelajahi')}</Act></Empty>}
       <p className="fz-note">{tx('These are the creators you\'ve met. Everyone else is your audience.', 'Ini kreator yang pernah kamu temui. Sisanya penontonmu.')}</p>
     </>
   );
@@ -115,7 +115,7 @@ function Mine({ view, onView, onOpenPost, onOpenList, onEdit, onMake }: ProfileP
             </button>
           ))}
         </div>
-      ) : <Empty title={tx('No posts yet', 'Belum ada post')} line={tx('Your posts and how they did will show here.', 'Post-mu dan hasilnya bakal muncul di sini.')}><Act kind="main" onClick={onMake}>{tx('Make post', 'Bikin post')}</Act></Empty>}
+      ) : <Empty title={tx('No posts yet', 'Belum ada post')} line={tx('Your posts and how they did will show here.', 'Post-mu dan hasilnya akan muncul di sini.')}><Act kind="main" onClick={onMake}>{tx('Make post', 'Buat post')}</Act></Empty>}
     </>
   );
 }
@@ -142,7 +142,7 @@ function Theirs({ id, view, onView, onOpenPost, onOpenList, onOpenThread, onHang
         </div>
       </div>
       <div className="fz-dos">
-        <Do icon="message" name={tx('Message', 'Pesan')} sub={thread ? tx('Open chat', 'Buka chat') : tx('None yet', 'Belum ada')} onClick={thread ? () => onOpenThread(id) : undefined} tip={thread ? undefined : tx('They have to write first', 'Tunggu dia chat duluan')} />
+        <Do icon="message" name={tx('Message', 'Pesan')} sub={thread ? tx('Open chat', 'Buka chat') : tx('None yet', 'Belum ada')} onClick={thread ? () => onOpenThread(id) : undefined} tip={thread ? undefined : tx('They have to write first', 'Tunggu pesannya dulu')} />
         <Do icon="bond" name={tx('Hang out', 'Nongkrong')} sub={ODDS_WORDS[hang]} tone={hang} onClick={() => onHangout(id)} />
         {favour && <Do icon={favour.def.icon} name={favour.def.name} sub={favour.why ?? tx('Ask a favor', 'Minta tolong')} tone={favour.ready ? 'yes' : undefined} tip={favour.ready ? favour.def.does : `${favour.def.does} · ${favour.why}`} onClick={favour.ready ? () => setAsking(true) : undefined} />}
         {r.readyToCollab ? <Do icon="star" name="Collab" sub={`${tx('Agreed · by day', 'Setuju · paling lambat hari ')} ${state.flaunt.collab!.untilDay}`} tone="yes" onClick={onMake} />
@@ -156,7 +156,7 @@ function Theirs({ id, view, onView, onOpenPost, onOpenList, onOpenThread, onHang
       <Switch label={tx('Show', 'Tampilkan')} value={view === 'bond' ? 'bond' : 'posts'} onChange={onView} options={[{ key: 'posts', label: tx('Posts', 'Post') }, { key: 'bond', label: tx('Relationship', 'Hubungan') }]} />
       {view === 'bond' ? <Bond id={id} /> : posts.length ? (
         <div className="fz-grid">{posts.map((x) => <button key={x.id} type="button" onClick={() => onOpenPost(x.id)} aria-label={tx('Open post', 'Buka post')}>{hasPicture(x) ? <PostPicture post={x} /> : <PersonShot id={id} postId={x.id} kind={x.kind} />}{isVideoKind(x.kind) && <i className="vid__badge" aria-label="Video" />}<span><Icon name="heart" size={16} />{formatCompact(x.likes)}</span></button>)}</div>
-      ) : <Empty title={tx('No posts this week', 'Nggak ada post minggu ini')} line={tx('Flaunt keeps the last 7 days.', 'Flaunt cuma nyimpan 7 hari terakhir.')} />}
+      ) : <Empty title={tx('No posts this week', 'Tidak ada post minggu ini')} line={tx('Flaunt keeps the last 7 days.', 'Flaunt hanya menyimpan 7 hari terakhir.')} />}
     </>
   );
 }
@@ -174,8 +174,8 @@ function Bond({ id }: { id: string }) {
       <section className="fz-block"><h3>{r.level}</h3><BondBar score={r.score} /><p>{r.next}</p>{r.stance && <p><b>{r.stance[0].toUpperCase() + r.stance.slice(1)}</b> · {r.stanceLine}</p>}</section>
       {rom.partner === id ? (
         <div className="fz-list">
-          <Row pic={<Badge icon="heart" />} title={tx('Together', 'Pacaran')} sub={`${tx('Since Day', 'Sejak Hari')} ${rom.since} · ${rom.public ? tx('public', 'udah go public') : tx('private', 'diam-diam')}`} end={!rom.public && <Act kind="main" onClick={() => askConfirm({ title: tx('Go public?', 'Go public?'), body: tx('You post a photo of the two of you. It brings fans, some haters, and Obsession Heat.', 'Kamu posting foto berdua. Fans nambah, haters juga, dan Heat Obsession naik.'), confirm: tx('Post it', 'Posting'), keep: tx('Not yet', 'Nanti dulu'), onConfirm: goPublic })}>{tx('Go public', 'Go public')}</Act>} />
-          <Row pic={<Badge icon="close" />} title={tx('Break up', 'Putus')} sub={tx('Your bond drops', 'Kedekatan turun')} end={<Act onClick={() => askConfirm({ title: tx('Break up?', 'Yakin putus?'), body: tx('Your bond drops, and they will message you about it.', 'Kedekatan turun, dan dia bakal chat kamu soal ini.'), confirm: tx('Break up', 'Putus'), keep: tx('Stay together', 'Tetap bareng'), onConfirm: breakUp })}>{tx('Break up', 'Putus')}</Act>} />
+          <Row pic={<Badge icon="heart" />} title={tx('Together', 'Pacaran')} sub={`${tx('Since Day', 'Sejak Hari')} ${rom.since} · ${rom.public ? tx('public', 'sudah go public') : tx('private', 'diam-diam')}`} end={!rom.public && <Act kind="main" onClick={() => askConfirm({ title: tx('Go public?', 'Go public?'), body: tx('You post a photo of the two of you. It brings fans, some haters, and Obsession Heat.', 'Kamu posting foto kalian berdua. Fans bertambah, haters juga, dan Heat Obsession naik.'), confirm: tx('Post it', 'Posting'), keep: tx('Not yet', 'Nanti dulu'), onConfirm: goPublic })}>{tx('Go public', 'Go public')}</Act>} />
+          <Row pic={<Badge icon="close" />} title={tx('Break up', 'Putus')} sub={tx('Your bond drops', 'Kedekatan turun')} end={<Act onClick={() => askConfirm({ title: tx('Break up?', 'Yakin putus?'), body: tx('Your bond drops, and they will message you about it.', 'Kedekatan turun, dan dia akan mengirimimu pesan soal ini.'), confirm: tx('Break up', 'Putus'), keep: tx('Stay together', 'Tetap bersama'), onConfirm: breakUp })}>{tx('Break up', 'Putus')}</Act>} />
         </div>
       ) : rom.sparks[id] !== undefined && (
         <div className="fz-list"><Row pic={<Badge icon="heart" />} title={tx('Ask to be official', 'Ajak jadian')} sub={official.allowed ? ODDS_WORDS[oddsOf(official.decline)] : official.why} end={official.allowed ? <Act kind="main" onClick={() => askOfficial(id)}>{tx('Ask', 'Ajak')}</Act> : <span className="fz-state">{tx('Not yet', 'Belum')}</span>} /></div>

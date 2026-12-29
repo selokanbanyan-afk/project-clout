@@ -48,7 +48,7 @@ export const FOLLOWER_TIERS = [
   { name: 'Micro', minFollowers: 1_000, opens: tx('Ad contracts; Short videos; Gifted brand offers', 'Kontrak iklan; Video pendek; Tawaran gifted dari brand') },
   { name: 'Rising', minFollowers: 10_000, opens: tx('Livestreams and collabs; Paid shout-outs; Heat that really hurts', 'Livestream dan collab; Shout-out berbayar; Heat yang mulai terasa') },
   { name: 'Influencer', minFollowers: 100_000, opens: tx('Brand deals; A second niche after year 1', 'Brand deal; Niche kedua setelah tahun 1') },
-  { name: 'Celebrity', minFollowers: 1_000_000, opens: tx('Merch; Ambassador offers', 'Merch; Tawaran jadi ambassador') },
+  { name: 'Celebrity', minFollowers: 1_000_000, opens: tx('Merch; Ambassador offers', 'Merch; Tawaran ambassador') },
   { name: 'Icon', minFollowers: 10_000_000, opens: tx('A place among the most famous people online', 'Tempat di antara orang-orang paling terkenal di internet') },
 ] as const;
 export type TierName = (typeof FOLLOWER_TIERS)[number]['name'];

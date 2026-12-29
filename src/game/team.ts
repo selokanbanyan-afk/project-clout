@@ -121,18 +121,18 @@ export function staffTonight(day: GameState['day']): GameState['day'] {
 /** Hire a candidate: pays the fee; one person per role (let the current one go first). */
 export function hireStaff(state: GameState, candidate: StaffMember): GameState {
   if (state.owned.team.some((m) => m.id === candidate.id)) return state;
-  if (candidate.tier > openStaffTier(state.player)) return { ...state, toast: tx('You need a higher follower tier to hire them.', 'Tier followers-mu belum cukup buat rekrut dia.') };
+  if (candidate.tier > openStaffTier(state.player)) return { ...state, toast: tx('You need a higher follower tier to hire them.', 'Tier followers-mu belum cukup untuk merekrutnya.') };
   if (candidate.tier < ROLE_MIN_STAFF_TIER[candidate.role]) return state;
-  if (staffInRole(state, candidate.role)) return { ...state, toast: tx(`You already have a ${candidate.role.toLowerCase()}. Let them go first.`, `Kamu udah punya ${term(candidate.role).toLowerCase()}. Berhentikan dulu yang sekarang.`) };
+  if (staffInRole(state, candidate.role)) return { ...state, toast: tx(`You already have a ${candidate.role.toLowerCase()}. Let them go first.`, `Kamu sudah punya ${term(candidate.role).toLowerCase()}. Berhentikan dulu yang sekarang.`) };
   const fee = hiringFee(candidate);
-  if (state.player.money < fee) return { ...state, toast: tx('Not enough money for the hiring fee.', 'Uangnya belum cukup buat biaya rekrut.') };
+  if (state.player.money < fee) return { ...state, toast: tx('Not enough money for the hiring fee.', 'Uangmu belum cukup untuk biaya rekrut.') };
   const member = { ...candidate, hiredDay: state.player.day };
   return {
     ...state,
     day: member.role === 'Moderator' ? staffTonight(state.day) : state.day,
     player: { ...state.player, money: state.player.money - fee },
     owned: { ...state.owned, team: [...state.owned.team, member] },
-    toast: tx(`${member.name} joined as your ${member.role.toLowerCase()} (tier ${member.tier}). Wages are due every week.`, `${member.name} jadi ${term(member.role).toLowerCase()}-mu (tier ${member.tier}). Gaji dibayar tiap minggu.`),
+    toast: tx(`${member.name} joined as your ${member.role.toLowerCase()} (tier ${member.tier}). Wages are due every week.`, `${member.name} menjadi ${term(member.role).toLowerCase()}-mu (tier ${member.tier}). Gaji dibayar setiap minggu.`),
   };
 }
 

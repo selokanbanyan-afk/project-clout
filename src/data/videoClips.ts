@@ -85,7 +85,7 @@ export const CLIPS: Record<ClipId, Clip> = {
     captions: [
       [tx('dance break {at} 💃', 'joget dulu {at} 💃'), tx('two left feet, one good day 🫶', 'kaki kiri semua, yang penting hepi 🫶')],
       [tx('had to dance {at}', 'nggak tahan, joget {at}'), tx('learned this one ten minutes ago', 'baru belajar gerakannya sepuluh menit lalu')],
-      [tx('{place} is my stage now', '{place} resmi jadi panggung gue'), tx('they asked me to stop. i heard encore', 'disuruh berhenti. yang gue denger: lagi')],
+      [tx('{place} is my stage now', '{place} resmi jadi panggung aku'), tx('they asked me to stop. i heard encore', 'disuruh berhenti. yang kedengeran: lagi')],
     ],
   },
   workout: {
@@ -97,9 +97,9 @@ export const CLIPS: Record<ClipId, Clip> = {
       { s: 1.4, pose: 'flex', face: 'smug' },
     ],
     captions: [
-      [tx('small steps every day 💪 workout {at}', 'pelan-pelan yang penting rutin 💪 olahraga {at}'), tx('if i can do one more, so can you 💪', 'kalo gue bisa satu lagi, lo juga bisa 💪')],
+      [tx('small steps every day 💪 workout {at}', 'pelan-pelan yang penting rutin 💪 olahraga {at}'), tx('if i can do one more, so can you 💪', 'kalo aku bisa satu lagi, kamu juga bisa 💪')],
       [tx('finally worked out {at}', 'akhirnya olahraga juga {at}'), tx('day 4 of saying i\'ll be consistent', 'hari ke-4 janji bakal konsisten')],
-      [tx('your max is my warm-up', 'batas lo tuh pemanasan gue'), tx('sweating and still prettier than you', 'keringetan aja masih lebih kece dari lo')],
+      [tx('your max is my warm-up', 'batas kamu tuh pemanasan aku'), tx('sweating and still prettier than you', 'keringetan aja masih lebih kece dari kamu')],
     ],
   },
   outfit: {
@@ -114,7 +114,7 @@ export const CLIPS: Record<ClipId, Clip> = {
     captions: [
       [tx('one clap, new me {at} ✨', 'satu tepukan, langsung beda {at} ✨'), tx('which one? first or second? 🥹', 'bagus yang mana? pertama apa kedua? 🥹')],
       [tx('couldn\'t pick one, so i wore both {at}', 'bingung milih, jadi pake dua-duanya {at}'), tx('before and after deciding to leave the house', 'sebelum dan sesudah niat keluar rumah')],
-      [tx('clapped once and outdressed everyone {at}', 'sekali tepuk, kalah semua yang {at}'), tx('the first outfit was also better than yours', 'yang pertama aja udah menang dari baju lo')],
+      [tx('clapped once and outdressed everyone {at}', 'sekali tepuk, kalah semua yang {at}'), tx('the first outfit was also better than yours', 'yang pertama aja udah menang dari baju kamu')],
     ],
   },
   strut: {
@@ -128,7 +128,7 @@ export const CLIPS: Record<ClipId, Clip> = {
     captions: [
       [tx('a little walk {at} 👟', 'jalan-jalan kecil {at} 👟'), tx('walked slowly on purpose today', 'hari ini sengaja jalannya pelan')],
       [tx('walking {at} like i know the way', 'jalan {at} kayak yang tau arah'), { text: tx('no destination, good shoes', 'nggak ada tujuan, yang penting sepatunya'), not: ['home'] }],
-      [tx('{place} is my runway now', '{place} resmi jadi runway gue'), tx('yes this is how i always walk', 'iya emang gini cara jalan gue')],
+      [tx('{place} is my runway now', '{place} resmi jadi runway-ku'), tx('yes this is how i always walk', 'iya emang gini cara jalan aku')],
     ],
   },
   taste: {
@@ -143,7 +143,7 @@ export const CLIPS: Record<ClipId, Clip> = {
     captions: [
       [tx('taste test {at}: so good 🥹', 'icip-icip {at}: enak banget 🥹'), { text: tx('the cook waved at me after 🥹', 'abis itu dilambaiin sama yang masak 🥹'), not: ['home'] }],
       [tx('rating everything {at}', 'nge-rate semua yang {at}'), tx('first bite face, unedited', 'muka gigitan pertama, tanpa editan')],
-      [{ text: tx('taste test {at}. they were scared of me', 'icip-icip {at}. yang jual sampe tegang'), not: ['home'] }, tx('i said what i said. 6 out of 10', 'udah gue bilang ya. 6 dari 10')],
+      [{ text: tx('taste test {at}. they were scared of me', 'icip-icip {at}. yang jual sampe tegang'), not: ['home'] }, tx('i said what i said. 6 out of 10', 'udah dibilang ya. 6 dari 10')],
     ],
   },
   vlog: {
@@ -155,9 +155,9 @@ export const CLIPS: Record<ClipId, Clip> = {
       { s: 0.9, pose: 'wave', face: 'smile' },
     ],
     captions: [
-      [tx('come hang with me {at} 🫶', 'temenin gue {at} yuk 🫶'), tx('a small update and a big thank you 🫶', 'update dikit, makasihnya banyak 🫶')],
-      [{ text: tx('a day {at}', 'seharian {at}'), when: ['Evening', 'Night'] }, tx('talked too long, cut most of it', 'kepanjangan ngomong, udah gue potong')],
-      [tx('storytime {at}. no i won\'t name names', 'storytime {at}. nggak, gue nggak sebut nama'), tx('saying this once and then turning comments on', 'ngomong sekali aja, silakan ribut di komen')],
+      [tx('come hang with me {at} 🫶', 'temenin aku {at} yuk 🫶'), tx('a small update and a big thank you 🫶', 'update dikit, makasihnya banyak 🫶')],
+      [{ text: tx('a day {at}', 'seharian {at}'), when: ['Evening', 'Night'] }, tx('talked too long, cut most of it', 'kepanjangan ngomong, udah dipotong banyak')],
+      [tx('storytime {at}. no i won\'t name names', 'storytime {at}. nggak, aku nggak sebut nama'), tx('saying this once and then turning comments on', 'ngomong sekali aja, silakan ribut di komen')],
     ],
   },
   unboxing: {
@@ -169,9 +169,9 @@ export const CLIPS: Record<ClipId, Clip> = {
       { s: 1.1, pose: 'heart_hands', face: 'happy' },
     ],
     captions: [
-      [tx('opening this {at} with you 🎁', 'buka bareng {at} yuk 🎁'), tx('my hands were shaking 🥹', 'tangan gue sampe gemeteran 🥹')],
-      [tx('unboxing {at}. yes i shook it first', 'unboxing {at}. iya, kotaknya gue goyang dulu'), tx('guess what\'s inside before i do', 'tebak isinya duluan')],
-      [tx('unboxing {at}. jealous?', 'unboxing {at}. iri ya?'), tx('i deserve this more than you do', 'gue lebih pantes dapet ini')],
+      [tx('opening this {at} with you 🎁', 'buka bareng {at} yuk 🎁'), tx('my hands were shaking 🥹', 'tangannya sampe gemeteran 🥹')],
+      [tx('unboxing {at}. yes i shook it first', 'unboxing {at}. iya, kotaknya digoyang dulu'), tx('guess what\'s inside before i do', 'tebak isinya duluan')],
+      [tx('unboxing {at}. jealous?', 'unboxing {at}. iri ya?'), tx('i deserve this more than you do', 'aku lebih pantes dapet ini')],
     ],
   },
   prank: {
@@ -183,9 +183,9 @@ export const CLIPS: Record<ClipId, Clip> = {
       { s: 1.5, pose: 'clap', face: ['silly', 'happy'], every: 0.25 },
     ],
     captions: [
-      [tx('harmless prank {at}, everyone laughed 😂', 'prank receh {at}, semua ketawa 😂'), tx('they got me back an hour later 😂', 'sejam kemudian gue dibales 😂')],
-      [tx('prank {at}. then i ran', 'prank {at}. abis itu gue lari'), tx('wait for the face', 'tungguin mukanya')],
-      [tx('prank {at}. they\'ll never trust me again', 'prank {at}. kapok percaya sama gue'), tx('lost a friend, got the clip', 'ilang satu temen, dapet konten')],
+      [tx('harmless prank {at}, everyone laughed 😂', 'prank receh {at}, semua ketawa 😂'), tx('they got me back an hour later 😂', 'sejam kemudian giliran aku yang dibales 😂')],
+      [tx('prank {at}. then i ran', 'prank {at}. abis itu kabur'), tx('wait for the face', 'tungguin mukanya')],
+      [tx('prank {at}. they\'ll never trust me again', 'prank {at}. mereka kapok percaya sama aku'), tx('lost a friend, got the clip', 'ilang satu temen, dapet konten')],
     ],
   },
   gaming: {
@@ -227,7 +227,7 @@ export const CLIPS: Record<ClipId, Clip> = {
       { s: 1.1, pose: 'heart_hands', face: 'happy' },
     ],
     captions: [
-      [tx('live {at}! thank you for hanging out 🫶', 'live {at}! makasih udah nemenin 🫶'), tx('read every message i could 🫶', 'semua chat gue baca, semampunya 🫶')],
+      [tx('live {at}! thank you for hanging out 🫶', 'live {at}! makasih udah nemenin 🫶'), tx('read every message i could 🫶', 'semua chat aku baca, semampunya 🫶')],
       [tx('went live {at}. the wifi behaved', 'abis live {at}. tumben sinyalnya bagus'), tx('said ten minutes. it was not ten minutes', 'bilangnya sepuluh menit. ya nggak sepuluh menit')],
       [tx('live {at}. chat needed three mods', 'live {at}. adminnya sampe tiga'), tx('said some things. it\'s all in the replay', 'ada yang keceplosan. cek aja replay-nya')],
     ],
@@ -245,7 +245,7 @@ export const CLIPS: Record<ClipId, Clip> = {
     captions: [
       [tx('old clothes, second chance {at} ♻️', 'baju lama, kesempatan kedua {at} ♻️')],
       [tx('thrift flip {at}. nobody else wanted it', 'rombak baju bekas {at}. tadinya nggak ada yang mau')],
-      [tx('$4 and it beats your whole wardrobe', '$4 doang, isi lemari lo kalah semua')],
+      [tx('$4 and it beats your whole wardrobe', '$4 doang, isi lemari kamu kalah semua')],
     ],
   },
   gown: {
@@ -260,7 +260,7 @@ export const CLIPS: Record<ClipId, Clip> = {
     captions: [
       [tx('every bead by hand, finally showing it {at} 🤍', 'tiap manik dijahit tangan, akhirnya dipamerin {at} 🤍')],
       [tx('the gown is finally done', 'gaunnya akhirnya jadi')],
-      [tx('museum quality. they can call me', 'kualitas museum. silakan hubungi gue')],
+      [tx('museum quality. they can call me', 'kualitas museum. silakan hubungi aku')],
     ],
   },
   pie: {
@@ -286,7 +286,7 @@ export const CLIPS: Record<ClipId, Clip> = {
       { s: 1.4, pose: 'salute', face: 'hyped' },
     ],
     captions: [
-      [tx('my first special, filmed {at} 🎤', 'special pertama gue, direkam {at} 🎤')],
+      [tx('my first special, filmed {at} 🎤', 'special pertama aku, direkam {at} 🎤')],
       [tx('the special, live {at}', 'special-nya, live {at}')],
       [tx('an hour of jokes. nobody is safe', 'sejam ngelawak. nggak ada yang aman')],
     ],
@@ -328,7 +328,7 @@ export const CLIPS: Record<ClipId, Clip> = {
       { s: 1.2, pose: 'double_peace', face: 'hyped' },
     ],
     captions: [
-      [tx('pack with me {at} 🧳', 'packing bareng gue {at} 🧳')],
+      [tx('pack with me {at} 🧳', 'packing bareng aku {at} 🧳')],
       [tx('one bag, packed', 'satu tas, beres')],
       [tx('you all pack wrong. watch', 'cara packing kalian salah semua. nih')],
     ],
@@ -344,8 +344,8 @@ export const CLIPS: Record<ClipId, Clip> = {
     ],
     captions: [
       [tx('the whole city in a day, last stop {at} 🗺️', 'keliling kota seharian, terakhir {at} 🗺️')],
-      [tx('city in a day. my feet are complaining', 'sehari keliling kota. kaki gue protes')],
-      [tx('did your whole vacation in one day', 'liburan lo seminggu, gue kelar sehari')],
+      [tx('city in a day. my feet are complaining', 'sehari keliling kota. kaki aku protes')],
+      [tx('did your whole vacation in one day', 'liburan kamu seminggu, aku kelar sehari')],
     ],
   },
   keepy: {
@@ -358,7 +358,7 @@ export const CLIPS: Record<ClipId, Clip> = {
     captions: [
       [tx('keepy-uppies {at}, count with me ⚽', 'juggling {at}, hitung bareng ya ⚽')],
       [tx('keepy-uppy challenge {at}', 'tantangan juggling {at}')],
-      [tx('bet you can\'t do ten', 'taruhan, sepuluh aja lo nggak bisa')],
+      [tx('bet you can\'t do ten', 'taruhan, sepuluh aja kamu nggak bisa')],
     ],
   },
   climb: {
@@ -370,7 +370,7 @@ export const CLIPS: Record<ClipId, Clip> = {
       { s: 1.4, pose: 'cheer', face: 'happy', flash: true },
     ],
     captions: [
-      [tx('we made it to the top 🏔️ telling you all about it {at}', 'sampai puncak!! 🏔️ gue ceritain semuanya {at}')],
+      [tx('we made it to the top 🏔️ telling you all about it {at}', 'sampai puncak!! 🏔️ aku ceritain semuanya {at}')],
       [tx('summit climbed, knees gone', 'sampai puncak, dengkul copot')],
       [tx('the mountain blinked first', 'gunungnya yang nyerah duluan')],
     ],

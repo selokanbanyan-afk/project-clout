@@ -46,12 +46,12 @@ function shirtToPaint(state: GameState) {
 /** Why this favour would be wasted right now; undefined = it helps. */
 function noUse(state: GameState, kind: FavourKind): string | undefined {
   const special = SPECIAL[kind];
-  if (special) return state.specials.includes(special) ? tx('Already open', 'Udah terbuka') : undefined;
+  if (special) return state.specials.includes(special) ? tx('Already open', 'Sudah terbuka') : undefined;
   switch (kind) {
-    case 'tip': return state.trend.next ? tx('You know the next one', 'Kamu udah tahu yang berikutnya') : undefined;
-    case 'paint': return shirtToPaint(state) ? undefined : stylesWanted(state).length ? tx('You have that shirt', 'Kamu udah punya kausnya') : tx('Needs an outfit trend', 'Butuh tren outfit');
-    case 'raid': return liveFavour(state, 'raid') ? tx('Raid is waiting', 'Raid-nya nunggu post-mu') : undefined;
-    case 'cover': return state.day.moderation === 'staff' ? tx('Your moderator has it', 'Udah dipegang moderatormu') : state.day.slotIndex > NIGHT_INDEX || !['scheduled', 'skipped'].includes(state.day.moderation) ? tx('Tonight is done', 'Malam ini udah beres') : undefined;
+    case 'tip': return state.trend.next ? tx('You know the next one', 'Kamu sudah tahu yang berikutnya') : undefined;
+    case 'paint': return shirtToPaint(state) ? undefined : stylesWanted(state).length ? tx('You have that shirt', 'Kamu sudah punya kausnya') : tx('Needs an outfit trend', 'Butuh tren outfit');
+    case 'raid': return liveFavour(state, 'raid') ? tx('Raid is waiting', 'Raid menunggu post-mu') : undefined;
+    case 'cover': return state.day.moderation === 'staff' ? tx('Your moderator has it', 'Sudah diurus moderatormu') : state.day.slotIndex > NIGHT_INDEX || !['scheduled', 'skipped'].includes(state.day.moderation) ? tx('Tonight is done', 'Malam ini sudah beres') : undefined;
     case 'pass': return slotsLeft(state) < 1 ? tx('No slots left', 'Slot habis') : undefined;
     case 'pep': return slotsLeft(state) < 1 ? tx('No slots left', 'Slot habis') : state.day.log.some((e) => findAction(e.actionId)?.kind === 'content') ? undefined : tx('After your first post', 'Setelah post pertamamu');
   }

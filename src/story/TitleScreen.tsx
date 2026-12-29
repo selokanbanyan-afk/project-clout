@@ -117,7 +117,7 @@ export function TitleScreen({ onOpen }: { onOpen: (r: PanelRequest | null) => vo
       <main className="tt-main">
         <div className="tt-col">
           <Wordmark name={GAME_NAME} />
-          <p className="tt-tag">{tx('a life sim about getting famous online', 'simulasi hidup soal jadi terkenal di internet')}</p>
+          <p className="tt-tag">{tx('a life sim about getting famous online', 'game simulasi tentang menjadi terkenal di internet')}</p>
 
           <section className="tt-card" aria-label={tx('Main menu', 'Menu utama')}>
             {saved ? (

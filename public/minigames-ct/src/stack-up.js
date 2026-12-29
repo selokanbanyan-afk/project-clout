@@ -6,8 +6,8 @@
   const MG = root.MiniGames, C = MG.core, K = MG.kit, ART = MG.art, P = MG.props, { rnd, any, clamp, shuffle } = C, BH = 30, GROUND = 200, X = 188;
   K.game('stackUp', {
     id: 'stack', name: TX('Stack Up', 'Susun Tinggi'), time: 32, cap: TX('Charity drive', 'Penggalangan donasi'),
-    how: TX('Tap to drop each box, and build the pile as high as you can before time runs out. Perfect drops in a row pay more each time. A box that lands half off falls.', 'Ketuk untuk menjatuhkan kardus, dan susun setinggi mungkin sebelum waktu habis. Makin banyak yang pas berturut-turut, makin besar poinnya. Kardus yang setengah meleset akan jatuh.'),
-    tips: [TX('A quick good drop beats a slow perfect one, unless you’re on a streak.', 'Cepat tapi lumayan lebih untung daripada sempurna tapi lama, kecuali kamu lagi streak.'), TX('Three crooked drops in a row and the top comes down.', 'Tiga kali miring berturut-turut, bagian atasnya roboh.')]
+    how: TX('Tap to drop each box, and build the pile as high as you can before time runs out. Perfect drops in a row pay more each time. A box that lands half off falls.', 'Ketuk untuk menjatuhkan kardus, lalu susun setinggi mungkin sebelum waktu habis. Makin banyak yang pas berturut-turut, makin besar poinnya. Kardus yang setengah meleset akan jatuh.'),
+    tips: [TX('A quick good drop beats a slow perfect one, unless you’re on a streak.', 'Cepat dan cukup pas lebih menguntungkan daripada sempurna tapi lama, kecuali kamu sedang streak.'), TX('Three crooked drops in a row and the top comes down.', 'Tiga kali miring berturut-turut, dan bagian atasnya roboh.')]
   }, s => {
     const GOAL = 23 - Math.round(3 * s.a), TINT = [['#d59257', '#f0bc7f', '#8c4e37'], ['#e89f49', '#ffd08a', '#9c5222'], ['#b98a5e', '#dcb58a', '#6e4a35']], pile = [], falls = [], queue = shuffle(['bread', 'milk', 'car', 'banana', 'ramen', 'soap', 'chips', 'toast', 'soda', 'cake', 'bread', 'milk', 'car']);
     let wob = 0, cx = 0, squash = 0, end = 0, n = 0, box = null, cam = 0, lean = 0, streak = 0, points = 0, phase = rnd(0, 6), wait = 0;
@@ -15,7 +15,7 @@
     const next = () => { box = { w: any([48, 56, 64]) - Math.round(8 * s.a), good: queue[n % queue.length], tint: TINT[n % 3], x: X, y: 22, drop: false, v: 0 }; n++; s.title(streak > 1 ? TX(`Perfect x${streak}! Keep it going`, `Pas x${streak}! Lanjutkan`) : TX('Stack them high!', 'Susun yang tinggi!')); s.lcd(pile.length); };
     const top = () => GROUND - pile.length * BH, sway = i => Math.sin(s.now * 2.2) * Math.min(26, Math.abs(lean)) * .07 * Math.min(i, 9);
     const drop = () => { if (!box || box.drop) return; box.drop = true; C.sfx('tick'); };
-    const finish = () => { const score = points / GOAL; box = null; s.end(score, score >= .85 ? TX('Rock solid!', 'Kokoh banget!') : TX(`${pile.length} boxes high!`, `Setinggi ${pile.length} kardus!`), { stacked: pile.length }); };
+    const finish = () => { const score = points / GOAL; box = null; s.end(score, score >= .85 ? TX('Rock solid!', 'Kokoh sekali!') : TX(`${pile.length} boxes high!`, `Setinggi ${pile.length} kardus!`), { stacked: pile.length }); };
     function land() {
       const base = pile[pile.length - 1], bx = base ? base.x + sway(pile.length - 1) : X, off = box.x - bx, reach = base ? (base.w + 10) / 2 : 46;
       if (Math.abs(off) > reach) { falls.push({ ...box, vx: Math.sign(off) * 50, vy: -20, r: 0 }); s.pop(TX('Oops', 'Ups'), box.x, box.y, K.RED); C.sfx('bad'); streak = 0; s.bump(3); wait = .8; }

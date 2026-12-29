@@ -83,13 +83,13 @@ export function spotState(state: GameState, id: string, spot: HangoutSpot, asDat
   const left = DAY_SLOTS.length - state.day.slotIndex;
   if (asDate && !spot.date) return { ok: false, why: tx('Not a date spot', 'Bukan tempat kencan') };
   if (!asDate && spot.dateOnly) return { ok: false, why: tx('Dates only', 'Khusus kencan') };
-  if (asDate && !canDate(state, id)) return { ok: false, why: r.partner && r.partner !== id ? tx("You're dating someone", 'Kamu udah punya pacar') : tx('No spark yet', 'Belum ada chemistry') };
+  if (asDate && !canDate(state, id)) return { ok: false, why: r.partner && r.partner !== id ? tx("You're dating someone", 'Kamu sudah punya pacar') : tx('No spark yet', 'Belum ada chemistry') };
   const close = roleOf(state, id) === 'bestFriend' || r.partner === id;
   if (!close && !levelAtLeast(bondScore(state, id), spot.needs)) return { ok: false, why: `${tx('Needs', 'Butuh')} ${term(spot.needs)}` };
   if (spot.evening && state.day.slotIndex < EVENING) return { ok: false, why: term('Evening') };
   if (spot.slots > left) return { ok: false, why: tx(`Needs ${spot.slots} slots`, `Butuh ${spot.slots} slot`) };
   if (state.player.money < spot.cost) return { ok: false, why: tx('Not enough money', 'Uangnya belum cukup') };
-  if (state.social.hungOut?.[id] === state.player.day) return { ok: false, why: tx('Seen them today', 'Udah ketemu hari ini') };
+  if (state.social.hungOut?.[id] === state.player.day) return { ok: false, why: tx('Seen them today', 'Sudah bertemu hari ini') };
   return { ok: true };
 }
 
@@ -227,10 +227,10 @@ export function canDate(state: GameState, id: string): boolean {
 export function officialOdds(state: GameState, id: string): { allowed: boolean; decline: number; why?: string } {
   const r = romanceOf(state);
   const need = romanceNeed(state, id);
-  if (r.partner) return { allowed: false, decline: 1, why: r.partner === id ? tx('Already together', 'Udah pacaran') : tx('You\'re dating someone', 'Kamu udah punya pacar') };
+  if (r.partner) return { allowed: false, decline: 1, why: r.partner === id ? tx('Already together', 'Sudah pacaran') : tx('You\'re dating someone', 'Kamu sudah punya pacar') };
   if (r.sparks[id] === undefined) return { allowed: false, decline: 1, why: tx('No spark yet', 'Belum ada chemistry') };
   if ((r.dates[id] ?? 0) < need.dates) return { allowed: false, decline: 1, why: tx(`${need.dates - (r.dates[id] ?? 0)} more date${need.dates - (r.dates[id] ?? 0) === 1 ? '' : 's'}`, `${need.dates - (r.dates[id] ?? 0)} kencan lagi`) };
-  if (r.askedOn?.[id] === state.player.day) return { allowed: false, decline: 1, why: tx('Asked today', 'Udah ditanya hari ini') };
+  if (r.askedOn?.[id] === state.player.day) return { allowed: false, decline: 1, why: tx('Asked today', 'Sudah ditanya hari ini') };
   const over = Math.max(0, bondScore(state, id) - need.bond) / Math.max(1, 100 - need.bond);
   return { allowed: true, decline: Math.max(ROMANCE.minDecline, ROMANCE.officialDecline * (1 - over)) };
 }
@@ -242,7 +242,7 @@ export function askOfficial(id: string): void {
     if (!odds.allowed) return { ...state, toast: odds.why ?? '' };
     const r = romanceOf(state);
     let next = withRomance(state, { askedOn: { ...(r.askedOn ?? {}), [id]: state.player.day } });
-    if (Math.random() < odds.decline) return { ...sendMessage(next, id, 'officialNo', voice(id, 'officialNo', OFFICIAL_NO)), toast: tx(`${handle(id)} answered in your Inbox.`, `${handle(id)} udah balas di Inbox.`) };
+    if (Math.random() < odds.decline) return { ...sendMessage(next, id, 'officialNo', voice(id, 'officialNo', OFFICIAL_NO)), toast: tx(`${handle(id)} answered in your Inbox.`, `${handle(id)} sudah membalas di Inbox.`) };
     next = withRomance(next, { partner: id, since: state.player.day, public: false });
     next = addBond(next, id, 2, tx('You made it official', 'Kalian jadian'));
     return { ...sendMessage(next, id, 'officialYes', voice(id, 'officialYes', OFFICIAL_YES)), toast: tx(`You and ${handle(id)} are together 💞`, `Kamu dan ${handle(id)} jadian 💞`) };
@@ -261,14 +261,14 @@ export function goPublic(): void {
     const player = applyChange(applyChange(state.player, { fans, haters }), { heat: ROMANCE.publicHeat, trouble: 'Obsession' });
     const slot = DAY_SLOTS[Math.min(state.day.slotIndex, DAY_SLOTS.length - 1)];
     let next = addToFeed({ ...state, player }, [{
-      id: newId('p'), author: 'player', kind: 'photo', day: state.player.day, slot, caption: tx(`so. me and ${handle(partner)} 💞`, `jadi. gue sama ${handle(partner)} 💞`),
+      id: newId('p'), author: 'player', kind: 'photo', day: state.player.day, slot, caption: tx(`so. me and ${handle(partner)} 💞`, `jadi. aku sama ${handle(partner)} 💞`),
       likes: Math.round(followers * 0.08), likesFinal: Math.round(followers * 0.12), reach: 'popular', comments: [], commentCount: Math.round(followers * 0.01),
       earned: { fans, haters }, partner,
     }]);
     next = withRomance(next, { public: true });
     const rival = rivalPerson(next).id;
     if (partner !== rival) next = sendMessage(next, rival, 'rivalCouple', RIVAL_COUPLE);
-    return { ...next, toast: tx(`You went public with ${handle(partner)}.`, `Kamu go public sama ${handle(partner)}.`) };
+    return { ...next, toast: tx(`You went public with ${handle(partner)}.`, `Kamu mengumumkan hubunganmu dengan ${handle(partner)}.`) };
   });
 }
 
@@ -425,7 +425,7 @@ export function nightSocial(state: GameState): GameState {
   const missed = (next.social.booked ?? []).filter((b) => b.day === day);
   for (const b of missed) {
     const spot = findSpot(b.spot);
-    next = addBond(next, b.who, HANGOUT.missedBond, tx('You missed a hangout', 'Kamu nggak datang nongkrong'));
+    next = addBond(next, b.who, HANGOUT.missedBond, tx('You missed a hangout', 'Kamu tidak datang nongkrong'));
     next = sendMessage(next, b.who, 'missed', voice(b.who, 'missed', MISSED).map((l) => l.replace('{spot}', (spot?.name ?? 'there').toLowerCase())));
   }
   next = { ...next, social: { ...next.social, booked: (next.social.booked ?? []).filter((b) => b.day > day) } };

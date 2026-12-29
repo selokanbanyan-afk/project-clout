@@ -95,7 +95,7 @@ export function specialOutcome(state: GameState, id: string, score: number, opti
       const rival = rivalFor(state);
       next = { ...next, weekly: { ...next.weekly, duel: { ...duel, done: true, score: mine, won } } };
       next = addToFeed(next, [{ id: newId('h'), author: 'player', kind: 'headline', day: state.player.day, slot: 'Evening', caption: won ? tx(`${state.player.handle} wins this week's Duel ${mine}–${duel.target}`, `${state.player.handle} menang Duel minggu ini ${mine}–${duel.target}`) : tx(`${rival.handle} takes the Duel ${duel.target}–${mine}`, `${rival.handle} menang Duel ${duel.target}–${mine}`), likes: 0, reach: 'ordinary', comments: [] }]);
-      if (!won) return { state: next, change: sized(state, 0, 1), text: tx(`${rival.handle} wins, ${duel.target} to ${mine}. Expect a post about it.`, `${rival.handle} menang, ${duel.target} lawan ${mine}. Siap-siap disindir di post.`) };
+      if (!won) return { state: next, change: sized(state, 0, 1), text: tx(`${rival.handle} wins, ${duel.target} to ${mine}. Expect a post about it.`, `${rival.handle} menang, ${duel.target} lawan ${mine}. Bersiaplah disindir lewat post.`) };
       next = bumpStat(next, 'duels');
       const tokens = r.duel.winTokens * (golden ? 2 : 1);
       next = { ...next, van: { ...next.van, tokens: next.van.tokens + tokens } };
@@ -104,27 +104,27 @@ export function specialOutcome(state: GameState, id: string, score: number, opti
     case 'popup-stall': {
       const money = Math.round(income * (r.popup.base + score * r.popup.perScore));
       next = bumpStat({ ...next, weekly: { ...next.weekly, popupWeek: weekOf(state.player.day) } }, 'popups');
-      return { state: next, change: { money, ...(win ? sized(state, 1) : {}) }, text: win ? tx('Sold out. Someone offered you money for the table too.', 'Ludes. Ada yang nawar mejanya juga.') : tx('You sold a few things. One person only wanted the tablecloth.', 'Laku beberapa. Ada satu orang yang cuma mau taplaknya.') };
+      return { state: next, change: { money, ...(win ? sized(state, 1) : {}) }, text: win ? tx('Sold out. Someone offered you money for the table too.', 'Habis terjual. Mejanya juga ditawar.') : tx('You sold a few things. One person only wanted the tablecloth.', 'Beberapa barang terjual. Satu orang hanya menginginkan taplaknya.') };
     }
     case 'merch-drop': {
       const money = Math.round(income * (r.merch.base + score * r.merch.perScore));
       next = bumpStat({ ...next, weekly: { ...next.weekly, merchWeek: weekOf(state.player.day) } }, 'merch');
-      return { state: next, change: { money }, text: win ? tx('Sold out by lunch. People are asking about a restock.', 'Ludes sebelum makan siang. Udah pada nanya restock.') : tx('900 mugs left. Everyone you know is getting a mug this year.', 'Sisa 900 mug. Tahun ini semua kenalanmu dapat kado mug.') };
+      return { state: next, change: { money }, text: win ? tx('Sold out by lunch. People are asking about a restock.', 'Habis sebelum makan siang. Banyak yang menanyakan restock.') : tx('900 mugs left. Everyone you know is getting a mug this year.', 'Tersisa 900 mug. Tahun ini semua kenalanmu mendapat kado mug.') };
     }
     case 'runway-walk':
-      return { state: next, change: win ? sized(state, show) : sized(state, 1, 1), text: win ? tx('The front row stood up and clapped. Your phone won\'t stop buzzing.', 'Barisan depan berdiri dan tepuk tangan. HP-mu bunyi terus.') : tx('You took a wrong turn and modeled the fire exit. A few people clapped.', 'Kamu salah belok dan jalan catwalk ke pintu darurat. Ada yang tepuk tangan.') };
+      return { state: next, change: win ? sized(state, show) : sized(state, 1, 1), text: win ? tx('The front row stood up and clapped. Your phone won\'t stop buzzing.', 'Barisan depan berdiri dan bertepuk tangan. HP-mu terus bergetar.') : tx('You took a wrong turn and modeled the fire exit. A few people clapped.', 'Kamu salah belok dan berjalan anggun ke pintu darurat. Beberapa orang bertepuk tangan.') };
     case 'dance-off': {
-      if (win) next = addRapport(next, 'lena', r.danceOffRapport, tx('You won the dance-off together', 'Kalian menang dance-off bareng'));
-      return { state: next, change: win ? sized(state, show) : sized(state, 1), text: win ? tx('The crowd is chanting your handle. Lena is already planning the next one.', 'Penonton neriakin namamu. Lena udah ngerencanain yang berikutnya.') : tx('You fell, and kept the beat on the way down. People liked the honesty.', 'Kamu jatuh, tapi jatuhnya pas sama ketukan. Penonton malah suka.') };
+      if (win) next = addRapport(next, 'lena', r.danceOffRapport, tx('You won the dance-off together', 'Kalian memenangkan dance-off bersama'));
+      return { state: next, change: win ? sized(state, show) : sized(state, 1), text: win ? tx('The crowd is chanting your handle. Lena is already planning the next one.', 'Penonton meneriakkan namamu. Lena sudah merencanakan yang berikutnya.') : tx('You fell, and kept the beat on the way down. People liked the honesty.', 'Kamu jatuh, tapi tetap mengikuti irama. Penonton menyukai kejujuranmu.') };
     }
     case 'find-pet': {
       // The pet that ran away in debt comes home. Not found: the search stays open for another try.
       const pet = state.owned.lostPet;
       if (!pet) return null;
-      if (!win) return { state: openSpecial(next, 'find-pet'), change: {}, text: tx('You found paw prints, and then more paw prints. Look again when you have a free slot.', 'Kamu nemu jejak kaki, terus jejak kaki lagi. Cari lagi kalau ada slot kosong.') };
+      if (!win) return { state: openSpecial(next, 'find-pet'), change: {}, text: tx('You found paw prints, and then more paw prints. Look again when you have a free slot.', 'Kamu menemukan jejak kaki, lalu jejak kaki lagi. Cari lagi kalau ada slot kosong.') };
       const { lostPet: _, ...owned } = state.owned;
       const back = owned.pets.some((p) => p.species === pet.species) ? owned.pets : [...owned.pets, pet];
-      return { state: { ...next, owned: { ...owned, pets: back } }, change: {}, text: tx('Your pet is home, acting like nothing happened.', 'Peliharaanmu pulang, gayanya kayak nggak terjadi apa-apa.') };
+      return { state: { ...next, owned: { ...owned, pets: back } }, change: {}, text: tx('Your pet is home, acting like nothing happened.', 'Peliharaanmu sudah pulang, dan bersikap seolah tidak terjadi apa-apa.') };
     }
     case 'ad-contract': {
       const deal = findAdContract(options.adContract);
@@ -132,7 +132,7 @@ export function specialOutcome(state: GameState, id: string, score: number, opti
       const until = state.player.day + AD_CONTRACT.days;
       next = bumpStat({ ...next, progress: { ...next.progress, adContract: { id: deal.id, until } } }, 'ads');
       const pay = adContractPay(state, deal.id);
-      return { state: next, change: {}, text: tx(`You signed with ${deal.brand}. Until day ${until}, a normal post pays about $${pay} extra.`, `Kamu tanda tangan dengan ${deal.brand}. Sampai hari ${until}, post biasa dibayar tambahan sekitar $${pay}.`) };
+      return { state: next, change: {}, text: tx(`You signed with ${deal.brand}. Until day ${until}, a normal post pays about $${pay} extra.`, `Kamu menandatangani kontrak dengan ${deal.brand}. Sampai hari ${until}, post biasa mendapat tambahan sekitar $${pay}.`) };
     }
     case 'expansion': {
       const pick = options.nicheChoice && options.nicheChoice !== state.player.niche ? options.nicheChoice : null;
@@ -159,7 +159,7 @@ export function specialOutcome(state: GameState, id: string, score: number, opti
         },
         trend: { ...state.trend, tag: findNiche(to).trendPool[0], dayOfTrend: 1 },
       };
-      return { state: next, change: { fans: -leave, haters: toHaters, heat: c.heat, trouble: 'Outrage' }, text: swap ? tx(`${findNiche(to).name} is now your main niche.`, `${findNiche(to).name} sekarang niche utamamu.`) : tx(`You're a ${findNiche(to).name} creator now. Winning people back takes ${c.rebuildDays} days.`, `Kamu sekarang kreator ${findNiche(to).name}. Butuh ${c.rebuildDays} hari buat ngumpulin penonton lagi.`) };
+      return { state: next, change: { fans: -leave, haters: toHaters, heat: c.heat, trouble: 'Outrage' }, text: swap ? tx(`${findNiche(to).name} is now your main niche.`, `${findNiche(to).name} sekarang niche utamamu.`) : tx(`You're a ${findNiche(to).name} creator now. Winning people back takes ${c.rebuildDays} days.`, `Kamu sekarang kreator ${findNiche(to).name}. Butuh ${c.rebuildDays} hari untuk mengumpulkan penonton lagi.`) };
     }
     default:
       return null;

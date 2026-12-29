@@ -100,7 +100,7 @@ export function GoalsPanel({ onOpen }: PanelProps) {
           <h3 className="section-title">{tx('Quest', 'Quest')}</h3>
           <button type="button" className="goal goal--goes goal--quest" onClick={() => onOpen({ id: 'action', tab: quest.request.need.job ? 'jobs' : 'content' })}>
             <strong>{questTask(quest.request)}</strong><b className="goal__pay">{formatMoney(quest.pay)}</b>
-            <span className="goal__why">{tx(`For ${findCreator(quest.request.who)?.handle ?? quest.request.who}. You also get closer and gain a few fans.`, `Buat ${findCreator(quest.request.who)?.handle ?? quest.request.who}. Kalian juga makin dekat dan kamu dapat beberapa fans.`)}</span>
+            <span className="goal__why">{tx(`For ${findCreator(quest.request.who)?.handle ?? quest.request.who}. You also get closer and gain a few fans.`, `Untuk ${findCreator(quest.request.who)?.handle ?? quest.request.who}. Kalian juga makin dekat dan kamu dapat beberapa fans.`)}</span>
             <span className="goal__how"><Icon name="calendar" size={16} />{tx(`Do it by day ${quest.until}`, `Paling lambat hari ${quest.until}`)} · {quest.request.need.job ? tx('Action → Jobs', 'Action → Kerja') : tx('Action → Content', 'Action → Konten')}<i aria-hidden="true">›</i></span>
           </button>
         </section>
@@ -146,7 +146,7 @@ export function GoalsPanel({ onOpen }: PanelProps) {
             <span className="small muted">{tx(`They want: ${questTask(quest.request)}. It pays ${formatMoney(quest.pay)}.`, `Dia minta: ${questTask(quest.request)}. Bayarannya ${formatMoney(quest.pay)}.`)}</span>
             <Button variant="secondary" onClick={() => onOpen({ id: 'flaunt', tab: 'inbox', person: quest.request.who })}>{tx('Answer in your Inbox', 'Jawab di Inbox')}</Button>
           </div>
-        ) : <span className="small muted">{quest?.accepted ? tx('You have one quest now. The next request comes after it.', 'Kamu lagi punya satu quest. Permintaan berikutnya datang setelah ini.') : tx('No requests right now. A new one comes every few days.', 'Belum ada permintaan. Yang baru datang tiap beberapa hari.')}</span>}
+        ) : <span className="small muted">{quest?.accepted ? tx('You have one quest now. The next request comes after it.', 'Kamu masih punya satu quest. Permintaan berikutnya datang setelah ini.') : tx('No requests right now. A new one comes every few days.', 'Belum ada permintaan. Yang baru datang tiap beberapa hari.')}</span>}
       </section>}
 
       {requests && <section className="stack" style={{ gap: 'var(--space-2)' }}>
@@ -166,7 +166,7 @@ export function GoalsPanel({ onOpen }: PanelProps) {
             <span>{GAMES[id as GameId]?.name ?? id}</span>
             <span>{term(rankOf(m.threes))} · {tx(`${m.threes} of ${m.plays} with three stars`, `bintang tiga ${m.threes} dari ${m.plays} kali main`)}</span>
           </div>
-        )) : <span className="small muted">{tx('Win three stars to level up: Bronze at 3, Silver at 10, Gold at 25, Platinum at 60.', 'Dapat tiga bintang untuk naik level: Perunggu 3 kali, Perak 10, Emas 25, Platinum 60.')}</span>}
+        )) : <span className="small muted">{tx('Win three stars to level up: Bronze at 3, Silver at 10, Gold at 25, Platinum at 60.', 'Raih tiga bintang untuk naik level: Perunggu 3 kali, Perak 10, Emas 25, Platinum 60.')}</span>}
       </section>}
 
       {(!stepwise || p.achievements.length > 0) && <section className="stack" style={{ gap: 'var(--space-2)' }}>

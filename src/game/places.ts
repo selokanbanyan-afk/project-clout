@@ -109,13 +109,13 @@ export function keyWords(key: PlaceKey, id?: LocationId): { why: string; /** Wit
     case 'hang': return { why: tx(`Hang out: ${findSpot(key.spot)?.name}`, `Nongkrong: ${findSpot(key.spot)?.name}`), go: { id: 'action', tab: 'hangouts' } };
     case 'meet': {
       const at = findLocation(id ?? 'home'), times = meetTimes(at.id);
-      const why = tx(`Go out to the ${at.name}`, `Main ke ${at.name}`);
+      const why = tx(`Go out to the ${at.name}`, `Pergi ke ${at.name}`);
       return { why, when: times && `${why} (${times})`, go: { id: 'action', tab: 'out' } };
     }
     case 'friend': {
       const names = key.who.map((w) => findPerson(w)?.name ?? w), list = names.length > 1 ? `${names.slice(0, -1).join(', ')} ${tx('or', 'atau')} ${names.at(-1)}` : names[0];
       return {
-        why: key.level === 'Friend' ? tx(`Be friends with ${list}`, `Temenan sama ${list}`) : tx(`Get to know ${list}`, `Kenalan sama ${list}`),
+        why: key.level === 'Friend' ? tx(`Be friends with ${list}`, `Berteman dengan ${list}`) : tx(`Get to know ${list}`, `Kenali ${list}`),
         go: { id: 'action', tab: 'hangouts', person: key.who[0] },
       };
     }

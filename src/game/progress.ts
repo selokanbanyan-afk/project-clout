@@ -64,7 +64,7 @@ export function giveReward(state: GameState, reward: Reward): { state: GameState
   }
   if (reward.bond) {
     next = addBond(next, reward.bond.creator, reward.bond.points, reward.bond.why);
-    parts.push(`${tx('closer to', 'makin dekat sama')} ${findCreator(reward.bond.creator)?.handle ?? reward.bond.creator}`);
+    parts.push(`${tx('closer to', 'makin dekat dengan')} ${findCreator(reward.bond.creator)?.handle ?? reward.bond.creator}`);
   }
   return { state: next, text: parts.join(', ') };
 }
@@ -124,7 +124,7 @@ function checkRequest(state: GameState, info: ActionInfo): GameState {
     requestsDone: { ...state.progress.requestsDone, [r.id]: (state.progress.requestsDone[r.id] ?? 0) + 1 },
   });
   next = closeQuest(bumpStat(next, 'reqs'), r.id, 'done');
-  const paid = giveReward(next, { money: waiting.pay, fans: REQUEST_RULES.fans, bond: { creator: r.who, points: REQUEST_RULES.bond, why: tx('You did their request', 'Kamu penuhi permintaannya') } });
+  const paid = giveReward(next, { money: waiting.pay, fans: REQUEST_RULES.fans, bond: { creator: r.who, points: REQUEST_RULES.bond, why: tx('You did their request', 'Kamu memenuhi permintaannya') } });
   next = sendMessage(paid.state, r.who, 'thanks', [r.thanks]);
   return withProgress(next, { news: [...next.progress.news, `${findCreator(r.who)?.handle ?? r.who}: “${r.thanks}” ${paid.text}`] });
 }

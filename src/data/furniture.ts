@@ -139,8 +139,8 @@ const CATALOGUE: FurnitureItem[] = [
   ...VAN_FURNITURE,
   // Van Specials (Milestone 7): bought at the Van, not sold here. Their bonus follows their own rule.
   { id: 'haunted-ring-light', name: 'Haunted ring light', category: 'Van finds', kind: 'furniture', fits: 'decor', piece: 'lamp', size: 'small', price: 90, upkeep: 0, bonus: tx('+1%; +10% in Halloween week', '+1%; +10% di minggu Halloween'), special: 'haunted' },
-  { id: 'follower-fertiliser', name: 'Follower fertiliser', category: 'Van finds', kind: 'furniture', fits: 'decor', piece: 'flowers', size: 'small', price: 30, upkeep: 0, bonus: tx('+0% to +4%, different every day', '+0% sampai +4%, beda tiap hari'), special: 'fertiliser' },
-  { id: 'cursed-wheel', name: 'Cursed hamster wheel', category: 'Van finds', kind: 'furniture', fits: 'decor', piece: 'record', size: 'small', price: 40, upkeep: 0, bonus: tx('+1%; noise complaints', '+1%; komplain berisik'), special: 'wheel' },
+  { id: 'follower-fertiliser', name: 'Follower fertiliser', category: 'Van finds', kind: 'furniture', fits: 'decor', piece: 'flowers', size: 'small', price: 30, upkeep: 0, bonus: tx('+0% to +4%, different every day', '+0% sampai +4%, berubah setiap hari'), special: 'fertiliser' },
+  { id: 'cursed-wheel', name: 'Cursed hamster wheel', category: 'Van finds', kind: 'furniture', fits: 'decor', piece: 'record', size: 'small', price: 40, upkeep: 0, bonus: tx('+1%; noise complaints', '+1%; keluhan berisik'), special: 'wheel' },
   { id: 'half-mirror', name: 'Half-and-half mirror', category: 'Van finds', kind: 'niche', fits: 'niche', piece: 'mirror', size: 'small', price: 75, upkeep: 0, bonus: tx('+3% on odd days', '+3% di hari ganjil'), special: 'mirror' },
 ];
 
@@ -172,7 +172,7 @@ export const FURNITURE: FurnitureItem[] = CATALOGUE.map((listed) => {
   const item = { ...listed, name: itemName(listed.name) };
   if (item.special) return item;
   const b = furnitureBonus(item);
-  if (!b) return { ...item, bonus: tx('None', 'Nggak ada') };
+  if (!b) return { ...item, bonus: tx('None', 'Tidak ada') };
   const pct = tx(`+${Math.round(b * 100)}% post quality`, `+${Math.round(b * 100)}% kualitas post`);
   return { ...item, bonus: item.niche ? tx(`${item.niche} only: ${pct}`, `Khusus ${term(item.niche)}: ${pct}`) : pct };
 });

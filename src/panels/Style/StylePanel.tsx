@@ -61,11 +61,11 @@ export function StylePanel({ onOpen }: PanelProps) {
           <strong>{style ? `#${style}` : tx('No style', 'Tanpa gaya')}</strong>
           {/* Lead, Dec 17: underwear or topless is fine at home, but any action or post brings a lot of Heat. */}
           {undressed(state) && (
-            <span title={tx('Going out like this brings a lot of Legal Heat', 'Keluar rumah begini bikin Heat Legal naik banyak')}><Chip tone="dark"><Icon name="heat" size={12} /> {undressed(state) === 'topless' ? tx('Topless', 'Tanpa atasan') : tx('In underwear', 'Cuma pakai dalaman')}</Chip></span>
+            <span title={tx('Going out like this brings a lot of Legal Heat', 'Keluar rumah begini membuat Heat Legal naik banyak')}><Chip tone="dark"><Icon name="heat" size={12} /> {undressed(state) === 'topless' ? tx('Topless', 'Tanpa atasan') : tx('In underwear', 'Cuma pakai dalaman')}</Chip></span>
           )}
           {state.trend.tag && (
             <span title={trending ? tx(`Your outfit fits a trend: ${tags}`, `Outfit-mu cocok dengan tren: ${tags}`) : tx(`Trending today: ${tags}`, `Tren hari ini: ${tags}`)}>
-              {trending ? <Chip tone="dark">{tx('★ Trending', '★ Lagi tren')}</Chip> : <Chip>{tx('Today:', 'Hari ini:')} {tags}</Chip>}
+              {trending ? <Chip tone="dark">{tx('★ Trending', '★ Sedang tren')}</Chip> : <Chip>{tx('Today:', 'Hari ini:')} {tags}</Chip>}
             </span>
           )}
         </div>
@@ -108,7 +108,7 @@ export function StylePanel({ onOpen }: PanelProps) {
 
       {tab === 'looks' && (
         <div className="stack creator">
-          <p className="small muted">{tx('You can change your hair, face and makeup any time. Body, build and skin tone are set for good.', 'Rambut, wajah, dan makeup bisa diganti kapan saja. Badan, postur, dan warna kulit nggak bisa diubah lagi.')}</p>
+          <p className="small muted">{tx('You can change your hair, face and makeup any time. Body, build and skin tone are set for good.', 'Rambut, wajah, dan makeup bisa diganti kapan saja. Badan, postur, dan warna kulit tidak bisa diubah lagi.')}</p>
           <HairFields look={look} onLook={(next) => setLook({ hair: next.hair, face: next.face })} />
           <FaceFields look={look} onFace={(face) => setLook({ face: { ...look.face, ...face } })} />
         </div>

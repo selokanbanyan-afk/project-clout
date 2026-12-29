@@ -15,8 +15,8 @@
   });
   K.game('finalBoss', {
     id: 'boss', name: TX('Final Boss', 'Bos Terakhir'), time: 42, wide: true, cap: TX('Boss fight', 'Lawan bos'),
-    how: TX('Drag anywhere to steer your ship. It fires by itself. Dodge the pink shots, and stay level with the boss to hurt it.', 'Geser di mana saja untuk mengarahkan pesawat. Tembakannya otomatis. Hindari peluru pink, dan sejajarkan diri dengan bos untuk melukainya.'),
-    tips: [TX('Only the glowing dot in the middle of your ship can be hit.', 'Yang bisa kena cuma titik menyala di tengah pesawatmu.'), TX('Let shots barely miss you. That charges a super shot.', 'Biarkan peluru nyaris kena. Itu mengisi tembakan super.'), TX('A red line means a beam is coming. Move!', 'Garis merah artinya laser mau datang. Minggir!'), TX('Keyboard: arrow keys.', 'Keyboard: tombol panah.')]
+    how: TX('Drag anywhere to steer your ship. It fires by itself. Dodge the pink shots, and stay level with the boss to hurt it.', 'Geser di mana saja untuk mengarahkan pesawat. Tembakannya otomatis. Hindari peluru pink, dan sejajarkan pesawat dengan bos untuk melukainya.'),
+    tips: [TX('Only the glowing dot in the middle of your ship can be hit.', 'Hanya titik menyala di tengah pesawatmu yang bisa terkena.'), TX('Let shots barely miss you. That charges a super shot.', 'Biarkan peluru nyaris mengenaimu untuk mengisi tembakan super.'), TX('A red line means a beam is coming. Move!', 'Garis merah berarti laser akan datang. Minggir!'), TX('Keyboard: arrow keys.', 'Keyboard: tombol panah.')]
   }, s => {
     const me = { x: 70, y: 108 }, b = { x: 356, y: 108, t: 0 }, shots = [], fire = [], beams = [], stars = Array.from({ length: 40 }, () => ({ x: rnd(0, 440), y: rnd(0, 216), v: rnd(14, 60) })), held = {}; let hp = HP, hearts = 3, safe = 0, gun = 0, atk = 1.2, phase = 0, burst = 0, turn = 0, charge = 0, grazes = 0, hurt = 0, tilt = 0, supers = 0, p0 = null, wave = 0, dead = 0;
     s.drag((x, y) => { p0 = [x, y, me.x, me.y]; }, (x, y) => { if (p0) { me.x = clamp(p0[2] + (x - p0[0]) * 1.15, 16, 250); me.y = clamp(p0[3] + (y - p0[1]) * 1.15, 26, 202); } }, () => { p0 = null; }); s.key(['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'], k => { held[k] = 1; }, k => { held[k] = 0; });
@@ -30,7 +30,7 @@
     }
     const next = () => { phase++; burst = 0; atk = 1.1; if (phase > 1) beams.push({ y: me.y, t: 0 }); };
     function hit() { if (safe > 0 || s.over) return; hearts--; safe = 1.5; s.bump(6); C.sfx('bad'); s.burst(me.x, me.y, ['#ff9abf', '#fff', K.GOLD], 18, 150); s.pop(TX('Ouch', 'Aduh'), me.x, me.y - 20, K.RED); shots.length = 0; if (hearts <= 0) end(); }
-    const end = () => { const d = 1 - Math.max(0, hp) / HP; s.end(hp <= 0 ? .8 + hearts / 3 * .2 : d * .75, hp <= 0 ? TX('Boss defeated!', 'Bos kalah!') : d > .7 ? TX('So close!', 'Dikit lagi!') : TX('Game over', 'Game over'), { hearts, damage: Math.round(d * 100), grazes }); };
+    const end = () => { const d = 1 - Math.max(0, hp) / HP; s.end(hp <= 0 ? .8 + hearts / 3 * .2 : d * .75, hp <= 0 ? TX('Boss defeated!', 'Bos kalah!') : d > .7 ? TX('So close!', 'Hampir!') : TX('Game over', 'Game over'), { hearts, damage: Math.round(d * 100), grazes }); };
     s.title(TX('Beat the boss', 'Kalahkan bosnya')); s.lcd('♥♥♥');
     return {
       frame(dt) {

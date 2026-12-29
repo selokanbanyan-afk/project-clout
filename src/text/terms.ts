@@ -16,7 +16,7 @@ const ID: Record<string, string> = {
   Morning: 'Pagi', Afternoon: 'Siang', Evening: 'Sore', Night: 'Malam',
   Spring: 'Musim Semi', Summer: 'Musim Panas', Autumn: 'Musim Gugur', Winter: 'Musim Dingin',
   // Bonds
-  Enemy: 'Musuh', Disliked: 'Nggak Suka', Stranger: 'Orang Asing', Acquainted: 'Kenal', Friend: 'Teman', 'Close friend': 'Teman Dekat',
+  Enemy: 'Musuh', Disliked: 'Tidak Suka', Stranger: 'Orang Asing', Acquainted: 'Kenal', Friend: 'Teman', 'Close friend': 'Teman Dekat',
   // Shops and wardrobe
   Tops: 'Atasan',
   Bottoms: 'Bawahan',
@@ -45,7 +45,7 @@ const ID: Record<string, string> = {
   // The player's expression on event cards
   Delighted: 'Gembira', Happy: 'Senang', Shocked: 'Kaget', Smug: 'Jumawa', Upset: 'Kesal',
   // Niches, topics and roles
-  'Fake-out': 'Jebakan', Food: 'Makanan', Scare: 'Kagetin', Harsh: 'Kejam', Horror: 'Horor', Cozy: 'Santai', 'Rage game': 'Game bikin emosi',
+  'Fake-out': 'Jebakan', Food: 'Makanan', Scare: 'Kejutan', Harsh: 'Kejam', Horror: 'Horor', Cozy: 'Santai', 'Rage game': 'Game uji sabar',
   'Street food': 'Jajanan', 'Hidden gem': 'Tempat tersembunyi', 'Spicy challenge': 'Tantangan pedas', 'Night market': 'Pasar malam',
   'Landmark tour': 'Tur landmark', 'Home cooking': 'Masakan rumah', Running: 'Lari', Lifting: 'Angkat beban', 'Dance cardio': 'Kardio dansa',
   Manager: 'Manajer',
@@ -76,7 +76,7 @@ const ID: Record<string, string> = {
   // Poses
   Standing: 'Berdiri', Confident: 'Percaya diri', Celebrating: 'Merayakan', Playful: 'Iseng', Sitting: 'Duduk', Everyday: 'Sehari-hari',
   Active: 'Aktif', Stand: 'Berdiri', 'Weight shift': 'Santai', 'Hands in pockets': 'Tangan di saku', Lean: 'Bersandar',
-  'Hand on neck': 'Tangan di leher', Shrug: 'Angkat bahu', Stretch: 'Peregangan', 'Arms crossed': 'Tangan bersedekap', Think: 'Mikir',
+  'Hand on neck': 'Tangan di leher', Shrug: 'Angkat bahu', Stretch: 'Peregangan', 'Arms crossed': 'Tangan bersedekap', Think: 'Berpikir',
   Hips: 'Berkacak pinggang', 'Power stance': 'Pose berkuasa', 'Chin up': 'Angkat dagu', 'Jacket flip': 'Kibas jaket', 'Finger guns': 'Tembak jari',
   'Hair flip': 'Kibas rambut', Flex: 'Pamer otot', Sass: 'Centil', 'Over shoulder': 'Menoleh ke belakang', Collar: 'Pegang kerah',
   'Shades down': 'Turunkan kacamata', 'Hat tip': 'Angkat topi', 'Model stand': 'Berdiri ala model', 'Selfie left': 'Selfie kiri',

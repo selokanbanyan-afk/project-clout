@@ -35,7 +35,7 @@ export function fitsSlot(item: FurnitureItem | undefined, slot: HomeSlot | undef
 
 /** Why a piece can't go in a slot ('' = it can): for the Home screen's greyed rows. */
 export function whyNot(item: FurnitureItem | undefined, slot: HomeSlot, home: HomeDef): string {
-  if (!item || item.kind !== slot.kind || !item.fits || !slotCats(slot).includes(item.fits)) return tx('Wrong slot', 'Slotnya nggak cocok');
+  if (!item || item.kind !== slot.kind || !item.fits || !slotCats(slot).includes(item.fits)) return tx('Wrong slot', 'Slotnya tidak cocok');
   if (item.size === 'large' && slot.size === 'small') return tx('Needs a large slot', 'Butuh slot besar');
   if (home.tier < minHomeTier(item)) return tx(`Needs a tier ${minHomeTier(item)} home`, `Butuh rumah tier ${minHomeTier(item)}`);
   if (!(slot.fits ?? []).includes(item.piece ?? '')) return tx('Too big for this slot', 'Terlalu besar untuk slot ini');
@@ -84,7 +84,7 @@ export function refitRoom(owned: Owned, home: HomeDef): Owned {
 export function putUpStudioSetState(state: GameState, setId: string | null): GameState {
   if (setId === null) return { ...state, owned: { ...state.owned, setUp: null } };
   if (!(state.owned.sets ?? []).includes(setId)) return state;
-  if (findHome(state.owned.homeId).tier < STUDIO_SET_MIN_HOME_TIER) return { ...state, toast: tx(`No room for a set here. You need the ${HOMES[STUDIO_SET_MIN_HOME_TIER - 1]?.name} or bigger.`, `Di sini nggak muat set. Butuh ${HOMES[STUDIO_SET_MIN_HOME_TIER - 1]?.name} atau yang lebih besar.`) };
+  if (findHome(state.owned.homeId).tier < STUDIO_SET_MIN_HOME_TIER) return { ...state, toast: tx(`No room for a set here. You need the ${HOMES[STUDIO_SET_MIN_HOME_TIER - 1]?.name} or bigger.`, `Tidak ada ruang untuk set di sini. Butuh ${HOMES[STUDIO_SET_MIN_HOME_TIER - 1]?.name} atau yang lebih besar.`) };
   return { ...state, owned: { ...state.owned, setUp: setId } };
 }
 
@@ -110,7 +110,7 @@ export function moveHomeState(state: GameState, homeId: string): GameState {
   const refund = resaleValue(state) - target.price;
   if (state.player.money < cost) return { ...state, toast: tx('Not enough money for this move.', 'Uangnya belum cukup untuk pindah.') };
   const money = state.player.money - cost + Math.max(0, refund);
-  return { ...state, player: { ...state.player, money }, owned: refitRoom(state.owned, target), toast: tx(`You moved into the ${target.name}. Anything that didn't fit is in storage.`, `Kamu pindah ke ${target.name}. Yang nggak muat ada di gudang.`) };
+  return { ...state, player: { ...state.player, money }, owned: refitRoom(state.owned, target), toast: tx(`You moved into the ${target.name}. Anything that didn't fit is in storage.`, `Kamu pindah ke ${target.name}. Barang yang tidak muat ada di gudang.`) };
 }
 
 export function moveHome(homeId: string): void {

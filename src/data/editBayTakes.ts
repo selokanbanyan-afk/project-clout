@@ -38,12 +38,12 @@ export const TAKES: Record<string, TakeSet> = {
       { text: tx('Tonight\'s plan', 'Rencana malam ini'), when: ['Evening'] },
       { text: tx('Look at this place', 'Lihat tempat ini'), not: ['home'] },
       { text: tx('A tour of my room', 'Keliling kamarku'), at: ['home'] },
-      tx('Hello, everyone', 'Halo semuanya'), tx('A small update', 'Update sedikit'), tx('Before I go', 'Sebelum pamit'),
+      tx('Hello, everyone', 'Halo semuanya'), tx('A small update', 'Sedikit kabar'), tx('Before I go', 'Sebelum pamit'),
     ],
   },
   dance: {
     beat: 0.3, poses: [[['bopA', 'happy'], ['bopB', 'happy'], ['bopA', 'smile'], ['bopB', 'smile']]],
-    names: [tx('The first try', 'Percobaan pertama'), tx('The hard part', 'Bagian yang susah'), tx('The big finish', 'Gerakan penutup')],
+    names: [tx('The first try', 'Percobaan pertama'), tx('The hard part', 'Bagian tersulit'), tx('The big finish', 'Gerakan penutup')],
   },
   outfit: {
     beat: 0.95, poses: MODEL,
@@ -51,11 +51,11 @@ export const TAKES: Record<string, TakeSet> = {
   },
   walk: {
     beat: 0.9, poses: MODEL,
-    names: [tx('The walk', 'Jalan santai'), tx('The turn', 'Balik badan'), tx('The slow one', 'Versi pelan')],
+    names: [tx('The walk', 'Jalan santai'), tx('The turn', 'Berbalik badan'), tx('The slow one', 'Versi pelan')],
   },
   story: {
     beat: 1.1, poses: TALK,
-    names: [tx('How it started', 'Awal ceritanya'), tx('Then this happened', 'Terus ada kejadian'), tx('How it ended', 'Akhir ceritanya')],
+    names: [tx('How it started', 'Awal ceritanya'), tx('Then this happened', 'Lalu terjadilah ini'), tx('How it ended', 'Akhir ceritanya')],
   },
 };
 

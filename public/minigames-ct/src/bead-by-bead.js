@@ -12,8 +12,8 @@
   const cells = BAND.map(([a, b]) => { const o = []; for (let y = b - 4; y >= a; y -= 4) for (let x = -Math.round(half(y) / 4) * 4; x < Math.round(half(y) / 4) * 4; x += 4) o.push([340 + x, y]); return o; });
   K.game('beadByBead', {
     id: 'bead', name: TX('Bead by Bead', 'Manik demi Manik'), time: 42, wide: true, cap: TX('Couture reveal', 'Pamer couture'),
-    how: TX('Draw a line through three or more touching beads of the same color to sew them on. Finish all three parts of the gown.', 'Tarik garis lewat tiga manik atau lebih yang bersebelahan dan sewarna untuk menjahitnya. Selesaikan ketiga bagian gaunnya.'),
-    tips: [TX('Diagonals count too.', 'Arah miring juga boleh.'), TX('Link six or more and you get a pearl. A pearl matches every color.', 'Sambung enam atau lebih dan kamu dapat mutiara. Mutiara cocok dengan semua warna.'), TX('Check the numbers by the gown. One color is never needed.', 'Lihat angka di dekat gaun. Ada satu warna yang nggak pernah dipakai.'), TX('Keyboard: arrows move, hold Space to draw the line.', 'Keyboard: panah untuk bergerak, tahan Spasi untuk menarik garis.')]
+    how: TX('Draw a line through three or more touching beads of the same color to sew them on. Finish all three parts of the gown.', 'Tarik garis melalui tiga manik atau lebih yang bersebelahan dan sewarna untuk menjahitnya. Selesaikan ketiga bagian gaun.'),
+    tips: [TX('Diagonals count too.', 'Arah miring juga boleh.'), TX('Link six or more and you get a pearl. A pearl matches every color.', 'Sambungkan enam atau lebih untuk mendapat mutiara. Mutiara cocok dengan semua warna.'), TX('Check the numbers by the gown. One color is never needed.', 'Lihat angka di dekat gaun. Ada satu warna yang tidak pernah dibutuhkan.'), TX('Keyboard: arrows move, hold Space to draw the line.', 'Keyboard: panah untuk bergerak, tahan Spasi untuk menarik garis.')]
   }, s => {
     const wants = C.shuffle([0, 1, 2, 3]).slice(0, 3), left = [NEED, NEED, NEED], grid = [], fly = []; let link = [], on = false, cur = [3, 3], keyed = false, sewn = 0, long = 0, pearls = 0;
     const fresh = () => ({ k: C.rnd(0, 1) < .78 ? any(wants) : any([0, 1, 2, 3]), y: -40 }); for (let c = 0; c < COLS; c++) { grid[c] = []; for (let r = 0; r < ROWS; r++) grid[c][r] = { ...fresh(), y: -20 - (ROWS - r) * 12 }; }
@@ -35,7 +35,7 @@
     const finish = () => s.end(sewn / (NEED * 3), sewn >= NEED * 3 ? TX('A masterpiece!', 'Mahakarya!') : sewn > NEED * 2 ? TX('Almost couture', 'Hampir couture') : TX('Still in pieces', 'Belum jadi'), { sewn, long });
     s.drag((x, y) => { keyed = false; on = true; link = []; add(at(x, y)); }, (x, y) => { if (on) add(at(x, y)); }, (x, y, off) => { if (off) { link = []; on = false; } else if (on) sew(); });
     s.key(['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown'], k => { keyed = true; cur = [clamp(cur[0] + (k === 'ArrowRight') - (k === 'ArrowLeft'), 0, COLS - 1), clamp(cur[1] + (k === 'ArrowDown') - (k === 'ArrowUp'), 0, ROWS - 1)]; if (on) add([...cur]); }); s.key(' ', () => { keyed = true; on = true; link = []; add([...cur]); }, () => { if (on) sew(); });
-    if (!moves()) mix(); s.title(TX('Link beads of one color', 'Sambung manik sewarna')); s.lcd(`0/${NEED * 3}`);
+    if (!moves()) mix(); s.title(TX('Link beads of one color', 'Sambungkan manik sewarna')); s.lcd(`0/${NEED * 3}`);
     return {
       frame(dt) { for (const col of grid) for (const b of col) if (b.y < 0) b.y = Math.min(0, b.y + dt * 420); for (const f of fly) f.t += dt * 2.4; while (fly.length && fly[0].t > 1) fly.shift(); },
       paint(g) {
