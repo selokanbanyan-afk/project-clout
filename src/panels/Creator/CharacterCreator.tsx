@@ -67,7 +67,10 @@ export function CharacterCreator({ onOpen }: PanelProps) {
     const middle = box.top + box.height / 2;
     const rows = [...body.current!.querySelectorAll<HTMLElement>('[data-focus]')];
     const off = (r: HTMLElement) => { const b = r.getBoundingClientRect(); return Math.max(b.top - middle, middle - b.bottom, 0); };
-    if (rows.length) setPart(rows.reduce((a, b) => (off(b) < off(a) ? b : a)).dataset.focus as Focus);
+    // The end of the list is its last row, even where that one can't reach the middle.
+    const el = body.current!;
+    if (rows.length && el.scrollTop > 0 && el.scrollTop + el.clientHeight >= el.scrollHeight - 4) setPart(rows.at(-1)!.dataset.focus as Focus);
+    else if (rows.length) setPart(rows.reduce((a, b) => (off(b) < off(a) ? b : a)).dataset.focus as Focus);
   };
   const handleCheck = checkHandle(handle);
   const handleOk = handle.trim() !== '' && !handleCheck.error;

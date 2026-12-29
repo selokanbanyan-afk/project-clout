@@ -15,7 +15,7 @@
 //                  can't be tapped (tutorialAim.ts finds it), until the step
 //                  is done or the player presses Skip tutorial, which is
 //                  always in Brian's card and bubble
-//   Chapter card   after day 3's tally
+//   Chapter card   the morning after Brian's last day
 //
 // Which step is on, and what ends it, is game/tutorial.ts. This file
 // only shows it and reports back with tutorialSignal(). With Brian's tips
@@ -90,7 +90,7 @@ export const isStill = () => document.documentElement.dataset.motion === 'off';
 
 const askSkip = () => askConfirm({
   title: tx('Skip the tutorial?', 'Lewati tutorialnya?'),
-  body: tx('No more pop-ups or pointers. The whole game opens up, and the story still plays.', 'Tidak ada pop-up dan penunjuk lagi. Seluruh game terbuka, dan ceritanya tetap jalan.'),
+  body: tx('No more pop-ups or pointers. New parts of the game still open one at a time. If you know the game already, you can open everything in Menu › Guide.', 'Tidak ada pop-up dan penunjuk lagi. Bagian baru game tetap terbuka satu per satu. Kalau sudah kenal gamenya, buka semuanya lewat Menu › Panduan.'),
   confirm: tx('Skip tutorial', 'Lewati tutorial'), keep: tx('Keep going', 'Lanjutkan'),
   onConfirm: () => setTutorialTips(false),
 });
@@ -108,7 +108,7 @@ export function TutorialLayer() {
   const phase = state.flow.phase;
 
   // Chapter 1's card, with or without tips.
-  if (step?.id === 'd3.chapter') return phase === 'idle' ? <ChapterCard state={state} /> : null;
+  if (step?.id === 'd5.chapter') return phase === 'idle' ? <ChapterCard state={state} /> : null;
   if (!state.tutorial.tips) return null;
 
   const filed = (ref: string) => (state.social.inbox ?? []).some((m) => m.kind === 'tutorial' && m.ref === ref);

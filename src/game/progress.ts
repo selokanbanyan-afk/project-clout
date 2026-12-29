@@ -24,6 +24,7 @@ import { findCreator } from '../data/creators';
 import { addBond, knowsYou } from './social';
 import { capGain, sizeToCount } from './events';
 import { getFollowers, getTier, outfitStyle } from './selectors';
+import { goalClosedBy, opensStepwise, partOpen } from './features';
 import type { ComposerOptions, GameState, Progress } from './types';
 import { formatMoney } from '../utils/format';
 
@@ -132,9 +133,18 @@ function checkRequest(state: GameState, info: ActionInfo): GameState {
 
 const undone = (state: GameState) => GOALS.filter((g) => !state.progress.goalsDone[g.id]);
 
-/** The three goals on the board now. (Moving out waits in Saving up for instead: game/saving.ts.) */
+/**
+ * The three goals on the board now. (Moving out waits in Saving up for instead: game/saving.ts.)
+ * ADR-106: while the game is opening, goals of the next two stages that can be done come first; then the ones whose part
+ * is still closed (dark, with what opens it).
+ */
 export function openGoals(state: GameState) {
-  return undone(state).filter((g) => !g.saving).slice(0, 3);
+  const list = undone(state).filter((g) => !g.saving);
+  if (!opensStepwise(state)) return list.slice(0, 3);
+  const stages = [...new Set(list.map((g) => g.stage))].slice(0, 2);
+  const near = list.filter((g) => stages.includes(g.stage)), far = list.filter((g) => !stages.includes(g.stage));
+  const shut = (g: (typeof list)[number]) => Boolean(goalClosedBy(state, g));
+  return [...near.filter((g) => !shut(g)), ...near.filter(shut), ...far.filter((g) => !shut(g))].slice(0, 3);
 }
 
 /** The next goal that is reached: from the board, or one the player has been saving for. */
@@ -217,14 +227,14 @@ export function morningProgress(state: GameState): GameState {
   const day = state.player.day;
   const followers = getFollowers(state.player);
   const week = weekOf(day);
-  if (week !== state.progress.week.n && followers >= 100) {
+  if (week !== state.progress.week.n && followers >= 100 && partOpen(state, 'requests')) {
     const ids = weekShuffle(BRIEFS.filter((b) => followers >= b.from), week).slice(0, 3).map((b) => b.id);
     next = withProgress(next, { week: { n: week, ids, base: { ...next.progress.stats }, done: [] } });
   }
   // An expired request is dropped quietly.
   const waiting = next.progress.request;
   if (waiting && day > waiting.until) next = closeQuest(withProgress(next, { request: null, requestAccepted: undefined, nextRequestDay: day + 1 }), waiting.id, 'missed');
-  if (!next.progress.request && day >= FIRST_DAYS.newsFrom && day >= next.progress.nextRequestDay) next = offerRequest(next);
+  if (!next.progress.request && day >= FIRST_DAYS.newsFrom && partOpen(state, 'requests') && day >= next.progress.nextRequestDay) next = offerRequest(next);
   // Anything finished overnight waits in progress.news and shows with the next action's result.
   const checked = checkProgress(next);
   return withProgress(checked.state, { news: checked.news });

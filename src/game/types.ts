@@ -3,6 +3,7 @@ import type { FavourKind } from '../data/favours';
 import type { CarryKind } from '../data/slots';
 import type { HomeLook } from '../data/homes';
 import type { TutorialStepId } from '../data/story/tutorial';
+import type { PartId } from '../data/features';
 // ─────────────────────────────────────────────────────────────
 // GAME TYPES: the "shape" of the game's data.
 //
@@ -66,6 +67,8 @@ export type Progress = {
   stats: Record<string, number>;
   /** Career goals done, with the day. Three open at a time (data/goals.ts). */
   goalsDone: Record<string, number>;
+  /** ADR-106: the day each part of the game opened. Missing = everything is open (older saves, the demo). */
+  opened?: Partial<Record<PartId, number>>;
   /** This week's three briefs and the counters when the week began. */
   week: { n: number; ids: string[]; base: Record<string, number>; done: string[] };
   /** The creator request waiting to be fulfilled. */
@@ -224,6 +227,8 @@ export type Social = {
   hungOut?: Record<string, number>;
   /** v0.9 (ADR-080): the day each hangout moment last played, by moment id (data/hangoutMoments.ts). */
   shared?: Record<string, number>;
+  /** v0.9 (ADR-106): the place the player set out to open ("Go there"): Go out offers it first while it is closed. */
+  headed?: LocationId;
   /** v0.9: what the player has found out about people: the reaction they love, the one they can't stand. */
   learned?: Record<string, { loves?: boolean; hates?: boolean }>;
   /** v0.9 (ADR-086): favours (data/favours.ts). `used`: when each kind was last done, and by whom.
@@ -506,7 +511,7 @@ export type QueuedEvent = { id: string; category: 'scheduled' | 'stat' | 'chance
 export type TrendState = { tag: string; dayOfTrend: number; last?: string; next?: string };
 
 /** Everything the game needs to remember. One object, one place. */
-/** M13: Brian's tutorial (days 1–3). `step` is the step in progress; 'done' once Chapter 1's card closes (or for old saves). */
+/** M13: Brian's tutorial (days 1 to 5, ADR-106). `step` is the step in progress; 'done' once Chapter 1's card closes (or for old saves). */
 export type TutorialState = {
   step: TutorialStepId | 'done';
   /** Show Brian's tips: pop-ups, pointers and the first-post lock (C3; Settings › Guide). */

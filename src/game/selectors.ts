@@ -61,6 +61,7 @@ export function choiceAvailable(player: PlayerStats, choice: EventChoice): boole
   if (choice.heatMax !== undefined && heat > choice.heatMax) return false;
   return true;
 }
+import { partOpen, trendFrom } from './features';
 import type { GameState, PlayerStats } from './types';
 
 // ── Audience ──
@@ -444,6 +445,7 @@ export function acceptedOffers(state: GameState): OfferDef[] {
 }
 
 export function newFeedCount(state: GameState): number {
+  if (!partOpen(state, 'people')) return 0;
   // Newest first. Posts from the calm first days never count (ADR-076), so day 3 doesn't open with a pile.
   return state.flaunt.feed.slice(0, Math.max(0, state.flaunt.feed.length - state.flaunt.seen)).filter((p) => p.day >= FIRST_DAYS.newsFrom).length;
 }
@@ -471,7 +473,7 @@ function sizeOfHeat(points: number): number {
  */
 export function choiceCost(choice: EventChoice): { money?: string; slots?: number } {
   const pays = choice.change.money ?? 0;
-  return { money: pays < 0 ? `$${(-pays).toLocaleString('en-US')}` : undefined, slots: choice.costSlots };
+  return { money: pays < 0 && !choice.hiddenCost ? `$${(-pays).toLocaleString('en-US')}` : undefined, slots: choice.costSlots };
 }
 
 // ── Profile ──
@@ -500,9 +502,10 @@ export function nextTrendDay(state: GameState): number {
 /** The day the trend after this one starts, whether or not one is running. */
 export function comingTrendDay(state: GameState): number {
   const { day } = state.player;
-  if (day < FIRST_DAYS.trendFrom) return FIRST_DAYS.trendFrom;
+  const from = trendFrom(state);
+  if (day < from) return from;
   const every = TREND_TIMING.everyDays;
-  return day + (every - ((day - FIRST_DAYS.trendFrom) % every));
+  return day + (every - ((day - from) % every));
 }
 
 /** Does this item count for today's style trend? (Items can carry several styles, Dec 16.) */

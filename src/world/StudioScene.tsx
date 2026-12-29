@@ -17,6 +17,8 @@
 //   and App decides (Bible 4.7).
 // ─────────────────────────────────────────────────────────────
 
+import { lockLine, partLock } from '../game/features';
+import { Icon } from '../components/Icon';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { EQUIPMENT_LINES } from '../data/equipment';
 import { homeDrawing, type HomeDef } from '../data/homes';
@@ -90,6 +92,7 @@ export function homePlace(api: SceneApi | null, state: GameState, home: HomeDef,
 export function StudioScene({ state, home, onSelect, activity = { kind: 'idle' }, preview = null }: StudioSceneProps) {
   const { owned } = state;
   const set = activeStudioSet(state);
+  const gearShut = partLock(state, 'equipment'); // ADR-106
   const firstSlot = home.slots[0];
   const gear = `${EQUIPMENT_LINES.map((line) => `${line.name}: ${line.tiers[owned.equipment[line.id]]?.name}`).join('\n')}${set ? `\n${tx('Studio set', 'Set studio')}: ${set.name}` : ''}`;
   const motion = useUiSettings().motion !== 'off';
@@ -122,7 +125,7 @@ export function StudioScene({ state, home, onSelect, activity = { kind: 'idle' }
         <div className="set__links" hidden={Boolean(preview)}>
           <button type="button" className="slink" data-tut="studio.character" onClick={() => onSelect({ kind: 'character' })}>{tx('Style', 'Gaya')}</button>
           {firstSlot && <button type="button" className="slink" onClick={() => onSelect({ kind: 'slot', slot: firstSlot.id })}>{tx('Home', 'Rumah')}</button>}
-          <button type="button" className="slink" title={gear} onClick={() => onSelect({ kind: 'equipment' })}>{tx('Equipment', 'Peralatan')}</button>
+          <button type="button" className={`slink ${gearShut ? 'is-shut-link' : ''}`} title={gearShut ? lockLine(gearShut) : gear} onClick={() => onSelect({ kind: 'equipment' })}>{gearShut && <Icon name="lock" size={16} />}{tx('Equipment', 'Peralatan')}</button>
         </div>
         {flash > 0 && <i key={flash} className="flash-shot" aria-hidden="true" />}
       </div>

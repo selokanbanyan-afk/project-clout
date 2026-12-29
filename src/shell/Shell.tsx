@@ -29,6 +29,7 @@ import { Icon, type IconName } from '../components/Icon';
 import { DAYS_PER_SEASON, HEAT_BANDS, HEAT_MAX, TROUBLE_TYPES } from '../config/gameConfig';
 import { findHome } from '../data/homes';
 import { calendar, getFollowers, getHeat, getHeatBand, getTier, haterShare, royalties, tierFor, tierProgress } from '../game/selectors';
+import { partOpen } from '../game/features';
 import { tutorialActive } from '../game/tutorial';
 import { nicheLabel } from '../data/niches';
 import type { GameState } from '../game/types';
@@ -350,10 +351,15 @@ export function MenuSheet({ onOpen, close, leaving }: { onOpen: Open; close: () 
           <span className="grow"><b>{player.handle}</b><small>{tx(tx('Profile', 'Profil'), 'Profil')} · {term(getTier(player))} · {nicheLabel(player.niche)}</small></span>
           <span className="chev">›</span>
         </button>
-        <button type="button" className="mrow" data-tut="status.goals" onClick={() => go({ id: 'goals' })}>
-          <Icon name="trophy" size={16} />
+        <button type="button" className={`mrow ${partOpen(state, 'goals') ? '' : 'is-shut-row'}`} data-tut="status.goals" onClick={() => go({ id: 'goals' })}>
+          <Icon name={partOpen(state, 'goals') ? 'trophy' : 'lock'} size={16} />
           <span className="grow"><b>{tx('Goals', 'Target')}</b><small>{waiting ? tx('A creator sent you a request', 'Ada permintaan dari seorang kreator') : tx('Goals, briefs and achievements', 'Target, brief, dan pencapaian')}</small></span>
           {waiting > 0 && <span className="rdy">{waiting} {tx('message', 'pesan')}</span>}
+          <span className="chev">›</span>
+        </button>
+        <button type="button" className="mrow" onClick={() => go({ id: 'guide' })}>
+          <Icon name="info" size={16} />
+          <span className="grow"><b>{tx('Guide', 'Panduan')}</b><small>{tx('What everything is and how to use it', 'Semua bagian game dan cara memakainya')}</small></span>
           <span className="chev">›</span>
         </button>
         <button type="button" className="mrow" onClick={() => go({ id: 'tiers' })}>

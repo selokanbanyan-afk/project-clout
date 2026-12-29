@@ -18,6 +18,8 @@ export type DockItem = {
   badge?: number;
   /** v0.9 (ADR-104): something new there today, without a count (the Map's town find). */
   dot?: boolean;
+  /** v0.9 (ADR-106): not open yet: dark with a lock; a tap says what opens it. */
+  lock?: string;
 };
 
 type DockProps = {
@@ -36,10 +38,10 @@ export function Dock({ items, activeKey, onSelect }: DockProps) {
       {items.map((item) => {
         const active = item.key === activeKey;
         return (
-          <button key={item.key} type="button" className={`navi ${active ? 'on' : ''}`} data-tut={`nav.${item.key}`} aria-current={active ? 'page' : undefined} onClick={() => onSelect(item.key)}>
+          <button key={item.key} type="button" className={`navi ${active ? 'on' : ''} ${item.lock ? 'is-shut-part' : ''}`} title={item.lock} data-tut={`nav.${item.key}`} aria-current={active ? 'page' : undefined} onClick={() => onSelect(item.key)}>
             <Icon name={item.icon} size={32} />
             <span>{item.label}</span>
-            {item.badge ? <span className="cnt" aria-label={`${item.badge} ${tx('new', 'baru')}`}>{item.badge > 9 ? '9+' : item.badge}</span> : item.dot ? <span className="cnt" aria-label={tx('Something new today', 'Ada yang baru hari ini')}>!</span> : null}
+            {item.lock ? <i className="shut__lock" role="img" aria-label={`${tx('Locked', 'Terkunci')}: ${item.lock}`}><Icon name="lock" size={16} /></i> : item.badge ? <span className="cnt" aria-label={`${item.badge} ${tx('new', 'baru')}`}>{item.badge > 9 ? '9+' : item.badge}</span> : item.dot ? <span className="cnt" aria-label={tx('Something new today', 'Ada yang baru hari ini')}>!</span> : null}
           </button>
         );
       })}

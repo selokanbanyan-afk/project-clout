@@ -64,6 +64,9 @@ import { tutorialSignal } from '../game/commands';
 import { tx } from '../text/language';
 import { term } from '../text/terms';
 import { tutorialActive } from '../game/tutorial';
+import { PartHost } from '../components/PartWindow';
+import { showPart } from '../components/partTopic';
+import { closedBy, lockLine, partLock } from '../game/features';
 import { townFind } from '../game/townFinds';
 
 const STUDIO_KEY = 'studio';
@@ -173,7 +176,12 @@ export function App() {
     setRequest(next);
   };
   const dropLeaving = (out: Leaving) => setLeaving((list) => (list.includes(out) ? list.filter((l) => l !== out) : list));
-  const open = (r: PanelRequest | null) => { setMenu(false); showPanel(r); };
+  // ADR-106: a part that isn't open yet has no way in, wherever the button is: its window says what opens it.
+  const open = (r: PanelRequest | null) => {
+    const shut = r && closedBy(state, r);
+    if (shut) { showPart(shut); return; }
+    setMenu(false); showPanel(r);
+  };
   /** A panel (or a popover over it) opening another: Back returns to the one it came from. */
   const openFrom = (r: PanelRequest | null) => open(withFrom(current.current, r));
   // Closing (X, Back, Escape, the dimmed edge): back to where the panel was opened from (a store goes
@@ -231,6 +239,7 @@ export function App() {
       icon: p.icon,
       // M11 S3: unread Inbox threads, as the Inbox tab shows; new posts when nothing is unread.
       badge: p.id === 'flaunt' ? unreadThreads(state) || newFeedCount(state) : undefined,
+      lock: (() => { const part = closedBy(state, { id: p.id }); return part && lockLine(partLock(state, part)!); })(),
       dot: p.id === 'map' && !tutorialActive(state) && Boolean(townFind(state)),
     })),
   ];
@@ -315,6 +324,7 @@ export function App() {
 
       {/* The day flow waits behind the title and story screens (a reload mid-result opened it over the title). */}
       {front === null && <FlowLayer onOpen={open} />}
+      <PartHost here={request} still={front !== null} onOpen={(r) => open(r)} />
       <ConfirmHost />
       <Toast />
     </div>

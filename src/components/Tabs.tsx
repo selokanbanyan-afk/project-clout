@@ -6,9 +6,10 @@ import { useScrollTopOn } from '../utils/scrollTop';
 
 type TabsProps<T extends string> = {
   /** v0.9: with an icon, the tab stacks icon over label (easier to hit on a phone). */
-  tabs: { key: T; label: string; icon?: IconName; count?: number; /** v0.9 (ADR-087): this time of day helps what is in here. */ mark?: string }[];
+  tabs: { key: T; label: string; icon?: IconName; count?: number; /** v0.9 (ADR-087): this time of day helps what is in here. */ mark?: string; /** v0.9 (ADR-106): not open yet: dark with a lock; a tap calls `onLocked` instead. */ lock?: string }[];
   active: T;
   onChange: (key: T) => void;
+  onLocked?: (key: T) => void;
   /** M13: each tab gets data-tut="<prefix>.<key>" so Brian's pointer can find it. */
   tutPrefix?: string;
 };
@@ -17,7 +18,7 @@ type TabsProps<T extends string> = {
  * A row of text tabs; the active one is underlined.
  *   <Tabs tabs={[{key:'a', label:'A'}]} active={tab} onChange={setTab} />
  */
-export function Tabs<T extends string>({ tabs, active, onChange, tutPrefix }: TabsProps<T>) {
+export function Tabs<T extends string>({ tabs, active, onChange, onLocked, tutPrefix }: TabsProps<T>) {
   // A new tab starts at the top (utils/scrollTop.ts).
   const bar = useRef<HTMLDivElement>(null);
   useScrollTopOn(bar, active);
@@ -29,13 +30,14 @@ export function Tabs<T extends string>({ tabs, active, onChange, tutPrefix }: Ta
           type="button"
           role="tab"
           aria-selected={tab.key === active}
-          className={`tab ${tab.key === active ? 'on' : ''}`}
+          className={`tab ${tab.key === active ? 'on' : ''} ${tab.lock ? 'is-shut-part' : ''}`}
+          title={tab.lock}
           data-tut={tutPrefix ? `${tutPrefix}.${tab.key}` : undefined}
-          onClick={() => onChange(tab.key)}
+          onClick={() => (tab.lock ? onLocked?.(tab.key) : onChange(tab.key))}
         >
           {tab.icon && <Icon name={tab.icon} size={16} />}
           {tab.icon ? <span>{tab.label}</span> : tab.label}
-          {tab.count ? <b className="tab__count">{tab.count}</b> : tab.mark ? <b className="tab__mark" title={tab.mark} aria-label={tab.mark}>▲</b> : null}
+          {tab.lock ? <i className="shut__lock" role="img" aria-label={tab.lock}><Icon name="lock" size={16} /></i> : tab.count ? <b className="tab__count">{tab.count}</b> : tab.mark ? <b className="tab__mark" title={tab.mark} aria-label={tab.mark}>▲</b> : null}
         </button>
       ))}
     </div>

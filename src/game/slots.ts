@@ -11,12 +11,12 @@
 // ─────────────────────────────────────────────────────────────
 
 import { tx } from '../text/language';
-import { FIRST_DAYS } from '../config/contentConfig';
 import { DAY_SLOTS, type DaySlot } from '../config/gameConfig';
 import { CARRY, SLOT_MOOD } from '../config/slotConfig';
 import type { AnyAction } from '../data/actions';
 import { findPerson } from '../data/people';
 import { CARRIES, JOB_ITEM, SLOT_MOODS, type CarryKind, type SlotUse } from '../data/slots';
+import { firstDays, partOpen } from './features';
 import type { Carry, GameState } from './types';
 
 type ActionKind = AnyAction['kind'];
@@ -24,7 +24,7 @@ const USE: Partial<Record<ActionKind, SlotUse>> = { content: 'content', job: 'jo
 
 /** The first days stay simple: Brian explains the day before its slots differ. */
 export function slotsMatter(state: GameState): boolean {
-  return state.player.day >= FIRST_DAYS.newsFrom && !(state.tutorial.step !== 'done' && state.player.day <= 3);
+  return !firstDays(state) && partOpen(state, 'timing');
 }
 
 export function moodNow(state: GameState): DaySlot | undefined {

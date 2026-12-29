@@ -14,6 +14,7 @@
 // SAFE TO EXPERIMENT.
 // ─────────────────────────────────────────────────────────────
 
+import type { DaySlot } from '../config/gameConfig';
 import type { TroubleType } from '../config/gameConfig';
 import type { BondLevel } from '../config/socialConfig';
 import { tx } from '../text/language';
@@ -63,6 +64,8 @@ export type LocationDef = {
   trendAs?: LocationId[];
   /** Which content option makes it available ('location' or 'landmark'); none = always. */
   needs?: 'location' | 'landmark';
+  /** ADR-106: only open in these parts of the day (the night market). */
+  when?: DaySlot[];
   /** ADR-105: what opens this place for filming, any one of them (game/places.ts); none = open from the start. */
   opens?: PlaceKey[];
   // v0.8 (M13-3): captions moved to data/captions.ts, three per place (one per tone).
@@ -124,7 +127,7 @@ export const LOCATIONS: LocationDef[] = ([
   out('camping', tx('Camping', 'Tempat kemah'), ['cottagecore', 'sporty'], { reach: 1.1, trendAs: ['park'] }),
   town('stores', tx('Main street', 'Jalan pertokoan'), ['streetwear', 'preppy'], { reach: 1.05, trendAs: ['street'] }),
   town('cafe-terrace', tx('Café terrace', 'Teras kafe'), ['preppy', 'casual'], { trendAs: ['home'] }),
-  town('night-market', tx('Night market', 'Pasar malam'), ['streetwear', 'y2k'], { reach: 1.15, heat: { points: 4, trouble: 'Obsession' }, tag: 'risk:location', trendAs: ['street'] }),
+  town('night-market', tx('Night market', 'Pasar malam'), ['streetwear', 'y2k'], { when: ['Evening', 'Night'], reach: 1.15, heat: { points: 4, trouble: 'Obsession' }, tag: 'risk:location', trendAs: ['street'] }),
   town('mystery-van', tx('Mystery Van', 'Mystery Van'), ['y2k', 'vintage'], { reach: 1.1, trendAs: ['thrift'] }),
   town('rooftop', tx('Rooftop', 'Rooftop'), ['edgy', 'formal'], { reach: 1.25, heat: { points: 8, trouble: 'Legal' }, tag: 'risk:location', trendAs: ['landmark'] }),
   inside('shopping-mall', tx('Shopping mall', 'Mal'), ['streetwear', 'y2k'], { reach: 1.05, trendAs: ['street'] }),

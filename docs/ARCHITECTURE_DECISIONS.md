@@ -1063,3 +1063,19 @@ Status values: **Accepted** (team agreed), **Proposed** (awaiting team agreement
 - **The creator's camera** looks at what is being changed: face, hair, top, bottom, shoes, or everything.
 - **Words fit the moment:** lines in the video mini-games, events and captions say when they make sense (time of day, who the player is). The player is a waiter, never a yacht girl.
 - **Not checked:** real phones, and the save codes on Cloudflare itself (tested with Cloudflare's own local server).
+
+## ADR-106: The game opens step by step (v0.9)
+- **Status:** Accepted pending review (Dec 29, 2026). The lead's 12 points; the main one: "the world opens up way too quickly" and the tutorial shows too much. An independent agent re-tested the other 11.
+- **Before:** day 1 showed five screens, six Action tabs, five shops, four Flaunt tabs, the full camera and about 13 tutorial steps with long tours.
+- **Parts** (`data/features.ts`, rules in `game/features.ts`, numbers in `config/openingConfig.ts`). A new game starts with posts, jobs, Flaunt and comments. Days 2 to 5 each open one theme with Brian: Goals and the outfit, the Map and the clothing store, other creators, Hangouts. Day 6 brings the first trend. After that every part has a key the player earns (8 posts for the equipment store, 150 followers for requests…), at most one opens a day, always in the morning, in a fixed order. `byDay` opens it anyway, so nobody is ever stuck.
+- **Measured** (`npm run simulate:start`, seven kinds of player): the equipment store opens on day 7 or 8, the furniture store on day 11 or 12, the team, last or nearly last, between day 16 and 20. Nobody ends in debt; the middle player moves out between day 11 and 17 in every kind (some all-Automatic players never do, as before).
+- **One gate for the interface:** `closedBy(state, place)` in App's `open`. Whatever button is pressed, a closed part shows its window (`components/PartWindow.tsx`): what it is, what opens it and how far the player is. Buttons stay visible, dark with a lock. The exception: Action shows only the next closed tab, because a row of locked tabs was part of the problem.
+- **Nothing arrives for a closed part:** no messages, trends, requests, finds in town or savings before their part is open. Goals that can be done now come first.
+- **Every part is explained in one place,** in plain words: what it is, then how to use it. The same text shows when it opens ("New today"), behind the "?" in a window's title bar, and in the Guide (Menu, Settings, Goals). The copywriting round only has to change `data/features.ts`, `story/tutorial.ts` and `story/firstTimes.ts`.
+- **The tutorial** is spread over five days, one theme a day.
+- **Old saves, the demo and skipping:** without `progress.opened` everything is open, so old saves change nothing (one saved in the middle of the old tutorial counts as past it). The Guide has "Open everything now" for players who know the game.
+- **Likes:** the phone shows the newest post of any kind, the same as Flaunt; a boosted post goes on climbing. The first follower from likes comes early on every post (`LIKES_FIRST_FOLLOWER`), and Micro gets one for every 30 likes instead of 60. The 15% cap stays.
+- **Event costs:** a fine or lost pay is a result, not a price. Such choices have `hiddenCost`, and nothing shows before choosing.
+- **Places:** the night market is open only in the Evening and at Night (`when`). "Go there" on a place that opens by meeting someone puts it among the three places of Go out (`social.headed`), or says at which time to come back.
+- **Rejected:** opening by day alone (nothing to work for), by goals alone (players get stuck), and hiding closed screens (the lead asked for dark with a lock).
+- **Not checked:** real phones, and how the pace feels to someone who has never played. All opening numbers are PLACEHOLDERS (OPEN).

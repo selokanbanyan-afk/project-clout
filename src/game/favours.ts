@@ -11,13 +11,13 @@
 
 import { tx } from '../text/language';
 import { FAVOUR } from '../config/socialConfig';
-import { FIRST_DAYS } from '../config/contentConfig';
 import { findAction } from '../data/actions';
 import { paintedShirt } from '../data/clothing';
 import { COVER_REPORT, FAVOURS, OWN_LINES, PERSON_FAVOUR, type FavourDef, type FavourKind } from '../data/favours';
 import { findPerson } from '../data/people';
 import { findTrend } from '../data/trends';
 import { pickTrend } from './commands';
+import { firstDays } from './features';
 import { applyChange } from './helpers';
 import { sendMessage } from './inbox';
 import { weekOf } from './progress';
@@ -69,7 +69,7 @@ export function favourOf(state: GameState, id: string): FavourNow | null {
   const def = FAVOURS[kind];
   const { day } = state.player;
   const again = againOn(state, kind, id);
-  const why = day < FIRST_DAYS.newsFrom || (state.tutorial.step !== 'done' && day <= 3) ? tx('After your first days', 'Setelah hari-hari pertamamu')
+  const why = firstDays(state) ? tx('After your first days', 'Setelah hari-hari pertamamu')
     : bondScore(state, id) < FAVOUR.minBond ? tx('Friends only', 'Khusus teman')
     : again > day ? tx(`Again on Day ${again}`, `Bisa lagi Hari ${again}`)
     : Object.values(state.social.favours?.used ?? {}).some((u) => u?.day === day) ? tx('One favor a day', 'Satu bantuan per hari')

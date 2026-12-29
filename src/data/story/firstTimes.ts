@@ -1,6 +1,6 @@
 // ─────────────────────────────────────────────────────────────
-// FIRST TIMES (v0.9, ADR-098, ADR-103): the tutorial ends on day 3, but
-// new things keep arriving. The first time the player meets one, Brian
+// FIRST TIMES (v0.9, ADR-098, ADR-103): the tutorial ends on day 5, but
+// new things keep arriving. The Guide and the "?" show the same words (data/features.ts). The first time the player meets one, Brian
 // shows it the way he does in the tutorial: the screen goes dark, the
 // thing itself is lit with the red ring, and his bubble explains it in a
 // few short stops (Next, then Got it). Never again after that, and never
@@ -23,10 +23,19 @@ import { tx } from '../../text/language';
 export type FirstTimeCard = { title: string; what: string; at: string; how: { icon: IconName; text: string; at: string }[] };
 
 export const FIRST_TIMES = {
+  look: {
+    title: tx('Outfit and vibe', 'Outfit dan nada'),
+    at: 'composer.outfit',
+    what: tx('Two more things you can choose for a post: what you wear, and what the caption sounds like.', 'Ada dua hal lagi yang bisa kamu pilih untuk post: bajumu, dan nada caption-nya.'),
+    how: [
+      { at: 'composer.outfit', icon: 'swap', text: tx('Outfit: change clothes for this picture. It is the same as tapping your character in the Studio.', 'Outfit: ganti baju untuk foto ini. Sama saja dengan mengetuk karaktermu di Studio.') },
+      { at: 'composer.tone', icon: 'vibe', text: tx('Vibe: Wholesome is safe. Spicy gets more attention, but also brings haters and Heat.', 'Nada: Wholesome itu aman. Spicy lebih menarik perhatian, tapi nambah haters dan Heat.') },
+    ],
+  },
   mood: {
-    title: tx('The time of day matters now', 'Sekarang jamnya berpengaruh'),
+    title: tx('The best time of day', 'Waktu terbaik dalam sehari'),
     at: 'slot.now',
-    what: tx('From today, each part of the day is best for one kind of action. Do things at the right time and you get more out of them.', 'Mulai hari ini, tiap bagian hari paling cocok untuk satu jenis kegiatan. Lakukan di waktu yang pas, hasilnya lebih banyak.'),
+    what: tx('Each part of the day is best for one kind of action. Do things at the right time and you get more out of them. Any other time still works as before.', 'Tiap bagian hari paling cocok untuk satu jenis kegiatan. Lakukan di waktu yang pas, hasilnya lebih banyak. Di waktu lain, hasilnya tetap seperti biasa.'),
     how: [
       { at: 'action.tab.hangouts', icon: 'duo', text: tx('Morning: hangouts bring you closer to people.', 'Pagi: nongkrong bikin kamu makin dekat sama orang.') },
       { at: 'action.tab.content', icon: 'money', text: tx('Afternoon: jobs pay more. Evening: posts reach more people.', 'Siang: bayaran kerja lebih besar. Sore: post dilihat lebih banyak orang.') },

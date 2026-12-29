@@ -61,6 +61,8 @@ import { SeriesCard } from './SeriesCard';
 import { estimatesSeen } from '../../game/staff';
 import type { EstimatePart } from '../../config/economyConfig';
 import { carriesSeries, partFor, partProblem, seriesCaption, seriesTitle } from '../../game/series';
+import { useHelpTopic } from '../../components/partTopic';
+import { opensStepwise, partOpen } from '../../game/features';
 import { ToolDock, Tray, TrendMeter, shootTools, type ToolId } from './ShootTools';
 import { formatPercent, formatRange } from '../../utils/format';
 import { itemName } from '../../text/items';
@@ -121,7 +123,7 @@ function ContentPicker({ onPick, onCommitted, onOpen }: { onPick: (id: string) =
 
   return (
     <>
-      <SeriesCard onStart={(id, options) => { saveComposerDraft({ contentId: id, options, day: state.player.day, slot: state.day.slotIndex }); onPick(id); }} />
+      {partOpen(state, 'series') && <SeriesCard onStart={(id, options) => { saveComposerDraft({ contentId: id, options, day: state.player.day, slot: state.day.slotIndex }); onPick(id); }} />}
       {/* The Action list as on the design boards: a row opens the composer; Auto-post is the row's secondary. */}
       <ul className="rows" aria-label={tx('Content type', 'Jenis konten')}>
         {contentList(state).map((c) => {
@@ -202,6 +204,9 @@ type CustomizeProps = { content: ContentDef; onBack: () => void; onCommitted: ()
 function Customize({ content, onBack, onCommitted, onOpen }: CustomizeProps) {
   const state = useGameState();
   useFirstTime(Boolean(state.trend.tag) && 'trend');
+  // ADR-106: the vibe and the outfit are new on day 2 (nothing to say to someone who had them all along).
+  useFirstTime(opensStepwise(state) && partOpen(state, 'look') && 'look');
+  useHelpTopic(partOpen(state, 'look') ? 'look' : null);
   // Gifted posts use accepted one-off offers; Brand deal posts use running contracts (Milestone 5).
   const offers = content.id === 'brand-deal' ? activeContracts(state) : acceptedOffers(state);
   const kept = composerDraft(state.player.day, state.day.slotIndex);

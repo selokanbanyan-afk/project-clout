@@ -60,6 +60,8 @@ export type EventChoice = Outcome & {
   /** A verb, four words or fewer (SD 9.13). */
   label: string;
   change: StatChange;
+  /** ADR-106: the money it loses is part of what happens (a fine, lost pay), not a price: never shown before choosing. */
+  hiddenCost?: boolean;
   /** "?": the result is rolled. The fields above are the good version. */
   rolled?: { bad: Outcome; unique?: Outcome };
   /** Shown greyed out with its requirement (at most one per card). Notorious counts as Infamous. */

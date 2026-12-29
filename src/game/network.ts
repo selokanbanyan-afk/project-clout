@@ -22,6 +22,7 @@ import { sendMessage } from './inbox';
 import { CREATORS, findCreator, type Creator } from '../data/creators';
 import { DAY_SLOTS } from '../config/gameConfig';
 import { creatorFollowers, isActive } from './feed';
+import { partOpen } from './features';
 import { newId } from './helpers';
 import { lean, voice } from './personality';
 import { seededRng } from './rng';
@@ -133,7 +134,7 @@ export function morningNetwork(state: GameState): GameState {
   let next = state;
   const day = state.player.day;
   // The first days are Brian's alone (ADR-076); anyone due earlier answers on the first morning after.
-  if (day < FIRST_DAYS.newsFrom) return state;
+  if (day < FIRST_DAYS.newsFrom || !partOpen(state, 'people')) return state;
   const considerOn = { ...(state.social.considerOn ?? {}) };
   const requests = { ...(state.social.requests ?? {}) };
 

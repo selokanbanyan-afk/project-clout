@@ -36,7 +36,7 @@ export const HANGOUT_SPOTS: HangoutSpot[] = [
   // No picnic art yet: the garden stands in.
   { id: 'picnic', name: tx('Picnic', 'Piknik'), slots: 1, cost: 15, bond: 4, burnout: -3, needs: 'Close friend', date: true, dateOnly: true, scene: 'garden' },
   { id: 'dinner', name: tx('Dinner', 'Makan malam'), slots: 1, cost: 45, bond: 5, burnout: -2, needs: 'Friend', evening: true, date: true, scene: 'restaurant' },
-  { id: 'rooftop', name: tx('Rooftop at sunset', 'Rooftop saat senja'), slots: 1, cost: 60, bond: 6, burnout: -2, needs: 'Close friend', evening: true, date: true, dateOnly: true, scene: 'rooftop' },
+  { id: 'rooftop', name: tx('Rooftop for two', 'Berdua di rooftop'), slots: 1, cost: 60, bond: 6, burnout: -2, needs: 'Close friend', evening: true, date: true, dateOnly: true, scene: 'rooftop' },
   { id: 'night-out', name: tx('Night out', 'Keluar malam'), slots: 2, cost: 90, bond: 8, burnout: -4, needs: 'Friend', evening: true, scene: 'night-market' },
 ];
 

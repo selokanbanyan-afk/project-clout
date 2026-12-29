@@ -11,6 +11,7 @@
 import { EQUIPMENT_LINES } from '../data/equipment';
 import { GOALS, type Goal, type GoalPlace } from '../data/goals';
 import { LISTINGS, findHome } from '../data/homes';
+import { closedBy } from './features';
 import { moveCost } from './home';
 import { storePrice } from './shopping';
 import type { GameState } from './types';
@@ -20,7 +21,8 @@ export type Saving = { kind: 'home' | 'equipment'; name: string; helps?: string;
 export function savingFor(state: GameState): Saving[] {
   const have = Math.max(0, state.player.money);
   const out: Saving[] = [];
-  const add = (s: Omit<Saving, 'have' | 'ready'>) => out.push({ ...s, have: Math.min(have, s.price), ready: have >= s.price });
+  // ADR-106: nothing to save for in a shop that isn't open yet.
+  const add = (s: Omit<Saving, 'have' | 'ready'>) => !closedBy(state, s.goesTo) && out.push({ ...s, have: Math.min(have, s.price), ready: have >= s.price });
 
   // The cheapest home of the next size up.
   const tier = findHome(state.owned.homeId).tier;

@@ -1,5 +1,5 @@
 // ─────────────────────────────────────────────────────────────
-// BRIAN'S TUTORIAL (M13): a small state machine over days 1–3.
+// BRIAN'S TUTORIAL (M13): a small state machine over days 1 to 5 (ADR-106).
 //
 // The steps and Brian's lines are data (data/story/tutorial.ts). This file
 // only decides which step is in progress. A step ends on a SIGNAL:
@@ -14,13 +14,14 @@
 //
 // It never changes the rules of play and never draws from the game's random
 // stream. What it gives the game: the D1-8 story card, the scripted first
-// comments, the day-2 gift, Brian's invite (D2-6), and the copies of Brian's
+// comments, the day-2 gift, Brian's invite (day 4), and the copies of Brian's
 // runs in his Inbox thread. With Brian's tips off the story still plays (the
 // card, the invite, the chapter card); only the pop-ups, pointers and the dark go.
 // ─────────────────────────────────────────────────────────────
 
 import { findAction } from '../data/actions';
 import type { FeedPost } from '../data/feed';
+import { TUTORIAL_LAST_DAY } from '../config/openingConfig';
 import { FIRST_POST_COMMENTS, TUTORIAL_GIFT, TUTORIAL_INVITE, TUTORIAL_STEPS, findTutorialStep, type TutorialStepId } from '../data/story/tutorial';
 import { NIGHT_INDEX } from './selectors';
 import { ME, bestFriendPerson, castText } from './social';
@@ -38,18 +39,18 @@ export function currentStep(state: GameState) {
   const step = findTutorialStep(state.tutorial.step);
   if (!step) return undefined;
   const day = stepDay(step.id);
-  return day === state.player.day || (step.id === 'd3.chapter' && state.player.day >= day) ? step : undefined;
+  return day === state.player.day || (step.id === 'd5.chapter' && state.player.day >= day) ? step : undefined;
 }
 
-/** The day a step shows on. Chapter 1's card comes after day 3's tally, so on day 4's morning. */
+/** The day a step shows on. Chapter 1's card comes on the morning after Brian's last day. */
 function stepDay(id: TutorialStepId): number {
-  return id === 'd3.chapter' ? 4 : findTutorialStep(id)!.day;
+  return id === 'd5.chapter' ? TUTORIAL_LAST_DAY + 1 : findTutorialStep(id)!.day;
 }
 
 /** Is Brian saying something, or about to (a run of lines not read yet, or the chapter card)? Other things wait their turn. */
 export function brianTalking(state: GameState): boolean {
   const step = currentStep(state);
-  if (step?.id === 'd3.chapter') return true;
+  if (step?.id === 'd5.chapter') return true;
   if (!tutorialActive(state) || !state.tutorial.tips) return false;
   const filed = (ref: string) => (state.social.inbox ?? []).some((m) => m.kind === 'tutorial' && m.ref === ref);
   const { after } = state.tutorial;
@@ -62,26 +63,27 @@ const ORDER = TUTORIAL_STEPS.map((s) => s.id);
 
 function nextId(state: GameState, id: TutorialStepId): TutorialStepId | 'done' {
   switch (id) {
-    case 'd1.tally': return 'd2.goals';
-    case 'd2.invite': return dayThree(state);
-    case 'd3.hangout': case 'd3.notBooked': return 'd3.letGo';
-    case 'd3.chapter': return 'done';
+    case 'd4.invite': return hangoutDay(state);
+    case 'd5.hangout': case 'd5.notBooked': return 'd5.letGo';
+    case 'd5.chapter': return 'done';
     default: return ORDER[ORDER.indexOf(id) + 1] ?? 'done';
   }
 }
 
-/** Day 3 starts with the hangout if Brian's park walk was booked (D3-1), else the not-booked tip (D3-1b). */
-function dayThree(state: GameState): TutorialStepId {
+/** Day 5 starts with the hangout if Brian's park walk was booked, else the not-booked tip. */
+function hangoutDay(state: GameState): TutorialStepId {
   const bf = bestFriendPerson(state).id;
-  return (state.social.booked ?? []).some((b) => b.who === bf && b.day === 3) ? 'd3.hangout' : 'd3.notBooked';
+  return (state.social.booked ?? []).some((b) => b.who === bf && b.day === TUTORIAL_LAST_DAY) ? 'd5.hangout' : 'd5.notBooked';
 }
 
 /** The first step of a day, when the player arrives there with earlier steps undone (they are dropped quietly). */
 function firstOfDay(state: GameState, day: number): TutorialStepId {
   if (day <= 1) return 'd1.wake';
   if (day === 2) return 'd2.goals';
-  if (day === 3) return dayThree(state);
-  return 'd3.chapter';
+  if (day === 3) return 'd3.map';
+  if (day === 4) return 'd4.follow';
+  if (day === 5) return hangoutDay(state);
+  return 'd5.chapter';
 }
 
 /** Start a step: remember it was reached and do what it does on arrival. */
@@ -110,8 +112,8 @@ function arrive(state: GameState, id: TutorialStepId): GameState {
       if (state.day.slotIndex >= NIGHT_INDEX) return enter(next, 'd1.night');
       break;
     case 'd2.gift': next = giveGift(next); break;
-    case 'd2.follow': next = { ...next, tutorial: { ...next.tutorial, follows: followCount(next) } }; break;
-    case 'd3.letGo':
+    case 'd4.follow': next = { ...next, tutorial: { ...next.tutorial, follows: followCount(next) } }; break;
+    case 'd5.letGo':
       if (!state.tutorial.tips) return enter(next, nextId(next, id));
       break;
   }
@@ -151,7 +153,7 @@ export function tutorialSignal(state: GameState, signal: string): GameState {
     const now = findTutorialStep(next.tutorial.step);
     const day = next.player.day;
     if (!now) return next;
-    if (stepDay(now.id) < day && now.id !== 'd3.chapter') return enter(next, firstOfDay(next, day));
+    if (stepDay(now.id) < day && now.id !== 'd5.chapter') return enter(next, firstOfDay(next, day));
     // A step that was waiting for this morning arrives now.
     if (stepDay(now.id) <= day && !next.tutorial.seen.includes(now.id)) return enter(next, now.id);
     return next;
@@ -162,9 +164,9 @@ export function tutorialSignal(state: GameState, signal: string): GameState {
   // Auto-post (the row's right side) skips the composer and the mini-game: straight to the result's lines.
   if (signal === 'post' && (def.id === 'd1.action' || def.id === 'd1.firstPost' || def.id === 'd1.composer')) return enter(next, 'd1.minigame');
   const matches = signal === def.done
-    || (def.id === 'd2.free' && signal === 'invited')
-    // D3-1b: opening Hangouts, or any first action of day 3, moves on to "I'll stop hovering".
-    || (def.id === 'd3.notBooked' && signal === 'action');
+    || (def.id === 'd4.free' && signal === 'invited')
+    // Opening Hangouts, or any first action of day 5, moves on to "I'll stop hovering".
+    || (def.id === 'd5.notBooked' && signal === 'action');
   return matches ? complete(next) : next;
 }
 
@@ -185,7 +187,7 @@ function giveGift(state: GameState): GameState {
   return { ...state, wardrobe: { ...state.wardrobe, owned: [...state.wardrobe.owned, gift] } };
 }
 
-/** Brian's Day 2 invite: from this slot on (2 = Evening). Sleeping before it still brings the invite with the tally. */
+/** Brian's invite on day 4: from this slot on (2 = Evening). Sleeping before it still brings the invite with the tally. */
 const INVITE_FROM_SLOT = 2;
 
 let runCounter = 0;
@@ -224,7 +226,7 @@ function scriptFirstPost(state: GameState, post: FeedPost): GameState {
   return { ...state, flaunt: { ...state.flaunt, feed }, flow, story: { ...state.story, firstPost: post.id } };
 }
 
-/** D2-6: Brian's invite for a park walk on day 3, at the end of day 2 (before the tally). */
+/** Brian's invite for a park walk tomorrow, at the end of day 4 (before the tally). */
 function sendInvite(state: GameState): GameState {
   if ((state.social.inbox ?? []).some((m) => m.kind === 'tutorialInvite')) return state;
   return brianMessage(state, 'tutorialInvite', TUTORIAL_INVITE.text, `${TUTORIAL_INVITE.spot}@${state.player.day + 1}`);
@@ -271,7 +273,7 @@ export function watchTutorial(prev: GameState, next: GameState): GameState {
   }
   if (!dayChanged && s.day.slotIndex > prev.day.slotIndex) signals.push('slot');
   // D2-6: the invite comes once the afternoon is over, while the player can still open Flaunt and answer (ADR-076).
-  if (!dayChanged && s.tutorial.step === 'd2.free' && s.day.slotIndex > prev.day.slotIndex && s.day.slotIndex >= INVITE_FROM_SLOT && s.day.log.length > prev.day.log.length) {
+  if (!dayChanged && s.tutorial.step === 'd4.free' && s.day.slotIndex > prev.day.slotIndex && s.day.slotIndex >= INVITE_FROM_SLOT && s.day.log.length > prev.day.log.length) {
     s = sendInvite(s);
     signals.push('invited');
   }
@@ -281,13 +283,13 @@ export function watchTutorial(prev: GameState, next: GameState): GameState {
   if (s.flow.phase === 'event' && s.flow.eventId === STORY_CARD_ID && s.flow.chosen !== null && !(prev.flow.phase === 'event' && prev.flow.chosen !== null)) signals.push('card');
   if (!dayChanged && prev.day.moderation === 'scheduled' && s.day.moderation !== 'scheduled') signals.push('moderated');
   if (s.flow.phase === 'tally' && prev.flow.phase !== 'tally') {
-    if (s.player.day === 2) s = sendInvite(s);
+    if (s.player.day === TUTORIAL_LAST_DAY - 1) s = sendInvite(s);
     signals.push('tally');
   }
   if (dayChanged) signals.push('day');
 
   // Things the player did outside actions.
-  if (s.tutorial.step === 'd2.follow' && followCount(s) >= (s.tutorial.follows ?? 0) + 2) signals.push('follow2');
+  if (s.tutorial.step === 'd4.follow' && followCount(s) >= (s.tutorial.follows ?? 0) + 2) signals.push('follow2');
   if (s.tutorial.step === 'd2.gift') {
     const gift = TUTORIAL_GIFT[s.look.body] ?? TUTORIAL_GIFT.neutral;
     if (Object.values(s.wardrobe.equipped).includes(gift)) signals.push('giftWorn');

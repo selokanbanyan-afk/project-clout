@@ -20,7 +20,6 @@
 
 import { tx } from '../text/language';
 import { term } from '../text/terms';
-import { FIRST_DAYS } from '../config/contentConfig';
 import { DAY_SLOTS, REPUTATION_BANDS } from '../config/gameConfig';
 import { BFF_FIRST_POST, BFF_POST_EVERY, BOND_LEVELS, HANGOUT, ROMANCE, type BondLevel } from '../config/socialConfig';
 import { findCreator } from '../data/creators';
@@ -44,6 +43,7 @@ import { getFollowers, getHeatBand, getTier } from './selectors';
 import { addBond, bestFriendPerson, bondLevel, bondScore, knowsYou, rivalPerson, roleOf, stanceOf } from './social';
 import { updateState } from './store';
 import { hangoutBondExtra } from './slots';
+import { firstDays } from './features';
 import type { ActionResult, ComposerOptions, GameState, Romance } from './types';
 
 const EVENING = DAY_SLOTS.indexOf('Evening');
@@ -331,10 +331,10 @@ export function morningSocial(state: GameState): GameState {
   const bf = bestFriendPerson(state).id;
 
   next = bffPost(next, bf);
-  // M13 (M13-D25): during Brian's tutorial (days 1–3) he doesn't check in and nobody invites at random;
+  // M13 (M13-D25): during Brian's tutorial he doesn't check in and nobody invites at random;
   // his own invite (D2-6) is the tutorial's.
   // ADR-076: without the tutorial, nobody writes before FIRST_DAYS.newsFrom either.
-  if (day < FIRST_DAYS.newsFrom || (next.tutorial.step !== 'done' && day <= 3)) return next;
+  if (firstDays(next)) return next;
   next = bffCheckIns(next, bf);
   next = bffStory(next, bf);
 

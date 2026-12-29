@@ -7,6 +7,7 @@
 // Buying clothes is separate: Map → Clothing Stores.
 // ─────────────────────────────────────────────────────────────
 
+import { useHelpTopic } from '../../components/partTopic';
 import { activeTrends } from '../../game/trendsNow';
 import { useState } from 'react';
 import type { PanelProps } from '../../app/panelTypes';
@@ -38,6 +39,7 @@ export function StylePanel({ onOpen }: PanelProps) {
   const [slot, setSlot] = useState<WardrobeSlot>('Tops');
   const { look, wardrobe } = state;
   // M13 (D2-2): Brian's gift, for the pointer.
+  useHelpTopic('look');
   const giftId = state.tutorial.step === 'd2.gift' ? TUTORIAL_GIFT[look.body] ?? '' : '';
   const style = outfitStyle(state);
   const trending = wearsTrend(state);

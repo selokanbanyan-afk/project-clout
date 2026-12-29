@@ -202,8 +202,10 @@ export const LIKE_CLIMB = { share: 0.5, steps: 24, stepShare: 0.06, stepMs: 700 
  * of what the post brought when it was made. Measured (Dec 28): with the cap, at most 15% more followers from a post. A flat
  * 1 for 10 would have been +24% at the start and +1,300% for a Celebrity.
  */
-export const LIKES_PER_FOLLOWER: Record<TierName, number> = { Nobody: 10, Micro: 60, Rising: 130, Influencer: 300, Celebrity: 450, Icon: 600 };
+export const LIKES_PER_FOLLOWER: Record<TierName, number> = { Nobody: 10, Micro: 30, Rising: 130, Influencer: 300, Celebrity: 450, Icon: 600 };
 export const LIKES_FOLLOW_CAP = 0.15;
+/** ADR-106: the first of them comes once this share of the likes still to come is in, however few likes that is. */
+export const LIKES_FIRST_FOLLOWER = 0.25;
 
 export const STILL_TRENDING = { days: 2, likesShare: 0.15, followersShare: 0.1 };
 

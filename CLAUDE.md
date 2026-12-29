@@ -39,6 +39,7 @@ The look is **Netspace Smooth** (ADR-048): `src/styles/netspace.css`, loaded las
 - Auto-post picks a random place, look and tool each time, never something that raises Heat (`game/autoPost.ts`, ADR-096).
 - A pop-up card is placed once and never moves (`flow/steadyCard.ts`, ADR-095). Don't centre it again when its content changes.
 - Goals pay the moment they are reached (`settleGoals`, run by `updateState`, ADR-097).
+- A new game opens a part at a time (ADR-106). Parts and their explanations: `data/features.ts`; when they open: `config/openingConfig.ts`; checks: `partOpen(state, id)` and `closedBy(state, place)` in `game/features.ts`. A new screen, shop or system needs a part (or belongs to one), and nothing may arrive for a closed part. No `progress.opened` in a save means everything is open.
 - Something new is explained once where it first happens, told like Brian's tutorial (dark, red ring, his bubble): `useFirstTime(id)`, words and `data-tut` targets in `data/story/firstTimes.ts` (ADR-098, ADR-103).
 - Career goals go in stages that introduce the game part by part (`data/goals.ts`); show progress with `GoalBar`. Early money is tuned with `npm run simulate:start` (ADR-103).
 - Every icon or number that isn't obvious has a `title` or `data-tip`: `PopTips` shows it on hover, tap or hold, and `data/glossary.ts` adds what it means (ADR-099).
@@ -56,7 +57,7 @@ The look is **Netspace Smooth** (ADR-048): `src/styles/netspace.css`, loaded las
 - New Game never shows or overwrites the old save until Start Day 1 (`setAsideGame`, `beginSaving` in `game/save.ts`).
 - Tier, Heat, reach and rarity words stay English in Indonesian too (`text/terms.ts`).
 - What each time of day is good at, and what an action leaves for the next slot, are in `data/slots.ts` (words), `config/slotConfig.ts` (numbers) and `game/slots.ts` (rules). Every new job needs an item in `JOB_ITEM` (ADR-087).
-- Before choosing, an event shows only what a choice costs (money, slots: `choiceCost`), never what it brings; the results come after (ADR-104).
+- Before choosing, an event shows only what a choice costs (money, slots: `choiceCost`), never what it brings (a fine or lost pay is a result: mark it `hiddenCost`); the results come after (ADR-104).
 - The profile picture (`player.avatar`) is separate from the character.
 - Mark undecided things with `<Open>` from `components/Bits.tsx`. Fictional names only.
 - **Less text, more visual communication (ADR-011).** Show values with `<Stat icon=… />` (fans, haters, likes, viral, heat, slot, money). Unavailable = greyed + `<Locked why=… />`. Shop items use `components/ItemCard`. Descriptions, reasons and secondary numbers go in tooltips or a `<Modal>` detail view, never as paragraphs on the main screen. Fan/hater/bot labels only where they drive a decision (moderation).
@@ -67,7 +68,7 @@ Testers play on Cloudflare (the Worker `project-clout-playtest`, static files fr
 
 ## Stack
 
-React 19 + TypeScript + Vite. Plain CSS with design tokens. No router, no state library, no CSS framework, no Phaser (the character uses the package runtime on a canvas). Vitest for tests. Decisions are in `docs/ARCHITECTURE_DECISIONS.md` (ADR-001 to ADR-105).
+React 19 + TypeScript + Vite. Plain CSS with design tokens. No router, no state library, no CSS framework, no Phaser (the character uses the package runtime on a canvas). Vitest for tests. Decisions are in `docs/ARCHITECTURE_DECISIONS.md` (ADR-001 to ADR-106).
 
 ## Rules
 

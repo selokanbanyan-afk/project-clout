@@ -20,10 +20,13 @@ import { Icon, type IconName } from '../components/Icon';
 import { NAV_MS, motionLevel, usePresence } from '../components/navMotion';
 import { morningNews, type NewsItem } from '../game/morningNews';
 import { PostPicture, hasPicture } from '../world/PostPicture';
-import { brianTalking, tutorialActive } from '../game/tutorial';
+import { brianTalking } from '../game/tutorial';
 import type { GameState } from '../game/types';
 import { setMorning, useMorning } from './morningState';
 import './MorningNews.css';
+import { findPart } from '../data/features';
+import { showPart } from '../components/partTopic';
+import { firstDays } from '../game/features';
 import { tx } from '../text/language';
 
 /** Cards on screen at once (fewer on a phone held sideways); "+2 more" shows the rest. */
@@ -36,10 +39,11 @@ const STEP_MS = 420;
 const STAY_MS = 4500;
 const STAY_PER_CARD_MS = 1500;
 
-const ICON: Record<NewsItem['kind'], IconName> = { message: 'mail', brand: 'mail', trend: 'trend', special: 'star', follow: 'profile', briefs: 'trophy', rival: 'pin', cooked: 'viral' };
+const ICON: Record<NewsItem['kind'], IconName> = { part: 'star', message: 'mail', brand: 'mail', trend: 'trend', special: 'star', follow: 'profile', briefs: 'trophy', rival: 'pin', cooked: 'viral' };
 
 function placeOf(item: NewsItem): PanelRequest {
   switch (item.kind) {
+    case 'part': { const to = findPart(item.part!)?.goesTo; return to ?? { id: 'guide' }; }
     case 'message': return { id: 'flaunt', tab: 'inbox', person: item.who };
     case 'brand': return { id: 'flaunt', tab: 'offers' };
     case 'trend': return { id: 'action', tab: 'content' };
@@ -65,7 +69,7 @@ export function MorningNews({ studio, onOpen }: { studio: boolean; onOpen: (requ
     if (!before) return;
     evening.current = null;
     // The first three mornings are Brian's (ADR-091): one thing at a time. The same news waits in the Inbox and Goals.
-    if (state.tutorial.tips && tutorialActive(state) && day <= 3) return;
+    if (state.tutorial.tips && firstDays(state)) return;
     const items = morningNews(before, state);
     if (!items.length) return;
     setMorning({ news: true });
@@ -140,7 +144,7 @@ function Strip({ day, items, leaving, onOpen, close }: { day: number; items: New
       <ul>
         {shown.map((item, i) => (
           <li key={item.id} style={{ ['--at' as string]: `${i < first ? STEP_MS * (i + 1) : 0}ms` } as CSSProperties}>
-            <button type="button" className="mnews__card" onClick={() => { close(); onOpen(placeOf(item)); }}>
+            <button type="button" className="mnews__card" onClick={() => { close(); if (item.part) showPart(item.part); else onOpen(placeOf(item)); }}>
               <span className={`mnews__pic mnews__pic--${item.kind}`}>{item.post ? <NewsPost id={item.post} /> : item.who ? <PersonPic id={item.who} /> : <Icon name={ICON[item.kind]} size={16} />}</span>
               <span className="mnews__txt"><small className={item.tone && `is-${item.tone}`}>{item.cap}</small><b>{item.title}</b></span>
               <span className="mnews__go" aria-hidden="true">›</span>

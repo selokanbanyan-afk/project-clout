@@ -32,11 +32,14 @@ const set = (next: FirstTimeId[]) => { asked = next; listeners.forEach((l) => l(
 
 const seen = (state: GameState, id: FirstTimeId) => state.tutorial.seen.includes(`first:${id}`);
 
+/** The tutorial's steps where the player just plays. */
+const FREE = new Set<string>(['d2.free', 'd3.free', 'd4.free']);
+
 export function useFirstTime(id: string | false | null | undefined): void {
   const state = useGameState();
   const card = id && id in FIRST_TIMES ? (id as FirstTimeId) : null;
-  // During Brian's three days he explains; with his tips off nobody does.
-  const wanted = card && state.tutorial.tips && !tutorialActive(state) && !seen(state, card) ? card : null;
+  // While Brian shows the way he explains (his free steps leave room for it); with his tips off nobody does.
+  const wanted = card && state.tutorial.tips && (!tutorialActive(state) || FREE.has(state.tutorial.step)) && !seen(state, card) ? card : null;
   useEffect(() => {
     if (!wanted) return;
     set([...asked, wanted]);

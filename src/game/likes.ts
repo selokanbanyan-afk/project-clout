@@ -15,7 +15,7 @@
 // Pure: no React, no timers.
 // ─────────────────────────────────────────────────────────────
 
-import { LIKE_CLIMB, LIKES_FOLLOW_CAP, LIKES_PER_FOLLOWER } from '../config/contentConfig';
+import { LIKE_CLIMB, LIKES_FIRST_FOLLOWER, LIKES_FOLLOW_CAP, LIKES_PER_FOLLOWER } from '../config/contentConfig';
 import type { FeedPost } from '../data/feed';
 import { getTier } from './selectors';
 import type { GameState } from './types';
@@ -29,7 +29,10 @@ export const nextStop = (p: FeedPost): number => p.likesStop ?? stopAfter(p.like
 /** Followers these likes bring in all: one for every so many since it was posted, up to a share of what the post brought by itself. */
 export function followersFrom(state: GameState, p: FeedPost, likes: number): number {
   const most = Math.ceil(LIKES_FOLLOW_CAP * ((p.earned?.fans ?? 0) + (p.earned?.haters ?? 0)));
-  return Math.max(0, Math.min(most, Math.floor((likes - (p.likesFrom ?? likes)) / LIKES_PER_FOLLOWER[getTier(state.player)])));
+  const from = p.likesFrom ?? likes, come = likes - from;
+  // ADR-106: the first one comes early, so every post that did anything is seen to bring somebody.
+  const first = come > 0 && come >= ((p.likesFinal ?? likes) - from) * LIKES_FIRST_FOLLOWER ? 1 : 0;
+  return Math.max(0, Math.min(most, Math.max(first, Math.floor(come / LIKES_PER_FOLLOWER[getTier(state.player)]))));
 }
 
 /** Sets the likes of some posts, and lets in the followers that come with them (never fewer than before). */
@@ -43,6 +46,13 @@ function withLikes(state: GameState, to: (p: FeedPost) => FeedPost): GameState {
     return due ? { ...next, likeFans: due } : next;
   });
   return { ...state, flaunt: { ...state.flaunt, feed }, player: fans ? { ...state.player, fans: state.player.fans + fans } : state.player };
+}
+
+/** Likes times `k`, with every mark it is measured by: it goes on climbing from there, and the jump itself brings no followers. */
+export function boostLikes(p: FeedPost, k: number): FeedPost {
+  const by = (n: number | undefined) => n && Math.round(n * k);
+  const likes = Math.round(p.likes * k);
+  return { ...p, likes, likesFinal: by(p.likesFinal), likesStop: by(p.likesStop), likesFrom: p.likesFrom === undefined ? undefined : p.likesFrom + likes - p.likes };
 }
 
 /** Is any of today's posts still on its way to its next stop? */

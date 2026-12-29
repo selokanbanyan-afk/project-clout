@@ -81,7 +81,7 @@ export const CALLBACK_EVENTS: GameEvent[] = [
     because: tx('You turned Yin down', 'Kamu menolak Yin'), story: tx('When you turned Yin down, he said your next box might be unlucky. Now a humming box you never ordered is at your door.', 'Waktu kamu menolak Yin, katanya kotakmu berikutnya mungkin sial. Sekarang ada kotak bersenandung di depan pintumu, padahal kamu nggak pesan.'),
   }, [
     ch(tx('Open it on camera', 'Buka di depan kamera'), tx('It\'s a small karaoke machine that\'s already singing, and your viewers want you to do a full concert.', 'Isinya mesin karaoke mini yang sudah nyanyi sendiri, dan penontonmu minta kamu konser.'), { size: { fans: 3 }, rolled: { bad: { outcome: tx('The box is full of glitter. It goes everywhere, and you\'ll be finding it for years.', 'Kotaknya penuh glitter. Berhamburan ke mana-mana, dan sisanya bakal ketemu terus bertahun-tahun.'), change: heat(8, 'Burnout'), size: { fans: 1 } } } }),
-    ch(tx('Apologize to Yin', 'Minta maaf ke Yin'), tx('You pay him $40, he forgives you, and the humming stops at once.', 'Kamu bayar $40, dia memaafkanmu, dan senandungnya langsung berhenti.'), { change: { money: -40 } }),
+    ch(tx('Apologize to Yin', 'Minta maaf ke Yin'), tx('You pay him $40, he forgives you, and the humming stops at once.', 'Kamu bayar $40, dia memaafkanmu, dan senandungnya langsung berhenti.'), { hiddenCost: true, change: { money: -40 } }),
   ]),
   card({
     id: 'pigeon-returns', title: tx('The Pigeon Is Back', 'Merpatinya Balik Lagi'), cast: tx('One extremely confident pigeon, and its flock', 'Seekor merpati yang pede banget, dan gerombolannya'), expression: 'Delighted',

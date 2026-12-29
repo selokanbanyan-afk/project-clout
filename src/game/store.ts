@@ -192,7 +192,8 @@ export function createInitialState(start: StartPoint = 'demo', options: NewGameO
     booked: [],
     // The demo creator is already past the first hater wave and Heat 25: those cards don't replay.
     memory: isDemo ? { seen: { 'first-hater-wave': 0 }, seenSeason: {}, castSeen: {}, fired: ['heat:25'], tagWeights: {} } : { seen: {}, seenSeason: {}, castSeen: {}, fired: [], tagWeights: {} },
-    progress: emptyProgress(followers0, base.day),
+    // ADR-106: a new player's game opens a part at a time.
+    progress: { ...emptyProgress(followers0, base.day), ...(start === 'new' && options.tutorial ? { opened: {} } : {}) },
     weekly: emptyWeekly(),
     pendingMilestone: null,
     pendingCelebration: null,
@@ -220,6 +221,8 @@ export function withDefaults(saved: GameState): GameState {
     progress: { ...emptyProgress(followers, player.day), ...(saved.progress ?? {}) },
     weekly: { ...emptyWeekly(), ...(saved.weekly ?? {}) },
     pendingMilestone: saved.pendingMilestone ?? null,
+    // ADR-106: the tutorial's days moved. A game saved in the middle of the old one is simply past it.
+    tutorial: saved.tutorial && saved.tutorial.step !== 'done' && !saved.progress?.opened ? { ...saved.tutorial, step: 'done', after: undefined } : saved.tutorial ?? fresh.tutorial,
   };
 }
 

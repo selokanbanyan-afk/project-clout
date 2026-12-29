@@ -1,4 +1,4 @@
-// Chapter cards (M13, plan D3-3): Chapter 1's card after day 3's tally. Text only.
+// Chapter cards (M13, plan D3-3): Chapter 1's card on day 6, after Brian's five days. Text only.
 // {memory} is one line from what happened; {followers} is the player's follower count.
 // SAFE TO EDIT: any line (English first, then Indonesian).
 
@@ -11,7 +11,7 @@ export const CHAPTER_1 = {
     saidNo: tx('You said no, and meant it.', 'Kamu bilang tidak, dan kamu serius.'),
   },
   line: tx('40 million people know your face. {followers} know your name.', '40 juta orang kenal wajahmu. {followers} orang tahu namamu.'),
-  button: tx('Day 4', 'Hari 4'),
+  button: tx('Day 6', 'Hari 6'),
   /** What the picture shows, for screen readers (story/cinema/moments/chapter.ts). */
   about: tx('Morning in Brian\'s spare room. You sit on the mattress, looking at your phone.', 'Pagi di kamar kosong Brian. Kamu duduk di kasur, menatap HP-mu.'),
 };

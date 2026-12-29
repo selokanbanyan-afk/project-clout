@@ -84,7 +84,7 @@ describe('M13 · new games, save v15 and tokens', () => {
   });
 });
 
-describe('M13 · Brian walks the player through days 1 to 3', () => {
+describe('M13 · Brian walks the player through days 1 to 5', () => {
   it('runs every step in order, plays the story card, the scripted comments, the gift and the invite', () => {
     resetGame('new', TUTORIAL);
     tutorialSignal('reply'); expect(step()).toBe('d1.bar');
@@ -127,44 +127,52 @@ describe('M13 · Brian walks the player through days 1 to 3', () => {
     const gift = TUTORIAL_GIFT[getState().look.body];
     expect(getState().wardrobe.owned).toContain(gift);
     updateState((s) => ({ ...s, wardrobe: { ...s.wardrobe, equipped: { ...s.wardrobe.equipped, Dresses: gift } } }));
-    expect(step()).toBe('d2.map');
-    tutorialSignal('close:store:clothing'); expect(step()).toBe('d2.follow');
-    updateState((s) => setFollow(setFollow(s, ME, 'lena', true), ME, 'rio', true));
     expect(step()).toBe('d2.free');
+    endDay();
+    expect(step()).toBe('d3.map');
+    tutorialSignal('close:store:clothing'); expect(step()).toBe('d3.free');
+    endDay();
+    expect(step()).toBe('d4.follow');
+    updateState((s) => setFollow(setFollow(s, ME, 'lena', true), ME, 'rio', true));
+    expect(step()).toBe('d4.free');
     goToSleep(); settle();
     if (getState().flow.phase === 'moderation') { moderateAutomatically(); settle(); }
-    expect(step()).toBe('d2.invite');
+    expect(step()).toBe('d4.invite');
     const invite = getState().social.inbox!.find((m) => m.kind === 'tutorialInvite')!;
-    expect(invite.ref).toBe('park@3');
+    expect(invite.ref).toBe('park@5');
     replyToMessage(invite.id, 'in');
-    expect(step()).toBe('d3.hangout');
-    expect(currentStep(getState())).toBeUndefined(); // waits for day 3
+    expect(step()).toBe('d5.hangout');
+    expect(currentStep(getState())).toBeUndefined(); // waits for day 5
     startNextDay();
-    expect(step()).toBe('d3.hangout');
-    expect(currentStep(getState())?.id).toBe('d3.hangout');
+    expect(step()).toBe('d5.hangout');
+    expect(currentStep(getState())?.id).toBe('d5.hangout');
   });
 
-  it('the day-2 invite comes with the Evening, while there is still time to answer it (ADR-076)', () => {
+  it('the day-4 invite comes with the Evening, while there is still time to answer it (ADR-076)', () => {
     resetGame('new', TUTORIAL);
-    updateState((s) => ({ ...s, eventQueue: [], player: { ...s.player, day: 2 }, day: { ...s.day, slotIndex: 1 }, tutorial: { ...s.tutorial, step: 'd2.free', seen: ['d2.free'] } }));
+    updateState((s) => ({ ...s, eventQueue: [], player: { ...s.player, day: 4 }, day: { ...s.day, slotIndex: 1 }, tutorial: { ...s.tutorial, step: 'd4.free', seen: ['d4.free'] } }));
     startAction('convenience-store', 'auto'); settle();
     expect(getState().day.slotIndex).toBeGreaterThanOrEqual(2);
     expect(getState().social.inbox!.filter((m) => m.kind === 'tutorialInvite' && !m.read)).toHaveLength(1);
-    expect(getState().tutorial.step).toBe('d2.invite');
+    expect(getState().tutorial.step).toBe('d4.invite');
   });
 
-  it('wandering off: steps left on day 1 are dropped and day 2 starts at Goals; Chapter 1 waits for day 4', () => {
+  it('wandering off: steps left on day 1 are dropped and day 2 starts at Goals; Chapter 1 waits for day 6', () => {
     resetGame('new', TUTORIAL);
     endDay();
     expect(step()).toBe('d2.goals');
     endDay();
-    expect(['d3.hangout', 'd3.notBooked']).toContain(step());
+    expect(step()).toBe('d3.map');
+    endDay();
+    expect(step()).toBe('d4.follow');
+    endDay();
+    expect(['d5.hangout', 'd5.notBooked']).toContain(step());
     startAction('convenience-store', 'auto'); settle();
-    tutorialSignal('run:d3.letGo');
-    expect(step()).toBe('d3.chapter');
+    tutorialSignal('run:d5.letGo');
+    expect(step()).toBe('d5.chapter');
     expect(currentStep(getState())).toBeUndefined();
     endDay();
-    expect(currentStep(getState())?.id).toBe('d3.chapter');
+    expect(currentStep(getState())?.id).toBe('d5.chapter');
     tutorialSignal('chapter');
     expect(step()).toBe('done');
   });
@@ -180,14 +188,14 @@ describe('M13 · Brian walks the player through days 1 to 3', () => {
     expect(getState().tutorial.tips).toBe(true);
   });
 
-  it('draws nothing from the random stream: days 1 to 3 end in the same place with tips on and off', () => {
-    // The game's random numbers come from Math.random: count the draws over the same three days.
+  it('draws nothing from the random stream: days 1 to 5 end in the same place with tips on and off', () => {
+    // The game's random numbers come from Math.random: count the draws over the same five days.
     const run = (tutorial?: { tips: boolean; coldOpen: 'seen' }) => {
       let n = 0;
       const spy = vi.spyOn(Math, 'random').mockImplementation(() => { n += 1; return (n * 0.618) % 1; });
       resetGame('new', { tutorial, niche: 'Fashion', trait: 'thrifty', handle: '@same' });
       const start = n;
-      for (let d = 0; d < 3; d++) { startAction('convenience-store', 'auto'); settle(); endDay(); }
+      for (let d = 0; d < 5; d++) { startAction('convenience-store', 'auto'); settle(); endDay(); }
       spy.mockRestore();
       return n - start;
     };

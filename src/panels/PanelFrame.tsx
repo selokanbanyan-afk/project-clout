@@ -21,6 +21,8 @@
 import { useEffect, useLayoutEffect, useRef, type ReactNode } from 'react';
 import type { PanelPresentation } from '../app/panelTypes';
 import { BackButton } from '../components/BackButton';
+import { showPart, useHelp } from '../components/partTopic';
+import '../components/PartWindow.css';
 import { PanelVeil } from './PanelVeil';
 import './PanelFrame.css';
 import { tx } from '../text/language';
@@ -44,6 +46,8 @@ let opener: HTMLElement | null = null;
 export function PanelFrame({ title, presentation, onClose, back, enter = 'open', leaving, onLeft, children }: PanelFrameProps) {
   const root = useRef<HTMLElement>(null);
   const heading = useRef<HTMLHeadingElement>(null);
+  // ADR-106: the "?" explains the part of the game this window belongs to.
+  const help = useHelp();
 
   // Focus: remember what opened the panel and move to the title (keyboard and screen readers start here).
   useLayoutEffect(() => {
@@ -74,6 +78,7 @@ export function PanelFrame({ title, presentation, onClose, back, enter = 'open',
       <header className="wh">
         {back && <BackButton bar to={back} onBack={onClose} />}
         <h2 ref={heading} tabIndex={-1}>{title}</h2>
+        {help && !leaving && <button type="button" className="help" onClick={() => showPart(help)} aria-label={tx('What is this?', 'Ini apa?')} title={tx('What is this?', 'Ini apa?')}>?</button>}
         <button type="button" className="x" data-tut="panel.close" onClick={onClose} aria-label={back ? tx(`Close, back to ${back}`, `Tutup, kembali ke ${back}`) : tx('Close', 'Tutup')} />
       </header>
       <div className="wb panel-frame__body">{children}</div>

@@ -39,7 +39,6 @@ import { townFind } from '../game/townFinds';
 import { STORE_NAMES } from '../panels/Map/MapPanel';
 import { savingFor } from '../game/saving';
 import { GoalBar } from '../components/GoalBar';
-import { FIRST_DAYS } from '../config/contentConfig';
 import { threads } from '../game/inbox';
 import { useMorning } from './morningState';
 import { newsOpen } from '../game/morningNews';
@@ -60,6 +59,9 @@ import { NIGHT_INDEX, comingTrendDay, getTier, hasReachedTier, slotsLeft, tierPr
 import type { GameState } from '../game/types';
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { formatMoney, formatNumber } from '../utils/format';
+import { showPart } from '../components/partTopic';
+import { findPart } from '../data/features';
+import { goalClosedBy, lockLine, nextParts, openedToday, partLock, partOpen, trendFrom } from '../game/features';
 import { tx } from '../text/language';
 import { term } from '../text/terms';
 
@@ -167,7 +169,10 @@ export function DayPanel({ onNextAction, onOpen }: { onNextAction: () => void; o
   const plan = left > 0 ? rivalPlan(state) : undefined;
   const dayDone = left === 0 && !nightModeration;
   const current = DAY_SLOTS[day.slotIndex];
-  const goal = openGoals(state)[0];
+  const goal = partOpen(state, 'goals') ? openGoals(state).find((g) => !goalClosedBy(state, g)) : undefined;
+  // ADR-106: what opened this morning, and what opens next.
+  const fresh = openedToday(state).filter((id) => !tutorialActive(state) || id === 'look');
+  const coming = nextParts(state)[0], comingLock = coming && partLock(state, coming);
   const home = savingFor(state).find((x) => x.kind === 'home');
   // The goal just reached stays for a moment, all green, before the next one takes its place (ADR-097).
   const reached = useGoalDone();
@@ -176,7 +181,7 @@ export function DayPanel({ onNextAction, onOpen }: { onNextAction: () => void; o
   const deals = dealsToDeliver(state);
   const quest = openQuest(state);
   const find = townFind(state);
-  const offers = offersOpen(state);
+  const offers = partOpen(state, 'offers') ? offersOpen(state) : [];
   const plans = left > 0 && !tutorialActive(state) ? (state.social.booked ?? []).filter((b) => b.day === player.day) : [];
   const news = newsOpen(state);
   // While the morning news is up, what it announces waits here and slides in afterwards.
@@ -252,6 +257,11 @@ export function DayPanel({ onNextAction, onOpen }: { onNextAction: () => void; o
             <span className="mu">{openSpecials.length > 1 ? `${tx(`and ${openSpecials.length - 1} more`, `dan ${openSpecials.length - 1} lagi`)} · ` : ''}{tx('Action → Special', 'Action → Spesial')}</span>
           </Note>
         )}
+        {!newsUp && fresh.map((id) => (
+          <Note key={id} late={late} index={n++} tone="alert" icon={findPart(id)!.icon} cap={tx('New today', 'Baru hari ini')} title={findPart(id)!.name} onClick={() => showPart(id)}>
+            <span className="mu">{tx('Tap to see what it is', 'Ketuk untuk lihat ini apa')}</span>
+          </Note>
+        ))}
         {/* v0.9 (ADR-080): what last night's Tomorrow strip promised. */}
         {!newsUp && plans.map((b) => (
           <Note key={b.who} late={late} index={n++} tone="alert" icon="duo" cap={tx('Hangout today', 'Nongkrong hari ini')} title={`${findPerson(b.who)?.name ?? b.who} · ${findSpot(b.spot)?.name ?? ''}`} onClick={() => onOpen({ id: 'action', tab: 'hangouts', person: b.who })}>
@@ -297,7 +307,7 @@ export function DayPanel({ onNextAction, onOpen }: { onNextAction: () => void; o
             <span className="mu ncard__line">{([...mail[0].messages].reverse().find((m) => !m.read) ?? mail[0].last).text}</span>
           </Note>
         )}
-        {!news || (newsUp && trend.dayOfTrend === 1) ? null : trend.tag ? (
+        {!news || !partOpen(state, 'trend') || (newsUp && trend.dayOfTrend === 1) ? null : trend.tag ? (
           <Note late={late} index={n++} icon="trend" cap={tx('Trending today', 'Tren hari ini')} title={`${activeTrends(state).map((t) => `#${t.tag}`).join(' ')}${trend.dayOfTrend > 1 ? ` · ${tx('day', 'hari')} ${trend.dayOfTrend}` : ''}`} onClick={() => onOpen({ id: 'action', tab: 'content' })}>
             <span className="mu">{trendLine(state)}{trend.next ? tx(` · then #${trend.next}, day ${comingTrendDay(state)}`, ` · lalu #${trend.next}, hari ${comingTrendDay(state)}`) : ''}</span>
           </Note>
@@ -307,7 +317,7 @@ export function DayPanel({ onNextAction, onOpen }: { onNextAction: () => void; o
             <span className="mu">{trendLine(state, trend.next)}</span>
           </Note>
           ) : <Note late={late} index={n++} icon="trend" cap={tx('Trending', 'Tren')} title={tx('No trend right now', 'Belum ada tren')}>
-            <span className="mu">{player.day < FIRST_DAYS.trendFrom ? tx('The first one starts on day', 'Tren pertama mulai hari') : tx('The next one starts on day', 'Tren berikutnya mulai hari')} {nextTrendDay(state)}</span>
+            <span className="mu">{player.day < trendFrom(state) ? tx('The first one starts on day', 'Tren pertama mulai hari') : tx('The next one starts on day', 'Tren berikutnya mulai hari')} {nextTrendDay(state)}</span>
           </Note>
         )}
         {reached ? (
@@ -315,7 +325,7 @@ export function DayPanel({ onNextAction, onOpen }: { onNextAction: () => void; o
             <GoalBar value={1} target={reached.target} done />
             <span className="mu">+{goalReward(reached)}</span>
           </Note>
-        ) : guided ? null : goal ? (
+        ) : guided || !partOpen(state, 'goals') ? null : goal ? (
           <Note late={late} index={n++} icon="trophy" cap={tx('Next goal', 'Target berikutnya')} title={goal.text} onClick={() => onOpen({ id: 'goals' })}>
             <GoalBar value={goal.value(state)} target={goal.target} />
             <span className="mu">{goal.hint}{goal.target > 1 ? ` · ${formatNumber(Math.min(goal.target, goal.value(state)))}/${formatNumber(goal.target)}` : ''}</span>
@@ -327,6 +337,12 @@ export function DayPanel({ onNextAction, onOpen }: { onNextAction: () => void; o
           </Note>
         ) : (
           <Note late={late} index={n++} icon="trophy" cap={tx('Next goal', 'Target berikutnya')} title={tx('Top tier reached', 'Sudah di tier tertinggi')} />
+        )}
+        {!guided && coming && comingLock && (
+          <Note late={late} index={n++} icon="lock" cap={tx('Opening next', 'Berikutnya terbuka')} title={findPart(coming)!.name} onClick={() => showPart(coming)}>
+            {comingLock.target !== undefined && <GoalBar value={comingLock.value!} target={comingLock.target} />}
+            <span className="mu">{lockLine(comingLock)}</span>
+          </Note>
         )}
         {/* ADR-103: what the money is for. Quiet while saving; it lights up when the next home can be paid. */}
         {!guided && home && (

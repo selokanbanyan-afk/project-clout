@@ -14,11 +14,15 @@ import { findBrand, findCreator, findOffer } from '../data/creators';
 import { findLocation } from '../data/locations';
 import { rivalPerson } from './social';
 import { formatChange } from '../utils/format';
+import { findPart, type PartId } from '../data/features';
+import { openedToday, partOpen } from './features';
 import type { GameState } from './types';
 
 export type NewsItem = {
   id: string;
-  kind: 'message' | 'brand' | 'trend' | 'special' | 'follow' | 'briefs' | 'rival' | 'cooked';
+  kind: 'part' | 'message' | 'brand' | 'trend' | 'special' | 'follow' | 'briefs' | 'rival' | 'cooked';
+  /** The part that opened. */
+  part?: PartId;
   /** Who it is from (a message, a new follower): their face is on the card. */
   who?: string;
   cap: string;
@@ -30,7 +34,7 @@ export type NewsItem = {
 
 /** Is ordinary news allowed yet? Before this, only Brian's tutorial speaks. */
 export function newsOpen(state: GameState): boolean {
-  return state.player.day >= FIRST_DAYS.newsFrom;
+  return state.player.day >= FIRST_DAYS.newsFrom && partOpen(state, 'people');
 }
 
 export function morningNews(evening: GameState, morning: GameState): NewsItem[] {
@@ -38,7 +42,10 @@ export function morningNews(evening: GameState, morning: GameState): NewsItem[] 
   if (!newsOpen(morning) || day !== evening.player.day + 1) return [];
   const list: NewsItem[] = [];
 
-  // ADR-090: the post left running overnight, before anything else.
+  // ADR-106: a part of the game that opened this morning.
+  for (const id of openedToday(morning)) list.push({ id: `part-${id}`, kind: 'part', part: id, cap: tx('New today', 'Baru hari ini'), title: findPart(id)!.name });
+
+  // ADR-090: the post left running overnight.
   const cooked = morning.flaunt.cooked;
   if (cooked?.day === day) list.push({ id: 'cooked', kind: 'cooked', post: cooked.post, tone: cooked.fans < 0 ? 'bad' : 'good', cap: `${{ cold: tx('Went cold', 'Jadi dingin'), warm: tx('Kept warm', 'Tetap hangat'), boiled: tx('Boiled over', 'Meluap') }[cooked.result]} · ${formatChange(cooked.fans)} fans`, title: cooked.line });
 

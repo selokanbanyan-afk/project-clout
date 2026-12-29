@@ -22,7 +22,7 @@ type Pop = { id: number; n: number; x: number; fan?: boolean };
 
 export function PhoneLikes({ state }: { state: GameState }) {
   const { day } = state.player;
-  const posts = state.flaunt.feed.filter((p) => p.author === 'player' && p.day === day && p.actionId && p.kind !== 'work');
+  const posts = state.flaunt.feed.filter((p) => p.author === 'player' && p.day === day && p.kind !== 'work' && p.kind !== 'headline');
   const newest = posts.at(-1);
   const likes = newest?.likes ?? 0;
   // Followers from all of today's posts: an earlier one still brings some.

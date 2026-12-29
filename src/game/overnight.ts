@@ -15,13 +15,14 @@ import { capGain } from './events';
 import { pickLine } from './inbox';
 import { rollFor } from './network';
 import { updateState } from './store';
+import { partOpen } from './features';
 import type { GameState } from './types';
 
 const POSTS = new Set<FeedPost['kind']>(['photo', 'video', 'stream', 'collab', 'sponsored']);
 
 /** Today's posts that can be left running, the biggest first. None in the calm first days (ADR-076). */
 export function overnightPosts(state: GameState): FeedPost[] {
-  if (state.player.day < FIRST_DAYS.newsFrom) return [];
+  if (state.player.day < FIRST_DAYS.newsFrom || !partOpen(state, 'overnight')) return [];
   return state.flaunt.feed
     .filter((p) => p.author === 'player' && p.day === state.player.day && POSTS.has(p.kind) && (p.earned?.fans ?? 0) > 0)
     .sort((a, b) => (b.earned?.fans ?? 0) - (a.earned?.fans ?? 0))

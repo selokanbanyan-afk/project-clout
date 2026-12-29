@@ -19,6 +19,8 @@ import { scheduledFor } from './events';
 import { castText, rivalPerson } from './social';
 import { findLocation } from '../data/locations';
 import { nextTrendDay, tierProgress } from './selectors';
+import { findPart } from '../data/features';
+import { opensTomorrow, partOpen } from './features';
 import type { GameState } from './types';
 
 export type TomorrowHook = {
@@ -40,6 +42,9 @@ export function tomorrowHooks(state: GameState): TomorrowHook[] {
   const list: TomorrowHook[] = [];
   const name = (id: string) => findPerson(id)?.name ?? id;
 
+  // ADR-106: the part of the game that opens tomorrow.
+  const part = opensTomorrow(state);
+  if (part) list.push({ id: `part-${part}`, icon: 'star', title: findPart(part)!.name, sub: tx('Opens', 'Buka') });
   for (const b of (state.social.booked ?? []).filter((x) => x.day === day)) {
     list.push({ id: `hangout-${b.who}`, person: b.who, title: name(b.who), sub: findSpot(b.spot)?.name ?? tx('Hangout', 'Nongkrong'), own: true });
   }
@@ -67,7 +72,7 @@ export function tomorrowHooks(state: GameState): TomorrowHook[] {
   if (state.flaunt.feed.some((p) => p.author === 'player' && p.stillTrending && day - p.day >= 1 && day - p.day <= STILL_TRENDING.days)) {
     list.push({ id: 'climbing', icon: 'viral', title: tx('Your post', 'Post-mu'), sub: tx('Still climbing', 'Masih naik'), own: true });
   }
-  if (!state.trend.tag && nextTrendDay(state) === day) list.push({ id: 'trend', icon: 'trend', title: state.trend.next ? `#${state.trend.next}` : tx('New trend', 'Tren baru'), sub: tx('Starts', 'Mulai'), ...(state.trend.next ? { own: true } : {}) });
+  if (!state.trend.tag && nextTrendDay(state) === day && partOpen(state, 'trend')) list.push({ id: 'trend', icon: 'trend', title: state.trend.next ? `#${state.trend.next}` : tx('New trend', 'Tren baru'), sub: tx('Starts', 'Mulai'), ...(state.trend.next ? { own: true } : {}) });
   else if (state.trend.tag && state.trend.dayOfTrend === TREND_TIMING.lastsDays - 1) list.push({ id: 'trend', icon: 'trend', title: `#${state.trend.tag}`, sub: tx('Last day', 'Hari terakhir') });
   const tier = tierProgress(state.player);
   if (tier.next && tier.fraction >= NEAR_TIER) list.push({ id: 'tier', icon: 'followers', title: term(tier.next), sub: tx(`${formatCompact(tier.needed)} to go`, `${formatCompact(tier.needed)} lagi`), own: true });

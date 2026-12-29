@@ -40,6 +40,8 @@ import type { TrendCompat } from '../../game/performance';
 import { placesFor } from '../../game/autoPost';
 import { findMove, moveOptions, movesFor } from '../../data/contentMoves';
 import { newsOpen } from '../../game/morningNews';
+import { partOpen } from '../../game/features';
+import { headFor } from '../../game/outings';
 import { placeLock } from '../../game/places';
 import { estimatesSeen } from '../../game/staff';
 import { activeTrends } from '../../game/trendsNow';
@@ -81,8 +83,9 @@ export function shootTools(state: GameState, content: ContentDef, options: Compo
     Boolean(moves) && { id: 'move', name: moves!.tool, icon: moves!.icon, value: findMove(content.id, options.move)?.name ?? '', fit: fit(match.pose) },
     !moves && has('pose') && { id: 'pose', name: 'Pose', icon: 'pose', tut: 'composer.pose', value: poseName(options.rigPose ?? 'stand'), fit: fit(match.pose) },
     !moves && { id: 'face', name: tx('Face', 'Wajah'), icon: 'face', tut: 'composer.face', value: EXPRESSIONS.find((e) => e.id === (options.expression ?? 'calm'))?.name ?? '' },
-    { id: 'vibe', name: tx('Vibe', 'Nada'), icon: 'vibe', tut: 'composer.tone', value: tone.label },
-    { id: 'outfit', name: 'Outfit', icon: 'swap', value: outfitStyle(state) ? `#${outfitStyle(state)}` : tx('No style', 'Tanpa gaya'), fit: styled ? fit(match.outfit) : undefined },
+    // ADR-106: the vibe and the outfit come on day 2.
+    partOpen(state, 'look') && { id: 'vibe', name: tx('Vibe', 'Nada'), icon: 'vibe', tut: 'composer.tone', value: tone.label },
+    partOpen(state, 'look') && { id: 'outfit', name: 'Outfit', icon: 'swap', tut: 'composer.outfit', value: outfitStyle(state) ? `#${outfitStyle(state)}` : tx('No style', 'Tanpa gaya'), fit: styled ? fit(match.outfit) : undefined },
     has('music') && { id: 'sound', name: tx('Sound', 'Suara'), icon: 'sound', value: options.music ? tx('Trending', 'Lagi tren') : tx('Your own', 'Punyamu') },
     Boolean(state.player.niche2) && { id: 'niche', name: tx('For', 'Untuk'), icon: NICHE_ICON[(options.forNiche === 'secondary' ? state.player.niche2 : state.player.niche) ?? ''] ?? 'star', value: term((options.forNiche === 'secondary' ? state.player.niche2 : state.player.niche) ?? '') },
   ];
@@ -91,7 +94,7 @@ export function shootTools(state: GameState, content: ContentDef, options: Compo
 
 /** Today's trend and how much of it this post rides: outfit (or topic) 60%, place 20%, pose 20%. */
 export function TrendMeter({ state, match, contentId }: { state: GameState; match: TrendCompat; contentId: string }) {
-  if (!state.trend.tag && !newsOpen(state)) return null;
+  if (!state.trend.tag && (!newsOpen(state) || !partOpen(state, 'trend'))) return null;
   if (!state.trend.tag) return <div className="trend-meter is-none small muted"><Icon name="trend" size={16} /> {state.trend.next ? <><strong>#{state.trend.next}</strong> {tx('starts on day', 'mulai hari')} {nextTrendDay(state)}</> : <>{tx('No trend right now · next on day', 'Belum ada tren · berikutnya hari')} {nextTrendDay(state)}</>}</div>;
   const pct = Math.round(match.score * 100);
   const main = findTrend(state.player.niche, match.tag);
@@ -242,8 +245,8 @@ function PlaceTray({ state, content, options, set, onOpen }: TrayProps) {
       {shut && (
         <div className="place-lock" role="status">
           <Icon name="lock" size={16} />
-          <span><b>{findLocation(asked!).name}</b> · {shut.all.length > 1 ? tx('To open it, do any of these:', 'Untuk membukanya, pilih salah satu:') : tx('To open it:', 'Untuk membukanya:')} {shut.all.join(' · ')}</span>
-          <button type="button" className="btn sm" onClick={() => onOpen({ ...shut.go, from: { id: 'action', tab: 'content' } })}>{tx('Go there', 'Ke sana')}</button>
+          <span><b>{findLocation(asked!).name}</b> · {!shut.go ? '' : shut.all.length > 1 ? tx('To open it, do any of these:', 'Untuk membukanya, pilih salah satu:') : tx('To open it:', 'Untuk membukanya:')} {shut.all.join(' · ')}</span>
+          {shut.go && <button type="button" className="btn sm" onClick={() => { if (shut.go!.tab === 'out') headFor(asked!); onOpen({ ...shut.go!, from: { id: 'action', tab: 'content' } }); }}>{tx('Go there', 'Ke sana')}</button>}
           <button type="button" className="place-lock__x" aria-label={tx('Close', 'Tutup')} onClick={() => setAsked(null)}><Icon name="close" size={16} /></button>
         </div>
       )}

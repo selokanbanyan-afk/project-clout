@@ -45,9 +45,10 @@ import { HOMES, findHome } from '../data/homes';
 import { findNiche } from '../data/niches';
 import { findBoxTier } from '../data/van';
 import { bandwagonFor, measureEngagement, rollPost, rollSidePost, type HeatEntry, type PostMode } from './performance';
-import { climbLikes, tickLikes } from './likes';
+import { boostLikes, climbLikes, tickLikes } from './likes';
 import { notePlacesState, placeLock } from './places';
 import { defaultRng, seededRng } from './rng';
+import { openEverything, openParts, trendFrom } from './features';
 import { addToFeed, applyChange, makeComments, newId, queueEvent, sortQueue, sumChanges } from './helpers';
 import { bondAtLeast, castText, rivalPerson } from './social';
 import { jobTitle } from '../data/jobGrades';
@@ -103,7 +104,7 @@ import { gameFor, recordPlay, starsFor, twistBonus, twistFor } from './minigames
 import { TWISTS } from '../data/minigames';
 import { TRENDS, findTrend } from '../data/trends';
 import { traitValue } from '../data/traits';
-import { FIRST_DAYS, FITNESS_RULES, TREND_ROTATION, TREND_TIMING } from '../config/contentConfig';
+import { FITNESS_RULES, TREND_ROTATION, TREND_TIMING } from '../config/contentConfig';
 import { bumpStat, checkProgress, morningProgress, trackAction } from './progress';
 import { specialOutcome, weeklySpecials } from './specials';
 import { findPerson } from '../data/people';
@@ -635,7 +636,7 @@ export function applyEventChoice(state: GameState, index: number, rng = defaultR
   }
   if (outcome.likesBoost) {
     const k = outcome.likesBoost;
-    next = { ...next, flaunt: { ...next.flaunt, feed: next.flaunt.feed.map((p) => (p.author === 'player' && p.day >= next.player.day - 1 && p.kind !== 'headline' ? { ...p, likes: Math.round(p.likes * k), likesFinal: p.likesFinal && Math.round(p.likesFinal * k) } : p)) } };
+    next = { ...next, flaunt: { ...next.flaunt, feed: next.flaunt.feed.map((p) => (p.author === 'player' && p.day >= next.player.day - 1 && p.kind !== 'headline' ? boostLikes(p, k) : p)) } };
   }
   // Siding with the rival makes them a Friend (M11: the player's own rival, Sasha or Simon).
   if (outcome.flag === 'ally:sasha') next = bondAtLeast(next, rivalPerson(next).id, BOND_SET.ally, tx('You ended the feud as allies', 'Kalian berdamai dan jadi sekutu'));
@@ -969,14 +970,17 @@ export function morningOf(state: GameState, day: number): GameState {
   const player = { ...state.player, day };
   const niche = findNiche(player.niche);
   let next: GameState = { ...state, player, day: createDay(player), flow: { phase: 'idle' } };
+  // ADR-106: what is due today opens first, so the rest of the morning can use it.
+  next = openParts(next, state.player.day);
   // A Moderator takes tonight's moderation, so the Night is free for an action (Milestone 5).
   if (staffInRole(next, 'Moderator')) next = { ...next, day: { ...next.day, moderation: 'staff' } };
 
   // Trends run once a week for three days (TREND_TIMING); the days between are quiet.
   // v0.5: a new trend is a weighted pick from the niche's trends (harsh pranks come round more often), never the last one again.
   // None before FIRST_DAYS.trendFrom (ADR-076).
-  const phase = (day - FIRST_DAYS.trendFrom) % TREND_TIMING.everyDays;
-  const running = day >= FIRST_DAYS.trendFrom && phase < TREND_TIMING.lastsDays;
+  const firstTrend = trendFrom(state);
+  const phase = (day - firstTrend) % TREND_TIMING.everyDays;
+  const running = day >= firstTrend && phase < TREND_TIMING.lastsDays;
   const starts = phase === 0 || (running && !state.trend.tag);
   const tag = !running ? '' : starts ? state.trend.next ?? pickTrend(player, state.trend.tag || state.trend.last || '') : state.trend.tag;
   // ADR-086: a trend a friend tipped off is the one that comes.
@@ -1093,6 +1097,11 @@ export function pickTrend(player: { niche: string; niche2: string | null }, curr
   let r = rng() * list.reduce((a, t) => a + w(t), 0);
   for (const t of list) { r -= w(t); if (r <= 0) return t.tag; }
   return list[list.length - 1]?.tag ?? current;
+}
+
+/** Open every part of the game now (Menu › Guide, for players who know it; the developer tools). */
+export function openAllParts(): void {
+  updateState((state) => openEverything(state));
 }
 
 /** Start over (Settings → Prototype tools, or Profile). */

@@ -12,8 +12,8 @@ import { PlacePic } from '../../components/PlacePic';
 import { findLocation } from '../../data/locations';
 import { findPerson } from '../../data/people';
 import { locationScene } from '../../data/sceneMap';
-import { goOut, outingsNow } from '../../game/outings';
-import { placeUnlocked } from '../../game/places';
+import { goOut, headedTo, outingsNow } from '../../game/outings';
+import { keyWords, placeUnlocked } from '../../game/places';
 import { Icon } from '../../components/Icon';
 import './GoOutTab.css';
 import { tx } from '../../text/language';
@@ -21,9 +21,13 @@ import { tx } from '../../text/language';
 export function GoOutTab({ onCommitted }: { onCommitted: () => void }) {
   const state = useGameState();
   useFirstTime('out');
+  // ADR-106: the player came here for one closed place: if nobody is there now, say when.
+  const now = outingsNow(state), headed = headedTo(state);
+  const away = headed && !now.some((o) => o.def.at === headed);
   return (
     <div className="outs" data-tut="out.list">
-      {[...outingsNow(state)].sort((a, b) => Number(Boolean(a.locked)) - Number(Boolean(b.locked))).map(({ def, known, locked }) => {
+      {away && <p className="small"><Icon name="info" size={16} /> {tx('Nobody is there right now.', 'Sekarang lagi nggak ada orang di sana.')} {keyWords({ how: 'meet' }, headed).when}.</p>}
+      {[...now].sort((a, b) => Number(Boolean(a.locked)) - Number(Boolean(b.locked))).map(({ def, known, locked }) => {
         const who = known ? findPerson(def.who)?.name ?? '' : tx('Someone', 'Seseorang');
         const place = findLocation(def.at).name, opens = !placeUnlocked(state, def.at) && findLocation(def.at).opens?.some((k) => k.how === 'meet');
         return (

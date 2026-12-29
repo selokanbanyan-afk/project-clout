@@ -1,4 +1,5 @@
 // The calm first days and the morning news (ADR-076).
+import { trendFrom } from './features';
 import { describe, expect, it } from 'vitest';
 import { FIRST_DAYS } from '../config/contentConfig';
 import { morningOf } from './commands';
@@ -20,8 +21,9 @@ describe('the first days are calm', () => {
   it.each([['with the tutorial', { tutorial: { tips: true, coldOpen: 'seen' as const } }], ['without it', {}]])('no trend, message, request or follow before their day, %s', (_, options) => {
     let s = createInitialState('new', options);
     expect(s.trend.tag).toBe('');
-    expect(nextTrendDay(s)).toBe(FIRST_DAYS.trendFrom);
-    while (s.player.day < FIRST_DAYS.trendFrom) {
+    const from = trendFrom(s);
+    expect(nextTrendDay(s)).toBe(from);
+    while (s.player.day < from) {
       const before = s;
       s = next(s);
       if (s.player.day < FIRST_DAYS.newsFrom) {
@@ -30,7 +32,7 @@ describe('the first days are calm', () => {
         expect(s.social.moments ?? []).toHaveLength(0);
         expect(morningNews(before, s)).toEqual([]);
       }
-      expect(Boolean(s.trend.tag)).toBe(s.player.day >= FIRST_DAYS.trendFrom);
+      expect(Boolean(s.trend.tag)).toBe(s.player.day >= from);
       if (s.trend.tag) expect(morningNews(before, s).some((n) => n.kind === 'trend')).toBe(true);
     }
   });

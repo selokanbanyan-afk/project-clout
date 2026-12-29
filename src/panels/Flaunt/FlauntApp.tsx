@@ -10,6 +10,8 @@
 // ─────────────────────────────────────────────────────────────
 
 import { activeTrends } from '../../game/trendsNow';
+import { showPart, useHelpTopic } from '../../components/partTopic';
+import { inboxOpen, lockLine, partLock, partOpen } from '../../game/features';
 import { tx } from '../../text/language';
 import { term } from '../../text/terms';
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
@@ -88,6 +90,10 @@ export function FlauntApp({ request, onOpen }: PanelProps) {
   const post = { onOpenPost: (id: string) => push({ type: 'post', id }), onOpenCreator: openCreator, onSeeOffer: setOffer };
   const profile = { ...post, onOpenList: (whose: string, filter: FollowFilter) => push({ type: 'list', whose, filter }), onOpenThread: (from: string) => push({ type: 'thread', from }), onHangout: (id: string) => onOpen({ id: 'action', tab: 'hangouts', person: id }), onMake: make, onEdit: () => onOpen({ id: 'profile' }) };
   const unread = unreadThreads(state);
+  // ADR-106: other creators (Discover and the Inbox) open together; brand offers later.
+  const shut = (t: Tab) => (t === 'discover' && !partOpen(state, 'people')) || (t === 'inbox' && !inboxOpen(state));
+  const offersOpen = partOpen(state, 'offers');
+  useHelpTopic(tab === 'inbox' ? (inbox === 'offers' && offersOpen ? 'offers' : 'people') : tab === 'discover' ? 'people' : 'flaunt');
   const due = acceptedOffers(state).length;
   // Back names where it goes: the screen before, or the tab.
   const under = stack[stack.length - 2];
@@ -105,7 +111,7 @@ export function FlauntApp({ request, onOpen }: PanelProps) {
         </div>
       ) : (
         <nav className="fz-top" aria-label={tx('Flaunt sections', 'Bagian Flaunt')}>
-          {TABS.map((t) => <button key={t.key} type="button" className={tab === t.key ? 'is-on' : ''} data-tut={`flaunt.tab.${t.key}`} aria-current={tab === t.key ? 'page' : undefined} onClick={() => goTab(t.key)}><Icon name={t.icon} size={16} /><span>{t.label}</span>{t.key === 'inbox' && unread + due > 0 && <i aria-label={`${unread + due} ${tx('waiting', 'menunggu')}`}>{unread + due}</i>}</button>)}
+          {TABS.map((t) => <button key={t.key} type="button" className={`${tab === t.key ? 'is-on' : ''} ${shut(t.key) ? 'is-shut-part' : ''}`} data-tut={`flaunt.tab.${t.key}`} aria-current={tab === t.key ? 'page' : undefined} title={shut(t.key) ? lockLine(partLock(state, 'people')!) : undefined} onClick={() => (shut(t.key) ? showPart('people') : goTab(t.key))}><Icon name={t.icon} size={16} /><span>{t.label}</span>{t.key === 'inbox' && unread + due > 0 && <i aria-label={`${unread + due} ${tx('waiting', 'menunggu')}`}>{unread + due}</i>}</button>)}
         </nav>
       )}
       <div ref={body} key={key} className="fz-body" data-dir={dir.current} onScroll={(e) => { places.current[key] = e.currentTarget.scrollTop; }}>
@@ -118,8 +124,8 @@ export function FlauntApp({ request, onOpen }: PanelProps) {
           : tab === 'profile' ? <Profile id={ME} view={mine} onView={setMine} {...profile} />
           : (
             <>
-              <Switch label={tx('Show', 'Tampilkan')} value={inbox} onChange={setInbox} options={[{ key: 'messages', label: tx('Messages', 'Pesan'), count: unread }, { key: 'offers', label: tx('Offers', 'Tawaran'), count: due }]} />
-              {inbox === 'offers' ? <OfferList onSee={setOffer} onMake={make} /> : <Messages onOpenThread={profile.onOpenThread} />}
+              {offersOpen && <Switch label={tx('Show', 'Tampilkan')} value={inbox} onChange={setInbox} options={[{ key: 'messages', label: tx('Messages', 'Pesan'), count: unread }, { key: 'offers', label: tx('Offers', 'Tawaran'), count: due }]} />}
+              {inbox === 'offers' && offersOpen ? <OfferList onSee={setOffer} onMake={make} /> : <Messages onOpenThread={profile.onOpenThread} />}
             </>
           )}
       </div>

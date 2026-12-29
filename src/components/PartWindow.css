@@ -1,0 +1,31 @@
+/* One part of the game, explained (ADR-106), and the Guide's list of them. */
+.part { display: flex; flex-direction: column; gap: var(--space-3); }
+.part h4 { margin: 0; font-size: 13px; }
+.part__what { display: flex; gap: var(--space-3); align-items: flex-start; margin: 0; }
+.part__lock { display: flex; gap: var(--space-2); align-items: flex-start; padding: var(--space-3); border-radius: 8px; background: var(--color-surface-muted, var(--soft)); border: 1px solid var(--line); }
+.part__lock > span { flex: 1; display: flex; flex-direction: column; gap: var(--space-2); }
+.part__bar { display: flex; align-items: center; gap: var(--space-2); }
+.part__bar > :first-child { flex: 1; }
+.part__bar i { font-style: normal; font-size: 12px; white-space: nowrap; }
+.part__how { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--space-2); }
+.part__how li { display: flex; gap: var(--space-2); align-items: flex-start; }
+.part__how .icon { margin-top: 2px; }
+
+.guide { display: flex; flex-direction: column; gap: var(--space-4); }
+.guide__list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--space-2); }
+.guide__row { width: 100%; min-height: 44px; display: flex; align-items: center; gap: var(--space-3); padding: var(--space-2) var(--space-3); text-align: left; font: inherit; color: inherit; cursor: pointer; background: var(--surface); border: 1px solid var(--line); border-radius: 8px; }
+.guide__row > span { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.guide__row small { color: var(--ink-2, inherit); }
+.guide__row.is-shut { opacity: .7; }
+
+/* The "?" in a window's title bar. */
+.e2 .wh .help { flex: none; display: grid; place-items: center; font-size: 14px; line-height: 1; text-indent: 0; overflow: visible; margin-left: auto; width: 26px; height: 26px; padding: 0; border: 0; border-radius: 50%; background: transparent; color: inherit; font: inherit; font-weight: 700; cursor: pointer; position: relative; box-shadow: inset 0 0 0 1.5px currentColor; }
+.e2 .wh .help + .x { margin-left: 0; }
+.e2.touch .wh .help::after { content: ''; position: absolute; inset: -9px; }
+
+/* A closed part: dark, with a lock (dock, tabs, shops). */
+.is-shut-part { position: relative; }
+.is-shut-part > :not(.shut__lock) { opacity: .42; filter: grayscale(1); }
+.shut__lock { position: absolute; top: 4px; right: calc(50% - 26px); display: grid; place-items: center; }
+
+.e2.e2 .slink.is-shut-link { color: color-mix(in srgb, var(--ink) 55%, transparent); }

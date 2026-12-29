@@ -26,6 +26,7 @@ import { placeUnlocked } from './places';
 import { rivalHere, rivalPlan } from './rivalMove';
 import { getFollowers, slotsLeft } from './selectors';
 import { hangoutBondExtra, slotsMatter } from './slots';
+import type { LocationId } from '../data/locations';
 import { addBond, bondScore, rivalPerson } from './social';
 import { updateState } from './store';
 import type { ActionResult, GameState } from './types';
@@ -43,6 +44,12 @@ export function findOuting(state: GameState, id: string, at?: OutingDef['at']): 
 export type OutingNow = { def: OutingDef; /** The player has met them: their face shows, not a silhouette. */ known: boolean; /** Not yet, and why. */ locked?: string };
 
 const metBefore = (state: GameState, id: string) => bondScore(state, id) >= 5 || (state.social.shared !== undefined && OUTINGS.some((o) => o.who === id && state.social.shared![`out-${o.id}`] !== undefined)) || (state.social.hungOut?.[id] !== undefined);
+
+/** The closed place the player set out for with "Go there", until it opens. */
+export const headedTo = (state: GameState): LocationId | undefined => (state.social.headed && !placeUnlocked(state, state.social.headed) ? state.social.headed : undefined);
+
+/** "Go there" on a closed place. */
+export const headFor = (id: LocationId): void => updateState((state) => ({ ...state, social: { ...state.social, headed: id } }));
 
 /** Three places for this slot: different people, different places, new meetings first. Seeded, so looking again changes nothing. */
 export function outingsNow(state: GameState): OutingNow[] {
@@ -65,6 +72,9 @@ export function outingsNow(state: GameState): OutingNow[] {
   const plan = rivalPlan(state);
   const rival = plan && plan.day === day && !plan.joined ? findOuting(state, RIVAL_ID) : undefined;
   if (rival) picked.push(rival);
+  // ADR-106: "Go there" on a closed place: whoever is there now is always one of the three.
+  const headed = headedTo(state), theirs = headed && free.find((o) => o.at === headed);
+  if (theirs) picked.push(theirs);
   for (const o of [...rested, ...rest]) {
     if (picked.length >= OUTING.places) break;
     if (!picked.some((p) => p.who === o.who || p.at === o.at)) picked.push(o);

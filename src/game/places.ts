@@ -24,7 +24,10 @@ import { OUTINGS } from '../data/outings';
 import { findPerson } from '../data/people';
 import { findAction } from '../data/actions';
 import { findSpot } from '../data/hangouts';
+import { DAY_SLOTS } from '../config/gameConfig';
+import { term } from '../text/terms';
 import { tx } from '../text/language';
+import { closedBy } from './features';
 import { rivalPlan } from './rivalMove';
 import { seriesPart } from './series';
 import { bondScore, liveFavour } from './social';
@@ -73,7 +76,21 @@ export function placeExpected(state: GameState, id: LocationId): boolean {
   return id === 'landmark' && Boolean(liveFavour(state, 'pass'));
 }
 
-export const placeOpen = (state: GameState, id: LocationId): boolean => placeUnlocked(state, id) || placeExpected(state, id);
+/** The parts of the day it is open in, when that isn't now (the night market by day). */
+export function placeHours(state: GameState, id: LocationId): string | null {
+  const { when } = findLocation(id);
+  if (!when || when.includes(DAY_SLOTS[Math.min(state.day.slotIndex, DAY_SLOTS.length - 1)])) return null;
+  const list = when.map((w) => term(w)).join(tx(' and ', ' dan '));
+  return tx(`Open in the ${list}`, `Buka ${list}`);
+}
+
+export const placeOpen = (state: GameState, id: LocationId): boolean => !placeHours(state, id) && (placeUnlocked(state, id) || placeExpected(state, id));
+
+/** The parts of the day someone can be met at a place (none = all day). */
+const meetTimes = (id: LocationId) => {
+  const times = DAY_SLOTS.filter((s) => OUTINGS.some((o) => o.at === id && o.when.includes(s)));
+  return times.length === DAY_SLOTS.length ? '' : times.map((t) => term(t)).join(tx(' or ', ' atau '));
+};
 
 const BUY_WORDS: Record<Extract<PlaceKey, { how: 'buy' }>['what'], { why: string; go: PlaceGo }> = {
   clothes: { why: tx('Buy any clothes', 'Beli baju apa saja'), go: { id: 'map', store: 'clothing' } },
@@ -85,12 +102,16 @@ const BUY_WORDS: Record<Extract<PlaceKey, { how: 'buy' }>['what'], { why: string
 };
 
 /** One way in, in a few words, and the screen where it is done. */
-export function keyWords(key: PlaceKey, id?: LocationId): { why: string; go: PlaceGo } {
+export function keyWords(key: PlaceKey, id?: LocationId): { why: string; /** With the parts of the day it can be done in. */ when?: string; go: PlaceGo } {
   switch (key.how) {
     case 'job': return { why: tx(`Work a shift: ${findAction(key.id)?.def.name}`, `Kerja dulu: ${findAction(key.id)?.def.name}`), go: { id: 'action', tab: 'jobs' } };
     case 'buy': return BUY_WORDS[key.what];
     case 'hang': return { why: tx(`Hang out: ${findSpot(key.spot)?.name}`, `Nongkrong: ${findSpot(key.spot)?.name}`), go: { id: 'action', tab: 'hangouts' } };
-    case 'meet': return { why: tx(`Go out to the ${findLocation(id ?? 'home').name}`, `Main ke ${findLocation(id ?? 'home').name}`), go: { id: 'action', tab: 'out' } };
+    case 'meet': {
+      const at = findLocation(id ?? 'home'), times = meetTimes(at.id);
+      const why = tx(`Go out to the ${at.name}`, `Main ke ${at.name}`);
+      return { why, when: times && `${why} (${times})`, go: { id: 'action', tab: 'out' } };
+    }
     case 'friend': {
       const names = key.who.map((w) => findPerson(w)?.name ?? w), list = names.length > 1 ? `${names.slice(0, -1).join(', ')} ${tx('or', 'atau')} ${names.at(-1)}` : names[0];
       return {
@@ -102,14 +123,16 @@ export function keyWords(key: PlaceKey, id?: LocationId): { why: string; go: Pla
 }
 
 /** Why a place is closed (null = open), every way in, and where to start. A job of another niche isn't offered. */
-export function placeLock(state: GameState, id: LocationId): { why: string; all: string[]; go: PlaceGo } | null {
+export function placeLock(state: GameState, id: LocationId): { why: string; all: string[]; go?: PlaceGo } | null {
   if (placeOpen(state, id)) return null;
+  const hours = placeHours(state, id);
+  if (hours && (placeUnlocked(state, id) || placeExpected(state, id))) return { why: hours, all: [hours] };
   const mine = (k: PlaceKey) => {
     const niche = k.how === 'job' ? (findAction(k.id)?.def as { niche?: string } | undefined)?.niche : undefined;
     return !niche || niche === state.player.niche || niche === state.player.niche2;
   };
-  const keys = findLocation(id).opens!.filter(mine).map((k) => keyWords(k, id));
-  return { ...keys[0], all: keys.map((k) => k.why) };
+  const keys = findLocation(id).opens!.filter(mine).map((k) => keyWords(k, id)).sort((a, b) => Number(Boolean(closedBy(state, a.go))) - Number(Boolean(closedBy(state, b.go))));
+  return { ...keys[0], all: keys.map((k) => k.when || k.why) };
 }
 
 /** Opened, and the player hasn't been told. */

@@ -9,6 +9,7 @@
 // open with the creator's tier; hiring costs a fee.
 // ─────────────────────────────────────────────────────────────
 
+import { useHelpTopic } from '../../components/partTopic';
 import { useEffect, useState, type ReactNode } from 'react';
 import type { PanelProps } from '../../app/panelTypes';
 import { useGameState } from '../../app/useGameState';
@@ -62,6 +63,7 @@ const SECTIONS: { role: TeamRole; title: string }[] = [
 export function TeamPanel({ request }: PanelProps) {
   const state = useGameState();
   useFirstTime('team');
+  useHelpTopic('team');
   /** null = the team; a role or 'all' = recruiting. */
   const [recruiting, setRecruiting] = useState<TeamRole | 'all' | null>(null);
   // v0.9: Escape goes back to the team, like "‹ Team"; tapping Team on the dock again does too.

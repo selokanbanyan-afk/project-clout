@@ -28,6 +28,8 @@ import { goOut, outingChoiceLock, outingsNow } from '../src/game/outings';
 import { chooseCliff, cliffChoices, seriesIdeas, seriesLock, seriesOpening, seriesPart } from '../src/game/series';
 import { HANGOUT_SPOTS } from '../src/data/hangouts';
 import { bestFriendPerson } from '../src/game/social';
+import { closedBy, partOpen } from '../src/game/features';
+import { PARTS } from '../src/data/features';
 import { openGoals } from '../src/game/progress';
 import { seededRng } from '../src/game/rng';
 import { choiceAvailable, getFollowers, slotsLeft } from '../src/game/selectors';
@@ -75,12 +77,12 @@ function act(id: string, style: Style) {
 function doGoal(style: Style, want: (id: string) => boolean): boolean {
   const s = getState(), left = slotsLeft(s);
   const used = () => { settle(); return slotsLeft(getState()) < left; };
-  if (want('g-hangout')) {
+  if (want('g-hangout') && partOpen(s, 'hangouts')) {
     const bf = bestFriendPerson(s).id, spot = HANGOUT_SPOTS.filter((x) => spotState(s, bf, x, false).ok).sort((a, b) => a.cost - b.cost || a.slots - b.slots)[0];
     if (spot) { askHangout(bf, spot.id, false); if (used()) return true; }
   }
-  if (want('g-out')) { const o = outingsNow(s).find((x) => !x.locked); if (o) { goOut(o.def.id); if (used()) return true; } }
-  if (want('g-series')) {
+  if (want('g-out') && partOpen(s, 'out')) { const o = outingsNow(s).find((x) => !x.locked); if (o) { goOut(o.def.id); if (used()) return true; } }
+  if (want('g-series') && partOpen(s, 'series')) {
     const part = seriesPart(s) ?? seriesIdeas(s).map((d) => seriesOpening(s, d))[0];
     if (part && !seriesLock(s, part)) {
       startAction('photo', 'manual', { tone: part.need.tone ?? 'neutral', pose: 'Stand', location: part.need.place ?? (Math.random() < 0.5 ? 'home' : 'park'), music: false, series: part.def.id });
@@ -93,7 +95,9 @@ function doGoal(style: Style, want: (id: string) => boolean): boolean {
 
 function play(style: Style, seed: number) {
   Math.random = seededRng(seed);
-  updateState(() => ({ ...createInitialState('new'), eventQueue: [] }));
+  // ADR-106: the game opens a part at a time, as for a real new player (Brian's tips off).
+  updateState(() => ({ ...createInitialState('new', { tutorial: { tips: false, coldOpen: 'seen' } }), eventQueue: [] }));
+  const open = (store: string) => !closedBy(getState(), { id: 'map', store });
   const cash: number[] = [], goals: Record<string, number> = {};
   let moved = 0, debt = 0;
   for (let day = 1; day <= DAYS; day++) {
@@ -101,24 +105,24 @@ function play(style: Style, seed: number) {
     const s = getState();
     const want = (id: string) => Boolean(style.followGoals) && openGoals(getState()).some((g) => g.id.startsWith(id));
     const spare = s.player.money - 40;
-    if ((style.clothes && day % style.clothes === 0) || (want('g-clothes'))) {
+    if (open('clothing') && ((style.clothes && day % style.clothes === 0) || (want('g-clothes')))) {
       const c = CLOTHING.filter((x) => inStock(x, s.player.day) && !s.wardrobe.owned.includes(x.id)).sort((a, b) => a.price - b.price)[Math.floor(Math.random() * 5)];
       if (c && storePrice(s, 'clothing', c.price) < spare) buyClothing(c.id);
     }
-    if (want('g-gear')) {
+    if (want('g-gear') && open('equipment')) {
       const l = EQUIPMENT_LINES.map((x) => ({ id: x.id, price: x.tiers[getState().owned.equipment[x.id] + 1].price })).sort((a, b) => a.price - b.price)[0];
       if (l.price < getState().player.money - 40) buyEquipment(l.id);
     }
-    if (want('g-room')) {
+    if (want('g-room') && open('furniture')) {
       const h = findHome(getState().owned.homeId), money = getState().player.money - 40;
       const pick = FURNITURE.filter((x) => (!x.niche || x.niche === s.player.niche) && x.price > 0 && x.price < money).sort((a, b) => a.price - b.price)
         .flatMap((x) => { const slot = h.slots.find((sl) => !getState().owned.placed[sl.id] && fitsSlot(x, sl, h)); return slot ? [{ x, slot }] : []; })[0];
       if (pick) { buyFurniture(pick.x.id); placeItem(pick.slot.id, pick.x.id); }
     }
     if (want('g-mutual')) for (const f of getState().flaunt.feed.filter((x) => x.author !== 'player' && !getState().flaunt.liked.includes(x.id)).slice(0, 6)) toggleLike(f.id);
-    if (want('g-offer')) for (const o of OFFERS) if (Object.keys(getState().flaunt.offers).length === 0) applyToOffer(o.id);
+    if (want('g-offer') && partOpen(getState(), 'offers')) for (const o of OFFERS) if (Object.keys(getState().flaunt.offers).length === 0) applyToOffer(o.id);
     const home = LISTINGS.filter((h) => h.tier === 2).sort((a, b) => a.price - b.price)[0];
-    if (!moved && getState().player.money >= home.price + 60) { moveHome(home.id); if (findHome(getState().owned.homeId).tier === 2) moved = day; }
+    if (!moved && open('realestate') && getState().player.money >= home.price + 60) { moveHome(home.id); if (findHome(getState().owned.homeId).tier === 2) moved = day; }
     let posts = 0, shifts = 0;
     while (getState().flow.phase === 'idle' && slotsLeft(getState()) > 0 && posts + shifts < 3) {
       if (style.followGoals && posts > 0 && doGoal(style, want)) { shifts++; continue; }
@@ -141,19 +145,24 @@ function play(style: Style, seed: number) {
     for (const g of Object.keys(getState().progress.goalsDone)) goals[g] ??= day;
     if (getState().flow.phase === 'tally') startNextDay();
   }
-  return { cash, moved, debt, goals, followers: getFollowers(getState().player) };
+  return { opened: { ...getState().progress.opened }, cash, moved, debt, goals, followers: getFollowers(getState().player) };
 }
 
 const mid = (xs: number[]) => [...xs].sort((a, b) => a - b)[Math.floor(xs.length / 2)];
 console.log(`First ${DAYS} days, ${SEEDS} players each. Money at the end of the day (middle player).\n`);
 console.log('player    day3   day7  day10  day14  day20    end   debt days   moves out (earliest / middle / latest)   followers');
 let follower: ReturnType<typeof play>[] = [];
+const everyone: ReturnType<typeof play>[] = [];
 for (const [name, style] of Object.entries(STYLES)) {
   const runs = Array.from({ length: SEEDS }, (_, i) => play(style, 500 + i));
   if (name === 'follower') follower = runs;
+  everyone.push(...runs);
   const at = (d: number) => String(mid(runs.map((r) => r.cash[Math.min(DAYS, d) - 1]))).padStart(7);
   const m = runs.map((r) => r.moved || 99).sort((a, b) => a - b), day = (d: number) => (d === 99 ? 'never' : `day ${d}`);
   console.log(`${name.padEnd(8)}${at(3)}${at(7)}${at(10)}${at(14)}${at(20)}${at(DAYS)}   ${mid(runs.map((r) => r.debt))}   ${day(m[0])} / ${day(mid(m))} / ${day(m.at(-1)!)}   ${mid(runs.map((r) => r.followers))}`);
 }
 console.log('\nGoals of "follower": the day the middle player reaches each');
 console.log(GOALS.map((g) => { const d = mid(follower.map((r) => r.goals[g.id] ?? 99)); return d === 99 ? null : `day ${String(d).padStart(2)}  ${g.text}`; }).filter(Boolean).join('\n'));
+
+console.log('\nWhen each part opens (earliest / middle / latest of all players)');
+console.log(PARTS.map((p) => { const d = everyone.map((r) => (r.opened as Record<string, number>)[p.id] ?? 99).sort((a, b) => a - b); return `day ${String(d[0]).padStart(2)} / ${String(mid(d)).padStart(2)} / ${String(d.at(-1)).padStart(2)}  ${p.name}`; }).join('\n'));

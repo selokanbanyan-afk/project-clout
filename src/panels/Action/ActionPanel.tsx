@@ -12,6 +12,10 @@ import { useGameState } from '../../app/useGameState';
 import { TabBody, Tabs } from '../../components/Tabs';
 import { SlotStrip } from '../../components/SlotChips';
 import { CARRIES, SLOT_MOODS, type SlotUse } from '../../data/slots';
+import type { IconName } from '../../components/Icon';
+import { showPart, useHelpTopic } from '../../components/partTopic';
+import type { PartId, TopicId } from '../../data/features';
+import { lockLine, opensStepwise, partLock, specialsKnown } from '../../game/features';
 import { slotsLeft } from '../../game/selectors';
 import { carryName, carryNow, moodNow } from '../../game/slots';
 import { clearComposerDraft } from './composerDraft';
@@ -25,11 +29,19 @@ import './ActionPanel.css';
 import { tx } from '../../text/language';
 
 type Group = 'content' | 'jobs' | 'moderation' | 'special' | 'hangouts' | 'out';
+/** ADR-106: the part of the game a tab belongs to, and what its "?" explains. */
+const PART: Partial<Record<Group, PartId>> = { hangouts: 'hangouts', out: 'out' };
+const HELP: Record<Group, TopicId> = { content: 'posts', jobs: 'jobs', moderation: 'comments', special: 'special', hangouts: 'hangouts', out: 'out' };
 const ORDER: Group[] = ['content', 'jobs', 'moderation', 'special', 'hangouts', 'out'];
 
 export function ActionPanel({ request, onOpen }: PanelProps) {
   const state = useGameState();
-  const [group, setGroup] = useState<Group>((request.tab as Group) ?? 'content');
+  // ADR-106: the tabs that are open, and only the next one that isn't (dark, with what opens it).
+  const shut = (g: Group) => (PART[g] ? partLock(state, PART[g]) : null);
+  const nextShut = ORDER.find(shut);
+  const shown = (g: Group) => (g === 'special' ? specialsKnown(state) : g === 'moderation' ? !opensStepwise(state) || state.player.day > 1 || request.tab === g : !shut(g) || g === nextShut);
+  const [group, setGroup] = useState<Group>(request.tab && !shut(request.tab as Group) ? (request.tab as Group) : 'content');
+  useHelpTopic(HELP[group]);
   useEffect(() => { if (group === 'hangouts') tutorialSignal('open:hangouts'); }, []); // eslint-disable-line react-hooks/exhaustive-deps
   const close = () => onOpen(null);
   // ADR-087: a mark on the tabs this slot, or what the last action left, helps.
@@ -44,14 +56,15 @@ export function ActionPanel({ request, onOpen }: PanelProps) {
   return (
     <>
       <Tabs
-        tabs={[
+        tabs={([
           { key: 'content', label: tx('Content', 'Konten'), icon: 'camera', mark: mark('content') },
           { key: 'jobs', label: tx('Jobs', 'Kerja'), icon: 'job', mark: mark('jobs') },
           { key: 'moderation', label: tx('Moderate', 'Moderasi'), icon: 'comment' },
           { key: 'special', label: tx('Special', 'Spesial'), icon: 'star', count: state.specials.length },
           { key: 'hangouts', label: tx('Hangouts', 'Nongkrong'), icon: 'duo', mark: mark('hangouts') },
           { key: 'out', label: tx('Go out', 'Jalan'), icon: 'town', mark: mark('hangouts') },
-        ]}
+        ] as { key: Group; label: string; icon: IconName; count?: number; mark?: string }[]).filter((t) => shown(t.key)).map((t) => { const lock = shut(t.key); return lock ? { ...t, mark: undefined, lock: lockLine(lock) } : t; })}
+        onLocked={(g) => showPart(PART[g]!)}
         active={group}
         onChange={(g) => { setGroup(g); if (g === 'hangouts') tutorialSignal('open:hangouts'); }}
         tutPrefix="action.tab"

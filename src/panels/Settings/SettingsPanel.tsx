@@ -13,6 +13,7 @@ import { Button } from '../../components/Button';
 import { REPUTATION_BANDS } from '../../config/gameConfig';
 import { EVENTS } from '../../data/events';
 import { addMoney, jumpToDay, setHeat, setReputation, sparkWithJune, befriendAll, freshSeries, teaseRival, triggerEvent, triggerNextTier } from '../../game/tools';
+import { openAllParts } from '../../game/commands';
 import { DEV_TOOLS } from '../../app/devTools';
 import { useGameState } from '../../app/useGameState';
 import { SavesSection } from './SavesSection';
@@ -52,6 +53,12 @@ export function SettingsPanel({ onOpen }: PanelProps) {
         <AudioControl />
       </section>
 
+      <section className="settings-row" aria-label={tx('Guide', 'Panduan')}>
+        <h3 className="settings-row__title">{tx('Guide', 'Panduan')}</h3>
+        <p className="settings-row__note">{tx('What everything is, how to use it, and what opens next.', 'Semua bagian game, cara memakainya, dan apa yang terbuka berikutnya.')}</p>
+        <div><Button variant="secondary" onClick={() => onOpen({ id: 'guide' })}>{tx('Open the Guide', 'Buka Panduan')}</Button></div>
+      </section>
+
       {DEV_TOOLS && <>
       <div className="settings-divider" role="separator">Prototype tools · not part of the game</div>
       <div className="stack" style={{ gap: 'var(--space-3)' }}>
@@ -72,6 +79,7 @@ export function SettingsPanel({ onOpen }: PanelProps) {
           <Button variant="secondary" onClick={() => { jumpToDay(29); close(); }}>Jump to Summer 1 (pets)</Button>
           <Button variant="secondary" onClick={() => jumpToDay(state.player.day + 7 - ((state.player.day - 1) % 7) - 1)}>Jump to payday</Button>
           <Button variant="secondary" onClick={() => addMoney(1000)}>+ $1,000</Button>
+          <Button variant="secondary" onClick={openAllParts}>Open every part of the game</Button>
           <Button variant="secondary" onClick={befriendAll}>Favours: befriend everyone</Button>
           <Button variant="secondary" onClick={teaseRival}>Rival: tease a plan</Button>
           <Button variant="secondary" onClick={freshSeries}>Series: start fresh</Button>
