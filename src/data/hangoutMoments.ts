@@ -155,7 +155,7 @@ export const HANGOUT_MOMENTS: HangoutMomentDef[] = [
   ] },
   { id: 'nova-low', who: 'nova', low: true, them: ['hand_on_neck', 'upset'], say: tx('I turned the camera off last night and just sat there. It was very quiet.', 'Semalem gue matiin kamera terus duduk aja. Sepi banget.'), choices: [
     c('tease', tx('Tease her about viewers', 'Godain soal penontonnya'), tx('I turned it off because I wanted zero viewers. That wasn\'t funny.', 'Gue matiin karena emang pengen nol penonton. Itu nggak lucu.')),
-    c('listen', tx('Ask if she needed quiet', 'Tanya apa dia lagi butuh tenang'), tx('Sometimes I do. Thanks for not sharing that with anyone.', 'Kadang iya. Makasih udah nggak cerita ke siapa-siapa.')),
+    c('listen', tx('Ask if quiet helps', 'Tanya butuh tenang nggak'), tx('Sometimes I do. Thanks for not sharing that with anyone.', 'Kadang iya. Makasih udah nggak cerita ke siapa-siapa.')),
     c('argue', tx('Tell her to rest', 'Suruh dia libur'), tx('My mom says the same thing, and she\'s usually right.', 'Nyokap gue bilang hal yang sama, dan dia biasanya bener.')),
   ] },
 
@@ -213,7 +213,7 @@ export const HANGOUT_MOMENTS: HangoutMomentDef[] = [
   { id: 'cocky-window', kind: 'Cocky', them: ['collar', 'smug'], say: tx('Someone just took a photo of me. Act natural, and stand like I do.', 'Barusan ada yang foto gue. Bersikap biasa aja, berdirinya kayak gue.'), choices: [
     c('tease', tx('Say it\'s a pigeon', 'Bilang itu cuma merpati'), tx('Then that pigeon has good taste. That\'s funny, you almost got me.', 'Berarti merpatinya punya selera. Lucu, gue hampir ketipu.')),
     c('join', tx('Pose together', 'Pose bareng'), tx('This photo was supposed to be only me, and you\'re blocking my light.', 'Foto ini harusnya cuma gue, dan lo nutupin cahayanya.')),
-    c('listen', tx('Ask if it bothers them', 'Tanya keganggu nggak'), tx('No, it doesn\'t. I even turned my head so they\'d get my good side.', 'Nggak kok. Gue malah nengok biar sisi bagus gue kelihatan.')),
+    c('listen', tx('Ask if they mind', 'Tanya keganggu nggak'), tx('No, not at all. I even turned my head so they\'d get my good side.', 'Nggak kok. Gue malah nengok biar sisi bagus gue kelihatan.')),
   ] },
   { id: 'cocky-arm', kind: 'Cocky', them: ['flex', 'smug'], say: tx('Let\'s arm wrestle, and the loser pays. I\'ve never lost, because I\'ve never done it.', 'Ayo panco, yang kalah traktir. Sampai sekarang belum pernah kalah, soalnya belum pernah coba.'), choices: [
     c('join', tx('Arm wrestle them', 'Terima tantangannya'), tx('That didn\'t count. I was winning right up until we started.', 'Yang tadi nggak dihitung. Sebelum mulai kan gue udah menang.')),

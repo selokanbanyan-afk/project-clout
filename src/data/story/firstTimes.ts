@@ -204,7 +204,7 @@ export const FIRST_TIMES = {
     title: tx('People are still watching', 'Orang-orang masih nonton'),
     at: 'slot.now',
     what: tx('You just did something big, and many people are looking at your profile.', 'Kamu baru bikin sesuatu yang besar, dan banyak orang melihat profilmu.'),
-    how: [{ at: 'action.tab.content', icon: 'viral', text: tx('Post now: it has a better chance to become Popular.', 'Posting sekarang: peluang jadi Ramai lebih besar.') }, { at: 'slot.now', icon: 'slot', text: tx('The bonus only works in this slot.', 'Bonusnya cuma berlaku di slot ini.') }],
+    how: [{ at: 'action.tab.content', icon: 'viral', text: tx('Post now: it has a better chance to become Popular.', 'Posting sekarang: peluang jadi Popular lebih besar.') }, { at: 'slot.now', icon: 'slot', text: tx('The bonus only works in this slot.', 'Bonusnya cuma berlaku di slot ini.') }],
   },
 } satisfies Record<string, FirstTimeCard>;
 
