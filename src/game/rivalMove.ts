@@ -10,6 +10,8 @@
 // Words: data/rivalMoves.ts. Numbers: config/outingConfig.ts RIVAL_MOVE.
 // ─────────────────────────────────────────────────────────────
 
+import { fill } from '../text/language';
+import { HISTORY_LINES } from '../data/savedLines';
 import { term } from '../text/terms';
 import { tx } from '../text/language';
 import { DAY_SLOTS } from '../config/gameConfig';
@@ -105,8 +107,8 @@ export function rivalAfter(state: GameState): GameState {
     caption: line(state, POSTED[outcome], plan.place, 53), shot: { at: plan.place }, slot: DAY_SLOTS[plan.slot], eventId: 'rival-move',
   });
   next = withMove(next, { plan: undefined, last: outcome, lastPlace: plan.place });
-  if (outcome === 'beat') next = addBond(next, rival, RIVAL_MOVE.bond.beat, tx(`You got to the ${place} first`, `Kamu lebih dulu sampai di ${place}`));
-  if (outcome === 'ignored' && before === 'ignored') next = addBond(next, rival, RIVAL_MOVE.bond.ignored, tx('You ignored their move again', 'Kamu mengabaikannya lagi'));
+  if (outcome === 'beat') next = addBond(next, rival, RIVAL_MOVE.bond.beat, fill(HISTORY_LINES.gotThere, { place }));
+  if (outcome === 'ignored' && before === 'ignored') next = addBond(next, rival, RIVAL_MOVE.bond.ignored, HISTORY_LINES.ignoredMove);
   let won = 0;
   if (outcome === 'join') {
     won = capGain(next.player, sizeToCount(RIVAL_MOVE.joinFans, Math.max(1, next.player.fans), getFollowers(next.player)), 0).fans;

@@ -1107,3 +1107,10 @@ Status values: **Accepted** (team agreed), **Proposed** (awaiting team agreement
 - **One name per shop:** the filming places Mystery Van, Boutique and Electronics store are now called what the map calls them: Yin and Yang Van, Clothing store, Equipment store. Ids are unchanged.
 - **Not checked:** by a native Indonesian reader.
 
+
+## ADR-110: Flaunt follows the language setting (v0.9)
+- **Status:** Accepted (Dec 30, 2026), asked for by the lead. Replaces the rule of ADR-102 that a post keeps the language it was written in.
+- **Problem:** posts, comments and messages are stored in the save as text, so after switching to Bahasa Indonesia everything already on Flaunt stayed English.
+- **Decision:** when a save opens, `game/savedLanguage.ts` puts stored texts in the player's language: posts, comments, messages, "Shared history", what moved a post. It looks up the other side of the `tx` pair. A line from an older version, whose words are gone from the game, gets a fitting line of the same kind (always the same one). No random rolls, no new save version; if anything fails, the save opens as it was.
+- **Sentences the game builds and stores** live in `data/savedLines.ts`, so both languages are known when a save opens. A new stored sentence belongs there.
+- **gue / lo:** translated posts and messages follow `SAYS_GUE`; more of the unknown commenters say *gue* now.

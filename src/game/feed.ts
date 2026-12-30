@@ -15,7 +15,8 @@
 // Amounts: config/flauntConfig.ts.
 // ─────────────────────────────────────────────────────────────
 
-import { tx } from '../text/language';
+import { fill } from '../text/language';
+import { POST_LINES } from '../data/savedLines';
 import { captioned, lean } from './personality';
 import { captionFor } from '../data/captions';
 import { isVideoKind, videoCaption } from '../data/videoClips';
@@ -141,7 +142,7 @@ export function creatorPost(state: GameState, creatorId: string, rng: Rng, extra
 function rivalPost(state: GameState, rng: Rng): GameState {
   const cue = state.flaunt.rivalCue;
   const copies = cue !== null && rng() < RIVAL_COPIES_TREND;
-  const next = creatorPost(state, rivalFor(state).id, rng, copies ? { trendTag: cue!, caption: tx(`${cue} done properly`, `${cue} versi yang bener`) } : {});
+  const next = creatorPost(state, rivalFor(state).id, rng, copies ? { trendTag: cue!, caption: fill(POST_LINES.rivalCopy, { trend: cue! }) } : {});
   return { ...next, flaunt: { ...next.flaunt, rivalCue: null } };
 }
 

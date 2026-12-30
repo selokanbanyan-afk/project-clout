@@ -13,6 +13,7 @@
 // they never shift the rest of the game's random rolls.
 // ─────────────────────────────────────────────────────────────
 
+import { HISTORY_LINES } from '../data/savedLines';
 import { tx } from '../text/language';
 import { FIRST_DAYS } from '../config/contentConfig';
 import { REPUTATION_BANDS, type ReputationBand } from '../config/gameConfig';
@@ -143,7 +144,7 @@ export function morningNetwork(state: GameState): GameState {
     const request = requests[c.id];
     if (request && 'sentDay' in request && request.answerDay <= day) {
       if (rollFor(day, c.id, 3) < followBackChance(next, c.id) + FOLLOW_REQUEST.bonus) {
-        next = addBond(setFollow(next, c.id, ME, true), c.id, FOLLOW_REQUEST.yesBond, tx('Followed you back after you asked', 'Follow balik setelah kamu minta'));
+        next = addBond(setFollow(next, c.id, ME, true), c.id, FOLLOW_REQUEST.yesBond, HISTORY_LINES.askedFollow);
         next = addMoment(next, c.id, 'requestYes');
         delete requests[c.id];
       } else {

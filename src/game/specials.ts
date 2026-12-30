@@ -11,6 +11,8 @@
 // a played special does from its mini-game score (0–1).
 // ─────────────────────────────────────────────────────────────
 
+import { fill } from '../text/language';
+import { POST_LINES } from '../data/savedLines';
 import { tx } from '../text/language';
 import { REBRAND, SECONDARY_NICHE } from '../config/contentConfig';
 import { AD_CONTRACT, SPECIALS_RULES } from '../config/economyConfig';
@@ -94,7 +96,7 @@ export function specialOutcome(state: GameState, id: string, score: number, opti
       const golden = getFollowers(state.player) >= r.duel.goldenFrom;
       const rival = rivalFor(state);
       next = { ...next, weekly: { ...next.weekly, duel: { ...duel, done: true, score: mine, won } } };
-      next = addToFeed(next, [{ id: newId('h'), author: 'player', kind: 'headline', day: state.player.day, slot: 'Evening', caption: won ? tx(`${state.player.handle} wins this week's Duel ${mine}–${duel.target}`, `${state.player.handle} menang Duel minggu ini ${mine}–${duel.target}`) : tx(`${rival.handle} wins the Duel ${duel.target}–${mine}`, `${rival.handle} menang Duel ${duel.target}–${mine}`), likes: 0, reach: 'ordinary', comments: [] }]);
+      next = addToFeed(next, [{ id: newId('h'), author: 'player', kind: 'headline', day: state.player.day, slot: 'Evening', caption: won ? fill(POST_LINES.duelWon, { name: state.player.handle, score: `${mine}–${duel.target}` }) : fill(POST_LINES.duelLost, { name: rival.handle, score: `${duel.target}–${mine}` }), likes: 0, reach: 'ordinary', comments: [] }]);
       if (!won) return { state: next, change: sized(state, 0, 1), text: tx(`${rival.handle} wins, ${duel.target} to ${mine}. They will post about it.`, `${rival.handle} menang, ${duel.target} lawan ${mine}. Dia akan membuat post soal ini.`) };
       next = bumpStat(next, 'duels');
       const tokens = r.duel.winTokens * (golden ? 2 : 1);

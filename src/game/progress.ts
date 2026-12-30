@@ -12,6 +12,7 @@
 // Pure functions: state in, state out.
 // ─────────────────────────────────────────────────────────────
 
+import { HISTORY_LINES } from '../data/savedLines';
 import { tx } from '../text/language';
 import { FIRST_DAYS } from '../config/contentConfig';
 import { closeQuest } from './quests';
@@ -124,7 +125,7 @@ function checkRequest(state: GameState, info: ActionInfo): GameState {
     requestsDone: { ...state.progress.requestsDone, [r.id]: (state.progress.requestsDone[r.id] ?? 0) + 1 },
   });
   next = closeQuest(bumpStat(next, 'reqs'), r.id, 'done');
-  const paid = giveReward(next, { money: waiting.pay, fans: REQUEST_RULES.fans, bond: { creator: r.who, points: REQUEST_RULES.bond, why: tx('You did their request', 'Kamu memenuhi permintaannya') } });
+  const paid = giveReward(next, { money: waiting.pay, fans: REQUEST_RULES.fans, bond: { creator: r.who, points: REQUEST_RULES.bond, why: HISTORY_LINES.request } });
   next = sendMessage(paid.state, r.who, 'thanks', [r.thanks]);
   return withProgress(next, { news: [...next.progress.news, `${findCreator(r.who)?.handle ?? r.who}: “${r.thanks}” ${paid.text}`] });
 }

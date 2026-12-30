@@ -58,7 +58,7 @@ export const COMMENTS: Record<CommentKind, string[]> = {
     tx('this made my day', 'jadi seneng liatnya'),
     tx('how are you so good at this', 'kok bisa sebagus ini sih?'),
     tx('obsessed', 'sukaaa'),
-    tx('sending this to my sister', 'aku kirim ke kakakku'),
+    tx('sending this to my sister', 'gue kirim ke kakak gue'),
     tx('first', 'pertama'),
     tx('the face 😭', 'mukanya 😭'),
     tx('needed this today, ty', 'pas bgt lagi butuh ini, makasih kak'),
@@ -184,7 +184,7 @@ export const SITUATIONS: Record<Situation, Lines> = {
     fan: [
       tx('what did you buy', 'jadi beli apa kak?'),
       tx('i want everything 😭', 'mau semuanya 😭'),
-      tx('omg i used to work there', 'aku pernah kerja di situ'),
+      tx('omg i used to work there', 'gue pernah kerja di situ'),
       tx('haul when??', 'haul-nya kapan??'),
     ],
     hater: [
@@ -196,7 +196,7 @@ export const SITUATIONS: Record<Situation, Lines> = {
   quiet: {
     fan: [
       tx('so calming', 'adem bgt liatnya'),
-      tx('i should be studying 😭', 'harusnya aku belajar 😭'),
+      tx('i should be studying 😭', 'harusnya gue belajar 😭'),
       tx('are you allowed to take pics there', 'emang boleh foto di situ kak?'),
     ],
     hater: [
@@ -206,7 +206,7 @@ export const SITUATIONS: Record<Situation, Lines> = {
   },
   gym: {
     fan: [
-      tx('ok fine i\'ll go tomorrow', 'iya iya besok aku nge-gym'),
+      tx('ok fine i\'ll go tomorrow', 'iya iya besok gue nge-gym'),
       tx('drop the routine pls', 'spill latihannya dong kak'),
       tx('im tired just watching', 'liatnya aja capek'),
     ],
@@ -232,7 +232,7 @@ export const SITUATIONS: Record<Situation, Lines> = {
       tx('watched this like 5 times', 'udah nonton 5x'),
       tx('THE END 😭', 'endingnya 😭'),
       tx('the first part lmaooo', 'awalnya ngakak'),
-      tx('why did i watch the whole thing lol', 'kok aku nonton sampe abis wkwk'),
+      tx('why did i watch the whole thing lol', 'kok gue nonton sampe abis wkwk'),
     ],
     hater: [
       tx('skipped', 'skip'),
@@ -244,7 +244,7 @@ export const SITUATIONS: Record<Situation, Lines> = {
     fan: [
       tx('chat was so funny today', 'chat-nya rame bgt tadi'),
       tx('missed it live 😭', 'yah ketinggalan live-nya 😭'),
-      tx('You read my message!!', 'pesan aku dibaca!!'),
+      tx('You read my message!!', 'pesan gue dibaca!!'),
     ],
     hater: [
       tx('so boring i left', 'bosen, gue keluar'),
@@ -311,8 +311,8 @@ export const SITUATIONS: Record<Situation, Lines> = {
   },
   unboxing: {
     fan: [
-      tx('I GASPED', 'kaget aku'),
-      tx('i always get the same one 😭', 'aku dapetnya itu mulu 😭'),
+      tx('I GASPED', 'kaget gue'),
+      tx('i always get the same one 😭', 'gue dapetnya itu mulu 😭'),
       tx('open another one', 'buka satu lagi dong'),
     ],
     hater: [

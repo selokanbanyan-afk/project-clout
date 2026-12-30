@@ -16,6 +16,8 @@
 // Every tuning value lives in config/contentConfig.ts.
 // ─────────────────────────────────────────────────────────────
 
+import { fill } from '../text/language';
+import { FACTOR_LINES } from '../data/savedLines';
 import { tx } from '../text/language';
 import { term } from '../text/terms';
 import { STUDIO_SET_MIN_HOME_TIER, findStudioSet, type StudioSet } from '../data/studioSets';
@@ -414,35 +416,35 @@ export function assessPost(state: GameState, contentId: string, options: Compose
 
   // Quality and topic fit act on discovery (SD 2.3).
   const fAffinity = secondary
-    ? add({ id: 'affinity', label: tx(`Fits ${secondary.name}, your second niche (${'●'.repeat(affinity)})`, `Cocok dengan ${secondary.name}, niche keduamu (${'●'.repeat(affinity)})`), value: AFFINITY_FACTOR[affinity] ** SECONDARY_NICHE.affinityStrength, acts: 'discovery' })
-    : add({ id: 'affinity', label: tx(`Fits your niche (${'●'.repeat(affinity)})`, `Cocok dengan niche-mu (${'●'.repeat(affinity)})`), value: AFFINITY_FACTOR[affinity], acts: 'discovery' });
+    ? add({ id: 'affinity', label: fill(FACTOR_LINES.secondNiche, { niche: secondary.name, dots: '●'.repeat(affinity) }), value: AFFINITY_FACTOR[affinity] ** SECONDARY_NICHE.affinityStrength, acts: 'discovery' })
+    : add({ id: 'affinity', label: fill(FACTOR_LINES.niche, { dots: '●'.repeat(affinity) }), value: AFFINITY_FACTOR[affinity], acts: 'discovery' });
   // A post that suits both niches earns the hybrid bonus (SD 4.9).
   const hybrid = hybridTag(player.niche, player.niche2);
   const suitsBoth = player.niche2 && primary.affinity[content.affinityKind] >= 2 && findNiche(player.niche2).affinity[content.affinityKind] >= 2;
   const fHybrid = hybrid && suitsBoth ? add({ id: 'hybrid', label: `Hybrid: ${hybrid}`, value: SECONDARY_NICHE.hybridBonus, acts: 'discovery' }) : 1;
   // Trait (Milestone 6): Edgy reaches further with Spicy captions.
   const traitReach = options.tone === 'spicy' ? traitValue('spicyReach', player.trait, 1) : 1;
-  const fTrait = traitReach !== 1 ? add({ id: 'trait', label: tx(`${findTrait(player.trait)?.name ?? 'Trait'} trait`, `Sifat ${findTrait(player.trait)?.name ?? ''}`), value: traitReach, acts: 'discovery' }) : 1;
-  const fEquipment = add({ id: 'equipment', label: tx('Equipment', 'Peralatan'), value: equipmentFactor(state, content.id), acts: 'discovery' });
-  const fGrade = add({ id: 'grade', label: tx('Outfit grade', 'Kelas outfit'), value: gradeFactor(state), acts: 'discovery' });
-  const fRepeat = repeated ? add({ id: 'outfit-repeat', label: tx('Outfit worn recently', 'Outfit baru saja dipakai'), value: OUTFIT_REPEAT.discovery, acts: 'discovery' }) : 1;
+  const fTrait = traitReach !== 1 ? add({ id: 'trait', label: fill(FACTOR_LINES.trait, { trait: findTrait(player.trait)?.name ?? '' }), value: traitReach, acts: 'discovery' }) : 1;
+  const fEquipment = add({ id: 'equipment', label: FACTOR_LINES.equipment, value: equipmentFactor(state, content.id), acts: 'discovery' });
+  const fGrade = add({ id: 'grade', label: FACTOR_LINES.grade, value: gradeFactor(state), acts: 'discovery' });
+  const fRepeat = repeated ? add({ id: 'outfit-repeat', label: FACTOR_LINES.repeat, value: OUTFIT_REPEAT.discovery, acts: 'discovery' }) : 1;
   const fTrend = trend.rides
-    ? add({ id: 'trend', label: tx(`#${trend.tag} (day ${trend.trendDay}${trend.repeat ? ', used this week' : ''})`, `#${trend.tag} (hari ${trend.trendDay}${trend.repeat ? ', sudah dipakai minggu ini' : ''})`), value: trendMultiplier(trend), acts: 'discovery' })
+    ? add({ id: 'trend', label: fill(trend.repeat ? FACTOR_LINES.trendAgain : FACTOR_LINES.trend, { tag: trend.tag ?? '', day: trend.trendDay }), value: trendMultiplier(trend), acts: 'discovery' })
     : 1;
   const fLocation = location.reach !== 1 ? add({ id: 'location', label: location.name, value: location.reach, acts: 'discovery' }) : 1;
   // Post fatigue (v0.5, decided Dec 15): each post after the first today reaches fewer new people.
   const postsToday = playerPosts(state).filter((p) => p.day === player.day && p.kind !== 'headline' && p.kind !== 'work').length;
   // ADR-086: a friend's second wind: this post counts as the day's first.
-  const fFatigue = postsToday && !liveFavour(state, 'pep') ? add({ id: 'fatigue', label: tx(`Post ${postsToday + 1} today: people are tired`, `Post ke-${postsToday + 1} hari ini: penonton bosan`), value: POST_FATIGUE[Math.min(POST_FATIGUE.length - 1, postsToday)], acts: 'discovery' }) : 1;
+  const fFatigue = postsToday && !liveFavour(state, 'pep') ? add({ id: 'fatigue', label: fill(FACTOR_LINES.fatigue, { n: postsToday + 1 }), value: POST_FATIGUE[Math.min(POST_FATIGUE.length - 1, postsToday)], acts: 'discovery' }) : 1;
   // Milestone 5: the home (placed furniture, niche items, signature pieces, the listing's perk) and an Editor lift quality.
   const homeLift = homeFactor(state, content.id);
-  const fHome = homeLift !== 1 ? add({ id: 'home', label: tx('Your home (furniture, niche items, perk)', 'Rumahmu (furnitur, barang niche, bonus)'), value: homeLift, acts: 'discovery' }) : 1;
+  const fHome = homeLift !== 1 ? add({ id: 'home', label: FACTOR_LINES.home, value: homeLift, acts: 'discovery' }) : 1;
   const editorLift = editorQuality(state);
-  const fEditor = editorLift !== 1 ? add({ id: 'editor', label: tx('Your editor', 'Editormu'), value: editorLift, acts: 'discovery' }) : 1;
+  const fEditor = editorLift !== 1 ? add({ id: 'editor', label: FACTOR_LINES.editor, value: editorLift, acts: 'discovery' }) : 1;
   const partner = partnerEffect(state, content.id);
-  const fPartner = partner && partner.reach !== 1 ? add({ id: 'partner', label: `${tx('Collab with', 'Collab dengan')} ${partner.partner.handle}`, value: partner.reach, acts: 'discovery' }) : 1;
+  const fPartner = partner && partner.reach !== 1 ? add({ id: 'partner', label: fill(FACTOR_LINES.collab, { who: partner.partner.handle }), value: partner.reach, acts: 'discovery' }) : 1;
   const raid = raidEffect(state, content.id);
-  const fRaid = raid ? add({ id: 'raid', label: tx(`${raid.name}'s raid`, `Raid dari ${raid.name}`), value: raid.reach, acts: 'discovery' }) : 1;
+  const fRaid = raid ? add({ id: 'raid', label: fill(FACTOR_LINES.raid, { who: raid.name }), value: raid.reach, acts: 'discovery' }) : 1;
 
   // ADR-087: Prime time, and what the last action left (still in work clothes, a friend in the picture).
   const mood = moodFor(state, 'content');
@@ -452,27 +454,27 @@ export function assessPost(state: GameState, contentId: string, options: Compose
   const fCarry = carry && carryReach !== 1 ? add({ id: 'carry', label: carryName(carry), value: carryReach, acts: 'discovery' }) : 1;
 
   // ADR-089: there before the rival, and the part of a series people waited for.
-  const fFirst = carriesSeries(content) && beatsRival(state, options.location) ? add({ id: 'first', label: tx(`You were there before ${rivalPerson(state).name}`, `Kamu lebih dulu dari ${rivalPerson(state).name}`), value: RIVAL_MOVE.beatReach, acts: 'discovery' }) : 1;
+  const fFirst = carriesSeries(content) && beatsRival(state, options.location) ? add({ id: 'first', label: fill(FACTOR_LINES.first, { who: rivalPerson(state).name }), value: RIVAL_MOVE.beatReach, acts: 'discovery' }) : 1;
   const part = carriesSeries(content) ? partFor(state, options) : undefined;
   const partLift = part && !partProblem(state, part, options) ? seriesReach(state, part.part) : 1;
-  const fSeries = partLift !== 1 ? add({ id: 'series', label: tx(`Part ${part!.part} of 3`, `Bagian ${part!.part} dari 3`), value: partLift, acts: 'discovery' }) : 1;
+  const fSeries = partLift !== 1 ? add({ id: 'series', label: fill(FACTOR_LINES.series, { n: part!.part }), value: partLift, acts: 'discovery' }) : 1;
 
   // ADR-090: Hot Heat gets you noticed (the chances below); in Danger the feed hides you.
-  const fDanger = getHeatBand(player) === 'Danger' ? add({ id: 'danger', label: tx('Danger Heat: the feed hides you', 'Heat Danger: feed menyembunyikanmu'), value: DANGER_REACH, acts: 'discovery' }) : 1;
+  const fDanger = getHeatBand(player) === 'Danger' ? add({ id: 'danger', label: FACTOR_LINES.danger, value: DANGER_REACH, acts: 'discovery' }) : 1;
 
   // Content, tone and sound act on the whole post.
   const fContent = content.likes !== 1 ? add({ id: 'content', label: content.name, value: content.likes, acts: 'all' }) : content.likes;
   const fTone = tone.likes !== 1 ? add({ id: 'tone', label: `${tx(options.tone[0].toUpperCase() + options.tone.slice(1), { wholesome: 'Wholesome', neutral: 'Netral', spicy: 'Spicy' }[options.tone])}: caption`, value: tone.likes, acts: 'all' }) : 1;
-  const fSound = music ? add({ id: 'sound', label: tx('Trending sound', 'Sound yang sedang tren'), value: SOUND.likes, acts: 'all' }) : 1;
+  const fSound = music ? add({ id: 'sound', label: FACTOR_LINES.sound, value: SOUND.likes, acts: 'all' }) : 1;
   const engagement = measureEngagement(state);
-  const fEngagement = add({ id: 'engagement', label: tx('Engagement (last 7 days)', 'Engagement (7 hari terakhir)'), value: engagement, acts: 'all' });
-  const fBuzz = partner?.band ? add({ id: 'partner-buzz', label: tx(`${partner.partner.handle}'s ${partner.partner.repBand.toLowerCase()} crowd`, `Penonton ${partner.partner.handle} (${term(partner.partner.repBand)})`), value: partner.band.engagement, acts: 'all' }) : 1;
+  const fEngagement = add({ id: 'engagement', label: FACTOR_LINES.engagement, value: engagement, acts: 'all' });
+  const fBuzz = partner?.band ? add({ id: 'partner-buzz', label: fill(FACTOR_LINES.crowd, { who: partner.partner.handle, band: term(partner.partner.repBand) }), value: partner.band.engagement, acts: 'all' }) : 1;
 
   const followerBonus = NICHE_FOLLOWER_BONUS[niche.name]?.[content.id] ?? 1;
-  if (followerBonus !== 1) add({ id: 'niche-strength', label: tx(`${niche.name} strength`, `Keunggulan ${niche.name}`), value: followerBonus, acts: 'followers' });
+  if (followerBonus !== 1) add({ id: 'niche-strength', label: fill(FACTOR_LINES.strength, { niche: niche.name }), value: followerBonus, acts: 'followers' });
   // Rebuilding after a rebrand (SD 4.10): follower gains are slower for a while.
   const rebuilding = player.rebrand && player.day <= player.rebrand.rebuildUntil ? player.rebrand.rebuildMult : 1;
-  if (rebuilding !== 1) add({ id: 'rebuilding', label: tx('Rebuilding after a rebrand', 'Mulai lagi setelah rebranding'), value: rebuilding, acts: 'followers' });
+  if (rebuilding !== 1) add({ id: 'rebuilding', label: FACTOR_LINES.rebuilding, value: rebuilding, acts: 'followers' });
 
   const fans = player.fans;
   const followerPart = fans * followerReach(followers) * FAN_LIKE_RATE;
@@ -522,14 +524,14 @@ export function assessPost(state: GameState, contentId: string, options: Compose
   // ADR-086: with a friend's pass, the landmark's guard looks the other way.
   const passed = location.id === 'landmark' && Boolean(liveFavour(state, 'pass'));
   if (location.heat && !passed) heat.push({ points: Math.round(location.heat.points * heatMult(location.heat.trouble)), trouble: location.heat.trouble, label: location.name });
-  if (music) heat.push({ points: Math.round(SOUND.heat * heatMult(SOUND.trouble)), trouble: SOUND.trouble, label: tx('Trending sound', 'Sound yang sedang tren') });
+  if (music) heat.push({ points: Math.round(SOUND.heat * heatMult(SOUND.trouble)), trouble: SOUND.trouble, label: FACTOR_LINES.sound });
   // v0.5: some topics carry Heat (a harsh prank burns).
   const topicHeat = options.topic && content.options.includes('topic') ? TOPIC_HEAT[options.topic] : undefined;
   if (topicHeat) heat.push({ points: Math.round(topicHeat.points * heatMult(topicHeat.trouble)), trouble: topicHeat.trouble, label: tx(`${options.topic} topic`, `Topik ${term(options.topic ?? '')}`) });
   // Dec 15 (TB-02): from Influencer, riding a trend hard looks like bandwagoning.
   const band = bandwagonFor(state, trend);
   if (band) heat.push({ points: Math.round(band.heat * heatMult('Outrage')), trouble: 'Outrage', label: tx('Jumping on every trend', 'Ikut-ikutan tren') });
-  if (partner?.band) heat.push({ points: Math.round(partner.band.heat * heatMult('Outrage')), trouble: 'Outrage', label: `${tx('Collab with', 'Collab dengan')} ${partner.partner.handle}` });
+  if (partner?.band) heat.push({ points: Math.round(partner.band.heat * heatMult('Outrage')), trouble: 'Outrage', label: fill(FACTOR_LINES.collab, { who: partner.partner.handle }) });
   // Lead, Dec 17: posting in your underwear or topless.
   const bare = undressedHeat(state);
   if (bare) heat.push(bare);
@@ -560,7 +562,7 @@ export function rollPost(state: GameState, contentId: string, options: ComposerO
   const followers = getFollowers(state.player);
   const share = a.share[0];
   const factors = [...a.factors];
-  if (mode.kind === 'auto') factors.push({ id: 'share', label: tx('Automatic (reduced rewards)', 'Otomatis (hasil berkurang)'), value: share, acts: 'all' });
+  if (mode.kind === 'auto') factors.push({ id: 'share', label: FACTOR_LINES.automatic, value: share, acts: 'all' });
   else factors.push({ id: 'share', label: `Mini-game ${'★'.repeat(mode.stars ?? 3) || '0★'}`, value: share, acts: 'all' });
 
   // The reach level (one roll).

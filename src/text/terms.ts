@@ -96,3 +96,12 @@ const ID: Record<string, string> = {
 export function term(word: string): string {
   return LANGUAGE === 'id' ? ID[word] ?? word : word;
 }
+
+const ENGLISH = new Map(Object.entries(ID).map(([en, id]) => [id.toLowerCase(), en]));
+
+/** A term written in the other language, as it is shown now ('Sore' in an English game: 'Evening'); undefined if it isn't one. */
+export function termHere(word: string): string | undefined {
+  if (LANGUAGE !== 'id') return ENGLISH.get(word.toLowerCase());
+  const en = Object.keys(ID).find((k) => k.toLowerCase() === word.toLowerCase());
+  return en && ID[en];
+}

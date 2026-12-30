@@ -9,6 +9,8 @@
 // Words: data/outings.ts. Numbers: config/outingConfig.ts.
 // ─────────────────────────────────────────────────────────────
 
+import { fill } from '../text/language';
+import { HISTORY_LINES } from '../data/savedLines';
 import { term } from '../text/terms';
 import { tx } from '../text/language';
 import { DAY_SLOTS } from '../config/gameConfig';
@@ -108,7 +110,7 @@ export function outingOutcome(state: GameState, def: OutingDef, pick: number): {
   const loved = Boolean(choice.react && personalityOf(who)?.loves === choice.react);
   const up = choice.bond === 'up';
   const points = (choice.bond ? OUTING.bond[choice.bond] : 0) + (up ? hangoutBondExtra(state) + (loved ? OUTING.loveBond : 0) : 0);
-  let next = addBond(state, who, points, choice.react && up ? REACTIONS[choice.react].memory : `${tx('Ran into you', 'Ketemu kamu')}: ${choice.label.toLowerCase()}`);
+  let next = addBond(state, who, points, choice.react && up ? REACTIONS[choice.react].memory : fill(HISTORY_LINES.ranInto, { what: choice.label.toLowerCase() }));
   const learned = next.social.learned ?? {};
   next = {
     ...next,

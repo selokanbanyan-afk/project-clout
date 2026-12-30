@@ -18,6 +18,8 @@
 // random rolls never move.
 // ─────────────────────────────────────────────────────────────
 
+import { fill } from '../text/language';
+import { HISTORY_LINES, POST_LINES } from '../data/savedLines';
 import { tx } from '../text/language';
 import { term } from '../text/terms';
 import { DAY_SLOTS, REPUTATION_BANDS } from '../config/gameConfig';
@@ -118,7 +120,7 @@ export function hangoutOutcome(state: GameState, spot: HangoutSpot, options: Com
   const date = Boolean(options.date && canDate(state, who) && spot.date);
   const booked = bookedWith(state, who);
   const bondFrom = bondScore(state, who);
-  let next = addBond(state, who, spot.bond * (date ? ROMANCE.dateBond : 1) + (booked ? HANGOUT.inviteBond : 0) + hangoutBondExtra(state), date ? `${tx('Date', 'Kencan')}: ${spot.name}` : `${tx('Hung out', 'Nongkrong')}: ${spot.name}`);
+  let next = addBond(state, who, spot.bond * (date ? ROMANCE.dateBond : 1) + (booked ? HANGOUT.inviteBond : 0) + hangoutBondExtra(state), fill(date ? HISTORY_LINES.date : HISTORY_LINES.hungOut, { place: spot.name }));
   next = {
     ...next,
     social: {
@@ -244,7 +246,7 @@ export function askOfficial(id: string): void {
     let next = withRomance(state, { askedOn: { ...(r.askedOn ?? {}), [id]: state.player.day } });
     if (Math.random() < odds.decline) return { ...sendMessage(next, id, 'officialNo', voice(id, 'officialNo', OFFICIAL_NO)), toast: tx(`${handle(id)} answered in your Inbox.`, `${handle(id)} sudah membalas di Inbox.`) };
     next = withRomance(next, { partner: id, since: state.player.day, public: false });
-    next = addBond(next, id, 2, tx('You became a couple', 'Kalian jadian'));
+    next = addBond(next, id, 2, HISTORY_LINES.couple);
     return { ...sendMessage(next, id, 'officialYes', voice(id, 'officialYes', OFFICIAL_YES)), toast: tx(`You and ${handle(id)} are together 💞`, `Kamu dan ${handle(id)} jadian 💞`) };
   });
 }
@@ -261,7 +263,7 @@ export function goPublic(): void {
     const player = applyChange(applyChange(state.player, { fans, haters }), { heat: ROMANCE.publicHeat, trouble: 'Obsession' });
     const slot = DAY_SLOTS[Math.min(state.day.slotIndex, DAY_SLOTS.length - 1)];
     let next = addToFeed({ ...state, player }, [{
-      id: newId('p'), author: 'player', kind: 'photo', day: state.player.day, slot, caption: tx(`me and ${handle(partner)} are dating now 💞`, `aku sama ${handle(partner)} udah jadian 💞`),
+      id: newId('p'), author: 'player', kind: 'photo', day: state.player.day, slot, caption: fill(POST_LINES.couple, { who: handle(partner) }),
       likes: Math.round(followers * 0.08), likesFinal: Math.round(followers * 0.12), reach: 'popular', comments: [], commentCount: Math.round(followers * 0.01),
       earned: { fans, haters }, partner,
     }]);
@@ -302,7 +304,7 @@ export function chooseDateEnding(ending: 'kiss' | 'hug' | 'goodnight'): void {
     const h = state.flow.result.hangout;
     // What they said is answered first (ADR-105); a save from before had no moment on such a date.
     if (!h?.endings || h.ending || (findMoment(h.moment) && h.pick === undefined)) return state;
-    const next = addBond(state, h.with, ROMANCE.endings[ending], ending === 'kiss' ? tx('A kiss', 'Ciuman') : ending === 'hug' ? tx('A hug', 'Pelukan') : undefined);
+    const next = addBond(state, h.with, ROMANCE.endings[ending], ending === 'kiss' ? HISTORY_LINES.kiss : ending === 'hug' ? HISTORY_LINES.hug : undefined);
     return { ...next, flow: { phase: 'result', result: { ...state.flow.result, hangout: { ...h, ending, bondTo: bondScore(next, h.with) } } } };
   });
 }
@@ -425,7 +427,7 @@ export function nightSocial(state: GameState): GameState {
   const missed = (next.social.booked ?? []).filter((b) => b.day === day);
   for (const b of missed) {
     const spot = findSpot(b.spot);
-    next = addBond(next, b.who, HANGOUT.missedBond, tx('You missed a hangout', 'Kamu tidak datang nongkrong'));
+    next = addBond(next, b.who, HANGOUT.missedBond, HISTORY_LINES.missed);
     next = sendMessage(next, b.who, 'missed', voice(b.who, 'missed', MISSED).map((l) => l.replace('{spot}', (spot?.name ?? 'there').toLowerCase())));
   }
   next = { ...next, social: { ...next.social, booked: (next.social.booked ?? []).filter((b) => b.day > day) } };
@@ -433,7 +435,7 @@ export function nightSocial(state: GameState): GameState {
   const r = romanceOf(next);
   if (r.partner && bondScore(next, r.partner) < ROMANCE.breakBelow) {
     const ex = r.partner;
-    next = sendMessage(endRelationship(next, ex, tx('They ended it', 'Dia minta putus')), ex, 'theyEnded', THEY_ENDED);
+    next = sendMessage(endRelationship(next, ex, HISTORY_LINES.theyEnded), ex, 'theyEnded', THEY_ENDED);
   } else if (r.partner && !r.public && rollFor(day, r.partner, 41) < ROMANCE.rumourChance && !next.eventQueue.some((e) => e.id === 'dating-rumour')) {
     next = queueEvent(next, 'dating-rumour');
   }

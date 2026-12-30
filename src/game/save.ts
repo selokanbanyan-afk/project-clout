@@ -28,6 +28,7 @@ import { firstSkin, poolItem, vanItemId } from '../data/vanItems';
 import { BOX_TIERS } from '../data/van';
 import { NICHE_TRENDS, findTrend } from '../data/trends';
 import { freshWords } from './oldWords';
+import { inPlayersLanguage } from './savedLanguage';
 import type { GameState } from './types';
 import { findHome } from '../data/homes';
 import { findFurniture } from '../data/furniture';
@@ -298,7 +299,7 @@ export function deserialize(text: string): GameState | null {
     // A code can come from anyone: the numbers everything is counted from must be numbers.
     if (!state.player || ![state.player.day, state.player.fans, state.player.haters, state.player.money].every(Number.isFinite)) return null;
     // A save from before ADR-089, or a save code, can be from the middle of a mini-game: back to the start of its slot.
-    return withTonightStaffed(stepBack(freshWords(withDefaults(state))));
+    return withTonightStaffed(stepBack(inPlayersLanguage(freshWords(withDefaults(state)))));
   } catch {
     return null;
   }

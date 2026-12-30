@@ -9,6 +9,7 @@
 // This file knows nothing about React or the page.
 // ─────────────────────────────────────────────────────────────
 
+import { HISTORY_LINES } from '../data/savedLines';
 import { tx } from '../text/language';
 import { RIVAL_MIN_FOLLOWERS } from '../config/flauntConfig';
 import { DEFAULT_LOOK, DEFAULT_STARTER, MAYA_LOOK, normalizeLook, type CharacterLook, type StarterOutfit } from '../data/character';
@@ -90,7 +91,7 @@ function initialCreators(playerFollowers: number): GameState['flaunt']['creators
  */
 export function initialSocial(body: string, isDemo: boolean): Social {
   const bf = bestFriendIdFor(body);
-  const bonds: Social['bonds'] = { [bf]: { score: BEST_FRIEND_START, history: [{ day: 1, text: tx('Best friends since forever', 'Sahabat sejak dulu'), delta: BEST_FRIEND_START }] } };
+  const bonds: Social['bonds'] = { [bf]: { score: BEST_FRIEND_START, history: [{ day: 1, text: HISTORY_LINES.bestFriends, delta: BEST_FRIEND_START }] } };
   const follows: [string, string][] = [['me', bf], [bf, 'me']];
   if (isDemo) {
     bonds.june = { score: 5, history: [] };

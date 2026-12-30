@@ -8,7 +8,8 @@
 // Lines and replies are data: `data/inboxLines.ts`.
 // ─────────────────────────────────────────────────────────────
 
-import { tx } from '../text/language';
+import { fill } from '../text/language';
+import { HISTORY_LINES } from '../data/savedLines';
 import { DAY_SLOTS } from '../config/gameConfig';
 import { INBOX_KEPT } from '../config/socialConfig';
 import { REPLIES, type ReplyDef } from '../data/inboxLines';
@@ -64,7 +65,7 @@ export function repliesFor(state: GameState, m: InboxMessage): ReplyDef[] {
 
 /** Where someone answers in their own voice (ADR-090); the other kinds have answers that fit only them. */
 const OWN_VOICE = new Set<MessageKind>(['collabYes', 'collabNo', 'hangoutNo', 'unfollow', 'thanks']);
-function answersFor(m: InboxMessage, reply: ReplyDef): string[] {
+export function answersFor(m: InboxMessage, reply: ReplyDef): string[] {
   if (!OWN_VOICE.has(m.kind) || !reply.answers.length) return reply.answers;
   return voice(m.from, reply.bond < 0 ? 'hurt' : 'glad', reply.answers);
 }
@@ -88,7 +89,7 @@ export function replyToMessage(messageId: string, replyId: string): void {
     if (!m || !reply) return state;
     const answer = pickLine(answersFor(m, reply), `${m.id}:${reply.id}`);
     let next: GameState = { ...state, social: { ...state.social, inbox: (state.social.inbox ?? []).map((x) => (x.id === m.id ? { ...x, picked: reply.id, answer, read: true } : x)) } };
-    if (reply.bond) next = addBond(next, m.from, reply.bond, tx(`You said "${reply.label}"`, `Kamu bilang "${reply.label}"`));
+    if (reply.bond) next = addBond(next, m.from, reply.bond, fill(HISTORY_LINES.said, { reply: reply.label }));
     if (reply.refollow) next = setFollow(next, ME, m.from, true);
     // S4: an invite accepted is booked; a spark answered starts dating talk or stays friends.
     if (reply.book && m.ref) {

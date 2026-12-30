@@ -13,6 +13,8 @@
 // Event selection and outcomes are in game/events.ts (Milestone 4).
 // ─────────────────────────────────────────────────────────────
 
+import { fill } from '../text/language';
+import { POST_LINES } from '../data/savedLines';
 import { tx } from '../text/language';
 import { term } from '../text/terms';
 import { callbackFor } from '../data/callbacks';
@@ -365,7 +367,7 @@ function resolveAction(state: GameState, actionId: string, mode: ActionMode, opt
     tags = job.tags;
     if (job.postsWork) {
       post = {
-        id: newId('p'), author: 'player', kind: 'work', day: state.player.day, slot: slotName, caption: tx(`${jobTitle(job.id, getTier(state.player))} today 📸 my feet hurt`, `${jobTitle(job.id, getTier(state.player))} hari ini 📸 kaki pegel banget`), tags: ['work'],
+        id: newId('p'), author: 'player', kind: 'work', day: state.player.day, slot: slotName, caption: fill(POST_LINES.work, { job: jobTitle(job.id, getTier(state.player)) }), tags: ['work'],
         likes: 40, likesFinal: 100, reach: 'ordinary', comments: makeComments('neutral', 2, { player: true, kind: 'work' }), earned: { fans: change.fans ?? 0, haters: 0, money: change.money }, actionId: job.id,
       };
     }
@@ -553,7 +555,7 @@ export function celebrateTierUp(state: GameState, before: GameState): GameState 
   if (rank(now) <= rank(Math.max(before.progress.peak, getFollowers(before.player)))) return state;
   const slot = DAY_SLOTS[Math.min(before.day.slotIndex, NIGHT_INDEX)];
   const tier = tierFor(now);
-  return addToFeed({ ...state, pendingCelebration: tier, progress: { ...state.progress, peak: Math.max(state.progress.peak, now) } }, [headlinePost(state, slot, tx(`${state.player.handle} just reached ${tier}! 🎉`, `${state.player.handle} baru saja mencapai ${term(tier)}! 🎉`), true)]);
+  return addToFeed({ ...state, pendingCelebration: tier, progress: { ...state.progress, peak: Math.max(state.progress.peak, now) } }, [headlinePost(state, slot, fill(POST_LINES.tier, { name: state.player.handle, tier: term(tier) }), true)]);
 }
 
 /** Show the highest waiting event (at most one per check point, three a day), or move on. */
@@ -648,7 +650,7 @@ export function applyEventChoice(state: GameState, index: number, rng = defaultR
     next = addToFeed(next, [{ id: newId('e'), author: 'player', kind: 'event', day: next.player.day, slot: DAY_SLOTS[Math.min(next.day.slotIndex, NIGHT_INDEX)], caption: castText(next, outcome.feedPost), likes: rolled.likes, likesFinal: rolled.likes, reach: rolled.reach, commentCount: rolled.commentCount, comments: makeComments(tone, 2, { player: true, kind: 'event' }), eventId: event.id, tone }]);
   }
   // A Meltdown or a band change is news (SD 2.11).
-  if (event.id.startsWith('meltdown-')) next = addToFeed(next, [headlinePost(next, DAY_SLOTS[Math.min(next.day.slotIndex, NIGHT_INDEX)], tx(`MELTDOWN: ${castText(next, event.title)}. Everyone is talking about it.`, `MELTDOWN: ${castText(next, event.title)}. Semua orang membahasnya.`))]);
+  if (event.id.startsWith('meltdown-')) next = addToFeed(next, [headlinePost(next, DAY_SLOTS[Math.min(next.day.slotIndex, NIGHT_INDEX)], fill(POST_LINES.meltdown, { event: castText(next, event.title) }))]);
   next = statCheck(next, rng);
   next = celebrateTierUp(next, state);
   // The tally shows what the day's events cost or paid.
@@ -810,7 +812,7 @@ function endOfDay(state: GameState): GameState {
     next = { ...rep.state, day: { ...rep.state.day, reputationDrift: rep.drift } };
     // M11 S3 (S-D8): a fall to Controversial or worse costs Beloved followers and draws Controversial ones.
     if (rep.changed === 'worse') next = bandShiftNetwork(next, bandBefore);
-    if (rep.changed) next = addToFeed(next, [headlinePost(next, 'Night', tx(`${next.player.handle} is now ${next.player.reputationBand}. ${rep.changed === 'worse' ? 'People like you less.' : 'People like you more.'}`, `${next.player.handle} sekarang ${term(next.player.reputationBand)}. ${rep.changed === 'worse' ? 'Orang-orang makin tidak suka kamu.' : 'Orang-orang makin suka kamu.'}`))]);
+    if (rep.changed) next = addToFeed(next, [headlinePost(next, 'Night', fill(rep.changed === 'worse' ? POST_LINES.disliked : POST_LINES.liked, { name: next.player.handle, band: term(next.player.reputationBand) }))]);
     // ADR-105: the day's last likes can bring the followers for a new tier: it is celebrated after the next result.
     next = celebrateTierUp(next, state);
   }
@@ -1024,7 +1026,7 @@ export function morningOf(state: GameState, day: number): GameState {
   for (const id of returning) {
     const offer = findOffer(id);
     const brand = offer ? findBrand(offer.brandId) : undefined;
-    if (offer && brand) next = addToFeed(next, [{ id: newId('o'), author: offer.brandId, kind: 'offer', day, slot: 'Morning', caption: tx(`${brand.name} is looking for creators again: ${offer.type.toLowerCase()}. Apply in your Inbox.`, `${brand.name} mencari kreator lagi: ${term(offer.type).toLowerCase()}. Lamar lewat Inbox.`), likes: 0, reach: 'ordinary', comments: [], offerId: id }]);
+    if (offer && brand) next = addToFeed(next, [{ id: newId('o'), author: offer.brandId, kind: 'offer', day, slot: 'Morning', caption: fill(POST_LINES.offer, { brand: brand.name, type: term(offer.type).toLowerCase() }), likes: 0, reach: 'ordinary', comments: [], offerId: id }]);
   }
   for (const brandId of missedBrands) {
     const lost = Math.round(next.player.fans * MISSED_OFFER.fanLossShare);
@@ -1036,7 +1038,7 @@ export function morningOf(state: GameState, day: number): GameState {
     };
     if (Math.random() < MISSED_OFFER.rivalTakesChance) {
       const brand = findBrand(brandId);
-      next = creatorPost(next, rivalFor(next).id, defaultRng, { kind: 'sponsored', tags: ['ad'], caption: tx(`${brand?.name ?? 'a brand'} sent me this because i post on time 💅`, `dikirimin ${brand?.name ?? 'brand'} karena posting tepat waktu 💅`), eventId: 'rival-took-deal' });
+      next = creatorPost(next, rivalFor(next).id, defaultRng, { kind: 'sponsored', tags: ['ad'], caption: fill(POST_LINES.rivalDeal, { brand: brand?.name ?? 'a brand' }), eventId: 'rival-took-deal' });
       next = queueEvent(next, 'rival-took-deal');
     }
   }
@@ -1063,7 +1065,7 @@ export function morningOf(state: GameState, day: number): GameState {
   // Posts that kept climbing overnight can reach a new tier: it is celebrated first thing in the morning.
   next = celebrateTierUp(next, state);
 
-  if (tag) next = addToFeed(next, [{ id: newId('t'), author: 'flaunt', kind: 'trend', day, slot: 'Morning', caption: `${tx('Trending today in', 'Tren hari ini di')} ${term(findTrend(niche.id, tag)?.niche ?? niche.id)}`, trendTag: `#${tag}`, likes: 0, reach: 'ordinary', comments: [] }]);
+  if (tag) next = addToFeed(next, [{ id: newId('t'), author: 'flaunt', kind: 'trend', day, slot: 'Morning', caption: fill(POST_LINES.trend, { niche: term(findTrend(niche.id, tag)?.niche ?? niche.id) }), trendTag: `#${tag}`, likes: 0, reach: 'ordinary', comments: [] }]);
   next = morningFeed(next, defaultRng);
   // M11 S2: follow-backs, requests answered, creators who follow on their own (seeded per day and person).
   next = morningNetwork(next);

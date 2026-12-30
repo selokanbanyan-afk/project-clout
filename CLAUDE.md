@@ -68,14 +68,14 @@ Testers play on Cloudflare (the Worker `project-clout-playtest`, static files fr
 
 ## Stack
 
-React 19 + TypeScript + Vite. Plain CSS with design tokens. No router, no state library, no CSS framework, no Phaser (the character uses the package runtime on a canvas). Vitest for tests. Decisions are in `docs/ARCHITECTURE_DECISIONS.md` (ADR-001 to ADR-109).
+React 19 + TypeScript + Vite. Plain CSS with design tokens. No router, no state library, no CSS framework, no Phaser (the character uses the package runtime on a canvas). Vitest for tests. Decisions are in `docs/ARCHITECTURE_DECISIONS.md` (ADR-001 to ADR-110).
 
 ## Rules
 
 - `src/game/`, `src/data/`, `src/config/` never import interface code (`app/`, `world/`, `daytrack/`, `hud/`, `dock/`, `panels/`, `flow/`, `components/`) and never import React.
 - The interface changes game state only through functions in `src/game/commands.ts`.
 - Numbers and lists live in `config/` or `data/`, never hard-coded in panels.
-- **Every text the player sees is in two languages (ADR-102):** `tx('English', 'Indonesian')` from `src/text/language.ts`, side by side where it is used. Words that are also ids (slots, bands, tiers…) are shown with `term()` (`src/text/terms.ts`) and never translated in place. No rule may compare a translated text. Voices, rules and glossary: `docs/WRITING_GUIDE.md` (**simple first, ADR-109: one plain sentence, no added jokes or details**; Flaunt like real comments, people at hangouts like normal friends; Indonesian outside Flaunt neat and warm; only the people in `SAYS_GUE`, `data/personalities.ts`, say gue/lo, everyone else aku/kamu. Write shared lines with gue/lo as whole words and show them through `spoken`). Mini-game package text is swapped as it loads (`src/data/minigameText.ts`); our own games use `CT_TX(en, id)`.
+- **Every text the player sees is in two languages (ADR-102):** `tx('English', 'Indonesian')` from `src/text/language.ts`, side by side where it is used. Words that are also ids (slots, bands, tiers…) are shown with `term()` (`src/text/terms.ts`) and never translated in place. No rule may compare a translated text. Voices, rules and glossary: `docs/WRITING_GUIDE.md` (**simple first, ADR-109: one plain sentence, no added jokes or details**; Flaunt like real comments, people at hangouts like normal friends; Indonesian outside Flaunt neat and warm; only the people in `SAYS_GUE`, `data/personalities.ts`, say gue/lo, everyone else aku/kamu. Write shared lines with gue/lo as whole words and show them through `spoken`). Texts stored in a save (posts, comments, messages) are put in the player's language when it opens (`game/savedLanguage.ts`, ADR-110): a sentence the game builds and stores goes in `data/savedLines.ts`. Mini-game package text is swapped as it loads (`src/data/minigameText.ts`); our own games use `CT_TX(en, id)`.
 - Which panels exist and where they appear is defined only in `src/app/panels.ts`.
 - Colours, spacing and fonts only through `var(--token)` from `src/styles/tokens.css`.
 - Container queries use `or`, never a comma list (UI packages keep reintroducing the comma form; it breaks the build).

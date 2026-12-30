@@ -25,7 +25,7 @@ import { captionFor } from './captions';
 import { pickLine, type Line } from './lines';
 import { findMove } from './contentMoves';
 import { DAY_SLOTS, type DaySlot } from '../config/gameConfig';
-import { tx } from '../text/language';
+import { bothSides, tx } from '../text/language';
 import { findLocation, type LocationId } from './locations';
 
 /**
@@ -480,15 +480,15 @@ const PLACE_WORDS: Partial<Record<LocationId, [string, string]>> = {
 /** "at the beach", "at home"; "di pantai". */
 export function atPhrase(at: string | undefined): string {
   const id = (at ?? 'home') as LocationId;
-  const name = findLocation(id).name.toLowerCase();
-  return tx(PLACE_WORDS[id]?.[0] ?? `at the ${name}`, `di ${name}`);
+  const name = bothSides(findLocation(id).name);
+  return tx(PLACE_WORDS[id]?.[0] ?? `at the ${name.en.toLowerCase()}`, `di ${name.id.toLowerCase()}`);
 }
 
 /** "the beach", "my place"; "pantai", "rumah gue". */
 export function placePhrase(at: string | undefined): string {
   const id = (at ?? 'home') as LocationId;
-  const name = findLocation(id).name.toLowerCase();
-  return tx(PLACE_WORDS[id]?.[1] ?? `the ${name}`, id === 'home' ? 'rumah aku' : name);
+  const name = bothSides(findLocation(id).name);
+  return tx(PLACE_WORDS[id]?.[1] ?? `the ${name.en.toLowerCase()}`, id === 'home' ? 'rumah aku' : name.id.toLowerCase());
 }
 
 const TONE_INDEX: Record<ToneId, number> = { wholesome: 0, neutral: 1, spicy: 2 };
