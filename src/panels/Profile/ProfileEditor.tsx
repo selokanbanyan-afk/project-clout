@@ -62,7 +62,7 @@ export function ProfileEditor({ onDone }: ProfileEditorProps) {
         <div className="row" style={{ gap: 'var(--space-4)' }}>
           <Avatar avatar={avatar} size={96} />
           <p className="muted small" style={{ flex: 1 }}>
-            {tx('This changes your picture, not your character. New hair or outfit? Pick My character again to update it.', 'Ini mengubah fotonya, bukan karaktermu. Rambut atau outfit baru? Pilih Karakterku lagi untuk memperbaruinya.')}
+            {tx('This only changes your picture. After new hair or a new outfit, pick My character again.', 'Ini cuma mengubah fotomu. Setelah ganti rambut atau outfit, pilih Karakterku lagi.')}
           </p>
         </div>
 

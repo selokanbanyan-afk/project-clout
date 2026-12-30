@@ -75,7 +75,7 @@ export function buyEquipment(line: EquipmentLineId): void {
     if (!next) return state;
     const paid = pay(state, storePrice(state, 'equipment', next.price));
     if (!paid) return withToast(state, tx('Not enough money.', 'Uangnya belum cukup.'));
-    return withToast(bumpStat({ ...paid, owned: { ...paid.owned, equipment: { ...paid.owned.equipment, [line]: current + 1 } } }, 'gear'), tx('Your new gear is set up in the Studio.', 'Alat barumu sudah terpasang di Studio.'));
+    return withToast(bumpStat({ ...paid, owned: { ...paid.owned, equipment: { ...paid.owned.equipment, [line]: current + 1 } } }, 'gear'), tx('Your new equipment is set up in the Studio.', 'Peralatan barumu sudah terpasang di Studio.'));
   });
 }
 
@@ -106,7 +106,7 @@ export function buyBox(tierId: string): void {
     const paid = pay(state, tier.price);
     if (!paid) return withToast(state, tx('Not enough money.', 'Uangnya belum cukup.'));
     const boxes = { ...paid.van.boxes, [tierId]: (paid.van.boxes[tierId] ?? 0) + 1 };
-    return withToast({ ...paid, van: { ...paid.van, boxes } }, tx(`${tier.name} box in storage. Open it, or film it.`, `Kotak ${tier.name} disimpan. Buka, atau rekam.`));
+    return withToast({ ...paid, van: { ...paid.van, boxes } }, tx(`${tier.name} box in storage. Open it, or film it.`, `Kotak ${tier.name} ada di gudang. Buka, atau rekam.`));
   });
 }
 
@@ -118,8 +118,8 @@ export function buyVanSpecialState(state: GameState, id: string): GameState {
   if (special.gives === 'clothing' && state.wardrobe.owned.includes(id)) return withToast(state, tx(`You already own the ${special.name.toLowerCase()}.`, `Kamu sudah punya ${special.name.toLowerCase()}.`));
   const paid = pay(state, special.price);
   if (!paid) return withToast(state, tx('Not enough money.', 'Uangnya belum cukup.'));
-  if (special.gives === 'clothing') return withToast({ ...paid, wardrobe: { ...paid.wardrobe, owned: [...paid.wardrobe.owned, id] } }, tx(`${special.name} is in your wardrobe. Yang waves goodbye while Yin counts the money.`, `${special.name} masuk ke lemarimu. Si Yang melambai, si Yin menghitung uangnya.`));
-  return withToast({ ...paid, owned: { ...paid.owned, storage: [...paid.owned.storage, id] } }, tx(`${special.name} is in storage. Yang waves goodbye while Yin counts the money.`, `${special.name} ada di gudang. Si Yang melambai, si Yin menghitung uangnya.`));
+  if (special.gives === 'clothing') return withToast({ ...paid, wardrobe: { ...paid.wardrobe, owned: [...paid.wardrobe.owned, id] } }, tx(`${special.name} is in your wardrobe. Open Style to wear it.`, `${special.name} masuk ke lemarimu. Buka Gaya untuk memakainya.`));
+  return withToast({ ...paid, owned: { ...paid.owned, storage: [...paid.owned.storage, id] } }, tx(`${special.name} is in storage. Open Home in the Studio to place it.`, `${special.name} ada di gudang. Buka Rumah di Studio untuk memasangnya.`));
 }
 
 export function buyVanSpecial(id: string): void {

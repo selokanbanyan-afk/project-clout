@@ -101,9 +101,9 @@ export function TeamPanel({ request }: PanelProps) {
                   <PersonCard key={c.id} person={c} onOpen={() => setDetail(c)} />
                 ))}
                 {hired.length === 0 && (
-                  <button type="button" className="recruit-slot" onClick={() => setRecruiting(role)} aria-label={tx(`Recruit a ${role.toLowerCase()}`, `Rekrut ${term(role).toLowerCase()}`)}>
+                  <button type="button" className="recruit-slot" onClick={() => setRecruiting(role)} aria-label={tx(`Hire a ${role.toLowerCase()}`, `Rekrut ${term(role).toLowerCase()}`)}>
                     <span className="team-face"><Portrait size={56} label={tx('Open position', 'Posisi kosong')} /></span>
-                    <span className="small"><strong>{tx('+ Recruit', '+ Rekrut')}</strong></span>
+                    <span className="small"><strong>{tx('+ Hire', '+ Rekrut')}</strong></span>
                   </button>
                 )}
               </div>

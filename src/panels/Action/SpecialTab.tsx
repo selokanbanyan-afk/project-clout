@@ -118,7 +118,7 @@ export function SpecialTab({ onCommitted }: { onCommitted: () => void }) {
               const leaving = formatCompact(Math.round(state.player.fans * cost.fansLeave));
               askConfirm({
                 title: tx(`Rebrand to ${to}?`, `Rebrand ke ${to}?`),
-                body: <>{tx(`You leave ${from} behind. About`, `Kamu meninggalkan ${from}. Sekitar`)} <b>{leaving} fans</b> {tx(`will leave, and you grow more slowly for ${cost.rebuildDays} days. It takes ${s.slots === 4 ? 'the whole day' : `${s.slots} slots`}.`, `akan pergi, dan pertumbuhanmu melambat selama ${cost.rebuildDays} hari. Prosesnya memakan ${s.slots === 4 ? 'waktu seharian' : `${s.slots} slot`}.`)}</>,
+                body: <>{tx(`You leave ${from}. About`, `Kamu meninggalkan ${from}. Sekitar`)} <b>{leaving} fans</b> {tx(`will leave, and you grow more slowly for ${cost.rebuildDays} days. It takes ${s.slots === 4 ? 'the whole day' : `${s.slots} slots`}.`, `akan pergi, dan pertumbuhanmu melambat selama ${cost.rebuildDays} hari. Prosesnya memakan ${s.slots === 4 ? 'waktu seharian' : `${s.slots} slot`}.`)}</>,
                 confirm: tx(`Rebrand to ${to}`, `Rebrand ke ${to}`),
                 keep: tx(`Stay in ${from}`, `Tetap di ${from}`),
                 onConfirm: go,
@@ -128,7 +128,7 @@ export function SpecialTab({ onCommitted }: { onCommitted: () => void }) {
           />
         </div>
       ))}
-      {open.length === 0 && !canSign && !running && <p className="small muted">{tx('Nothing here right now. Certain events unlock these.', 'Belum ada yang terbuka. Event tertentu akan membukanya.')}</p>}
+      {open.length === 0 && !canSign && !running && <p className="small muted">{tx('Nothing here right now. Some events open these.', 'Belum ada yang terbuka. Event tertentu akan membukanya.')}</p>}
 
       <ul className="special-list">
         {locked.map((s) => (

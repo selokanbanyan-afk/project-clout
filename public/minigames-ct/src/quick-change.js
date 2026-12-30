@@ -21,8 +21,8 @@
 
   MG.quickChange = {
     id: 'change', name: TX('Quick Change', 'Ganti Cepat'),
-    how: TX('Count the beat and press Cut right at the peak of the move: the clap, the top of the jump, the half-turn or the hand on the lens. One outfit becomes the next.', 'Ikuti ketukan dan tekan Potong tepat di puncak gerakan: tepuk tangan, titik tertinggi lompatan, setengah putaran, atau tangan di lensa. Outfit akan langsung berganti.'),
-    tips: [TX('Cut on the beat with the gold light. Listen for the drum.', 'Potong di ketukan berlampu emas. Dengarkan drumnya.'), TX('It gets faster, and the last cut counts double.', 'Makin lama makin cepat, dan potongan terakhir bernilai dobel.'), TX('If you cut early or late, everyone can see the edit.', 'Jika terlalu cepat atau terlambat, semua orang bisa melihat editannya.')],
+    how: TX('Press Cut at the peak of each move to change outfits, like when the hands clap or at the top of a jump.', 'Tekan Potong tepat di puncak gerakan untuk ganti outfit, misalnya saat tepuk tangan atau di titik tertinggi lompatan.'),
+    tips: [TX('Cut when the gold light is on. Listen for the drum.', 'Potong saat lampu emas menyala. Dengarkan drumnya.'), TX('It gets faster, and the last cut counts double.', 'Makin lama makin cepat, dan potongan terakhir bernilai dobel.'), TX('If you cut too early or late, everyone can see it.', 'Jika terlalu cepat atau terlambat, editannya kelihatan.')],
     mount(host, o = {}) {
       const a = clamp(o.level ?? 0, 0, 1), me = o.character || CT.characters.remi, life = C.life(), S = CT.styles.neon, N = 5;
       const looks = (o.outfits && o.outfits.length > 1 ? o.outfits : [me, ...shuffle(Object.values(C.cast)).map(p => dressAs(me, p.look))]).slice(0, N + 1);

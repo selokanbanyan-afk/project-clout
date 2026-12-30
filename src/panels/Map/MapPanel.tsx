@@ -61,7 +61,7 @@ const DESTINATIONS: Destination[] = [
   { id: 'equipment', name: tx('Equipment store', 'Toko peralatan'), short: tx('Equipment store', 'Toko peralatan'), sells: tx('Camera, lighting, audio, editing', 'Kamera, lampu, audio, editing'), town: 'electronics-store', icon: 'equipment', chip: tx('Equipment', 'Peralatan') },
   { id: 'van', name: tx('Yin and Yang Van', 'Van Yin dan Yang'), short: tx('Yin and Yang Van', 'Van Yin dan Yang'), sells: tx('Mystery boxes, Van Specials', 'Kotak misteri, Spesial Van'), town: 'van', icon: 'box', chip: 'Van' },
   { id: 'clothing', name: tx('Clothing store', 'Toko baju'), short: tx('Clothing store', 'Toko baju'), sells: tx('Basic, Trendy, Designer, Couture', 'Basic, Trendy, Designer, Couture'), town: 'boutique', icon: 'style', chip: tx('Clothes', 'Baju') },
-  { id: 'realestate', name: tx('Real-Estate Office', 'Kantor properti'), short: tx('Real-Estate Office', 'Kantor properti'), sells: tx('Homes: move up, or down', 'Rumah: naik kelas, atau turun'), town: 'real-estate-office', icon: 'home', chip: tx('Homes', 'Rumah') },
+  { id: 'realestate', name: tx('Real-Estate Office', 'Kantor properti'), short: tx('Real-Estate Office', 'Kantor properti'), sells: tx('Homes: bigger or smaller', 'Rumah: lebih besar atau kecil'), town: 'real-estate-office', icon: 'home', chip: tx('Homes', 'Rumah') },
 ];
 
 export const STORE_NAMES: Record<StoreId, string> = Object.fromEntries(DESTINATIONS.map((d) => [d.id, d.name])) as Record<StoreId, string>;

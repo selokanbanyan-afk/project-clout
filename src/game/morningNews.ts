@@ -47,7 +47,7 @@ export function morningNews(evening: GameState, morning: GameState): NewsItem[] 
 
   // ADR-090: the post left running overnight.
   const cooked = morning.flaunt.cooked;
-  if (cooked?.day === day) list.push({ id: 'cooked', kind: 'cooked', post: cooked.post, tone: cooked.fans < 0 ? 'bad' : 'good', cap: `${{ cold: tx('Went cold', 'Mendingin'), warm: tx('Kept warm', 'Tetap hangat'), boiled: tx('Boiled over', 'Meluap') }[cooked.result]} · ${formatChange(cooked.fans)} fans`, title: cooked.line });
+  if (cooked?.day === day) list.push({ id: 'cooked', kind: 'cooked', post: cooked.post, tone: cooked.fans < 0 ? 'bad' : 'good', cap: `${{ cold: tx('Did badly', 'Hasilnya buruk'), warm: tx('Did okay', 'Hasilnya lumayan'), boiled: tx('Did great', 'Hasilnya bagus sekali') }[cooked.result]} · ${formatChange(cooked.fans)} fans`, title: cooked.line });
 
   // Then a new trend: it is rare, and it can change the day's plan.
   if (morning.trend.tag && morning.trend.dayOfTrend === 1) list.push({ id: `trend-${morning.trend.tag}`, kind: 'trend', cap: tx('New trend', 'Tren baru'), title: `#${morning.trend.tag}` });

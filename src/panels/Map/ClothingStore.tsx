@@ -97,7 +97,7 @@ export function ClothingStore({ onBack }: { onBack: () => void }) {
       </ShopHeader>
       <div className="cs-main">
         <div className="cs-win cs-left" data-tut="store.look">
-          <ShopScene place={STORE_SCENE.clothing} label={tryOn ? tx('You, trying this on in the boutique', 'Kamu sedang mencoba baju ini di butik') : tx('You in the boutique', 'Kamu di butik')} pose={TRY_ON.pose} offset={TRY_ON.offset} wardrobe={worn}>
+          <ShopScene place={STORE_SCENE.clothing} label={tryOn ? tx('You, trying this on in the boutique', 'Kamu sedang mencoba baju ini di toko baju') : tx('You in the clothing store', 'Kamu di toko baju')} pose={TRY_ON.pose} offset={TRY_ON.offset} wardrobe={worn}>
             <div className="cs-over" style={{ left: 12, top: 12 }}><Glass icon="star">{tryOn ? tx('Trying on', 'Sedang dicoba') : tx('Your outfit', 'Bajumu')}</Glass></div>
           </ShopScene>
           <div className="cs-body">

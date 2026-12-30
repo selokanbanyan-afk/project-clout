@@ -21,22 +21,22 @@ const hair = (id: string, color: string, color2 = color, fx: CharacterLook['hair
 
 export const TIER_STARS: Record<TierName, TierStar> = {
   Nobody: {
-    id: 'star_pip', name: 'Pip', handle: '@pip.posts.daily', followers: 940, known: tx('Posts lunch every day and has never missed one', 'Memposting makan siangnya tiap hari dan belum pernah absen'),
+    id: 'star_pip', name: 'Pip', handle: '@pip.posts.daily', followers: 940, known: tx('Posts a photo of lunch every day', 'Memposting foto makan siang tiap hari'),
     look: { body: 'neutral', build: 'slim', skin: 'tone5', face: face({ shape: 'round', eyes: 'doe' }), hair: hair('curls', 'copper') },
     wear: ['striped-tee', 'jeans', 'canvas-shoes'],
   },
   Micro: {
-    id: 'star_dita', name: 'Dita', handle: '@dita.does.it', followers: 9_300, known: tx('Known all over town for her café reviews', 'Dikenal di seluruh kota karena ulasan kafenya'),
+    id: 'star_dita', name: 'Dita', handle: '@dita.does.it', followers: 9_300, known: tx('Known all over town for her café reviews', 'Terkenal di seluruh kota karena ulasan kafenya'),
     look: { body: 'feminine', build: 'curvy', skin: 'tone8', face: face({ shape: 'heart', iris: 'dark', lipColor: 'coral' }), hair: hair('buns', 'black') },
     wear: ['k-sweater-oversized-oat', 'k-skirt-pleated-tennis-lilac', 'k-sneakers-white-coral', 'k-glasses-round-thick'],
   },
   Rising: {
-    id: 'star_blaze', name: 'Blaze', handle: '@blaze.all.day', followers: 92_000, known: tx('Got famous with one dance and still does that dance', 'Terkenal karena satu tarian, dan masih menarikannya sampai sekarang'),
+    id: 'star_blaze', name: 'Blaze', handle: '@blaze.all.day', followers: 92_000, known: tx('Got famous with one dance', 'Terkenal karena satu tarian'),
     look: { body: 'masculine', build: 'slim', skin: 'tone10', face: face({ shape: 'square', eyes: 'almond', iris: 'dark', brows: 'bold' }), hair: hair('two_block', 'cherry') },
     wear: ['k-jacket-oversized-windbreaker', 'k-tee-oversized-star', 'k-pants-parachute-khaki', 'k-sneakers-chunky-black'],
   },
   Influencer: {
-    id: 'star_sera', name: 'Sera', handle: '@sera.approved', followers: 910_000, known: tx('If she wears it, it sells out the same day', 'Apa pun yang dia pakai habis terjual hari itu juga'),
+    id: 'star_sera', name: 'Sera', handle: '@sera.approved', followers: 910_000, known: tx('Everything she wears sells out the same day', 'Apa pun yang dia pakai habis terjual hari itu juga'),
     look: { body: 'feminine', build: 'slim', skin: 'tone3', face: face({ eyes: 'cat', iris: 'hazel', brows: 'arched', lipColor: 'wine', liner: 'wing' }), hair: hair('hime', 'plum') },
     wear: ['k-blazer-check-grey', 'k-top-turtleneck-black', 'k-trousers-wide-pinstripe', 'k-loafers-chunky-black', 'k-earrings-pearl-drop'],
   },
@@ -45,7 +45,7 @@ export const TIER_STARS: Record<TierName, TierStar> = {
     look: { body: 'masculine', build: 'broad', skin: 'tone7', face: face({ shape: 'square', iris: 'amber', brows: 'thick', beard: 'stubble' }), hair: hair('quiff', 'platinum') },
     wear: ['k-jacket-fur-white', 'k-tee-oversized-star', 'k-slacks-grey', 'k-loafers-brown', 'van-gold-chain', 'k-sunglasses-tiny-oval'],
   },
-  Icon: { ...ROYALE, followers: 30_000_000, known: tx('The most famous person online, and the owner of the yacht', 'Orang paling terkenal di internet, sekaligus pemilik yacht itu') },
+  Icon: { ...ROYALE, followers: 30_000_000, known: tx('The most famous person online, and the owner of the yacht', 'Orang paling terkenal di internet, dan pemilik yacht itu') },
 };
 
 export const TIER_STAR_LIST: TierStar[] = Object.values(TIER_STARS);

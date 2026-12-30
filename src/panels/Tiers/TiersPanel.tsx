@@ -32,7 +32,7 @@ export function TiersPanel(_: PanelProps) {
   useEffect(() => { here.current?.scrollIntoView({ block: 'center' }); }, []);
   return (
     <div className="stack" style={{ gap: 'var(--space-3)' }}>
-      <p className="small" style={{ margin: 0 }}>{tx('Reach the next number of followers to move up. Every tier opens new things, and has one account bigger than all the others.', 'Capai jumlah followers berikutnya untuk naik. Tiap tier membuka hal baru, dan punya satu akun yang paling besar.')}</p>
+      <p className="small" style={{ margin: 0 }}>{tx('Get more followers to move up. Each tier opens new things and has one biggest account.', 'Tambah followers untuk naik tier. Tiap tier membuka hal baru dan punya satu akun terbesar.')}</p>
       <ol className="ladder">
         {FOLLOWER_TIERS.map((t, i) => ({ t, i })).reverse().map(({ t, i }) => {
           const next = FOLLOWER_TIERS[i + 1];

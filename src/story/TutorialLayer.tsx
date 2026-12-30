@@ -90,7 +90,7 @@ export const isStill = () => document.documentElement.dataset.motion === 'off';
 
 const askSkip = () => askConfirm({
   title: tx('Skip the tutorial?', 'Lewati tutorialnya?'),
-  body: tx('No more pop-ups or pointers. New parts of the game still open one at a time. If you know the game already, you can open everything in Menu › Guide.', 'Pop-up dan penunjuk tidak akan muncul lagi. Bagian baru game tetap terbuka satu per satu. Kalau sudah kenal game-nya, buka semuanya lewat Menu › Panduan.'),
+  body: tx('No more pop-ups or pointers. New parts still open one at a time. To open everything now, go to Menu › Guide.', 'Tidak ada pop-up dan penunjuk lagi. Bagian baru tetap terbuka satu per satu. Untuk membuka semuanya sekarang, ke Menu › Panduan.'),
   confirm: tx('Skip tutorial', 'Lewati tutorial'), keep: tx('Keep going', 'Lanjutkan'),
   onConfirm: () => setTutorialTips(false),
 });
@@ -245,7 +245,7 @@ function TalkCard({ state, stepId, after }: { state: GameState; stepId: Tutorial
   });
 
   return (
-    <section ref={next as RefObject<HTMLElement>} tabIndex={-1} className="tl-card" style={cardPlace()} aria-live="polite" aria-label={`${brian.name} ${tx('says', 'berkata')}`}
+    <section ref={next as RefObject<HTMLElement>} tabIndex={-1} className="tl-card" style={cardPlace()} aria-live="polite" aria-label={`${brian.name} ${tx('says', 'bilang')}`}
       onClick={(e) => { if (!(e.target as HTMLElement).closest('button')) advance(); }}>
       <div className="tl-card__face"><PersonFace id={brian.id} expression={line.face ?? 'smile'} scale={3} /></div>
       <header className="tl-card__head">

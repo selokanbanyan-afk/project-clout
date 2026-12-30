@@ -40,7 +40,7 @@ function Cost({ choice }: { choice: EventChoice }) {
 
 type Props = { eventId: string; chosen: number | null; result?: EventResult; onOpen: (r: PanelRequest | null) => void };
 
-const VARIANT_LABEL: Record<EventResult['variant'], string> = { good: tx('It went well', 'Berjalan lancar'), bad: tx('It went badly', 'Berantakan'), unique: tx('Nobody saw that coming', 'Di luar dugaan') };
+const VARIANT_LABEL: Record<EventResult['variant'], string> = { good: tx('It went well', 'Berjalan lancar'), bad: tx('It went badly', 'Hasilnya buruk'), unique: tx('A surprise!', 'Kejutan!') };
 
 export function EventCard({ eventId, chosen, result, onOpen }: Props) {
   const state = useGameState();

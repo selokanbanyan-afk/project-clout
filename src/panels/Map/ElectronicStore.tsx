@@ -121,7 +121,7 @@ export function ElectronicStore({ onBack }: { onBack: () => void }) {
             ))}
             <div className="cs-rule" />
             <div className="cs-row cs-gearrow">
-              <div className="cs-lh"><h3>{tx('Studio sets', 'Set studio')}</h3><span className="cs-mu">{tx('Be somewhere else', 'Pura-pura di tempat lain')}</span></div>
+              <div className="cs-lh"><h3>{tx('Studio sets', 'Set studio')}</h3><span className="cs-mu">{tx('More filming places', 'Tempat rekaman tambahan')}</span></div>
               {STUDIO_SETS.map((s) => {
                 const sel = 'set' in pick && pick.set === s.id;
                 return (

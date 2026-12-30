@@ -104,7 +104,7 @@ function Mine({ view, onView, onOpenPost, onOpenList, onEdit, onMake }: ProfileP
   return (
     <>
       <Head pic={<span className="pic pic--lg pic--avatar"><Avatar avatar={player.avatar} size="fill" /></span>} handle={player.handle} line={`${term(getTier(player))} · ${term(player.niche)} · ${getArchetype(player)}`} counts={myCounts(state)} onOpenList={(f) => onOpenList(ME, f)} end={<Act onClick={onEdit}>{tx('Edit', 'Edit')}</Act>} />
-      <Switch label={tx('Show', 'Tampilkan')} value={view === 'insights' ? 'insights' : 'posts'} onChange={onView} options={[{ key: 'posts', label: tx('Posts', 'Post') }, { key: 'insights', label: tx('Insights', 'Statistik') }]} />
+      <Switch label={tx('Show', 'Tampilkan')} value={view === 'insights' ? 'insights' : 'posts'} onChange={onView} options={[{ key: 'posts', label: tx('Posts', 'Post') }, { key: 'insights', label: tx('Stats', 'Statistik') }]} />
       {view === 'insights' ? <div className="fz-insights"><Stats /></div> : posts.length ? (
         <div className="fz-grid">
           {[...pinned, ...posts.filter((x) => !pinned.includes(x))].map((x) => (
@@ -178,7 +178,7 @@ function Bond({ id }: { id: string }) {
           <Row pic={<Badge icon="close" />} title={tx('Break up', 'Putus')} sub={tx('Your bond drops', 'Kedekatan turun')} end={<Act onClick={() => askConfirm({ title: tx('Break up?', 'Yakin putus?'), body: tx('Your bond drops, and they will message you about it.', 'Kedekatan turun, dan dia akan mengirimimu pesan soal ini.'), confirm: tx('Break up', 'Putus'), keep: tx('Stay together', 'Tetap bersama'), onConfirm: breakUp })}>{tx('Break up', 'Putus')}</Act>} />
         </div>
       ) : rom.sparks[id] !== undefined && (
-        <div className="fz-list"><Row pic={<Badge icon="heart" />} title={tx('Ask to be official', 'Ajak jadian')} sub={official.allowed ? ODDS_WORDS[oddsOf(official.decline)] : official.why} end={official.allowed ? <Act kind="main" onClick={() => askOfficial(id)}>{tx('Ask', 'Ajak')}</Act> : <span className="fz-state">{tx('Not yet', 'Belum')}</span>} /></div>
+        <div className="fz-list"><Row pic={<Badge icon="heart" />} title={tx('Ask to be a couple', 'Ajak jadian')} sub={official.allowed ? ODDS_WORDS[oddsOf(official.decline)] : official.why} end={official.allowed ? <Act kind="main" onClick={() => askOfficial(id)}>{tx('Ask', 'Ajak')}</Act> : <span className="fz-state">{tx('Not yet', 'Belum')}</span>} /></div>
       )}
       {who && (
         <section className="fz-block fz-who"><h3><Icon name={who.icon} size={20} />{term(who.id)}</h3><p>{who.line}</p>

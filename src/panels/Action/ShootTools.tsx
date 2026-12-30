@@ -108,7 +108,7 @@ export function TrendMeter({ state, match, contentId }: { state: GameState; matc
     <div data-tut="composer.trend" className={`trend-meter ${pct >= 100 ? 'is-full' : ''}`} title={`${tx('Trend match', 'Cocok tren')}: ${parts.map(([n, w, on]) => `${on ? '✓' : '✗'} ${n} ${Math.round(w * 100)}%`).join(' · ')}\n${tx(`Day ${state.trend.dayOfTrend} of the trend.`, `Hari ke-${state.trend.dayOfTrend} tren ini.`)}`}>
       <Icon name="trend" size={16} />
       <strong>#{match.tag}</strong>
-      {others.length > 0 && <span className="trend-meter__more small" title={`${tx('Your manager also knows', 'Manajermu juga tahu')}: ${others.map((t) => `#${t.tag}`).join(', ')}. ${tx('A post rides the one it fits best.', 'Post memakai tren yang paling cocok.')}`}>{others.map((t) => `#${t.tag}`).join(' ')}</span>}
+      {others.length > 0 && <span className="trend-meter__more small" title={`${tx('Your manager also knows', 'Manajermu juga tahu')}: ${others.map((t) => `#${t.tag}`).join(', ')}. ${tx('A post uses the one it fits best.', 'Post memakai tren yang paling cocok.')}`}>{others.map((t) => `#${t.tag}`).join(' ')}</span>}
       {match.content ? (
         <>
           <span className="trend-meter__bar" role="meter" aria-label={tx('Trend match', 'Cocok tren')} aria-valuemin={0} aria-valuemax={100} aria-valuenow={pct}>

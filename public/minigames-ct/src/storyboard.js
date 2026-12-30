@@ -13,8 +13,8 @@
 
   K.game('storyboard', {
     id: 'story', name: TX('Storyboard', 'Storyboard'), time: 36, cap: TX('Brand deal', 'Brand deal'),
-    how: TX('The pictures for the brand’s ad got mixed up. Tap them in the order the story happens, then watch your ad.', 'Gambar iklan dari brand ini teracak. Ketuk sesuai urutan cerita, lalu tonton iklanmu.'),
-    tips: [TX('Find the start first: who has a problem?', 'Cari awalnya dulu: siapa yang punya masalah?'), TX('Tapped the wrong one? Tap it again to take it back.', 'Salah ketuk? Ketuk lagi untuk membatalkan.'), TX('Leave out any picture with a different product.', 'Jangan pakai gambar dengan produk lain.'), TX('One of the three ads runs backward. Start with how it ends.', 'Satu dari tiga iklan ceritanya mundur. Mulai dari akhirnya.')]
+    how: TX('Tap the pictures in the order the story happens, then watch your ad.', 'Ketuk gambar sesuai urutan cerita, lalu tonton iklanmu.'),
+    tips: [TX('Find the start first: who has a problem?', 'Cari awalnya dulu: siapa yang punya masalah?'), TX('Tapped the wrong one? Tap it again to take it back.', 'Salah ketuk? Ketuk lagi untuk membatalkan.'), TX('Leave out any picture with a different product.', 'Jangan pakai gambar dengan produk lain.'), TX('One ad runs backward, so start with the ending.', 'Satu iklan ceritanya mundur, jadi mulai dari akhirnya.')]
   }, s => {
     const id = s.o.brand && BRAND[s.o.brand.id] ? s.o.brand.id : any(Object.keys(BRAND)), [shape, hue, own, brandName] = BRAND[id], pal = s.cast[0].look, pals = s.cast.map(c => c.look), rival = (() => { const [a, b] = any(Object.entries(BRAND).filter(([k, v]) => v[0] !== shape)).slice(1)[0]; return [a, b]; })();
     let item = [shape, hue], g = s.g; s.now = s.now || .7; // the small pictures are drawn before the clock starts
@@ -33,14 +33,14 @@
       thirst: [
         [TX('A hot day', 'Hari yang panas'), () => { set('hot'); rays(188, 50, '#fff1a6'); sun(188, 50, 16); me('neck', 'sad', 136); for (const [x, i] of [[112, 0], [160, .5], [118, .8]]) drop(x, 58 + (s.now * 22 + i * 40) % 34); }],
         [TX('A cold can', 'Sekaleng minuman dingin'), () => { set('cool'); me('hold', 'smile'); thing(HX, HY + bob()); for (const [x, y] of [[156, 72], [196, 84], [194, 118]]) spark(x, y); }, 1],
-        [TX('It opens with a hiss', 'Kalengnya dibuka, cess'), () => { set('cool'); me('hold', 'shocked'); thing(); for (let i = 0; i < 14; i++) { const k = (s.now * 1.4 + i / 14) % 1, x = HX + Math.sin(i * 5) * 22 * k, y = HY - 20 - 38 * k; C.oval(g, x, y, 4 - 2 * k, 4 - 2 * k, i % 3 ? '#fffaf0' : K.GOLD); } }, 1],
+        [TX('Opening the can', 'Kalengnya dibuka'), () => { set('cool'); me('hold', 'shocked'); thing(); for (let i = 0; i < 14; i++) { const k = (s.now * 1.4 + i / 14) % 1, x = HX + Math.sin(i * 5) * 22 * k, y = HY - 20 - 38 * k; C.oval(g, x, y, 4 - 2 * k, 4 - 2 * k, i % 3 ? '#fffaf0' : K.GOLD); } }, 1],
         [TX('Drinking it', 'Diminum'), () => { set('cool'); me('think', 'asleep'); thing(172, 66 + bob(8, 1), -1.05); for (let i = 0; i < 3; i++) C.oval(g, 116 - i * 7, 78 - ((s.now * 18 + i * 9) % 30), 3, 3, '#fff'); }, 1],
         [TX('So refreshing', 'Segar sekali'), () => { set('pop'); rays(CX, 80, '#fff1a6', .5); me('cheer', 'hyped', CX, s.me); thing(CX - 1, 108, 0); for (const [x, y] of [[98, 52], [190, 62], [102, 104], [188, 108]]) spark(x, y + bob(5), K.GOLD, 4); }, 1]
       ],
       tired: [
-        [TX('Worn out at night', 'Kelelahan di malam hari'), () => { set('night'); moon(184, 54); me('neck', 'asleep', 136); zed(166, 72 + bob(2)); zed(178, 88 + bob(2, 1), 1); }],
+        [TX('Tired at night', 'Lelah di malam hari'), () => { set('night'); moon(184, 54); me('neck', 'asleep', 136); zed(166, 72 + bob(2)); zed(178, 88 + bob(2, 1), 1); }],
         [TX('An energy drink', 'Sekaleng minuman energi'), () => { set('night'); me('hold', 'smile'); thing(HX, HY + bob()); for (const [x, y] of [[156, 72], [196, 82]]) spark(x, y, K.GOLD); }, 1],
-        [TX('It opens with a bang', 'Dibuka, meledak'), () => { set('night'); rays(HX, HY - 20, '#8d69d2', .5); me('hold', 'shocked'); thing(HX, HY + 6); bolt(HX - 12, 66 + bob(12, 1)); bolt(HX + 12, 60 + bob(11, 1)); }, 1],
+        [TX('Opening the can', 'Kalengnya dibuka'), () => { set('night'); rays(HX, HY - 20, '#8d69d2', .5); me('hold', 'shocked'); thing(HX, HY + 6); bolt(HX - 12, 66 + bob(12, 1)); bolt(HX + 12, 60 + bob(11, 1)); }, 1],
         [TX('Drinking it', 'Diminum'), () => { set('night'); me('think', 'asleep'); thing(172, 66 + bob(8, 1), -1.05); bolt(104, 84 + bob(9, 1)); }, 1],
         [TX('Full of energy', 'Penuh tenaga'), () => { set('pop'); rays(CX, 80, '#fff1a6', .6); me('flex', 'hyped'); thing(CX - 1, 108); bolt(100, 58 + bob(12, 1)); bolt(188, 58 + bob(11, 1)); }, 1]
       ],
@@ -55,8 +55,8 @@
         [TX('Something smells', 'Ada yang bau'), () => { sky('#9db06a', '#b0c07a', '#c4d090', '#7d8a52', '#dbe6a8'); me('crossed', 'pout'); g.fillStyle = '#5d7a2a'; for (const x of [104, 118, 170, 184]) for (let y = 44; y < 100; y++) R(g, '#5d7a2a', x + Math.round(Math.sin(y * .22 + s.now * 5) * 3), y, 3, 1); for (let i = 0; i < 3; i++) { const x = 128 + i * 26 + bob(9 + i, 5), y = 44 + bob(7 + i, 4) + i * 6; R(g, K.INK, x, y, 4, 3); R(g, '#fff', x - 1, y - 2, 2, 2); R(g, '#fff', x + 3, y - 2, 2, 2); } }],
         [TX('A bottle of perfume', 'Sebotol parfum'), () => { set('room'); me('hold', 'smile'); thing(HX, HY + bob()); for (const [x, y] of [[156, 76], [196, 82]]) spark(x, y, '#fff', 3); }, 1],
         [TX('One spray', 'Satu semprotan'), () => { set('room'); me('hold', 'asleep'); thing(HX + 4, HY); for (let i = 0; i < 16; i++) { const k = (s.now * .8 + i / 16) % 1; g.globalAlpha = 1 - k * .7; C.oval(g, HX - 8 - k * 62, HY - 24 - Math.sin(i * 3) * 22 * k, 3 + 4 * k, 3 + 4 * k, i % 2 ? '#ffc6db' : '#fff'); } g.globalAlpha = 1; }, 1],
-        [TX('Smelling of flowers', 'Wangi bunga'), () => { set('pop'); me('hair_flip', 'smug'); for (const [x, y, c] of [[102, 54, '#fff'], [186, 50, '#ffd858'], [98, 92, '#ffd858'], [170, 74, '#fff']]) { const Y = y + bob(3); for (const [i, j] of [[0, -4], [4, 0], [0, 4], [-4, 0]]) C.oval(g, x + i, Y + j, 4, 4, c); C.oval(g, x, Y, 2, 2, '#e0447a'); } thing(184, 104); }, 1],
-        [TX('Everyone falls in love', 'Semua jatuh cinta'), () => { set('dusk'); me('clap', 'hyped', 112, pal); me('hold', 'smug', 150); thing(HX + 4, HY); heart(118, 48 + bob()); heart(136, 60 + bob(5), 1); heart(188, 58 + bob(4)); }, 1]
+        [TX('Smells like flowers', 'Wangi bunga'), () => { set('pop'); me('hair_flip', 'smug'); for (const [x, y, c] of [[102, 54, '#fff'], [186, 50, '#ffd858'], [98, 92, '#ffd858'], [170, 74, '#fff']]) { const Y = y + bob(3); for (const [i, j] of [[0, -4], [4, 0], [0, 4], [-4, 0]]) C.oval(g, x + i, Y + j, 4, 4, c); C.oval(g, x, Y, 2, 2, '#e0447a'); } thing(184, 104); }, 1],
+        [TX('Everyone loves the smell', 'Semua suka wanginya'), () => { set('dusk'); me('clap', 'hyped', 112, pal); me('hold', 'smug', 150); thing(HX + 4, HY); heart(118, 48 + bob()); heart(136, 60 + bob(5), 1); heart(188, 58 + bob(4)); }, 1]
       ],
       boss: [
         [TX('A boring rainy day', 'Hari hujan yang membosankan'), () => { set('dim'); me('think', 'bored', 126); ART.block(g, 156, 44, 42, 50, ART.STONE); R(g, '#7f8fc0', 161, 49, 32, 40); R(g, '#e6eaf6', 176, 49, 2, 40); for (let i = 0; i < 9; i++) R(g, '#dbe8ff', 163 + i * 3.4, 50 + (s.now * 60 + i * 17) % 34, 1, 5); }],
@@ -70,13 +70,13 @@
         [TX('Opening it', 'Dibuka'), () => { set('room'); rays(HX - 14, HY - 12, '#fff1a6', .7); me('hold', 'shocked'); box(HX - 14, HY + 4, true); for (const [x, y] of [[150, 60], [170, 50], [190, 62]]) spark(x, y + bob(6), K.GOLD, 3); }],
         [TX('The product comes out', 'Produknya keluar'), () => { set('room'); me('hold', 'hyped'); thing(HX - 14, HY - 28 + bob(4, 3)); box(HX - 14, HY + 10, true); }, 1],
         [TX('A selfie with it', 'Selfie bersama produknya'), () => { set('day'); me('selfie', 'wink', 134); thing(112, 104); const f = Math.sin(s.now * 5) > .3; if (f) { g.globalAlpha = .8; spark(180, 64, '#fff', 12); g.globalAlpha = 1; } }, 1],
-        [TX('The likes pour in', 'Like berdatangan'), () => { set('pop'); me('heart_hands', 'hyped'); for (let i = 0; i < 7; i++) heart(96 + i * 16 + (i % 2) * 3, 116 - (s.now * 26 + i * 23) % 76, 1 + i % 2); thing(CX - 1, 108); }, 1]
+        [TX('Lots of likes', 'Banyak like'), () => { set('pop'); me('heart_hands', 'hyped'); for (let i = 0; i < 7; i++) heart(96 + i * 16 + (i % 2) * 3, 116 - (s.now * 26 + i * 23) % 76, 1 + i % 2); thing(CX - 1, 108); }, 1]
       ],
       crowd: [
         [TX('You have one', 'Kamu punya satu'), () => { set('day'); me('hold', 'smile'); thing(); }, 1],
         [TX('One friend joins', 'Satu teman ikut'), () => { set('day'); me('point', 'shocked', 110, pals[0]); me('hold', 'smile', 150); thing(HX + 4, HY); }, 1],
         [TX('Then two friends', 'Lalu dua teman'), () => { set('dusk'); me('stand', 'hyped', 102, pals[0]); me('stand', 'happy', 188, pals[1]); me('hold', 'happy', 145); thing(CX, 108); }, 1],
-        [TX('The whole street', 'Lalu satu jalan'), () => { set('pop'); for (const [x, i] of [[92, 2], [196, 3]]) g.drawImage(s.person(pals[i], 'cheer', 'hyped'), x - 64, 6 + bob(9, 2)); for (const [x, i] of [[118, 0], [172, 1]]) g.drawImage(s.person(pals[i], 'cheer', 'hyped'), x - 64, 2 - bob(8, 2)); me('cheer', 'hyped', 145); thing(CX, 108); for (const x of [104, 184]) heart(x, 46 + bob(5)); }, 1]
+        [TX('Then everyone', 'Lalu semua orang'), () => { set('pop'); for (const [x, i] of [[92, 2], [196, 3]]) g.drawImage(s.person(pals[i], 'cheer', 'hyped'), x - 64, 6 + bob(9, 2)); for (const [x, i] of [[118, 0], [172, 1]]) g.drawImage(s.person(pals[i], 'cheer', 'hyped'), x - 64, 2 - bob(8, 2)); me('cheer', 'hyped', 145); thing(CX, 108); for (const x of [104, 184]) heart(x, 46 + bob(5)); }, 1]
       ],
       allday: [
         [TX('Sunrise', 'Matahari terbit'), () => { day(.04, 'dawn'); me('stretch', 'bored', CX); thing(184, 106); }, 1],
@@ -92,7 +92,7 @@
     const row = s.el('div', { className: 'ct-shots' }); s.under.append(row); s.icon(ART.prop(shape, hue)); s.cap(TX('Brand deal · ', 'Brand deal · ') + brandName);
     /** A shot at full size; `other` puts another brand's product in it. */
     const paintShot = (c, to) => { const was = g; if (to) g = to; item = c.fake ? rival : [shape, hue]; c.draw(); g = was; };
-    const need = () => cards.filter(c => !c.fake).length, title = () => s.title(back ? TX('This ad runs backward: the end comes first', 'Iklan ini mundur: akhirnya duluan') : cards.some(c => c.fake) ? TX(`Put the story in order. One isn’t ${brandName}!`, `Urutkan ceritanya. Ada yang bukan ${brandName}!`) : TX('Tap the pictures in story order', 'Ketuk gambar sesuai urutan cerita'));
+    const need = () => cards.filter(c => !c.fake).length, title = () => s.title(back ? TX('This ad runs backward: start with the ending', 'Iklan ini mundur: mulai dari akhirnya') : cards.some(c => c.fake) ? TX(`Put the story in order. One isn’t ${brandName}!`, `Urutkan ceritanya. Ada yang bukan ${brandName}!`) : TX('Tap the pictures in story order', 'Ketuk gambar sesuai urutan cerita'));
     function make() {
       const all = STORY[order[ad]].map(([name, draw, has], i) => ({ name, draw, has, i })), n = Math.min(LEN[ad], all.length), beats = shuffle(all.slice(1, -1)).slice(0, n - 2); // the first and the last beat always stay
       const list = [all[0], ...beats, all[all.length - 1]].sort((a, b) => a.i - b.i); back = ad === BACK; list.forEach((c, i) => { c.at = back ? list.length - 1 - i : i; });
@@ -110,11 +110,11 @@
     cards.length = 0; s.key(['1', '2', '3', '4', '5', '6'], q => tap(+q - 1)); s.tap(() => { if (state === 'pick' && show) show = null; });
     const STEP = .55, right = () => picks.every((c, i) => c && c.at === i);
     function cut() {
-      if (right()) { points += take === 1 ? 1 : take === 2 ? .7 : .45; state = 'wrap'; k = 0; s.run(false); C.sfx('good'); s.burst(144, 110, [K.GOLD, '#fff', '#ff9abf'], 24, 160); s.say(take === 1 ? TX('One take! They love it', 'Sekali take! Mereka suka') : TX('That’s the one', 'Nah, yang ini'), 'great', 1.1); show = null; return; }
+      if (right()) { points += take === 1 ? 1 : take === 2 ? .7 : .45; state = 'wrap'; k = 0; s.run(false); C.sfx('good'); s.burst(144, 110, [K.GOLD, '#fff', '#ff9abf'], 24, 160); s.say(take === 1 ? TX('One take! They love it', 'Sekali take! Mereka suka') : TX('Good take', 'Bagus'), 'great', 1.1); show = null; return; }
       // the right ones stay; the rest go back
       take++; C.sfx('bad'); s.say(TX('Cut! Fix the order', 'Cut! Betulkan urutannya'), 'poor', 1); picks = picks.map((c, i) => { if (c.at === i) { c.lock = true; return c; } return undefined; }); while (picks.length && !picks[picks.length - 1]) picks.pop(); state = 'pick'; s.run(true); show = null; face();
     }
-    const finish = () => { const n = clamp(points / ADS, 0, 1); s.end(ad >= ADS ? n * (.85 + .15 * Math.min(1, s.left / (s.limit * .4))) : n * .85, ad >= ADS ? n > .9 ? TX('They want to sign you again!', 'Mereka ingin mengontrakmu lagi!') : TX('The client is happy', 'Kliennya senang') : TX(`${ad} of ${ADS} ads made`, `${ad} dari ${ADS} iklan jadi`), { ads: ad }); };
+    const finish = () => { const n = clamp(points / ADS, 0, 1); s.end(ad >= ADS ? n * (.85 + .15 * Math.min(1, s.left / (s.limit * .4))) : n * .85, ad >= ADS ? n > .9 ? TX('They want to hire you again!', 'Mereka mau kontrak lagi!') : TX('The client is happy', 'Kliennya senang') : TX(`${ad} of ${ADS} ads made`, `${ad} dari ${ADS} iklan jadi`), { ads: ad }); };
     const setUp = () => { // between pictures: you, the client and the star of the ad
       s.bg(.12); const won = state === 'wrap' || ad >= ADS; s.draw(s.me, won ? 'cheer' : 'think', won ? 'hyped' : 'calm', 74, 200); s.draw(pal, won ? 'clap' : 'crossed', won ? 'happy' : 'smug', 214, 200); g.fillStyle = 'rgba(28,18,52,.28)'; g.beginPath(); g.ellipse(144, 200, 24, 4, 0, 0, 7); g.fill(); g.drawImage(MG.props.stool(), 144 - 17, 200 - 40); item = [shape, hue]; thing(144, 146 + (won ? -Math.abs(bob(8, 6)) : 0)); spark(162, 128, '#fff', Math.floor(s.now * 2) % 3 ? 1 : 3);
       if (!won) { MG.props.bubble(g, 176, 6, 52, 34, 212); for (let i = 0; i < 3; i++) { R(g, i === 0 ? '#ff9d5c' : i === 1 ? '#86c5f3' : '#ff9abf', 182 + i * 14, 13, 11, 18); R(g, '#fff', 185 + i * 14, 18 - (i === 2 ? 2 : 0), 5, 5); R(g, '#454569', 185 + i * 14, 24, 5, 7); } }

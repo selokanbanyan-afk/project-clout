@@ -20,16 +20,16 @@
   });
   K.game('cutAlong', {
     id: 'cut', name: TX('Cut Along', 'Gunting Lurus'), time: 40, wide: true, cap: TX('Thrift flip', 'Rombak baju thrift'),
-    how: TX('Hold to cut and slide up or down to steer. Keep the scissors on the chalk line, through all three pieces.', 'Tahan untuk menggunting, geser ke atas atau bawah untuk mengarahkan. Ikuti garis kapur hingga ketiga potongan selesai.'),
-    tips: [TX('Watch the line ahead, not the scissors.', 'Lihat garis di depan, bukan guntingnya.'), TX('Lost the line? Let go to stop, then line up again.', 'Melenceng? Lepaskan untuk berhenti, lalu luruskan lagi.'), TX('Cut right through a gold button for extra points.', 'Gunting tepat melewati kancing emas untuk mendapat poin tambahan.'), TX('Keyboard: hold Space to cut, up and down to steer.', 'Keyboard: tahan Spasi untuk menggunting, panah atas dan bawah untuk mengarahkan.')]
+    how: TX('Hold to cut, and slide up or down to steer. Stay on the chalk line.', 'Tahan untuk menggunting, geser ke atas atau bawah untuk mengarahkan. Ikuti garis kapurnya.'),
+    tips: [TX('Watch the line ahead, not the scissors.', 'Lihat garis di depan, bukan guntingnya.'), TX('Off the line? Let go to stop, then line up again.', 'Melenceng? Lepaskan untuk berhenti, lalu luruskan lagi.'), TX('Cut through the gold buttons for extra points.', 'Gunting kancing emas untuk mendapat poin tambahan.'), TX('Keyboard: hold Space to cut, up and down to steer.', 'Keyboard: tahan Spasi untuk menggunting, panah atas dan bawah untuk mengarahkan.')]
   }, s => {
     let n = 0, off = 0, y = 108, aim = 108, cutting = false, keys = 0, wait = 0, got = 0, all = 0, last = 'none', good = 0, buttons = 0, snip = 0, angle = 0, off0 = 0, trail = [], cuts = [], pieces = [];
     const phase = PIECES.map(() => rnd(0, 6.28)), P = () => PIECES[n], TOTAL = PIECES.length * LONG;
     const line = x => { let v = 108, k = clamp(x / 70, 0, 1); for (const [h, w] of P().waves) v += k * (h + 3 * s.a) * Math.sin(x / w * 6.283 + phase[n]); return clamp(v, 48, 168); };
-    const begin = () => { off = 0; trail = []; y = aim = 108; cuts = [150, 290, 430, 570].map(x => ({ x: x + rnd(-20, 20) })); s.title(TX(`${P().name}: follow the chalk`, `${P().name}: ikuti kapurnya`)); };
+    const begin = () => { off = 0; trail = []; y = aim = 108; cuts = [150, 290, 430, 570].map(x => ({ x: x + rnd(-20, 20) })); s.title(TX(`${P().name}: follow the chalk line`, `${P().name}: ikuti garis kapur`)); };
     s.drag((x, q) => { cutting = true; aim = q; }, (x, q) => { aim = q; }, () => { cutting = false; });
     s.key(' ', () => { cutting = true; }, () => { cutting = false; }); s.key(['ArrowUp', 'ArrowDown'], k => { keys = k === 'ArrowUp' ? -1 : 1; }, () => { keys = 0; });
-    const quality = () => all ? got / all : 0, finish = () => s.end(clamp(got / TOTAL * 1.02 + buttons * .012, 0, 1), n >= PIECES.length || pieces.length === 3 ? TX('From rags to runway!', 'Dari thrift ke runway!') : TX('Out of time', 'Waktu habis'), { pieces: pieces.length, buttons });
+    const quality = () => all ? got / all : 0, finish = () => s.end(clamp(got / TOTAL * 1.02 + buttons * .012, 0, 1), n >= PIECES.length || pieces.length === 3 ? TX('It looks great!', 'Hasilnya keren!') : TX('Out of time', 'Waktu habis'), { pieces: pieces.length, buttons });
     begin(); s.lcd('0/3');
     return {
       frame(dt) {

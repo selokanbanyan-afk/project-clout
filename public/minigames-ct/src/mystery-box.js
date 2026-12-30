@@ -16,12 +16,12 @@
     peel: [TX('slowwwly', 'pelan pelannn'), TX('the tape sound yesss', 'suara lakbannya enak'), TX('peel it peel it', 'kupas kupas'), TX('i can\'t watch', 'deg-degan gue')],
     lift: [TX('OPEN IT', 'BUKA WOI'), TX('i see light!!', 'ada cahayanya!!'), TX('no way', 'demi apa'), TX('pls be legendary', 'legendaris plis')]
   };
-  const STEPS = [['shake', TX('Shake it', 'Kocok kotaknya'), TX('Tap at the end of each swing', 'Ketuk di ujung tiap ayunan')], ['peel', TX('Peel the tape', 'Kupas lakbannya'), TX('Hold, let go in the gold', 'Tahan, lepas di emas')], ['lift', TX('Lift the lid', 'Angkat tutupnya'), TX('Hold as long as you dare. It creaks before it flies off', 'Tahan selama berani. Lepas jika berderit')]];
+  const STEPS = [['shake', TX('Shake it', 'Kocok kotaknya'), TX('Tap at the end of each swing', 'Ketuk di ujung tiap ayunan')], ['peel', TX('Peel the tape', 'Kupas lakbannya'), TX('Hold, let go in the gold', 'Tahan, lepas di emas')], ['lift', TX('Lift the lid', 'Angkat tutupnya'), TX('Hold, but let go when it creaks', 'Tahan, tapi lepas saat berderit')]];
 
   MG.mysteryBox = {
     id: 'unbox', name: TX('Mystery Box', 'Kotak Misteri'),
-    how: TX('Shake it, peel the tape, then hold to lift the lid for as long as you dare. Longer pays more, but let go when it creaks, or the lid flies off.', 'Kocok, kupas lakbannya, lalu tahan untuk mengangkat tutupnya selama kamu berani. Makin lama, makin besar hasilnya. Tapi lepaskan begitu berderit, atau tutupnya terlempar.'),
-    tips: [TX('Tap at the far end of each swing for the loudest rattle.', 'Ketuk di ujung setiap ayunan agar bunyinya paling keras.'), TX('The lid creaks and shakes just before it flies off. A soft bump is nothing to worry about.', 'Tutupnya berderit dan bergetar sebelum terlempar. Getaran kecil tidak masalah.'), TX('A good shake and a clean peel make the warning come earlier.', 'Kocokan dan kupasan yang bagus membuat peringatan datang lebih awal.')],
+    how: TX('Shake the box, peel the tape, then hold to lift the lid. Hold longer for a better score, but let go when it creaks.', 'Kocok kotaknya, kupas lakbannya, lalu tahan untuk mengangkat tutupnya. Makin lama makin bagus, tapi lepaskan saat berderit.'),
+    tips: [TX('Tap at the end of each swing for the loudest rattle.', 'Ketuk di ujung setiap ayunan agar bunyinya paling keras.'), TX('The lid creaks before it flies off. Ignore soft bumps.', 'Tutupnya berderit sebelum terlempar. Abaikan getaran kecil.'), TX('Shake and peel well to get the warning earlier.', 'Kocok dan kupas dengan baik agar peringatannya datang lebih awal.')],
     mount(host, o = {}) {
       const a = clamp(o.level ?? 0, 0, 1), me = o.character || CT.characters.remi, life = C.life(), S = CT.styles.neon;
       const find = o.find || { name: 'Capybara', rarity: 'Rare', group: 'pet', pet: { species: 'capybara', coat: 'classic' }, duplicate: false, newSkin: false, tokens: 0, box: null };
@@ -105,13 +105,13 @@
       function tap() {
         if (state !== 'play' || STEPS[step][0] !== 'shake' || lock > 0) return;
         const s = clamp((Math.abs(swingAt()) - .55) / .4, 0, 1); taps.push(s); lock = .3; swing.P *= .84; K.drum(s >= .8 ? 'kick' : 'hat'); C.sfx(s >= .5 ? 'clue' : 'tick');
-        sign.textContent = s >= .8 ? TX('Loud rattle', 'Keras') : s >= .5 ? TX('Rattle', 'Bunyi') : TX('Thud', 'Pelan'); sign.className = 'sign ' + (s >= .5 ? 'go' : 'stop'); if (s >= .5) say(any(CHAT.shake));
+        sign.textContent = s >= .8 ? TX('Loud rattle', 'Keras') : s >= .5 ? TX('Rattle', 'Bunyi') : TX('Quiet', 'Pelan'); sign.className = 'sign ' + (s >= .5 ? 'go' : 'stop'); if (s >= .5) say(any(CHAT.shake));
         if (taps.length >= 3) done(taps.reduce((x, y) => x + y, 0) / 3, null);
       }
       function letGo() {
         if (!held) return; held = false; btn.classList.remove('down'); if (state !== 'play' || STEPS[step][0] === 'shake') return;
-        if (v < .04) { v = 0; return; } if (STEPS[step][0] === 'lift') { const q = clamp(.06 + v / Math.min(1, zone.pop) * .97, 0, 1); done(q, q >= .8 ? TX('The chat gasped', 'Chat langsung heboh') : q >= .5 ? TX('A polite “ooh”', 'Hanya “ooh” sopan') : TX('Too soon!', 'Belum!')); return; } const d = Math.abs(v - zone.c), q = d <= zone.w / 2 ? 1 : clamp(1 - (d - zone.w / 2) * 4, 0, 1);
-        done(q, q >= .8 ? (step === 1 ? TX('Clean peel', 'Kupasan rapi') : TX('The chat gasped', 'Chat langsung heboh')) : q >= .5 ? TX('A polite “ooh”', 'Hanya “ooh” sopan') : v < zone.c ? TX('Too soon', 'Belum!') : TX('Too slow', 'Telat'));
+        if (v < .04) { v = 0; return; } if (STEPS[step][0] === 'lift') { const q = clamp(.06 + v / Math.min(1, zone.pop) * .97, 0, 1); done(q, q >= .8 ? TX('The chat went wild', 'Chat langsung heboh') : q >= .5 ? TX('Not bad', 'Lumayan') : TX('Too soon!', 'Belum!')); return; } const d = Math.abs(v - zone.c), q = d <= zone.w / 2 ? 1 : clamp(1 - (d - zone.w / 2) * 4, 0, 1);
+        done(q, q >= .8 ? (step === 1 ? TX('Clean peel', 'Kupasan rapi') : TX('The chat went wild', 'Chat langsung heboh')) : q >= .5 ? TX('Not bad', 'Lumayan') : v < zone.c ? TX('Too soon', 'Belum!') : TX('Too slow', 'Telat'));
       }
       function press(on) {
         if (state !== 'play') return; if (STEPS[step][0] === 'shake') { if (on) tap(); return; }

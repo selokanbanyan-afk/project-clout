@@ -38,12 +38,12 @@ export function TallyScreen({ tally }: { tally: DayTally }) {
       [tx('Earned', 'Pendapatan'), formatMoney(tally.income)],
       ...(royalties ? [[tx('Royalties from old posts', 'Royalti post lama'), formatMoney(royalties)] as [string, string]] : []),
       ...(goalMoney ? [[tx('Goals and gifts', 'Target dan hadiah'), formatMoney(goalMoney)] as [string, string]] : []),
-      ...(eventMoney ? [[tx('Events', 'Kejadian'), signed(eventMoney)] as [string, string]] : []),
+      ...(eventMoney ? [[tx('Events', 'Event'), signed(eventMoney)] as [string, string]] : []),
       ...(other ? [[other < 0 ? tx('Shopping and other', 'Belanja dan lainnya') : tx('Other', 'Lainnya'), signed(other)] as [string, string]] : []),
       [tx('Living costs', 'Biaya hidup'), `−${formatMoney(tally.livingCosts)}`],
-      [tx('Home and gear', 'Rumah dan peralatan'), `−${formatMoney(tally.fixedCosts)}`],
+      [tx('Home and equipment', 'Rumah dan peralatan'), `−${formatMoney(tally.fixedCosts)}`],
       ...(tally.tax ? [[tx('Household tax', 'Pajak rumah'), `−${formatMoney(tally.tax)}`] as [string, string]] : []),
-      ...(tally.weeklyCosts ? [[tx('Weekly bills', 'Tagihan mingguan'), `−${formatMoney(tally.weeklyCosts)}`] as [string, string]] : []),
+      ...(tally.weeklyCosts ? [[tx('Weekly costs', 'Biaya mingguan'), `−${formatMoney(tally.weeklyCosts)}`] as [string, string]] : []),
     ],
   ];
   // v0.9 (ADR-080): what tomorrow already holds (game/tomorrow.ts).

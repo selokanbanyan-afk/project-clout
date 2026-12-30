@@ -15,8 +15,8 @@
   const CHAT = { low: [TX('boring', 'kurang pedes'), TX('is that even hot', 'segitu doang?')], x3: [TX('THIS IS CINEMA', 'KONTEN BANGET INI'), TX('your FACE omg', 'mukanya WKWK')], high: [TX('drink the milk!!', 'minum susunya!!'), TX('someone help', 'tolongin woi')] };
   K.game('tasteTest', {
     id: 'taste', name: TX('Too Hot to Handle', 'Kepedasan'), time: 24, place: 'night-market-evening', cap: TX('Taste test', 'Tes rasa'),
-    how: TX('Bite to heat up, hold the milk to cool down. The hotter it gets, the more views you get, up to x3. Go past that and you cry.', 'Gigit agar makin pedas, tahan susu untuk meredakannya. Makin pedas, makin banyak views, hingga x3. Lewat dari itu, kamu menangis.'),
-    tips: [TX('A bite takes a moment to burn. The faint red bar shows how much is coming.', 'Pedasnya baru terasa sesaat setelah digigit. Bar merah samar menunjukkan pedas yang akan datang.'), TX('Every new dish is hotter than the last.', 'Setiap makanan baru lebih pedas dari sebelumnya.')]
+    how: TX('Bite to get hotter, hold the milk to cool down. The hotter you get, the more views, but you cry if it gets too hot.', 'Gigit agar makin pedas, tahan susu agar reda. Makin pedas makin banyak views, tapi kamu menangis kalau terlalu pedas.'),
+    tips: [TX('The heat comes a moment after you bite. The light red bar shows how hot it will get.', 'Pedasnya baru terasa sesaat setelah digigit. Bar merah samar menunjukkan seberapa pedas nanti.'), TX('Every new dish is hotter than the last.', 'Setiap makanan baru lebih pedas dari sebelumnya.')]
   }, s => {
     const g = s.g, topic = MENU[s.o.topic] ? s.o.topic : 'Street food', dishes = MENU[topic], LO = .36, X2 = .58, X3 = .8 + .03 * s.a, SPICE = .15 + .03 * s.a + (topic === 'Spicy challenge' ? .02 : 0), GOAL = 50 - 3 * s.a, PER = 4;
     let heat = .2, glass = 1, pending = [], sip = false, eaten = 0, chew = 0, views = 0, cried = 0, tears = 0, mood = '', burst = 0, x3 = 0;
@@ -27,14 +27,14 @@
     s.key(['s', 'S', 'ArrowDown'], () => drink(true), () => drink(false)); s.key([' ', 'Enter'], () => eat()); s.tap(() => eat());
     function eat() { if (s.over || chew > 0 || tears > 0) return; const was = dish(); pending.push({ at: s.now + .6, a: SPICE * hot() * rnd(.75, 1.3) }); eaten++; chew = .45; C.sfx('tick'); if (dish() !== was) { card(); s.say(dish()[1] + '!', '', .9); } }
     const zone = () => heat < LO ? 0 : heat < X2 ? 1 : heat < X3 ? 2 : 3, COL = ['#7bb3f5', '#ffd858', '#ff9a3d', '#ff5a4a'];
-    const finish = () => { const k = views / GOAL; s.end(clamp(k, 0, 1), k >= .85 ? TX('Ten out of ten, crying', '10/10, sampai menangis') : k >= .5 ? TX('Solid review', 'Review yang bagus') : TX('Nobody watched to the end', 'Tidak ada yang menonton sampai habis'), { views: Math.round(views), cried, topic }); };
+    const finish = () => { const k = views / GOAL; s.end(clamp(k, 0, 1), k >= .85 ? TX('Ten out of ten!', '10/10!') : k >= .5 ? TX('Good review', 'Review yang bagus') : TX('Nobody watched to the end', 'Tidak ada yang menonton sampai habis'), { views: Math.round(views), cried, topic }); };
     return {
       frame(dt) {
         chew = Math.max(0, chew - dt); burst = Math.max(0, burst - dt); if (s.over) return;
         if (tears > 0) { tears -= dt; heat = Math.max(.3, heat - .35 * dt); pending = []; return; }
         pending = pending.filter(p => { if (s.now < p.at) return true; heat += p.a; burst = .3; return false; });
         if (sip && glass > 0) { heat -= .42 * dt; glass = Math.max(0, glass - .3 * dt); if (!glass) drink(false); } else glass = Math.min(1, glass + .1 * dt); heat = Math.max(0, heat - (.07 + .02 * Math.min(2, Math.floor(eaten / PER))) * dt);
-        if (heat >= 1) { tears = 1.7; cried++; x3 = 0; views = Math.max(0, views - 2); drink(false); C.sfx('bad'); s.say(TX('You’re crying on camera', 'Menangis di kamera!'), 'poor', 1.5); s.lcd(Math.round(views * 10) + 'k'); return; }
+        if (heat >= 1) { tears = 1.7; cried++; x3 = 0; views = Math.max(0, views - 2); drink(false); C.sfx('bad'); s.say(TX('You’re crying on camera', 'Kamu menangis di kamera'), 'poor', 1.5); s.lcd(Math.round(views * 10) + 'k'); return; }
         const z = zone(); views += [0, .8, 1.7, 3][z] * dt; x3 = z === 3 ? x3 + dt : 0; s.lcd(Math.round(views * 10) + 'k'); const m = z === 3 ? 'x3' : z ? 'ok' : 'low'; if (m !== mood) { mood = m; if (CHAT[m] && s.t > 1) s.say(any(CHAT[m]), m === 'x3' ? 'great' : '', .9); if (m === 'x3') C.sfx('good'); }
         if (views >= GOAL * 1.05) finish();
       },

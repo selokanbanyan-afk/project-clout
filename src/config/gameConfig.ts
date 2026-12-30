@@ -44,9 +44,9 @@ export const REPUTATION_BANDS = ['Beloved', 'Relatable', 'Controversial', 'Infam
 export type ReputationBand = (typeof REPUTATION_BANDS)[number];
 
 export const FOLLOWER_TIERS = [
-  { name: 'Nobody', minFollowers: 0, opens: tx('A phone, a part-time job and a dream', 'Modal HP, kerja paruh waktu, dan mimpi') },
+  { name: 'Nobody', minFollowers: 0, opens: tx('Photos and part-time jobs', 'Foto dan kerja paruh waktu') },
   { name: 'Micro', minFollowers: 1_000, opens: tx('Ad contracts; Short videos; Gifted brand offers', 'Kontrak iklan; Video pendek; Tawaran gifted dari brand') },
-  { name: 'Rising', minFollowers: 10_000, opens: tx('Livestreams and collabs; Paid shout-outs; Heat that really hurts', 'Livestream dan collab; Shout-out berbayar; Heat yang mulai terasa') },
+  { name: 'Rising', minFollowers: 10_000, opens: tx('Livestreams and collabs; Paid shout-outs; Heat starts to matter', 'Livestream dan collab; Shout-out berbayar; Heat mulai berpengaruh') },
   { name: 'Influencer', minFollowers: 100_000, opens: tx('Brand deals; A second niche after year 1', 'Brand deal; Niche kedua setelah tahun 1') },
   { name: 'Celebrity', minFollowers: 1_000_000, opens: tx('Merch; Ambassador offers', 'Merch; Tawaran ambassador') },
   { name: 'Icon', minFollowers: 10_000_000, opens: tx('A place among the most famous people online', 'Tempat di antara orang-orang paling terkenal di internet') },

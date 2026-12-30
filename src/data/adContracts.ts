@@ -19,8 +19,8 @@ export type AdContractDef = { id: AdContractId; brand: string; icon: IconName; w
 
 export const AD_CONTRACTS: AdContractDef[] = [
   { id: 'steady', brand: 'Plainly Oats', icon: 'money', what: tx('Pays the same for every post.', 'Bayarannya sama untuk setiap post.'), good: tx('Good if you post every day', 'Cocok kalau kamu posting setiap hari') },
-  { id: 'reach', brand: 'Zoomie Energy', icon: 'viral', what: tx('Pays little for a normal post and a lot when a post goes Popular or Viral.', 'Bayarannya kecil untuk post biasa, tapi besar kalau post menjadi Popular atau Viral.'), good: tx('Good if your posts often do well', 'Cocok kalau post-mu sering ramai') },
-  { id: 'loud', brand: 'BetterBelly Tea', icon: 'hater', what: tx('Pays the most, but people don\'t like this ad: every post also brings a few haters.', 'Bayarannya paling besar, tapi iklannya tidak disukai: setiap post juga menambah beberapa haters.'), good: tx('Good if you need money fast', 'Cocok kalau kamu butuh uang cepat') },
+  { id: 'reach', brand: 'Zoomie Energy', icon: 'viral', what: tx('Pays little for a normal post, but a lot for a Popular or Viral one.', 'Bayarannya kecil untuk post biasa, tapi besar untuk post Popular atau Viral.'), good: tx('Good if your posts often do well', 'Cocok kalau post-mu sering ramai') },
+  { id: 'loud', brand: 'BetterBelly Tea', icon: 'hater', what: tx('Pays the most, but every post also brings a few haters.', 'Bayarannya paling besar, tapi setiap post juga menambah beberapa haters.'), good: tx('Good if you need money fast', 'Cocok kalau kamu butuh uang cepat') },
 ];
 
 export const findAdContract = (id: string | undefined): AdContractDef | undefined => AD_CONTRACTS.find((c) => c.id === id);

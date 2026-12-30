@@ -34,7 +34,7 @@ export const REACTIONS: Record<Reaction, { name: string; icon: 'laugh' | 'commen
   argue: { name: tx('Argue', 'Debat'), icon: 'comment', me: ['point', 'smug'], memory: tx('You argued about it', 'Kalian berdebat soal itu') },
   cheer: { name: tx('Cheer', 'Semangati'), icon: 'star', me: ['arms_up', 'delighted'], memory: tx('You cheered them on', 'Kamu menyemangatinya') },
   listen: { name: tx('Listen', 'Dengarkan'), icon: 'sound', me: ['think', 'calm'], memory: tx('You listened', 'Kamu mendengarkan') },
-  tease: { name: tx('Tease', 'Goda'), icon: 'spicy', me: ['finger_guns', 'wink'], memory: tx('You teased them', 'Kamu menggodanya') },
+  tease: { name: tx('Tease', 'Ledek'), icon: 'spicy', me: ['finger_guns', 'wink'], memory: tx('You teased them', 'Kamu meledeknya') },
   join: { name: tx('Join in', 'Ikut serta'), icon: 'duo', me: ['fist_pump', 'happy'], memory: tx('You joined in', 'Kamu ikut serta') },
 };
 
@@ -48,197 +48,197 @@ const c = (react: Reaction, label: string, reply: string): MomentChoice => ({ re
 
 export const HANGOUT_MOMENTS: HangoutMomentDef[] = [
   // ── Brian: Hype. Loves it when you join in. ──
-  { id: 'brian-pastry', who: 'brian', spots: ['park'], them: ['arms_up', 'delighted'], say: tx('I brought six pastries, three for each of us. Want to race to finish them?', 'Aku bawa enam roti, tiga untukmu, tiga untukku. Mau lomba siapa yang habis duluan?'), choices: [
-    c('argue', tx('Say racing is unsafe', 'Bilang lomba itu bahaya'), tx('Oh. I even made a scoreboard.', 'Oh. Padahal aku sudah bikin papan skornya, loh.')),
-    c('join', tx('Race him', 'Terima tantangannya'), tx('You put two in your mouth at once! I\'m so proud of you.', 'Kamu makan dua sekaligus! Aku bangga sekali sama kamu!')),
-    c('laugh', tx('Laugh at the crumbs', 'Tertawakan remahnya'), tx('I have crumbs in my eyebrows, don\'t I? It was worth it.', 'Ada remah di alisku, ya? Enggak apa-apa, sepadan kok.')),
+  { id: 'brian-pastry', who: 'brian', spots: ['park'], them: ['arms_up', 'delighted'], say: tx('I bought us some pastries! I already ate one on the way. Want some?', 'Aku beli roti buat kita! Tadi di jalan aku udah makan satu. Mau?'), choices: [
+    c('argue', tx('Say pastries are unhealthy', 'Bilang roti tidak sehat'), tx('Oh, okay. I just thought you\'d like them.', 'Oh, oke. Aku kira kamu bakal suka.')),
+    c('join', tx('Eat one with him', 'Makan bersamanya'), tx('They\'re good, right? I\'ll bring some again next time.', 'Enak, kan? Nanti aku bawain lagi, ya.')),
+    c('laugh', tx('Laugh at the crumbs', 'Tertawakan remahnya'), tx('Is there something on my face? Oh, crumbs. Thanks!', 'Ada sesuatu di mukaku, ya? Oh, remah roti. Makasih!')),
   ] },
-  { id: 'brian-dog', who: 'brian', them: ['phone', 'delighted'], say: tx('My dog is scared of a trash can near here. Want to help me bark at it for him?', 'Anjingku takut sama tong sampah di dekat sini. Bantu aku menggonggongi tong itu, yuk?'), choices: [
-    c('join', tx('Bark at it', 'Gonggongi tongnya'), tx('It didn\'t bark back. We won! I\'m telling him when I get home.', 'Tongnya enggak balas menggonggong. Kita menang! Nanti kuceritakan ke anjingku.')),
-    c('listen', tx('Ask about it', 'Tanya soal tongnya'), tx('It\'s the green one on our corner. He won\'t walk past it.', 'Yang hijau, di pojok jalan rumahku. Dia enggak pernah mau lewat situ.')),
-    c('argue', tx('Say it\'s just trash', 'Bilang itu cuma tong'), tx('I know it\'s just a can. I wanted to do something nice for him.', 'Aku tahu kok itu cuma tong. Aku cuma mau bikin dia senang.')),
+  { id: 'brian-dog', who: 'brian', them: ['phone', 'delighted'], say: tx('Look at this photo of my dog! Want to walk him with me later?', 'Lihat nih, foto anjingku! Nanti mau ikut ajak dia jalan nggak?'), choices: [
+    c('join', tx('Say you\'ll come', 'Bilang mau ikut'), tx('Really? He\'s going to love you! Let\'s go after this.', 'Beneran? Dia pasti suka sama kamu! Habis ini kita jalan, ya.')),
+    c('listen', tx('Ask about the dog', 'Tanya soal anjingnya'), tx('He\'s three years old. He sleeps on my bed every night.', 'Umurnya tiga tahun. Tiap malam dia tidur di kasurku.')),
+    c('argue', tx('Say walks are boring', 'Bilang jalan-jalan membosankan'), tx('Oh, okay. I\'ll just walk him by myself, then.', 'Oh, ya udah. Nanti aku jalan sendiri aja sama dia.')),
   ] },
-  { id: 'brian-dance', who: 'brian', them: ['bopA', 'delighted'], say: tx('I love this song! I only know one dance for it, and it\'s mostly elbows.', 'Aku suka lagu ini! Tapi aku cuma tahu satu tariannya, dan isinya kebanyakan sikut.'), choices: [
-    c('tease', tx('Tease his dancing', 'Goda soal tariannya'), tx('Only four out of ten? People liked this dance at weddings!', 'Cuma empat dari sepuluh? Di pesta pernikahan, orang-orang suka tarian ini, loh!')),
-    c('argue', tx('Say people are looking', 'Bilang orang-orang melihat'), tx('Oh, you\'re embarrassed. I\'ll dance smaller, then.', 'Oh, kamu malu, ya. Kalau begitu, jogetnya kukecilkan, deh.')),
-    c('join', tx('Dance with him', 'Ikut menari'), tx('We did it at the same time! I think somebody even clapped for us.', 'Gerakan kita barengan! Kayaknya tadi ada yang tepuk tangan untuk kita, deh!')),
+  { id: 'brian-dance', who: 'brian', them: ['bopA', 'delighted'], say: tx('I love this song! I always dance to it at home. Dance with me?', 'Aku suka banget lagu ini! Di rumah aku selalu joget. Joget bareng, yuk?'), choices: [
+    c('tease', tx('Tease his dancing', 'Ledek soal tariannya'), tx('Hey, I\'m trying my best! I know I\'m not very good at it.', 'Eh, aku udah berusaha, nih! Aku tahu aku nggak jago joget.')),
+    c('argue', tx('Say people are looking', 'Bilang orang-orang melihat'), tx('Oh, sorry. I didn\'t mean to embarrass you.', 'Oh, maaf ya. Aku nggak bermaksud bikin kamu malu.')),
+    c('join', tx('Dance with him', 'Ikut menari'), tx('That was fun! You\'re a good dancer, you know?', 'Seru banget! Kamu jago joget juga, ya?')),
   ] },
-  { id: 'brian-menu', who: 'brian', spots: ['coffee', 'dinner', 'arcade'], them: ['point', 'happy'], say: tx('Let\'s order the dish that neither of us can pronounce.', 'Yuk, pesan makanan yang namanya sama-sama enggak bisa kita baca!'), choices: [
-    c('cheer', tx('Call him brave', 'Bilang dia pemberani'), tx('Thank you! I was scared of soup until I was nine.', 'Makasih, ya! Aku takut sup sampai umur sembilan tahun, loh.')),
-    c('join', tx('Order two', 'Pesan dua'), tx('It turned out to be a sandwich. I love it! Ten out of ten.', 'Ternyata cuma roti isi. Aku suka! Sepuluh dari sepuluh!')),
-    c('argue', tx('Ask for toast', 'Minta roti bakar'), tx('Okay, toast it is. I was hoping we\'d try something new, though.', 'Oke, roti bakar, ya. Padahal aku berharap kita coba yang baru.')),
+  { id: 'brian-menu', who: 'brian', spots: ['coffee', 'dinner', 'arcade'], them: ['point', 'happy'], say: tx('I\'ve never tried this one before. Should we order it?', 'Aku belum pernah coba yang ini. Kita pesan, yuk?'), choices: [
+    c('cheer', tx('Praise his idea', 'Puji idenya'), tx('Right? I always order the same thing, so I want to try it.', 'Iya, kan? Aku selalu pesan yang itu-itu aja, jadi pengin coba.')),
+    c('join', tx('Order two', 'Pesan dua'), tx('It\'s really good! I\'m glad we both got one.', 'Enak banget! Untung kita pesan dua.')),
+    c('argue', tx('Say it looks bad', 'Bilang kelihatannya tidak enak'), tx('Oh. Okay, let\'s get something else, then.', 'Oh. Ya udah, kita pesan yang lain aja.')),
   ] },
-  { id: 'brian-low', who: 'brian', low: true, them: ['hands_in_pockets', 'upset'], say: tx('The bakery cut my hours. You\'re the first person I\'ve told.', 'Jam kerjaku di toko roti dikurangi. Kamu orang pertama yang kuberi tahu.'), choices: [
-    c('laugh', tx('Joke about free bread', 'Bercanda soal roti gratis'), tx('I was trying to tell you something serious. Never mind.', 'Aku sedang cerita serius, loh. Ya sudah, enggak usah dipikirkan.')),
-    c('listen', tx('Ask him to explain', 'Minta dia bercerita'), tx('Thanks for listening. I practiced telling you for two days.', 'Makasih sudah mendengarkan, ya. Aku latihan dua hari untuk cerita ini.')),
-    c('cheer', tx('Say he\'ll bounce back', 'Bilang dia pasti bangkit'), tx('Yeah, probably. I usually get back up.', 'Iya, mungkin. Biasanya aku bangun lagi, kok.')),
+  { id: 'brian-low', who: 'brian', low: true, them: ['hands_in_pockets', 'upset'], say: tx('The bakery cut my hours. You\'re the first person I\'ve told.', 'Jam kerjaku di toko roti dikurangin. Kamu orang pertama yang aku kasih tahu.'), choices: [
+    c('laugh', tx('Joke about free bread', 'Bercanda soal roti gratis'), tx('I\'m serious. I\'m worried about paying rent. Never mind.', 'Aku serius. Aku khawatir nggak bisa bayar kos. Ya udah, lupain aja.')),
+    c('listen', tx('Ask what happened', 'Tanya apa yang terjadi'), tx('They don\'t have enough customers. Thanks for asking, really.', 'Pelanggannya lagi sepi. Makasih ya udah nanya.')),
+    c('cheer', tx('Say it\'ll be okay', 'Bilang semua akan baik-baik saja'), tx('Yeah, I hope so. I\'ll look for another job too.', 'Iya, semoga. Aku juga mau cari kerja lain.')),
   ] },
 
   // ── Sasha: Proud. Wants applause, never laughter. ──
-  { id: 'sasha-lap', who: 'sasha', them: ['runway', 'smug'], say: tx('Look at how I walk. Three people have already copied it today.', 'Lihat caraku berjalan. Hari ini sudah tiga orang yang menirunya.'), choices: [
-    c('laugh', tx('Laugh at her stumble', 'Tertawa saat dia tersandung'), tx('I didn\'t trip. The floor is uneven. It\'s not funny.', 'Aku tidak tersandung. Lantainya yang tidak rata. Dan itu tidak lucu.')),
-    c('tease', tx('Say you counted two', 'Bilang cuma dua orang'), tx('The third one was hard to see. You just didn\'t notice.', 'Yang ketiga memang sulit terlihat. Kamu saja yang tidak sadar.')),
-    c('cheer', tx('Applaud', 'Tepuk tangan'), tx('Thank you, I needed that. You can clap for me again tomorrow.', 'Terima kasih, aku butuh itu. Besok kamu boleh tepuk tangan lagi.')),
+  { id: 'sasha-lap', who: 'sasha', them: ['runway', 'smug'], say: tx('I practiced my runway walk all week. What do you think?', 'Seminggu ini aku latihan jalan ala model. Menurut kamu gimana?'), choices: [
+    c('laugh', tx('Laugh at her walk', 'Tertawakan cara jalannya'), tx('Why are you laughing? I worked hard on it.', 'Kok kamu ketawa? Aku udah latihan keras, tahu.')),
+    c('tease', tx('Say it\'s just okay', 'Bilang biasa saja'), tx('Just okay? Come on, it was better than that.', 'Biasa aja? Masa sih, tadi bagus kok.')),
+    c('cheer', tx('Say it looks great', 'Bilang jalannya bagus'), tx('Thank you. I really needed to hear that.', 'Makasih. Aku emang lagi butuh dengar itu.')),
   ] },
-  { id: 'sasha-coat', who: 'sasha', them: ['collar', 'smug'], say: tx('Someone asked where I got this coat. I said "2019" and walked away.', 'Ada yang bertanya mantel ini beli di mana. Kujawab "2019", lalu aku pergi.'), choices: [
-    c('cheer', tx('Praise her answer', 'Puji jawabannya'), tx('I know. You can quote me on it.', 'Memang. Kamu boleh mengutipnya.')),
-    c('laugh', tx('Laugh about it', 'Tertawakan'), tx('They admired my coat. I don\'t see what\'s funny about that.', 'Dia mengagumi mantelku. Aku tidak melihat lucunya di mana.')),
-    c('argue', tx('Say yours was first', 'Bilang kamu punya duluan'), tx('We agreed to stop arguing about who had things first.', 'Kita sudah sepakat, kan, tidak berdebat lagi soal siapa yang duluan.')),
+  { id: 'sasha-coat', who: 'sasha', them: ['collar', 'smug'], say: tx('I just bought this coat. Do you like it?', 'Aku baru beli mantel ini. Bagus nggak?'), choices: [
+    c('cheer', tx('Say it suits her', 'Bilang cocok untuknya'), tx('Thanks! I wasn\'t sure about it at first.', 'Makasih! Tadinya aku sempat ragu.')),
+    c('laugh', tx('Laugh at the coat', 'Tertawakan mantelnya'), tx('What\'s so funny? I really like this coat.', 'Apanya yang lucu? Aku suka banget mantel ini.')),
+    c('argue', tx('Say it\'s too expensive', 'Bilang harganya kemahalan'), tx('It was expensive, yeah. But I\'ll wear it for years.', 'Iya, emang mahal. Tapi bakal aku pakai bertahun-tahun.')),
   ] },
-  { id: 'sasha-low', who: 'sasha', low: true, them: ['arms_crossed', 'upset'], say: tx('I posted this morning and nobody said anything. Not even something mean.', 'Tadi pagi aku posting dan tidak ada yang berkomentar. Yang jahat pun tidak ada.'), choices: [
-    c('listen', tx('Say that sounds lonely', 'Bilang pasti terasa sepi'), tx('It was. Please don\'t tell anyone I said that.', 'Memang. Tolong jangan cerita ke siapa-siapa, ya.')),
-    c('tease', tx('Say she misses you', 'Bilang dia kangen kamu'), tx('I miss the comments, not you. Forget I said anything.', 'Aku kangen komentarnya, bukan kamu. Sudah, lupakan saja.')),
-    c('cheer', tx('Say you liked it', 'Bilang kamu suka post-nya'), tx('You saw it? Good. At least somebody did.', 'Kamu melihatnya? Baguslah. Setidaknya ada satu orang.')),
+  { id: 'sasha-low', who: 'sasha', low: true, them: ['arms_crossed', 'upset'], say: tx('I posted this morning and nobody commented. I keep checking my phone.', 'Tadi pagi aku posting, tapi nggak ada yang komentar. Aku jadi ngecek HP terus.'), choices: [
+    c('listen', tx('Ask how she feels', 'Tanya perasaannya'), tx('A little sad, honestly. I worked hard on that post.', 'Agak sedih, sih. Padahal aku udah capek-capek bikin post itu.')),
+    c('tease', tx('Tease her about it', 'Ledek soal itu'), tx('Not now, okay? I\'m really not in the mood.', 'Jangan sekarang, ya. Aku lagi nggak mood.')),
+    c('cheer', tx('Say you liked it', 'Bilang kamu suka post-nya'), tx('You did? Thanks. That helps a little.', 'Beneran? Makasih. Aku jadi agak lega.')),
   ] },
 
   // ── Rio: Chaotic. Everything is a bit. ──
-  { id: 'rio-pigeon', who: 'rio', spots: ['park'], them: ['point', 'smug'], say: tx('That pigeon looks lazy, but his friend looks like a manager. Look at him!', 'Merpati itu mukanya malas, tapi temannya kayak manajer. Lihat, deh!'), choices: [
-    c('listen', tx('Ask if he\'s okay', 'Tanya apa dia baik-baik saja'), tx('I\'m fine. It was a joke about a pigeon.', 'Gue nggak apa-apa. Itu tadi cuma bercanda soal merpati.')),
-    c('laugh', tx('Laugh at the manager', 'Tertawakan manajernya'), tx('Yes! You see it too! He walks like he\'s late for a meeting.', 'Nah! Lo juga lihat, kan? Jalannya kayak lagi telat rapat!')),
-    c('argue', tx('Rate his friend lower', 'Beri temannya nilai rendah'), tx('Only a three? He\'s the best-dressed pigeon in the whole park.', 'Cuma tiga? Dia merpati paling rapi di taman ini!')),
+  { id: 'rio-pigeon', who: 'rio', spots: ['park'], them: ['point', 'smug'], say: tx('That pigeon just stole a guy\'s fries! Did you see that?', 'Merpati itu barusan nyolong kentang goreng orang! Lo lihat nggak?'), choices: [
+    c('listen', tx('Ask him to explain', 'Minta dia menjelaskan'), tx('Never mind. It\'s not funny if I have to explain it.', 'Nggak jadi, deh. Kalau dijelasin jadi nggak lucu.')),
+    c('laugh', tx('Laugh with him', 'Tertawa bersamanya'), tx('The guy didn\'t even notice! That was so funny.', 'Orangnya sampai nggak sadar! Lucu banget.')),
+    c('argue', tx('Say it was bread', 'Bilang itu roti'), tx('No way, those were fries! I saw it.', 'Nggak, itu kentang goreng! Gue lihat sendiri.')),
   ] },
-  { id: 'rio-mural', who: 'rio', them: ['jump', 'delighted'], say: tx('I painted my landlord on a wall. He saw it and asked for bigger muscles.', 'Gue ngelukis bapak kos gue di tembok. Dia lihat, terus minta ototnya digedein.'), choices: [
-    c('laugh', tx('Laugh about the muscles', 'Tertawakan ototnya'), tx('He even sent a drawing. The arms are wider than the building!', 'Dia sampai ngirim gambar contoh. Lengannya lebih lebar dari gedungnya!')),
-    c('cheer', tx('Celebrate his first client', 'Rayakan klien pertamanya'), tx('That makes me a professional! He pays me by letting me stay.', 'Berarti gue udah profesional! Bayarannya, gue nggak jadi diusir.')),
-    c('listen', tx('Ask how he feels', 'Tanya perasaannya'), tx('I wanted to joke about it, not talk about my feelings.', 'Gue maunya bercanda soal ini, bukan curhat.')),
+  { id: 'rio-mural', who: 'rio', them: ['jump', 'delighted'], say: tx('I painted my landlord on a wall, and he actually likes it!', 'Gue ngelukis bapak kos gue di tembok, dan ternyata dia suka!'), choices: [
+    c('laugh', tx('Laugh about it', 'Tertawa'), tx('I know, right? I thought he was going to kick me out!', 'Iya, kan? Gue kira bakal diusir!')),
+    c('cheer', tx('Say congrats', 'Beri selamat'), tx('Thanks! Now he wants one in his living room too.', 'Makasih! Sekarang dia minta dilukis di ruang tamunya juga.')),
+    c('listen', tx('Ask how he feels', 'Tanya perasaannya'), tx('I\'m happy! You don\'t have to be so serious about it.', 'Ya senang, lah! Nggak usah serius gitu, dong.')),
   ] },
-  { id: 'rio-low', who: 'rio', low: true, them: ['hand_on_neck', 'upset'], say: tx('They painted over my big wall. It\'s gray now. I walked past it twice.', 'Tembok besar gue dicat ulang. Sekarang abu-abu. Tadi gue sampai kelewatan dua kali.'), choices: [
-    c('laugh', tx('Joke about the gray', 'Bercanda soal abu-abu'), tx('I usually make jokes like that, but I don\'t feel like it today.', 'Biasanya gue yang bercanda kayak gitu. Hari ini lagi nggak pengin.')),
-    c('join', tx('Offer to repaint it', 'Ajak melukisnya lagi'), tx('Maybe we can, but not today.', 'Mungkin bisa. Tapi jangan hari ini.')),
-    c('listen', tx('Ask what was painted', 'Tanya dulu gambarnya apa'), tx('It was my grandma in sunglasses. Thanks for asking.', 'Nenek gue, pakai kacamata hitam. Makasih udah nanya.')),
+  { id: 'rio-low', who: 'rio', low: true, them: ['hand_on_neck', 'upset'], say: tx('Someone painted over my mural. I worked on it for two weeks.', 'Mural gue ditimpa cat sama orang. Padahal gue ngerjainnya dua minggu.'), choices: [
+    c('laugh', tx('Joke about the mural', 'Bercanda soal muralnya'), tx('Not today, please. I\'m actually sad about it.', 'Jangan hari ini, deh. Gue beneran sedih.')),
+    c('join', tx('Offer to repaint it', 'Ajak melukisnya lagi'), tx('Maybe later. I don\'t feel like painting right now.', 'Mungkin nanti. Sekarang gue lagi nggak pengin ngelukis.')),
+    c('listen', tx('Ask what it was', 'Tanya gambarnya apa'), tx('It was my grandma. I\'ll show you a photo of it.', 'Itu nenek gue. Nanti gue kasih lihat fotonya.')),
   ] },
 
   // ── June: Gentle. Slow down and hear her out. ──
-  { id: 'june-flower', who: 'june', spots: ['park', 'picnic'], them: ['hold', 'smile'], say: tx('This flower is called a weed, but I think it\'s pretty. I picked one for you.', 'Orang menyebut bunga ini gulma, tapi menurutku cantik. Aku petik satu untukmu.'), choices: [
-    c('tease', tx('Tease her about it', 'Goda soal bunganya'), tx('Oh, you don\'t like it. I\'ll put it back, then.', 'Oh, kamu tidak suka, ya. Kalau begitu, kutaruh lagi saja.')),
-    c('listen', tx('Ask its name', 'Tanya namanya'), tx('It\'s called self-heal. It grows best where people walk.', 'Namanya self-heal. Tumbuhnya paling subur di tempat orang lewat.')),
-    c('laugh', tx('Laugh about it', 'Tertawakan'), tx('You\'re laughing, but the bees take it very seriously.', 'Kamu tertawa, tapi bagi para lebah, bunga ini urusan serius.')),
+  { id: 'june-flower', who: 'june', spots: ['park', 'picnic'], them: ['hold', 'smile'], say: tx('I found this flower on the way here. It\'s for you.', 'Aku nemu bunga ini di jalan tadi. Ini buat kamu.'), choices: [
+    c('tease', tx('Tease her about it', 'Ledek soal bunganya'), tx('Oh. You don\'t have to keep it if you don\'t like it.', 'Oh. Kalau kamu nggak suka, nggak usah disimpan kok.')),
+    c('listen', tx('Ask what it\'s called', 'Tanya nama bunganya'), tx('It\'s a daisy. I used to pick them with my mom.', 'Ini bunga daisy. Dulu aku sering metik ini sama ibuku.')),
+    c('laugh', tx('Laugh about it', 'Tertawa'), tx('Is it weird? I just thought it was pretty.', 'Aneh, ya? Aku cuma ngerasa bunganya cantik.')),
   ] },
-  { id: 'june-linen', who: 'june', them: ['weight_shift', 'smile'], say: tx('I ironed this for an hour. Then I sat down.', 'Aku menyetrika baju ini satu jam. Lalu aku duduk.'), choices: [
-    c('listen', tx('Ask about it', 'Tanya soal bajunya'), tx('It was my mom\'s tablecloth. You\'re the first person I\'ve told.', 'Dulu ini taplak meja ibuku. Kamu orang pertama yang kuberi tahu.')),
-    c('join', tx('Sit down with her', 'Ikut duduk'), tx('Now we\'re both wrinkled. I feel much better.', 'Sekarang kita sama-sama kusut. Aku jadi jauh lebih tenang.')),
-    c('tease', tx('Tease the wrinkles', 'Goda soal kusutnya'), tx('Does it look that bad? I shouldn\'t have asked.', 'Sejelek itu, ya? Seharusnya aku tidak bertanya.')),
+  { id: 'june-linen', who: 'june', them: ['weight_shift', 'smile'], say: tx('I sewed this myself. It took me three weeks.', 'Baju ini aku jahit sendiri. Butuh waktu tiga minggu.'), choices: [
+    c('listen', tx('Ask how she learned', 'Tanya belajar dari mana'), tx('My mom taught me. We still sew together on Sundays.', 'Ibuku yang ngajarin. Sampai sekarang tiap Minggu kami jahit bareng.')),
+    c('join', tx('Ask to sew together', 'Ajak menjahit bersama'), tx('Sure! Come over one day and I\'ll show you.', 'Boleh! Kapan-kapan main ke rumah, nanti aku ajarin.')),
+    c('tease', tx('Tease her about it', 'Ledek soal bajunya'), tx('Does it look bad? Maybe I shouldn\'t have worn it.', 'Jelek, ya? Harusnya nggak aku pakai.')),
   ] },
-  { id: 'june-quiet', who: 'june', them: ['think', 'calm'], say: tx('I filmed a meadow for six minutes. My phone asked if I was still there.', 'Aku merekam padang rumput enam menit. HP-ku bertanya apa aku masih di sana.'), choices: [
-    c('cheer', tx('Tell her to post', 'Suruh dia posting'), tx('All six minutes? There is a nice bee at minute four.', 'Enam menit semuanya? Di menit keempat ada lebah yang bagus.')),
-    c('tease', tx('Tease her about it', 'Goda dia'), tx('I thought it was a nice video, but now I\'m not sure.', 'Tadinya kupikir videonya bagus. Sekarang aku jadi tidak yakin.')),
-    c('listen', tx('Ask what she heard', 'Tanya apa yang terdengar'), tx('Nobody ever asks that. Wind, mostly. And a cow, far away.', 'Belum pernah ada yang bertanya itu. Suara angin. Dan sapi, jauh sekali.')),
+  { id: 'june-quiet', who: 'june', them: ['think', 'calm'], say: tx('I filmed a field near my house yesterday. It was so quiet there.', 'Kemarin aku rekam padang rumput dekat rumah. Di sana tenang banget.'), choices: [
+    c('cheer', tx('Tell her to post', 'Suruh dia posting'), tx('You think so? Okay, maybe I\'ll post it tonight.', 'Menurutmu gitu? Oke, mungkin nanti malam aku posting.')),
+    c('tease', tx('Say that sounds boring', 'Bilang itu membosankan'), tx('Yeah, maybe. I won\'t post it, then.', 'Iya, mungkin. Ya udah, nggak jadi aku posting.')),
+    c('listen', tx('Ask where it is', 'Tanya tempatnya di mana'), tx('It\'s behind my old school. We could go there together.', 'Di belakang sekolahku dulu. Kapan-kapan kita ke sana, yuk.')),
   ] },
 
   // ── Hugo: Blunt. Respects a fight, distrusts praise. ──
-  { id: 'hugo-park', who: 'harsh-critic', spots: ['park'], them: ['arms_crossed', 'bored'], say: tx('I give this park one star. There\'s too much sky, and the duck keeps yelling.', 'Taman ini gue kasih satu bintang. Langitnya kebanyakan, dan bebeknya teriak terus.'), choices: [
-    c('cheer', tx('Praise his review', 'Puji ulasannya'), tx('Don\'t flatter me. That\'s another star gone.', 'Nggak usah muji. Bintangnya gue kurangin satu lagi.')),
-    c('argue', tx('Defend the duck', 'Bela bebeknya'), tx('A five? Give me one reason. Okay, his left side is a four.', 'Lima? Kasih gue satu alasan. Oke, sisi kirinya empat.')),
-    c('laugh', tx('Laugh at the duck', 'Tertawakan bebeknya'), tx('Don\'t encourage him. Now he\'s walking over here.', 'Jangan diladenin. Tuh, sekarang dia jalan ke sini.')),
+  { id: 'hugo-park', who: 'harsh-critic', spots: ['park'], them: ['arms_crossed', 'bored'], say: tx('I don\'t really like this park. It\'s too noisy.', 'Gue kurang suka taman ini. Terlalu berisik.'), choices: [
+    c('cheer', tx('Say he\'s right', 'Bilang dia benar'), tx('Are you just saying that? Tell me what you really think.', 'Lo cuma ikut-ikutan, ya? Bilang aja pendapat lo yang sebenarnya.')),
+    c('argue', tx('Say it\'s nice here', 'Bilang di sini enak'), tx('You think so? Okay, the trees are nice. You\'re right about that.', 'Masa sih? Oke, pohonnya emang bagus. Lo bener soal itu.')),
+    c('laugh', tx('Laugh about it', 'Tertawa'), tx('I\'m serious! Okay, maybe I complain too much.', 'Gue serius! Oke, mungkin gue kebanyakan ngeluh.')),
   ] },
-  { id: 'hugo-cup', who: 'harsh-critic', them: ['think', 'bored'], say: tx('I\'ve been reviewing your outfit in my head for the last eleven minutes.', 'Udah sebelas menit gue nge-review baju lo dalam hati.'), choices: [
-    c('argue', tx('Criticize his coat', 'Kritik mantelnya'), tx('Finally, an honest person! It is terrible. It was a gift.', 'Akhirnya, ada orang jujur! Emang jelek. Ini hadiah.')),
-    c('listen', tx('Ask for the verdict', 'Tanya hasilnya'), tx('Two stars. From me, that\'s a compliment.', 'Dua bintang. Dari gue, itu pujian.')),
-    c('cheer', tx('Praise his honesty', 'Puji kejujurannya'), tx('People who say they love honesty never do.', 'Orang yang ngaku suka kejujuran biasanya nggak suka.')),
+  { id: 'hugo-cup', who: 'harsh-critic', them: ['think', 'bored'], say: tx('I watched that new movie everyone likes. I thought it was bad.', 'Gue udah nonton film baru yang lagi rame itu. Menurut gue jelek.'), choices: [
+    c('argue', tx('Say it was good', 'Bilang filmnya bagus'), tx('Really? Tell me why. Maybe I missed something.', 'Oh ya? Bagusnya di mana? Mungkin ada yang gue lewatin.')),
+    c('listen', tx('Ask why', 'Tanya alasannya'), tx('The story was too slow. I almost fell asleep.', 'Ceritanya lambat banget. Gue hampir ketiduran.')),
+    c('cheer', tx('Praise his honesty', 'Puji kejujurannya'), tx('It\'s just my opinion. You don\'t have to praise me for it.', 'Itu cuma pendapat gue. Nggak usah dipuji.')),
   ] },
-  { id: 'hugo-low', who: 'harsh-critic', low: true, them: ['hands_in_pockets', 'upset'], say: tx('The café on my street closed. I gave it two stars. It deserved five.', 'Kafe di dekat rumah gue tutup. Dulu gue kasih dua bintang. Harusnya lima.'), choices: [
-    c('argue', tx('Say it\'s fixable', 'Bilang masih bisa diperbaiki'), tx('It\'s closed. A better review won\'t help now.', 'Kafenya udah tutup. Ulasan bagus nggak ada gunanya sekarang.')),
-    c('tease', tx('Tease him about it', 'Goda dia'), tx('I\'m sad about this, and you made it a joke.', 'Gue lagi sedih, malah lo jadiin bahan bercanda.')),
-    c('listen', tx('Ask what he ordered', 'Tanya dia biasa pesan apa'), tx('Toast, every day. They cut it into triangles for me.', 'Roti bakar, tiap hari. Mereka selalu motongin segitiga buat gue.')),
+  { id: 'hugo-low', who: 'harsh-critic', low: true, them: ['hands_in_pockets', 'upset'], say: tx('The café on my street closed. I went there every morning.', 'Kafe di dekat rumah gue tutup. Padahal gue ke sana tiap pagi.'), choices: [
+    c('argue', tx('Say there are others', 'Bilang masih ada kafe lain'), tx('I know. But it\'s not the same.', 'Gue tahu. Tapi rasanya beda.')),
+    c('tease', tx('Tease him about it', 'Ledek soal itu'), tx('Don\'t joke about it. I really liked that place.', 'Jangan dibercandain. Gue suka banget tempat itu.')),
+    c('listen', tx('Ask what he ordered', 'Tanya dia biasa pesan apa'), tx('Just toast and coffee. The owner always remembered me.', 'Roti bakar sama kopi aja. Yang punya selalu ingat gue.')),
   ] },
 
   // ── Nova: Cocky. Spar, but don't tag along. ──
-  { id: 'nova-loss', who: 'nova', them: ['chin_up', 'smug'], say: tx('I streamed for nine hours and lost every game. At least it was fun to watch.', 'Gue live sembilan jam dan kalah terus. Seenggaknya seru ditonton.'), choices: [
-    c('join', tx('Offer to team up', 'Ajak main bersama'), tx('I play alone. There\'s a waiting list.', 'Gue main sendiri. Kalau mau ikut, ada daftar tunggunya.')),
-    c('listen', tx('Say that sounds hard', 'Bilang itu pasti berat'), tx('It was just a stream. Don\'t feel sorry for me.', 'Itu cuma live. Nggak usah kasihan sama gue.')),
-    c('tease', tx('Say your grandma won', 'Bilang nenekmu pernah menang'), tx('Your grandma won more than I did? Bring her on my next stream!', 'Nenek lo lebih sering menang dari gue? Ajak dia ke live gue berikutnya!')),
+  { id: 'nova-loss', who: 'nova', them: ['chin_up', 'smug'], say: tx('I streamed for nine hours yesterday and lost every game.', 'Kemarin gue live sembilan jam dan kalah terus.'), choices: [
+    c('join', tx('Offer to team up', 'Ajak main bersama'), tx('No, thanks. I like playing alone.', 'Nggak, makasih. Gue lebih suka main sendiri.')),
+    c('listen', tx('Say that sounds hard', 'Bilang itu pasti berat'), tx('It\'s fine. I\'m just really tired today.', 'Nggak apa-apa, kok. Cuma hari ini capek banget.')),
+    c('tease', tx('Say you\'d beat her', 'Bilang kamu bisa mengalahkannya'), tx('Oh yeah? Let\'s play tonight, then. I\'ll win!', 'Oh ya? Nanti malam main, yuk. Pasti gue yang menang!')),
   ] },
-  { id: 'nova-fan', who: 'nova', them: ['shades_down', 'smug'], say: tx('Someone just took a photo of me. Pretend you\'re my assistant.', 'Barusan ada yang motret gue. Pura-pura jadi asisten gue.'), choices: [
-    c('tease', tx('Say it\'s the lamp', 'Bilang yang difoto lampu'), tx('They wanted the lamp? It is a nice lamp. Okay, that was funny.', 'Yang difoto lampunya? Emang bagus sih lampunya. Oke, itu lucu.')),
-    c('cheer', tx('Call her famous', 'Bilang dia terkenal'), tx('I know I am. You can stop staring.', 'Gue tahu. Udah, nggak usah dilihatin terus.')),
-    c('join', tx('Get in the photo', 'Ikut masuk foto'), tx('Please step out. A photo of me should only have me in it.', 'Minggir dulu, dong. Foto gue isinya harus gue doang.')),
+  { id: 'nova-fan', who: 'nova', them: ['shades_down', 'smug'], say: tx('A fan asked me for a photo on the way here.', 'Tadi di jalan ada fan yang minta foto sama gue.'), choices: [
+    c('tease', tx('Joke that she\'s lying', 'Bercanda bilang dia bohong'), tx('Ha, very funny! They asked me for real, okay?', 'Ha, lucu banget lo! Dia beneran minta foto, tahu.')),
+    c('cheer', tx('Call her famous', 'Bilang dia terkenal'), tx('I\'m getting there. Thanks, though.', 'Belum sampai situ, sih. Tapi makasih, ya.')),
+    c('join', tx('Ask for one too', 'Minta foto juga'), tx('No more photos today, please. I\'m tired.', 'Udah dulu fotonya hari ini. Gue capek.')),
   ] },
-  { id: 'nova-low', who: 'nova', low: true, them: ['hand_on_neck', 'upset'], say: tx('I turned the camera off last night and just sat there. It was very quiet.', 'Semalam gue matiin kamera, terus duduk aja. Sepi banget.'), choices: [
-    c('tease', tx('Tease her about viewers', 'Goda soal penontonnya'), tx('I wanted zero viewers. That wasn\'t funny.', 'Gue emang maunya nol penonton. Itu nggak lucu.')),
-    c('listen', tx('Ask about the quiet', 'Tanya soal sepinya'), tx('Sometimes I need it. Thanks for not sharing that with anyone.', 'Kadang gue butuh itu. Makasih udah nggak cerita ke siapa-siapa.')),
-    c('argue', tx('Tell her to rest', 'Suruh dia istirahat'), tx('My mom says the same thing. She\'s usually right.', 'Mama gue juga bilang gitu. Biasanya dia benar.')),
+  { id: 'nova-low', who: 'nova', low: true, them: ['hand_on_neck', 'upset'], say: tx('I didn\'t stream last night. I just sat in my room.', 'Semalam gue nggak live. Gue cuma duduk di kamar.'), choices: [
+    c('tease', tx('Joke about her viewers', 'Bercanda soal penontonnya'), tx('Please don\'t joke about that. I had a bad day.', 'Jangan bercanda soal itu, deh. Kemarin hari gue berat banget.')),
+    c('listen', tx('Ask what happened', 'Tanya ada apa'), tx('I was just tired of everything. Thanks for asking.', 'Gue lagi capek aja sama semuanya. Makasih udah nanya.')),
+    c('argue', tx('Tell her to rest', 'Suruh dia istirahat'), tx('My mom said the same thing. You\'re both right, I guess.', 'Mama gue juga bilang gitu. Kayaknya kalian bener, sih.')),
   ] },
 
   // ── Everyone else, by personality (ADR-090): two or three each. ──
-  { id: 'hype-stairs', kind: 'Hype', them: ['arms_up', 'delighted'], say: tx('Let\'s run up those stairs and find out what\'s at the top!', 'Ayo lari naik tangga itu! Kita cari tahu ada apa di atas!'), choices: [
-    c('join', tx('Race up the stairs', 'Balapan naik tangga'), tx('It\'s a tie! There\'s nothing up here! That was so much fun!', 'Seri! Di atas sini tidak ada apa-apa! Seru sekali!')),
-    c('argue', tx('Point out the elevator', 'Tunjuk liftnya'), tx('I know there\'s an elevator. I wanted us to run together.', 'Gue tahu kok ada lift. Gue maunya kita lari bersama.')),
-    c('tease', tx('Tease them for panting', 'Goda soal napasnya'), tx('I\'m not out of breath, I just need to stop for a minute!', 'Gue bukan kehabisan napas, cuma perlu berhenti sebentar!')),
+  { id: 'hype-stairs', kind: 'Hype', them: ['arms_up', 'delighted'], say: tx('Let\'s race to that corner! Come on, it\'ll be fun!', 'Balapan sampai pojok sana, yuk! Ayo, pasti seru!'), choices: [
+    c('join', tx('Race them', 'Ikut balapan'), tx('That was so much fun! You\'re faster than I thought!', 'Seru banget! Ternyata lari lo cepat juga!')),
+    c('argue', tx('Say it\'s childish', 'Bilang itu kekanak-kanakan'), tx('Oh. Okay, we can just walk, then.', 'Oh. Ya udah, kita jalan biasa aja.')),
+    c('tease', tx('Tease them for panting', 'Ledek soal napasnya'), tx('Okay, I\'m a bit out of breath. Give me a minute!', 'Iya, gue agak ngos-ngosan. Tunggu sebentar, ya!')),
   ] },
-  { id: 'hype-plan', kind: 'Hype', them: ['show_product', 'happy'], say: tx('I made us matching badges that say "TEAM". Do you want one?', 'Gue bikin pin kembar untuk kita, tulisannya "TIM". Mau satu?'), choices: [
-    c('argue', tx('Ask what it\'s for', 'Tanya untuk apa'), tx('I thought you\'d like it. I\'ll take them back, then.', 'Gue kira lo bakal suka. Ya sudah, gue simpan lagi, deh.')),
-    c('cheer', tx('Say you love badges', 'Bilang kamu suka pin'), tx('Good, because I have forty more at home!', 'Syukurlah, soalnya di rumah masih ada empat puluh lagi!')),
-    c('join', tx('Put one on', 'Pakai satu'), tx('Now we\'re a real team! All we need is a secret handshake!', 'Sekarang kita tim sungguhan! Tinggal bikin salam rahasia!')),
+  { id: 'hype-plan', kind: 'Hype', them: ['show_product', 'happy'], say: tx('I bought us matching keychains! Do you want one?', 'Gue beli gantungan kunci kembaran buat kita! Mau nggak?'), choices: [
+    c('argue', tx('Say no thanks', 'Bilang tidak usah'), tx('Oh, okay. I just thought it\'d be cute.', 'Oh, oke. Gue kira bakal lucu kalau kembaran.')),
+    c('cheer', tx('Say it\'s cute', 'Bilang itu lucu'), tx('Right? I saw it and thought of us!', 'Iya, kan? Pas lihat ini gue langsung ingat kita!')),
+    c('join', tx('Put it on', 'Langsung pakai'), tx('Yay, now we match! I\'m so happy!', 'Asyik, sekarang kita kembaran! Gue senang banget!')),
   ] },
-  { id: 'proud-door', kind: 'Proud', spots: ['coffee', 'dinner', 'arcade'], them: ['chin_up', 'smug'], say: tx('The doorman stood up when I walked in. He was going home. It still felt nice.', 'Penjaga pintunya berdiri waktu gue masuk. Ternyata dia memang mau pulang. Tapi gue tetap senang.'), choices: [
-    c('laugh', tx('Laugh about it', 'Tertawakan'), tx('I was being honest with you. Now I wish I hadn\'t.', 'Gue cerita itu karena jujur. Sekarang gue menyesal.')),
-    c('cheer', tx('Say he was impressed', 'Bilang penjaganya kagum'), tx('You think so too? I thought I saw him smile at me.', 'Menurut lo juga begitu? Rasanya dia tadi tersenyum ke gue.')),
-    c('listen', tx('Ask if it\'s normal', 'Tanya apa itu biasa terjadi'), tx('Only once. Today. I hope it happens again.', 'Baru sekali. Hari ini. Semoga terjadi lagi.')),
+  { id: 'proud-door', kind: 'Proud', spots: ['coffee', 'dinner', 'arcade'], them: ['chin_up', 'smug'], say: tx('The staff here remembered my name today! That felt really nice.', 'Tadi karyawan di sini ingat nama gue! Rasanya senang banget.'), choices: [
+    c('laugh', tx('Laugh about it', 'Tertawakan'), tx('Why is that funny? I was happy about it.', 'Kok malah ketawa? Gue beneran senang, tahu.')),
+    c('cheer', tx('Say they\'re memorable', 'Bilang dia memang gampang diingat'), tx('You think so? Thanks, that\'s really nice of you.', 'Menurut lo gitu? Makasih, lo baik banget.')),
+    c('listen', tx('Ask about this place', 'Tanya soal tempat ini'), tx('I come here every week. It\'s my favorite place.', 'Gue ke sini tiap minggu. Ini tempat favorit gue.')),
   ] },
-  { id: 'proud-shoe', kind: 'Proud', them: ['model_stand', 'calm'], say: tx('I\'ve been standing here for six minutes so you\'d notice my new shoes.', 'Sudah enam menit gue berdiri di sini supaya lo melihat sepatu baru gue.'), choices: [
-    c('cheer', tx('Praise the shoes', 'Puji sepatunya'), tx('Thank you! Can I sit down now? My foot is asleep.', 'Terima kasih! Sekarang gue boleh duduk, kan? Kaki gue kesemutan.')),
-    c('argue', tx('Say they\'re too big', 'Bilang sepatunya kebesaran'), tx('They\'re Italian. They\'re supposed to fit like this.', 'Ini sepatu Italia. Memang seharusnya begini.')),
-    c('laugh', tx('Laugh at the wait', 'Tertawakan usahanya'), tx('I\'m not telling you about my shoes ever again.', 'Gue tidak akan pernah cerita soal sepatu lagi ke lo.')),
+  { id: 'proud-shoe', kind: 'Proud', them: ['model_stand', 'calm'], say: tx('I got new shoes. What do you think?', 'Gue punya sepatu baru. Menurut lo gimana?'), choices: [
+    c('cheer', tx('Praise the shoes', 'Puji sepatunya'), tx('Thank you! I saved up for months to buy these.', 'Makasih! Gue nabung berbulan-bulan buat beli ini.')),
+    c('argue', tx('Say they\'re too big', 'Bilang sepatunya kebesaran'), tx('They\'re supposed to fit like this. I like them.', 'Modelnya emang begini. Gue suka, kok.')),
+    c('laugh', tx('Laugh at the shoes', 'Tertawakan sepatunya'), tx('Wow, okay. I won\'t ask you again.', 'Oh, gitu. Ya udah, lain kali gue nggak nanya lagi.')),
   ] },
-  { id: 'chaos-hat', kind: 'Chaotic', them: ['hat_tip', 'delighted'], say: tx('I traded hats with a man at the bus stop. He looked relieved. Is that bad?', 'Tadi gue tukeran topi sama orang di halte. Dia kelihatan lega. Bahaya nggak, ya?'), choices: [
-    c('laugh', tx('Laugh at the hat', 'Tertawakan topinya'), tx('You\'re right, something is moving in it! Let\'s give it a name!', 'Eh, bener, ada yang gerak di dalamnya! Ayo kita kasih nama!')),
-    c('listen', tx('Ask why he traded', 'Tanya kenapa ditukar'), tx('I didn\'t ask him. Are you the police?', 'Gue nggak nanya. Lo polisi, ya?')),
-    c('join', tx('Say you want one', 'Bilang kamu juga mau'), tx('Then let\'s go back to the bus stop! He looked ready to trade his shoes too.', 'Ayo balik ke halte! Kayaknya orang itu rela tukeran sepatu juga!')),
+  { id: 'chaos-hat', kind: 'Chaotic', them: ['hat_tip', 'delighted'], say: tx('I took my brother\'s hat this morning. He doesn\'t know yet.', 'Tadi pagi gue ambil topi kakak gue. Dia belum tahu.'), choices: [
+    c('laugh', tx('Laugh about it', 'Tertawa'), tx('He\'s going to be so mad! It looks better on me, though.', 'Dia pasti marah banget! Tapi lebih cocok di gue, kan?')),
+    c('listen', tx('Ask why', 'Tanya alasannya'), tx('I don\'t know, I just wanted to. It\'s not that serious.', 'Nggak tahu, lagi pengin aja. Nggak usah serius gitu, deh.')),
+    c('join', tx('Ask to try it', 'Minta coba topinya'), tx('Here! Oh wow, it looks good on you.', 'Nih! Wah, cocok juga di lo.')),
   ] },
-  { id: 'chaos-spoon', kind: 'Chaotic', spots: ['coffee', 'dinner'], them: ['point', 'smug'], say: tx('I bet I can balance this spoon on anyone here. Pick someone, but not him. He bites.', 'Taruhan, sendok ini bisa gue taruh di kepala siapa aja. Asal jangan dia. Dia suka gigit.'), choices: [
-    c('listen', tx('Ask how they know', 'Tanya dia tahu dari mana'), tx('He bit me once. I don\'t want to talk about it. Now I\'m sad.', 'Gue pernah digigit. Gue nggak mau bahas. Sekarang gue jadi sedih.')),
-    c('tease', tx('Offer yourself instead', 'Tawarkan dirimu saja'), tx('You can, but there\'s already one on my own head!', 'Boleh, tapi di kepala gue sendiri udah ada satu!')),
-    c('laugh', tx('Laugh about the bite', 'Tertawakan gigitannya'), tx('It was my fault. I was dressed as a sandwich that day!', 'Salah gue, sih. Hari itu gue pakai kostum roti isi!')),
+  { id: 'chaos-spoon', kind: 'Chaotic', spots: ['coffee', 'dinner'], them: ['point', 'smug'], say: tx('I put salt in my coffee instead of sugar, and I already drank half of it.', 'Gue salah masukin garam ke kopi, padahal udah gue minum setengah.'), choices: [
+    c('listen', tx('Ask if they\'re okay', 'Tanya apa dia baik-baik saja'), tx('I\'m fine, relax. It\'s just salt.', 'Nggak apa-apa, santai aja. Cuma garam, kok.')),
+    c('tease', tx('Dare them to finish', 'Tantang dia menghabiskannya'), tx('Okay, but you\'re buying me the next one!', 'Oke, tapi habis ini lo yang beliin gue minum!')),
+    c('laugh', tx('Laugh about it', 'Tertawa'), tx('I know! I kept thinking it tasted weird!', 'Iya, kan! Dari tadi gue mikir kok rasanya aneh!')),
   ] },
-  { id: 'gentle-snail', kind: 'Gentle', spots: ['park', 'picnic'], them: ['think', 'smile'], say: tx('There\'s a snail on the path. Can we walk at his speed for a while?', 'Ada siput di jalan. Boleh kita jalan secepat dia dulu sebentar?'), choices: [
-    c('listen', tx('Ask where he\'s going', 'Tanya siputnya mau ke mana'), tx('I think he\'s going to that wall. I like that you asked.', 'Kelihatannya dia mau ke tembok itu. Gue senang lo bertanya.')),
-    c('tease', tx('Tease the slow pace', 'Goda soal jalan pelan'), tx('Oh, you want to walk faster. We can go. He\'ll be okay.', 'Oh, lo mau jalan lebih cepat. Ayo, tidak apa-apa. Dia pasti baik-baik saja.')),
-    c('join', tx('Walk like a snail', 'Berjalan seperti siput'), tx('You\'re good at this. It\'s nice to slow down with you.', 'Lo jago juga. Enak, ya, jalan pelan-pelan bersama lo.')),
+  { id: 'gentle-snail', kind: 'Gentle', spots: ['park', 'picnic'], them: ['think', 'smile'], say: tx('It\'s nice here. Can we sit for a while?', 'Di sini enak, ya. Boleh kita duduk dulu sebentar?'), choices: [
+    c('listen', tx('Ask about their day', 'Tanya harinya bagaimana'), tx('It was long, but it\'s better now. How was yours?', 'Lumayan capek, tapi sekarang udah enakan. Kalau lo gimana?')),
+    c('tease', tx('Call them lazy', 'Bilang dia malas'), tx('Oh, sorry. We can keep walking if you want.', 'Oh, maaf ya. Kalau lo mau, kita jalan lagi aja.')),
+    c('join', tx('Sit down together', 'Ikut duduk'), tx('This is nice. I haven\'t rested all week.', 'Enak, ya. Seminggu ini gue belum sempat istirahat.')),
   ] },
-  { id: 'gentle-letter', kind: 'Gentle', them: ['read', 'calm'], say: tx('I still write letters to my old teacher, but I never know how to end them.', 'Gue masih menulis surat untuk guru lama gue, tapi tidak pernah tahu cara menutupnya.'), choices: [
-    c('listen', tx('Ask what\'s in them', 'Tanya isi suratnya'), tx('Small things. She likes those. I\'ll tell her you asked.', 'Hal-hal kecil. Beliau suka itu. Nanti gue ceritakan kalau lo bertanya.')),
-    c('cheer', tx('Say she\'ll love them', 'Bilang beliau pasti suka'), tx('I hope so. She corrects my spelling and sends them back.', 'Semoga. Beliau mengoreksi ejaannya, lalu suratnya dikirim balik.')),
-    c('tease', tx('Tease them for writing', 'Goda soal menulis surat'), tx('I know calling is faster, but I like writing to her.', 'Gue tahu menelepon lebih cepat, tapi gue suka menulis untuk beliau.')),
+  { id: 'gentle-letter', kind: 'Gentle', them: ['read', 'calm'], say: tx('I\'m writing a letter to my old teacher. I miss her.', 'Gue lagi nulis surat buat guru gue dulu. Gue kangen sama beliau.'), choices: [
+    c('listen', tx('Ask about the teacher', 'Tanya soal gurunya'), tx('She helped me a lot at school. She was always patient with me.', 'Dulu beliau banyak bantu gue di sekolah. Orangnya sabar banget.')),
+    c('cheer', tx('Say she\'ll be happy', 'Bilang beliau pasti senang'), tx('I hope so. We haven\'t talked in a long time.', 'Semoga. Kami udah lama nggak ngobrol.')),
+    c('tease', tx('Tease them for writing', 'Ledek soal menulis surat'), tx('I know I could just text her. I like writing, though.', 'Gue tahu bisa chat aja. Tapi gue suka nulis surat.')),
   ] },
-  { id: 'blunt-sign', kind: 'Blunt', them: ['arms_crossed', 'bored'], say: tx('That sign says "best in town". It\'s the only one in town.', 'Papan itu bilang "terbaik di kota". Padahal di kota ini cuma ada satu.'), choices: [
-    c('argue', tx('Argue that it\'s true', 'Bilang itu memang benar'), tx('Okay, if it\'s the only one, it is the best. That\'s fair.', 'Oke, kalau cuma ada satu, ya emang itu yang terbaik. Masuk akal.')),
-    c('cheer', tx('Agree with them', 'Setuju dengannya'), tx('I know I\'m right. I wanted you to disagree.', 'Gue tahu gue benar. Gue maunya lo nggak setuju.')),
-    c('laugh', tx('Laugh about the sign', 'Tertawakan papannya'), tx('I told the owner that. Now I\'m not allowed back in there.', 'Gue bilang gitu ke pemiliknya. Sekarang gue nggak boleh masuk lagi.')),
+  { id: 'blunt-sign', kind: 'Blunt', them: ['arms_crossed', 'bored'], say: tx('Everyone says this place is great. I think it\'s just okay.', 'Kata orang tempat ini bagus banget. Menurut gue biasa aja.'), choices: [
+    c('argue', tx('Say it\'s great', 'Bilang tempatnya bagus'), tx('Yeah? What do you like about it? I want to know.', 'Oh ya? Apa yang lo suka? Gue pengin tahu.')),
+    c('cheer', tx('Agree with them', 'Setuju dengannya'), tx('You don\'t have to agree just to be nice.', 'Nggak usah setuju cuma biar gue senang.')),
+    c('laugh', tx('Laugh about it', 'Tertawa'), tx('What? I\'m just being honest.', 'Kenapa? Gue cuma jujur.')),
   ] },
-  { id: 'blunt-haircut', kind: 'Blunt', them: ['hand_on_neck', 'calm'], say: tx('My cousin asked if I liked her new haircut. I said no. She got upset.', 'Sepupu gue nanya potongan rambut barunya bagus nggak. Gue bilang nggak. Dia marah.'), choices: [
-    c('cheer', tx('Praise their honesty', 'Puji kejujurannya'), tx('Don\'t praise me for that. I made her cry at a wedding.', 'Jangan dipuji. Dia sampai nangis di acara nikahan.')),
-    c('argue', tx('Say they should\'ve waited', 'Bilang harusnya tunggu dulu'), tx('Until her hair grows back? Okay, that would have been kinder.', 'Nunggu sampai rambutnya panjang lagi? Oke, itu emang lebih baik.')),
-    c('listen', tx('Ask whose wedding', 'Tanya itu pernikahan siapa'), tx('Hers. I understand now why she was so upset.', 'Nikahan dia. Sekarang gue ngerti kenapa dia marah.')),
+  { id: 'blunt-haircut', kind: 'Blunt', them: ['hand_on_neck', 'calm'], say: tx('My cousin asked about her new haircut. I said I didn\'t like it.', 'Sepupu gue nanya soal potongan rambut barunya. Gue bilang gue nggak suka.'), choices: [
+    c('cheer', tx('Praise their honesty', 'Puji kejujurannya'), tx('Don\'t. She cried, and I feel bad about it.', 'Jangan. Dia sampai nangis, dan gue jadi nggak enak.')),
+    c('argue', tx('Say that was mean', 'Bilang itu jahat'), tx('Yeah, you\'re right. I should say sorry to her.', 'Iya, lo bener. Gue harus minta maaf ke dia.')),
+    c('listen', tx('Ask what she said', 'Tanya dia bilang apa'), tx('Nothing. She hasn\'t texted me since then.', 'Nggak bilang apa-apa. Sejak itu dia belum chat gue lagi.')),
   ] },
-  { id: 'cocky-window', kind: 'Cocky', them: ['collar', 'smug'], say: tx('Someone just took a photo of me. Act natural, and stand like I do.', 'Barusan ada yang motret gue. Biasa aja, dan berdirinya kayak gue.'), choices: [
-    c('tease', tx('Say it\'s a pigeon', 'Bilang itu cuma merpati'), tx('Then that pigeon has good taste. Okay, you almost got me.', 'Berarti merpati itu seleranya bagus. Oke, gue hampir ketipu.')),
-    c('join', tx('Pose together', 'Berpose bersama'), tx('This photo was supposed to be only me. You\'re blocking my light.', 'Foto ini harusnya cuma gue. Lo nutupin cahayanya.')),
-    c('listen', tx('Ask if they mind', 'Tanya apa dia terganggu'), tx('No, not at all. I turned my head so they\'d get my good side.', 'Nggak, kok. Tadi gue malah nengok biar sisi bagus gue yang kena.')),
+  { id: 'cocky-window', kind: 'Cocky', them: ['collar', 'smug'], say: tx('I look good today, right?', 'Hari ini gue kelihatan keren, kan?'), choices: [
+    c('tease', tx('Say they look okay', 'Bilang biasa saja'), tx('Just okay? Ha! At least you\'re honest with me.', 'Biasa aja? Ha! Seenggaknya lo jujur sama gue.')),
+    c('join', tx('Say you both do', 'Bilang kalian berdua keren'), tx('I was asking about me, not about both of us.', 'Gue nanya soal gue, bukan soal kita berdua.')),
+    c('listen', tx('Ask what\'s new', 'Tanya apa yang baru'), tx('I got a haircut yesterday. I\'m really happy with it.', 'Kemarin gue potong rambut. Gue puas banget sama hasilnya.')),
   ] },
-  { id: 'cocky-arm', kind: 'Cocky', them: ['flex', 'smug'], say: tx('Let\'s arm wrestle, and the loser pays. I\'ve never lost. I\'ve never done it, either.', 'Ayo panco, yang kalah traktir. Gue belum pernah kalah. Belum pernah coba juga, sih.'), choices: [
-    c('join', tx('Arm wrestle them', 'Terima tantangannya'), tx('That didn\'t count. I was winning right up until we started.', 'Yang tadi nggak dihitung. Sebelum mulai kan gue lagi menang.')),
-    c('tease', tx('Tease their arm', 'Goda soal lengannya'), tx('Ha, this arm is only for showing off! You\'re fun, I like that.', 'Ha, lengan ini emang cuma buat pamer! Lo seru juga. Gue suka.')),
-    c('argue', tx('Say that\'s no record', 'Bilang itu bukan rekor'), tx('I have zero losses. That\'s a record. You can check.', 'Kekalahan gue nol. Itu rekor. Cek aja.')),
+  { id: 'cocky-arm', kind: 'Cocky', them: ['flex', 'smug'], say: tx('I\'ve been going to the gym for a month. Can you tell?', 'Gue udah sebulan nge-gym. Kelihatan nggak?'), choices: [
+    c('join', tx('Offer to train together', 'Ajak latihan bersama'), tx('No, thanks. I like going by myself.', 'Nggak, makasih. Gue lebih suka latihan sendiri.')),
+    c('tease', tx('Say you can\'t tell', 'Bilang tidak kelihatan'), tx('Ha! Okay, give me one more month.', 'Ha! Oke, kasih gue sebulan lagi.')),
+    c('argue', tx('Say it\'s too early', 'Bilang masih terlalu cepat'), tx('Maybe, but I can already lift more than before.', 'Mungkin, tapi gue udah bisa angkat lebih berat dari dulu.')),
   ] },
-  { id: 'shy-order', kind: 'Shy', spots: ['coffee', 'dinner'], them: ['hand_on_neck', 'upset'], say: tx('They got my order wrong, and I\'m a bit allergic to this. I\'m too shy to tell them.', 'Pesanan gue salah, dan gue agak alergi dengan yang ini. Gue malu bilangnya.'), choices: [
-    c('join', tx('Go with them', 'Temani bilang ke pelayan'), tx('You did the talking. I stood next to you. Thank you.', 'Lo yang bicara. Gue berdiri di sebelah lo. Terima kasih, ya.')),
-    c('tease', tx('Tease them for hesitating', 'Goda soal malunya'), tx('I know I should just ask. I\'ll leave it on my plate.', 'Gue tahu tinggal bilang saja. Ya sudah, gue biarkan di piring.')),
-    c('laugh', tx('Laugh about the allergy', 'Tertawakan alerginya'), tx('It\'s only a small sandwich. I think I\'ll be okay.', 'Roti isinya kecil, kok. Mungkin gue tidak apa-apa.')),
+  { id: 'shy-order', kind: 'Shy', spots: ['coffee', 'dinner'], them: ['hand_on_neck', 'upset'], say: tx('They got my order wrong, but I\'m too shy to say anything.', 'Pesanan gue salah, tapi gue malu mau bilang.'), choices: [
+    c('join', tx('Tell the waiter together', 'Temani bilang ke pelayan'), tx('Thanks for coming with me. I couldn\'t do that alone.', 'Makasih udah nemenin. Kalau sendirian gue nggak berani.')),
+    c('tease', tx('Tease them about it', 'Ledek soal malunya'), tx('I know, it\'s silly. Let\'s just forget it.', 'Iya, gue tahu ini konyol. Udah, lupain aja.')),
+    c('laugh', tx('Laugh about it', 'Tertawa'), tx('Yeah, this happens to me a lot. It\'s okay, I\'ll eat this.', 'Iya, gue sering begini. Nggak apa-apa, gue makan yang ini aja.')),
   ] },
-  { id: 'shy-hum', kind: 'Shy', them: ['weight_shift', 'smile'], say: tx('You were humming, and I almost hummed along. I never do that with people around.', 'Tadi lo bersenandung, dan gue hampir ikut. Gue tidak pernah begitu di depan orang.'), choices: [
-    c('tease', tx('Tease them to sing', 'Goda supaya dia bernyanyi'), tx('No, please don\'t make me. Now I don\'t want to anymore.', 'Jangan, tolong jangan paksa gue. Sekarang gue jadi tidak mau.')),
-    c('join', tx('Hum together', 'Bersenandung bersama'), tx('We did it, with people here! I\'m a little nervous, but happy.', 'Kita berhasil, padahal ada orang lain! Gue agak gugup, tapi senang.')),
-    c('cheer', tx('Encourage them to hum', 'Semangati supaya ikut'), tx('Maybe one day. I\'ll practice alone in the car first.', 'Mungkin suatu hari nanti. Gue latihan sendirian di mobil dulu.')),
+  { id: 'shy-hum', kind: 'Shy', them: ['weight_shift', 'smile'], say: tx('I like this song. I usually only sing when I\'m alone.', 'Gue suka lagu ini. Biasanya gue cuma nyanyi kalau sendirian.'), choices: [
+    c('tease', tx('Tease them about it', 'Ledek soal itu'), tx('Please don\'t. Now I\'m embarrassed.', 'Jangan gitu, dong. Gue jadi malu.')),
+    c('join', tx('Sing together', 'Bernyanyi bersama'), tx('That was fun! I was nervous, but I\'m glad we did it.', 'Seru, ya! Tadi gue gugup, tapi untung kita jadi nyanyi.')),
+    c('cheer', tx('Encourage them to sing', 'Semangati dia untuk bernyanyi'), tx('Thanks. Maybe next time, I\'m still a bit shy.', 'Makasih. Mungkin lain kali, gue masih agak malu.')),
   ] },
-  { id: 'steady-watch', kind: 'Steady', them: ['think', 'calm'], say: tx('This was my grandpa\'s watch. It\'s four minutes slow. I never fixed it.', 'Ini jam tangan kakek gue. Telat empat menit. Tidak pernah gue perbaiki.'), choices: [
-    c('listen', tx('Ask why not', 'Tanya kenapa tidak'), tx('He was always four minutes late.', 'Kakek memang selalu telat empat menit.')),
-    c('laugh', tx('Laugh about being late', 'Tertawakan soal telatnya'), tx('I\'m never late. I add the four minutes. Never mind.', 'Gue tidak pernah telat. Empat menitnya selalu gue tambahkan. Sudahlah.')),
-    c('argue', tx('Suggest fixing it', 'Sarankan diperbaiki'), tx('I know how to fix it. I just like it this way.', 'Gue tahu cara memperbaikinya. Gue cuma lebih suka begini.')),
+  { id: 'steady-watch', kind: 'Steady', them: ['think', 'calm'], say: tx('This was my grandpa\'s watch. I wear it every day.', 'Ini jam tangan kakek gue dulu. Gue pakai tiap hari.'), choices: [
+    c('listen', tx('Ask about him', 'Tanya soal kakeknya'), tx('He was really kind. He taught me how to cook.', 'Orangnya baik banget. Dia yang ngajarin gue masak.')),
+    c('laugh', tx('Laugh at the watch', 'Tertawakan jamnya'), tx('I know it looks old, but it means a lot to me.', 'Gue tahu ini jam tua, tapi buat gue berarti banget.')),
+    c('argue', tx('Suggest a new one', 'Sarankan beli yang baru'), tx('No, I\'m good. This one still works fine.', 'Nggak usah. Yang ini masih bagus, kok.')),
   ] },
-  { id: 'steady-bench', kind: 'Steady', spots: ['park', 'picnic'], them: ['hands_in_pockets', 'smile'], say: tx('I fixed this bench last spring because it wobbled. I\'ve never told anyone.', 'Bangku ini dulu goyang, jadi gue perbaiki musim semi lalu. Baru kali ini gue cerita.'), choices: [
-    c('laugh', tx('Laugh about the bench', 'Tertawakan bangkunya'), tx('It\'s only a bench. I\'m sorry I brought it up.', 'Memang cuma bangku. Maaf, seharusnya gue tidak cerita.')),
-    c('cheer', tx('Call them a hero', 'Bilang dia pahlawan'), tx('It was four screws. But thank you.', 'Cuma empat sekrup, kok. Tapi terima kasih, ya.')),
-    c('listen', tx('Ask for the reason', 'Tanya alasannya'), tx('An old couple sits here every Sunday.', 'Tiap Minggu ada kakek dan nenek yang duduk di sini.')),
+  { id: 'steady-bench', kind: 'Steady', spots: ['park', 'picnic'], them: ['hands_in_pockets', 'smile'], say: tx('I used to come here with my dad every weekend.', 'Dulu gue ke sini sama ayah gue tiap akhir pekan.'), choices: [
+    c('laugh', tx('Laugh about it', 'Tertawa'), tx('I\'m not joking. I really miss those days.', 'Gue nggak lagi bercanda. Gue kangen banget masa itu.')),
+    c('cheer', tx('Say that\'s sweet', 'Bilang itu kenangan indah'), tx('Yeah, it was. He always bought me ice cream.', 'Iya. Dia selalu beliin gue es krim.')),
+    c('listen', tx('Ask about their dad', 'Tanya soal ayahnya'), tx('He works far away now. I should call him tonight.', 'Sekarang dia kerja jauh. Nanti malam gue mau telepon dia.')),
   ] },
 ];
 

@@ -27,210 +27,210 @@ const heat = (points: number, trouble: TroubleType) => ({ heat: points, trouble 
 const OPPORTUNITY: GameEvent[] = [
   {
     id: "thrift-goldmine", category: "chance", mood: "opportunity", title: tx("A Designer Jacket for $4", "Jaket Desainer Cuma $4"), cast: tx("A very confused cashier", "Kasir yang kebingungan"), expression: "Delighted",
-    story: tx("A thrift store is selling a designer jacket for $4. It's worth twenty times that, and the cashier has no idea.", "Kamu menemukan jaket desainer berlabel $4 di toko barang bekas. Harga aslinya dua puluh kali lipat, dan kasirnya tidak tahu."), reactsTo: ["risk:location", "trend:"],
+    story: tx("You find a designer jacket for $4 at a thrift store. It's worth twenty times that.", "Kamu menemukan jaket desainer seharga $4 di toko barang bekas. Harga aslinya dua puluh kali lipat."), reactsTo: ["risk:location", "trend:"],
     choices: [
-      ch(tx("Post the find", "Posting temuanmu"), tx("Your comments turn into a line of people asking for the store's address. \"FOUR DOLLARS?? i paid $4 for a coffee this morning 😭\"", "Kolom komentarmu penuh orang yang meminta alamat tokonya. \"EMPAT DOLAR?? tadi pagi gue beli kopi segitu 😭\""), { size: { fans: 2 } }),
-      ch(tx("Resell it quietly", "Jual lagi diam-diam"), tx("You make $60. Then a thrift account finds your listing: \"so people like you are why there's nothing left\".", "Kamu untung $60 dari jaket itu. Lalu sebuah akun thrift menemukan iklanmu: \"oh ini toh orangnya yang bikin barang bagus selalu habis\"."), { change: { money: 60 }, size: { haters: 1 } }),
+      ch(tx("Post the find", "Posting temuanmu"), tx("Your comments fill up with people asking for the store's address.", "Kolom komentarmu penuh orang yang minta alamat tokonya."), { size: { fans: 2 } }),
+      ch(tx("Resell it quietly", "Jual lagi diam-diam"), tx("You make $60, but a thrift account finds your listing and calls you greedy.", "Kamu untung $60, tapi sebuah akun thrift menemukan iklanmu dan menyebutmu serakah."), { change: { money: 60 }, size: { haters: 1 } }),
     ],
   },
   {
-    id: "pigeon-supermodel", category: "chance", mood: "comedy", title: tx("A Pigeon in Your Photo", "Ada Merpati di Fotomu"), cast: tx("One extremely confident pigeon", "Seekor merpati yang sangat percaya diri"), expression: "Shocked",
-    story: tx("A pigeon walks through your shoot like a runway model. In the photo, it looks better than you.", "Seekor merpati lewat di tengah sesi fotomu dengan gaya model runway. Di hasil fotonya, dia lebih fotogenik darimu."), reactsTo: ["risk:location", "content:photo"],
+    id: "pigeon-supermodel", category: "chance", mood: "comedy", title: tx("A Pigeon in Your Photo", "Ada Merpati di Fotomu"), cast: tx("One extremely confident pigeon", "Seekor merpati yang percaya diri"), expression: "Shocked",
+    story: tx("A pigeon walks into your photo and looks better than you.", "Seekor merpati masuk ke fotomu dan kelihatan lebih bagus dari kamu."), reactsTo: ["risk:location", "content:photo"],
     choices: [
-      ch(tx("Post the pigeon photo", "Posting foto merpatinya"), tx("The photo takes off, and nobody mentions you. The top comment is \"pigeon ate and left no crumbs\".", "Fotonya ramai, tapi tidak ada yang membahasmu. Komentar teratas: \"merpatinya slay banget pls\"."), { size: { fans: 2 }, rolled: { bad: { outcome: tx("The pigeon gets its own fan account, and some of your fans move there. \"sorry i'm only here for the bird\".", "Merpati itu punya akun fans sendiri, dan sebagian fans-mu pindah ke sana. \"maaf ya aku ke sini cuma demi burungnya\"."), size: { fans: -1 } }, unique: { outcome: tx("The pigeon is your mascot now. Every post gets the same question: \"is bird coming back??\"", "Merpati itu sekarang jadi maskotmu. Di setiap post, pertanyaannya sama: \"burungnya kapan muncul lagi??\""), size: { fans: 3 }, flag: "mascot:pigeon" } } }),
-      ch(tx("Crop the pigeon out", "Potong merpatinya dari foto"), tx("You post the photo with just you in it. Someone still asks about the feather on your shoulder.", "Kamu memposting foto tanpa merpatinya. Tetap saja ada yang bertanya itu bulu apa di bahumu."), { size: { fans: 1 } }),
+      ch(tx("Post the pigeon photo", "Posting foto merpatinya"), tx("The photo gets popular, but everyone only talks about the pigeon.", "Fotonya ramai, tapi semua orang cuma membahas merpatinya."), { size: { fans: 2 }, rolled: { bad: { outcome: tx("The pigeon gets its own fan account, and some of your fans leave to follow it.", "Merpati itu punya akun fans sendiri, dan sebagian fans-mu pindah ke sana."), size: { fans: -1 } }, unique: { outcome: tx("The pigeon becomes your mascot, and people ask about it under every post.", "Merpati itu jadi maskotmu, dan orang-orang menanyakannya di setiap post."), size: { fans: 3 }, flag: "mascot:pigeon" } } }),
+      ch(tx("Crop the pigeon out", "Potong merpatinya"), tx("You post the photo without the pigeon, and a few people like it.", "Kamu memposting fotonya tanpa merpati, dan beberapa orang suka."), { size: { fans: 1 } }),
     ],
   },
   {
     id: "accidental-flashmob", category: "chance", mood: "comedy", title: tx("Accidental Flash Mob", "Flash Mob Tidak Sengaja"), cast: tx("Forty strangers with a speaker", "Empat puluh orang asing dan satu speaker"), expression: "Shocked",
-    story: tx("You're dancing for a video when someone turns on a speaker. Now forty strangers are dancing with you, and a bus can't get through.", "Kamu sedang menari untuk video ketika seseorang menyalakan speaker. Sekarang empat puluh orang ikut menari, dan sebuah bus tidak bisa lewat."), reactsTo: ["risk:location", "content:short-video"],
+    story: tx("You're dancing for a video when forty strangers join in. Now you're all blocking a bus.", "Kamu sedang joget untuk video saat empat puluh orang asing ikut joget. Sekarang kalian menghalangi sebuah bus."), reactsTo: ["risk:location", "content:short-video"],
     choices: [
-      ch(tx("Lead the dance", "Pimpin tariannya"), tx("The video takes off: \"not the bus just STOPPING 💀\". The driver is filming too, for a complaint.", "Videonya ramai: \"busnya sampe BERHENTI dong 💀\". Sopir busnya juga merekam, untuk bukti laporan."), { change: heat(4, "Legal"), size: { fans: 2 }, rolled: { bad: { outcome: tx("Someone in your crowd dances into a fruit stall, and you get blamed. The top comment is \"justice for the mangoes\".", "Seseorang yang ikut menari menabrak lapak buah, dan kamu yang disalahkan. Komentar teratas: \"keadilan untuk mangga-mangga itu\"."), change: heat(8, "Legal"), size: { fans: -1, haters: 1 } } } }),
-      ch(tx("Slip away", "Pergi diam-diam"), tx("You slip out through the back row. The crowd keeps dancing without you.", "Kamu menyelinap pergi lewat barisan belakang. Mereka tetap menari tanpamu."), {}),
+      ch(tx("Lead the dance", "Pimpin jogetnya"), tx("The video gets popular, but the bus driver files a complaint.", "Videonya ramai, tapi sopir busnya membuat laporan."), { change: heat(4, "Legal"), size: { fans: 2 }, rolled: { bad: { outcome: tx("Someone in the crowd knocks over a fruit stall, and people blame you.", "Seseorang yang ikut joget menabrak lapak buah, dan kamu yang disalahkan."), change: heat(8, "Legal"), size: { fans: -1, haters: 1 } } } }),
+      ch(tx("Slip away", "Pergi diam-diam"), tx("You leave quietly, and the crowd keeps dancing without you.", "Kamu pergi diam-diam, dan mereka lanjut joget tanpamu."), {}),
     ],
   },
   {
-    id: "tiny-duet", category: "chance", mood: "opportunity", title: tx("A 12-Follower Account Duets You", "Diajak Duet Akun 12 Followers"), cast: tx("A very small, very earnest creator", "Kreator kecil yang sangat tulus"), expression: "Happy",
-    story: tx("An account with 12 followers makes a duet of your post, and they clearly practiced. People are waiting to see what you do.", "Akun dengan 12 followers membuat duet dengan post-mu, dan kelihatan sekali dia sudah lama berlatih. Orang-orang menunggu reaksimu."), reactsTo: ["content:short-video", "content:photo"],
+    id: "tiny-duet", category: "chance", mood: "opportunity", title: tx("A 12-Follower Account Duets You", "Diajak Duet Akun 12 Followers"), cast: tx("A very small, very earnest creator", "Kreator kecil yang tulus"), expression: "Happy",
+    story: tx("An account with 12 followers makes a duet of your post. People are waiting to see if you respond.", "Akun dengan 12 followers membuat duet dari post-mu. Orang-orang menunggu kamu membalas atau tidak."), reactsTo: ["content:short-video", "content:photo"],
     choices: [
-      ch(tx("Duet them back", "Balas dengan duet"), tx("Your duet takes them from 12 followers to 3,000. Some of them follow you too. \"protect this kid at all costs\"", "Duetmu menaikkan followers-nya dari 12 menjadi 3.000, dan sebagian ikut mengikutimu. \"tolong jaga anak ini baik-baik 😭\""), { size: { fans: 2 } }),
-      ch(tx("Ignore the duet", "Abaikan duetnya"), tx("Someone posts \"they saw it and ignored it 💀\". It gets more likes than your last three posts.", "Seseorang memposting \"dilihat doang, nggak dibales 💀\". Likes-nya lebih banyak dari tiga post terakhirmu."), { size: { fans: -1, haters: 1 } }),
+      ch(tx("Duet them back", "Balas dengan duet"), tx("Your duet takes them from 12 followers to 3,000, and some of those people follow you too.", "Berkat duetmu, followers-nya naik dari 12 jadi 3.000, dan sebagian ikut mengikutimu."), { size: { fans: 2 } }),
+      ch(tx("Ignore the duet", "Abaikan duetnya"), tx("People notice that you ignored it, and they think you're mean.", "Orang-orang sadar kamu mengabaikannya, dan mereka menganggapmu jahat."), { size: { fans: -1, haters: 1 } }),
     ],
   },
   {
     id: "wrong-package", category: "chance", mood: "comedy", title: tx("The Wrong Package", "Paket Salah Alamat"), cast: tx("A courier on stop 94 of 120", "Kurir di alamat ke-94 dari 120"), expression: "Smug",
-    story: tx("A courier leaves you a box with an outfit from a brand, but the label says {rival.handle}. The size is yours.", "Kurir mengantar paket baju dari sebuah brand ke rumahmu, padahal di labelnya tertulis {rival.handle}. Ukurannya pas untukmu."), niche: "Fashion",
+    story: tx("A courier leaves you a box of brand clothes, but it's addressed to {rival.handle}. It's your size.", "Kurir mengantar paket baju dari sebuah brand, tapi alamatnya untuk {rival.handle}. Ukurannya pas untukmu."), niche: "Fashion",
     choices: [
-      ch(tx("Wear and post it", "Pakai dan posting"), tx("You post the outfit before {rival.she} knows it's missing. Half the comments say \"iconic\", the other half say \"theft\".", "Kamu memposting baju itu sebelum {rival} sadar paketnya hilang. Separuh komentar bilang \"ikonik\", separuhnya lagi \"itu nyolong namanya\"."), { change: heat(6, "Outrage"), size: { fans: 2, haters: 1 } }),
-      ch(tx("Send it to {rival}", "Kirim ke {rival}"), tx("{rival.She} thanks the courier in a post and doesn't mention you. Your fans notice, and they take your side.", "{rival} berterima kasih kepada kurirnya di sebuah post, tapi tidak menyebutmu. Fans-mu menyadarinya dan membelamu."), { size: { fans: 1 } }),
+      ch(tx("Wear and post it", "Pakai dan posting"), tx("Some people love that you dared to do it, but others call it stealing.", "Ada yang suka keberanianmu, tapi ada juga yang bilang itu mencuri."), { change: heat(6, "Outrage"), size: { fans: 2, haters: 1 } }),
+      ch(tx("Send it to {rival}", "Kirim ke {rival}"), tx("{rival.She} thanks the courier but doesn't mention you. Your fans notice and take your side.", "{rival} berterima kasih kepada kurirnya tanpa menyebutmu. Fans-mu sadar dan membelamu."), { size: { fans: 1 } }),
     ],
   },
   {
-    id: "called-it", category: "chance", mood: "opportunity", title: tx("You Called It", "Tebakanmu Benar"), cast: tx("Your old post, looking wise", "Post lamamu, mendadak terlihat bijak"), expression: "Smug",
-    story: tx("A trend you joined last week is suddenly huge. Someone finds your old post and tells everyone you got there first.", "Tren yang kamu ikuti minggu lalu mendadak meledak. Seseorang menemukan post lamamu dan memberi tahu semua orang bahwa kamu lebih dulu."), reactsTo: ["trend:"],
+    id: "called-it", category: "chance", mood: "opportunity", title: tx("You Called It", "Tebakanmu Benar"), cast: tx("Your old post, looking wise", "Post lamamu"), expression: "Smug",
+    story: tx("A trend you joined last week is now huge. Someone finds your old post and says you were first.", "Tren yang kamu ikuti minggu lalu sekarang ramai sekali. Seseorang menemukan post lamamu dan bilang kamu yang duluan."), reactsTo: ["trend:"],
     choices: [
-      ch(tx("Told you so", "Aku bilang juga apa"), tx("You share your old post again, and most people are impressed. The rest say \"it was one post\".", "Kamu membagikan lagi post lamamu, dan kebanyakan orang kagum. Sisanya bilang \"baru juga satu post\"."), { size: { fans: 2, haters: 1 } }),
-      ch(tx("I just got lucky", "Aku cuma beruntung, kok"), tx("You say you got lucky. People like that more than the trend, and a few of them follow you for it.", "Kamu bilang kamu cuma beruntung. Orang-orang lebih suka jawaban itu daripada trennya, dan beberapa mulai mengikutimu."), { size: { fans: 1 } }),
+      ch(tx("Brag about it", "Pamer"), tx("You share your old post again. Many people are impressed, but some find it annoying.", "Kamu membagikan lagi post lamamu. Banyak yang kagum, tapi ada juga yang sebal."), { size: { fans: 2, haters: 1 } }),
+      ch(tx("Stay humble", "Tetap rendah hati"), tx("You say you were just lucky, and people like you more for it.", "Kamu bilang cuma beruntung, dan orang-orang jadi makin suka denganmu."), { size: { fans: 1 } }),
     ],
   },
   {
-    id: "ironic-ugly", category: "chance", mood: "comedy", title: tx("They Think Your Outfit Is a Joke", "Outfit-mu Dikira Bercanda"), cast: tx("The comment section, applauding", "Kolom komentar yang bertepuk tangan"), expression: "Shocked",
-    story: tx("Your new outfit goes viral, and everyone thinks it's a joke: \"the commitment to the bit 😭\". You were serious.", "Outfit barumu viral karena semua orang mengira kamu bercanda: \"totalitas banget ngelawaknya 😭\". Padahal kamu serius."), niche: "Fashion", reactsTo: ["content:photo"],
+    id: "ironic-ugly", category: "chance", mood: "comedy", title: tx("They Think Your Outfit Is a Joke", "Outfit-mu Dikira Bercanda"), cast: tx("The comment section, applauding", "Kolom komentar yang tertawa"), expression: "Shocked",
+    story: tx("Your new outfit goes viral because people think it's a joke. You were serious.", "Outfit barumu viral karena orang-orang mengira kamu bercanda. Padahal kamu serius."), niche: "Fashion", reactsTo: ["content:photo"],
     choices: [
-      ch(tx("Pretend you were joking", "Pura-pura memang bercanda"), tx("You start a series called Ugly Outfits, and people love it. Episode two is your favorite sweater.", "Kamu memulai seri \"Outfit Jelek\", dan orang-orang menyukainya. Episode kedua menampilkan sweter kesayanganmu."), { size: { fans: 2, haters: 1 } }),
-      ch(tx("I was serious!", "Aku serius!"), tx("You post a video explaining the outfit. It gets more views than the outfit did: \"oh no. oh babe. no.\"", "Kamu memposting video penjelasan soal outfit itu. Penontonnya malah lebih banyak: \"ya ampun. kak. jangan.\""), { size: { fans: -1, haters: 2 } }),
+      ch(tx("Pretend you were joking", "Pura-pura memang bercanda"), tx("You start a series of ugly outfits, and viewers ask for more.", "Kamu membuat seri outfit jelek, dan penonton minta lagi."), { size: { fans: 2, haters: 1 } }),
+      ch(tx("Explain it was serious", "Bilang itu serius"), tx("Your explanation gets more views than the outfit, and people feel embarrassed for you.", "Video penjelasanmu lebih ramai dari outfit-nya, dan orang-orang ikut malu melihatnya."), { size: { fans: -1, haters: 2 } }),
     ],
   },
   {
     id: "mirror-crack", category: "chance", mood: "comedy", title: tx("The Mirror Cracked", "Cerminnya Retak"), cast: tx("A mirror, in eleven pieces", "Sebuah cermin yang jadi sebelas keping"), expression: "Shocked",
-    story: tx("Your mirror cracks during a selfie, right across your face. That's bad luck, but it's also your best photo ever.", "Cerminmu retak saat kamu selfie, tepat di bagian wajah. Katanya itu pertanda sial, padahal itu foto terbaikmu selama ini."), reactsTo: ["content:photo"],
+    story: tx("Your mirror cracks during a selfie. The photo is your best ever, but a broken mirror means bad luck.", "Cerminmu retak saat kamu selfie. Fotonya yang terbaik selama ini, tapi katanya cermin retak membawa sial."), reactsTo: ["content:photo"],
     choices: [
-      ch(tx("Post the cracked selfie", "Posting selfie retaknya"), tx("Everyone loves the crack: \"bad luck never looked this good\". A few people tell you to throw salt over your shoulder.", "Semua orang suka retakannya: \"sialnya cakep banget sih\". Beberapa menyuruhmu menabur garam untuk menolak sial."), { size: { fans: 2 }, rolled: { bad: { outcome: tx("Your next three posts flop, and some fans leave. The comments blame the mirror: \"told u. seven years.\"", "Tiga post-mu berikutnya sepi, dan sebagian fans pergi. Kata komentar, ini gara-gara cerminnya: \"kan udah dibilang. sial tujuh tahun.\""), size: { fans: -1 } } } }),
-      ch(tx("Buy a new mirror", "Beli cermin baru"), tx("You throw out the cracked mirror and spend $30 on a new one. No bad luck follows.", "Kamu membuang cermin yang retak dan membeli yang baru seharga $30. Ternyata tidak ada sial yang datang."), { change: { money: -30 } }),
+      ch(tx("Post the cracked selfie", "Posting selfie retaknya"), tx("The crack makes the photo look even cooler, and it gets popular.", "Retakannya membuat fotomu makin keren, dan fotonya jadi ramai."), { size: { fans: 2 }, rolled: { bad: { outcome: tx("Your next three posts do badly, and people blame the mirror.", "Tiga post-mu berikutnya sepi, dan orang-orang menyalahkan cerminnya."), size: { fans: -1 } } } }),
+      ch(tx("Buy a new mirror", "Beli cermin baru"), tx("You buy a new mirror for $30, and nothing bad happens.", "Kamu membeli cermin baru seharga $30, dan tidak ada sial yang datang."), { change: { money: -30 } }),
     ],
   },
   {
     id: "fashion-student", category: "chance", mood: "opportunity", title: tx("A Fashion Student Needs a Model", "Mahasiswa Mode Butuh Model"), cast: tx("A design student, awake since Tuesday", "Mahasiswa desain yang belum tidur sejak Selasa"), expression: "Happy",
-    story: tx("A fashion student's final show is tomorrow, and their model just quit. They want you to wear the outfit. It's mostly zip ties.", "Peragaan tugas akhir seorang mahasiswa mode digelar besok, tapi modelnya baru saja mundur. Dia ingin kamu memakai bajunya, yang hampir semuanya terbuat dari kabel ties."), niche: "Fashion",
+    story: tx("A fashion student's model quit the day before the show. They ask you to wear their outfit made of zip ties.", "Model seorang mahasiswa mode mundur sehari sebelum acara. Dia memintamu memakai bajunya yang terbuat dari kabel ties."), niche: "Fashion",
     choices: [
-      ch(tx("Model for them", "Jadi modelnya"), tx("You pay $20 for the taxi and rustle with every step. You look incredible, and by evening the photos are everywhere.", "Kamu membayar taksi $20, dan bajunya berbunyi di setiap langkah. Kamu tampil memukau, dan malamnya fotomu sudah ada di mana-mana."), { hiddenCost: true, change: { money: -20 }, size: { fans: 2 }, rolled: { bad: { outcome: tx("A zip tie snaps on the runway, and part of the outfit falls off: \"the outfit clocked out early 💀\".", "Satu kabel ties putus di runway, dan sebagian bajumu lepas: \"bajunya pulang duluan 💀\"."), size: { haters: 2 } }, unique: { outcome: tx("The student wins a national prize and names you in every interview.", "Mahasiswa itu memenangkan penghargaan nasional. Di setiap wawancara, dia menyebut namamu."), size: { fans: 3 }, flag: "friend:designer" } } }),
-      ch(tx("Sorry, I can't", "Maaf, aku tidak bisa"), tx("The student finds another model that evening. That model ends up in a magazine.", "Malam itu juga mahasiswa itu menemukan model lain. Model itu akhirnya masuk majalah."), {}),
+      ch(tx("Model for them", "Jadi modelnya"), tx("You pay $20 for the taxi, and your photos from the show are everywhere.", "Kamu membayar taksi $20, dan fotomu di acara itu muncul di mana-mana."), { hiddenCost: true, change: { money: -20 }, size: { fans: 2 }, rolled: { bad: { outcome: tx("A zip tie snaps on the runway, and part of the outfit falls off.", "Satu kabel ties putus di tengah runway, dan sebagian bajunya lepas."), size: { haters: 2 } }, unique: { outcome: tx("The student wins a national prize and names you in every interview.", "Mahasiswa itu menang lomba nasional dan menyebut namamu di setiap wawancara."), size: { fans: 3 }, flag: "friend:designer" } } }),
+      ch(tx("Say no politely", "Tolak baik-baik"), tx("The student finds another model that evening, and that person ends up in a magazine.", "Malam itu juga dia menemukan model lain, dan orang itu akhirnya masuk majalah."), {}),
     ],
   },
   {
-    id: "laundromat-runway", category: "chance", mood: "comedy", title: tx("Runway at the Laundromat", "Catwalk di Tempat Laundry"), cast: tx("Three aunties with opinions", "Tiga ibu-ibu yang banyak pendapat"), expression: "Smug",
-    story: tx("You're filming a runway walk at the laundromat. Three aunties waiting for their dryers start scoring you out loud.", "Kamu sedang merekam gaya catwalk di tempat laundry. Tiga ibu-ibu yang menunggu cucian mulai memberimu nilai, keras-keras pula."), reactsTo: ["risk:location", "content:short-video"],
+    id: "laundromat-runway", category: "chance", mood: "comedy", title: tx("Runway at the Laundromat", "Catwalk di Tempat Laundry"), cast: tx("Three aunties with opinions", "Tiga ibu-ibu yang suka berkomentar"), expression: "Smug",
+    story: tx("You're filming a runway walk at the laundromat. Three aunties start giving you scores out loud.", "Kamu sedang merekam video catwalk di tempat laundry. Tiga ibu-ibu mulai memberimu nilai keras-keras."), reactsTo: ["risk:location", "content:short-video"],
     choices: [
-      ch(tx("Let them judge", "Biarkan mereka menilaimu"), tx("You get a 4, a 6 and \"put a jacket on\". The third auntie is now the star of your comments.", "Kamu mendapat nilai 4, 6, dan \"pakai jaket, Nak, nanti masuk angin\". Sekarang ibu ketiga jadi bintang di kolom komentarmu."), { size: { fans: 2 } }),
-      ch(tx("No scores, please", "Tolong jangan dinilai, Bu"), tx("They film you saying it. Their video does better than yours: \"who says no to three aunties\".", "Ucapanmu mereka rekam. Video mereka lebih ramai dari videomu: \"kok tega sih sama ibu-ibu\"."), { size: { haters: 1 } }),
+      ch(tx("Let them judge", "Biarkan mereka menilai"), tx("They give you a 4, a 6 and \"put a jacket on\", and your viewers laugh.", "Mereka memberimu nilai 4, 6, dan \"pakai jaket, nanti masuk angin\", dan penontonmu tertawa."), { size: { fans: 2 } }),
+      ch(tx("Ask them to stop", "Minta mereka berhenti"), tx("They film you asking, and their video does better than yours.", "Mereka merekammu, dan video mereka lebih ramai dari videomu."), { size: { haters: 1 } }),
     ],
   },
   {
-    id: "rain-shoot", category: "chance", mood: "opportunity", title: tx("Rain on the Shoot", "Kehujanan Saat Pemotretan"), cast: tx("One cloud, directly above you", "Satu awan, tepat di atasmu"), expression: "Upset",
-    story: tx("It starts pouring just as you're ready to shoot, and everyone runs inside. The street is empty, the light is perfect, and you have no umbrella.", "Hujan deras turun tepat saat kamu siap difoto, dan semua orang berteduh. Jalanannya kosong, cahayanya sempurna, dan kamu tidak punya payung."), reactsTo: ["risk:location", "content:photo"],
+    id: "rain-shoot", category: "chance", mood: "opportunity", title: tx("Rain on the Shoot", "Kehujanan Saat Pemotretan"), cast: tx("One cloud, directly above you", "Awan hujan tepat di atasmu"), expression: "Upset",
+    story: tx("It starts pouring just before your photo shoot. The light is beautiful, but you'll get soaked.", "Hujan deras turun tepat sebelum kamu difoto. Cahayanya bagus, tapi kamu akan basah kuyup."), reactsTo: ["risk:location", "content:photo"],
     choices: [
-      ch(tx("Shoot in the rain", "Tetap foto sambil hujan-hujanan"), tx("You get soaked, and the photos are stunning: \"this looks like the last scene of a movie\".", "Kamu basah kuyup, dan fotonya memukau: \"ini kayak adegan terakhir film\"."), { size: { fans: 2 }, rolled: { bad: { outcome: tx("The rain costs you an outfit and a $40 phone repair. Every photo looks like the inside of a washing machine.", "Bajumu rusak kena hujan, dan servis HP-mu $40. Semua fotonya seperti diambil dari dalam mesin cuci."), change: { money: -40 }, size: { fans: -1 } } } }),
-      ch(tx("Cancel the shoot", "Batalkan pemotretannya"), tx("You wait out the rain at a bus stop. You have no photos and a very dry outfit.", "Kamu berteduh di halte sampai hujan reda. Fotonya tidak ada, tapi bajumu kering sekali."), {}),
+      ch(tx("Shoot in the rain", "Foto sambil hujan-hujanan"), tx("You get soaked, but the photos are stunning.", "Kamu basah kuyup, tapi fotonya bagus sekali."), { size: { fans: 2 }, rolled: { bad: { outcome: tx("The rain ruins your photos, your outfit and your phone. You pay $40 for the repair.", "Hujan merusak foto, baju, dan HP-mu. Kamu membayar servisnya $40."), change: { money: -40 }, size: { fans: -1 } } } }),
+      ch(tx("Cancel the shoot", "Batalkan fotonya"), tx("Your outfit stays dry, but you have no photos.", "Bajumu tetap kering, tapi kamu tidak dapat foto."), {}),
     ],
   },
   {
     id: "creator-dinner", category: "chance", mood: "opportunity", title: tx("Invited to a Creator Dinner", "Diundang Makan Malam Kreator"), cast: tx("Twelve creators and one ring light", "Dua belas kreator dan satu ring light"), expression: "Delighted", minTier: "Micro",
-    story: tx("You're invited to dinner with twelve big creators. Everyone is filming everyone, and the food is foam.", "Kamu diundang makan malam bersama dua belas kreator besar. Semuanya sibuk saling merekam, dan makanannya cuma busa."),
+    story: tx("You're invited to dinner with twelve big creators. It's a good chance to be seen.", "Kamu diundang makan malam bersama dua belas kreator besar. Ini kesempatan bagus untuk dikenal."),
     choices: [
-      ch(tx("Go and network", "Datang dan berkenalan"), tx("You spend $40 on foam and leave with new fans. You buy a burger on the way home.", "Kamu membayar $40 untuk makan busa dan pulang membawa fans baru. Di jalan pulang, kamu membeli burger."), { hiddenCost: true, change: { money: -40 }, size: { fans: 2 }, rolled: { bad: { outcome: tx("You pay $40 for dinner and spill it on a big creator. The clip is called \"who invited them 💀\".", "Kamu membayar $40 untuk makan malam, lalu menumpahkannya ke seorang kreator besar. Judul klipnya \"siapa yang ngundang dia 💀\"."), change: { money: -40 }, size: { fans: -1, haters: 2 } } } }),
-      ch(tx("I'd rather stay home", "Aku di rumah saja"), tx("You eat noodles in bed and watch everyone's stories from the dinner.", "Kamu makan mi di kasur sambil menonton story mereka dari makan malam itu."), {}),
+      ch(tx("Go and network", "Datang dan berkenalan"), tx("You pay $40 for dinner, meet the other creators and gain new fans.", "Kamu membayar $40, berkenalan dengan kreator lain, dan dapat fans baru."), { hiddenCost: true, change: { money: -40 }, size: { fans: 2 }, rolled: { bad: { outcome: tx("You pay $40 for dinner and spill food on a big creator. Everyone sees the clip.", "Kamu membayar $40 untuk makan malam, lalu menumpahkan makanan ke seorang kreator besar. Semua orang melihat klipnya."), change: { money: -40 }, size: { fans: -1, haters: 2 } } } }),
+      ch(tx("Stay home", "Di rumah saja"), tx("You eat noodles in bed and watch everyone's stories from the dinner.", "Kamu makan mi di kasur sambil menonton story mereka dari acara itu."), {}),
     ],
   },
   {
     id: "laugh-sound", category: "chance", mood: "comedy", title: tx("Your Laugh Became a Sound", "Tawamu Jadi Sound"), cast: tx("Fourteen thousand strangers", "Empat belas ribu orang asing"), expression: "Shocked",
-    story: tx("Someone pulls your ugliest laugh from an old video, and now it's a trending sound. Fourteen thousand strangers are using it.", "Seseorang mengambil tawa terjelekmu dari video lama, dan sekarang tawa itu jadi sound yang sedang tren. Sudah empat belas ribu orang memakainya."), reactsTo: ["content:short-video"],
+    story: tx("Your ugliest laugh from an old video is now a trending sound. Strangers use it in their own videos.", "Tawa terjelekmu dari video lama sekarang jadi sound viral. Orang asing memakainya di video mereka."), reactsTo: ["content:short-video"],
     choices: [
-      ch(tx("That's my laugh!", "Itu tawaku!"), tx("People come to check if you're real, and a lot of them stay. \"WAIT that's a real person??\"", "Orang-orang datang untuk memastikan kamu nyata, dan banyak yang akhirnya jadi fans-mu. \"LHO itu suara orang beneran??\""), { size: { fans: 3, haters: 1 } }),
-      ch(tx("Ask to be paid", "Minta bayaran"), tx("Flaunt pays you $40 for the sound. The comments turn on you: \"now charging rent on a laugh\".", "Flaunt membayarmu $40 untuk sound itu. Kolom komentar malah menyerangmu: \"ketawa aja ditagih\"."), { change: { money: 40 }, size: { haters: 2 } }),
+      ch(tx("Say it's your laugh", "Bilang itu tawamu"), tx("People come to check that you're real, and a lot of them follow you.", "Orang-orang datang untuk memastikan itu kamu, dan banyak yang mengikutimu."), { size: { fans: 3, haters: 1 } }),
+      ch(tx("Ask to be paid", "Minta bayaran"), tx("Flaunt pays you $40 for the sound, but people think you're greedy.", "Flaunt membayarmu $40 untuk sound itu, tapi orang-orang menganggapmu mata duitan."), { change: { money: 40 }, size: { haters: 2 } }),
     ],
   },
   {
-    id: "neighbour-cat", category: "chance", mood: "comedy", title: tx("The Neighbor's Cat Steals the Shoot", "Kucing Tetangga Mencuri Perhatian"), cast: tx("Biscuit, a cat with presence", "Biskuit, kucing yang berwibawa"), expression: "Delighted",
-    story: tx("You lay out an outfit to photograph, and Biscuit, the neighbor's cat, lies down on it. He looks comfortable.", "Kamu menata baju untuk difoto, lalu Biskuit, kucing tetangga, tiduran di atasnya. Dia kelihatan nyaman sekali."),
+    id: "neighbour-cat", category: "chance", mood: "comedy", title: tx("The Neighbor's Cat Steals the Shoot", "Kucing Tetangga Mencuri Perhatian"), cast: tx("Biscuit, a cat with presence", "Biskuit, kucing tetangga"), expression: "Delighted",
+    story: tx("You lay out an outfit to photograph, and Biscuit, the neighbor's cat, lies down on it.", "Kamu menata baju untuk difoto, lalu Biskuit, kucing tetangga, tiduran di atasnya."),
     choices: [
-      ch(tx("Photograph Biscuit too", "Foto Biskuit sekalian"), tx("Biscuit steals the post. A third of your comments now just say \"more biscuit\".", "Biskuit mencuri perhatian semua orang. Sekarang sepertiga komentarmu isinya cuma \"mana biskuit\"."), { size: { fans: 2 } }),
-      ch(tx("Move Biscuit away", "Pindahkan Biskuit"), tx("Biscuit scratches you, and the shoot is over. A few fans get tired of waiting for the post you promised.", "Biskuit mencakarmu, dan pemotretannya bubar. Beberapa fans bosan menunggu post yang sudah kamu janjikan."), { size: { fans: -1 } }),
+      ch(tx("Photograph Biscuit too", "Foto Biskuit sekalian"), tx("The photo gets popular, and people ask for more of Biscuit.", "Fotonya ramai, dan orang-orang minta foto Biskuit lagi."), { size: { fans: 2 } }),
+      ch(tx("Move Biscuit away", "Pindahkan Biskuit"), tx("Biscuit scratches you, so you don't post anything, and a few fans leave.", "Biskuit mencakarmu, jadi kamu batal posting, dan beberapa fans pergi."), { size: { fans: -1 } }),
     ],
   },
   {
-    id: "meme-template", category: "chance", mood: "comedy", title: tx("You Became a Meme Template", "Wajahmu Jadi Meme"), cast: tx("The entire internet, photoshopping", "Seluruh internet yang sibuk mengedit"), expression: "Shocked",
-    story: tx("A screenshot of your shocked face is now a meme. People use it for tax season, breakups and one dentist's ad.", "Screenshot wajah kagetmu jadi meme. Orang memakainya untuk tanggal tua, putus cinta, dan satu iklan dokter gigi."),
+    id: "meme-template", category: "chance", mood: "comedy", title: tx("You Became a Meme Template", "Wajahmu Jadi Meme"), cast: tx("The entire internet, photoshopping", "Orang-orang yang suka mengedit foto"), expression: "Shocked",
+    story: tx("A screenshot of your shocked face is now a meme, and people are using it everywhere.", "Screenshot wajah kagetmu jadi meme, dan orang-orang memakainya di mana-mana."),
     choices: [
-      ch(tx("Share the memes", "Bagikan meme-nya"), tx("You repost the best ones and gain a pile of new fans. Strangers in shops ask you to do the face.", "Kamu membagikan meme yang terbaik dan mendapat banyak fans baru. Di toko, orang asing memintamu memasang wajah kaget itu."), { size: { fans: 3, haters: 2 } }),
-      ch(tx('Please stop using me', "Tolong jangan pakai wajahku"), tx("You ask people to stop using your face. They screenshot that post and make a second meme.", "Kamu meminta orang-orang berhenti memakai wajahmu. Post itu mereka screenshot, lalu jadi meme kedua."), { size: { fans: -1, haters: 1 } }),
+      ch(tx("Share the memes", "Bagikan meme-nya"), tx("You repost the best ones, and strangers now recognize you in shops.", "Kamu membagikan yang paling lucu, dan sekarang orang asing mengenalimu di toko."), { size: { fans: 3, haters: 2 } }),
+      ch(tx('Ask people to stop', "Minta mereka berhenti"), tx("People screenshot your request and turn that into a second meme.", "Orang-orang men-screenshot permintaanmu dan menjadikannya meme kedua."), { size: { fans: -1, haters: 1 } }),
     ],
   },
   {
-    id: "day-one-post", category: "chance", mood: "comedy", title: tx("Your First Post Resurfaces", "Post Pertamamu Muncul Lagi"), cast: tx("Past you, in a fedora", "Kamu yang dulu, memakai fedora"), expression: "Upset",
-    story: tx("Someone finds your very first post and shares it everywhere. You're posing in a fedora, and the caption is \"just vibing\".", "Seseorang menemukan post pertamamu dan menyebarkannya ke mana-mana. Kamu berpose memakai fedora, dan caption-nya \"santuy dulu gaes\"."),
+    id: "day-one-post", category: "chance", mood: "comedy", title: tx("Your First Post Resurfaces", "Post Pertamamu Muncul Lagi"), cast: tx("Past you, in a fedora", "Kamu yang dulu, pakai topi fedora"), expression: "Upset",
+    story: tx("Someone finds your very first post and shares it. You're posing in a silly hat.", "Seseorang menemukan post pertamamu dan membagikannya. Di fotonya, kamu bergaya memakai topi yang konyol."),
     choices: [
-      ch(tx("Recreate the photo", "Buat ulang fotonya"), tx("You use the same pose and the same fedora. This time it's a hit: \"the fact that they KEPT the hat\".", "Kamu memakai pose dan fedora yang sama. Kali ini fotonya ramai: \"topinya masih DISIMPEN dong\"."), { size: { fans: 2 } }),
-      ch(tx("Delete the post", "Hapus post-nya"), tx("You delete it, and now everyone wants to know what you're hiding. It was a hat.", "Kamu menghapusnya, dan sekarang semua orang penasaran apa yang kamu sembunyikan. Padahal cuma topi."), { size: { haters: 1 } }),
+      ch(tx("Recreate the photo", "Buat ulang fotonya"), tx("You use the same pose and the same hat, and people share both photos.", "Kamu memakai pose dan topi yang sama, dan orang-orang membagikan kedua fotonya."), { size: { fans: 2 } }),
+      ch(tx("Delete the post", "Hapus post-nya"), tx("You delete it, and people start asking what you're trying to hide.", "Kamu menghapusnya, dan orang-orang mulai bertanya apa yang kamu sembunyikan."), { size: { haters: 1 } }),
     ],
   },
   {
-    id: "tailor-offer", category: "chance", mood: "opportunity", title: tx("A Tailor Wants a Shout-Out", "Penjahit Minta Dipromosikan"), cast: tx("A tailor with pins in their mouth", "Penjahit yang menggigit jarum pentul"), expression: "Happy", niche: "Fashion",
-    story: tx("A local tailor looks at your pants and winces. They offer free alterations for a month, plus $30, if you promote their shop.", "Seorang penjahit di dekat rumahmu melihat celanamu dan meringis. Dia menawarkan permak gratis sebulan plus $30 kalau kamu mempromosikan tokonya."),
+    id: "tailor-offer", category: "chance", mood: "opportunity", title: tx("A Tailor Wants a Shout-Out", "Penjahit Minta Dipromosikan"), cast: tx("A tailor with pins in their mouth", "Penjahit dengan jarum di mulutnya"), expression: "Happy", niche: "Fashion",
+    story: tx("A local tailor offers to fix your clothes for free and pay you $30 if you promote their shop.", "Penjahit di dekat rumahmu menawarkan permak gratis dan $30 kalau kamu mempromosikan tokonya."),
     choices: [
-      ch(tx("Shout them out", "Promosikan tokonya"), tx("You earn $30, and your post brings the shop a line of customers. Your pants finally fit.", "Kamu mendapat $30, dan tokonya jadi antre panjang berkat post-mu. Celanamu akhirnya pas."), { change: { money: 30 }, size: { fans: 1 } }),
-      ch(tx("My clothes fit fine", "Bajuku sudah pas, kok"), tx("The tailor looks at your pants for a long time. \"Okay.\"", "Penjahit itu menatap celanamu lama sekali. \"Oke.\""), {}),
+      ch(tx("Shout them out", "Promosikan tokonya"), tx("You earn $30, and your post brings the shop a long line of customers.", "Kamu dapat $30, dan post-mu membuat tokonya ramai pelanggan."), { change: { money: 30 }, size: { fans: 1 } }),
+      ch(tx("Turn it down", "Tolak tawarannya"), tx("The tailor says okay and doesn't ask again.", "Penjahit itu bilang oke dan tidak menawarkan lagi."), {}),
     ],
   },
   {
-    id: "street-interview", category: "chance", mood: "opportunity", title: tx("How Much Is Your Outfit?", "Berapa Harga Outfit-mu?"), cast: tx("A street interviewer with a tiny microphone", "Pewawancara jalanan dengan mikrofon mungil"), expression: "Smug", reactsTo: ["risk:location"],
-    story: tx("A street-style account with 400,000 followers stops you on the sidewalk with a tiny microphone. \"How much is your outfit?\"", "Akun street style dengan 400.000 followers mencegatmu di trotoar sambil menyodorkan mikrofon mungil. \"Berapa harga outfit-mu?\""),
+    id: "street-interview", category: "chance", mood: "opportunity", title: tx("How Much Is Your Outfit?", "Berapa Harga Outfit-mu?"), cast: tx("A street interviewer with a tiny microphone", "Pewawancara dengan mikrofon mungil"), expression: "Smug", reactsTo: ["risk:location"],
+    story: tx("A street-style account with 400,000 followers stops you with a microphone and asks how much your outfit cost.", "Akun street style dengan 400.000 followers mencegatmu dan bertanya berapa harga outfit-mu."),
     choices: [
-      ch(tx("Answer with confidence", "Jawab dengan percaya diri"), tx("You name the price without blinking, and the video blows up. The comments are mostly a fight about your shoes.", "Kamu menyebut harganya tanpa berkedip, dan videonya meledak. Kolom komentarnya sibuk berdebat soal sepatumu."), { size: { fans: 2 }, rolled: { bad: { outcome: tx("You say two thousand dollars. Someone finds your old thrift store post, with the receipt in it.", "\"Dua ribu dolar,\" jawabmu. Lalu seseorang menemukan post lamamu dari toko barang bekas, lengkap dengan struknya."), size: { fans: -1, haters: 2 } }, unique: { outcome: tx("They like you so much that they make you a weekly guest on the account.", "Mereka suka sekali denganmu, sampai kamu diajak jadi tamu mingguan di akun itu."), size: { fans: 3 }, flag: "regular:street-interview" } } }),
-      ch(tx("Run away", "Kabur saja"), tx("You run, and they post it in slow motion with sad piano: \"why did they RUN 😭\"", "Kamu kabur, dan mereka mempostingnya dalam slow motion dengan musik piano sedih: \"kok KABUR 😭\""), { size: { haters: 1 } }),
+      ch(tx("Answer confidently", "Jawab dengan percaya diri"), tx("You say the price, and the video gets a lot of views.", "Kamu menyebut harganya, dan videonya ditonton banyak orang."), { size: { fans: 2 }, rolled: { bad: { outcome: tx("You say it cost two thousand dollars. Someone finds the thrift store receipt in your old post.", "Kamu bilang harganya dua ribu dolar. Seseorang menemukan struk toko barang bekas di post lamamu."), size: { fans: -1, haters: 2 } }, unique: { outcome: tx("They like you so much that they make you a weekly guest on the account.", "Mereka suka sekali denganmu dan mengajakmu jadi tamu mingguan di akun itu."), size: { fans: 3 }, flag: "regular:street-interview" } } }),
+      ch(tx("Run away", "Kabur"), tx("You run away, and they post it in slow motion with sad music.", "Kamu kabur, dan mereka mempostingnya dalam slow motion dengan musik sedih."), { size: { haters: 1 } }),
     ],
   },
   {
     id: "mistaken-celebrity", category: "chance", mood: "comedy", title: tx("Mistaken for Someone Famous", "Dikira Orang Terkenal"), cast: tx("A tourist with a selfie stick", "Turis dengan tongsis"), expression: "Smug",
-    story: tx("A tourist is sure you're a famous actor and wants a selfie. They're calling their whole family over.", "Seorang turis yakin kamu aktor terkenal dan minta selfie. Dia bahkan sedang memanggil seluruh keluarganya."),
+    story: tx("A tourist thinks you're a famous actor and wants a selfie with you.", "Seorang turis mengira kamu aktor terkenal dan mau selfie denganmu."),
     choices: [
-      ch(tx("Pretend to be them", "Pura-pura jadi aktornya"), tx("You pose with the whole family and sign a napkin as the actor. They post it, and your fans recognize you.", "Kamu berfoto dengan sekeluarga itu dan menandatangani tisu dengan nama si aktor. Fotonya mereka posting, dan fans-mu langsung mengenalimu."), { size: { fans: 1 }, rolled: { bad: { outcome: tx("You sign a napkin as the actor. The actor sees it, and so do their fans: \"the delusion is crazy\".", "Kamu menandatangani tisu dengan nama si aktor. Aktor aslinya melihat itu, begitu juga fans-nya: \"halunya kebangetan\"."), size: { haters: 2 } } } }),
-      ch(tx("I'm not them", "Aku bukan dia, kok"), tx("They take the photo anyway and follow you. \"Just in case you get famous later.\"", "Mereka tetap minta foto, lalu mengikutimu. \"Siapa tahu nanti kamu terkenal.\""), { size: { fans: 1 } }),
+      ch(tx("Pretend to be them", "Pura-pura jadi aktornya"), tx("You pose with the tourist's family. They post the photo, and your fans recognize you.", "Kamu berfoto dengan keluarga turis itu. Mereka memposting fotonya, dan fans-mu mengenalimu."), { size: { fans: 1 }, rolled: { bad: { outcome: tx("The real actor sees the post, and their fans make fun of you.", "Aktor aslinya melihat post itu, dan fans-nya mengejekmu."), size: { haters: 2 } } } }),
+      ch(tx("Tell the truth", "Bilang yang sebenarnya"), tx("They take a photo with you anyway and follow you, in case you get famous later.", "Mereka tetap minta foto dan mengikutimu, siapa tahu nanti kamu terkenal."), { size: { fans: 1 } }),
     ],
   },
   {
     id: "compliment-chain", category: "chance", mood: "opportunity", title: tx("The Compliment Chain", "Rantai Pujian"), cast: tx("A comment section, unusually nice", "Kolom komentar yang tumben ramah"), expression: "Delighted",
-    story: tx("Strangers under your post start complimenting each other. There are already 600 nice replies.", "Di bawah post-mu, orang-orang yang tidak saling kenal mulai saling memuji. Balasan ramahnya sudah 600."),
+    story: tx("Strangers under your post start complimenting each other. There are already 600 nice replies.", "Orang-orang asing di bawah post-mu mulai saling memuji. Sudah ada 600 balasan yang ramah."),
     choices: [
-      ch(tx("Heart every comment", "Sukai semua komentar"), tx("It takes you an hour, and now some of the compliments are for you. One is from a hater.", "Kamu butuh satu jam untuk menyukai semuanya, dan sekarang kamu ikut dipuji. Salah satunya dari hater."), { size: { fans: 2, haters: -1 } }),
-      ch(tx("Post a screenshot", "Posting screenshot-nya"), tx("The screenshot brings you a few new fans. The compliments stop once people know they're being watched.", "Screenshot itu membawa beberapa fans baru. Begitu sadar ditonton, orang-orang berhenti saling memuji."), { size: { fans: 1 } }),
+      ch(tx("Like every comment", "Like semua komentar"), tx("It takes you an hour, and now people are complimenting you too.", "Butuh satu jam, dan sekarang orang-orang ikut memujimu."), { size: { fans: 2, haters: -1 } }),
+      ch(tx("Post a screenshot", "Posting screenshot-nya"), tx("The screenshot brings you a few fans, but people stop giving compliments.", "Screenshot-nya membawa beberapa fans, tapi orang-orang berhenti saling memuji."), { size: { fans: 1 } }),
     ],
   },
   {
     id: "mannequin-moved", category: "chance", mood: "comedy", title: tx("The Mannequin Moved", "Manekinnya Bergerak"), cast: tx("A mannequin, second from the left", "Manekin, nomor dua dari kiri"), expression: "Shocked", reactsTo: ["risk:location"],
-    story: tx("You film yourself posing by a shop window. When you watch it back at home, one of the mannequins turns its head.", "Kamu merekam dirimu berpose di depan etalase toko. Saat videonya kamu tonton di rumah, salah satu manekinnya menoleh."),
+    story: tx("You film yourself by a shop window. In the video, one of the mannequins turns to look at you.", "Kamu merekam dirimu di depan etalase toko. Di videonya, satu manekin menoleh ke arahmu."),
     choices: [
-      ch(tx("Post as horror video", "Posting jadi video horor"), tx("Everyone comments the exact second: \"0:14. ZERO FOURTEEN.\" The shop is packed every weekend now.", "Semua orang menulis detik yang sama: \"0:14. NOL EMPAT BELAS WOI.\" Sekarang tokonya penuh setiap akhir pekan."), { size: { fans: 2 } }),
-      ch(tx("Ask the store", "Tanyakan ke tokonya"), tx("The store says that window has two mannequins. Your video has three. You delete the video.", "Kata pihak toko, manekin di etalase itu cuma dua. Di videomu ada tiga. Kamu langsung menghapus videonya."), {}),
+      ch(tx("Post as horror video", "Posting jadi video horor"), tx("The video spreads, and the shop is now packed every weekend.", "Videonya menyebar, dan sekarang tokonya penuh setiap akhir pekan."), { size: { fans: 2 } }),
+      ch(tx("Ask the store", "Tanya ke tokonya"), tx("The store says that window only has two mannequins, but your video shows three.", "Kata tokonya, etalase itu cuma punya dua manekin, tapi di videomu ada tiga."), {}),
     ],
   },
   {
-    id: "karaoke-leak", category: "chance", mood: "comedy", title: tx("Karaoke Night Leak", "Video Karaokemu Bocor"), cast: tx("Your so-called best friend", "Orang yang mengaku sahabatmu"), expression: "Upset",
-    story: tx("Your friend posts a video of you at karaoke without asking. You're nowhere near the tune, and you're down on one knee.", "Temanmu memposting video karaokemu tanpa izin. Suaramu fals sekali, dan kamu bernyanyi sambil berlutut."),
+    id: "karaoke-leak", category: "chance", mood: "comedy", title: tx("Karaoke Night Leak", "Video Karaokemu Bocor"), cast: tx("Your so-called best friend", "Temanmu sendiri"), expression: "Upset",
+    story: tx("Your friend posts a video of you at karaoke without asking, and you're singing badly.", "Temanmu memposting video karaokemu tanpa izin, dan nyanyianmu fals sekali."),
     choices: [
-      ch(tx("Share it yourself", "Posting sendiri sekalian"), tx("Everyone loves that you posted it: \"the KNEE 😭😭\". A vocal coach offers you free lessons.", "Semua orang suka karena kamu berani mempostingnya: \"sampe BERLUTUT 😭😭\". Seorang guru vokal menawarimu les gratis."), { size: { fans: 2, haters: 1 } }),
-      ch(tx("Delete it right now!", "Hapus sekarang juga!"), tx("Your friend deletes it. Someone else uploads it again two minutes later.", "Temanmu menghapus videonya. Dua menit kemudian, orang lain mengunggahnya lagi."), { size: { haters: 2 } }),
+      ch(tx("Share it yourself", "Posting sendiri"), tx("People like that you can laugh at yourself.", "Orang-orang suka karena kamu bisa menertawakan diri sendiri."), { size: { fans: 2, haters: 1 } }),
+      ch(tx("Make them delete it", "Suruh dia hapus"), tx("Your friend deletes it, but someone else uploads it again two minutes later.", "Temanmu menghapusnya, tapi dua menit kemudian orang lain memposting lagi videonya."), { size: { haters: 2 } }),
     ],
   },
   {
     id: "sample-sale", category: "chance", mood: "opportunity", title: tx("Sample Sale Stampede", "Berebut di Sample Sale"), cast: tx("Two hundred people and one rack", "Dua ratus orang dan satu rak"), expression: "Shocked", niche: "Fashion", reactsTo: ["trend:"],
-    story: tx("The sample sale opens, and two hundred people run for the same rack. You want the last piece, and so does a woman in a big hat.", "Sample sale dibuka, dan dua ratus orang menyerbu rak yang sama. Kamu mengincar baju terakhir. Seorang ibu bertopi lebar juga."),
+    story: tx("A sample sale opens, and you and a woman in a big hat both want the last piece.", "Sample sale dibuka, dan kamu dan seorang ibu bertopi lebar mengincar baju terakhir yang sama."),
     choices: [
-      ch(tx("Grab it before her", "Rebut sebelum ibu itu"), tx("You get the piece for $50 and post it. The woman in the hat shows up in the comments, still angry.", "Kamu mendapatkan bajunya seharga $50 dan mempostingnya. Ibu bertopi itu muncul di kolom komentar. Beliau masih marah."), { change: { money: -50 }, size: { fans: 2, haters: 1 } }),
-      ch(tx("Film the crowd instead", "Rekam rebutannya saja"), tx("You narrate the fight like a nature documentary. People quote it for days.", "Kamu mengomentari rebutan itu dengan gaya dokumenter satwa. Orang-orang mengutipnya sampai berhari-hari."), { size: { fans: 2 } }),
+      ch(tx("Grab it before her", "Rebut duluan"), tx("You buy it for $50. The woman in the hat leaves an angry comment on your post.", "Kamu membelinya seharga $50. Ibu bertopi itu menulis komentar marah di post-mu."), { change: { money: -50 }, size: { fans: 2, haters: 1 } }),
+      ch(tx("Film the crowd", "Rekam saja rebutannya"), tx("You narrate the fight like a nature documentary, and people quote it for days.", "Kamu mengisi suara rebutan itu seperti dokumenter satwa, dan orang-orang menirukannya berhari-hari."), { size: { fans: 2 } }),
     ],
   },
   {
     id: "tiny-podcast", category: "chance", mood: "opportunity", title: tx("A Podcast with Three Listeners", "Podcast dengan Tiga Pendengar"), cast: tx("A podcaster with a very nice microphone", "Podcaster dengan mikrofon yang sangat bagus"), expression: "Happy",
-    story: tx("A podcast wants you as a guest. The host has very expensive equipment and three listeners.", "Sebuah podcast mengundangmu jadi tamu. Peralatannya mahal sekali. Pendengarnya tiga orang."),
+    story: tx("A podcast invites you as a guest. It only has three listeners.", "Sebuah podcast mengundangmu jadi tamu. Pendengarnya baru tiga orang."),
     choices: [
-      ch(tx("Do the episode", "Terima undangannya"), tx("You tell your best stories. The podcast goes from three listeners to thirty, and a few follow you.", "Kamu membagikan cerita-cerita terbaikmu. Pendengarnya naik dari tiga menjadi tiga puluh, dan beberapa mengikutimu."), { size: { fans: 1 }, rolled: { bad: { outcome: tx("You spend the whole episode on your ex. One of the three listeners is your ex.", "Sepanjang episode kamu membahas mantanmu. Ternyata salah satu dari tiga pendengarnya adalah mantanmu."), size: { haters: 1 } }, unique: { outcome: tx("One of the three listeners edits a magazine. She wants to write a feature about you.", "Ternyata salah satu dari tiga pendengarnya editor majalah. Dia ingin menulis artikel tentangmu."), size: { fans: 3 }, flag: "contact:editor" } } }),
-      ch(tx("Three listeners? No thanks", "Cuma tiga? Tidak, deh"), tx("They book someone else. It's a great episode.", "Mereka mengundang orang lain. Ternyata episodenya bagus sekali."), {}),
+      ch(tx("Do the episode", "Ikut rekaman"), tx("The podcast goes from three listeners to thirty, and a few of them follow you.", "Pendengarnya naik dari tiga jadi tiga puluh, dan beberapa mengikutimu."), { size: { fans: 1 }, rolled: { bad: { outcome: tx("You talk too much about your ex, and one of the three listeners is your ex.", "Kamu terlalu banyak cerita soal mantanmu, dan ternyata satu dari tiga pendengarnya mantanmu."), size: { haters: 1 } }, unique: { outcome: tx("One of the three listeners is a magazine editor, and she wants to write about you.", "Satu dari tiga pendengarnya editor majalah, dan dia mau menulis tentangmu."), size: { fans: 3 }, flag: "contact:editor" } } }),
+      ch(tx("Say no", "Tolak"), tx("They invite someone else, and the episode turns out well.", "Mereka mengundang orang lain, dan episodenya bagus."), {}),
     ],
   },
   {
     id: "brand-dm-typo", category: "chance", mood: "comedy", title: tx("A Brand DM With a Typo", "DM Brand yang Salah Ketik"), cast: tx("A brand intern, panicking", "Anak magang brand yang panik"), expression: "Smug",
-    story: tx("A brand DMs you an offer of $5000, then corrects it to $50 ten seconds later. \"Please don't screenshot this. I'm the intern.\"", "Sebuah brand menawarimu $5000 lewat DM, lalu sepuluh detik kemudian meralatnya jadi $50. \"Tolong jangan di-screenshot. Aku cuma anak magang.\""),
+    story: tx("A brand offers you $5000 by DM, then corrects it to $50. The intern asks you not to screenshot it.", "Sebuah brand menawarimu $5000 lewat DM, lalu mengoreksinya jadi $50. Anak magangnya memohon jangan di-screenshot."),
     choices: [
-      ch(tx("Post a screenshot", "Posting screenshot-nya"), tx("The brand has to apologize in public. People laugh at first, then they start asking if the intern is okay.", "Brand itu terpaksa minta maaf di depan umum. Awalnya orang-orang tertawa, lalu mereka mulai mengkhawatirkan si anak magang."), { size: { fans: 2, haters: 1 } }),
-      ch(tx("Take the $50 job", "Terima yang $50"), tx("You do the job and get your $50. The intern thanks you for not getting them fired.", "Pekerjaannya kamu selesaikan, dan $50-nya kamu terima. Si anak magang berterima kasih karena tidak jadi dipecat."), { change: { money: 50 } }),
+      ch(tx("Post a screenshot", "Posting screenshot-nya"), tx("The screenshot spreads, and the brand has to apologize. Some people feel sorry for the intern.", "Screenshot-nya menyebar, dan brand itu terpaksa minta maaf. Ada yang kasihan kepada anak magangnya."), { size: { fans: 2, haters: 1 } }),
+      ch(tx("Take the $50 job", "Ambil kerjaan $50-nya"), tx("You do the job and get $50. The intern thanks you.", "Kamu mengerjakannya dan dapat $50. Si anak magang berterima kasih."), { change: { money: 50 } }),
     ],
   },
   {
-    id: "algorithm-blessing", category: "chance", mood: "opportunity", title: tx("A Lucky Day on Flaunt", "Hari Mujur di Flaunt"), cast: tx("The algorithm (shown as a cloud)", "Algoritma (digambar sebagai awan)"), expression: "Delighted",
-    story: tx("The algorithm is pushing all your posts today, and nobody knows why. Anything you post now gets seen by more people.", "Hari ini algoritma mendorong semua post-mu, dan tidak ada yang tahu kenapa. Apa pun yang kamu posting sekarang dilihat lebih banyak orang."),
+    id: "algorithm-blessing", category: "chance", mood: "opportunity", title: tx("A Lucky Day on Flaunt", "Hari Mujur di Flaunt"), cast: tx("The algorithm (shown as a cloud)", "Algoritma (gambarnya awan)"), expression: "Delighted",
+    story: tx("Today, the algorithm shows everything you post to more people.", "Hari ini algoritma menunjukkan semua post-mu ke lebih banyak orang."),
     choices: [
-      ch(tx("Post two normal posts", "Posting dua konten biasa"), tx("Both take off before the boost ends. One of them is your lunch.", "Dua-duanya ramai sebelum dorongannya habis. Yang satu cuma foto makan siangmu."), { size: { fans: 2 } }),
-      ch(tx("Try your weird idea", "Coba ide anehmu"), tx("You finally post the idea you've been saving. It beats all your normal posts: \"ok i was NOT ready\".", "Kamu akhirnya memposting ide aneh yang selama ini kamu simpan. Hasilnya mengalahkan semua post biasamu: \"sumpah gue nggak siap\"."), { size: { fans: 2 }, rolled: { bad: { outcome: tx("Hundreds of people leave the same comment: \"what am i watching\". A few fans don't wait for an answer.", "Ratusan orang menulis komentar yang sama: \"ini aku lagi nonton apa sih\". Beberapa fans pergi sebelum kamu sempat menjawab."), size: { fans: -1, haters: 1 } }, unique: { outcome: tx("Your weird idea becomes a trend. Everyone who copies it tags you.", "Ide anehmu jadi tren. Semua orang yang menirunya menandaimu."), size: { fans: 3 } } } }),
+      ch(tx("Post two normal posts", "Posting dua kali"), tx("Both posts do well, even the one of your lunch.", "Dua-duanya ramai, bahkan yang isinya cuma makan siang."), { size: { fans: 2 } }),
+      ch(tx("Try your weird idea", "Coba ide anehmu"), tx("You post your weird idea, and it beats all your normal posts.", "Kamu memposting ide anehmu, dan hasilnya lebih ramai dari semua post biasamu."), { size: { fans: 2 }, rolled: { bad: { outcome: tx("The idea is too weird, and a few fans leave.", "Idenya terlalu aneh, dan beberapa fans pergi."), size: { fans: -1, haters: 1 } }, unique: { outcome: tx("Your weird idea becomes a trend, and everyone who copies it tags you.", "Ide anehmu jadi tren, dan semua yang meniru menandaimu."), size: { fans: 3 } } } }),
     ],
   },
 ];
@@ -241,202 +241,202 @@ const TROUBLE: GameEvent[] = [
   // Outrage (7)
   {
     id: "stitched-out-of-context", category: "chance", mood: "trouble", trouble: "Outrage", title: tx("Quoted Out of Context", "Ucapanmu Dipotong"), cast: tx("An account that lives to be mad", "Akun yang hobinya marah-marah"), expression: "Shocked",
-    story: tx("Someone shares half of your caption: \"I don't care about the rain\". Now people think you hate farmers.", "Seseorang membagikan potongan caption-mu: \"aku nggak peduli sama hujan\". Sekarang orang-orang mengira kamu benci petani."), reactsTo: ["tone:spicy"],
+    story: tx("Someone shares only half of your caption. Now people think you hate farmers, and they're angry.", "Seseorang membagikan setengah caption-mu saja. Sekarang orang-orang mengira kamu benci petani, dan mereka marah."), reactsTo: ["tone:spicy"],
     choices: [
-      ch(tx("Explain it calmly", "Jelaskan baik-baik"), tx("You post the full caption, and most people calm down. A few unfollow you anyway.", "Kamu memposting caption lengkapnya, dan kebanyakan orang mulai tenang. Beberapa tetap berhenti mengikutimu."), { change: { heat: -4 }, size: { fans: -1 } }),
-      ch(tx("I hate clouds too", "Aku juga benci awan"), tx("You post that you hate clouds too, and the replies get worse: \"my dad is a farmer and he says log off\".", "Kamu memposting bahwa kamu juga benci awan. Balasannya makin parah: \"bapak gue petani, katanya mending lo log out\"."), { change: heat(8, "Outrage"), size: { fans: 1, haters: 2 } }),
+      ch(tx("Explain it calmly", "Jelaskan dengan tenang"), tx("Most people understand once they see the full caption, but a few still unfollow you.", "Kebanyakan orang paham setelah melihat caption lengkapnya, tapi beberapa tetap berhenti mengikutimu."), { change: { heat: -4 }, size: { fans: -1 } }),
+      ch(tx("Provoke them more", "Pancing mereka lagi"), tx("You post that you hate farms too, and people get even angrier.", "Kamu memposting bahwa kamu juga benci sawah, dan orang-orang makin marah."), { change: heat(8, "Outrage"), size: { fans: 1, haters: 2 } }),
     ],
   },
   {
-    id: "fake-fur", category: "chance", mood: "trouble", trouble: "Outrage", title: tx("Is That Real Fur?", "Itu Bulu Asli?"), cast: tx("Eight hundred concerned commenters", "Delapan ratus komentator yang khawatir"), expression: "Upset", niche: "Fashion",
-    story: tx("Your fake-fur coat looks very real in the photo. Hundreds of people are mourning a fox named Rusty.", "Di foto, mantel bulu palsumu terlihat asli sekali. Ratusan orang berduka untuk seekor rubah bernama Oyen."), reactsTo: ["content:photo"],
+    id: "fake-fur", category: "chance", mood: "trouble", trouble: "Outrage", title: tx("Is That Real Fur?", "Itu Bulu Asli?"), cast: tx("Eight hundred concerned commenters", "Delapan ratus orang yang khawatir"), expression: "Upset", niche: "Fashion",
+    story: tx("Your fake-fur coat looks real in the photo, and hundreds of people think you're wearing a dead fox.", "Mantel bulu palsumu kelihatan asli di foto, dan ratusan orang mengira itu bulu rubah sungguhan."), reactsTo: ["content:photo"],
     choices: [
-      ch(tx("It's fake! Look!", "Ini palsu! Lihat!"), tx("The label says \"100% polyester\", and many of them apologize. The rest are now upset about the plastic.", "Di labelnya tertulis \"100% poliester\", dan banyak yang meminta maaf. Sisanya sekarang marah soal plastiknya."), { change: { heat: -5 }, size: { fans: -1 } }),
-      ch(tx("Ignore it", "Abaikan saja"), tx("They take your silence as a yes. You can now buy a \"justice for Rusty\" T-shirt.", "Diammu dianggap mengaku. Sekarang sudah ada yang menjual kaus \"keadilan untuk Oyen\"."), { change: heat(6, "Outrage"), size: { fans: -1, haters: 2 } }),
+      ch(tx("Show the label", "Tunjukkan labelnya"), tx("The label shows it's fake, and many people apologize. Some are now upset that it's plastic.", "Labelnya membuktikan itu palsu, dan banyak yang minta maaf. Sebagian sekarang marah karena bahannya plastik."), { change: { heat: -5 }, size: { fans: -1 } }),
+      ch(tx("Ignore it", "Abaikan"), tx("You say nothing, so people think the fur is real.", "Kamu diam saja, jadi orang-orang mengira bulunya asli."), { change: heat(6, "Outrage"), size: { fans: -1, haters: 2 } }),
     ],
   },
   {
     id: "socks-sandals", category: "chance", mood: "trouble", trouble: "Outrage", title: tx("An Old Post Gets You in Trouble", "Post Lama Jadi Masalah"), cast: tx("Your five-year-old joke", "Leluconmu lima tahun lalu"), expression: "Upset",
-    story: tx("Five years ago, you joked that people who wear socks with sandals shouldn't be allowed to vote. They just found it.", "Lima tahun lalu, kamu bercanda bahwa orang yang memakai kaus kaki dengan sandal tidak boleh ikut pemilu. Orang-orang itu baru saja menemukannya."),
+    story: tx("Someone finds your old joke about people who wear socks with sandals. Those people are now furious.", "Seseorang menemukan lelucon lamamu soal orang yang memakai kaus kaki dengan sandal. Sekarang orang-orang itu marah besar."),
     choices: [
-      ch(tx("Apologize to them", "Minta maaf kepada mereka"), tx("The sock people forgive you. Some of your old fans don't: \"you used to have principles\".", "Kaum kaus kaki memaafkanmu. Sebagian fans lamamu tidak: \"dulu kamu punya prinsip\"."), { change: { heat: -5 }, size: { fans: -1 } }),
-      ch(tx("I meant every word", "Aku serius, kok"), tx("You repost the joke. Thousands of people reply with photos of their feet in socks and sandals.", "Kamu memposting ulang lelucon itu. Ribuan orang membalas dengan foto kaki mereka, lengkap dengan kaus kaki dan sandal."), { change: heat(8, "Outrage"), size: { haters: 2 }, rolled: { bad: { outcome: tx("You repost the joke, and fans start leaving. A celebrity in socks and sandals replies and gets ten times your likes.", "Kamu memposting ulang lelucon itu, dan fans mulai pergi. Seorang artis berkaus kaki dan sandal membalas, dan likes-nya sepuluh kali lipat punyamu."), change: heat(12, "Outrage"), size: { fans: -2, haters: 2 } }, unique: { outcome: tx("You repost the joke, and people start going barefoot. The news credits you.", "Kamu memposting ulang lelucon itu, dan orang-orang malah mulai nyeker. Berita menyebutmu sebagai pelopornya."), size: { fans: 3, haters: 2 } } } }),
+      ch(tx("Apologize to them", "Minta maaf ke mereka"), tx("They accept your apology, but some of your old fans think you gave in too easily.", "Mereka menerima maafmu, tapi beberapa fans lamamu merasa kamu terlalu mudah mengalah."), { change: { heat: -5 }, size: { fans: -1 } }),
+      ch(tx("Stand by the joke", "Bela leluconmu"), tx("Thousands of people reply with photos of their feet in socks and sandals.", "Ribuan orang membalas dengan foto kaki mereka berkaus kaki dan sandal."), { change: heat(8, "Outrage"), size: { haters: 2 }, rolled: { bad: { outcome: tx("A celebrity who wears socks with sandals answers you, and fans take their side.", "Seorang artis yang suka memakai kaus kaki dan sandal membalasmu, dan fans memihak dia."), change: heat(12, "Outrage"), size: { fans: -2, haters: 2 } }, unique: { outcome: tx("You accidentally start a trend of going barefoot, and the news talks about you.", "Kamu tidak sengaja memulai tren nyeker, dan namamu disebut di berita."), size: { fans: 3, haters: 2 } } } }),
     ],
   },
   {
-    id: "barista-clip", category: "chance", mood: "trouble", trouble: "Outrage", title: tx("Accused of Being Rude to a Barista", "Dituduh Kasar ke Barista"), cast: tx("A clip, very cleverly edited", "Klip yang diedit dengan sangat licik"), expression: "Shocked",
-    story: tx("A clip shows you sighing at a barista, and people are furious. In the full video, you're sighing at your bank app.", "Di sebuah klip, kamu terlihat mendengus kepada barista, dan orang-orang marah besar. Di video lengkapnya, kamu mendengus melihat aplikasi bankmu."),
+    id: "barista-clip", category: "chance", mood: "trouble", trouble: "Outrage", title: tx("Accused of Being Rude to a Barista", "Dituduh Kasar ke Barista"), cast: tx("A clip, very cleverly edited", "Klip yang diedit"), expression: "Shocked",
+    story: tx("Someone edits a clip so it looks like you were rude to a barista. People are furious.", "Seseorang mengedit klip supaya kamu kelihatan kasar ke barista. Orang-orang marah besar."),
     choices: [
-      ch(tx("Post the full clip", "Posting video lengkapnya"), tx("The full video clears your name, but it takes a day. Some fans left in the first hour.", "Video lengkapnya membersihkan namamu, tapi butuh sehari. Sebagian fans sudah telanjur pergi di jam pertama."), { change: { heat: -6 }, size: { fans: -1 } }),
-      ch(tx("No comment", "Aku tidak mau berkomentar"), tx("The barista posts that you were nice, and nine people like it. Everyone else believes the clip, and fans keep leaving.", "Barista itu memposting bahwa kamu ramah, tapi like-nya cuma sembilan. Sisanya percaya klip itu, dan fans-mu terus berkurang."), { change: heat(8, "Outrage"), size: { fans: -2 } }),
+      ch(tx("Post the full clip", "Posting video lengkapnya"), tx("The full video proves you weren't rude, but some people have already unfollowed you.", "Video lengkapnya membuktikan kamu tidak kasar, tapi sebagian orang sudah telanjur berhenti mengikutimu."), { change: { heat: -6 }, size: { fans: -1 } }),
+      ch(tx("Say nothing", "Diam saja"), tx("The barista says you were nice, but most people still believe the clip.", "Baristanya bilang kamu baik, tapi kebanyakan orang tetap percaya klip itu."), { change: heat(8, "Outrage"), size: { fans: -2 } }),
     ],
   },
   {
     id: "giveaway-bot", category: "chance", mood: "trouble", trouble: "Outrage", title: tx("The Giveaway Winner Is a Bot", "Pemenang Giveaway-nya Bot"), cast: tx("@winner_8842193 (a bot)", "@winner_8842193 (sebuah bot)"), expression: "Upset",
-    story: tx("You congratulate your giveaway winner in front of everyone, and it turns out to be a bot. The real people who entered are annoyed.", "Kamu memberi selamat kepada pemenang giveaway-mu di depan semua orang. Ternyata dia bot. Peserta yang asli kesal."),
+    story: tx("You congratulate your giveaway winner, but it's a bot. The real people who entered are annoyed.", "Kamu memberi selamat ke pemenang giveaway-mu, tapi ternyata itu bot. Peserta yang asli jadi kesal."),
     choices: [
-      ch(tx("Pick a new winner", "Pilih pemenang baru"), tx("You pay $40 for a second prize. This time a real person wins and cries on video.", "Kamu membayar $40 untuk hadiah kedua. Kali ini pemenangnya orang sungguhan, dan dia menangis di videonya."), { hiddenCost: true, change: { money: -40 }, size: { fans: 1 } }),
-      ch(tx("Congrats to the bot!", "Beri selamat ke bot-nya"), tx("You congratulate the bot with a robot emoji. Nobody who worked to enter the giveaway is laughing.", "Kamu memberi selamat kepada bot itu dengan emoji robot. Peserta yang sudah susah payah ikut tidak ada yang tertawa."), { change: heat(6, "Outrage"), size: { fans: -1, haters: 2 } }),
+      ch(tx("Pick a new winner", "Pilih pemenang baru"), tx("You pay $40 for a second prize. This time a real person wins it.", "Kamu membayar $40 untuk hadiah kedua. Kali ini pemenangnya orang sungguhan."), { hiddenCost: true, change: { money: -40 }, size: { fans: 1 } }),
+      ch(tx("Joke about it", "Jadikan bercandaan"), tx("You congratulate the bot as a joke, but the people who entered don't laugh.", "Kamu memberi selamat ke bot-nya untuk bercanda, tapi para peserta tidak tertawa."), { change: heat(6, "Outrage"), size: { fans: -1, haters: 2 } }),
     ],
   },
   {
     id: "big-account-shade", category: "chance", mood: "trouble", trouble: "Outrage", title: tx("A Big Account Insults You", "Dihina Akun Besar"), cast: tx("@nova.void (big name)", "@nova.void (kreator besar)"), expression: "Upset",
-    story: tx("@nova.void, a much bigger creator, reposts your outfit with one word: \"mid\". Everyone is waiting for your reply.", "@nova.void, kreator yang jauh lebih besar, me-repost outfit-mu dengan dua kata: \"b aja\". Semua orang menunggu balasanmu."),
+    story: tx("@nova.void, a much bigger creator, reposts your outfit and calls it boring. Everyone is waiting for your reply.", "@nova.void, kreator yang jauh lebih besar, me-repost outfit-mu dan bilang itu biasa saja. Semua orang menunggu balasanmu."),
     choices: [
-      ch(tx("Reply with a joke", "Balas dengan bercanda"), tx("You reply \"mid is my favorite size\". People love it. One of the likes is Nova's.", "Kamu membalas \"b aja itu ukuran favorit aku\". Banyak yang menyukainya, dan salah satunya Nova."), { change: { heat: -3 }, size: { fans: 1 } }),
-      ch(tx("Insult Nova back", "Hina balik Nova"), tx("You dig up Nova's most embarrassing old posts. The fight gets ugly, and it gets a lot of views.", "Kamu membongkar post lama Nova yang paling memalukan. Pertengkarannya makin panas, dan penontonnya makin banyak."), { change: heat(10, "Outrage"), size: { fans: 2, haters: 2 }, rolled: { bad: { outcome: tx("You dig up Nova's old posts. Nova's fans dig up yours and rank them, and some of your fans leave.", "Kamu membongkar post lama Nova. Fans Nova membongkar punyamu, lengkap dengan peringkatnya, dan sebagian fans-mu pergi."), change: heat(12, "Outrage"), size: { fans: -2, haters: 3 } } } }),
-      ch(tx("Stay silent", "Diam saja"), tx("You don't reply. A few fans are embarrassed for you: \"not even a reply?? they KNOW 💀\"", "Kamu tidak membalas Nova. Beberapa fans ikut malu: \"nggak dibales?? berarti ngaku dong 💀\""), { size: { fans: -1 } }),
+      ch(tx("Reply with a joke", "Balas dengan bercanda"), tx("You joke about it, and people think you handled it well. Even Nova likes your reply.", "Kamu membalas dengan bercanda, dan orang-orang salut. Nova bahkan memberi like."), { change: { heat: -3 }, size: { fans: 1 } }),
+      ch(tx("Insult Nova back", "Hina balik"), tx("You share Nova's embarrassing old posts. The fight gets ugly, but it gets many views.", "Kamu membagikan post lama Nova yang memalukan. Pertengkarannya makin panas, tapi penontonnya banyak."), { change: heat(10, "Outrage"), size: { fans: 2, haters: 2 }, rolled: { bad: { outcome: tx("Nova's fans find your worst old posts and share them with everyone.", "Fans Nova menemukan post lamamu yang terburuk dan menyebarkannya ke semua orang."), change: heat(12, "Outrage"), size: { fans: -2, haters: 3 } } } }),
+      ch(tx("Stay silent", "Diam saja"), tx("You don't reply, and people think you lost.", "Kamu tidak membalas, dan orang-orang menganggapmu kalah."), { size: { fans: -1 } }),
     ],
   },
   {
-    id: "holiday-mixup", category: "chance", mood: "trouble", trouble: "Outrage", title: tx("You Got the Holiday Wrong", "Salah Tanggal Hari Raya"), cast: tx("A calendar app you no longer trust", "Aplikasi kalender yang tidak lagi kamu percaya"), expression: "Shocked",
-    story: tx("You post a heartfelt holiday greeting. The holiday is next month, and people are telling you.", "Kamu memposting ucapan hari raya yang menyentuh. Hari rayanya masih bulan depan, dan orang-orang ramai mengingatkanmu."),
+    id: "holiday-mixup", category: "chance", mood: "trouble", trouble: "Outrage", title: tx("You Got the Holiday Wrong", "Salah Tanggal Hari Raya"), cast: tx("A calendar app you no longer trust", "Aplikasi kalender yang salah"), expression: "Shocked",
+    story: tx("You post a holiday greeting, but the holiday is still a month away.", "Kamu memposting ucapan hari raya, padahal hari rayanya masih sebulan lagi."),
     choices: [
-      ch(tx("Apologize with a joke", "Minta maaf sambil bercanda"), tx("You blame your calendar app, and most people laugh. A few who celebrate the holiday unfollow you.", "Kamu menyalahkan aplikasi kalendermu, dan kebanyakan orang tertawa. Beberapa orang yang merayakannya berhenti mengikutimu."), { size: { fans: -1 } }),
-      ch(tx("It was a joke!", "Itu cuma bercanda, kok!"), tx("People ask what the joke was. They ask again under your next four posts.", "Orang-orang bertanya lucunya di mana. Di empat post berikutnya, mereka bertanya lagi."), { change: heat(6, "Outrage"), size: { haters: 2 } }),
+      ch(tx("Apologize with a joke", "Minta maaf sambil bercanda"), tx("Most people laugh, but some who celebrate that holiday are hurt.", "Kebanyakan orang tertawa, tapi sebagian yang merayakannya tersinggung."), { size: { fans: -1 } }),
+      ch(tx("Say you were joking", "Bilang itu bercanda"), tx("People ask what the joke was, and you can't explain it.", "Orang-orang bertanya lucunya di mana, dan kamu tidak bisa menjawab."), { change: heat(6, "Outrage"), size: { haters: 2 } }),
     ],
   },
 
   // Legal (6)
   {
     id: "music-claim", category: "chance", mood: "trouble", trouble: "Legal", title: tx("Copyright Claim", "Klaim Hak Cipta"), cast: tx("A record label's robot", "Robot sebuah label musik"), expression: "Upset", reactsTo: ["risk:copyrightMusic"],
-    story: tx("You used a song you don't own in your video, and a record label's robot heard it. Now you have a copyright claim.", "Kamu memakai lagu milik orang lain di videomu, dan sistem label musiknya langsung mendeteksinya. Sekarang kamu kena klaim hak cipta."),
+    story: tx("You used a song you don't own in your video, and the record label sends you a copyright claim.", "Kamu memakai lagu milik orang lain di videomu, dan label musiknya mengirim klaim hak cipta."),
     choices: [
-      ch(tx("Mute the video", "Hilangkan suara videonya"), tx("The video stays up with no sound. People ask if their phones are broken, and a few unfollow you.", "Videonya tetap ada, tapi tanpa suara. Orang-orang mengira HP mereka rusak, dan beberapa berhenti mengikutimu."), { size: { fans: -1 } }),
-      ch(tx("Dispute the claim", "Ajukan banding"), tx("You send in the dispute form. Now you wait for the robot to answer.", "Kamu mengirim formulir banding. Sekarang tinggal menunggu jawaban robotnya."), { change: heat(6, "Legal"), rolled: { bad: { outcome: tx("You lose the dispute. The video comes down, your account gets a strike, and you pay $50.", "Bandingmu ditolak. Videonya dihapus, akunmu kena strike, dan kamu harus membayar $50."), change: { heat: 12, trouble: "Legal", money: -50 }, size: { fans: -2 } }, unique: { outcome: tx("The label likes your video and wants it in their campaign. You can now do the appeal in Special.", "Label itu malah suka videomu dan ingin memakainya untuk kampanye. Sekarang kamu bisa mengikuti sidang bandingnya di Spesial."), opensSpecial: "copyright-appeal", size: { fans: 2 } } } }),
+      ch(tx("Mute the video", "Matikan suara videonya"), tx("The video stays up without sound, and a few fans leave.", "Videonya tetap ada tanpa suara, dan beberapa fans pergi."), { size: { fans: -1 } }),
+      ch(tx("Dispute the claim", "Ajukan banding"), tx("You send in the form, and now you have to wait for the label's answer.", "Kamu mengirim formulirnya, dan sekarang tinggal menunggu jawaban labelnya."), { change: heat(6, "Legal"), rolled: { bad: { outcome: tx("You lose. The video is taken down, your account gets a strike, and you pay $50.", "Kamu kalah. Videonya dihapus, akunmu kena strike, dan kamu harus membayar $50."), change: { heat: 12, trouble: "Legal", money: -50 }, size: { fans: -2 } }, unique: { outcome: tx("The label likes your video and wants to use it. You can now do the appeal in Special.", "Label itu suka videomu dan mau memakainya. Sekarang kamu bisa ikut sidang bandingnya di Spesial."), opensSpecial: "copyright-appeal", size: { fans: 2 } } } }),
     ],
   },
   {
     id: "landmark-fine", category: "chance", mood: "trouble", trouble: "Legal", title: tx("A Very Polite Fine", "Denda yang Sangat Sopan"), cast: tx("A security guard named Gerald", "Satpam bernama Pak Gerald"), expression: "Upset", reactsTo: ["risk:landmark"],
-    story: tx("Gerald, a very polite security guard, says you need a permit to film here. He apologizes while he prints your fine.", "Pak Gerald, satpam yang sangat sopan, bilang syuting di sini harus ada izinnya. Beliau meminta maaf sambil mencetak surat dendamu."),
+    story: tx("Gerald, a very polite security guard, says you need a permit to film here. He's giving you a fine.", "Pak Gerald, satpam yang sangat sopan, bilang syuting di sini harus ada izin. Kamu akan didenda."),
     choices: [
-      ch(tx("Pay the fine", "Bayar dendanya"), tx("You pay $60. Gerald thanks you and wishes you a lovely afternoon.", "Kamu membayar $60. Pak Gerald berterima kasih dan mendoakan semoga harimu menyenangkan."), { change: { money: -60 } }),
-      ch(tx("Argue with Gerald", "Debat dengan Pak Gerald"), tx("Gerald listens politely to everything you say. Then he prints a second, bigger fine.", "Pak Gerald mendengarkan semua alasanmu dengan sopan. Setelah itu, beliau mencetak denda kedua yang lebih besar."), { change: heat(10, "Legal"), size: { fans: 1, haters: 1 }, rolled: { bad: { outcome: tx("Video of the argument gets out. Gerald stays calm the whole time, and everyone picks Gerald.", "Video perdebatan kalian tersebar. Pak Gerald tenang dari awal sampai akhir, dan semua orang memihak beliau."), change: heat(14, "Legal"), size: { fans: -2, haters: 2 } } } }),
-      ch(tx("Come back at night", "Kembali nanti malam"), tx("You leave and find out when Gerald takes his break. You can now sneak in from Action → Special.", "Kamu pergi dulu dan mencari tahu kapan Pak Gerald istirahat. Sekarang kamu bisa menyelinap masuk lewat Action → Spesial."), { opensSpecial: "sneak-landmark" }),
+      ch(tx("Pay the fine", "Bayar dendanya"), tx("You pay $60, and Gerald wishes you a lovely afternoon.", "Kamu membayar $60, dan Pak Gerald mendoakan harimu menyenangkan."), { change: { money: -60 } }),
+      ch(tx("Argue with Gerald", "Debat dengan Pak Gerald"), tx("Gerald listens politely, then gives you a second, bigger fine.", "Pak Gerald mendengarkan dengan sopan, lalu memberimu denda kedua yang lebih besar."), { change: heat(10, "Legal"), size: { fans: 1, haters: 1 }, rolled: { bad: { outcome: tx("A video of the argument spreads, and everyone takes Gerald's side.", "Video debat kalian menyebar, dan semua orang memihak Pak Gerald."), change: heat(14, "Legal"), size: { fans: -2, haters: 2 } } } }),
+      ch(tx("Come back at night", "Balik lagi nanti malam"), tx("You find out when Gerald takes his break. You can now sneak in from Action → Special.", "Kamu mencari tahu kapan Pak Gerald istirahat. Sekarang kamu bisa menyelinap masuk lewat Action → Spesial."), { opensSpecial: "sneak-landmark" }),
     ],
   },
   {
     id: "knockoff-dm", category: "chance", mood: "trouble", trouble: "Legal", title: tx("Is That a Knockoff?", "Itu Tas Palsu?"), cast: tx("A luxury brand's legal team", "Tim hukum brand mewah"), expression: "Shocked", niche: "Fashion",
-    story: tx("A luxury brand's lawyers message you about the bag in your post. The logo is missing a letter, and they noticed.", "Pengacara sebuah brand mewah menghubungimu soal tas di post-mu. Logonya kurang satu huruf, dan mereka sadar."),
+    story: tx("A luxury brand's lawyers message you about the bag in your post. They know it's fake.", "Pengacara sebuah brand mewah menghubungimu soal tas di post-mu. Mereka tahu itu palsu."),
     choices: [
-      ch(tx("Take the post down", "Hapus post-nya"), tx("You take it down, and the lawyers leave you alone. A few fans ask where it went, then leave too.", "Kamu menghapus post-nya, dan para pengacara tidak mengganggumu lagi. Beberapa fans mencari post itu, lalu ikut menghilang."), { size: { fans: -1 } }),
-      ch(tx("It's a parody", "Itu cuma parodi, kok"), tx("Nobody believes you: \"so the bag is a joke but you paid for it\". The lawyers want it in writing.", "Tidak ada yang percaya: \"jadi tasnya bercanda tapi belinya serius\". Para pengacara minta penjelasan tertulis."), { change: heat(10, "Legal"), size: { fans: 1, haters: 1 } }),
+      ch(tx("Take the post down", "Hapus post-nya"), tx("You take it down, and the lawyers leave you alone. A few fans leave too.", "Kamu menghapus post-nya, dan para pengacara tidak mengganggumu lagi. Beberapa fans ikut pergi."), { size: { fans: -1 } }),
+      ch(tx("Say it's a parody", "Bilang itu parodi"), tx("Nobody believes you, and the lawyers want your explanation in writing.", "Tidak ada yang percaya, dan para pengacara minta penjelasan tertulis."), { change: heat(10, "Legal"), size: { fans: 1, haters: 1 } }),
     ],
   },
   {
-    id: "forgot-ad", category: "chance", mood: "trouble", trouble: "Legal", title: tx("You Forgot the #ad", "Lupa Menulis #ad"), cast: tx("A very online consumer watchdog", "Akun pengawas iklan yang selalu online"), expression: "Upset", reactsTo: ["content:gifted", "content:brand-deal"],
-    story: tx("You forgot to put #ad on a sponsored post. An account that hunts hidden ads is now in your comments, asking about it.", "Kamu lupa menulis #ad di post bersponsor. Sekarang akun pemburu iklan terselubung muncul di kolom komentarmu dan menanyakannya."),
+    id: "forgot-ad", category: "chance", mood: "trouble", trouble: "Legal", title: tx("You Forgot the #ad", "Lupa Menulis #ad"), cast: tx("A very online consumer watchdog", "Akun pengawas iklan"), expression: "Upset", reactsTo: ["content:gifted", "content:brand-deal"],
+    story: tx("You forgot to put #ad on a sponsored post. An account that looks for hidden ads has noticed.", "Kamu lupa menulis #ad di post sponsormu, dan akun pengawas iklan menyadarinya."),
     choices: [
-      ch(tx("Add it and apologize", "Tambahkan dan minta maaf"), tx("You add #ad and apologize. A few fans are hurt that you were paid to like it: \"so you DON'T love it\".", "Kamu menambahkan #ad dan meminta maaf. Beberapa fans kecewa karena pujianmu ternyata dibayar: \"jadi kamu NGGAK beneran suka\"."), { size: { fans: -1 } }),
-      ch(tx("What ad?", "Iklan? Iklan apa, ya?"), tx("You leave the post as it is. The account files an official report against you.", "Kamu pura-pura tidak tahu dan membiarkan post itu. Akun itu melaporkanmu secara resmi."), { change: heat(8, "Legal"), size: { haters: 1 } }),
+      ch(tx("Add it and apologize", "Tambahkan dan minta maaf"), tx("You add #ad and apologize. Some fans are hurt that you were paid to like it.", "Kamu menambahkan #ad dan minta maaf. Sebagian fans kecewa karena ternyata pujianmu dibayar."), { size: { fans: -1 } }),
+      ch(tx("Leave it unchanged", "Biarkan saja"), tx("The account files an official report against you.", "Akun itu melaporkanmu secara resmi."), { change: heat(8, "Legal"), size: { haters: 1 } }),
     ],
   },
   {
     id: "street-permit", category: "chance", mood: "trouble", trouble: "Legal", title: tx("Do You Have a Permit?", "Ada Izinnya?"), cast: tx("A city officer with a clipboard", "Petugas kota dengan papan jalan"), expression: "Shocked", reactsTo: ["risk:location"],
-    story: tx("A city officer asks for your filming permit. You don't have one, so you show them your follower count. They're not impressed.", "Petugas kota menanyakan izin syutingmu. Kamu tidak punya, jadi kamu menunjukkan jumlah followers-mu. Beliau tidak terkesan."),
+    story: tx("A city officer asks for your filming permit, but you don't have one.", "Petugas kota menanyakan izin syutingmu, tapi kamu tidak punya."),
     choices: [
-      ch(tx("Buy a permit", "Beli izin syuting"), tx("You pay $30 and film all day without trouble.", "Kamu membayar $30 dan syuting seharian tanpa masalah."), { change: { money: -30 } }),
-      ch(tx("Film anyway", "Tetap syuting saja"), tx("The officer is in the background of every shot and now has a fan club. You also have a letter coming.", "Petugas itu ikut terekam di setiap adegan dan sekarang punya klub fans. Sebentar lagi kamu juga menerima surat resmi."), { followUp: "permit-letter", followUpDays: 7, change: heat(8, "Legal"), size: { fans: 2 } }),
+      ch(tx("Buy a permit", "Beli izinnya"), tx("You pay $30 and film all day without trouble.", "Kamu membayar $30 dan syuting seharian tanpa masalah."), { change: { money: -30 } }),
+      ch(tx("Film anyway", "Tetap syuting"), tx("People like the video, but the officer says you'll get an official letter.", "Orang-orang suka videonya, tapi petugas itu bilang kamu akan dapat surat resmi."), { followUp: "permit-letter", followUpDays: 7, change: heat(8, "Legal"), size: { fans: 2 } }),
     ],
   },
   {
     id: "fine-print", category: "chance", mood: "trouble", trouble: "Legal", title: tx("The Fine Print", "Tulisan Kecil di Kontrak"), cast: tx("A brand you've never heard of", "Brand yang belum pernah kamu dengar"), expression: "Smug",
-    story: tx("A brand you can't find online offers you $120. Page 14 of the contract says they own your face forever.", "Sebuah brand yang tidak ada jejaknya di internet menawarimu $120. Menurut halaman 14 kontraknya, wajahmu jadi milik mereka selamanya."),
+    story: tx("A brand you can't find online offers you $120. The contract says they own your face forever.", "Brand yang tidak ada di internet menawarimu $120. Di kontraknya tertulis wajahmu jadi milik mereka selamanya."),
     choices: [
-      ch(tx('It\'s not for sale', "Wajahku tidak dijual"), tx("You turn the deal down. You still own your face.", "Kamu menolak tawarannya. Wajahmu masih milikmu sendiri."), {}),
-      ch(tx("Sign it", "Tanda tangani kontraknya"), tx("You get $120. Your face is now on toothpaste in a country you've never visited.", "Kamu mendapat $120. Sekarang wajahmu ada di kemasan pasta gigi, di negara yang belum pernah kamu kunjungi."), { change: { money: 120, heat: 12, trouble: "Legal" }, flag: "contract:face", rolled: { bad: { outcome: tx("You get $120, and your face goes on a toothpaste. It gets recalled, and your face is on that notice too.", "Kamu mendapat $120, dan wajahmu dipasang di kemasan pasta gigi. Lalu produknya ditarik dari pasaran. Di pengumumannya ada wajahmu juga."), change: { money: 120, heat: 16, trouble: "Legal" }, size: { fans: -2, haters: 2 } } } }),
+      ch(tx('Say no', "Tolak"), tx("You say no and keep the rights to your own face.", "Kamu menolak, jadi hak atas wajahmu tetap milikmu."), {}),
+      ch(tx("Sign it", "Tanda tangan"), tx("You get $120. Your face is now on toothpaste in a country you've never visited.", "Kamu dapat $120. Sekarang wajahmu ada di kemasan pasta gigi di negara yang belum pernah kamu datangi."), { change: { money: 120, heat: 12, trouble: "Legal" }, flag: "contract:face", rolled: { bad: { outcome: tx("You get $120. Your face goes on a bad toothpaste, and people blame you.", "Kamu dapat $120. Wajahmu dipasang di pasta gigi yang jelek, dan orang-orang menyalahkanmu."), change: { money: 120, heat: 16, trouble: "Legal" }, size: { fans: -2, haters: 2 } } } }),
     ],
   },
 
   // Obsession (5, plus "A fan keeps showing up")
   {
     id: "knows-shoe-size", category: "chance", mood: "trouble", trouble: "Obsession", title: tx("A Superfan Knows Your Shoe Size", "Superfan Tahu Ukuran Sepatumu"), cast: tx("@number1fan_forever", "@number1fan_forever"), expression: "Shocked",
-    story: tx("A superfan comments that your shoes are half a size too small. They're right, but you've never told anyone your shoe size.", "Seorang superfan berkomentar bahwa sepatumu kekecilan setengah nomor. Dia benar. Padahal kamu tidak pernah menyebut ukuran sepatumu."),
+    story: tx("A superfan comments that your shoes are too small. They're right, but you never told anyone your shoe size.", "Seorang superfan berkomentar sepatumu kekecilan. Dia benar, padahal kamu tidak pernah memberi tahu ukuran sepatumu."),
     choices: [
-      ch(tx("Ask fans for privacy", "Minta fans menjaga privasi"), tx("You post a kind but firm message about privacy. A few superfans take it personally and leave.", "Kamu memposting pesan yang ramah tapi tegas soal privasi. Beberapa superfan tersinggung, lalu pergi."), { change: { heat: -5 }, size: { fans: -1 } }),
-      ch(tx("Thanks, they do hurt", "Iya nih, memang sempit"), tx("New shoes arrive at your door the next day, and they fit. You never gave anyone your address.", "Besoknya, sepatu baru tiba di depan pintumu, dan ukurannya pas. Padahal kamu tidak pernah menyebut alamatmu."), { change: heat(8, "Obsession"), size: { fans: 1 } }),
+      ch(tx("Ask fans for privacy", "Minta privasi"), tx("You ask fans to respect your privacy, and a few superfans feel hurt and leave.", "Kamu meminta fans menghargai privasimu, dan beberapa superfan tersinggung lalu pergi."), { change: { heat: -5 }, size: { fans: -1 } }),
+      ch(tx("Thank them", "Ucapkan terima kasih"), tx("The next day, new shoes arrive at your home, but you never gave them your address.", "Besoknya, sepatu baru sampai di rumahmu, padahal kamu tidak pernah memberi tahu alamatmu."), { change: heat(8, "Obsession"), size: { fans: 1 } }),
     ],
   },
   {
-    id: "doppelganger", category: "chance", mood: "trouble", trouble: "Obsession", title: tx("Your Doppelgänger", "Kembaranmu"), cast: tx("A fan who dresses exactly like you", "Fans yang bajunya selalu persis bajumu"), expression: "Shocked", niche: "Fashion",
-    story: tx("A fan copies your outfit every day and posts it an hour before you do. People are asking which one of you is the copycat.", "Seorang fans meniru outfit-mu setiap hari, tapi mempostingnya sejam lebih awal. Orang-orang mulai bertanya siapa sebenarnya yang meniru."),
+    id: "doppelganger", category: "chance", mood: "trouble", trouble: "Obsession", title: tx("Your Doppelgänger", "Kembaranmu"), cast: tx("A fan who dresses exactly like you", "Fans yang bajunya selalu sama denganmu"), expression: "Shocked", niche: "Fashion",
+    story: tx("A fan copies your outfit every day and posts it an hour before you do. Now people ask who is copying who.", "Seorang fans meniru outfit-mu setiap hari dan mempostingnya sejam sebelum kamu. Sekarang orang bertanya siapa yang meniru siapa."),
     choices: [
-      ch(tx("Post a photo together", "Posting foto berdua"), tx("You post the photo and ask people to guess who's the original. Half of them get it wrong, including your mom.", "Kamu memposting foto kalian dan meminta orang-orang menebak siapa yang asli. Separuhnya salah tebak, termasuk ibumu."), { change: heat(6, "Obsession"), size: { fans: 2 } }),
-      ch(tx("Please stop copying me", "Tolong berhenti meniruku"), tx("They post a video crying about it, wearing your outfit. Some of your fans take their side.", "Fans itu memposting video sambil menangis, masih memakai outfit-mu. Sebagian fans-mu malah membelanya."), { size: { fans: -1, haters: 1 } }),
+      ch(tx("Post a photo together", "Posting foto berdua"), tx("You ask people to guess who's the original, and half of them get it wrong, including your mom.", "Kalian meminta orang menebak siapa yang asli. Separuhnya salah, termasuk ibumu."), { change: heat(6, "Obsession"), size: { fans: 2 } }),
+      ch(tx("Ask them to stop", "Minta dia berhenti"), tx("They post a crying video in your outfit, and some fans take their side.", "Dia memposting video menangis sambil memakai outfit-mu, dan sebagian fans membelanya."), { size: { fans: -1, haters: 1 } }),
     ],
   },
   {
     id: "concerning-fan-art", category: "chance", mood: "trouble", trouble: "Obsession", title: tx("Concerning Fan Art", "Fan Art yang Terlalu Detail"), cast: tx("A talented, intense artist", "Seniman berbakat yang agak intens"), expression: "Upset",
-    story: tx("A fan paints you as royalty, and it's beautiful. The street in the background is the one you live on.", "Seorang fans melukismu sebagai bangsawan, dan hasilnya indah sekali. Tapi jalan di latarnya ternyata jalan depan rumahmu."),
+    story: tx("A fan paints you as royalty, but the background shows the street you live on.", "Seorang fans melukismu seperti bangsawan, tapi latarnya jalan tempat kamu tinggal."),
     choices: [
-      ch(tx("Blur my street, please", "Tolong buramkan jalanku"), tx("They blur it within an hour and apologize. You keep your curtains closed now.", "Belum sejam, jalannya sudah diburamkan dan pelukisnya minta maaf. Sejak itu gordenmu selalu tertutup."), { change: { heat: -4 } }),
-      ch(tx("Repost the painting", "Repost lukisannya"), tx("The painting is a hit. By evening, someone in the comments has your house number.", "Lukisannya disukai banyak orang. Sorenya, nomor rumahmu sudah muncul di kolom komentar."), { change: heat(10, "Obsession"), size: { fans: 2 } }),
+      ch(tx("Ask to blur it", "Minta diburamkan"), tx("They blur the street within an hour and apologize.", "Dalam sejam jalannya sudah diburamkan, dan dia minta maaf."), { change: { heat: -4 } }),
+      ch(tx("Repost the painting", "Repost lukisannya"), tx("The painting is a hit, but someone in the comments finds out your house number.", "Lukisannya ramai, tapi seseorang di komentar jadi tahu nomor rumahmu."), { change: heat(10, "Obsession"), size: { fans: 2 } }),
     ],
   },
   {
     id: "cafe-sleuths", category: "chance", mood: "trouble", trouble: "Obsession", title: tx("Fans Found Your Café", "Fans Menemukan Kafemu"), cast: tx("A group chat with a map", "Grup chat yang punya peta"), expression: "Shocked", reactsTo: ["risk:location"],
-    story: tx("Fans found your favorite café from a reflection in your photo. The line to see you is already out the door.", "Fans menemukan kafe langgananmu dari pantulan di fotomu. Antrean orang yang ingin bertemu denganmu sudah sampai ke luar pintu."),
+    story: tx("Fans found your favorite café from a reflection in your photo. Now a long line of them is waiting to see you.", "Fans menemukan kafe favoritmu dari pantulan di fotomu. Sekarang mereka antre panjang untuk bertemu denganmu."),
     choices: [
-      ch(tx("Switch to another café", "Pindah ke kafe lain"), tx("The new café has worse coffee and nobody who knows you. A few fans feel ditched and unfollow.", "Kopi di kafe baru kurang enak, tapi di sana tidak ada yang mengenalmu. Beberapa fans merasa ditinggalkan dan berhenti mengikutimu."), { size: { fans: -1 } }),
-      ch(tx("Keep going there", "Tetap ke kafe itu"), tx("You sign cups and pose for photos with fans. The café names a drink after you.", "Kamu menandatangani gelas dan berfoto dengan fans. Kafenya sampai membuat minuman yang diberi namamu."), { change: heat(8, "Obsession"), size: { fans: 1 }, rolled: { bad: { outcome: tx("A fan follows you home from the café. Now you take a different route and have a new lock.", "Seorang fans membuntutimu pulang dari kafe. Sekarang kamu lewat jalan lain dan kunci pintumu sudah diganti."), change: heat(14, "Obsession"), size: { fans: -1 } } } }),
+      ch(tx("Switch to another café", "Pindah ke kafe lain"), tx("Nobody bothers you at the new café, but a few fans are sad you left and unfollow.", "Tidak ada yang mengganggumu di kafe baru, tapi beberapa fans sedih kamu pergi dan berhenti mengikutimu."), { size: { fans: -1 } }),
+      ch(tx("Keep going there", "Tetap ke kafe itu"), tx("You sign cups and take photos with fans, and the café names a drink after you.", "Kamu menandatangani gelas dan berfoto dengan fans, dan kafenya membuat minuman dengan namamu."), { change: heat(8, "Obsession"), size: { fans: 1 }, rolled: { bad: { outcome: tx("A fan follows you home from the café, so you have to change your route and your door lock.", "Seorang fans mengikutimu pulang dari kafe, jadi kamu harus ganti rute dan kunci pintu."), change: heat(14, "Obsession"), size: { fans: -1 } } } }),
     ],
   },
   {
     id: "forty-two-parcels", category: "chance", mood: "trouble", trouble: "Obsession", title: tx("Forty-Two Parcels", "Empat Puluh Dua Paket"), cast: tx("Your mail carrier, sweating", "Tukang posmu, bercucuran keringat"), expression: "Shocked",
-    story: tx("Fans send you 42 parcels. Thirty go to your PO box, but twelve come to your home. You've never shared that address.", "Fans mengirimimu 42 paket. Tiga puluh masuk ke PO box-mu, tapi dua belas sampai di rumahmu. Padahal kamu tidak pernah menyebutkan alamatmu."),
+    story: tx("Fans sent you 42 parcels, and twelve came to your home. You never shared that address.", "Fans mengirimimu 42 paket. Dua belas sampai di rumahmu, padahal kamu tidak pernah memberi tahu alamatnya."),
     choices: [
-      ch(tx("Donate the gifts", "Sumbangkan hadiahnya"), tx("You give everything to a shelter and post their thank-you card. Now your fans want to send gifts there too.", "Kamu menyumbangkan semuanya ke panti dan memposting kartu ucapan terima kasih mereka. Sekarang fans-mu juga ingin mengirim hadiah ke sana."), { change: { heat: -3 }, size: { fans: 1 } }),
-      ch(tx("Open them on camera", "Unboxing di depan kamera"), tx("The video gets huge views. The next week, you get twice as many parcels, and they all come to your home.", "Videonya ditonton banyak sekali orang. Minggu depannya, paketmu dua kali lebih banyak, dan semuanya dikirim ke rumah."), { change: heat(8, "Obsession"), size: { fans: 2 } }),
+      ch(tx("Donate the gifts", "Sumbangkan hadiahnya"), tx("You give everything to a shelter, and now your fans want to send gifts there too.", "Kamu memberikan semuanya ke panti, dan sekarang fans-mu juga mau mengirim hadiah ke sana."), { change: { heat: -3 }, size: { fans: 1 } }),
+      ch(tx("Open them on camera", "Unboxing di depan kamera"), tx("The video gets huge views. The next week, twice as many parcels arrive at your home.", "Videonya ditonton banyak orang. Minggu depannya, paket yang datang ke rumahmu dua kali lebih banyak."), { change: heat(8, "Obsession"), size: { fans: 2 } }),
     ],
   },
 
   // Burnout (6)
   {
     id: "posting-streak", category: "chance", mood: "trouble", trouble: "Burnout", title: tx("The 30-Day Streak", "Streak 30 Hari"), cast: tx("Your streak counter, glowing", "Penghitung streak-mu, menyala terang"), expression: "Upset",
-    story: tx("You've posted every day for 30 days. It's 2 a.m., today's post isn't done, and you have no ideas left.", "Kamu sudah posting 30 hari berturut-turut. Sekarang jam 2 pagi, post hari ini belum jadi, dan kamu sudah kehabisan ide."),
+    story: tx("You've posted every day for 30 days. It's 2 a.m., and you have no ideas left for today's post.", "Kamu sudah posting 30 hari berturut-turut. Sekarang jam 2 pagi, dan kamu kehabisan ide untuk post hari ini."),
     choices: [
-      ch(tx("Skip it, I'm sleeping", "Libur, aku mau tidur"), tx("The streak is gone, but you sleep for nine hours. Some fans ask if you're okay, and a few unfollow.", "Streak-mu putus, tapi kamu tidur sembilan jam. Sebagian fans menanyakan kabarmu, dan beberapa berhenti mengikutimu."), { change: { heat: -6 }, size: { fans: -1 } }),
-      ch(tx("Post something anyway", "Posting seadanya"), tx("You post a blurry 2 a.m. selfie, and the comments all say \"same\". The streak survives. You barely do.", "Kamu memposting selfie buram jam 2 pagi, dan komentarnya kompak: \"sama\". Streak-mu selamat. Kamunya yang hampir tumbang."), { change: heat(8, "Burnout"), size: { fans: 1 } }),
+      ch(tx("Skip it and sleep", "Lewatkan, lalu tidur"), tx("You lose the streak, but you sleep for nine hours. A few fans leave.", "Streak-mu putus, tapi kamu tidur sembilan jam. Beberapa fans pergi."), { change: { heat: -6 }, size: { fans: -1 } }),
+      ch(tx("Post something anyway", "Tetap posting"), tx("You post a blurry 2 a.m. selfie. The streak goes on, but you're even more tired.", "Kamu memposting selfie buram jam 2 pagi. Streak-mu lanjut, tapi kamu makin capek."), { change: heat(8, "Burnout"), size: { fans: 1 } }),
     ],
   },
   {
     id: "caption-fog", category: "chance", mood: "trouble", trouble: "Burnout", title: tx("Too Tired to Write", "Terlalu Lelah untuk Mengetik"), cast: tx("Your keyboard", "Keyboard-mu"), expression: "Shocked",
-    story: tx("You wake up to a post you don't remember making. The caption is \"asdfgh\", and it already has 900 likes.", "Kamu bangun dan menemukan post yang tidak kamu ingat pernah kamu buat. Caption-nya \"asdfgh\", dan like-nya sudah 900."),
+    story: tx("You were so tired that you posted \"asdfgh\" and don't remember it. It already has 900 likes.", "Saking capeknya, kamu memposting \"asdfgh\" dan tidak ingat. Like-nya sudah 900."),
     choices: [
-      ch(tx("Delete it", "Hapus post-nya"), tx("You delete it before it spreads any further. A few people ask what happened to it.", "Kamu menghapusnya sebelum makin menyebar. Hanya beberapa orang yang bertanya post-nya ke mana."), {}),
-      ch(tx("It's art", "Bilang itu seni"), tx("People decide \"asdfgh\" is deep, and one of them gets it as a tattoo. You really need some sleep.", "Orang-orang menganggap \"asdfgh\" punya makna mendalam. Ada yang sampai menjadikannya tato. Kamu benar-benar butuh tidur."), { change: heat(4, "Burnout"), rolled: { bad: { outcome: tx("People think it's a cry for help and ask if you're safe. A few find it too sad and unfollow.", "Orang-orang mengira itu kode minta tolong dan bertanya apakah kamu baik-baik saja. Beberapa tidak tega melihatnya, lalu berhenti mengikutimu."), change: heat(6, "Burnout"), size: { fans: -1, haters: 1 } } }, size: { fans: 2 } }),
+      ch(tx("Delete it", "Hapus post-nya"), tx("You delete it, and only a few people ask where it went.", "Kamu menghapusnya, dan cuma sedikit yang bertanya."), {}),
+      ch(tx("Say it's art", "Bilang itu seni"), tx("People decide \"asdfgh\" is deep, and someone gets it as a tattoo.", "Orang-orang menganggap \"asdfgh\" punya makna dalam, dan ada yang menjadikannya tato."), { change: heat(4, "Burnout"), rolled: { bad: { outcome: tx("People think you're asking for help, and some fans leave because it worries them.", "Orang-orang mengira kamu minta tolong, dan sebagian fans pergi karena khawatir."), change: heat(6, "Burnout"), size: { fans: -1, haters: 1 } } }, size: { fans: 2 } }),
     ],
   },
   {
     id: "asleep-on-camera", category: "chance", mood: "trouble", trouble: "Burnout", title: tx("Asleep on Camera", "Ketiduran di Depan Kamera"), cast: tx("A ring light, still on", "Ring light yang masih menyala"), expression: "Upset", reactsTo: ["content:livestream", "content:short-video"],
-    story: tx("You fell asleep while filming, and the video got posted anyway. It's forty minutes of you snoring, with captions.", "Kamu ketiduran saat merekam, dan videonya malah terunggah. Isinya empat puluh menit suara dengkuranmu, lengkap dengan subtitle."),
+    story: tx("You fell asleep while filming, and the video was posted anyway. It's forty minutes of you snoring.", "Kamu ketiduran saat merekam, dan videonya tetap terposting. Isinya empat puluh menit kamu mendengkur."),
     choices: [
-      ch(tx("Laugh about it", "Tertawakan saja"), tx("You laugh along and pin the funniest comment. Some people now play your snoring to fall asleep.", "Kamu ikut tertawa dan menyematkan komentar paling lucu. Sekarang ada yang memutar dengkuranmu sebagai pengantar tidur."), { size: { fans: 1 } }),
-      ch(tx("I planned that", "Itu memang disengaja, kok"), tx("You call it an ASMR experiment. Then people reach the part where you mumble, \"Mom, five more minutes.\"", "Kamu menyebutnya eksperimen ASMR. Lalu di tengah video, terdengar kamu mengigau, \"Lima menit lagi, Bu.\""), { change: heat(4, "Burnout"), size: { haters: 1 } }),
+      ch(tx("Laugh about it", "Tertawakan saja"), tx("You laugh along, and some people now play your snoring to fall asleep.", "Kamu ikut tertawa, dan sekarang ada yang memutar suara dengkuranmu supaya bisa tidur."), { size: { fans: 1 } }),
+      ch(tx("Say it was planned", "Bilang itu disengaja"), tx("You call it an ASMR experiment, but nobody believes you, and people make fun of you.", "Kamu bilang itu eksperimen ASMR, tapi tidak ada yang percaya, dan kamu ditertawakan."), { change: heat(4, "Burnout"), size: { haters: 1 } }),
     ],
   },
   {
     id: "overbooked", category: "chance", mood: "trouble", trouble: "Burnout", title: tx("Three Shoots, One Afternoon", "Tiga Syuting dalam Satu Siang"), cast: tx("Your calendar, red", "Kalendermu, merah semua"), expression: "Upset",
-    story: tx("You promised three brands the same two o'clock shoot. It's two o'clock now, and all three are set up.", "Kamu terlanjur menjanjikan syuting jam dua kepada tiga brand. Sekarang sudah jam dua, dan ketiganya sudah siap."),
+    story: tx("You accidentally promised three brands the same two o'clock shoot, and all three have already set up.", "Kamu tidak sengaja menjanjikan syuting jam dua ke tiga brand, dan ketiganya sudah siap."),
     choices: [
-      ch(tx("Do all three", "Datangi ketiganya"), tx("You finish all three and can barely stand. In the last photos, you're holding the first brand's drink.", "Ketiganya selesai, dan kamu hampir tidak sanggup berdiri. Di foto brand terakhir, yang kamu pegang malah minuman brand pertama."), { change: { money: 60, heat: 10, trouble: "Burnout" } }),
-      ch(tx("Cancel two", "Batalkan dua syuting"), tx("One brand understands. The other posts an empty chair with your name on it. Some fans side with the chair.", "Satu brand memaklumi. Yang satu lagi memposting foto kursi kosong bertuliskan namamu. Sebagian fans malah memihak kursinya."), { size: { fans: -1 } }),
+      ch(tx("Do all three", "Kerjakan semuanya"), tx("You finish all three shoots and earn $60, but you're exhausted.", "Ketiganya selesai dan kamu mendapat $60, tapi kamu capek sekali."), { change: { money: 60, heat: 10, trouble: "Burnout" } }),
+      ch(tx("Cancel two", "Batalkan dua syuting"), tx("One brand understands, but the other complains about you online.", "Satu brand mengerti, tapi yang satu lagi mengeluh tentangmu di internet."), { size: { fans: -1 } }),
     ],
   },
   {
     id: "3am-comments", category: "chance", mood: "trouble", trouble: "Burnout", title: tx("Reading Every Comment at 3 a.m.", "Membaca Semua Komentar Jam 3 Pagi"), cast: tx("Your own face, lit by your phone", "Wajahmu sendiri, diterangi layar HP"), expression: "Upset",
-    story: tx("It's 3 a.m. and you've read every mean comment about you. One says your laugh sounds like a door, and now you can't stop hearing it.", "Sekarang jam 3 pagi dan kamu sudah membaca semua komentar jahat tentangmu. Ada yang bilang tawamu mirip suara pintu, dan sekarang itu terus terngiang."),
+    story: tx("It's 3 a.m. and you've just read every mean comment about you.", "Sekarang jam 3 pagi, dan kamu baru selesai membaca semua komentar jahat tentangmu."),
     choices: [
-      ch(tx("Put your phone away", "Letakkan HP-mu"), tx("It takes a few tries, but you fall asleep. In the morning, your laugh sounds like a laugh again.", "Setelah beberapa kali mencoba, akhirnya kamu tertidur. Paginya, tawamu sudah normal lagi."), { change: { heat: -4 } }),
-      ch(tx("Reply to every hater", "Balas semua haters-mu"), tx("You argue until 5 a.m. and win a few. You're exhausted, and you have more haters than when you started.", "Kamu berdebat sampai jam 5 pagi dan sempat menang beberapa kali. Kamu kelelahan, dan haters-mu malah bertambah."), { change: heat(8, "Burnout"), size: { haters: 2 } }),
+      ch(tx("Put your phone away", "Taruh HP-nya"), tx("You finally fall asleep, and in the morning the comments bother you less.", "Akhirnya kamu tertidur, dan paginya komentar itu tidak terlalu mengganggu lagi."), { change: { heat: -4 } }),
+      ch(tx("Reply to every hater", "Balas semua haters-mu"), tx("You argue with haters until 5 a.m. Now you're worn out, and even more people are angry.", "Kamu berdebat dengan haters sampai jam 5 pagi. Sekarang kamu capek, dan makin banyak yang marah."), { change: heat(8, "Burnout"), size: { haters: 2 } }),
     ],
   },
   {
     id: "friend-intervention", category: "chance", mood: "trouble", trouble: "Burnout", title: tx("Your Friends Are Worried", "Teman-temanmu Khawatir"), cast: tx("Three friends and a slideshow", "Tiga teman dan satu presentasi"), expression: "Upset",
-    story: tx("Your friends sit you down for a slideshow about how much you're on your phone. You check your phone twice during it.", "Teman-temanmu membuat presentasi khusus tentang kamu yang main HP terus. Di tengah presentasi, kamu mengecek HP dua kali."),
+    story: tx("Your friends think you're always on your phone, so they made a slideshow to convince you to rest.", "Teman-temanmu merasa kamu main HP terus, jadi mereka membuat presentasi supaya kamu mau istirahat."),
     choices: [
-      ch(tx("Take a day off", "Libur dulu sehari"), tx("You play cards with them all evening and feel better. A few fans think you've quit and unfollow.", "Kamu bermain kartu dengan mereka sampai malam dan merasa jauh lebih baik. Beberapa fans mengira kamu pensiun, lalu berhenti mengikutimu."), { change: { heat: -10 }, size: { fans: -1 } }),
-      ch(tx("I'll rest later", "Nanti aku istirahat, kok"), tx("Their next slide lists every time you've said that before. You post the slide, and your fans feel seen.", "Slide berikutnya ternyata daftar semua janjimu yang bunyinya sama persis. Kamu memposting slide itu, dan fans-mu ikut tersindir."), { change: heat(6, "Burnout"), size: { fans: 1 } }),
+      ch(tx("Take a day off", "Libur dulu sehari"), tx("You play cards with them all evening and feel better. A few fans think you've quit.", "Kamu main kartu dengan mereka sampai malam dan merasa lebih baik. Beberapa fans mengira kamu berhenti."), { change: { heat: -10 }, size: { fans: -1 } }),
+      ch(tx("Promise to rest later", "Janji istirahat nanti"), tx("They show you a list of all the times you've promised that before. Your fans laugh when you post it.", "Mereka menunjukkan daftar semua janjimu yang dulu. Fans-mu tertawa saat kamu mempostingnya."), { change: heat(6, "Burnout"), size: { fans: 1 } }),
     ],
   },
 ];
@@ -447,51 +447,51 @@ const STORIES: GameEvent[] = [
   // The Cursed Thrift Jacket
   {
     id: "jacket-1", category: "chance", mood: "opportunity", title: tx("A Jacket With a Warning", "Jaket dengan Peringatan"), cast: tx("A vintage jacket (story 1 of 3)", "Jaket vintage (cerita 1 dari 3)"), expression: "Delighted", niche: "Fashion", repeat: "once", reactsTo: ["risk:location", "trend:"],
-    story: tx("You find a perfect vintage jacket at a thrift shop. There's a very old handwritten note in the pocket: \"do not photograph this jacket\".", "Kamu menemukan jaket vintage yang sempurna di toko barang bekas. Di sakunya ada catatan tua bertulisan tangan: \"jangan foto jaket ini\"."),
+    story: tx("You find a perfect vintage jacket. A note in the pocket says \"do not photograph this jacket\".", "Kamu menemukan jaket vintage yang bagus. Di sakunya ada catatan: \"jangan foto jaket ini\"."),
     choices: [
-      ch(tx("Buy it, post it", "Beli, lalu posting"), tx("The photos look incredible, but your phone keeps changing the word \"jacket\" to \"return it\".", "Fotonya luar biasa. Anehnya, setiap kamu mengetik \"jaket\", HP-mu mengubahnya menjadi \"kembalikan\"."), { change: { money: -20 }, size: { fans: 2 }, followUp: "jacket-2", followUpDays: 2, flag: "story:jacket" }),
-      ch(tx("Leave it there", "Tinggalkan di toko"), tx("You hang it back up. At the door, you turn around for one last look. The jacket has turned around too.", "Kamu menggantungnya lagi. Di pintu, kamu menoleh untuk terakhir kali. Ternyata jaketnya juga menoleh."), {}),
+      ch(tx("Buy it, post it", "Beli, lalu posting"), tx("The photos look incredible, but your phone keeps changing the word \"jacket\" to \"return it\".", "Fotonya bagus sekali, tapi HP-mu terus mengubah kata \"jaket\" menjadi \"kembalikan\"."), { change: { money: -20 }, size: { fans: 2 }, followUp: "jacket-2", followUpDays: 2, flag: "story:jacket" }),
+      ch(tx("Leave it there", "Tinggalkan di toko"), tx("You hang it back up. When you look again from the door, the jacket has turned to face you.", "Kamu menggantungnya lagi. Saat kamu menengok dari pintu, jaketnya sudah menghadap ke arahmu."), {}),
     ],
   },
   {
     id: "jacket-2", category: "stat", title: tx("The Jacket Is Trending", "Jaketnya Trending"), cast: tx("The jacket, again (story 2 of 3)", "Jaket itu lagi (cerita 2 dari 3)"), expression: "Shocked",
-    story: tx("Every photo in the jacket does well. Your ring light goes out whenever you take it off. The note you threw away is back in the pocket.", "Semua fotomu dengan jaket itu ramai. Tapi setiap kali kamu melepasnya, ring light-mu mati. Catatan yang sudah kamu buang pun kembali ke sakunya."),
+    story: tx("Every photo in the jacket does well, but your ring light goes out whenever you take it off.", "Semua fotomu dengan jaket itu ramai, tapi ring light-mu mati setiap kali kamu melepasnya."),
     choices: [
-      ch(tx("Keep wearing it", "Tetap pakai jaketnya"), tx("Your posts keep doing well, and haters ask if you own anything else. You've started sleeping in it.", "Post-mu tetap ramai, dan haters bertanya apa kamu tidak punya baju lain. Sekarang tidur pun kamu memakainya."), { size: { fans: 2, haters: 1 }, followUp: "jacket-3", followUpDays: 2 }),
-      ch(tx("Return the jacket", "Kembalikan jaketnya"), tx("The shop says they never sold it, but they take it back with tongs. A few fans miss it and unfollow.", "Tokonya merasa tidak pernah menjual jaket itu, tapi tetap mengambilnya, pakai penjepit. Beberapa fans lebih suka jaketnya, lalu berhenti mengikutimu."), { size: { fans: -1 } }),
+      ch(tx("Keep wearing it", "Tetap pakai jaketnya"), tx("Your posts keep doing well, so you wear the jacket all the time, even to sleep.", "Post-mu tetap ramai, jadi jaketnya kamu pakai terus, bahkan saat tidur."), { size: { fans: 2, haters: 1 }, followUp: "jacket-3", followUpDays: 2 }),
+      ch(tx("Return the jacket", "Kembalikan jaketnya"), tx("The shop says they never sold you that jacket, but they take it back anyway.", "Kata tokonya mereka tidak pernah menjual jaket itu, tapi mereka tetap menerimanya."), { size: { fans: -1 } }),
     ],
   },
   {
     id: "jacket-3", category: "stat", trouble: "Obsession", title: tx("The Jacket's Original Owner", "Pemilik Asli Jaketnya"), cast: tx("A 90-year-old former model (story 3 of 3)", "Mantan model berumur 90 tahun (cerita 3 dari 3)"), expression: "Delighted",
-    story: tx("A 90-year-old former runway model messages you. \"That's my jacket. I'm not angry. I'd like one more photo shoot in it.\"", "Seorang mantan model runway berumur 90 tahun mengirimimu pesan. \"Itu jaket saya. Saya tidak marah, kok. Saya cuma ingin difoto memakainya sekali lagi.\""),
+    story: tx("A 90-year-old former model messages you: \"That's my jacket. I'd like one more photo shoot in it.\"", "Seorang mantan model berumur 90 tahun mengirimimu pesan: \"Itu jaket saya. Saya ingin difoto sekali lagi memakainya.\""),
     choices: [
-      ch(tx("Do the shoot together", "Foto bersama beliau"), tx("She teaches you how to pose, and they're the best photos you've ever posted. Your ring light hasn't gone out since.", "Beliau mengajarimu berpose, dan hasilnya foto terbaik yang pernah kamu posting. Sejak itu ring light-mu tidak pernah mati lagi."), { size: { fans: 3 }, flag: "story:jacket-done", feedPost: tx("Shot with the jacket's first owner. She taught me everything in 40 minutes 🖤", "Foto bareng pemilik pertama jaket ini. Cuma 40 menit, dan beliau ngajarin aku semuanya 🖤") }),
-      ch(tx("It's my jacket now", "Jaket ini sudah jadi milikku"), tx("You keep it. Her grandchildren find your account, and they're angry. That afternoon, your ring light dies for good.", "Kamu tidak mau mengembalikannya. Cucu-cucu beliau menemukan akunmu dan marah besar. Sorenya, ring light-mu mati untuk selamanya."), { change: heat(8, "Outrage"), size: { fans: 1, haters: 3 } }),
+      ch(tx("Do the shoot together", "Foto bersama"), tx("She teaches you how to pose, and the photos are your best ever. Your ring light works again.", "Beliau mengajarimu berpose, dan itu foto terbaikmu selama ini. Ring light-mu juga normal lagi."), { size: { fans: 3 }, flag: "story:jacket-done", feedPost: tx("Shot with the jacket's first owner. She taught me everything in 40 minutes 🖤", "Foto bareng pemilik pertama jaket ini. Cuma 40 menit, dan beliau ngajarin aku semuanya 🖤") }),
+      ch(tx("Keep the jacket", "Simpan jaketnya"), tx("Her grandchildren find your account and are angry that you refused. That afternoon, your ring light breaks.", "Cucu-cucunya menemukan akunmu dan marah karena kamu menolak. Sore itu, ring light-mu rusak."), { change: heat(8, "Outrage"), size: { fans: 1, haters: 3 } }),
     ],
   },
   // Grandma Joins Flaunt
   {
     id: "grandma-1", category: "chance", mood: "comedy", title: tx("Grandma Made an Account", "Nenek Punya Akun"), cast: tx("Your grandma (story 1 of 3)", "Nenekmu (cerita 1 dari 3)"), expression: "Shocked", repeat: "once", minTier: "Micro",
-    story: tx("Your grandma joined Flaunt. She commented \"WHO IS THIS. CALL YOUR GRANDMOTHER\" on your best post. The comment has 3,000 likes.", "Nenekmu baru bergabung di Flaunt. Di post terbaikmu, Nenek berkomentar, \"INI SIAPA. TELEPON NENEKMU\". Komentar itu mendapat 3.000 like."),
+    story: tx("Your grandma joined Flaunt and commented \"WHO IS THIS. CALL YOUR GRANDMOTHER\" on your best post.", "Nenekmu bergabung di Flaunt dan berkomentar \"INI SIAPA. TELEPON NENEKMU\" di post terbaikmu."),
     choices: [
-      ch(tx("Introduce her to fans", "Kenalkan ke fans-mu"), tx("Your fans love her right away. The top comment says \"she's the main character now sorry\".", "Fans-mu langsung jatuh hati pada Nenek. Komentar teratasnya: \"maaf ya sekarang tokoh utamanya nenek\"."), { size: { fans: 1 }, followUp: "grandma-2", followUpDays: 2, flag: "story:grandma" }),
-      ch(tx("I don't know her", "Aku tidak kenal nenek ini"), tx("She posts your baby photos as proof, starting with the ones in the bath.", "Nenek memposting foto-foto bayimu sebagai bukti, dimulai dari yang sedang mandi."), { size: { haters: 1 } }),
+      ch(tx("Introduce her to fans", "Kenalkan ke fans-mu"), tx("Your fans love her right away: \"she's the main character now sorry\".", "Fans-mu langsung suka: \"maaf ya sekarang tokoh utamanya nenek\"."), { size: { fans: 1 }, followUp: "grandma-2", followUpDays: 2, flag: "story:grandma" }),
+      ch(tx("Pretend she's a stranger", "Pura-pura tidak kenal"), tx("She posts your baby photos to prove she's your grandma.", "Nenek memposting foto bayimu untuk membuktikan dia nenekmu."), { size: { haters: 1 } }),
     ],
   },
   {
     id: "grandma-2", category: "stat", title: tx("Grandma Is Going Viral", "Nenek Viral"), cast: tx("Grandma, knitting (story 2 of 3)", "Nenek, sedang merajut (cerita 2 dari 3)"), expression: "Shocked",
-    story: tx("A video of your grandma knitting gets more likes in an hour than you got all month. She calls to ask who all these people are.", "Dalam sejam, video Nenek merajut mendapat lebih banyak like daripada kamu sebulan penuh. Nenek menelepon dan bertanya, \"Ini orang-orang siapa, sih?\""),
+    story: tx("A video of your grandma knitting got more likes in an hour than you got all month.", "Video Nenek merajut dapat lebih banyak like dalam sejam daripada kamu dalam sebulan."),
     choices: [
-      ch(tx("Collab with Grandma", "Collab dengan Nenek"), tx("You hold the yarn. She knits, then stops to fix your collar. The comments all say \"protect her\".", "Kamu memegang benangnya. Nenek merajut, lalu berhenti sebentar untuk merapikan kerahmu. Komentarnya kompak: \"jaga nenek ini\"."), { size: { fans: 2 }, followUp: "grandma-3", followUpDays: 2 }),
-      ch(tx("Compete with Grandma", "Saingi Nenek"), tx("You post your own knitting video, and your sweater comes out with three sleeves. Someone asks if you take orders.", "Kamu memposting video merajutmu sendiri, dan sweater buatanmu ternyata berlengan tiga. Ada yang bertanya apakah bisa pesan."), { size: { fans: 1, haters: 1 }, rolled: { bad: { outcome: tx("People compare your knitting video with hers, and it isn't close. Even Grandma comments \"good try, sweetheart\".", "Orang-orang membandingkan video merajutmu dengan video Nenek, dan kamu kalah jauh. Nenek pun ikut berkomentar, \"sudah bagus kok, Cu\"."), size: { fans: -2, haters: 1 } } } }),
+      ch(tx("Collab with Grandma", "Collab dengan Nenek"), tx("You hold the yarn while she knits, and people find it adorable: \"protect her\".", "Kamu memegang benang sementara Nenek merajut, dan orang-orang gemas: \"jaga nenek ini\"."), { size: { fans: 2 }, followUp: "grandma-3", followUpDays: 2 }),
+      ch(tx("Compete with Grandma", "Saingi Nenek"), tx("You post your own knitting video. Your sweater has three sleeves, but someone still wants to buy one.", "Kamu memposting video merajutmu sendiri. Sweater-mu berlengan tiga, tapi tetap ada yang mau beli."), { size: { fans: 1, haters: 1 }, rolled: { bad: { outcome: tx("People compare the two videos and say Grandma's is much better.", "Orang-orang membandingkan kedua video, dan kata mereka punya Nenek jauh lebih bagus."), size: { fans: -2, haters: 1 } } } }),
     ],
   },
   {
     id: "grandma-3", category: "stat", title: tx("Grandma Gets a Brand Deal", "Nenek Dapat Brand Deal"), cast: tx("Grandma and a yarn company (story 3 of 3)", "Nenek dan perusahaan benang (cerita 3 dari 3)"), expression: "Delighted",
-    story: tx("A yarn brand offers Grandma more money than you've ever made. In the middle of a livestream, she asks you to be her manager.", "Sebuah brand benang menawari Nenek bayaran yang lebih besar dari semua bayaranmu selama ini. Di tengah livestream, Nenek memintamu menjadi manajernya."),
+    story: tx("A yarn brand offers Grandma more money than you've ever made, and she asks you to be her manager.", "Sebuah brand benang menawari Nenek bayaran yang lebih besar dari semua penghasilanmu, dan Nenek memintamu jadi manajernya."),
     choices: [
-      ch(tx("Be her manager", "Jadi manajer Nenek"), tx("You get the brand to pay her double. She gives you ten percent and a sweater, then buys herself a jet ski.", "Berkat kamu, brand itu membayar dua kali lipat. Nenek memberimu sepuluh persen dan sebuah sweater, lalu membeli jet ski untuk dirinya sendiri."), { change: { money: 80 }, size: { fans: 2 }, flag: "story:grandma-done", feedPost: tx("My grandma got a brand deal before me and honestly? deserved 🧶", "nenekku dapet brand deal duluan dan jujur? emang pantes 🧶") }),
-      ch(tx("Complain in a post", "Mengeluh di Flaunt"), tx("You post \"some people just have connections\". Everyone knows you mean your own grandmother, and they pick her side.", "Kamu memposting \"enak ya kalau punya orang dalam\". Semua orang tahu yang kamu sindir nenekmu sendiri, dan mereka memihak Nenek."), { change: heat(8, "Outrage"), size: { fans: -2, haters: 3 } }),
+      ch(tx("Be her manager", "Jadi manajer Nenek"), tx("You get the brand to pay her double, and she gives you ten percent.", "Kamu berhasil membuat bayarannya jadi dua kali lipat, dan Nenek memberimu sepuluh persen."), { change: { money: 80 }, size: { fans: 2 }, flag: "story:grandma-done", feedPost: tx("My grandma got a brand deal before me and honestly? deserved 🧶", "nenekku dapet brand deal duluan dan jujur? emang pantes 🧶") }),
+      ch(tx("Complain in a post", "Mengeluh di Flaunt"), tx("You post \"some people just have connections\", and people are angry that you're jealous of your own grandma.", "Kamu memposting \"enak ya kalau punya orang dalam\", dan orang-orang marah karena kamu iri pada nenekmu sendiri."), { change: heat(8, "Outrage"), size: { fans: -2, haters: 3 } }),
     ],
   },
 ];
@@ -501,74 +501,74 @@ const STORIES: GameEvent[] = [
 const STAT: GameEvent[] = [
   {
     id: "first-hater-wave", category: "stat", title: tx("Your First Hater Wave", "Gelombang Haters Pertama"), cast: tx("One hundred angry strangers", "Seratus orang asing yang marah"), expression: "Shocked",
-    story: tx("You now have 100 haters. They argue under every post you make, and all of it counts as engagement.", "Haters-mu sekarang 100. Mereka ribut di setiap post-mu, dan semua keributan itu dihitung sebagai engagement."),
+    story: tx("You now have 100 haters. They argue under your posts, but their comments still count as engagement.", "Haters-mu sekarang 100. Mereka ribut di post-mu, tapi komentar mereka tetap dihitung engagement."),
     choices: [
-      ch(tx("Thanks for watching!", "Terima kasih sudah menonton!"), tx("You point out that they've watched all 40 of your videos. The post does well, and they hate that.", "Kamu berterima kasih karena mereka sudah menonton semua 40 videomu. Post itu ramai, dan mereka makin kesal."), { size: { fans: 1, haters: 1 } }),
-      ch(tx("Block them all", "Blokir semua"), tx("Blocking them all takes a while. Your comments are quieter now, and someone just said \"please\".", "Memblokir mereka semua butuh waktu lama. Kolom komentarmu kini lebih tenang, dan barusan ada yang bilang \"tolong\"."), { change: { heat: -3 }, size: { haters: -2 } }),
+      ch(tx("Thank them for watching", "Ucapkan terima kasih"), tx("You thank them for watching all 40 of your videos. The post does well, which annoys them even more.", "Kamu berterima kasih karena mereka sudah menonton 40 videomu. Post-nya ramai, dan mereka makin kesal."), { size: { fans: 1, haters: 1 } }),
+      ch(tx("Block them all", "Blokir semua"), tx("It takes a while, but your comments are quieter now.", "Butuh waktu, tapi kolom komentarmu sekarang lebih tenang."), { change: { heat: -3 }, size: { haters: -2 } }),
     ],
   },
   {
     id: "outnumbered", category: "stat", title: tx("More Haters Than Fans", "Haters Lebih Banyak dari Fans"), cast: tx("Your follower count, split", "Jumlah followers-mu, terbelah"), expression: "Upset",
-    story: tx("You now have more haters than fans, and the gap is still growing. What will you do?", "Haters-mu sekarang lebih banyak daripada fans, dan selisihnya terus bertambah. Apa yang akan kamu lakukan?"),
+    story: tx("You now have more haters than fans, and the gap is still growing.", "Haters-mu sekarang lebih banyak dari fans, dan selisihnya terus bertambah."),
     choices: [
-      ch(tx("Play the villain", "Jadi villain"), tx("They call you the villain, and you stop correcting them. More people show up just to hate you.", "Mereka menyebutmu villain, dan kamu tidak membantahnya lagi. Makin banyak yang datang hanya untuk membencimu."), { change: heat(6, "Outrage"), size: { haters: 2 }, flag: "arc:villain" }),
-      ch(tx("Try winning people back", "Perbaiki nama baikmu"), tx("You post a short, honest promise to do better. Some people believe you, and some follow you just to check.", "Kamu memposting janji singkat dan jujur untuk berubah. Sebagian orang percaya. Sebagian lagi mengikutimu untuk membuktikannya sendiri."), { change: { heat: -5 }, size: { fans: 1 }, flag: "arc:redemption", rolled: { bad: { outcome: tx("Your apology starts trending because people are laughing at it. Your own fans ask you to take it down.", "Permintaan maafmu trending karena jadi bahan tertawaan. Fans-mu sendiri memintamu menghapusnya."), size: { fans: -1, haters: 2 } } } }),
+      ch(tx("Play the villain", "Jadi villain"), tx("You start acting like the villain they think you are, and more people hate you.", "Kamu mulai bersikap seperti villain yang mereka bayangkan, dan haters-mu bertambah."), { change: heat(6, "Outrage"), size: { haters: 2 }, flag: "arc:villain" }),
+      ch(tx("Try winning people back", "Perbaiki nama baikmu"), tx("You post a simple, honest promise to do better, and some people believe you.", "Kamu memposting janji jujur untuk jadi lebih baik, dan sebagian orang percaya."), { change: { heat: -5 }, size: { fans: 1 }, flag: "arc:redemption", rolled: { bad: { outcome: tx("People make fun of your apology, and even your fans ask you to take it down.", "Permintaan maafmu diejek, dan fans-mu sendiri memintamu menghapusnya."), size: { fans: -1, haters: 2 } } } }),
     ],
   },
   {
     id: "getting-noticed", category: "stat", title: tx("People Are Noticing You", "Mulai Dilirik"), cast: tx("Strangers, whispering", "Orang asing, berbisik-bisik"), expression: "Smug",
-    story: tx("Your Heat just passed 25. People who don't follow you are talking about you now. It feels great, but more Heat brings trouble.", "Heat-mu baru saja melewati 25. Orang yang tidak mengikutimu pun mulai membicarakanmu. Rasanya menyenangkan, tapi makin tinggi Heat, makin banyak masalah yang datang."),
+    story: tx("Your Heat just passed 25. More people are talking about you, but more Heat also brings trouble.", "Heat-mu baru melewati 25. Makin banyak orang membicarakanmu, tapi Heat yang naik juga membawa masalah."),
     choices: [
-      ch(tx("Keep a low profile", "Jangan mencolok dulu"), tx("You post a photo of a sandwich. Nobody can find anything wrong with it.", "Kamu memposting foto roti lapis. Tidak ada yang bisa menemukan salahnya roti lapis itu."), { change: { heat: -4 } }),
-      ch(tx("Enjoy the attention", "Nikmati perhatiannya"), tx("You post more of the same. By evening, they're discussing you in group chats you've never heard of.", "Kamu memposting hal serupa lagi. Malamnya, kamu sudah jadi bahan obrolan di grup-grup chat yang belum pernah kamu dengar."), { change: heat(3, "Outrage"), size: { fans: 1 } }),
+      ch(tx("Keep a low profile", "Jangan mencolok dulu"), tx("You post a photo of a sandwich, and nobody finds anything to complain about.", "Kamu memposting foto roti lapis, dan tidak ada yang protes."), { change: { heat: -4 } }),
+      ch(tx("Enjoy the attention", "Nikmati perhatiannya"), tx("You keep posting, and by evening even more people are talking about you.", "Kamu terus posting, dan malamnya makin banyak orang membicarakanmu."), { change: heat(3, "Outrage"), size: { fans: 1 } }),
     ],
   },
   {
     id: "internet-circling", category: "stat", title: tx("Everyone Is Talking About You", "Semua Orang Membicarakanmu"), cast: tx("A swarm of quote-posts", "Serbuan quote post"), expression: "Shocked",
-    story: tx("Your Heat just passed 75. Strangers are making videos about you, and they're digging for more.", "Heat-mu baru saja melewati 75. Orang-orang asing membuat video tentangmu, dan mereka masih menggali aibmu yang lain."),
+    story: tx("Your Heat just passed 75. Strangers are making videos about you and looking for your mistakes.", "Heat-mu baru melewati 75. Orang asing membuat video tentangmu dan mencari-cari kesalahanmu."),
     choices: [
-      ch(tx("Stop posting briefly", "Berhenti posting dulu"), tx("You put your phone in a drawer and things calm down. A few fans leave for someone else's drama.", "Kamu menyimpan HP di laci, dan suasana pun mereda. Beberapa fans pindah menonton drama orang lain."), { change: { heat: -10 }, size: { fans: -1 } }),
-      ch(tx("Add to the drama", "Perkeruh suasana"), tx("You post one word: \"wow\". By dinner, there are four new videos about it.", "Kamu memposting satu kata: \"wow\". Belum makan malam, sudah ada empat video baru yang membahasnya."), { change: heat(8, "Outrage"), size: { fans: 2, haters: 2 } }),
+      ch(tx("Stop posting briefly", "Berhenti posting dulu"), tx("You put your phone away and things calm down, but a few fans leave.", "Kamu menyimpan HP-mu dan suasana mereda, tapi beberapa fans pergi."), { change: { heat: -10 }, size: { fans: -1 } }),
+      ch(tx("Add to the drama", "Perkeruh suasana"), tx("You post just the word \"wow\", and by dinner there are four new videos about it.", "Kamu memposting satu kata, \"wow\", dan sebelum makan malam sudah ada empat video baru yang membahasnya."), { change: heat(8, "Outrage"), size: { fans: 2, haters: 2 } }),
     ],
   },
   {
     id: "fall-from-grace", category: "stat", title: tx("Your Reputation Dropped", "Reputasimu Turun"), cast: tx("The internet's verdict", "Vonis dari internet"), expression: "Upset",
-    story: tx("People think worse of you than before. Some offers will disappear, and shadier ones will find you.", "Sekarang orang-orang memandangmu lebih buruk dari sebelumnya. Beberapa tawaran akan hilang, dan gantinya tawaran yang lebih mencurigakan."),
+    story: tx("People think worse of you than before. You'll lose some offers and get shadier ones.", "Orang memandangmu lebih buruk dari sebelumnya. Beberapa tawaran akan hilang, dan yang datang lebih mencurigakan."),
     choices: [
-      ch(tx("Fine, I'm the villain", "Baiklah, aku penjahatnya"), tx("You change your bio to \"yes, i'm the bad guy\", and more people take your word for it.", "Kamu mengganti bio menjadi \"iya, aku tokoh jahatnya\". Makin banyak orang yang percaya."), { size: { haters: 1 } }),
-      ch(tx("Post a heartfelt video", "Posting video tulus"), tx("You talk for four minutes and don't blame anyone. Slowly, the comments get kinder.", "Kamu bicara empat menit tanpa menyalahkan siapa pun. Pelan-pelan, komentarnya jadi lebih ramah."), { change: { heat: -5 }, size: { fans: 1 }, rolled: { bad: { outcome: tx("You fix your hair once during the video. The comments decide the whole thing is an act.", "Kamu merapikan rambut sekali di tengah video. Kolom komentar langsung yakin semuanya cuma akting."), size: { haters: 2 } } } }),
+      ch(tx("Be the bad guy", "Jadi tokoh jahat"), tx("You change your bio to \"yes, i'm the bad guy\", and more people believe it.", "Kamu mengganti bio jadi \"iya, aku tokoh jahatnya\", dan makin banyak orang yang percaya."), { size: { haters: 1 } }),
+      ch(tx("Post an honest video", "Posting video jujur"), tx("You talk for four minutes without blaming anyone, and the comments slowly turn kinder.", "Kamu bicara empat menit tanpa menyalahkan siapa pun, dan pelan-pelan komentarnya jadi lebih ramah."), { change: { heat: -5 }, size: { fans: 1 }, rolled: { bad: { outcome: tx("People see you fix your hair during the video and decide you're faking it.", "Orang-orang melihatmu merapikan rambut di video dan mengira kamu cuma akting."), size: { haters: 2 } } } }),
     ],
   },
   {
     id: "redemption", category: "stat", title: tx("People Like You Again", "Orang-orang Menyukaimu Lagi"), cast: tx("A softer comment section", "Kolom komentar yang mulai ramah"), expression: "Delighted",
-    story: tx("Your reputation has recovered. People are being nice about you again: \"ok they've been good lately\".", "Reputasimu sudah pulih. Komentar tentangmu mulai ramah lagi: \"belakangan ini dia baik sih\"."),
+    story: tx("Your reputation has recovered, and people are being nice about you again.", "Reputasimu sudah pulih, dan orang-orang mulai ramah lagi."),
     choices: [
-      ch(tx("Celebrate quietly", "Rayakan diam-diam"), tx("You don't say a word about it. Other people start saying it for you.", "Kamu tidak menyinggungnya sama sekali. Malah orang lain yang memujimu duluan."), { size: { fans: 1 } }),
-      ch(tx("Post about your progress", "Posting tentang perubahanmu"), tx("You post yourself a year ago next to yourself now. People send it to friends who are trying to change too.", "Kamu memposting fotomu setahun lalu di samping fotomu sekarang. Orang-orang mengirimnya ke teman yang juga sedang berusaha berubah."), { size: { fans: 2 }, rolled: { bad: { outcome: tx("The top comment is a list of what you did two weeks ago. Nobody believes you've changed.", "Komentar teratasnya daftar kelakuanmu dua minggu lalu. Tidak ada yang percaya kamu sudah berubah."), size: { haters: 1 } } } }),
+      ch(tx("Celebrate quietly", "Rayakan diam-diam"), tx("You don't say anything about it, so other people praise you instead.", "Kamu tidak bilang apa-apa, jadi malah orang lain yang memujimu."), { size: { fans: 1 } }),
+      ch(tx("Post about your progress", "Posting tentang perubahanmu"), tx("You post a photo from a year ago next to one from now, and people find it inspiring.", "Kamu memposting fotomu setahun lalu di samping fotomu sekarang, dan orang-orang terinspirasi."), { size: { fans: 2 }, rolled: { bad: { outcome: tx("People remember how you behaved two weeks ago, so they don't believe you.", "Orang masih ingat kelakuanmu dua minggu lalu, jadi mereka tidak percaya."), size: { haters: 1 } } } }),
     ],
   },
   {
     id: "rich-and-tempted", category: "stat", trouble: "Legal", title: tx("A Shady Investment", "Investasi Mencurigakan"), cast: tx("Yin, with a slideshow", "Yin, membawa presentasi"), expression: "Smug",
-    story: tx("Yin wants you to invest in a digital sock. It's a limited edition of 40,000, and his last slide says TRUST ME.", "Yin mengajakmu berinvestasi di kaus kaki digital. Katanya edisi terbatas, cuma 40.000 buah. Slide terakhirnya bertuliskan \"PERCAYA DEH\"."),
+    story: tx("Yin wants you to invest in a digital sock. He calls it a limited edition, but 40,000 were made.", "Yin mengajakmu investasi di kaus kaki digital. Katanya edisi terbatas, tapi jumlahnya 40.000."),
     choices: [
-      ch(tx("Invest in the sock", "Investasi di kaus kakinya"), tx("The sock's price goes up 300%. You sell in time and keep the profit.", "Harga kaus kakinya naik 300%. Kamu menjualnya di saat yang tepat dan untung."), { change: { money: 300 }, rolled: { bad: { outcome: tx("By morning, the sock is worthless and the man who made it is gone. The authorities want to talk to you.", "Paginya, kaus kaki itu tidak ada harganya lagi dan pembuatnya menghilang. Pihak berwenang ingin bicara denganmu."), change: { money: -100, heat: 12, trouble: "Legal" } }, unique: { outcome: tx("You lose the money, but the sock becomes a meme. Strangers yell at you on the street: \"it's the sock person!\"", "Uangmu hilang, tapi kaus kakinya jadi meme. Di jalan, orang asing meneriakimu, \"Eh, si kaus kaki!\""), change: { money: -100 }, size: { fans: 3 } } } }),
-      ch(tx("I'll pass, Yin", "Aku tidak ikut, Yin"), tx("Yin says it's your loss. Yang looks at you and nods once.", "\"Kamu yang rugi, loh,\" kata Yin. Di sebelahnya, Yang menatapmu dan mengangguk sekali."), {}),
+      ch(tx("Invest in the sock", "Investasi di kaus kakinya"), tx("The sock's price goes up 300%, and you sell in time to make a profit.", "Harga kaus kakinya naik 300%, dan kamu sempat menjualnya dengan untung."), { change: { money: 300 }, rolled: { bad: { outcome: tx("By morning, the sock is worth nothing and its maker has run off. The authorities want to talk to you.", "Paginya, kaus kaki itu tidak ada harganya dan pembuatnya kabur. Pihak berwenang mau bicara denganmu."), change: { money: -100, heat: 12, trouble: "Legal" } }, unique: { outcome: tx("You lose the money, but the sock becomes a meme and strangers recognize you.", "Uangmu hilang, tapi kaus kakinya jadi meme dan orang asing mengenalimu."), change: { money: -100 }, size: { fans: 3 } } } }),
+      ch(tx("Decline politely", "Tolak baik-baik"), tx("Yin says you'll regret it, but Yang nods because you chose well.", "Kata Yin kamu akan menyesal, tapi Yang mengangguk karena pilihanmu benar."), {}),
     ],
   },
   {
     id: "wholesome-call", category: "stat", title: tx("A Shelter Needs a Host", "Penampungan Hewan Butuh Host"), cast: tx("A local animal shelter", "Tempat penampungan hewan"), expression: "Happy",
-    story: tx("An animal shelter asks you to host a charity livestream. Its puppies need homes.", "Sebuah penampungan hewan memintamu memandu livestream amal. Anak-anak anjing di sana butuh rumah."),
+    story: tx("An animal shelter asks you to host a charity livestream to help its puppies get adopted.", "Tempat penampungan hewan memintamu memandu livestream amal supaya anak-anak anjingnya diadopsi."),
     choices: [
-      ch(tx("Host the stream", "Pandu livestream-nya"), tx("Nine puppies get adopted on stream. One in a bow tie sleeps on your shoe for two hours: \"THE BOW TIE 😭🙏\"", "Sembilan anak anjing diadopsi selama livestream. Yang berdasi kupu-kupu tidur di sepatumu selama dua jam: \"DASINYA 😭🙏\""), { hiddenCost: true, change: { money: -30, heat: -5 }, size: { fans: 3 } }),
-      ch(tx("I'm too busy", "Aku sedang sibuk"), tx("Someone else hosts it. You watch the whole thing from your couch.", "Akhirnya orang lain yang memandunya. Kamu menontonnya dari sofa sampai habis."), {}),
+      ch(tx("Host the stream", "Pandu livestream-nya"), tx("Nine puppies get adopted during the stream, and you donate $30 too.", "Sembilan anak anjing diadopsi selama livestream, dan kamu juga menyumbang $30."), { hiddenCost: true, change: { money: -30, heat: -5 }, size: { fans: 3 } }),
+      ch(tx("Say you're too busy", "Bilang sedang sibuk"), tx("Someone else hosts the stream instead, and you watch it from home.", "Orang lain yang memandu, dan kamu menontonnya dari rumah."), {}),
     ],
   },
   {
     id: "hide-haters", category: "stat", title: tx("Hide From the Haters", "Sembunyi dari Haters"), cast: tx("A crowd outside, and a drone", "Kerumunan di luar dan satu drone"), expression: "Shocked",
-    story: tx("Your reputation is Infamous and your Heat is past 75. People are outside filming your window. One of them brought a drone.", "Reputasimu Tercela dan Heat-mu melewati 75. Di luar, orang-orang merekam jendelamu. Ada yang sampai membawa drone."),
+    story: tx("Your reputation is Infamous and your Heat is past 75. People are outside filming your window, and one has a drone.", "Reputasimu Tercela dan Heat-mu melewati 75. Orang-orang di luar merekam jendelamu, dan satu membawa drone."),
     choices: [
       ch(tx("Hide from them", "Sembunyi dari mereka"), tx("You can now slip away from the crowd in Action → Special.", "Sekarang kamu bisa kabur dari kerumunan lewat Action → Spesial."), { opensSpecial: "hide-from-haters" }),
-      ch(tx("Go to the window", "Muncul di jendela"), tx("You wave at them. The drone gets it on video, and you look like you're enjoying this.", "Kamu melambai kepada mereka. Drone itu merekamnya, dan kamu terlihat menikmati semua ini."), { change: heat(6, "Outrage"), size: { haters: 2 } }),
+      ch(tx("Go to the window", "Muncul di jendela"), tx("You wave from the window. The drone films it, and people think you're enjoying this.", "Kamu melambai dari jendela. Drone merekamnya, dan orang mengira kamu menikmatinya."), { change: heat(6, "Outrage"), size: { haters: 2 } }),
     ],
   },
 ];
@@ -577,18 +577,18 @@ const STAT: GameEvent[] = [
 
 const meltdown = (id: string, trouble: TroubleType, title: string, story: string, share: { followers?: number; haters?: number; money?: number }, loss: string): GameEvent => ({
   id, category: "stat", trouble, title, cast: tx("The whole internet", "Seisi internet"), expression: "Shocked", sticky: true, story,
-  choices: [ch(tx("Wait it out", "Tunggu sampai reda"), `${tx("The drama passes. Your Heat drops by 40.", "Dramanya berlalu. Heat-mu turun 40.")} ${loss}`, { change: { heat: -40 }, share })],
+  choices: [ch(tx("Wait it out", "Tunggu sampai reda"), `${tx("The drama passes, and your Heat drops by 40.", "Dramanya reda, dan Heat-mu turun 40.")} ${loss}`, { change: { heat: -40 }, share })],
 });
 
 const MELTDOWNS: GameEvent[] = [
-  meltdown("meltdown-ratio", "Outrage", tx("Launched Into Space", "Terlempar ke Luar Angkasa"), tx("Your Heat hit 100. The drama trends so hard that it launches you into space. You stream from there to three viewers.", "Heat-mu mencapai 100. Saking trending-nya, drama ini melemparmu sampai ke luar angkasa. Kamu livestream dari sana, dan penontonnya tiga orang."), { haters: 0.2 }, tx("You get about 20% more haters.", "Haters-mu bertambah sekitar 20%.")),
-  meltdown("meltdown-cancelled", "Outrage", tx("Canceled Week", "Seminggu Di-cancel"), tx("Your Heat hit 100. For a week, every post gets the same reply: \"who asked\". Your mom sends it too. She thinks it's a greeting.", "Heat-mu mencapai 100. Selama seminggu, semua post-mu mendapat balasan yang sama: \"siapa yang nanya\". Ibumu ikut mengirimnya. Beliau mengira itu sapaan."), { followers: -0.12 }, tx("You lose about 12% of your followers.", "Kamu kehilangan sekitar 12% Followers.")),
-  meltdown("meltdown-pixel-jail", "Legal", tx("Pixel Jail", "Penjara Piksel"), tx("Your Heat hit 100. You spend the night in a tiny pixel jail cell. Your only viewer is a pigeon at the window.", "Heat-mu mencapai 100. Kamu bermalam di sel penjara piksel yang sempit. Penontonmu cuma seekor merpati di jendela."), { money: -0.25 }, tx("You lose about 25% of your money.", "Kamu kehilangan sekitar 25% uangmu.")),
-  meltdown("meltdown-frozen", "Legal", tx("Account Frozen", "Akun Dibekukan"), tx("Your Heat hit 100. Flaunt locks your account until it's reviewed. The only reviewer is Dave, and Dave is on vacation.", "Heat-mu mencapai 100. Flaunt mengunci akunmu sampai selesai ditinjau. Petugas peninjaunya cuma Pak Dedi, dan Pak Dedi sedang cuti."), { followers: -0.1 }, tx("You lose about 10% of your followers.", "Kamu kehilangan sekitar 10% Followers.")),
-  meltdown("meltdown-superfans", "Obsession", tx("The Superfan Squad", "Pasukan Superfan"), tx("Your Heat hit 100. Your superfans can copy you perfectly now. One of them runs your channel for a whole weekend.", "Heat-mu mencapai 100. Para superfan-mu kini bisa menirumu dengan sempurna. Salah satunya menjalankan akunmu sepanjang akhir pekan, tanpa kamu."), { followers: -0.15 }, tx("You lose about 15% of your followers.", "Kamu kehilangan sekitar 15% Followers.")),
-  meltdown("meltdown-clone", "Obsession", tx("The Clone Account", "Akun Tiruan"), tx("Your Heat hit 100. A fan account copies you, but it posts more and dresses better. Some of your fans switch.", "Heat-mu mencapai 100. Sebuah akun fans menirumu, tapi lebih rajin posting dan bajunya lebih bagus. Sebagian fans-mu pindah ke sana."), { followers: -0.1 }, tx("You lose about 10% of your followers.", "Kamu kehilangan sekitar 10% Followers.")),
-  meltdown("meltdown-nap", "Burnout", tx("The Nap of the Century", "Tidur Siang Abad Ini"), tx("Your Heat hit 100. You sleep on stream for eleven hours with a cat on you. The cat is famous now.", "Heat-mu mencapai 100. Saking lelahnya, kamu tertidur sebelas jam di tengah livestream dengan seekor kucing di atasmu. Sekarang kucingnya terkenal."), { followers: -0.12 }, tx("You lose about 12% of your followers.", "Kamu kehilangan sekitar 12% Followers.")),
-  meltdown("meltdown-breakdown", "Burnout", tx("The Breakdown Stream", "Livestream Curhat Enam Jam"), tx("Your Heat hit 100. You haven't slept, and you stream about one sandwich for six hours. People quote you for weeks.", "Heat-mu mencapai 100. Karena kurang tidur, kamu membahas satu roti lapis selama enam jam di livestream. Kata-katamu dikutip orang sampai berminggu-minggu."), { haters: 0.15 }, tx("You get about 15% more haters.", "Haters-mu bertambah sekitar 15%.")),
+  meltdown("meltdown-ratio", "Outrage", tx("Launched Into Space", "Terlempar ke Luar Angkasa"), tx("Your Heat hit 100. The drama gets so big that it launches you into space.", "Heat-mu mencapai 100. Dramanya begitu besar sampai kamu terlempar ke luar angkasa."), { haters: 0.2 }, tx("You get about 20% more haters.", "Haters-mu bertambah sekitar 20%.")),
+  meltdown("meltdown-cancelled", "Outrage", tx("Canceled Week", "Seminggu Di-cancel"), tx("Your Heat hit 100. For a week, everyone replies \"who asked\" to your posts, even your mom.", "Heat-mu mencapai 100. Selama seminggu semua orang membalas post-mu dengan \"siapa yang nanya\", bahkan ibumu."), { followers: -0.12 }, tx("You lose about 12% of your followers.", "Kamu kehilangan sekitar 12% Followers.")),
+  meltdown("meltdown-pixel-jail", "Legal", tx("Pixel Jail", "Penjara Piksel"), tx("Your Heat hit 100. You spend the night in a tiny pixel jail cell.", "Heat-mu mencapai 100. Kamu bermalam di sel penjara piksel yang sempit."), { money: -0.25 }, tx("You lose about 25% of your money.", "Kamu kehilangan sekitar 25% uangmu.")),
+  meltdown("meltdown-frozen", "Legal", tx("Account Frozen", "Akun Dibekukan"), tx("Your Heat hit 100. Flaunt locked your account until it's reviewed, and Dave, the only reviewer, is on vacation.", "Heat-mu mencapai 100. Flaunt mengunci akunmu sampai ditinjau, dan Pak Dedi, satu-satunya peninjau, sedang cuti."), { followers: -0.1 }, tx("You lose about 10% of your followers.", "Kamu kehilangan sekitar 10% Followers.")),
+  meltdown("meltdown-superfans", "Obsession", tx("The Superfan Squad", "Pasukan Superfan"), tx("Your Heat hit 100. A superfan copies you so well that they run your channel for a whole weekend.", "Heat-mu mencapai 100. Seorang superfan menirumu begitu mirip sampai dia mengelola akunmu selama akhir pekan."), { followers: -0.15 }, tx("You lose about 15% of your followers.", "Kamu kehilangan sekitar 15% Followers.")),
+  meltdown("meltdown-clone", "Obsession", tx("The Clone Account", "Akun Tiruan"), tx("Your Heat hit 100. A fan account copies you and takes some of your fans.", "Heat-mu mencapai 100. Sebuah akun fans menirumu dan mengambil sebagian fans-mu."), { followers: -0.1 }, tx("You lose about 10% of your followers.", "Kamu kehilangan sekitar 10% Followers.")),
+  meltdown("meltdown-nap", "Burnout", tx("The Nap of the Century", "Tidur Siang Abad Ini"), tx("Your Heat hit 100. You're so tired that you fall asleep on stream for eleven hours.", "Heat-mu mencapai 100. Saking capeknya, kamu ketiduran sebelas jam di tengah livestream."), { followers: -0.12 }, tx("You lose about 12% of your followers.", "Kamu kehilangan sekitar 12% Followers.")),
+  meltdown("meltdown-breakdown", "Burnout", tx("The Breakdown Stream", "Livestream Curhat Enam Jam"), tx("Your Heat hit 100. You're so tired that you talk about one sandwich for six hours on stream.", "Heat-mu mencapai 100. Saking capeknya, kamu membahas satu roti lapis selama enam jam di livestream."), { haters: 0.15 }, tx("You get about 15% more haters.", "Haters-mu bertambah sekitar 15%.")),
 ];
 
 // ── Scheduled (SD 9.6, year 1) ───────────────────────────────
@@ -596,53 +596,53 @@ const MELTDOWNS: GameEvent[] = [
 const SCHEDULED_EVENTS: GameEvent[] = [
   {
     id: "new-year", category: "scheduled", title: tx("New Year on Flaunt", "Tahun Baru di Flaunt"), cast: tx("Everyone's resolutions", "Resolusi semua orang"), expression: "Happy",
-    story: tx("It's a new year, and everyone on Flaunt has posted a resolution. Everyone except you.", "Tahun baru tiba, dan semua orang di Flaunt sudah memposting resolusi. Tinggal kamu yang belum."),
+    story: tx("It's a new year, and everyone on Flaunt is posting resolutions.", "Tahun baru tiba, dan semua orang di Flaunt memposting resolusi."),
     choices: [
-      ch(tx("Post your resolution", "Posting resolusimu"), tx("You promise to stop arguing in the comments. Someone says you can't do it, and you almost reply.", "Kamu berjanji tidak akan berdebat di komentar lagi. Ada yang bilang kamu tidak akan sanggup, dan kamu hampir saja membalasnya."), { size: { fans: 1 } }),
-      ch(tx("Post a look back", "Posting kilas balik setahun"), tx("Your fans love the memories. Your haters love having a whole year of things to make fun of.", "Fans-mu senang bernostalgia. Haters-mu juga senang, karena dapat bahan ejekan setahun penuh."), { size: { fans: 2, haters: 1 } }),
+      ch(tx("Post your resolution", "Posting resolusimu"), tx("You promise to stop arguing in the comments. Someone says you can't do it, and you manage not to reply.", "Kamu berjanji tidak akan berdebat di komentar lagi. Ada yang bilang kamu tidak akan bisa, tapi kamu berhasil tidak membalas."), { size: { fans: 1 } }),
+      ch(tx("Post a look back", "Posting kilas balik setahun"), tx("Your fans enjoy the memories, but your haters make fun of them.", "Fans-mu suka kenangannya, tapi haters-mu mengejeknya."), { size: { fans: 2, haters: 1 } }),
     ],
   },
   {
     id: "spring-fashion-week", category: "scheduled", title: tx("Spring Fashion Week", "Pekan Mode Musim Semi"), cast: tx("Fashion people, sunglasses indoors", "Orang fashion, berkacamata hitam di dalam ruangan"), expression: "Delighted", niche: "Fashion",
-    story: tx("It's fashion week. Every fashion creator in town is outside the shows, pretending not to wait for a photo.", "Pekan mode tiba. Semua kreator fashion di kota berdiri di luar gedung acara, pura-pura tidak sedang menunggu difoto."),
+    story: tx("It's fashion week, and every fashion creator in town is outside the shows hoping to be photographed.", "Pekan mode tiba, dan semua kreator fashion berkumpul di luar gedung acara, berharap difoto."),
     choices: [
-      ch(tx("Pose outside the shows", "Bergaya di luar gedung"), tx("You cross the same street nine times. Six accounts photograph you.", "Kamu menyeberangi jalan yang sama sampai sembilan kali. Enam akun memotretmu."), { size: { fans: 2 } }),
-      ch(tx("Walk a show", "Jalan di runway"), tx("A producer needs a replacement model by four o'clock. You can now walk the runway in Action → Special.", "Seorang produser butuh model pengganti sebelum jam empat. Sekarang kamu bisa berjalan di runway lewat Action → Spesial."), { opensSpecial: "runway-walk" }),
-      ch(tx("Sneak into a show", "Menyusup ke dalam gedung"), tx("You slip in behind a flower delivery and sit in the front row. Eleven minutes later, security walks you out on camera.", "Kamu menyelinap di belakang pengantar bunga dan duduk di barisan depan. Sebelas menit kemudian, satpam menggiringmu keluar di depan kamera."), { change: heat(10, "Legal"), size: { fans: 3, haters: 1 }, rolled: { bad: { outcome: tx("Security catches you and uses the footage in a training video. You're the example of who to stop.", "Satpam menangkapmu, lalu rekamannya dijadikan video pelatihan. Kamu contoh orang yang tidak boleh masuk."), change: heat(14, "Legal"), size: { fans: -1, haters: 2 } } } }),
-      ch(tx("Roast every outfit", "Ejek semua outfit"), tx("Your roast is the most-watched video of the week. Everyone in it watched it too, and none of them are laughing.", "Video ejekanmu paling banyak ditonton minggu ini. Orang-orang yang kamu ejek juga menontonnya, dan tidak ada yang tertawa."), { change: heat(8, "Outrage"), size: { fans: 2, haters: 2 }, requires: ["Controversial", "Infamous"] }),
+      ch(tx("Pose outside the shows", "Bergaya di luar gedung"), tx("You cross the same street nine times to be noticed, and six accounts photograph you.", "Kamu menyeberangi jalan yang sama sembilan kali supaya dilihat, dan enam akun memotretmu."), { size: { fans: 2 } }),
+      ch(tx("Walk the runway", "Jalan di runway"), tx("A producer needs a replacement model by four o'clock. You can now walk the runway in Action → Special.", "Seorang produser butuh model pengganti sebelum jam empat. Sekarang kamu bisa berjalan di runway lewat Action → Spesial."), { opensSpecial: "runway-walk" }),
+      ch(tx("Sneak into a show", "Menyusup ke dalam gedung"), tx("You sit in the front row for eleven minutes, then security throws you out on camera.", "Kamu duduk di barisan depan selama sebelas menit, lalu satpam membawamu keluar di depan kamera."), { change: heat(10, "Legal"), size: { fans: 3, haters: 1 }, rolled: { bad: { outcome: tx("Security catches you at the door, and people online make fun of you.", "Satpam menangkapmu di pintu, dan kamu ditertawakan di internet."), change: heat(14, "Legal"), size: { fans: -1, haters: 2 } } } }),
+      ch(tx("Make fun of outfits", "Ejek semua outfit"), tx("Your roast is the most-watched video of the week, but everyone in it is now angry with you.", "Video ejekanmu paling banyak ditonton minggu ini, tapi semua orang yang kamu ejek marah."), { change: heat(8, "Outrage"), size: { fans: 2, haters: 2 }, requires: ["Controversial", "Infamous"] }),
     ],
   },
   {
     id: "halloween", category: "scheduled", title: tx("Halloween", "Halloween"), cast: tx("The whole feed, in costume", "Seisi Feed, memakai kostum"), expression: "Smug",
-    story: tx("It's Halloween, and your whole feed is in costume. Everyone wants to know what you're doing.", "Halloween tiba, dan seisi Feed-mu memakai kostum. Semua orang penasaran apa rencanamu."),
+    story: tx("It's Halloween, and everyone in your feed is in costume.", "Halloween tiba, dan semua orang di Feed-mu memakai kostum."),
     choices: [
-      ch(tx("Visit a children's hospital", "Kunjungi rumah sakit anak"), tx("You join the costume parade. A kid dressed as a doctor says you need more candy, and the comments are all crying.", "Kamu ikut parade kostum di sana. Seorang anak berkostum dokter bilang kamu kekurangan permen. Kolom komentar banjir air mata."), { change: { heat: -3 }, size: { fans: 2 }, requires: ["Beloved", "Relatable"] }),
-      ch(tx("Wear a clever costume", "Pakai kostum yang cerdas"), tx("You dress as the algorithm. You ignore everyone all night, then hug one person at random.", "Kamu berkostum sebagai algoritma. Semalaman kamu mengabaikan semua orang, lalu tiba-tiba memeluk satu orang secara acak."), { size: { fans: 1 } }),
-      ch(tx("Wear an offensive costume", "Pakai kostum yang menyinggung"), tx("Your costume offends people and makes the news. Three of your friends tell the reporter they warned you.", "Kostummu menyinggung banyak orang sampai masuk berita. Kepada wartawan, tiga temanmu bilang mereka sudah memperingatkanmu."), { change: heat(10, "Outrage"), size: { fans: 2, haters: 3 }, requires: ["Controversial", "Infamous"] }),
+      ch(tx("Visit a children's hospital", "Kunjungi rumah sakit anak"), tx("You join a costume parade at the children's hospital, and people find it touching.", "Kamu ikut parade kostum di rumah sakit anak, dan orang-orang terharu."), { change: { heat: -3 }, size: { fans: 2 }, requires: ["Beloved", "Relatable"] }),
+      ch(tx("Wear a clever costume", "Pakai kostum yang unik"), tx("You dress as the algorithm, and people find it funny.", "Kamu berkostum sebagai algoritma, dan orang-orang menganggapnya lucu."), { size: { fans: 1 } }),
+      ch(tx("Wear an offensive costume", "Pakai kostum yang menyinggung"), tx("The costume offends people and makes the news.", "Kostummu menyinggung banyak orang dan masuk berita."), { change: heat(10, "Outrage"), size: { fans: 2, haters: 3 }, requires: ["Controversial", "Infamous"] }),
     ],
   },
   {
     id: "mega-sale", category: "scheduled", title: tx("Mega Sale Day", "Hari Diskon Besar"), cast: tx("Every shop, screaming", "Semua toko, berteriak-teriak"), expression: "Shocked",
-    story: tx("Every brand is having a big sale today. You have 64 discount codes, and you don't need anything.", "Hari ini semua brand mengadakan diskon besar. Kamu punya 64 kode diskon, padahal tidak butuh apa-apa."),
+    story: tx("Every brand is having a big sale today, and you have 64 discount codes.", "Hari ini semua brand mengadakan diskon besar, dan kamu punya 64 kode diskon."),
     choices: [
-      ch(tx("Shop and post it", "Belanja, lalu posting"), tx("Your shopping video does great. You didn't need any of it, and you now own three lamps.", "Video belanjamu ramai. Tidak satu pun barangnya kamu butuhkan, dan sekarang kamu punya tiga lampu."), { change: { money: -40 }, size: { fans: 2 } }),
-      ch(tx("Post what you're skipping", "Posting yang tidak kubeli"), tx("You list everything you're not buying today. Lots of people save it, but the ones who own those things take it personally.", "Kamu memposting daftar barang yang tidak kamu beli hari ini. Banyak yang menyimpannya, tapi yang telanjur punya barangnya tersinggung."), { size: { fans: 1, haters: 1 } }),
+      ch(tx("Shop and post it", "Belanja, lalu posting"), tx("Your shopping video does great, but you spent money on things you didn't need.", "Video belanjamu ramai, tapi uangmu habis untuk barang yang tidak kamu butuhkan."), { change: { money: -40 }, size: { fans: 2 } }),
+      ch(tx("Post what you're skipping", "Posting yang tidak kubeli"), tx("You list things you're not buying today. Many people save it, but some who own those things are annoyed.", "Kamu memposting daftar barang yang tidak kamu beli. Banyak yang menyimpannya, tapi yang punya barangnya kesal."), { size: { fans: 1, haters: 1 } }),
     ],
   },
   {
     id: "gift-season", category: "scheduled", title: tx("Gift Season", "Musim Kado"), cast: tx("Sponsors with ribbons", "Sponsor berpita"), expression: "Delighted",
-    story: tx("Brands and fans are sending you gifts. One of them is a portrait of you made out of rice.", "Brand dan fans mengirimimu kado. Salah satunya potretmu yang dibuat dari beras."),
+    story: tx("Brands and fans are sending you gifts, including a portrait of you made out of rice.", "Brand dan fans mengirimimu kado, termasuk potretmu dari beras."),
     choices: [
-      ch(tx("Thank everyone on camera", "Berterima kasih di kamera"), tx("You read nine cards out loud, but you can't get through the tenth. Your fans are crying too.", "Kamu membacakan sembilan kartu ucapan, tapi tidak sanggup menyelesaikan yang kesepuluh. Fans-mu ikut menangis."), { size: { fans: 2 } }),
-      ch(tx("Give the gifts away", "Bagi-bagikan kadonya"), tx("You hand the brands' gifts to strangers on the street. The strangers are thrilled. The brands are not.", "Kamu membagikan kado dari para brand kepada orang-orang di jalan. Yang menerima senang sekali. Brand-nya tidak."), { size: { fans: 1, haters: 1 }, rolled: { bad: { outcome: tx("You give away the rice portrait by mistake. The fan who spent 60 hours making it sees the video.", "Potret beras itu tidak sengaja ikut kamu bagikan. Fans yang membuatnya selama 60 jam melihat videomu."), size: { fans: -1, haters: 2 } } } }),
+      ch(tx("Thank everyone on camera", "Berterima kasih di kamera"), tx("You read nine cards out loud, then start crying. Your fans are touched.", "Kamu membacakan sembilan kartu, lalu menangis. Fans-mu terharu."), { size: { fans: 2 } }),
+      ch(tx("Give the gifts away", "Bagi-bagikan kadonya"), tx("You give the brands' gifts to strangers on the street. The strangers are happy, but the brands are not.", "Kamu membagikan kado dari brand ke orang di jalan. Mereka senang sekali, tapi brand-nya tidak."), { size: { fans: 1, haters: 1 }, rolled: { bad: { outcome: tx("You give the rice portrait away by mistake, and the fan who made it sees the video.", "Potret berasnya ikut kamu bagikan tanpa sengaja, dan fans yang membuatnya melihat videonya."), size: { fans: -1, haters: 2 } } } }),
     ],
   },
   {
     id: "new-years-eve", category: "scheduled", title: tx("New Year's Eve", "Malam Tahun Baru"), cast: tx("A countdown and too much glitter", "Hitung mundur dan terlalu banyak glitter"), expression: "Happy",
-    story: tx("It's the last night of the year, and your fans want to count down with you. Your bed looks really good.", "Ini malam terakhir tahun ini, dan fans-mu ingin menghitung mundur bersamamu. Tapi kasurmu terlihat sangat menggoda."),
+    story: tx("It's the last night of the year, and your fans want to count down with you.", "Ini malam terakhir tahun ini, dan fans-mu ingin menghitung mundur bersamamu."),
     choices: [
-      ch(tx("Countdown stream", "Livestream hitung mundur"), tx("Thousands of people type \"happy new year\" at the same time. The chat spends the first minute of the year frozen.", "Ribuan orang mengetik \"happy new year\" bersamaan. Akibatnya, chat-mu macet sepanjang menit pertama tahun baru."), { change: heat(3, "Burnout"), size: { fans: 2 } }),
-      ch(tx("Log off early", "Log out dan tidur"), tx("The fireworks wake you for a minute. You go back to sleep and start the year fully rested.", "Kembang api sempat membangunkanmu. Kamu tidur lagi dan mengawali tahun dengan badan segar."), { change: { heat: -6 } }),
+      ch(tx("Countdown stream", "Livestream hitung mundur"), tx("Thousands of people type \"happy new year\" at the same time, and the chat freezes for a minute.", "Ribuan orang mengetik \"happy new year\" bersamaan, dan chat-nya macet sebentar."), { change: heat(3, "Burnout"), size: { fans: 2 } }),
+      ch(tx("Log off early", "Log out lebih awal"), tx("The fireworks wake you for a minute, but you go back to sleep and feel rested.", "Kembang api membangunkanmu sebentar, tapi kamu tidur lagi dan bangun dengan segar."), { change: { heat: -6 } }),
     ],
   },
 ];
@@ -652,42 +652,42 @@ const SCHEDULED_EVENTS: GameEvent[] = [
 const BIG_MONEY: GameEvent[] = [
   {
     id: "the-family-offer", category: "chance", mood: "trouble", trouble: "Legal", title: tx("An Offer From the Family", "Tawaran dari Keluarga"), cast: tx("Two men in very nice suits", "Dua pria berjas rapi"), expression: "Shocked", minTier: "Rising", repeat: "once",
-    story: tx("Two men in expensive suits sit down at your table. \"Our family admires your work. Here is $10,000. Someday, we may ask a small favor.\"", "Dua pria berjas mahal duduk di mejamu. \"Keluarga kami mengagumi karyamu. Ini $10.000. Suatu hari nanti, mungkin kami akan minta tolong sedikit.\""),
+    story: tx("Two men in expensive suits offer you $10,000 because their family likes your work. Someday, they may ask for a favor.", "Dua pria berjas mahal menawarimu $10.000 karena keluarga mereka suka karyamu. Suatu hari, mungkin mereka akan minta tolong."),
     choices: [
-      ch(tx("Take the money", "Terima uangnya"), tx("You take the $10,000. They write your name in a little book. You owe them a favor now.", "Kamu menerima $10.000 itu. Mereka mencatat namamu di sebuah buku kecil. Sekarang kamu berutang budi kepada mereka."), { change: { money: 10_000, heat: 12, trouble: "Legal" }, flag: "owes:family", followUp: "family-favour", followUpDays: 14 }),
-      ch(tx("I'll pass, gentlemen", "Terima kasih, tapi tidak"), tx("They smile, pay for your coffee and leave you a card. There's only a phone number on it.", "Mereka tersenyum, membayar kopimu, dan meninggalkan sebuah kartu. Isinya cuma nomor telepon."), {}),
+      ch(tx("Take the money", "Terima uangnya"), tx("They give you $10,000, and now you owe them a favor.", "Mereka memberimu $10.000, dan sekarang kamu berutang budi pada mereka."), { change: { money: 10_000, heat: 12, trouble: "Legal" }, flag: "owes:family", followUp: "family-favour", followUpDays: 14 }),
+      ch(tx("Decline politely", "Tolak baik-baik"), tx("They smile, pay for your coffee and leave you a card with a phone number.", "Mereka tersenyum, membayar kopimu, dan meninggalkan kartu berisi nomor telepon."), {}),
     ],
   },
   {
     id: "family-favour", category: "stat", trouble: "Legal", title: tx("The Family Calls In the Favor", "Keluarga Menagih Janji"), cast: tx("The same two suits, less friendly", "Dua pria yang sama, kini kurang ramah"), expression: "Upset",
-    story: tx("The two men are back. \"Promote our cousin's restaurant. Every day. Or return the gift, with interest.\"", "Kedua pria itu kembali. \"Promosikan restoran sepupu kami. Setiap hari. Atau kembalikan uang kami, dengan bunga.\""),
+    story: tx("The two men are back. They want you to promote their cousin's restaurant, or give the money back with interest.", "Kedua pria itu kembali. Mereka mau kamu mempromosikan restoran sepupu mereka, atau mengembalikan uangnya dengan bunga."),
     choices: [
-      ch(tx("Promote the restaurant", "Promosikan restorannya"), tx("You post about their restaurant every day. It's always empty and somehow very rich. Your followers have questions.", "Kamu memposting restoran itu setiap hari. Tempatnya selalu kosong, tapi entah kenapa uangnya banyak sekali. Followers-mu mulai curiga."), { change: { heat: 20, trouble: "Legal" }, size: { haters: 2 } }),
-      ch(tx("Repay with interest", "Kembalikan plus bunga"), tx("You pay back $15,000. They count it twice and shake your hand. You don't owe them anything anymore.", "Kamu membayar $15.000. Mereka menghitungnya dua kali, lalu menjabat tanganmu. Utangmu lunas."), { change: { money: -15_000 } }),
+      ch(tx("Promote the restaurant", "Promosikan restorannya"), tx("You post about their restaurant every day, and your followers get suspicious.", "Kamu memposting restoran itu setiap hari, dan followers-mu mulai curiga."), { change: { heat: 20, trouble: "Legal" }, size: { haters: 2 } }),
+      ch(tx("Repay with interest", "Kembalikan plus bunga"), tx("You pay back $15,000, and you don't owe them anything anymore.", "Kamu membayar $15.000, dan utangmu lunas."), { change: { money: -15_000 } }),
     ],
   },
   {
     id: "mystery-brand", category: "chance", mood: "opportunity", title: tx("A Brand With No Website", "Brand Tanpa Website"), cast: tx("A rep who won't say the brand's name", "Perwakilan yang tidak mau menyebut nama brand-nya"), expression: "Smug", minTier: "Rising", repeat: "season",
-    story: tx("A brand with no website and no products offers you a lot of money for a \"long-term partnership\". The contract is one line long.", "Sebuah brand tanpa website dan tanpa produk menawarimu banyak uang untuk \"kerja sama jangka panjang\". Kontraknya cuma satu kalimat."),
+    story: tx("A brand with no website and no products offers you a lot of money. The contract is one line long.", "Sebuah brand tanpa website dan tanpa produk menawarimu banyak uang. Kontraknya cuma satu kalimat."),
     choices: [
-      ch(tx("Sign the contract", "Tanda tangani kontraknya"), tx("You sign, and the money lands within the hour. You still don't know what the brand sells.", "Kamu tanda tangan, dan belum sejam uangnya sudah masuk. Kamu masih tidak tahu brand itu menjual apa."), { moneyRange: [100, 50_000], change: { heat: 8, trouble: "Legal" } }),
-      ch(tx("What do you sell?", "Kalian menjual apa?"), tx("The caller goes quiet. \"Who told you we sell things?\" They hang up, and the deal is off.", "Orang di telepon terdiam. \"Siapa yang bilang kami jualan?\" Teleponnya langsung ditutup, dan tawarannya batal."), {}),
+      ch(tx("Sign the contract", "Tanda tangani kontraknya"), tx("You sign, and the money arrives within an hour. You still don't know what the brand sells.", "Kamu tanda tangan, dan belum sejam uangnya sudah masuk. Kamu masih tidak tahu brand itu menjual apa."), { moneyRange: [100, 50_000], change: { heat: 8, trouble: "Legal" } }),
+      ch(tx("Ask what they sell", "Tanya mereka jual apa"), tx("The caller asks \"Who told you we sell things?\" and hangs up. The deal is off.", "Orang di telepon bertanya \"Siapa yang bilang kami jualan?\", lalu menutup telepon. Tawarannya batal."), {}),
     ],
   },
   {
     id: "double-or-nothing", category: "chance", mood: "trouble", trouble: "Legal", title: tx("The Double-or-Nothing Sponsor", "Sponsor Untung-Buntung"), cast: tx("A sponsor with a very shiny coin", "Sponsor dengan koin yang sangat mengilap"), expression: "Shocked", minTier: "Influencer", repeat: "season",
-    story: tx("A sponsor wants to flip a coin live on your stream. If you win, they pay you. If you lose, you pay them.", "Sebuah sponsor ingin melempar koin di livestream-mu. Kalau menang, kamu dibayar. Kalau kalah, kamu yang membayar mereka."),
+    story: tx("A sponsor wants to flip a coin on your stream. If you win, they pay you, but if you lose, you pay them.", "Sebuah sponsor ingin melempar koin di livestream-mu. Kalau menang, kamu dibayar, tapi kalau kalah, kamu yang membayar."),
     choices: [
-      ch(tx("Flip the coin", "Lempar koinnya"), tx("The coin goes up. Your whole chat stops typing.", "Koinnya melayang ke udara. Seisi chat berhenti mengetik."), { moneyRange: [-10_000, 10_000], change: { heat: 6, trouble: "Legal" }, size: { fans: 1 } }),
-      ch(tx("I don't gamble", "Aku tidak berjudi"), tx("Your chat boos you. Your money stays exactly where it is.", "Seisi chat menyorakimu. Uangmu tetap aman di tempatnya."), { size: { haters: 1 } }),
+      ch(tx("Flip the coin", "Lempar koinnya"), tx("The coin goes up, and your whole chat waits to see how it lands.", "Koinnya dilempar, dan seluruh chat menunggu hasilnya."), { moneyRange: [-10_000, 10_000], change: { heat: 6, trouble: "Legal" }, size: { fans: 1 } }),
+      ch(tx("Turn it down", "Tolak"), tx("Your chat boos you for not playing, but your money is safe.", "Seisi chat kecewa karena kamu tidak ikut, tapi uangmu aman."), { size: { haters: 1 } }),
     ],
   },
   {
     id: "coin-launch", category: "chance", mood: "trouble", trouble: "Legal", title: tx("Launch Your Own Coin", "Luncurkan Koinmu Sendiri"), cast: tx("Yin, with a laptop covered in stickers", "Yin, dengan laptop penuh stiker"), expression: "Smug", minTier: "Rising", bands: ["Controversial", "Infamous"], repeat: "season",
-    story: tx("Yin wants to launch a digital coin with your face on it. He says it can't lose. Behind him, Yang shakes his head.", "Yin ingin meluncurkan koin digital bergambar wajahmu. Katanya tidak mungkin rugi. Di belakangnya, Yang menggeleng."),
+    story: tx("Yin wants to launch a digital coin with your face on it. Behind him, Yang shakes his head to warn you.", "Yin mau meluncurkan koin digital bergambar wajahmu. Di belakangnya, Yang menggeleng untuk memperingatkanmu."),
     choices: [
-      ch(tx("Launch the coin", "Luncurkan koinnya"), tx("Your face is now for sale. Strangers are arguing about how much it's worth.", "Wajahmu sekarang diperjualbelikan. Orang-orang asing berdebat soal harganya."), { moneyRange: [-5_000, 20_000], change: { heat: 12, trouble: "Legal" }, size: { haters: 2 } }),
-      ch(tx("Yang's right, I'll pass", "Aku setuju dengan Yang"), tx("You turn it down, and Yang nods. Yin starts planning a coin with his own face on it.", "Kamu menolak, dan Yang mengangguk. Yin langsung merancang koin bergambar wajahnya sendiri."), {}),
+      ch(tx("Launch the coin", "Luncurkan koinnya"), tx("The coin is on sale, and strangers are arguing about how much it's worth.", "Koinnya sudah dijual, dan orang asing ribut soal harganya."), { moneyRange: [-5_000, 20_000], change: { heat: 12, trouble: "Legal" }, size: { haters: 2 } }),
+      ch(tx("Listen to Yang", "Ikuti saran Yang"), tx("You turn it down, and Yang nods. Yin decides to use his own face instead.", "Kamu menolak, dan Yang mengangguk. Yin memutuskan memakai wajahnya sendiri."), {}),
     ],
   },
 ];

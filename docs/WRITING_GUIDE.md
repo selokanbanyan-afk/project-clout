@@ -2,7 +2,9 @@
 
 How Clout Tycoon sounds, in English and Indonesian. Read this before changing any text.
 
-**The two references (lead, Dec 29; ADR-108).** English events follow **BitLife**: a strange thing said with a straight face. Indonesian follows the Indonesian version of **Genshin Impact**: neat, warm, *aku / kamu*. We copy how they sound, never their lines. We leave out BitLife's crude jokes and its puns.
+**Simple comes first (lead, Dec 30; ADR-109).** One plain sentence that says what happens. No joke stacked on top, no extra detail, no clever turn. "A collector drives all night to buy it from you." is finished; "On the way home, the statue wears a seat belt." is too much. If a rule below and this one disagree, this one wins.
+
+**Tone (ADR-108):** English event cards tell odd situations straight, as **BitLife** does. Indonesian outside Flaunt is neat and warm, *aku / kamu*, like the Indonesian version of **Genshin Impact**, but with everyday words. We never copy their lines.
 
 ## How text works
 
@@ -16,11 +18,11 @@ How Clout Tycoon sounds, in English and Indonesian. Read this before changing an
 | Where | English | Indonesian |
 |---|---|---|
 | **Cutscenes, chapter cards** | Second person, present tense. Full sentences that say what happens and who everybody is (ADR-104). | *Kamu*, like a Genshin quest description: full sentences, epic but warm. |
-| **Event cards** (narration) | The BitLife way: see "Event cards" below. | *Kamu*, neat and plain: *tidak, sudah, saja, untuk*. Same timing: the odd fact last. |
-| **Brian** | Kind, practical, a bit silly. Says the useful thing first, then maybe one joke. | **aku / kamu**, *enggak, sudah*, and lots of *ya, kan, kok, deh, loh*. The playful helper. Never gue/lo. |
-| **Flaunt** (comments, captions, messages) | Real people typing: lowercase, uneven, specific, about *this* post. | Real Indonesian internet: *wkwk, spill, gemes, kak, bestie, nggak, udah*. Localize the joke, don't translate it. **Some** say *gue / lo*, the rest *aku / kamu* (see "Who says gue"). |
+| **Event cards** (narration) | One plain sentence: see "Event cards" below. | *Kamu*, neat and plain: *tidak, sudah, saja, untuk*. Everyday words, never bookish ones (*mengunggah, menyembul*). |
+| **Brian** | Kind and practical, a normal best friend. Says the useful thing and stops. | **aku / kamu**, *enggak, sudah*, and lots of *ya, kan, kok, deh, loh*. The playful helper. Never gue/lo. |
+| **Flaunt** (comments, captions, messages) | Real people typing: mostly one plain reaction or question of 1 to 8 words ("so pretty omg", "part 2 pls"). At most 1 in 10 is a joke. See "Flaunt" below. | Real Indonesian internet: *kak, bgt, dong, sih, wkwk*. "spill bajunya dong kak". Written fresh, never translated. **Some** say *gue / lo* (see "Who says gue"). |
 | **Royale** | Always performing. | Mixes English in, Jaksel style. |
-| **Characters in dialogue** | Each their own way of talking. A cashier isn't a fan. | *Aku / kamu*, neat but alive: *ya, sih, dong, kok*. Match age and role: *Mbak, Mas, Kak, Bu, Pak*. |
+| **People at hangouts and outings** | Normal friends talking: "Thanks for asking, really." Personality shows lightly, never as a running gag. | Everyday speech: *nggak, udah, aja, banget, kok, sih* are right here. |
 | **Mini-games** | Quick and useful: the rule in one breath, feedback in a few words. | *Kamu*, short. |
 | **Guide, "?" and first-time explanations** | For someone who has never played: "Here's the equipment store: buy and upgrade equipment to make better posts." What it is, what you do, what you get. Short, no jokes. | "Ini toko peralatan: beli dan upgrade…" Same order, *kamu*. |
 | **Buttons, menus, tooltips, toasts** | Plain. Say what happens. No jokes where the player needs an answer. | *Kamu*, short verbs: *Simpan, Beli, Tutup*. Goals start with a verb: *Kumpulkan 3…*. Effects: *Meningkatkan … sebesar 5%*. |
@@ -36,20 +38,33 @@ How Clout Tycoon sounds, in English and Indonesian. Read this before changing an
 7. **No em dashes** in dialogue or posts. No semicolons on Flaunt.
 8. Keep each line about as long as the one it replaces. Indonesian runs longer: cut words, not meaning.
 
-9. **End an outcome on something you can see**, not on "people love it" or "it goes well". Not "You sell stickers of the fall and make a bit of money." but "You make a bit of money from the stickers, and someone puts one on an ATM."
-10. **Clear still beats specific.** The outcome must say who gained or lost what. If a nice detail hides that, keep the plain line.
+9. **Say what happened**, not "people love it" or "it goes well". "You sell stickers of the fall and make a bit of money." is enough.
+10. **Clear beats specific.** The outcome must say who gained or lost what. Leave nice details out.
 11. **Outside Flaunt, Indonesian is neat:** *tidak, sudah, saja, untuk, seperti, sangat*, not *nggak, udah, aja, buat, kayak, banget*. Never stiff: no *Anda, merupakan, dikarenakan*. Read each line aloud: if it sounds like English with Indonesian words, write it again from the meaning.
 12. **Choice buttons** in hangouts have at most four words (a test checks).
 
 ## Event cards
 
-1. **Story:** you're there and something happens. One or two sentences.
-2. **Result:** present tense. "You" and what you do, then one consequence. The reader must know what you did and who gained or lost what. At most about 18 words.
-3. **Stop at the joke.** The strangest fact goes last, in its own short sentence. Cut the *so, even, which means* that explains it. Not "You announce a harder version, which means you have to do it first." but "You announce a harder version. Then you realize you have to do it first."
-4. **Don't explain feelings.** Not "He says it's fine, but he's clearly hurt." but "He says it's fine. It's not fine."
-5. **Exact things, not vague ones:** a number, an object or a quote instead of "a very high price" or "people dislike them".
-6. **About one button in four is something you'd say:** "It's not for sale", "Those aren't mine". It must stay clear what you choose, and it must not give the result away.
+1. **Story:** what happens, in one sentence (two if there are really two things). At most about 20 words.
+2. **Result:** what you got or lost, at most about 15 words. Don't repeat the button.
+3. **Tell it straight and stop.** The situation may be funny; don't add a punchline, a quote or a detail to it.
+4. *And, but, because* are good when they make the meaning clear. Don't chop a sentence into tiny ones.
+5. **Not empty either:** say what happened, not "people love it".
+6. **Buttons:** a plain verb, at most four English words: "Mop it up quietly", "Refuse help".
 7. **The code reads the English `cast` line and the buttons** to draw the picture (`src/data/eventStaging.ts`): who walks in, and your pose. When you change one, look at the card in the game.
+
+## Tutorial, pointers and descriptions
+
+One instruction per bubble, the verb first: "Tap Action to make your first post." Use the exact name on the button. Descriptions say what a thing is or does, in one short phrase. No jokes in either.
+
+## Flaunt
+
+- Could a tired 17-year-old type it in four seconds? If not, cut it.
+- Neighbouring comments differ: a reaction, a question, one emoji, someone tagging a friend.
+- Haters are lazy ("mid", "b aja") and only talk about the content.
+- Captions name the thing or say almost nothing: "new jacket".
+- A DM says what it needs: "hey are you free saturday?"
+- Signs of a copywriter: a set-up with a punchline, odd exact numbers, pets and grandmothers in every line, perfect grammar.
 
 ## Who says gue
 

@@ -169,7 +169,7 @@ function Feed({ seenAtOpen, onMake, ...post }: FeedProps) {
           {all && moments.map((m) => <PersonRow key={m.id} state={state} id={m.who} why={`${m.kind === 'followed' ? tx('Followed you', 'Follow kamu') : tx('Followed you back', 'Follow kamu balik')} · ${tx('Day', 'Hari')} ${m.day}`} onOpen={post.onOpenCreator} />)}
         </div>
       )}
-      {items.map(({ p }, i) => <div key={p.id} className="fz-item">{i === firstOld && i > 0 && <p className="fz-note">{tx('You\'re all caught up. Older posts below', 'Semua sudah dibaca. Di bawah ini post lama')}</p>}<PostCard post={p} {...post} /></div>)}
+      {items.map(({ p }, i) => <div key={p.id} className="fz-item">{i === firstOld && i > 0 && <p className="fz-note">{tx('No more new posts. Older ones below', 'Post baru sudah habis. Di bawah ini post lama')}</p>}<PostCard post={p} {...post} /></div>)}
     </>
   );
 }

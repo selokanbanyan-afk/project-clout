@@ -504,7 +504,7 @@ export function packageGame(game: GameId) {
         <div className="mg-intro">
           <p title={error}>{tx('The mini-game didn’t load.', 'Mini-game gagal dimuat.')}</p>
           <button type="button" className="btn pri" onClick={() => { setError(null); setAttempt(attempt + 1); }}>{tx('Try again', 'Coba lagi')}</button>
-          <button type="button" className="btn" onClick={() => doneRef.current(0.5)}>{tx('Continue with an average result', 'Lanjutkan dengan hasil rata-rata')}</button>
+          <button type="button" className="btn" onClick={() => doneRef.current(0.5)}>{tx('Continue with an average result', 'Lanjut dengan hasil rata-rata')}</button>
         </div>
       );
     }

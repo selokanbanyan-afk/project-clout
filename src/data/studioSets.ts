@@ -27,11 +27,11 @@ export type StudioSet = {
 export const STUDIO_SET_MIN_HOME_TIER = 4;
 
 export const STUDIO_SETS: StudioSet[] = [
-  { id: 'garden-wall', name: tx('Garden wall', 'Dinding taman'), blurb: tx('Fake ivy, real fairy lights. Looks like a park on camera.', 'Tanaman palsu, lampu hias asli. Di kamera terlihat seperti taman.'), price: 300, standsFor: ['park'] },
-  { id: 'thrift-rack', name: tx('Thrift-rack corner', 'Pojok rak thrift'), blurb: tx('A rail of secondhand finds and a hand-written price tag.', 'Satu rak baju bekas, lengkap dengan label harga tulisan tangan.'), price: 450, standsFor: ['thrift'] },
-  { id: 'graffiti-wall', name: tx('Graffiti wall', 'Dinding grafiti'), blurb: tx('A painted brick wall, with the owner\'s permission.', 'Dinding bata bergambar, sudah seizin pemiliknya.'), price: 700, standsFor: ['street'] },
-  { id: 'skyline-mural', name: tx('Skyline mural', 'Mural pemandangan kota'), blurb: tx('A famous skyline, printed huge. No security guard.', 'Pemandangan kota terkenal, dicetak besar. Tanpa satpam.'), price: 1_200, standsFor: ['landmark'] },
-  { id: 'green-screen', name: tx('Green screen', 'Green screen'), blurb: tx('Be at the park, the thrift shop or the street. Landmarks still look fake.', 'Bisa menjadi taman, toko thrift, atau jalanan. Kalau landmark, masih terlihat palsu.'), price: 1_500, standsFor: ['park', 'thrift', 'street'] },
+  { id: 'garden-wall', name: tx('Garden wall', 'Dinding taman'), blurb: tx('Looks like a park on camera.', 'Di kamera terlihat seperti taman.'), price: 300, standsFor: ['park'] },
+  { id: 'thrift-rack', name: tx('Thrift-rack corner', 'Pojok rak thrift'), blurb: tx('Looks like a thrift shop on camera.', 'Di kamera terlihat seperti toko thrift.'), price: 450, standsFor: ['thrift'] },
+  { id: 'graffiti-wall', name: tx('Graffiti wall', 'Dinding grafiti'), blurb: tx('Looks like a city street on camera.', 'Di kamera terlihat seperti jalanan kota.'), price: 700, standsFor: ['street'] },
+  { id: 'skyline-mural', name: tx('Skyline mural', 'Mural pemandangan kota'), blurb: tx('Looks like a landmark on camera.', 'Di kamera terlihat seperti landmark.'), price: 1_200, standsFor: ['landmark'] },
+  { id: 'green-screen', name: tx('Green screen', 'Green screen'), blurb: tx('Can look like the park, the thrift shop or the street, but not a landmark.', 'Bisa terlihat seperti taman, toko thrift, atau jalanan, tapi tidak bisa landmark.'), price: 1_500, standsFor: ['park', 'thrift', 'street'] },
 ];
 
 export function findStudioSet(id: string | null | undefined): StudioSet | undefined {

@@ -37,7 +37,7 @@ export function Stats() {
         <span className="small">
           <Stat icon="fan" value={formatNumber(player.fans)} label="Fans" tone="good" /> <Stat icon="hater" value={`${formatNumber(player.haters)} (${formatPercent(share)})`} label="Haters" tone="bad" />
         </span>
-        <span className="small" title={tx('×0.7 to ×1.5, from the likes and comments on your last 7 days of posts. Drama raises it. Three posts of the same type in a row, or a repeated outfit, lower it.', '×0,7 sampai ×1,5, dari likes dan komentar di post 7 hari terakhir. Drama menaikkannya. Tiga post sejenis berturut-turut, atau outfit yang diulang, menurunkannya.')}>
+        <span className="small" title={tx('×0.7 to ×1.5, from likes and comments in the last 7 days. Drama raises it. Three posts of the same type in a row, or a repeated outfit, lower it.', '×0,7 sampai ×1,5, dari likes dan komentar 7 hari terakhir. Drama menaikkannya. Tiga post sejenis berturut-turut, atau outfit yang diulang, menurunkannya.')}>
           {tx('Engagement', 'Engagement')} ×{player.engagement.toFixed(2)} <span className="muted">· {recent} {tx(recent === 1 ? 'post in the last 7 days' : 'posts in the last 7 days', 'post dalam 7 hari terakhir')}</span>
         </span>
       </section>

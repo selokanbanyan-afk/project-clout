@@ -129,7 +129,7 @@ function questCard(state: GameState, m: InboxMessage): { status: QuestStatus; la
   const live = openQuest(state);
   const mine = live?.request.id === request.id ? live : undefined;
   const line = status === 'asked' && mine ? tx(`Pays ${formatMoney(mine.pay)}. Do it by day ${mine.until}.`, `Bayarannya ${formatMoney(mine.pay)}. Paling lambat hari ${mine.until}.`)
-    : status === 'accepted' && mine ? tx(`It's in your Goals now. Do it by day ${mine.until} to get ${formatMoney(mine.pay)}.`, `Sekarang ada di Target-mu. Selesaikan sebelum hari ${mine.until} habis, dapat ${formatMoney(mine.pay)}.`) : undefined;
+    : status === 'accepted' && mine ? tx(`It's in your Goals now. Do it by day ${mine.until} to get ${formatMoney(mine.pay)}.`, `Sekarang ada di Target-mu. Selesaikan paling lambat hari ${mine.until} untuk dapat ${formatMoney(mine.pay)}.`) : undefined;
   return { status, task: questTask(request), line };
 }
 

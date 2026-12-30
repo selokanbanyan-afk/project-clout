@@ -26,56 +26,56 @@ export type SeriesTurn = { cliff: string; next: string; need: SeriesNeed };
 export type SeriesDef = { id: string; title: string; scene: LocationId; opening: string; turns: [[SeriesTurn, SeriesTurn], [SeriesTurn, SeriesTurn]]; ends: [string, string] };
 
 export const SERIES_LIST: SeriesDef[] = [
-  { id: 'smile', title: tx('Making Hugo smile', 'Bikin Hugo senyum'), scene: 'cafe', opening: tx('Hugo hasn\'t smiled since 2019. Today I\'m trying to change that with a sandwich.', 'Hugo belum senyum dari 2019. Hari ini aku coba bikin dia senyum pakai roti isi.'), turns: [
+  { id: 'smile', title: tx('Making Hugo smile', 'Bikin Hugo senyum'), scene: 'cafe', opening: tx('Hugo never smiles. Today I\'m trying with a sandwich.', 'Hugo nggak pernah senyum. Hari ini aku coba kasih sandwich.'), turns: [
     [
-      { cliff: tx('His mouth moved a little', 'Bibirnya gerak dikit'), next: tx('I took him to the beach, and he almost smiled.', 'Aku ajak dia ke pantai, dan dia hampir senyum.'), need: { place: 'beach' } },
-      { cliff: tx('He asked what a smile looks like', 'Dia nanya senyum itu kayak apa'), next: tx('I took him to the museum to see some smiling faces.', 'Aku ajak dia ke museum buat lihat wajah-wajah yang senyum.'), need: { place: 'museum' } },
+      { cliff: tx('His mouth moved a little', 'Bibirnya gerak sedikit'), next: tx('I took him to the beach. He almost smiled.', 'Aku ajak dia ke pantai. Hampir senyum.'), need: { place: 'beach' } },
+      { cliff: tx('He asked what a smile looks like', 'Dia nanya senyum itu kayak apa'), next: tx('I took him to the museum to see paintings of people smiling.', 'Aku ajak dia ke museum buat lihat lukisan orang senyum.'), need: { place: 'museum' } },
     ],
     [
-      { cliff: tx('He laughed, then said he didn\'t', 'Dia ketawa, terus bilang nggak'), next: tx('Now I want him to laugh on camera.', 'Sekarang aku mau dia ketawa di depan kamera.'), need: { friend: 'harsh-critic' } },
-      { cliff: tx('He smiled at a dog', 'Dia senyum ke anjing'), next: tx('We went back to the park to find that dog again.', 'Kita balik ke taman buat cari anjing itu lagi.'), need: { place: 'park' } },
+      { cliff: tx('He laughed, then said he didn\'t', 'Dia ketawa, terus bilang nggak'), next: tx('Trying to make him laugh on camera.', 'Sekarang aku mau dia ketawa di kamera.'), need: { friend: 'harsh-critic' } },
+      { cliff: tx('He smiled at a dog', 'Dia senyum ke anjing'), next: tx('We came back to the park to find that dog.', 'Kita balik ke taman buat cari anjing itu.'), need: { place: 'park' } },
     ],
-  ], ends: [tx('Hugo finally smiled, and I got it on video.', 'Hugo akhirnya senyum, dan ada videonya.'), tx('The dog made him smile again, so now we know what works.', 'Anjingnya bikin dia senyum lagi, jadi sekarang kita tahu caranya.')] },
-  { id: 'toaster', title: tx('My toaster is haunted', 'Panggangan rotiku berhantu'), scene: 'home', opening: tx('My toaster burned a face into my bread, and it isn\'t my face.', 'Pangganganku bikin gambar muka di roti, dan itu bukan mukaku.'), turns: [
+  ], ends: [tx('He finally smiled!!', 'Akhirnya Hugo senyum!!'), tx('We found the dog, and he smiled again.', 'Anjingnya ketemu, dan dia senyum lagi.')] },
+  { id: 'toaster', title: tx('My toaster is haunted', 'Toaster aku berhantu'), scene: 'home', opening: tx('There\'s a face on my toast, and it isn\'t mine.', 'Ada gambar muka di roti aku, dan itu bukan muka aku.'), turns: [
     [
-      { cliff: tx('It turned itself on', 'Dia nyala sendiri'), next: tx('I stayed up all night with the toaster to see if it would do it again.', 'Aku begadang bareng panggangannya, nungguin dia nyala lagi.'), need: { slot: 'Night' } },
-      { cliff: tx('The toast said "library"', 'Di rotinya ada tulisan "perpustakaan"'), next: tx('The toast said "library", so I went there to look for clues.', 'Di rotinya ada tulisan "perpustakaan", jadi aku ke sana cari petunjuk.'), need: { place: 'library' } },
-    ],
-    [
-      { cliff: tx('The toast said "SELL ME"', 'Di rotinya ada tulisan "JUAL AKU"'), next: tx('The toaster asked to be sold, so I took it to the store.', 'Panggangannya minta dijual, jadi aku bawa ke toko.'), need: { place: 'electronics-store' } },
-      { cliff: tx('The toast said "SORRY"', 'Di rotinya ada tulisan "MAAF"'), next: tx('It said sorry, so I wrote the toaster a kind letter.', 'Dia udah minta maaf, jadi aku tulisin surat yang manis.'), need: { tone: 'wholesome' } },
-    ],
-  ], ends: [tx('The store gave my toaster back because it scared the customers.', 'Tokonya balikin pangganganku karena bikin pembeli takut.'), tx('The toaster and I are friends now, and it makes my toast just right.', 'Aku sama panggangannya sekarang temenan, dan rotinya selalu pas.')] },
-  { id: 'pigeon', title: tx('This pigeon is following me', 'Merpati ini ngikutin aku'), scene: 'street', opening: tx('The same pigeon with a limp has followed me down three streets.', 'Merpati pincang yang sama ngikutin aku sampai tiga jalan.'), turns: [
-    [
-      { cliff: tx('It brought a friend', 'Dia bawa temen'), next: tx('Now two pigeons are following me, so I went to the waterfront to lose them.', 'Sekarang ada dua merpati yang ngikutin, jadi aku kabur ke tepi air.'), need: { place: 'waterfront' } },
-      { cliff: tx('It knows where I live', 'Dia tahu rumahku'), next: tx('It knows where I live, so I snuck out early, before it woke up.', 'Dia tahu rumahku, jadi aku kabur pagi-pagi sebelum dia bangun.'), need: { slot: 'Morning' } },
+      { cliff: tx('It turned itself on', 'Toaster-nya nyala sendiri'), next: tx('I\'m staying up all night to watch the toaster.', 'Aku begadang buat ngawasin toaster-nya.'), need: { slot: 'Night' } },
+      { cliff: tx('The toast said "library"', 'Di rotinya ada tulisan "perpustakaan"'), next: tx('My toast said "library", so I\'m at the library.', 'Rotinya bilang "perpustakaan", jadi aku ke sini.'), need: { place: 'library' } },
     ],
     [
-      { cliff: tx('It dropped a key', 'Dia jatuhin kunci'), next: tx('The key opens a locker at this gym.', 'Kuncinya buat loker di gym ini.'), need: { place: 'gym' } },
-      { cliff: tx('It dropped a love letter', 'Dia jatuhin surat cinta'), next: tx('The letter isn\'t for me, so I\'m asking the florist who it\'s for.', 'Suratnya bukan buat aku, jadi aku tanya tukang bunga ini buat siapa.'), need: { place: 'florist' } },
+      { cliff: tx('The toast said "SELL ME"', 'Di rotinya ada tulisan "JUAL AKU"'), next: tx('It wants to be sold, so I took it to the store.', 'Toaster-nya minta dijual, jadi aku bawa ke toko.'), need: { place: 'electronics-store' } },
+      { cliff: tx('The toast said "SORRY"', 'Di rotinya ada tulisan "MAAF"'), next: tx('It said sorry, so I wrote it a nice letter.', 'Dia minta maaf, jadi aku tulisin surat.'), need: { tone: 'wholesome' } },
     ],
-  ], ends: [tx('The locker was full of bread, so I fed it to the pigeons.', 'Lokernya penuh roti, jadi aku kasih ke merpatinya.'), tx('The letter was for another pigeon, and now they\'re together.', 'Suratnya buat merpati lain, dan sekarang mereka jadian.')] },
-  { id: 'coat', title: tx('Whose coat is this', 'Ini mantel siapa'), scene: 'thrift', opening: tx('I bought this coat for four dollars and found a note in the pocket: "MEET ME WHERE WE SAID".', 'Aku beli mantel ini empat dolar dan nemu kertas di kantongnya: "KETEMU DI TEMPAT BIASA".'), turns: [
+  ], ends: [tx('The store gave it back. It scared the customers.', 'Tokonya balikin toaster-nya. Pembeli pada takut.'), tx('The toaster and I are friends now.', 'Sekarang aku temenan sama toaster-nya.')] },
+  { id: 'pigeon', title: tx('This pigeon is following me', 'Merpati ini ngikutin aku'), scene: 'street', opening: tx('The same pigeon has followed me all day.', 'Dari tadi merpati yang sama ngikutin aku terus.'), turns: [
     [
-      { cliff: tx('There\'s a movie ticket in it', 'Ada tiket bioskop di dalamnya'), next: tx('I went to the movies and sat in the seat on the ticket.', 'Aku ke bioskop dan duduk di kursi sesuai tiketnya.'), need: { place: 'cinema' } },
-      { cliff: tx('It smells like pizza', 'Baunya kayak pizza'), next: tx('The coat smells like pizza, so I went to ask at the pizza place.', 'Mantelnya bau pizza, jadi aku tanya ke tempat pizza.'), need: { place: 'pizza-place' } },
-    ],
-    [
-      { cliff: tx('Someone waved at the coat', 'Ada yang dadah ke mantelnya'), next: tx('Someone waved at my coat, so now the three of us are meeting.', 'Ada yang dadah ke mantelku, jadi kita ketemuan bertiga.'), need: { place: 'hotel-lobby' } },
-      { cliff: tx('Someone ran away from the coat', 'Ada yang kabur lihat mantelnya'), next: tx('I went out in the evening to find the person who ran.', 'Aku keluar sore-sore buat cari orang yang kabur itu.'), need: { slot: 'Evening' } },
-    ],
-  ], ends: [tx('The coat belonged to a retired magician, who let me keep it.', 'Mantelnya punya pesulap yang udah pensiun, dan aku boleh simpan.'), tx('They thought I was their ex. We cleared it up, and I kept the coat.', 'Dia ngira aku mantannya. Udah aku jelasin, dan mantelnya aku simpan.')] },
-  { id: 'nice', title: tx('Being nice to {rival} for a week', 'Seminggu baik ke {rival}'), scene: 'boutique', opening: tx('On day one I told {rival} "nice shoes", and {rival} called security.', 'Hari pertama aku bilang "sepatunya bagus" ke {rival}, dan {rival} manggil satpam.'), turns: [
-    [
-      { cliff: tx('{rival} said "thanks"', '{rival} bilang "makasih"'), next: tx('{rival} was nice back. I panicked and bought a cake.', '{rival} balas baik juga. Aku panik dan beli kue.'), need: { place: 'bakery' } },
-      { cliff: tx('{rival} blocked, then unblocked me', '{rival} blokir aku, terus dibuka lagi'), next: tx('I sent {rival} an honest reply.', 'Aku balas {rival} dengan jujur.'), need: { tone: 'spicy' } },
+      { cliff: tx('It brought a friend', 'Dia bawa temen'), next: tx('Now there are two, so I went to the waterfront to lose them.', 'Sekarang ada dua, jadi aku kabur ke tepi air.'), need: { place: 'waterfront' } },
+      { cliff: tx('It knows where I live', 'Dia tahu rumah aku'), next: tx('It knows where I live, so I left early in the morning.', 'Dia tahu rumah aku, jadi aku pergi pagi-pagi.'), need: { slot: 'Morning' } },
     ],
     [
-      { cliff: tx('I got a gift that\'s ticking', 'Aku dapat kado yang berdetik'), next: tx('I took the ticking gift to the park to open it safely.', 'Aku bawa kado berdetik itu ke taman biar aman dibukanya.'), need: { place: 'city-park' } },
-      { cliff: tx('{rival} wants to be in part 3', '{rival} mau ikut di part 3'), next: tx('{rival} is in this one, and we agreed on some rules first.', '{rival} ikut di bagian ini, dan kita udah sepakat aturannya.'), need: { friend: 'rival' } },
+      { cliff: tx('It dropped a key', 'Dia jatuhin kunci'), next: tx('The key is for a locker at this gym.', 'Kuncinya buat loker di gym ini.'), need: { place: 'gym' } },
+      { cliff: tx('It dropped a love letter', 'Dia jatuhin surat cinta'), next: tx('The letter isn\'t for me, so I\'m asking the florist.', 'Suratnya bukan buat aku, jadi aku tanya tukang bunga.'), need: { place: 'florist' } },
     ],
-  ], ends: [tx('The gift was a really nice clock, and I still don\'t know why I got it.', 'Kadonya ternyata jam yang bagus, dan aku masih nggak tahu kenapa dikasih.'), tx('We shook hands and took a photo together, and nobody called security.', 'Kita salaman dan foto bareng, dan nggak ada yang manggil satpam.')] },
+  ], ends: [tx('The locker was full of bread. I gave it to the pigeons.', 'Lokernya penuh roti. Aku kasih ke merpatinya.'), tx('The letter was for another pigeon. They\'re together now.', 'Suratnya buat merpati lain. Sekarang mereka jadian.')] },
+  { id: 'coat', title: tx('Whose coat is this', 'Ini mantel siapa'), scene: 'thrift', opening: tx('I bought this coat for four dollars and found a note in the pocket: "MEET ME".', 'Aku beli mantel ini empat dolar, dan ada kertas di kantongnya: "TEMUI AKU".'), turns: [
+    [
+      { cliff: tx('There\'s a movie ticket in it', 'Ada tiket bioskop di dalamnya'), next: tx('I\'m in the seat on the ticket.', 'Aku duduk di kursi sesuai tiketnya.'), need: { place: 'cinema' } },
+      { cliff: tx('It smells like pizza', 'Baunya kayak pizza'), next: tx('The coat smells like pizza, so I asked at the pizza place.', 'Mantelnya bau pizza, jadi aku tanya ke tempat pizza.'), need: { place: 'pizza-place' } },
+    ],
+    [
+      { cliff: tx('Someone waved at the coat', 'Ada yang dadah ke mantelnya'), next: tx('We\'re meeting the person who waved at my coat.', 'Kita ketemu orang yang dadah ke mantel aku.'), need: { place: 'hotel-lobby' } },
+      { cliff: tx('Someone ran away from the coat', 'Ada yang kabur lihat mantelnya'), next: tx('I\'m looking for the person who ran away.', 'Aku lagi cari orang yang kabur itu.'), need: { slot: 'Evening' } },
+    ],
+  ], ends: [tx('It belonged to an old magician, who let me keep it.', 'Mantelnya punya pesulap tua. Katanya boleh aku simpan.'), tx('They thought I was their ex. I kept the coat.', 'Dia kira aku mantannya. Mantelnya tetap aku simpan.')] },
+  { id: 'nice', title: tx('Being nice to {rival} for a week', 'Seminggu baik ke {rival}'), scene: 'boutique', opening: tx('I said "nice shoes" to {rival}, and {rival} called security.', 'Aku bilang "sepatunya bagus" ke {rival}, dan {rival} manggil satpam.'), turns: [
+    [
+      { cliff: tx('{rival} said "thanks"', '{rival} bilang "makasih"'), next: tx('{rival} was nice back, so I bought a cake.', '{rival} baik balik ke aku, jadi aku beli kue.'), need: { place: 'bakery' } },
+      { cliff: tx('{rival} blocked, then unblocked me', '{rival} blokir aku, terus dibuka lagi'), next: tx('I sent {rival} an honest message.', 'Aku kirim pesan jujur ke {rival}.'), need: { tone: 'spicy' } },
+    ],
+    [
+      { cliff: tx('I got a gift that\'s ticking', 'Aku dapat kado yang berdetik'), next: tx('I\'m opening the ticking gift in the park, just in case.', 'Aku buka kado berdetik itu di taman, biar aman.'), need: { place: 'city-park' } },
+      { cliff: tx('{rival} wants to be in part 3', '{rival} mau ikut di part 3'), next: tx('{rival} is in this one!', '{rival} ikut di bagian ini!'), need: { friend: 'rival' } },
+    ],
+  ], ends: [tx('The gift was just a nice clock.', 'Isi kadonya ternyata cuma jam.'), tx('We took a photo together, and nobody called security.', 'Kita foto bareng, dan nggak ada yang manggil satpam.')] },
 ];
 
 export function findSeries(id?: string): SeriesDef | undefined {

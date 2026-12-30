@@ -1097,3 +1097,13 @@ Status values: **Accepted** (team agreed), **Proposed** (awaiting team agreement
 - **Checked again after the rewrite** (blind, 50 cards per reading, old against new): the new English won 48 (2 ties), the new Indonesian 34. The Indonesian was then polished once more and won 39 of 50 other cards (6 lost, 5 ties).
 - **Only the style is borrowed.** No line of either game is in ours.
 - **Not checked:** by native readers. The readers were AI.
+
+## ADR-109: Simple words first (v0.9)
+- **Status:** Accepted (Dec 30, 2026). The lead read the rewrite of ADR-108 and found it overcomplicated: most of the older lines were better.
+- **Why it went wrong:** the rules asked for one odd detail per line, and the AI readers who scored it rewarded jokes. In 757 of 1,083 longer English event texts the new version was longer or had more sentences.
+- **Decision:** one plain sentence that says what happens. The older line came back wherever it was already simple; the rest was written shorter. This covers events, tutorial, pointers, goals, descriptions, screens and mini-games. It replaces the BitLife rules on punchlines and spoken buttons in ADR-108; the neat Indonesian and who says *gue / lo* stay.
+- **Flaunt** reads like real comment sections: short plain reactions and questions, few jokes. **People at hangouts** talk like normal friends.
+- **How:** nine agents simplified, two wrote Flaunt from a study of how people write on social apps, and ten others read every line again and fixed what failed. The study used search summaries, because the sites themselves were blocked.
+- **One name per shop:** the filming places Mystery Van, Boutique and Electronics store are now called what the map calls them: Yin and Yang Van, Clothing store, Equipment store. Ids are unchanged.
+- **Not checked:** by a native Indonesian reader.
+

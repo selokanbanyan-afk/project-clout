@@ -13,8 +13,8 @@ export function Overnight() {
   const on = cookingPost(state);
   if (!posts.length) return null;
   return (
-    <section className="tomorrow" aria-label={tx('Leave a post running overnight', 'Biarkan satu post aktif semalaman')}>
-      <strong className="tomorrow__cap">{tx('Leave one post running overnight?', 'Biarkan satu post aktif semalaman?')}</strong>
+    <section className="tomorrow" aria-label={tx('Leave a post running overnight', 'Biarkan satu post berjalan semalaman')}>
+      <strong className="tomorrow__cap">{tx('Leave one post running overnight?', 'Biarkan satu post berjalan semalaman?')}</strong>
       <div className="cook" role="group">
         {posts.map((p) => (
             <button key={p.id} type="button" className="cook__post" aria-pressed={on === p.id} onClick={() => leaveCooking(p.id)} title={p.caption} aria-label={p.caption}>

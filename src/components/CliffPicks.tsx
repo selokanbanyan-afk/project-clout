@@ -22,7 +22,7 @@ export function CliffPicks() {
   return (
     <div className="cliff" role="group" aria-label={tx(`What happens in part ${part}?`, `Apa yang terjadi di bagian ${part}?`)}>
       <strong>{tx(`What happens in part ${part}?`, `Apa yang terjadi di bagian ${part}?`)}</strong>
-      <span className="cliff__why">{tx('Pick one. You film it later as your next part.', 'Pilih satu. Nanti kamu rekam jadi bagian berikutnya.')}</span>
+      <span className="cliff__why">{tx('Pick one. It will be your next part.', 'Pilih satu untuk bagian berikutnya.')}</span>
       <div className="cliff__picks">
         {choices.map((c, i) => (
           <button key={c.text} type="button" className="cliff__pick" onClick={() => chooseCliff(i)}>

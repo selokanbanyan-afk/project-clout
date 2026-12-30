@@ -21,7 +21,7 @@
   const hud = () => ART.keep('dc-hud', 288, 27, g => { const R = ART.r; R(g, '#1d1a33', 0, 0, 288, 24); R(g, '#2e2c4d', 0, 0, 288, 2); R(g, '#454569', 0, 22, 288, 1); R(g, K.INK, 0, 23, 288, 2); R(g, 'rgba(20,14,44,.3)', 0, 25, 288, 2); });
   K.game('damageControl', {
     id: 'damage', name: TX('Damage Control', 'Redam Masalah'), time: 40, cap: TX('Damage-control livestream', 'Livestream klarifikasi'), place: 'rooftop-evening',
-    how: TX('Mean comments are coming. Tap a face to clear every comment with that face. The more you clear at once, the more people you win back.', 'Komentar jahat berdatangan. Ketuk satu wajah untuk menghapus semua komentar dengan wajah itu. Makin banyak yang hilang sekaligus, makin banyak orang yang kembali menyukaimu.'),
+    how: TX('Tap a face to clear every comment with that face. Clear more at once to win back more people.', 'Ketuk satu wajah untuk menghapus semua komentar dengan wajah itu. Makin banyak sekaligus, makin banyak orang yang menyukaimu lagi.'),
     tips: [TX('Wait for a few of the same face, then clear them together.', 'Tunggu hingga wajah yang sama terkumpul, lalu hapus sekaligus.'), TX('If a comment reaches you, you lose a heart.', 'Jika ada komentar yang mencapaimu, hatimu berkurang satu.'), TX('Keyboard: 1, 2 and 3.', 'Keyboard: 1, 2, dan 3.')]
   }, s => {
     // NUMBERS: seconds for a comment to reach you, seconds between comments, points to win, points for 1, 2, 3… at once
@@ -45,7 +45,7 @@
       const x = hit.reduce((t, q) => t + q.x, 0) / n, y = hit.reduce((t, q) => t + q.y, 0) / n; s.pop('+' + win, clamp(x, 110, 250), y, n > 2 ? K.GOLD : '#fff'); if (n > 2) { s.bump(n); C.sfx('good'); }
       if (lesson < 2) { lesson++; teach(); }
     }
-    const finish = () => { const won = points >= GOAL; s.end(won ? .62 + .1 * hearts + .16 * clamp(s.left / 14, 0, 1) : .6 * points / GOAL, won ? hearts > 1 ? TX('They love you again', 'Mereka menyukaimu lagi') : TX('It blew over', 'Sudah mereda') : TX('Now it’s trending', 'Malah jadi trending'), { best, hearts }); };
+    const finish = () => { const won = points >= GOAL; s.end(won ? .62 + .1 * hearts + .16 * clamp(s.left / 14, 0, 1) : .6 * points / GOAL, won ? hearts > 1 ? TX('They love you again', 'Mereka menyukaimu lagi') : TX('People calmed down', 'Orang-orang sudah tenang') : TX('It got worse', 'Malah makin parah'), { best, hearts }); };
     teach();
     return {
       frame(dt) {

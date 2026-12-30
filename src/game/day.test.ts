@@ -237,7 +237,7 @@ describe('debt over time (SD 8.4)', () => {
     const relatable = { ...s.player, reputationBand: 'Relatable' as const };
     const infamousHot = { ...s.player, reputationBand: 'Infamous' as const, trouble: { Outrage: 60, Legal: 0, Obsession: 0, Burnout: 0 } };
     const names = (p: typeof s.player) => lifeline.choices.filter((c) => choiceAvailable(p, c)).map((c) => c.label);
-    expect(names(relatable)).toEqual(['Call friends and family', 'Start a fan fundraiser', 'I can handle it']);
-    expect(names(infamousHot)).toEqual(["Take Yin's shady deal", 'Call a loan shark', 'Sell your story', 'I can handle it']);
+    expect(names(relatable)).toEqual(['Call friends and family', 'Start a fan fundraiser', 'Refuse help']);
+    expect(names(infamousHot)).toEqual(["Take Yin's shady deal", 'Call a loan shark', 'Sell your story', 'Refuse help']);
   });
 });

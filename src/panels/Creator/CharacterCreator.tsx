@@ -166,7 +166,7 @@ export function CharacterCreator({ onOpen }: PanelProps) {
                   {/* M13 C1: a die fills a valid handle, so the first post can come without typing. */}
                   <button type="button" className="creator__die" onClick={() => setHandle(randomHandle())} aria-label={tx('Roll a random handle', 'Pilihkan handle acak')} title={tx('Roll a random handle', 'Pilihkan handle acak')}><Icon name="dice" size={32} /></button>
                 </label>
-                {!handle && <span className="small creator__die-hint">{tx('Can\'t think of one? Roll the die.', 'Bingung? Kocok dadunya.')}</span>}
+                {!handle && <span className="small creator__die-hint">{tx('Tap the die for a random one.', 'Ketuk dadu untuk nama acak.')}</span>}
                 <span className={handleCheck.error && handle ? 'inline-error' : 'small muted'}>{handle ? (handleCheck.error ?? tx(`You'll be ${handleCheck.handle}`, `Kamu jadi ${handleCheck.handle}`)) : tx('3 to 20 letters, numbers, "." or "_".', '3 sampai 20 huruf, angka, "." atau "_".')}</span>
               </Row>
               <Row label={tx('Niche', 'Niche')}>
@@ -184,7 +184,7 @@ export function CharacterCreator({ onOpen }: PanelProps) {
               <Row label={tx('Trait', 'Sifat')}>
                 <div className="tgrid creator__cards">
                   <button type="button" className={`tcard ${trait === 'random' ? 'sel' : ''}`} aria-pressed={trait === 'random'} onClick={() => setTrait('random')}>
-                    <span className="nm">{tx(tx('Surprise me', 'Terserah nasib'), 'Terserah nasib')}<span className="pick">{tx(tx('PICKED', 'DIPILIH'), 'DIPILIH')}</span></span>
+                    <span className="nm">{tx(tx('Surprise me', 'Acak saja'), 'Terserah nasib')}<span className="pick">{tx(tx('PICKED', 'DIPILIH'), 'DIPILIH')}</span></span>
                     <span className="ds">{tx('You find out when you start', 'Ketahuan setelah mulai')}</span>
                   </button>
                   {TRAITS.map((t) => (
@@ -204,12 +204,12 @@ export function CharacterCreator({ onOpen }: PanelProps) {
               <dl className="creator__facts">
                 <Fact label={tx('Handle', 'Handle')} to={() => setTab('identity')}>{handleOk ? handleCheck.handle : <span className="inline-error">{tx('Choose a handle', 'Pilih handle')}</span>}</Fact>
                 <Fact label={tx('Niche', 'Niche')} to={() => setTab('identity')}>{nicheLabel(niche)}</Fact>
-                <Fact label={tx('Trait', 'Sifat')} to={() => setTab('identity')}>{trait === 'random' ? tx('Surprise me', 'Terserah nasib') : TRAITS.find((t) => t.id === trait)?.name}</Fact>
+                <Fact label={tx('Trait', 'Sifat')} to={() => setTab('identity')}>{trait === 'random' ? tx('Surprise me', 'Acak saja') : TRAITS.find((t) => t.id === trait)?.name}</Fact>
                 <Fact label={tx('Body', 'Badan')} to={() => setTab('body')}>{BODIES.find((b) => b.id === look.body)?.name}, {BUILDS.find((b) => b.id === look.build)?.name}, {SKIN_TONES.find((t) => t.id === look.skin)?.name}</Fact>
                 <Fact label={tx('Hair', 'Rambut')} to={() => setTab('hair')}>{HAIRSTYLES.find((h) => h.id === look.hair.id)?.name}, {HAIR_COLOURS.find((c) => c.id === look.hair.color)?.name}</Fact>
                 <Fact label={tx('Outfit', 'Outfit')} to={() => setTab('outfit')}>{Object.values(outfit).map((id) => findClothing(id!)?.name).join(', ')}</Fact>
               </dl>
-              <p className="small muted">{tx('Happy with your body and skin tone? They\'re set from here. Hair, face and makeup can change later in Style.', 'Sudah cocok dengan badan dan warna kulitnya? Setelah ini tidak bisa diubah. Rambut, wajah, dan makeup bisa diganti nanti di Gaya.')}</p>
+              <p className="small muted">{tx('You can\'t change body and skin tone later. Hair, face and makeup can change in Style.', 'Badan dan warna kulit tidak bisa diubah nanti. Rambut, wajah, dan makeup bisa diganti di Gaya.')}</p>
               {/* M13 C3: off = no pop-ups, pointers or lock; the story still plays. */}
               <label className="creator__tips"><input type="checkbox" checked={tips} onChange={(e) => setTips(e.target.checked)} /> {tx('Show Brian\'s tips', 'Tampilkan tips Brian')}</label>
             </div>

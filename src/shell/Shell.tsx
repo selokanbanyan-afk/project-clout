@@ -139,7 +139,7 @@ function CashWell(props: WellProps) {
   const inDebt = player.debt.since !== null || player.money < 0;
   const due = dueTonight(state).total;
   return (
-    <button data-tut="status.cash" data-tip={tx('Cash', 'Saldo')} className={`well big ${inDebt ? 'warn' : ''} ${ring ? `hit ${ring}` : ''}`} {...wellButton('cash', props, `${tx('Cash', 'Uang')} ${formatMoney(player.money)}. ${tx('Show the detail', 'Lihat rinciannya')}`)}>
+    <button data-tut="status.cash" data-tip={tx('Cash', 'Uang')} className={`well big ${inDebt ? 'warn' : ''} ${ring ? `hit ${ring}` : ''}`} {...wellButton('cash', props, `${tx('Cash', 'Uang')} ${formatMoney(player.money)}. ${tx('Show the detail', 'Lihat rinciannya')}`)}>
       <WellIcon name="money" big />
       <span className="cap">{tx('Cash', 'Uang')}</span>
       <span className="val num">{shown < 0 ? `−$${formatCompact(-shown)}` : `$${formatCompact(shown)}`}<Delta chip={chip} money /></span>

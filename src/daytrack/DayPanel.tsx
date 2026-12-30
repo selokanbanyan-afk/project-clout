@@ -90,9 +90,9 @@ function slotView(state: GameState, index: number): { note: string; status: Stat
 /** "Fashion posts with a Y2K outfit fit best" (a style trend) or "Posts about … fit best" (a topic). */
 function trendLine(state: GameState, tag = state.trend.tag): string {
   const def = findTrend(state.player.niche, tag);
-  if (!def) return tx('Posts that match it reach further', 'Post yang cocok menjangkau lebih banyak orang');
+  if (!def) return tx('Matching posts reach more people', 'Post yang cocok menjangkau lebih banyak orang');
   const main = def.main === 'y2k' ? 'Y2K' : term(def.main);
-  return def.kind === 'style' ? tx(`${nicheLabel(def.niche)} posts in ${main} outfits do best`, `Post ${nicheLabel(def.niche)} dengan outfit ${main} paling cocok`) : tx(`${nicheLabel(def.niche)} posts about ${main} do best`, `Post ${nicheLabel(def.niche)} tentang ${main} paling cocok`);
+  return def.kind === 'style' ? tx(`${nicheLabel(def.niche)} posts in ${main} outfits do best`, `Post ${nicheLabel(def.niche)} dengan outfit ${main} hasilnya paling bagus`) : tx(`${nicheLabel(def.niche)} posts about ${main} do best`, `Post ${nicheLabel(def.niche)} tentang ${main} hasilnya paling bagus`);
 }
 
 type NoteProps = { index: number; tone?: 'alert' | 'is-goal-done'; icon: IconName; cap: string; title: ReactNode; children?: ReactNode; onClick?: () => void; /** v0.9: shown after the column's first showing: arrives at once, without the stagger. */ late?: boolean };
@@ -270,7 +270,7 @@ export function DayPanel({ onNextAction, onOpen }: { onNextAction: () => void; o
         ))}
         {!newsUp && plan && (
           <Note late={late} index={n++} tone={plan.beat ? undefined : 'alert'} icon="pin" cap={`${rivalPerson(state).name} · ${rivalWhen(state, plan)}`} title={findLocation(plan.place).name} onClick={() => onOpen({ id: 'action', tab: rivalHere(state) ? 'out' : 'content' })}>
-            <span className="mu">{plan.beat ? tx('You got there first', 'Kamu sampai duluan') : rivalHere(state) ? tx('Join in, or let it be', 'Ikut gabung, atau biarkan') : tx('Post there first, or join in', 'Posting duluan di sana, atau ikut gabung')}</span>
+            <span className="mu">{plan.beat ? tx('You got there first', 'Kamu sampai duluan') : rivalHere(state) ? tx('Join in, or skip it', 'Ikut gabung, atau lewati') : tx('Post there first, or join in', 'Posting duluan di sana, atau ikut gabung')}</span>
           </Note>
         )}
         {/* v0.9 (ADR-087): what the last action left, for this slot only. */}

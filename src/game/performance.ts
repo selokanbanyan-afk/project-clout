@@ -414,7 +414,7 @@ export function assessPost(state: GameState, contentId: string, options: Compose
 
   // Quality and topic fit act on discovery (SD 2.3).
   const fAffinity = secondary
-    ? add({ id: 'affinity', label: tx(`${secondary.name} fit, second niche (${'●'.repeat(affinity)})`, `Cocok dengan ${secondary.name}, niche kedua (${'●'.repeat(affinity)})`), value: AFFINITY_FACTOR[affinity] ** SECONDARY_NICHE.affinityStrength, acts: 'discovery' })
+    ? add({ id: 'affinity', label: tx(`Fits ${secondary.name}, your second niche (${'●'.repeat(affinity)})`, `Cocok dengan ${secondary.name}, niche keduamu (${'●'.repeat(affinity)})`), value: AFFINITY_FACTOR[affinity] ** SECONDARY_NICHE.affinityStrength, acts: 'discovery' })
     : add({ id: 'affinity', label: tx(`Fits your niche (${'●'.repeat(affinity)})`, `Cocok dengan niche-mu (${'●'.repeat(affinity)})`), value: AFFINITY_FACTOR[affinity], acts: 'discovery' });
   // A post that suits both niches earns the hybrid bonus (SD 4.9).
   const hybrid = hybridTag(player.niche, player.niche2);
@@ -452,7 +452,7 @@ export function assessPost(state: GameState, contentId: string, options: Compose
   const fCarry = carry && carryReach !== 1 ? add({ id: 'carry', label: carryName(carry), value: carryReach, acts: 'discovery' }) : 1;
 
   // ADR-089: there before the rival, and the part of a series people waited for.
-  const fFirst = carriesSeries(content) && beatsRival(state, options.location) ? add({ id: 'first', label: tx(`There before ${rivalPerson(state).name}`, `Lebih dulu dari ${rivalPerson(state).name}`), value: RIVAL_MOVE.beatReach, acts: 'discovery' }) : 1;
+  const fFirst = carriesSeries(content) && beatsRival(state, options.location) ? add({ id: 'first', label: tx(`You were there before ${rivalPerson(state).name}`, `Kamu lebih dulu dari ${rivalPerson(state).name}`), value: RIVAL_MOVE.beatReach, acts: 'discovery' }) : 1;
   const part = carriesSeries(content) ? partFor(state, options) : undefined;
   const partLift = part && !partProblem(state, part, options) ? seriesReach(state, part.part) : 1;
   const fSeries = partLift !== 1 ? add({ id: 'series', label: tx(`Part ${part!.part} of 3`, `Bagian ${part!.part} dari 3`), value: partLift, acts: 'discovery' }) : 1;

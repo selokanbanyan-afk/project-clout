@@ -108,7 +108,7 @@ export function StylePanel({ onOpen }: PanelProps) {
 
       {tab === 'looks' && (
         <div className="stack creator">
-          <p className="small muted">{tx('You can change your hair, face and makeup any time. Body, build and skin tone are set for good.', 'Rambut, wajah, dan makeup bisa diganti kapan saja. Badan, postur, dan warna kulit tidak bisa diubah lagi.')}</p>
+          <p className="small muted">{tx('You can change your hair, face and makeup any time, but not your body, build or skin tone.', 'Rambut, wajah, dan makeup bisa diganti kapan saja, tapi badan, postur, dan warna kulit tidak.')}</p>
           <HairFields look={look} onLook={(next) => setLook({ hair: next.hair, face: next.face })} />
           <FaceFields look={look} onFace={(face) => setLook({ face: { ...look.face, ...face } })} />
         </div>

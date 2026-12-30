@@ -23,44 +23,44 @@ export type JobGrade = { name: string; description: string; scene: string };
 /** [from Rising, from Celebrity] */
 export const JOB_GRADES: Record<string, [JobGrade, JobGrade]> = {
   'convenience-store': [
-    { name: tx('Store takeover', 'Jaga toko seharian'), description: tx('You stock the shelves, fans fill the aisles.', 'Kamu mengisi rak, fans mengisi lorongnya.'), scene: 'shopping-mall' },
-    { name: tx('Flagship opening', 'Peresmian toko utama'), description: tx('You cut the ribbon. Then you still do the shelves.', 'Kamu menggunting pita. Setelah itu tetap mengisi rak.'), scene: 'stores' },
+    { name: tx('Store takeover', 'Jaga toko seharian'), description: tx('You work at the store for a day while fans visit.', 'Kamu menjaga toko seharian sambil menyambut fans.'), scene: 'shopping-mall' },
+    { name: tx('Flagship opening', 'Peresmian toko utama'), description: tx('You open a new store, then help fill the shelves.', 'Kamu meresmikan toko baru, lalu ikut mengisi rak.'), scene: 'stores' },
   ],
   'waiting-tables': [
-    { name: tx('Guest waiter night', 'Semalam jadi pelayan'), description: tx('Same tray, better tips, more selfies.', 'Nampan yang sama, tip lebih besar, selfie lebih banyak.'), scene: 'cafe-terrace' },
-    { name: tx('Gala dinner host', 'Host gala dinner'), description: tx('Black tie. You carry one plate per table, very slowly.', 'Pakaian resmi. Satu piring per meja, dibawa pelan sekali.'), scene: 'hotel-lobby' },
+    { name: tx('Guest waiter night', 'Semalam jadi pelayan'), description: tx('You serve tables, and guests want selfies with you.', 'Kamu melayani tamu, dan mereka minta selfie denganmu.'), scene: 'cafe-terrace' },
+    { name: tx('Gala dinner host', 'Host gala dinner'), description: tx('You host a formal dinner and serve the guests.', 'Kamu memandu makan malam resmi dan melayani tamunya.'), scene: 'hotel-lobby' },
   ],
   factory: [
-    { name: tx('Merch quality check', 'Cek kualitas merch'), description: tx('A long day approving things with your face on them.', 'Seharian menyetujui barang bergambar wajahmu.'), scene: 'office' },
-    { name: tx('Product line launch', 'Peluncuran produk'), description: tx('Your name is on every box, so you check every box yourself.', 'Namamu ada di setiap kotak, jadi setiap kotak kamu periksa sendiri.'), scene: 'office' },
+    { name: tx('Merch quality check', 'Cek kualitas merch'), description: tx('You check the quality of merch with your face on it.', 'Kamu memeriksa kualitas merch bergambar wajahmu.'), scene: 'office' },
+    { name: tx('Product line launch', 'Peluncuran produk'), description: tx('You check the boxes for a product with your name on it.', 'Kamu memeriksa kotak produk yang memakai namamu.'), scene: 'office' },
   ],
   'boutique-shift': [
-    { name: tx('Styling session', 'Sesi styling'), description: tx('Clients book you, not the store.', 'Klien datang karena kamu, bukan karena tokonya.'), scene: 'boutique' },
-    { name: tx('Private styling', 'Styling pribadi'), description: tx('One client, eleven racks, no photos allowed.', 'Satu klien, sebelas rak baju, dilarang foto.'), scene: 'shopping-mall' },
+    { name: tx('Styling session', 'Sesi styling'), description: tx('You pick outfits for clients who booked you.', 'Kamu memilihkan outfit untuk klien yang memesanmu.'), scene: 'boutique' },
+    { name: tx('Private styling', 'Styling pribadi'), description: tx('You pick outfits for one important client.', 'Kamu memilihkan outfit untuk satu klien penting.'), scene: 'shopping-mall' },
   ],
   'charity-drive': [
-    { name: tx('Charity drive host', 'Pembawa acara amal'), description: tx('Beloved only. You bring the crowd, and still stack the boxes.', 'Khusus Beloved. Orang-orang datang karena kamu, dan kamu tetap menumpuk kardus.'), scene: 'city-park' },
-    { name: tx('Charity gala host', 'Pembawa acara gala amal'), description: tx('Beloved only. The boxes are nicer here.', 'Khusus Beloved. Kardus di sini lebih bagus.'), scene: 'hotel-lobby' },
+    { name: tx('Charity drive host', 'Host acara amal'), description: tx('Beloved only. You host a charity drive and pack boxes.', 'Khusus Beloved. Kamu memandu acara amal dan mengemas kardus.'), scene: 'city-park' },
+    { name: tx('Charity gala host', 'Host gala amal'), description: tx('Beloved only. You host a big charity night.', 'Khusus Beloved. Kamu memandu malam amal yang besar.'), scene: 'hotel-lobby' },
   ],
   'flyer-promo': [
-    { name: tx('Sketchy app launch', 'Peluncuran aplikasi mencurigakan'), description: tx('Controversial or worse. The app is still "totally legit".', 'Controversial atau lebih buruk. Aplikasinya masih "resmi kok, sumpah".'), scene: 'night-market' },
-    { name: tx('Shady brand launch', 'Peluncuran brand abal-abal'), description: tx('Controversial or worse. The contract is one page, and it\'s blank.', 'Controversial atau lebih buruk. Kontraknya cuma selembar, dan kosong.'), scene: 'rooftop' },
+    { name: tx('Sketchy app launch', 'Peluncuran aplikasi mencurigakan'), description: tx('Controversial or worse. You promote the launch of a shady app.', 'Controversial atau lebih buruk. Kamu mempromosikan peluncuran aplikasi mencurigakan.'), scene: 'night-market' },
+    { name: tx('Shady brand launch', 'Peluncuran brand abal-abal'), description: tx('Controversial or worse. You promote the launch of a shady brand.', 'Controversial atau lebih buruk. Kamu mempromosikan peluncuran brand mencurigakan.'), scene: 'rooftop' },
   ],
   'open-mic': [
-    { name: tx('Comedy club set', 'Tampil di klub komedi'), description: tx('Your name is on the poster, spelled nearly right.', 'Namamu ada di poster, ejaannya hampir benar.'), scene: 'rooftop' },
-    { name: tx('Theater special', 'Special di teater'), description: tx('One mic, one stool, two thousand seats.', 'Satu mic, satu bangku, dua ribu kursi.'), scene: 'cinema' },
+    { name: tx('Comedy club set', 'Tampil di klub komedi'), description: tx('You tell jokes at a comedy club.', 'Kamu melawak di klub komedi.'), scene: 'rooftop' },
+    { name: tx('Theater special', 'Special di teater'), description: tx('You do a comedy show for two thousand people.', 'Kamu tampil melawak di depan dua ribu orang.'), scene: 'cinema' },
   ],
   'internet-cafe': [
-    { name: tx('Gaming café host', 'Host kafe gaming'), description: tx('Regulars want a photo. The PCs still freeze.', 'Pelanggan tetap minta foto. PC-nya masih sering macet.'), scene: 'electronics-store' },
-    { name: tx('Tournament host', 'Host turnamen'), description: tx('The big stage. The PCs freeze here too.', 'Panggungnya besar. PC-nya macet juga.'), scene: 'shopping-mall' },
+    { name: tx('Gaming café host', 'Host kafe gaming'), description: tx('You host at a gaming café and fix the PCs.', 'Kamu memandu acara di kafe gaming dan memperbaiki PC-nya.'), scene: 'electronics-store' },
+    { name: tx('Tournament host', 'Host turnamen'), description: tx('You host a big gaming tournament and fix the PCs.', 'Kamu memandu turnamen gaming besar dan memperbaiki PC-nya.'), scene: 'shopping-mall' },
   ],
   'street-food-stall': [
-    { name: tx('Food truck takeover', 'Pegang food truck sehari'), description: tx('Your menu for a day, and a line around the block.', 'Sehari menjual menumu sendiri, antreannya sampai ujung jalan.'), scene: 'waterfront' },
-    { name: tx('Food festival headliner', 'Bintang festival kuliner'), description: tx('They say it\'s for the food. Half of them haven\'t ordered.', 'Katanya datang demi makanan, tapi separuhnya belum pesan.'), scene: 'city-park' },
+    { name: tx('Food truck takeover', 'Pegang food truck sehari'), description: tx('You sell your own menu from a food truck for a day.', 'Kamu menjual menumu sendiri di food truck selama sehari.'), scene: 'waterfront' },
+    { name: tx('Food festival headliner', 'Bintang festival kuliner'), description: tx('You cook for the crowd at a food festival.', 'Kamu memasak untuk pengunjung festival kuliner.'), scene: 'city-park' },
   ],
   'gym-front-desk': [
-    { name: tx('Guest trainer day', 'Sehari jadi pelatih tamu'), description: tx('You lead the class and wipe the machines.', 'Kamu memimpin kelas dan mengelap alatnya.'), scene: 'gym' },
-    { name: tx('Celebrity boot camp', 'Boot camp selebriti'), description: tx('Sold out. Everyone is filming, nobody is running.', 'Tiket habis. Semua orang merekam, tidak ada yang berlari.'), scene: 'beach' },
+    { name: tx('Guest trainer day', 'Sehari jadi pelatih tamu'), description: tx('You lead a gym class and clean the machines.', 'Kamu memimpin kelas gym dan membersihkan alatnya.'), scene: 'gym' },
+    { name: tx('Celebrity boot camp', 'Boot camp selebriti'), description: tx('You lead a big, sold-out workout class.', 'Kamu memimpin kelas olahraga besar yang tiketnya habis.'), scene: 'beach' },
   ],
 };
 

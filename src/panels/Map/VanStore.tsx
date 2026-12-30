@@ -88,7 +88,7 @@ export function VanStore({ onBack }: { onBack: () => void }) {
     const now = [0, 1, 2].map((i) => VAN_SPECIALS[(week * 3 + i) % VAN_SPECIALS.length].id);
     body = (
       <div className={`cs-win cs-right ${open ? '' : 'cs-shut'}`}>{!open && <ShutLock />}<div className="cs-body">
-        <div className="cs-row"><h2>{tx('Van Specials', 'Spesial Van')}</h2><span className="cs-mu">{tx('Three on sale each week, at a fixed price', 'Tiga barang tiap minggu, harga pas')}</span></div>
+        <div className="cs-row"><h2>{tx('Van Specials', 'Spesial Van')}</h2><span className="cs-mu">{tx('Three items each week, at a fixed price', 'Tiga barang tiap minggu, harga tetap')}</span></div>
         <div className="cs-scr"><div className="cs-grid cs-auto" style={{ ['--cell' as string]: '230px' }}>
           {VAN_SPECIALS.map((s) => {
             const on = now.includes(s.id), got = state.wardrobe.owned.includes(s.id) || owned.storage.includes(s.id) || Object.values(owned.placed).includes(s.id);

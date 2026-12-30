@@ -10,8 +10,8 @@
   const glass = () => ART.keep('scopeglass', 264, 160, g => { ART.shine(g, 0, 0, 264, 160, [[200, 26], [234, 7]], '#d8ffe8', .09); ART.r(g, 'rgba(216,255,232,.3)', 3, 2, 60, 1); ART.r(g, 'rgba(216,255,232,.3)', 2, 3, 1, 34); });
   K.game('soundAlike', {
     id: 'wave', name: TX('Sound-Alike', 'Mirip Suaranya'), time: 38, cap: TX('Copyright appeal', 'Banding hak cipta'), place: 'rooftop-evening',
-    how: TX('Drag on the screen to match your track to the evidence: sideways for pitch, up and down for volume. Hold it there until it locks.', 'Geser di layar untuk mencocokkan lagumu dengan bukti: ke samping untuk nada, ke atas dan bawah untuk volume. Tahan hingga terkunci.'),
-    tips: [TX('Get the pitch first. Count the waves, or listen.', 'Cari nadanya dulu. Hitung gelombangnya, atau dengarkan.'), TX('From the third track on, the evidence moves. Follow it.', 'Mulai lagu ketiga, buktinya bergerak. Ikuti.'), TX('Later tracks also need the right shape. The last one changes shape halfway.', 'Di lagu-lagu berikutnya, bentuk gelombangnya juga harus cocok. Di lagu terakhir, bentuknya berubah di tengah.'), TX('Keyboard: arrows tune, 1 to 3 pick the shape.', 'Keyboard: panah untuk menggeser, 1 sampai 3 untuk memilih bentuk.')]
+    how: TX('Drag your green wave onto the pink one: sideways for pitch, up and down for volume. Hold it there until it locks.', 'Geser gelombang hijaumu ke gelombang pink: ke samping untuk nada, ke atas dan bawah untuk volume. Tahan sampai terkunci.'),
+    tips: [TX('Get the pitch first. Count the waves, or listen.', 'Cari nadanya dulu. Hitung gelombangnya, atau dengarkan.'), TX('From the third track on, the pink wave moves. Follow it.', 'Mulai lagu ketiga, gelombang pink bergerak. Ikuti.'), TX('Later tracks also need the right shape. The last one changes shape halfway.', 'Lagu-lagu berikutnya juga butuh bentuk yang sama. Di lagu terakhir, bentuknya berubah di tengah.'), TX('Keyboard: arrows tune, 1 to 3 pick the shape.', 'Keyboard: panah untuk menggeser, 1 sampai 3 untuk memilih bentuk.')]
   }, s => {
     const N = 4, hear = s.voice('sine'), proof = s.voice('triangle'), hz = f => 110 * f / 1.6, bars = Array.from({ length: 9 }, () => rnd(0, 6)); let twist = false, n = 0, goal, mine = { f: 3, a: .5, k: 0 }, lock = 0, wait = 0, points = 0, since = 0, from = null, held = {}, quiet = 0, ph = rnd(0, 6);
     const row = s.el('div', { className: 'pass' }), btns = SHAPES.map((x, i) => { const c = C.canvas(44, 24, 'px'), q = c.getContext('2d'); q.fillStyle = '#152a1c'; q.fillRect(0, 0, 44, 24); q.fillStyle = '#8dffb0'; for (let j = 2; j < 42; j++) q.fillRect(j, Math.round(12 - 8 * wave(i, j / 40 * 12.6)) - 1, 1, 3); const b = s.el('button', { className: 'btn ct-wave', type: 'button' }, c, s.el('span', { text: x })); b.onclick = () => pick(i); row.append(b); s.key(String(i + 1), () => pick(i)); return b; }); s.under.append(row);
@@ -21,7 +21,7 @@
     const tune = (df, da) => { mine.f = clamp(mine.f + df, 1.2, 7); mine.a = clamp(mine.a + da, .15, 1); };
     s.drag((x, y) => { from = { x, y }; }, (x, y) => { if (from) { tune((x - from.x) * .02, (from.y - y) * .008); from = { x, y }; } }, () => { from = null; });
     s.key(['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown'], k => { held[k] = true; }, k => { held[k] = false; });
-    const finish = () => { const done = points; s.end(done / N, done / N >= .85 ? TX('Case dismissed!', 'Kasus ditutup!') : done / N >= .45 ? TX('They kept your video up', 'Videomu tetap tayang') : TX('The claim stands', 'Klaimnya tetap berlaku'), { tracks: n - (wait > 0 ? 0 : 1) }); };
+    const finish = () => { const done = points; s.end(done / N, done / N >= .85 ? TX('You won the case!', 'Kamu menang!') : done / N >= .45 ? TX('They kept your video up', 'Videomu tetap tayang') : TX('Your appeal was rejected', 'Bandingmu ditolak'), { tracks: n - (wait > 0 ? 0 : 1) }); };
     s.icon(s.head(s.cast[2].look)); next();
     return {
       frame(dt) {

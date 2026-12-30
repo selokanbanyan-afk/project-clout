@@ -233,17 +233,14 @@ export function openingBeats(event: GameEvent, kind: CastKind): StageBeat[] {
   ];
 }
 
-/** Words in a choice's English label → your pose (first match wins). The first rows are for buttons you'd say out loud (ADR-108). */
+/** Words in a choice's English label → your pose (first match wins). */
 export const CHOICE_VERBS: { match: RegExp; me: string; them?: string }[] = [
-  { match: /no thanks|, thanks$|too much|not (my problem|today|for sale)|isn't for sale|aren't mine|just (a|the) |i don't|i'm not|no comment|i can't|i was here first|milder|maybe later|i can handle|totally fine|i need to sleep|i'm sleeping|better silent|time's up|^out\./i, me: 'crossed' },
-  { match: /it was me|it's ugly|rent to pay|no idea|i had no/i, me: 'neck', them: 'crossed' },
-  { match: /give that back/i, me: 'runA' },
-  { match: /selfie|photo|\bpic/i, me: 'selfie', them: 'peace' },
+  { match: /selfie|photo|\bpics?\b/i, me: 'selfie', them: 'peace' },
   { match: /film|record|stream|vlog|go live|clip it/i, me: 'vlog', them: 'shrug' },
   { match: /post|reply|respond|comment|tweet|\bdm|block|report|delete|\bpin\b|tag|thread/i, me: 'phone' },
   { match: /sign|autograph/i, me: 'present', them: 'heart_hands' },
   { match: /dance|bop|groove/i, me: 'bopA', them: 'clap' },
-  { match: /chase|run|sprint|flee|escape|hide/i, me: 'runA' },
+  { match: /chase|\brun\b|sprint|flee|escape|hide/i, me: 'runA' },
   { match: /hug|thank|comfort|support|forgive/i, me: 'heart_hands', them: 'heart_hands' },
   { match: /apolog|sorry|own up|admit/i, me: 'neck', them: 'crossed' },
   { match: /refuse|decline|ignore|walk away|leave|say no|pass|skip|politely/i, me: 'crossed' },

@@ -90,21 +90,21 @@ export function HangoutsTab({ onCommitted, initialPerson }: { onCommitted: () =>
                 if (!can.ok) return;
                 if (!usesNight) { go(); return; }
                 askConfirm({
-                  title: tx(`${spot.name} runs into the night`, `${spot.name} sampai malam`),
+                  title: tx(`${spot.name} lasts into the night`, `${spot.name} sampai malam`),
                   body: <>{tx('It takes your Night slot, so you', 'Slot Malam-mu terpakai, jadi kamu')} <strong>{tx('can\'t moderate comments tonight', 'tidak bisa memoderasi komentar malam ini')}</strong>.</>,
                   confirm: date ? tx('Go on the date', 'Berangkat kencan') : tx('Hang out anyway', 'Tetap berangkat'),
                   keep: tx('Not now', 'Nanti dulu'),
                   onConfirm: go,
                 });
               }}
-              title={can.ok ? `${date ? tx('Date', 'Kencan') : tx('Hang out', 'Nongkrong')}: ${spot.name}${usesNight ? tx(' · takes your Night: no moderation', ' · memakai slot Malam: tanpa moderasi') : ''}` : can.why}
+              title={can.ok ? `${date ? tx('Date', 'Kencan') : tx('Hang out', 'Nongkrong')}: ${spot.name}${usesNight ? tx(' · uses your Night slot: no moderation', ' · memakai slot Malam: tanpa moderasi') : ''}` : can.why}
             >
               <span className="card-pic"><PlacePic scene={spot.scene} night={spot.night} /><span className="card-pic__tag">{spot.cost ? formatMoney(spot.cost) : tx('Free', 'Gratis')}</span></span>
               <strong>{spot.name}</strong>
               <span className="job-card__meta">
                 <Stat icon="slot" value={spot.slots} label={tx('Slots', 'Slot')} tone="muted" />
               </span>
-              {usesNight && <Chip tone="warn">{tx('Takes tonight · no moderation', 'Sampai malam · tanpa moderasi')}</Chip>}
+              {usesNight && <Chip tone="warn">{tx('Uses your Night slot · no moderation', 'Memakai slot Malam · tanpa moderasi')}</Chip>}
               {!can.ok && <LockOverlay why={can.why} />}
             </button>
           );

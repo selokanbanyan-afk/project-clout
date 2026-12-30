@@ -14,7 +14,7 @@
   const pie = () => ART.keep('pie', 40, 30, g => { C.oval(g, 20, 19, 19, 10, K.INK); C.oval(g, 20, 19, 17, 8, '#b36d42'); for (let x = 5; x < 36; x += 5) ART.r(g, '#f0bc7f', x, 20, 2, 5); C.oval(g, 20, 14, 16, 8, K.INK); C.oval(g, 20, 14, 14, 7, '#fff6e2'); C.oval(g, 16, 11, 6, 3, '#ffffff'); ART.ball(g, 21, 7, 4, ART.RED); });
   K.game('pieFight', {
     id: 'pie', name: TX('Pie Fight', 'Perang Pai'), time: 30, wide: true, cap: TX('Pie fight sketch', 'Sketsa perang pai'),
-    how: TX('Someone pops up in a window? Tap them to throw a pie! But never, ever hit Grandma. If someone is holding a pie, get them before they throw it.', 'Ada yang muncul di jendela? Ketuk untuk melempar pai! Tapi jangan pernah mengenai Nenek. Kalau ada yang memegang pai, dahului sebelum dia melempar.'),
+    how: TX('Tap people in the windows to throw pies at them, but never hit Grandma. Hit people holding a pie before they throw it.', 'Ketuk orang di jendela untuk melempar pai, tapi jangan pernah ke Nenek. Kalau ada yang memegang pai, lempar dia duluan.'),
     tips: [TX('A throw at an empty window costs half a point and your streak.', 'Melempar ke jendela kosong mengurangi setengah poin dan memutus streak-mu.'), TX('People holding a pie count double.', 'Orang yang memegang pai bernilai dobel.'), TX('Grandma has white hair, glasses and pearls.', 'Nenek berambut putih, memakai kacamata dan kalung mutiara.'), TX('Keyboard: keys 1 to 6, one for each window.', 'Keyboard: tombol 1 sampai 6, satu untuk tiap jendela.')]
   }, s => {
     const holes = [0, 1, 2, 3, 4, 5].map(i => ({ i, x: WX[i % 3], y: SILL[i / 3 | 0], who: null, up: 0, t: 0 })), pies = [], splats = [], GOAL = 42; let next = .6, pts = 0, streak = 0, gran = 0, eaten = 0, thrown = 0, hits = 0, final = false, lastHole = -1;
@@ -27,7 +27,7 @@
     return {
       frame(dt) {
         for (const p of pies) { p.t += dt / .15; if (p.t >= 1 && !p.done) { p.done = true; land(p); } } while (pies.length && pies[0].done) pies.shift(); for (const q of splats) q.t += dt; while (splats.length && splats[0].t > 2.2) splats.shift(); if (s.over) return;
-        if (!final && s.left < 6) { final = true; s.say(TX('Free-for-all!', 'Bebas lempar!'), 'great', 1); }
+        if (!final && s.left < 6) { final = true; s.say(TX('Throw fast!', 'Lempar cepat!'), 'great', 1); }
         if ((next -= dt) <= 0) { spawn(); if (s.t > 10 && Math.random() < .3 + .3 * s.a) spawn(); next = final ? .38 : 1 - .3 * s.t / s.limit - .18 * s.a; }
         for (const h of holes) { if (!h.who) continue; if (h.hit) { if (!h.wait && (h.hit -= dt) <= .25) { h.up -= dt * 5; if (h.up <= 0) h.who = null; } continue; } h.t += dt; if (h.t < h.stay) h.up = Math.min(1, h.up + dt * 7); else { if (h.kind === 'thrower' && !h.threw) { h.threw = true; eaten++; streak = 0; splats.push({ x: clamp(h.x + rnd(-40, 40), 60, 380), y: rnd(70, 140), t: 0, big: true }); s.bump(5); C.sfx('bad'); } h.up -= dt * 6; if (h.up <= 0) { h.who = null; h.threw = false; } } }
       },

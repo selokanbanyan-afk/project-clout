@@ -27,21 +27,21 @@ import { themeOwned } from './themeShop';
 
 export const THEMES = [
   // v0.9: the two plain ones; since ADR-105 with a slow moving pattern behind the game.
-  { id: 'light', name: tx('Light', 'Terang'), note: tx('Soft gray with drifting hearts and slow color. Blue buttons.', 'Abu-abu lembut dengan hati dan warna yang bergerak pelan. Tombol biru.') },
-  { id: 'dark', name: tx('Dark', 'Gelap'), note: tx('Dark gray with drifting hearts and slow neon color. Easy on the eyes.', 'Abu-abu gelap dengan hati dan warna neon yang bergerak pelan. Nyaman di mata.') },
+  { id: 'light', name: tx('Light', 'Terang'), note: tx('Soft gray with drifting hearts. Blue buttons.', 'Abu-abu lembut dengan hati yang bergerak pelan. Tombol biru.') },
+  { id: 'dark', name: tx('Dark', 'Gelap'), note: tx('Dark gray with drifting hearts and neon colors.', 'Abu-abu gelap dengan hati yang bergerak pelan dan warna neon.') },
   // Dec 17: Nebula replaces Netspace (dark theme candidates). Netspace's colours stay as Netspace Classic.
-  { id: 'nebula', name: 'Nebula', note: tx('Deep space, a ringed planet and a passing comet. Violet, lime and pink.', 'Luar angkasa, planet bercincin, dan komet lewat. Ungu, lime, dan pink.') },
+  { id: 'nebula', name: 'Nebula', note: tx('Space, a ringed planet and a comet. Violet, lime and pink.', 'Luar angkasa, planet bercincin, dan komet. Ungu, lime, dan pink.') },
   { id: 'netspace-classic', name: 'Netspace Classic', note: tx('The original. Sky blue patterns, no scene.', 'Versi asli. Motif biru langit, tanpa latar.') },
-  { id: 'cyber-sigil', name: 'Cyber Sigil', note: tx('Black and white sigils, one electric violet.', 'Sigil hitam putih dengan satu ungu elektrik.') },
+  { id: 'cyber-sigil', name: 'Cyber Sigil', note: tx('Black and white symbols with bright violet.', 'Simbol hitam putih dengan ungu terang.') },
   { id: 'sugar-gloss', name: 'Sugar Gloss', note: tx('A dancer on a checkered floor. Bubblegum pink, peach and mint.', 'Penari di lantai kotak-kotak. Pink permen karet, peach, dan mint.') },
   { id: 'sugar-gloss-classic', name: 'Sugar Gloss Classic', note: tx('The original. Pink patterns, no scene.', 'Versi asli. Motif pink, tanpa latar.') },
-  { id: 'night-terminal', name: 'Night Terminal', note: tx('A green phosphor grid, like an old monitor.', 'Kisi hijau fosfor, seperti monitor jadul.') },
+  { id: 'night-terminal', name: 'Night Terminal', note: tx('A green grid, like an old monitor.', 'Kotak-kotak hijau, seperti monitor jadul.') },
   // UI package v3 (Dec 16): scene themes, a layered pixel picture instead of patterns.
   { id: 'nostalgic', name: 'Nostalgic', note: tx('A green hill under a deep blue sky. Glossy blue.', 'Bukit hijau di bawah langit biru. Biru mengilap.') },
   { id: 'aero', name: 'Aero', note: tx('Glass domes, a meadow and a river. Glossy green.', 'Kubah kaca, padang rumput, dan sungai. Hijau mengilap.') },
   { id: 'metro', name: 'Metro', note: tx('Club lights on black. Hot pink and cyan.', 'Lampu kelab di latar hitam. Pink menyala dan cyan.') },
   // UI package v5 (Dec 16).
-  { id: 'crimson', name: 'Crimson', note: tx('An anime dusk over the city. Red and amber.', 'Senja ala anime di atas kota. Merah dan kuning tua.') },
+  { id: 'crimson', name: 'Crimson', note: tx('An anime sunset over the city. Red and amber.', 'Senja ala anime di atas kota. Merah dan kuning tua.') },
 ] as const;
 export type ThemeId = (typeof THEMES)[number]['id'];
 /** The theme a new player starts with (Dec 16: Nostalgic). */

@@ -96,7 +96,7 @@ const BUY_WORDS: Record<Extract<PlaceKey, { how: 'buy' }>['what'], { why: string
   clothes: { why: tx('Buy any clothes', 'Beli baju apa saja'), go: { id: 'map', store: 'clothing' } },
   designer: { why: tx('Buy a Designer piece', 'Beli baju Designer'), go: { id: 'map', store: 'clothing' } },
   furniture: { why: tx('Buy any furniture', 'Beli furnitur apa saja'), go: { id: 'map', store: 'furniture' } },
-  gear: { why: tx('Buy any equipment', 'Beli alat apa saja'), go: { id: 'map', store: 'equipment' } },
+  gear: { why: tx('Buy any equipment', 'Beli peralatan apa saja'), go: { id: 'map', store: 'equipment' } },
   box: { why: tx('Buy a box at the Van', 'Beli kotak di Van'), go: { id: 'map', store: 'van' } },
   home: { why: tx('Move to a new home', 'Pindah rumah'), go: { id: 'map', store: 'realestate' } },
 };

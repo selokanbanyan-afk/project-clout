@@ -21,7 +21,7 @@ export function ModerationTab({ onCommitted }: { onCommitted: () => void }) {
   const state = useGameState();
   const beforeNight = state.day.slotIndex < NIGHT_INDEX;
   const comments = commentsToModerate(state);
-  const status = { scheduled: tx('Tonight · on the list', 'Malam ini · terjadwal'), skipped: tx('Tonight · skipped', 'Malam ini · dilewati'), done: tx('Tonight · done', 'Malam ini · selesai'), staff: tx('Tonight · your moderator is on it', 'Malam ini · diurus moderatormu'), friend: tx(`Tonight · ${coverFriend(state).name} is on it`, `Malam ini · diurus ${coverFriend(state).name}`) }[state.day.moderation];
+  const status = { scheduled: tx('Tonight · on the list', 'Malam ini · terjadwal'), skipped: tx('Tonight · skipped', 'Malam ini · dilewati'), done: tx('Tonight · done', 'Malam ini · selesai'), staff: tx('Tonight · your moderator does it', 'Malam ini · diurus moderatormu'), friend: tx(`Tonight · ${coverFriend(state).name} does it`, `Malam ini · diurus ${coverFriend(state).name}`) }[state.day.moderation];
 
   return (
     <>
@@ -37,7 +37,7 @@ export function ModerationTab({ onCommitted }: { onCommitted: () => void }) {
         </button>
       )}
       {beforeNight && state.day.moderation === 'skipped' && (
-        <button type="button" className="pill" onClick={restoreTonightsModeration}>{tx('Put it back', 'Jadwalkan lagi')}</button>
+        <button type="button" className="pill" onClick={restoreTonightsModeration}>{tx('Undo skip', 'Batal lewati')}</button>
       )}
 
       {beforeNight && state.tutorial.step === 'done' && (state.day.moderation === 'scheduled' || state.day.moderation === 'skipped') && <FavourCard id={coverFriend(state).id} />}

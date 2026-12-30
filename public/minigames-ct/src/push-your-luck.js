@@ -8,8 +8,8 @@
   const back = () => ART.keep('back', CW, CH, g => { const R = ART.r; K.panel(g, 0, 0, CW, CH, '#fffaf0', '#fff'); R(g, '#6d102c', 4, 4, CW - 8, CH - 8); R(g, '#a31b38', 5, 5, CW - 10, CH - 10); for (let y = 0; y < CH - 12; y++) for (let x = 0; x < CW - 12; x++) if ((x + y) % 6 === 0 || (x - y + 60) % 6 === 0) R(g, '#d33344', 6 + x, 6 + y, 1, 1); C.oval(g, 17, 24, 8, 8, '#6d102c'); C.oval(g, 17, 24, 7, 7, '#f7b92c'); K.shape(g, 1, 17.5, 24, '#a85a10', 1); });
   K.game('pushYourLuck', {
     id: 'luck', name: TX('Push Your Luck', 'Adu Nasib'), time: 40, cap: TX('Casino promo', 'Promo kasino'),
-    how: TX('Turn cards to grow the pot, and bank it before you lose it. The first trouble card is a warning. The second takes most of the pot.', 'Buka kartu untuk menambah pot, lalu simpan sebelum hilang. Kartu sial pertama hanya peringatan. Yang kedua mengambil hampir seluruh pot.'),
-    tips: [TX('The strip shows what’s still in the deck.', 'Strip di bawah menunjukkan kartu yang masih ada di tumpukan.'), TX('After a warning, every card pays 2 extra.', 'Setelah peringatan, setiap kartu memberi tambahan 2.'), TX('A ×2 doubles the pot, so it’s worth more late in a hand.', '×2 menggandakan pot, jadi makin akhir makin menguntungkan.')]
+    how: TX('Turn cards to grow the pot, and bank it before you lose it. The second trouble card takes most of the pot.', 'Buka kartu untuk menambah pot, lalu simpan sebelum hilang. Kartu sial kedua mengambil hampir seluruh pot.'),
+    tips: [TX('The strip shows what’s still in the deck.', 'Strip di bawah menunjukkan kartu yang masih ada di tumpukan.'), TX('After a warning, every card pays 2 extra.', 'Setelah peringatan, setiap kartu memberi tambahan 2.'), TX('A ×2 doubles the pot, so it’s worth more when the pot is big.', '×2 menggandakan pot, jadi lebih untung saat potnya besar.')]
   }, s => {
     const HANDS = 3, PAR = 46; let hand = 0, deck = [], table = [], pot = 0, bad = 0, total = 0, wait = 0, flip = 0, lost = 0, state = 'play';
     const draw = s.button(TX('Turn a card', 'Buka kartu'), turn, 'pri big', [' ', 'Enter']), bank = s.button(TX('Bank it', 'Simpan'), cash, 'big', ['b', 'B']);
@@ -21,7 +21,7 @@
       if (!deck.some(x => x !== 'bad') && state === 'play') cash(); face();
     }
     function cash() { if (state !== 'play' || !pot) return; total += pot; state = 'banked'; wait = .9; C.sfx('good'); s.burst(72, 60, [K.GOLD, '#fff1a6', '#f7b92c'], 20, 120); s.say(TX(`+${pot} banked`, `+${pot} disimpan`), pot >= 14 ? 'great' : '', .9); face(); }
-    const finish = () => { if (state === 'play') total += pot; const k = total / PAR; s.end(k < .5 ? k : Math.min(1, .5 + (k - .5) * .8), k >= .9 ? TX('High roller!', 'Sultan!') : k >= .5 ? TX('You left with more than you came with', 'Pulang membawa untung') : TX('The house wins', 'Bandar yang menang'), { total }); };
+    const finish = () => { if (state === 'play') total += pot; const k = total / PAR; s.end(k < .5 ? k : Math.min(1, .5 + (k - .5) * .8), k >= .9 ? TX('Big winner!', 'Menang besar!') : k >= .5 ? TX('You won some money', 'Kamu untung') : TX('The casino won', 'Kasinonya menang'), { total }); };
     const card = (g, c, x, y, open = 1) => {
       const w = Math.max(2, Math.round(CW * open)); x = Math.round(x + (CW - w) / 2); if (c === null) { g.drawImage(back(), x, y, w, CH); return; }
       g.fillStyle = 'rgba(8,30,34,.45)'; g.fillRect(x + 3, y + 4, w, CH - 1); K.panel(g, x, y, w, CH, c === 'bad' ? '#2e2c4d' : c === 'x2' ? '#ffd858' : '#fffaf0', '#fff'); if (open < .8) return; g.fillStyle = c === 'bad' ? '#63668c' : c === 'x2' ? '#d98a1c' : '#e8b9a0'; g.fillRect(x + 4, y + 5, w - 9, 1); g.fillRect(x + 4, y + CH - 7, w - 9, 1); g.fillRect(x + 4, y + 5, 1, CH - 12); g.fillRect(x + w - 6, y + 5, 1, CH - 12);

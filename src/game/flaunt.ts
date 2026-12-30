@@ -35,7 +35,7 @@ export function toggleLike(postId: string): void {
       // During a feud, liking the rival calms things a little (Heat −2 Outrage, once a day, SD 2.8).
       // (M11: the player's own rival, Sasha or Simon; the feud's flags keep the name "sasha".)
       const isRival = roleOf(state, creator.id) === 'rival';
-      if (isRival && state.flags.includes('feud:sasha')) next = { ...next, player: applyChange(next.player, { heat: -2, trouble: 'Outrage' }), toast: tx(`You liked ${rivalPerson(state).name}'s post mid-feud. Things cooled a little.`, `Kamu menyukai post ${rivalPerson(state).name} di tengah perseteruan. Suasana sedikit mereda.`) };
+      if (isRival && state.flags.includes('feud:sasha')) next = { ...next, player: applyChange(next.player, { heat: -2, trouble: 'Outrage' }), toast: tx(`You liked ${rivalPerson(state).name}'s post during your feud. They're a little less angry now.`, `Kamu menyukai post ${rivalPerson(state).name}. Perseteruan kalian sedikit mereda.`) };
       // Outside a feud it can start a comic event, once (SD 2.8).
       else if (isRival && !state.flags.includes('sasha-fan') && Math.random() < RIVAL_FAN_EVENT_CHANCE) next = { ...queueEvent(next, 'sasha-fan'), flags: [...next.flags, 'sasha-fan'] };
     }
@@ -81,7 +81,7 @@ export function collabOdds(state: GameState, creatorId: string): { allowed: bool
   const haterShare = state.player.haters / followers;
   // S-D6: in Danger Heat everyone says no, a Close friend included; the player can still ask, and the no comes as a message.
   if (band === 'Danger') return { allowed: true, decline: 1, reason: tx('your Heat', 'Heat-mu') };
-  if (haterShare >= COLLAB.impossibleHaterShare) return { allowed: false, decline: 1, reason: tx('Your comments are too hostile. Nobody will collab.', 'Komentarmu terlalu panas. Tidak ada yang mau collab.') };
+  if (haterShare >= COLLAB.impossibleHaterShare) return { allowed: false, decline: 1, reason: tx('Your comments are too hostile, so nobody will collab.', 'Komentarmu terlalu panas, jadi tidak ada yang mau collab.') };
   // M11 S4: the partner says yes (outside Danger).
   if (state.social.romance?.partner === creatorId) return { allowed: true, decline: 0, reason: '' };
   const decline = Math.min(1, (friend ? COLLAB.declineFriend : COLLAB.declineMutual) / lean(creatorId, 'collab') + COLLAB.heatAdds[band] + Math.max(0, haterShare - COLLAB.haterShareFrom) * COLLAB.haterShareWeight);

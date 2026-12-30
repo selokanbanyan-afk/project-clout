@@ -43,7 +43,7 @@ export function GuidePanel(_: PanelProps) {
       {shut.length > 0 && (
         <section>
           <h3 className="section-title">{tx('Opens later', 'Terbuka nanti')}</h3>
-          <p className="small muted">{tx('They open one at a time, a few days apart, always in the morning.', 'Terbuka satu per satu, berjarak beberapa hari, selalu di pagi hari.')}</p>
+          <p className="small muted">{tx('They open one at a time, every few days, in the morning.', 'Terbuka satu per satu tiap beberapa hari, di pagi hari.')}</p>
           <ul className="guide__list">{shut.map((t) => row(t, lockLine(partLock(state, t.id)!)))}</ul>
           <p><Button variant="secondary" onClick={() => askConfirm({
             title: tx('Open everything now?', 'Buka semuanya sekarang?'),

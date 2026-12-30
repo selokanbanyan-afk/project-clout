@@ -115,7 +115,7 @@ export function SavesSection({ close, onOpen }: { close: () => void; onOpen: Pan
             </>
           ) : (
             <>
-              <span className="small muted">{tx('A short code needs a connection. This long one works without it. Copy it and keep it somewhere safe.', 'Kode pendek butuh koneksi. Kode panjang ini bisa tanpa koneksi. Salin dan simpan di tempat aman.')}</span>
+              <span className="small muted">{tx('This long code works without a connection. Copy it and keep it somewhere safe.', 'Kode panjang ini bisa dipakai tanpa koneksi. Salin dan simpan di tempat aman.')}</span>
               <textarea className="text-input" readOnly rows={3} value={code} onFocus={(e) => e.currentTarget.select()} />
             </>
           )}

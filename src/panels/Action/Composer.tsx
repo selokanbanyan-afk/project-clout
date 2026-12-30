@@ -179,7 +179,7 @@ function ContentPicker({ onPick, onCommitted, onOpen }: { onPick: (id: string) =
                   type="button"
                   className={`btn sm ${blocked ? 'off' : ''}`}
                   disabled={Boolean(blocked)}
-                  title={blocked ?? tx('Posts right away with a random place, look and caption. No mini-game, so the result is smaller.', 'Langsung diposting dengan tempat, gaya, dan caption acak. Tanpa mini-game, jadi hasilnya lebih kecil.')}
+                  title={blocked ?? tx('Posts right away with a random place, look and caption. No mini-game, smaller results.', 'Langsung diposting dengan tempat, gaya, dan caption acak. Tanpa mini-game, hasilnya lebih kecil.')}
                   onClick={() => {
                     onCommitted();
                     startAction(c.id, 'auto', picks);
@@ -192,7 +192,7 @@ function ContentPicker({ onPick, onCommitted, onOpen }: { onPick: (id: string) =
           );
         })}
       </ul>
-      <div className="note"><Icon name="info" size={16} /><span>{tx('Pick one to set up your post and play its mini-game. Auto-post skips all that, for smaller results.', 'Pilih satu untuk mengatur post dan memainkan mini-game-nya. Auto-post melewati semuanya, tapi hasilnya lebih kecil.')}</span></div>
+      <div className="note"><Icon name="info" size={16} /><span>{tx('Pick one to set up your post. Auto-post skips setup and the mini-game, for smaller results.', 'Pilih satu untuk mengatur post. Auto-post melewati itu dan mini-game, tapi hasilnya lebih kecil.')}</span></div>
     </>
   );
 }
@@ -311,7 +311,7 @@ function Customize({ content, onBack, onCommitted, onOpen }: CustomizeProps) {
       </div>
 
       {content.id === 'collab' && state.flaunt.collab && (
-        <p className="small">{tx('Collab with', 'Collab dengan')} <strong>{findCreator(state.flaunt.collab.creatorId)?.handle}</strong>. {tx('Posting it makes you friends.', 'Setelah diposting, kalian jadi teman.')}</p>
+        <p className="small">{tx('Collab with', 'Collab dengan')} <strong>{findCreator(state.flaunt.collab.creatorId)?.handle}</strong>. {tx('You become friends when you post it.', 'Setelah diposting, kalian jadi teman.')}</p>
       )}
 
       {/* The estimate and CREATE stay at the sheet's foot while the options scroll. */}
@@ -337,7 +337,7 @@ function EstimateRow({ sees, estimate, tips, ad }: { /** What the player's Manag
   const viral = estimate.chances.viral;
   const on = (part: EstimatePart) => sees.includes(part);
   return (
-    <div className="estimate" aria-live="polite" title={tx('Just an estimate. No two posts do the same, and a Popular or Viral one can beat these numbers.', 'Cuma perkiraan. Hasil tiap post berbeda, dan yang Popular atau Viral bisa jauh melewati angka ini.')}>
+    <div className="estimate" aria-live="polite" title={tx('Just an estimate. Popular and Viral posts can beat these numbers.', 'Cuma perkiraan. Post yang Popular atau Viral bisa melewati angka ini.')}>
       <span className="section-title">{tx('What to expect', 'Perkiraan hasil')}</span>
       <div className="estimate__row">
         <Stat icon="heart" value={formatRange(estimate.range.likes)} label={tx('Likes', 'Likes')} />
@@ -351,7 +351,7 @@ function EstimateRow({ sees, estimate, tips, ad }: { /** What the player's Manag
       </div>
       {!on('why') && <span className="estimate__more small muted"><Icon name="lock" size={16} /> {on('fans') ? tx('More with a better manager', 'Lebih lengkap dengan manajer yang lebih bagus') : tx('More with a manager', 'Lebih lengkap dengan manajer')}</span>}
       {on('why') && <details className="estimate__why">
-        <summary title={tx('What moves these numbers', 'Yang memengaruhi angka ini')} aria-label={tx('What moves these numbers', 'Yang memengaruhi angka ini')}><Icon name="info" size={16} /></summary>
+        <summary title={tx('What affects these numbers', 'Yang memengaruhi angka ini')} aria-label={tx('What affects these numbers', 'Yang memengaruhi angka ini')}><Icon name="info" size={16} /></summary>
         <ul className="small">
           {estimate.factors.map((f) => (
             <li key={f.id}>

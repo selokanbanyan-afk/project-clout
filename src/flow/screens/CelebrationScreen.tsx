@@ -17,7 +17,7 @@ export function CelebrationScreen({ tier }: { tier: string }) {
   return (
     <FlowFrame kicker={tx('New tier', 'Tier baru')} title={tx(`You’re ${term(tier)}!`, `Kamu sekarang ${term(tier)}!`)}>
       {info && <p>{tx(`You passed ${info.minFollowers.toLocaleString('en-US')} followers.`, `Followers-mu tembus ${info.minFollowers.toLocaleString('en-US')}.`)} <strong>{tx('Now open:', 'Sekarang terbuka:')}</strong> {info.opens}</p>}
-      <p className="small muted">{tx('Flaunt is already talking about it.', 'Di Flaunt sudah ramai dibahas.')}</p>
+      <p className="small muted">{tx('People on Flaunt are already talking about it.', 'Orang-orang di Flaunt sudah membicarakannya.')}</p>
       <div>
         <Button variant="primary" onClick={continueAfterCelebration}>{tx('Keep going', 'Lanjut')}</Button>
       </div>

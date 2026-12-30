@@ -181,7 +181,7 @@ describe('M13 · Brian walks the player through days 1 to 5', () => {
     resetGame('new', { tutorial: { tips: false, coldOpen: 'skipped' } });
     const s = getState();
     const msg = s.social.inbox!.find((m) => m.kind === 'tutorial' && m.ref === 'd1.wake')!;
-    expect(msg.text.startsWith('Morning, sunshine. Quick recap')).toBe(true);
+    expect(msg.text.startsWith('Morning! Last night you ')).toBe(true);
     startAction('convenience-store', 'auto'); continueAfterResult();
     expect(getState().flow).toMatchObject({ phase: 'event', eventId: 'yacht-receipt' });
     setTutorialTips(true);

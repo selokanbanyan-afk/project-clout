@@ -76,7 +76,7 @@ export function tomorrowHooks(state: GameState): TomorrowHook[] {
   else if (state.trend.tag && state.trend.dayOfTrend === TREND_TIMING.lastsDays - 1) list.push({ id: 'trend', icon: 'trend', title: `#${state.trend.tag}`, sub: tx('Last day', 'Hari terakhir') });
   const tier = tierProgress(state.player);
   if (tier.next && tier.fraction >= NEAR_TIER) list.push({ id: 'tier', icon: 'followers', title: term(tier.next), sub: tx(`${formatCompact(tier.needed)} to go`, `${formatCompact(tier.needed)} lagi`), own: true });
-  if (Object.values(state.van.boxes).some((n) => n > 0)) list.push({ id: 'box', icon: 'box', title: tx('Your box', 'Kotakmu'), sub: tx('Still shut', 'Belum dibuka'), own: true });
+  if (Object.values(state.van.boxes).some((n) => n > 0)) list.push({ id: 'box', icon: 'box', title: tx('Your box', 'Kotakmu'), sub: tx('Not opened yet', 'Belum dibuka'), own: true });
 
   const top = list.slice(0, TOMORROW_MAX);
   const mine = list.find((h) => h.own);
