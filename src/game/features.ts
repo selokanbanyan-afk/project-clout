@@ -73,7 +73,7 @@ export function lockLine(lock: PartLock): string {
   return lock.target > 1 ? `${lock.why} (${lock.value!.toLocaleString('en-US')}/${lock.target.toLocaleString('en-US')})` : lock.why;
 }
 
-const dueOn = (state: GameState, id: KeyPartId, day: number) => COUNT[id](state) >= OPENING_KEYS[id].target || day >= OPENING_KEYS[id].byDay;
+const dueOn = (state: GameState, id: KeyPartId, day: number) => COUNT[id](state) >= OPENING_KEYS[id].target || day >= (OPENING_KEYS[id].byDay ?? Infinity);
 
 /** The closed ones that may open on `day`, in the order they will: reached with `ahead` first, then the list's order. */
 const dueKeys = (state: GameState, opened: GameState['progress']['opened'], day: number): KeyPartId[] => {

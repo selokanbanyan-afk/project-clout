@@ -3,7 +3,8 @@
 //
 //   DAYS   the first parts: one theme a day, whatever the player does
 //   KEYS   the later ones: `target` is what opens it (data/features.ts says
-//          what is counted), `byDay` opens it anyway, so nobody gets stuck.
+//          what is counted), `byDay` opens it anyway, so nobody gets stuck
+//          (none: only the target opens it).
 //          They open one at a time, at least OPENING_GAP days apart, always in
 //          the morning, in the order of data/features.ts. One with `ahead`
 //          goes first once its target is reached.
@@ -24,7 +25,7 @@ export const OPENING_DAYS = {
   trend: 6,
 } as const;
 
-type OpeningKeys = Record<'equipment' | 'out' | 'timing' | 'requests' | 'realestate' | 'furniture' | 'series' | 'overnight' | 'offers' | 'van' | 'team', { target: number; byDay: number; ahead?: boolean }>;
+type OpeningKeys = Record<'equipment' | 'out' | 'timing' | 'requests' | 'realestate' | 'furniture' | 'series' | 'overnight' | 'offers' | 'van' | 'team', { target: number; byDay?: number; ahead?: boolean }>;
 
 /** Days from one opening to the next (2 = every second day), so there is time to try each one. `byDay` follows it. */
 export const OPENING_GAP = 2;
@@ -50,6 +51,6 @@ export const OPENING_KEYS: OpeningKeys = {
   offers: { target: 500, byDay: 24 },
   /** Goals reached. */
   van: { target: 8, byDay: 26 },
-  /** Followers. */
-  team: { target: 1_000, byDay: 28, ahead: true },
+  /** Followers (Rising). No latest day: the team waits for these, however long it takes (lead, Dec 30). */
+  team: { target: 10_000, ahead: true },
 };

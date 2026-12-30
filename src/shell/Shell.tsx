@@ -120,7 +120,7 @@ function FollowersWell(props: WellProps) {
   const { shown, chip, ring } = useChangeFeedback(followers, tierFor, useHoldChips());
   const progress = tierProgress(player);
   return (
-    <button data-tut="status.followers" data-tip="Followers" className={`well big ${ring ? `hit ${ring}` : ''}`} {...wellButton('followers', props, `Followers ${formatNumber(followers)}. ${tx('Show the detail', 'Lihat rinciannya')}`)}>
+    <button data-tut="status.followers" data-tip="Followers" className={`well big well--fans ${ring ? `hit ${ring}` : ''}`} {...wellButton('followers', props, `Followers ${formatNumber(followers)}. ${tx('Show the detail', 'Lihat rinciannya')}`)}>
       <WellIcon name="followers" big />
       <span className="cap">{tx('Followers', 'Followers')}</span>
       <span className="val num">{formatCompact(shown)}<Delta chip={chip} /></span>

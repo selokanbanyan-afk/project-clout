@@ -1,18 +1,29 @@
 /* Likes rising from the phone at the bottom left of the Studio (PhoneLikes.tsx, ADR-103). `set` is the scene's container. */
 .phone-likes { position: absolute; z-index: 3; left: clamp(6px, 3.5cqh, 26px); bottom: 34cqh; display: grid; justify-items: center; pointer-events: none; }
-.phone-likes__count { display: flex; align-items: center; gap: 4px; padding: 2px 8px; border-radius: 999px; background: var(--surface); color: var(--ink); font: 800 13px/1.4 var(--num); box-shadow: 0 0 0 2px var(--color-action), 0 3px 8px var(--drop); animation: phone-likes-bump .28s var(--motion-ease-out); }
-.phone-likes__count .icon, .phone-likes__pop .icon { color: var(--color-action); }
-.phone-likes__pop { position: absolute; bottom: 60%; display: flex; align-items: center; gap: 2px; white-space: nowrap; color: #fff; font: 800 14px/1 var(--num); text-shadow: 0 1px 3px rgba(0, 0, 0, .75); filter: drop-shadow(0 1px 2px rgba(0, 0, 0, .45)); animation: phone-likes-rise 1.7s ease-out forwards; }
+.phone-likes__count { position: relative; z-index: 1; display: flex; align-items: center; gap: 4px; padding: 2px 8px; border-radius: 999px; background: var(--surface); color: var(--ink); font: 800 13px/1.4 var(--num); box-shadow: 0 2px 6px var(--drop); animation: phone-likes-bump .28s var(--motion-ease-out); }
+/* A heart leaves the screen of the phone, floats up and sways, like in a live video (ADR-106). Its path comes from the component. */
+.phone-likes__pop { position: absolute; top: 9cqh; left: 50%; margin-left: -8px; pointer-events: none; animation: phone-likes-rise var(--time) var(--wait) cubic-bezier(.25, .5, .5, 1) both; }
+.phone-likes__pop i { display: block; animation: phone-likes-sway .8s var(--wait) ease-in-out infinite alternate; }
+.phone-likes__pop i .icon { filter: hue-rotate(var(--hue)) drop-shadow(0 1px 1px rgba(0, 0, 0, .35)); }
 @keyframes phone-likes-rise {
-  0% { opacity: 0; transform: translate(0, 6px) scale(.5); }
-  15% { opacity: 1; transform: translate(calc(var(--x) * .3), -10px) scale(1.2); }
-  35% { transform: translate(calc(var(--x) * .6), -28px) scale(1); }
-  100% { opacity: 0; transform: translate(var(--x), -92px) scale(.9); }
+  0% { opacity: 0; transform: translate(var(--from), 0) scale(.2); }
+  10% { opacity: 1; transform: translate(var(--from), -4cqh) scale(calc(var(--size) * 1.35)); }
+  20% { transform: translate(calc(var(--from) + var(--x) * .15), -9cqh) scale(var(--size)); }
+  65% { opacity: 1; }
+  100% { opacity: 0; transform: translate(calc(var(--from) + var(--x)), calc(-52cqh * var(--rise))) scale(calc(var(--size) * .8)); }
 }
+@keyframes phone-likes-sway { from { transform: translateX(calc(var(--sway) * -1)) rotate(-9deg); } to { transform: translateX(var(--sway)) rotate(9deg); } }
 @keyframes phone-likes-bump { 40% { transform: scale(1.14); } }
+/* A new follower: only the green arrow and the number. It jumps out, holds, then floats off. */
+.phone-likes__pop--fan { z-index: 2; top: -2px; left: calc(100% + 6px); margin: 0; animation: phone-likes-fan 2.4s both; }
+.phone-likes__pop--fan b { color: color-mix(in srgb, var(--go) 75%, var(--go-hi)); font: 800 20px/1 var(--num); white-space: nowrap; text-shadow: 0 1px 2px rgba(0, 0, 0, .7), 0 0 10px rgba(0, 0, 0, .35); }
+@keyframes phone-likes-fan {
+  0% { opacity: 0; transform: translateY(14px) scale(.3); }
+  12% { opacity: 1; transform: translateY(-4px) scale(1.5); }
+  22% { transform: translateY(0) scale(.92); }
+  30%, 65% { opacity: 1; transform: none; }
+  100% { opacity: 0; transform: translateY(-34px) scale(1); }
+}
 html:is([data-motion='off'], [data-motion='reduced']) .phone-likes__pop { display: none; }
 html:is([data-motion='off'], [data-motion='reduced']) .phone-likes__count { animation: none; }
 @media (prefers-reduced-motion: reduce) { .phone-likes__pop { display: none; } .phone-likes__count { animation: none; } }
-/* ADR-105: a new follower goes up beside the hearts, slower and in its own colour. */
-.phone-likes__pop--fan { z-index: 1; left: calc(100% + 6px); bottom: 10%; animation-duration: 2.6s; }
-.phone-likes__pop--fan b { padding: 3px 7px; border-radius: 999px; background: var(--color-action); text-shadow: none; }

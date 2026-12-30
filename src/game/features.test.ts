@@ -60,15 +60,17 @@ describe('ADR-106 · the game opens step by step', () => {
     for (const [id, part] of Object.entries(need)) expect(TUTORIAL_STEPS.find((x) => x.id === id)!.day, id).toBe(OPENING_DAYS[part as keyof typeof OPENING_DAYS]);
   });
 
-  it('someone who does nothing still gets everything, one part at a time with days between', () => {
+  it('someone who does nothing still gets everything but the team, one part at a time with days between', () => {
     const list = days(32);
-    expect(nextParts(list.at(-1)!)).toEqual([]);
+    // Only the team waits for its followers.
+    expect(nextParts(list.at(-1)!)).toEqual(['team']);
+    expect(opensTomorrow(list.at(-1)!)).toBeUndefined();
     spaced(list.at(-1)!);
-    for (const [id, k] of Object.entries(OPENING_KEYS)) expect(list.at(-1)!.progress.opened![id as PartId], id).toBeLessThanOrEqual(k.byDay);
+    for (const [id, k] of Object.entries(OPENING_KEYS)) expect(list.at(-1)!.progress.opened![id as PartId], id).toSatisfy((d?: number) => (k.byDay === undefined ? d === undefined : d! <= k.byDay));
   });
 
   it('someone who does it all at once still gets them one at a time, the team first in line', () => {
-    updateState((s) => ({ ...s, player: { ...s.player, fans: 5_000, money: 5_000 }, progress: { ...s.progress, stats: { posts: 50, jobs: 50, hangouts: 5, gear: 3, mods: 20 } } }));
+    updateState((s) => ({ ...s, player: { ...s.player, fans: 12_000, money: 5_000 }, progress: { ...s.progress, stats: { posts: 50, jobs: 50, hangouts: 5, gear: 3, mods: 20 } } }));
     const last = days(30).at(-1)!;
     spaced(last);
     expect(last.progress.opened!.team).toBe(8);
