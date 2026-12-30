@@ -375,3 +375,14 @@ html:not([data-motion="off"]) .e2 .rstar.on { animation: rstar-pop .45s cubic-be
 .e2.touch .cs-pill::before { content: ""; position: absolute; inset: -5px -2px; }
 /* No keyboard, no keyboard hints. */
 @media (pointer: coarse) { .tt-key { display: none; } }
+
+/* ADR-106: new followers show with a green arrow only: no ring round the well, no chip. The number and the arrow jump instead. */
+.e2 .well--fans.hit.gain { animation: none; }
+.e2 .well--fans.hit.gain > .ic { animation: fans-jump .45s var(--motion-ease-out); }
+.e2.e2 .well--fans .delta:not(.loss) { padding: 0; background: none; box-shadow: none; color: var(--gain); font-weight: 800; font-size: 14px; }
+.e2 .well--fans .delta:not(.loss, .held) { animation-name: fans-arrow; }
+@keyframes fans-jump { 35% { transform: translateY(-3px) scale(1.18); } 70% { transform: translateY(1px) scale(.97); } }
+@keyframes fans-arrow { 0% { opacity: 0; transform: translateY(12px) scale(.4); } 9% { opacity: 1; transform: translateY(-3px) scale(1.4); } 17% { transform: translateY(0) scale(.95); } 24%, 78% { opacity: 1; transform: none; } 100% { opacity: 0; transform: translateY(-10px); } }
+html:is([data-motion='reduced'], [data-motion='off']) .e2 .well--fans .delta:not(.held) { animation-name: e2-delta-still; }
+html:is([data-motion='reduced'], [data-motion='off']) .e2 .well--fans.hit > .ic { animation: none; }
+@media (max-width: 699px) { .e2.e2 .well--fans .delta:not(.loss) { top: 13px; right: 6px; font-size: 12px; } }
