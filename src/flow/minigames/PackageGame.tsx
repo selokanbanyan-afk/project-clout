@@ -209,6 +209,11 @@ function isolate(outer: HTMLElement): HTMLElement {
 const HOST_CSS = `
 .mg-host { text-align: left; }
 .mg-host *, .mg-host *::before, .mg-host *::after { box-sizing: border-box; min-width: 0; }
+/* ADR-111: the words over the picture keep one height (steadyWords), so the picture never moves. */
+.mg-host .brief > div { display: flex; flex-direction: column; justify-content: center; overflow: hidden; line-height: 1.2; }
+.mg-host .brief > div > * { flex: none; }
+.mg-host .brief > div > .film { margin-top: auto; }
+.mg-host .brief > .lcd { flex: none; }
 .mg-host .game .stage { max-width: min(100%, calc((var(--mg-room, 100vh) - 12px) * var(--mg-ar, 2) + 12px)); }
 @container app (max-height: 479px) and (orientation: landscape) {
   .mg-host .game:has(> .stage) { grid-template-columns: minmax(0, 1fr) minmax(180px, 36%); align-items: start; align-content: start; gap: 8px 12px; }
@@ -241,6 +246,47 @@ const SETTLE_FRAMES = 4;
 const SETTLE_MAX = 900;
 
 /**
+ * ADR-111: a game's own words change while it plays ("The foreman nods. It was too dark."), and one line more used to
+ * push the picture down. The words' box is given its height once (what it has at the start, or two lines), and words
+ * that need more are drawn smaller until they fit, before the frame is drawn. Returns { set, stop }.
+ */
+function steadyWords(host: HTMLElement): { set(): void; stop(): void } {
+  const TEXT = ':scope > b, :scope > .cap, :scope > p';
+  const boxes = () => [...host.querySelectorAll<HTMLElement>('.game > .brief > div')];
+  const base = new WeakMap<Element, number>();
+  const fit = (box: HTMLElement) => {
+    if (!box.style.height) return;
+    const words = [...box.querySelectorAll<HTMLElement>(TEXT)];
+    for (const k of [1, 0.93, 0.86, 0.8, 0.74, 0.68, 0.62]) {
+      for (const w of words) w.style.fontSize = k === 1 ? '' : `${Math.max(11, (base.get(w) ?? 16) * k)}px`;
+      if (box.scrollHeight <= box.clientHeight + 1) return;
+    }
+  };
+  const set = () => {
+    for (const box of boxes()) {
+      box.style.height = '';
+      let need = 0;
+      for (const w of box.querySelectorAll<HTMLElement>(TEXT)) {
+        w.style.fontSize = '';
+        const size = parseFloat(getComputedStyle(w).fontSize);
+        base.set(w, size);
+        // The line that talks is the bold one: room for two.
+        if (w.tagName === 'B') need = Math.max(0, Math.ceil(size * 1.2 * 2) - w.offsetHeight);
+      }
+      box.style.height = `${box.offsetHeight + need}px`;
+      fit(box);
+    }
+  };
+  const watch = new MutationObserver((all) => {
+    const seen = new Set<HTMLElement>();
+    for (const m of all) { const box = (m.target instanceof Element ? m.target : m.target.parentElement)?.closest('.brief')?.querySelector<HTMLElement>(':scope > div'); if (box) seen.add(box); }
+    seen.forEach(fit);
+  });
+  watch.observe(host, { subtree: true, childList: true, characterData: true });
+  return { set, stop: () => watch.disconnect() };
+}
+
+/**
  * Fits the game to the flow card, once, before it is shown (`shown` is called then), and then leaves it alone: the
  * game's own changes (a hint appearing, a score) never resize the picture or the card (ADR-095). It is fitted again
  * only for a new screen size. If the game later needs more height it gets it: first from the room below, and when
@@ -262,6 +308,8 @@ function fitStage(outer: HTMLElement, host: HTMLElement, shown: () => void): () 
   let calm = 0;
   let last = '';
   let styles = [...(host.parentNode?.querySelectorAll('link') ?? [])].filter((l) => !l.sheet).length;
+  const words = steadyWords(host);
+  let steady = false;
   const size = () => `${parent.clientWidth}x${parent.clientHeight}`;
 
   /** Height the card can give the game: the screen less the card's edges, its title bar and its padding. */
@@ -308,11 +356,12 @@ function fitStage(outer: HTMLElement, host: HTMLElement, shown: () => void): () 
     if (fits < scale - 0.01) scale = fits;
     draw();
   };
-  const again = () => { settled = false; box = size(); scale = 1; height = 0; calm = 0; last = ''; began = performance.now(); outer.style.height = ''; host.style.removeProperty('--mg-room'); };
+  const again = () => { settled = false; steady = false; box = size(); scale = 1; height = 0; calm = 0; last = ''; began = performance.now(); outer.style.height = ''; host.style.removeProperty('--mg-room'); };
   const look = () => {
     frame = 0;
     if (size() !== box) again();
     if (!settled) {
+      if (!styles && !steady && host.querySelector('.brief')) { steady = true; words.set(); }
       if (!styles) measure();
       const now = `${host.offsetHeight}|${scale}|${host.style.getPropertyValue('--mg-room')}`;
       calm = !styles && host.offsetHeight && now === last ? calm + 1 : 0;
@@ -339,7 +388,7 @@ function fitStage(outer: HTMLElement, host: HTMLElement, shown: () => void): () 
   // The package's stylesheets arrive after the game is drawn: nothing is measured before they are here.
   host.parentNode?.querySelectorAll('link').forEach((l) => { if (!l.sheet) for (const e of ['load', 'error']) l.addEventListener(e, () => { styles = Math.max(0, styles - 1); soon(); }, { once: true }); });
   soon();
-  return () => { watch.disconnect(); cancelAnimationFrame(frame); };
+  return () => { watch.disconnect(); words.stop(); cancelAnimationFrame(frame); };
 }
 
 /**

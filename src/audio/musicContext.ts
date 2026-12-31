@@ -8,7 +8,7 @@
 //   title screen, the creator     → title
 //   game loader                   → title, quieter (a soft carry-on while the next
 //                                   track gets ready, instead of a silent gap)
-//   cold open, bridge             → silence (the story has its own beats)
+//   cold open, bridge             → title, quieter (ADR-111; it was silence, and read as "no music")
 //   an event card                 → event
 //   the Map and its shops         → town (by day) · studio-night (at night)
 //   everything else in the game   → studio-day · studio-night (Night slot)
@@ -25,6 +25,7 @@ const DUCK_PHASES = new Set<GameState['flow']['phase']>(['minigame', 'moderating
 export function musicFor(front: Front, panel: string | null, state: GameState): { track: MusicId | null; duck: boolean } {
   if (front === 'title') return { track: 'title', duck: false };
   if (front === 'loading') return { track: 'title', duck: true };
+  if (front === 'coldOpen' || front === 'bridge') return { track: 'title', duck: true };
   if (front !== null) return { track: null, duck: false };
   if (panel === 'creator') return { track: 'title', duck: false };
   const phase = state.flow.phase;

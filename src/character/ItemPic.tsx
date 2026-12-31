@@ -124,7 +124,9 @@ export function ItemPic({ item, body, className = '' }: { item: ClothingItem; bo
     return () => ro.disconnect();
   }, []);
   // The largest whole-number scale that fits the box, leaving a little air.
-  const scale = pic ? Math.max(1, Math.min(6, Math.floor(Math.min((room[0] * 0.85) / pic.w, (room[1] * 0.85) / pic.h)))) : 1;
+  // A long piece in a small box (pants on an outfit card) is drawn smaller than life, never past the box.
+  const most = pic ? Math.min((room[0] * 0.85) / pic.w, (room[1] * 0.85) / pic.h) : 1;
+  const scale = most >= 1 ? Math.min(6, Math.floor(most)) : Math.max(0.4, most);
   return (
     <span ref={box} className={`item-pic ${className}`} aria-hidden="true">
       {pic && <img src={pic.url} alt="" width={pic.w * scale} height={pic.h * scale} />}

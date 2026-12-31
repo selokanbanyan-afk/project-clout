@@ -10,8 +10,8 @@ const at = (slotIndex: number, flow: GameState['flow'] = { phase: 'idle' }): Gam
 describe('musicFor', () => {
   it('front screens: the title theme, silence for the story', () => {
     expect(musicFor('title', null, s).track).toBe('title');
-    expect(musicFor('coldOpen', null, s).track).toBeNull();
-    expect(musicFor('bridge', null, s).track).toBeNull();
+    expect(musicFor('coldOpen', null, s)).toEqual({ track: 'title', duck: true });
+    expect(musicFor('bridge', null, s)).toEqual({ track: 'title', duck: true });
     expect(musicFor(null, 'creator', s).track).toBe('title');
   });
 

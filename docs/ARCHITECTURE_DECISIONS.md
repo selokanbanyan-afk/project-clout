@@ -1115,3 +1115,13 @@ Status values: **Accepted** (team agreed), **Proposed** (awaiting team agreement
 - **Decision:** when a save opens, `game/savedLanguage.ts` puts stored texts in the player's language: posts, comments, messages, "Shared history", what moved a post. It looks up the other side of the `tx` pair. A line from an older version, whose words are gone from the game, gets a fitting line of the same kind (always the same one). No random rolls, no new save version; if anything fails, the save opens as it was.
 - **Sentences the game builds and stores** live in `data/savedLines.ts`, so both languages are known when a save opens. A new stored sentence belongs there.
 - **gue / lo:** translated posts and messages follow `SAYS_GUE`; more of the unknown commenters say *gue* now.
+
+## ADR-111: The phone app's feedback (v0.9)
+- **Status:** Accepted pending review (Dec 31, 2026). The lead's notes from the Android test app, fixed in the game itself where they apply to both.
+- **Clothes by body.** The masculine body has its own selection (`data/menswear.ts`): new menswear in every category, and no skirts, dresses, crop tops or heels in the store, in the weekly Trendy rail or in the starter outfit. The feminine store has everything but the menswear, the neutral body both. Only the store asks (`soldFor`): what a player owns stays in the wardrobe and can be worn. The new pieces are drawn with the shapes the character rig already has; new shapes need new art. Prices are placeholders like the others.
+- **Mini-games hold still.** The words over the picture get one height when the game starts, and longer words are drawn smaller to fit it (`steadyWords` in `PackageGame.tsx`), so the picture never moves while playing. The package itself is not edited.
+- **The tutorial's light** takes the corner shape of what it lights and keeps the same room on every side.
+- **No tap flash:** phones drew a blue box over anything pressed. It is off everywhere; buttons keep their own pressed look.
+- **Badges and locks on tabs** sit beside the picture, never over it, and tabs share the row evenly. In the composer the OPEN tag moved to the picture's corner and a long name takes two lines.
+- **Music in the story.** The opening scenes were silent on purpose and read as "no music": the title music now plays softly under them.
+- **Screen cut-outs:** the layout reads `--cut-top/right/bottom/left` first and the browser's safe areas second, so the Android app can say where the camera hole is.

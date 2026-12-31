@@ -173,8 +173,8 @@
   --size-icon: 16px;                    /* NEW: inline icons, shown at 2× = 32 px in the dock */
   --size-browser-bar: 36px;             /* NEW */
   --size-well: 62px;                    /* NEW: HUD row height */
-  --safe-top: env(safe-area-inset-top, 0px);       /* NEW */
-  --safe-bottom: env(safe-area-inset-bottom, 0px); /* NEW */
+  --safe-top: var(--cut-top, env(safe-area-inset-top, 0px));       /* NEW */
+  --safe-bottom: var(--cut-bottom, env(safe-area-inset-bottom, 0px)); /* NEW */
 
   /* ── Layout of the game screen (existing names, new values) ─── */
   --edge-gap: 8px;

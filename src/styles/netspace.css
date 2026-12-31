@@ -141,12 +141,12 @@ html[data-theme='light'] .e2.e2 { --stage: linear-gradient(180deg, #c3ccd9, #b2b
 /* Phones held sideways: the notch and the home indicator are kept clear (viewport-fit=cover in index.html
    makes env() real; on a desktop every inset is 0, so nothing changes there). */
 @container app (max-height: 479px) and (orientation: landscape) {
-  .e2.e2 .app { padding: max(6px, env(safe-area-inset-top)) max(6px, env(safe-area-inset-right)) max(6px, env(safe-area-inset-bottom)) max(6px, env(safe-area-inset-left)); }
-  .e2.e2 :is(.panel, .panel--focus, .panel--map, .panel--app) { left: calc(max(6px, env(safe-area-inset-left)) + 90px); right: max(6px, env(safe-area-inset-right)); top: max(6px, env(safe-area-inset-top)); bottom: max(6px, env(safe-area-inset-bottom)); }
+  .e2.e2 .app { padding: max(6px, var(--cut-top, env(safe-area-inset-top, 0px))) max(6px, var(--cut-right, env(safe-area-inset-right, 0px))) max(6px, var(--cut-bottom, env(safe-area-inset-bottom, 0px))) max(6px, var(--cut-left, env(safe-area-inset-left, 0px))); }
+  .e2.e2 :is(.panel, .panel--focus, .panel--map, .panel--app) { left: calc(max(6px, var(--cut-left, env(safe-area-inset-left, 0px))) + 90px); right: max(6px, var(--cut-right, env(safe-area-inset-right, 0px))); top: max(6px, var(--cut-top, env(safe-area-inset-top, 0px))); bottom: max(6px, var(--cut-bottom, env(safe-area-inset-bottom, 0px))); }
 }
 /* Phones upright: the sides too (0 on most phones in portrait). */
 @container app (max-width: 599px) {
-  .e2.e2 .app { padding-left: max(6px, env(safe-area-inset-left)); padding-right: max(6px, env(safe-area-inset-right)); }
+  .e2.e2 .app { padding-left: max(6px, var(--cut-left, env(safe-area-inset-left, 0px))); padding-right: max(6px, var(--cut-right, env(safe-area-inset-right, 0px))); }
 }
 
 /* Flow cards on a short screen: a slimmer title bar, and the main button stays in sight at the bottom

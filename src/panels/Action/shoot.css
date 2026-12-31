@@ -17,6 +17,10 @@
 .shoot-dice:hover { box-shadow: inset 0 0 0 2px var(--color-action); }
 .shoot-dice span { display: grid; }
 
+/* ADR-111: a long name takes two lines; nothing in the bar runs over anything else. */
+.composer--shoot .composer__head strong { flex: 0 1 auto; min-width: 0; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden; line-height: 1.15; }
+.composer--shoot .composer__head > :is(.back-btn, .stat, .icon) { flex: none; }
+
 /* ── Tools ── */
 .shoot-dock { display: flex; gap: 6px; padding: 5px; border-radius: 18px; background: var(--surface2); box-shadow: inset 0 1px 4px var(--drop); overflow-x: auto; scrollbar-width: none; }
 .shoot-tool { position: relative; flex: 1 0 58px; min-width: 0; display: flex; flex-direction: column; align-items: center; gap: 1px; padding: 6px 2px 5px; border: 0; border-radius: 14px; background: none; color: var(--ink); font: 700 12px/1.2 var(--fb); cursor: pointer; }
@@ -261,7 +265,6 @@
   .composer--shoot .shoot-tray { min-height: 116px; }
   .composer--shoot .estimate__row { font-size: 11px; gap: 2px 4px; margin-right: 14px; }
   .composer--shoot .composer__foot .estimate { padding-inline: 2px; }
-  .composer--shoot > .open-note { top: 0; right: 56px; }
   .e2.e2 .composer--shoot .create-btn > .icon { display: none; }
 }
 @container app (max-height: 479px) and (orientation: landscape) {
@@ -271,10 +274,13 @@
   .composer--shoot .composer__foot { bottom: -8px; padding-block: 5px 8px; }
   .composer--shoot .shoot-cards--place .shoot-card__pic, .composer--shoot .shoot-cards--pose .shoot-card:not(.shoot-card--more) .shoot-card__pic { height: 60px; }
 }
-/* The team's OPEN tag sits in the composer's bar, so it doesn't add a line under CREATE. */
+/* The team's OPEN tag sits on the picture's corner (ADR-111: in the bar it met long names), so it doesn't add a line under CREATE. */
 @container app (max-width: 839px) or ((max-height: 479px) and (orientation: landscape)) {
   .e2 .composer--shoot { position: relative; }
-  .composer--shoot > .open-note { position: absolute; z-index: 4; top: 10px; right: 50px; max-width: 70%; }
+  .composer--shoot > .open-note { position: absolute; z-index: 4; top: 50px; right: 8px; max-width: 70%; background: var(--card); border-radius: 6px; }
+  .composer__stage > .slot-strip { max-width: calc(100% - 84px); }
+  .composer--shoot .composer__head strong { margin-right: auto; font-size: 15px; }
+  .composer--shoot .composer__head > .icon { display: none; }
 }
 @container app (max-height: 479px) and (orientation: landscape) {
   .composer--shoot > .open-note { grid-column: 1; grid-row: 1; top: 30px; right: auto; left: 4px; }

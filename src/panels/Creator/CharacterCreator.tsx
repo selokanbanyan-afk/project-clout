@@ -16,8 +16,8 @@ import type { PanelProps } from '../../app/panelTypes';
 import { Button } from '../../components/Button';
 import { CharacterView } from '../../character/CharacterView';
 import {
-  BODIES, BUILDS, DEFAULT_LOOK, DEFAULT_STARTER, HAIRSTYLES, HAIR_COLOURS, PREVIEW_EXPRESSIONS, SKIN_TONES, STARTER_CHOICES,
-  kitWardrobe, randomLook, randomStarter, type CharacterLook, type Option, type StarterOutfit,
+  BODIES, BUILDS, DEFAULT_LOOK, DEFAULT_STARTER, HAIRSTYLES, HAIR_COLOURS, PREVIEW_EXPRESSIONS, SKIN_TONES,
+  kitWardrobe, randomLook, randomStarter, starterChoices, starterFor, type CharacterLook, type Option, type StarterOutfit,
 } from '../../data/character';
 import { FaceFields, HairFields } from './LookFields';
 import { CreatorFigure, type Focus } from './CreatorFigure';
@@ -79,7 +79,7 @@ export function CharacterCreator({ onOpen }: PanelProps) {
   const next = () => { if (!canNext) return; const i = index + 1; setReached((r) => Math.max(r, i)); setTab(TABS[i].key); };
 
   const face = (change: Partial<CharacterLook['face']>) => setLook((l) => ({ ...l, face: { ...l.face, ...change } }));
-  const randomise = () => { setLook(randomLook()); setOutfit(randomStarter()); };
+  const randomise = () => { const next = randomLook(); setLook(next); setOutfit(randomStarter(Math.random, next.body)); };
   const start = () => {
     resetGame('new', { niche, trait: trait === 'random' ? undefined : trait, handle: handleCheck.handle, look, outfit, tutorial: { tips, coldOpen: coldOpenResult() } });
     beginSaving();
@@ -123,7 +123,7 @@ export function CharacterCreator({ onOpen }: PanelProps) {
             <>
               <p className="creator__lead mu">{tx('These three can\'t be changed once you start.', 'Tiga hal ini tidak bisa diubah setelah mulai.')}</p>
               <Row label={tx('Body type', 'Tipe badan')} note={tx('Also sets your pronouns', 'Juga menentukan kata gantimu dalam bahasa Inggris')}>
-                <BodyThumbs options={BODIES} value={look.body} look={(body) => ({ ...look, body })} onPick={(body) => setLook((l) => ({ ...l, body }))} />
+                <BodyThumbs options={BODIES} value={look.body} look={(body) => ({ ...look, body })} onPick={(body) => { setLook((l) => ({ ...l, body })); setOutfit((o) => starterFor(o, body)); }} />
               </Row>
               <Row label={tx('Build', 'Postur')}>
                 <BodyThumbs options={BUILDS} value={look.build} look={(build) => ({ ...look, build })} onPick={(build) => setLook((l) => ({ ...l, build }))} />
@@ -139,7 +139,7 @@ export function CharacterCreator({ onOpen }: PanelProps) {
           {tab === 'hair' && <HairFields look={look} onLook={setLook} />}
 
           {tab === 'outfit' && <p className="creator__lead mu">{tx('You can buy more clothes at the shops.', 'Baju lainnya bisa dibeli di toko.')}</p>}
-          {tab === 'outfit' && STARTER_CHOICES.map((c) => (
+          {tab === 'outfit' && starterChoices(look.body).map((c) => (
             <Row key={c.slot} label={c.label} focus={c.slot}>
               <div className="creator__thumbs creator__thumbs--wide">
                 {c.items.map((id) => {

@@ -175,6 +175,23 @@ export const STARTER_CHOICES: { slot: WardrobeSlot; label: string; items: string
   { slot: 'Bottoms', label: tx('Bottom', 'Bawahan'), items: ['jeans', 'cargo-pants', 'k-shorts-denim-cutoff'] },
   { slot: 'Shoes', label: tx('Footwear', 'Sepatu'), items: ['canvas-shoes', 'k-sneakers-white-coral', 'k-flats-ballet-black'] },
 ];
+/** What the masculine body picks from (ADR-111): the same three rows, in menswear. */
+const STARTER_MASCULINE: Partial<Record<WardrobeSlot, string[]>> = {
+  Tops: ['white-tee', 'm-henley-shirt', 'k-tee-oversized-sunset'],
+  Bottoms: ['jeans', 'cargo-pants', 'm-relaxed-work-pants'],
+  Shoes: ['canvas-shoes', 'k-sneakers-white-coral', 'm-suede-desert-boots'],
+};
+export const starterChoices = (body: BodyId): typeof STARTER_CHOICES =>
+  (body === 'masculine' ? STARTER_CHOICES.map((c) => ({ ...c, items: STARTER_MASCULINE[c.slot] ?? c.items })) : STARTER_CHOICES);
+/** The chosen outfit after a change of body: a piece the new body isn't offered becomes the one in its place. */
+export const starterFor = (outfit: StarterOutfit, body: BodyId): StarterOutfit => {
+  const all = BODIES.map((b) => starterChoices(b.id));
+  return Object.fromEntries(starterChoices(body).map((c, row) => {
+    const id = outfit[c.slot] ?? c.items[0];
+    if (c.items.includes(id)) return [c.slot, id];
+    return [c.slot, c.items[Math.max(0, ...all.map((rows) => rows[row].items.indexOf(id)))]];
+  }));
+};
 export type StarterOutfit = Partial<Record<WardrobeSlot, string>>;
 export const DEFAULT_STARTER: StarterOutfit = { Tops: 'white-tee', Bottoms: 'jeans', Shoes: 'canvas-shoes' };
 
@@ -214,8 +231,8 @@ export function randomLook(rng: () => number = Math.random, fixed?: { body: Body
   };
 }
 
-export function randomStarter(rng: () => number = Math.random): StarterOutfit {
-  return Object.fromEntries(STARTER_CHOICES.map((c) => [c.slot, pick(c.items, rng)]));
+export function randomStarter(rng: () => number = Math.random, body: BodyId = 'feminine'): StarterOutfit {
+  return Object.fromEntries(starterChoices(body).map((c) => [c.slot, pick(c.items, rng)]));
 }
 
 const has = <T,>(list: { id: T }[], id: unknown): id is T => list.some((o) => o.id === id);

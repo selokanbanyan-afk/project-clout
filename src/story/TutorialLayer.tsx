@@ -397,28 +397,52 @@ const LOST_MS = 2500;
 /** What may always be tapped: Brian's own card and bubble, and a confirmation in front of everything. */
 const ALWAYS = '.tl-card, .tl-tip, .modal-win, .scrim--modal';
 
-type Box = { l: number; t: number; r: number; b: number };
+type Box = { l: number; t: number; r: number; b: number; /** The hole's corner radius: the target's own, plus the room around it. */ q: number };
+/** A target's box, with the cards in it that reach past its edge (the composer's tray scrolls to the window's edges). */
+function litBox(el: Element): Box | null {
+  const own = visibleBox(el);
+  if (!own) return null;
+  const all = [own, ...[...el.querySelectorAll('.shoot-cards, .shoot-filters')].map(visibleBox).filter((r): r is DOMRect => !!r)];
+  return { l: Math.min(...all.map((r) => r.left)), t: Math.min(...all.map((r) => r.top)), r: Math.max(...all.map((r) => r.right)), b: Math.max(...all.map((r) => r.bottom)), q: 0 };
+}
+/** The target's own corner radius (px), so the hole has its shape; a target with square corners gets soft ones. */
+function cornerOf(el: Element, box: Box): number {
+  const most = Math.min(box.r - box.l, box.b - box.t) / 2;
+  for (const x of [el, el.firstElementChild]) {
+    const v = x && getComputedStyle(x).borderTopLeftRadius;
+    const n = parseFloat(v || '0');
+    if (n) return Math.min(most, v!.includes('%') ? (n / 100) * most * 2 : n);
+  }
+  return Math.min(most, 7);
+}
 const meets = (a: Box, b: Box) => a.l < b.r && b.l < a.r && a.t < b.b && b.t < a.b;
 /** The lit boxes, never overlapping (an overlap would turn dark again): those that meet become one. */
 function lights(els: Element[]): Box[] {
-  const boxes = els.map(visibleBox).filter((r): r is DOMRect => !!r);
-  const grow = (pad: number): Box[] => boxes.map((r) => ({ l: r.left - pad, t: r.top - pad, r: r.right + pad, b: r.bottom + pad }));
-  const padded = grow(PAD);
-  let out = padded.some((a, i) => padded.some((b, k) => k > i && meets(a, b))) ? grow(0) : padded;
+  const boxes = els.map((el) => ({ el, r: litBox(el) })).filter((x): x is { el: Element; r: Box } => !!x.r).map((x) => ({ ...x.r, q: cornerOf(x.el, x.r) }));
+  let out = boxes.map((a, i) => {
+    const box = { l: a.l - PAD, t: a.t - PAD, r: a.r + PAD, b: a.b + PAD, q: a.q + PAD };
+    // Two lit things side by side share the gap between them, each keeps its room on the other sides.
+    for (const [k, b] of boxes.entries()) {
+      if (k === i || !meets(box, { l: b.l - PAD, t: b.t - PAD, r: b.r + PAD, b: b.b + PAD, q: 0 })) continue;
+      if (a.b <= b.t) box.b = Math.min(box.b, (a.b + b.t) / 2); else if (b.b <= a.t) box.t = Math.max(box.t, (a.t + b.b) / 2);
+      else if (a.r <= b.l) box.r = Math.min(box.r, (a.r + b.l) / 2); else if (b.r <= a.l) box.l = Math.max(box.l, (a.l + b.r) / 2);
+    }
+    return box;
+  });
   for (let i = 0; i < out.length; i++) {
     const k = out.findIndex((b, n) => n > i && meets(out[i], b));
     if (k < 0) continue;
     const a = out[i], b = out[k];
-    out = [{ l: Math.min(a.l, b.l), t: Math.min(a.t, b.t), r: Math.max(a.r, b.r), b: Math.max(a.b, b.b) }, ...out.filter((_, n) => n !== i && n !== k)];
+    out = [{ l: Math.min(a.l, b.l), t: Math.min(a.t, b.t), r: Math.max(a.r, b.r), b: Math.max(a.b, b.b), q: Math.max(a.q, b.q) }, ...out.filter((_, n) => n !== i && n !== k)];
     i = -1;
   }
   return out;
 }
 /** The whole screen with rounded holes in it. */
 function darkPath(holes: Box[]): string {
-  const hole = ({ l, t, r, b }: Box) => {
-    const q = Math.min(12, (r - l) / 2, (b - t) / 2);
-    return `M${l + q} ${t}H${r - q}Q${r} ${t} ${r} ${t + q}V${b - q}Q${r} ${b} ${r - q} ${b}H${l + q}Q${l} ${b} ${l} ${b - q}V${t + q}Q${l} ${t} ${l + q} ${t}Z`;
+  const hole = ({ l, t, r, b, q: corner }: Box) => {
+    const q = Math.min(corner, (r - l) / 2, (b - t) / 2);
+    return `M${l + q} ${t}H${r - q}A${q} ${q} 0 0 1 ${r} ${t + q}V${b - q}A${q} ${q} 0 0 1 ${r - q} ${b}H${l + q}A${q} ${q} 0 0 1 ${l} ${b - q}V${t + q}A${q} ${q} 0 0 1 ${l + q} ${t}Z`;
   };
   return `path(evenodd, "M-9 -9H${Math.ceil(viewW()) + 9}V${Math.ceil(viewH()) + 9}H-9Z${holes.map(hole).join('')}")`;
 }

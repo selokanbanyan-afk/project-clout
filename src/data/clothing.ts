@@ -16,6 +16,7 @@ import { KIT_ART, KIT_CLOTHING } from './kitClothing';
 import { KIT_ART6, KIT_CLOTHING6, KIT_STYLES } from './kitCatalog';
 import { KIT_NEON, NEON_FITS, NEON_GROUPS } from './neonLook';
 import { neonClothing } from './neonClothing';
+import { MENSWEAR, WOMENS, WOMENS_NAME } from './menswear';
 
 /**
  * The wardrobe's categories, as the player sees them (M12-4, decision M12-D10). Accessories hold
@@ -162,7 +163,11 @@ function file(c: ClothingSource, neonSlot: string | undefined): ClothingItem {
 
 const FILED: ClothingItem[] = [...BASE_CLOTHING, ...KIT_CLOTHING, ...KIT_CLOTHING6].map(withArt);
 /** The lists keep their own names; what players read comes from text/items.ts. */
-export const CLOTHING: ClothingItem[] = FILED.concat(neonClothing(FILED.map((c) => c.kit).filter((k): k is string => Boolean(k)))).map((c) => ({ ...c, name: itemName(c.name) }));
+const ALL: ClothingItem[] = FILED.concat(neonClothing(FILED.map((c) => c.kit).filter((k): k is string => Boolean(k))), MENSWEAR.map(withArt));
+const MENS = new Set(MENSWEAR.map((c) => c.id));
+/** Made in a feminine cut (data/menswear.ts), by id: read from the English names, before they are translated. */
+const WOMENS_IDS = new Set(ALL.filter((c) => { const p = neonPieceOf(c); return !MENS.has(c.id) && (WOMENS_NAME.test(c.name) || (p && WOMENS[p[0]]?.includes(p[1]))); }).map((c) => c.id));
+export const CLOTHING: ClothingItem[] = ALL.map((c) => ({ ...c, name: itemName(c.name) }));
 
 /** The Neon piece an item is drawn with: [slot, piece], from its own Neon piece or its v0.6 art. */
 export function neonPieceOf(item: Pick<ClothingItem, 'neon' | 'kit'>): [string, string] | undefined {
@@ -176,6 +181,15 @@ export function fitsBody(item: Pick<ClothingItem, 'neon' | 'kit'>, body: string)
   const p = neonPieceOf(item);
   const bodies = p ? NEON_FITS[p[0]]?.[p[1]] : undefined;
   return !bodies || bodies.includes(body);
+}
+
+/**
+ * Is this sold for this body (ADR-111)? The masculine body has its own selection (data/menswear.ts), the feminine body
+ * everything else, the neutral body both. Only the store asks: anything owned can be worn if it fits (fitsBody).
+ */
+export function soldFor(item: ClothingItem, body: string): boolean {
+  if (!fitsBody(item, body)) return false;
+  return body === 'masculine' ? !WOMENS_IDS.has(item.id) : body === 'feminine' ? !MENS.has(item.id) : true;
 }
 
 /** Swimwear or revealing (catalog groups): never in random outfits. */
@@ -223,12 +237,13 @@ export function findClothing(id: string): ClothingItem | undefined {
 /**
  * The Trendy "New in" rail (SD 6.5, Milestone 7): which Trendy pieces are
  * in stock this week. A fixed shuffle per week (days 1–7, 8–14, …), so the
+ * (Each body has its own rail, ADR-111.) The
  * rail is the same all week and changes on day 8. Brand pieces are always
  * in stock; owned pieces stay owned.
  */
-export function trendyRail(day: number): string[] {
+export function trendyRail(day: number, body = 'feminine'): string[] {
   const week = Math.floor((Math.max(1, day) - 1) / 7);
-  const pool = CLOTHING.filter((c) => c.grade === 'Trendy' && !c.notForSale && !c.brandId && !c.rarity).map((c) => c.id);
+  const pool = CLOTHING.filter((c) => c.grade === 'Trendy' && !c.notForSale && !c.brandId && !c.rarity && soldFor(c, body)).map((c) => c.id);
   const rng = seededRng(9_173 + week * 7_919);
   for (let i = pool.length - 1; i > 0; i--) {
     const j = Math.floor(rng() * (i + 1));
@@ -238,8 +253,8 @@ export function trendyRail(day: number): string[] {
 }
 
 /** Is this piece in stock today? Every grade but Trendy always is; Trendy follows the weekly rail. */
-export function inStock(item: ClothingItem, day: number): boolean {
+export function inStock(item: ClothingItem, day: number, body = 'feminine'): boolean {
   if (item.notForSale) return false;
   if (item.grade !== 'Trendy' || item.brandId) return true;
-  return trendyRail(day).includes(item.id);
+  return trendyRail(day, body).includes(item.id);
 }

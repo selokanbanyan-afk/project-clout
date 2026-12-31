@@ -399,3 +399,6 @@
   .composer__foot .estimate > .section-title { display: none; }
   .composer__foot .estimate__why { margin-top: 0; }
 }
+
+/* The part of a row you tap has the row's round corners, so the tutorial's ring and light fit it (ADR-111). */
+.arow__open { border-radius: 12px; }

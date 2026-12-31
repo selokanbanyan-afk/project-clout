@@ -23,6 +23,13 @@ body,
   color-scheme: only light;
 }
 
+/* No browser flash over what is pressed: every button has its own pressed look (ADR-111). Inherited, also into the
+   town map's and the mini-games' shadow roots. */
+/* Titles take the focus when a window opens (for screen readers); they aren't buttons, so no ring. */
+[tabindex='-1']:focus-visible { outline: none !important; }
+
+html { -webkit-tap-highlight-color: transparent; }
+
 html {
   -webkit-text-size-adjust: 100%;
   text-size-adjust: 100%;

@@ -172,7 +172,7 @@ html[data-motion='reduced'] .e2 .well.hit, html[data-motion='off'] .e2 .well.hit
 
 /* ── Phone: the boards draw a 47 px status bar and a 34 px home bar as part of the device.
       In the build those are the real safe areas, so nothing is left empty on a plain browser. ── */
-.e2 { --sat: max(6px, env(safe-area-inset-top)); --sab: max(6px, env(safe-area-inset-bottom)); }
+.e2 { --sat: max(6px, var(--cut-top, env(safe-area-inset-top, 0px))); --sab: max(6px, var(--cut-bottom, env(safe-area-inset-bottom, 0px))); }
 @container app (max-width: 599px) {
   .e2 .app { padding: var(--sat) 6px var(--sab); }
   .e2 .panel, .e2 .panel--focus, .e2 .panel--map, .e2 .panel--app { top: calc(var(--sat) + 58px); bottom: calc(var(--sab) + 64px); }

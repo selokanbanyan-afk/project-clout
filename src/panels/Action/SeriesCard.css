@@ -26,3 +26,10 @@
 .series__steps { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-2); margin: 0; padding: 0; list-style: none; font-size: var(--font-size-small); text-align: center; }
 .series__steps li { display: flex; flex-direction: column; gap: 2px; padding: var(--space-2) var(--space-1); border-radius: 10px; background: var(--surface2); }
 .series__steps li + li span { color: var(--gain); font-weight: 700; }
+/* Phones: why it is locked goes under the words, so neither is squeezed or runs off the screen (ADR-111). */
+@container app (max-width: 480px) {
+  .e2.e2 :is(.series__card, .favour-card):has(> .lock-overlay) { flex-wrap: wrap; row-gap: 6px; }
+  .e2.e2 .series__card:has(> .lock-overlay) > .series__text { flex: 1 1 calc(100% - 90px); min-width: 0; }
+  .e2.e2 .favour-card:has(> .lock-overlay) > .favour-card__text { flex: 1 1 calc(100% - 90px); min-width: 0; }
+  .e2.e2 :is(.series__card, .favour-card) > .lock-overlay { max-width: 100%; margin-left: auto; }
+}

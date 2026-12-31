@@ -14,7 +14,7 @@ import { useMemo, useState } from 'react';
 import { useGameState } from '../../app/useGameState';
 import { ItemPic, bodyFor } from '../../character/ItemPic';
 import { Icon } from '../../components/Icon';
-import { ACCESSORY_PARTS, CLOTHING, GRADES, PART_NAMES, WARDROBE_SLOTS, fitsBody, inStock, putOn, wearKey, type ClothingItem } from '../../data/clothing';
+import { ACCESSORY_PARTS, CLOTHING, GRADES, PART_NAMES, WARDROBE_SLOTS, inStock, putOn, soldFor, wearKey, type ClothingItem } from '../../data/clothing';
 import { SHOP_PICTURES } from '../../data/shopPictures.js';
 import { hasReachedTier, trendOfItem } from '../../game/selectors';
 import { buyClothing, storePrice } from '../../game/shopping';
@@ -29,6 +29,8 @@ const FILTERS: Filter[] = ['All', 'Basic', 'New in', 'Trendy', 'Designer', 'Cout
 const GRADE_ORDER: Record<string, number> = { Basic: 0, Trendy: 1, Designer: 2, Couture: 3 };
 /** The picture on each category tab. */
 const TAB_PIC: Record<string, string> = { Tops: 'striped-tee', Bottoms: 'denim-mini', Dresses: 'sundress', Outerwear: 'leather-jacket', Legwear: 'k-stockings-striped', Shoes: 'combat-boots', Headwear: 'beanie', Accessories: 'baguette-bag' };
+/** The same for the masculine body, where the picture above is a piece its store doesn't sell (ADR-111). */
+const TAB_PIC_M: Record<string, string> = { Bottoms: 'cargo-pants', Dresses: 'k-overalls-denim', Accessories: 'tote-bag' };
 const clothesPic = (id: string): string | undefined => (SHOP_PICTURES.clothes as Record<string, string>)[id];
 
 export function ClothingStore({ onBack }: { onBack: () => void }) {
@@ -44,10 +46,13 @@ export function ClothingStore({ onBack }: { onBack: () => void }) {
   /** What is being tried on (a full outfit by wear place), or null: what you wear. */
   const [tryOn, setTryOn] = useState<Partial<Record<string, string>> | null>(null);
 
-  // Everything the shops sell that is made for your body (Van finds are the Van's).
-  const forSale = useMemo(() => CLOTHING.filter((c) => !c.notForSale && !c.rarity && fitsBody(c, state.look.body)), [state.look.body]);
+  const masc = state.look.body === 'masculine';
+  /** The masculine store sells overalls and coveralls under Dresses, and calls them that. */
+  const slotName = (s: string) => (masc && s === 'Dresses' ? tx('Overalls', 'Overall') : term(s));
+  // Everything the shops sell for your body (data/menswear.ts; Van finds are the Van's).
+  const forSale = useMemo(() => CLOTHING.filter((c) => !c.notForSale && !c.rarity && soldFor(c, state.look.body)), [state.look.body]);
   const locked = (c: ClothingItem) => !hasReachedTier(state.player, GRADES.find((g) => g.grade === c.grade)!.minTier);
-  const stocked = (c: ClothingItem) => inStock(c, day);
+  const stocked = (c: ClothingItem) => inStock(c, day, state.look.body);
   const isNew = (c: ClothingItem) => c.grade === 'Trendy' && !c.brandId && stocked(c);
   const hot = (c: ClothingItem) => Boolean(trendOfItem(state, c));
   const price = (c: ClothingItem) => storePrice(state, 'clothing', c.price);
@@ -105,8 +110,8 @@ export function ClothingStore({ onBack }: { onBack: () => void }) {
               {wornItems.length ? wornItems.map((c) => (
                 <button key={c.id} type="button" className={`cs-it cs-g-${c.grade} ${own(c) ? 'cs-own' : ''}`} onClick={() => tryPiece(c)} title={tx(`Take off ${c.name}`, `Lepas ${c.name}`)}>
                   <div className="cs-pic" style={{ ['--pic' as string]: '52px' }}><Picture c={c} body={state.look.body} /></div>
-                  <div className="cs-nm cs-one">{c.name}</div>
-                  <div className="cs-ft">{own(c) ? <span className="cs-pr"><Icon name="check" size={12} />{tx('Owned', 'Punya')}</span> : <Price n={price(c)} />}</div>
+                  <div className="cs-nm">{c.name}</div>
+                  <div className="cs-ft">{own(c) ? <span className="cs-pr"><Icon name="check" size={12} /><span>{tx('Owned', 'Punya')}</span></span> : <Price n={price(c)} />}</div>
                 </button>
               )) : <p className="cs-mu">{tx('Pick something to try on.', 'Pilih baju untuk dicoba.')}</p>}
             </div>
@@ -126,8 +131,8 @@ export function ClothingStore({ onBack }: { onBack: () => void }) {
             <div className="cs-tabs" data-tut="store.kinds" role="tablist" aria-label={tx('Categories', 'Kategori')}>
               {WARDROBE_SLOTS.map((s) => (
                 <button key={s} type="button" role="tab" aria-selected={cat === s && filter !== 'New in' && !f} className={`cs-it cs-tab ${cat === s && filter !== 'New in' && !f ? 'cs-sel' : ''}`} onClick={() => { setCat(s); setPart('All'); setFind(''); if (filter === 'New in') setFilter('All'); }}>
-                  <span className="cs-tp"><ShopPic path={clothesPic(TAB_PIC[s])} w={60} h={40} /></span>
-                  <span>{term(s)} <span className="cs-cnt">{base.filter((c) => c.slot === s).length}</span></span>
+                  <span className="cs-tp"><ShopPic path={clothesPic((masc && TAB_PIC_M[s]) || TAB_PIC[s])} w={60} h={40} /></span>
+                  <span>{slotName(s)} <span className="cs-cnt">{base.filter((c) => c.slot === s).length}</span></span>
                 </button>
               ))}
             </div>
@@ -144,7 +149,7 @@ export function ClothingStore({ onBack }: { onBack: () => void }) {
             <div className="cs-row cs-filters">
               {cat === 'Accessories' && !f && filter !== 'New in'
                 ? <div className="cs-row cs-wrap" style={{ gap: 5 }}>{['All', ...ACCESSORY_PARTS].map((p) => <Pill key={p} on={part === p} onClick={() => setPart(p)}>{PART_NAMES[p] ?? term('All')}</Pill>)}</div>
-                : <><h3>{f ? tx('Results', 'Hasil') : filter === 'New in' ? tx('New in this week', 'Baru minggu ini') : term(cat)}</h3><span className="cs-mu cs-sm">{tx(`${list.length} ${list.length === 1 ? 'piece' : 'pieces'}`, `${list.length} barang`)}</span></>}
+                : <><h3>{f ? tx('Results', 'Hasil') : filter === 'New in' ? tx('New in this week', 'Baru minggu ini') : slotName(cat)}</h3><span className="cs-mu cs-sm">{tx(`${list.length} ${list.length === 1 ? 'piece' : 'pieces'}`, `${list.length} barang`)}</span></>}
               <span className="cs-sp" />
               <Pill on={everything} onClick={() => setEverything(!everything)} count={everything ? forSale.length : undefined}>{everything ? tx('Showing every piece', 'Semua baju') : tx('In stock this week', 'Stok minggu ini')}</Pill>
             </div>
