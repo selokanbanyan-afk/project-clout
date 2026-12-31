@@ -8,6 +8,7 @@ import android.os.Bundle;
 import android.view.View;
 import android.view.WindowInsets;
 import android.view.WindowInsetsController;
+import android.view.WindowManager;
 import android.webkit.RenderProcessGoneDetail;
 import android.webkit.ValueCallback;
 import android.webkit.WebChromeClient;
@@ -19,6 +20,7 @@ import android.webkit.WebViewClient;
 import android.widget.FrameLayout;
 import java.io.ByteArrayInputStream;
 import java.io.IOException;
+import java.util.Locale;
 import java.util.Map;
 
 /**
@@ -37,6 +39,7 @@ public class MainActivity extends Activity {
 
     private FrameLayout frame;
     private WebView web;
+    private String cut = "";
     private ValueCallback<Uri[]> picked;
 
     @Override
@@ -47,14 +50,25 @@ public class MainActivity extends Activity {
         setContentView(frame);
         if (Build.VERSION.SDK_INT >= 30) {
             getWindow().setDecorFitsSystemWindows(false);
-            // Keep clear of the camera hole and of the keyboard.
+            // The game is drawn over the whole screen, behind the camera hole too; the page keeps its buttons clear of it.
+            getWindow().getAttributes().layoutInDisplayCutoutMode = WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_ALWAYS;
             frame.setOnApplyWindowInsetsListener((view, insets) -> {
-                android.graphics.Insets i = insets.getInsets(WindowInsets.Type.displayCutout() | WindowInsets.Type.systemBars() | WindowInsets.Type.ime());
-                view.setPadding(i.left, i.top, i.right, i.bottom);
+                android.graphics.Insets i = insets.getInsets(WindowInsets.Type.displayCutout() | WindowInsets.Type.systemBars());
+                int keyboard = insets.getInsets(WindowInsets.Type.ime()).bottom;
+                view.setPadding(0, 0, 0, keyboard);
+                float px = getResources().getDisplayMetrics().density;
+                cut = String.format(Locale.ROOT, "for(const[k,v]of Object.entries({top:%.1f,right:%.1f,bottom:%.1f,left:%.1f}))document.documentElement?.style.setProperty('--cut-'+k,v+'px')",
+                    i.top / px, i.right / px, keyboard > 0 ? 0f : i.bottom / px, i.left / px);
+                tellCut();
                 return WindowInsets.CONSUMED;
             });
         }
         openGame();
+    }
+
+    /** Tells the page how much of each edge the camera hole or a bar covers (--cut-top … in the game's styles). */
+    private void tellCut() {
+        if (web != null && !cut.isEmpty()) web.evaluateJavascript(cut, null);
     }
 
     private void openGame() {
@@ -105,6 +119,12 @@ public class MainActivity extends Activity {
                 return new WebResourceResponse("text/plain", "utf-8", 404, "Not Found", Map.of(), new ByteArrayInputStream(new byte[0]));
             }
         }
+
+        @Override
+        public void onPageCommitVisible(WebView view, String url) { tellCut(); }
+
+        @Override
+        public void onPageFinished(WebView view, String url) { tellCut(); }
 
         @Override
         public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest request) {

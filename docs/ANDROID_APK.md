@@ -8,6 +8,8 @@ The app is one full-screen web view (`MainActivity.java`) that plays the game fr
   clearing its data deletes them. The browser version and the app don't share saves.
 - **Save codes:** the short 8-letter codes need the server, so in the app the game gives the long code instead.
   A short code made in the browser can't be loaded in the app; a long code can.
+- **The whole screen is the game's**, behind the camera hole too. The app tells the page how much the hole covers
+  (`--cut-top` and the others, read by the game's styles), so buttons stay clear of it.
 - **Back** closes the window on top, like Esc. It never closes the game.
 - **It doesn't update by itself.** Build a new APK and install it.
 
