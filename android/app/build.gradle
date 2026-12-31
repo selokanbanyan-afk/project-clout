@@ -1,0 +1,23 @@
+plugins { id 'com.android.application' version '8.13.0' }
+
+// The build number (minutes of the commit's time) and name come from git, so a newer APK always installs over an older one.
+def git = { String... args -> providers.exec { commandLine(['git', *args]) }.standardOutput.asText.get().trim() }
+
+android {
+    namespace 'com.clouttycoon.playtest'
+    compileSdk 36
+    defaultConfig {
+        applicationId 'com.clouttycoon.playtest'
+        minSdk 26
+        targetSdk 35
+        versionCode git('log', '-1', '--format=%ct').toInteger().intdiv(60)
+        versionName "0.9-${git('rev-parse', '--short', 'HEAD')}"
+    }
+    // The game itself: the finished web build (`npm run build`), packed into the app as it is.
+    sourceSets.main.assets.srcDirs = ['../../dist']
+    compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
+}
+
+tasks.named('preBuild') {
+    doFirst { if (!file('../../dist/index.html').exists()) throw new GradleException('Run "npm run build" first: dist/ is empty.') }
+}
