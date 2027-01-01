@@ -17,6 +17,8 @@ export const CINEMA_STILLS = {
   yeet: { card: 3, at: 2150 },
   /** Royale's post: the close-up, "Content!". */
   content: { card: 3, at: CONTENT_AT + 700 },
+  /** Royale on their own live (Chapter 2). */
+  live: { card: 2, at: 1400 },
 } as const;
 export type CinemaStill = keyof typeof CINEMA_STILLS;
 

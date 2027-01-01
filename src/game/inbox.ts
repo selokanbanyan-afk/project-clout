@@ -18,6 +18,7 @@ import { newId } from './helpers';
 import { voice } from './personality';
 import { addBond, ME, setFollow } from './social';
 import { storyText } from '../data/characters';
+import { chapterText } from '../data/story/chapters';
 import { answerSpark, bookInvite } from './hangouts';
 import { updateState } from './store';
 import type { GameState, InboxMessage, MessageKind } from './types';
@@ -66,7 +67,7 @@ export function repliesFor(state: GameState, m: InboxMessage): ReplyDef[] {
 
 /** What a message from the Best Friend is about (ADR-112). Older saves don't say, so those are known by their words. */
 /** A Character Story's message brings its own replies. */
-const storyReplies = (m: InboxMessage): ReplyDef[] | undefined => (m.kind === 'story' ? storyText(m.ref ?? '')?.replies : undefined);
+const storyReplies = (m: InboxMessage): ReplyDef[] | undefined => (m.kind === 'story' ? (storyText(m.ref ?? '') ?? chapterText(m.ref ?? ''))?.replies : undefined);
 
 function topicOf(m: InboxMessage): string {
   if (m.kind === 'bffCheckIn') return m.ref ?? Object.keys(BFF_CHECK_IN).find((k) => BFF_CHECK_IN[k].includes(m.text)) ?? (/\?\?/.test(m.text) ? 'tier' : '');

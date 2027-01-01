@@ -43,7 +43,7 @@ function settle() {
   for (let i = 0; i < 30; i++) {
     const f = S().flow;
     if (f.phase === 'result') continueAfterResult();
-    else if (f.phase === 'celebration' || f.phase === 'milestone') continueAfterCelebration();
+    else if (f.phase === 'celebration' || f.phase === 'milestone' || f.phase === 'chapter') continueAfterCelebration();
     else if (f.phase === 'event') { if (f.chosen === null) chooseEventOption(0); else continueAfterEvent(); }
     else return f.phase;
   }

@@ -504,6 +504,8 @@ export type FlowState =
   | { phase: 'result'; result: ActionResult }
   | { phase: 'celebration'; tier: string }
   | { phase: 'milestone'; index: number }
+  /** ADR-120: a Chapter's closing card. */
+  | { phase: 'chapter'; id: number }
   | { phase: 'event'; eventId: string; chosen: number | null; result?: EventResult }
   | { phase: 'outing'; outing: string }
   | { phase: 'moderation' }
@@ -526,7 +528,7 @@ export type EventMemory = {
 
 export type BookedEvent = { id: string; day: number };
 
-export type QueuedEvent = { id: string; category: 'scheduled' | 'story' | 'stat' | 'chance' };
+export type QueuedEvent = { id: string; category: 'scheduled' | 'main' | 'story' | 'stat' | 'chance' };
 
 /** Today's trend. `tag` is '' on quiet days between trends (TREND_TIMING, Dec 16); `last` remembers the previous trend so the next differs. */
 /** `next`: the coming trend, once a friend has tipped it off (ADR-086). */
@@ -546,13 +548,31 @@ export type TutorialState = {
   follows?: number;
 };
 
-/** M13: the story so far (the start of the storyline's ST1; later chapters add to it). */
+/** How far a Chapter is (ADR-120). */
+export type ChapterProgress = {
+  /** Parts played. */
+  part: number;
+  /** The day the last one played. */
+  day: number;
+  /** Followers when it began: how far through the tier is measured from here. */
+  from: number;
+  /** The next part's card is ready since this day, but the days had planned cards. */
+  due?: number;
+  /** The day it closed. */
+  end?: number;
+  /** An older game was already past it: it never played. */
+  skipped?: boolean;
+};
+
+/** M13: the story so far; `chapters` since ADR-120. */
 export type StoryState = {
   coldOpen: 'seen' | 'skipped' | 'legacy';
   /** The player's first post (read by Chapter 5). */
   firstPost?: string;
   /** 'ownedTheMeme', 'saidNo', … */
   flags: string[];
+  /** ADR-120: progress by Chapter number, from Chapter 2. */
+  chapters?: Record<number, ChapterProgress>;
 };
 
 export type GameState = {

@@ -79,7 +79,7 @@ describe('audit fixes', () => {
     for (let i = 0; i < 20 && getState().flow.phase !== 'tally'; i++) {
       const f = getState().flow;
       if (f.phase === 'result') continueAfterResult();
-      else if (f.phase === 'celebration' || f.phase === 'milestone') continueAfterCelebration();
+      else if (f.phase === 'celebration' || f.phase === 'milestone' || f.phase === 'chapter') continueAfterCelebration();
       else if (f.phase === 'event') { if (f.chosen === null) updateState((s) => applyEventChoice(s, 0)); else continueAfterEvent(); }
       else if (f.phase === 'moderation') moderateAutomatically();
       else goToSleep();

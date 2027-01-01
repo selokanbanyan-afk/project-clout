@@ -52,7 +52,7 @@ export function cuesFor(prev: GameState, next: GameState, opts: { calm: boolean 
         break;
       }
       case 'celebration': out.push({ id: 'fanfare' }); break;
-      case 'milestone': out.push({ id: 'milestone' }); break;
+      case 'milestone': case 'chapter': out.push({ id: 'milestone' }); break;
       case 'event': out.push({ id: 'event' }); break;
       case 'moderation': out.push({ id: 'night' }); break;
       case 'tally': out.push({ id: 'tally' }); break;

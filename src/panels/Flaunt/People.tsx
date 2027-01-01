@@ -22,6 +22,7 @@ import { ODDS_LINES, ODDS_WORDS } from '../../data/socialLines';
 import { favourOf } from '../../game/favours';
 import { requestCollab } from '../../game/flaunt';
 import { askOfficial, breakUp, goPublic, hangoutDecline, officialOdds, romanceOf } from '../../game/hangouts';
+import { playerBio } from '../../game/mainStory';
 import { storiesWith } from '../../game/characterStories';
 import { requestFollowBack } from '../../game/network';
 import { personalityOf, standsOut } from '../../game/personality';
@@ -100,11 +101,13 @@ export function Profile(p: ProfileProps) { return p.id === ME ? <Mine {...p} /> 
 function Mine({ view, onView, onOpenPost, onOpenList, onEdit, onMake }: ProfileProps) {
   const state = useGameState();
   const { player } = state;
+  const bio = playerBio(state); // ADR-120: Chapter 2's last choice
   const posts = state.flaunt.feed.filter((x) => x.author === 'player' && x.kind !== 'headline').reverse();
   const pinned = [...posts].sort((a, b) => b.likes - a.likes).slice(0, PINNED_POSTS);
   return (
     <>
       <Head pic={<span className="pic pic--lg pic--avatar"><Avatar avatar={player.avatar} size="fill" /></span>} handle={player.handle} line={`${term(getTier(player))} · ${term(player.niche)} · ${getArchetype(player)}`} counts={myCounts(state)} onOpenList={(f) => onOpenList(ME, f)} end={<Act onClick={onEdit}>{tx('Edit', 'Edit')}</Act>} />
+      {bio && <div className="fz-about"><p>{bio}</p></div>}
       <Switch label={tx('Show', 'Tampilkan')} value={view === 'insights' ? 'insights' : 'posts'} onChange={onView} options={[{ key: 'posts', label: tx('Posts', 'Post') }, { key: 'insights', label: tx('Stats', 'Statistik') }]} />
       {view === 'insights' ? <div className="fz-insights"><Stats /></div> : posts.length ? (
         <div className="fz-grid">

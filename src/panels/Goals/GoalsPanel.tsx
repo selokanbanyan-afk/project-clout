@@ -26,6 +26,7 @@ import { formatMoney, formatNumber } from '../../utils/format';
 import './Goals.css';
 import { showPart, useHelpTopic } from '../../components/partTopic';
 import { findPart } from '../../data/features';
+import { chapterGoal } from '../../game/mainStory';
 import { goalClosedBy, lockLine, nextParts, opensStepwise, partLock, partOpen } from '../../game/features';
 import { tx } from '../../text/language';
 import { term } from '../../text/terms';
@@ -34,6 +35,7 @@ export function GoalsPanel({ onOpen }: PanelProps) {
   const state = useGameState();
   const p = state.progress;
   const quest = openQuest(state);
+  const chapter = chapterGoal(state);
   const week = p.week;
   const nextMilestone = MILESTONES[p.milestones];
   const trait = findTrait(state.player.trait);
@@ -93,6 +95,18 @@ export function GoalsPanel({ onOpen }: PanelProps) {
         })}
         {GOAL_STAGES[stageAt + 1] && <span className="goals__next small muted"><Icon name="lock" size={16} />{tx('Then', 'Lalu')}: {GOAL_STAGES[stageAt + 1].name}</span>}
       </section>
+
+      {/* ADR-120: the Chapter going on, and how far it is. */}
+      {chapter && (
+        <section className="stack goals-board" aria-label={tx('Your story', 'Ceritamu')}>
+          <h3 className="section-title">{chapter.title}</h3>
+          <div className="goal">
+            <strong>{chapter.text}</strong>
+            <span className="goal__why">{chapter.why}</span>
+            <span className="goal__bar"><GoalBar value={chapter.value} target={chapter.target} /><b>{formatNumber(chapter.value)}/{formatNumber(chapter.target)}</b></span>
+          </div>
+        </section>
+      )}
 
       {/* v0.9 (ADR-104): a request the player said yes to is a quest, right under the goals. */}
       {quest?.accepted && (

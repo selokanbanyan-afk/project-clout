@@ -18,7 +18,7 @@ import { JOBS } from '../src/data/actions';
 import { EQUIPMENT_LINES } from '../src/data/equipment';
 import { LISTINGS, findHome } from '../src/data/homes';
 import { GOALS } from '../src/data/goals';
-import { askHangout, chooseEventOption, chooseOuting, continueAfterCelebration, continueAfterEvent, continueAfterResult, finishMiniGame, finishModeration, goToSleep, moderateAutomatically, moderateManually, startAction, startNextDay } from '../src/game/commands';
+import { askHangout, chooseEventOption, chooseOuting, continueAfterCelebration, continueAfterEvent, continueAfterResult, finishMiniGame, finishModeration, goToSleep, moderateAutomatically, moderateManually, startAction, startNextDay, tutorialSignal } from '../src/game/commands';
 import { FURNITURE } from '../src/data/furniture';
 import { applyToOffer, toggleLike } from '../src/game/flaunt';
 import { fitsSlot, moveHome, placeItem } from '../src/game/home';
@@ -57,7 +57,7 @@ function settle() {
     const f = getState().flow;
     if (f.phase === 'result') { const cliffs = cliffChoices(getState()); if (cliffs) chooseCliff(Math.max(0, cliffs.findIndex((c) => !c.lock && !c.need.slot && !c.need.friend))); continueAfterResult(); }
     else if (f.phase === 'outing') { const def = outingsNow(getState()).find((o) => o.def.id === f.outing)?.def; chooseOuting(def ? Math.max(0, def.choices.findIndex((c) => !outingChoiceLock(getState(), c))) : 0); }
-    else if (f.phase === 'celebration' || f.phase === 'milestone') continueAfterCelebration();
+    else if (f.phase === 'celebration' || f.phase === 'milestone' || f.phase === 'chapter') continueAfterCelebration();
     else if (f.phase === 'event') {
       if (f.chosen !== null) { continueAfterEvent(); continue; }
       // A curious player: any choice they can take.
@@ -100,8 +100,14 @@ function play(style: Style, seed: number) {
   const open = (store: string) => !closedBy(getState(), { id: 'map', store });
   const cash: number[] = [], goals: Record<string, number> = {};
   let moved = 0, debt = 0;
+  const chapter: number[] = []; // the day each part of Chapter 2 played, then the day it closed (ADR-120)
+  let micro = 0;
   for (let day = 1; day <= DAYS; day++) {
+    if (getState().tutorial.step === 'd5.chapter') tutorialSignal('chapter');
+    const told = getState().story.chapters?.[2];
+    if (told && told.part > chapter.length) chapter.push(day);
     settle();
+    if (getFollowers(getState().player) >= 1000) micro ||= day;
     const s = getState();
     const want = (id: string) => Boolean(style.followGoals) && openGoals(getState()).some((g) => g.id.startsWith(id));
     const spare = s.player.money - 40;
@@ -145,7 +151,7 @@ function play(style: Style, seed: number) {
     for (const g of Object.keys(getState().progress.goalsDone)) goals[g] ??= day;
     if (getState().flow.phase === 'tally') startNextDay();
   }
-  return { opened: { ...getState().progress.opened }, cash, moved, debt, goals, followers: getFollowers(getState().player) };
+  return { micro, chapter, closed: getState().story.chapters?.[2]?.end, opened: { ...getState().progress.opened }, cash, moved, debt, goals, followers: getFollowers(getState().player) };
 }
 
 const mid = (xs: number[]) => [...xs].sort((a, b) => a - b)[Math.floor(xs.length / 2)];
@@ -166,3 +172,10 @@ console.log(GOALS.map((g) => { const d = mid(follower.map((r) => r.goals[g.id] ?
 
 console.log('\nWhen each part opens (earliest / middle / latest of all players)');
 console.log(PARTS.map((p) => { const d = everyone.map((r) => (r.opened as Record<string, number>)[p.id] ?? 99).sort((a, b) => a - b); return `day ${String(d[0]).padStart(2)} / ${String(mid(d)).padStart(2)} / ${String(d.at(-1)).padStart(2)}  ${p.name}`; }).join('\n'));
+
+console.log('\nChapter 2: the day each part plays (earliest / middle / latest), and the day it closes');
+for (const name of Object.keys(STYLES)) {
+  const runs = everyone.slice(Object.keys(STYLES).indexOf(name) * SEEDS).slice(0, SEEDS);
+  const show = (xs: (number | undefined)[]) => { const d = xs.map((x) => x || 99).sort((a, b) => a - b); return [d[0], mid(d), d.at(-1)!].map((x) => (x === 99 ? 'later' : x)).join('/'); };
+  console.log(`${name.padEnd(9)} 1,000 followers ${show(runs.map((r) => r.micro)).padEnd(11)} parts ${[0, 1, 2, 3].map((i) => show(runs.map((r) => r.chapter[i])).padEnd(11)).join(' ')} closes ${show(runs.map((r) => r.closed))}`);
+}

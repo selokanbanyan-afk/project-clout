@@ -9,6 +9,7 @@ import { PERSON_FAVOUR } from '../data/favours';
 import { isActive } from './feed';
 import { rivalTease } from './rivalMove';
 import { findStory } from '../data/characters';
+import { forceChapter } from './mainStory';
 import { forceStory } from './characterStories';
 import { setStance, storyPerson } from './social';
 import { FOLLOWER_TIERS, type ReputationBand } from '../config/gameConfig';
@@ -90,6 +91,11 @@ export function befriendAll(): void {
 /** ADR-089: the rival teases a plan for tomorrow, now. */
 export function teaseRival(): void {
   updateState((state) => ({ ...rivalTease({ ...state, social: { ...state.social, rivalMove: { ...state.social.rivalMove, plan: undefined } } }), toast: 'The rival has a plan. See the Today column.' }));
+}
+
+/** ADR-120: the next part of a Chapter, now; after the last one, its closing card. */
+export function playChapter(id: number): void {
+  updateState((state) => forceChapter(state, id));
 }
 
 /** ADR-119: the next part of a Character Story, now. With nobody to be the partner, June is. */

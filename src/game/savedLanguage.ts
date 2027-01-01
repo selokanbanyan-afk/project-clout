@@ -39,6 +39,7 @@ import { answersFor, pickLine, pickedReply } from './inbox';
 import { captioned, spoken, voice } from './personality';
 import { bestFriendPerson, castText } from './social';
 import { storyText } from '../data/characters';
+import { chapterText } from '../data/story/chapters';
 import { stepLines } from './tutorial';
 import type { GameState, InboxMessage } from './types';
 
@@ -208,7 +209,7 @@ function linesFor(state: GameState, m: InboxMessage, older: number): string[] {
       const [key, tier] = (bff?.said[bff.said.length - 1 - older] ?? '').split(':');
       return (BFF_CHECK_IN[key] ?? BFF_CHECK_IN.fall).map((l) => l.replace('{tier}', term(tier ?? '')));
     }
-    case 'story': return [storyText(m.ref ?? '')?.text ?? ''].filter(Boolean).map((l) => castText(state, l));
+    case 'story': return [(storyText(m.ref ?? '') ?? chapterText(m.ref ?? ''))?.text ?? ''].filter(Boolean).map((l) => castText(state, l));
     case 'bffStory': {
       const told = BFF_STORY.slice(0, bff?.beat ?? BFF_STORY.length).filter((b) => b.kind === 'message');
       return [(told[told.length - 1 - older] ?? BFF_STORY[0]).text];

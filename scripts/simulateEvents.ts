@@ -79,7 +79,7 @@ function settle(policy: Policy, rnd: () => number) {
   for (let i = 0; i < 40; i++) {
     const f = getState().flow;
     if (f.phase === 'result') continueAfterResult();
-    else if (f.phase === 'celebration' || f.phase === 'milestone') continueAfterCelebration();
+    else if (f.phase === 'celebration' || f.phase === 'milestone' || f.phase === 'chapter') continueAfterCelebration();
     else if (f.phase === 'event') {
       if (f.chosen === null) {
         eventsSeen++;

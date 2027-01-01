@@ -55,6 +55,7 @@ import { openEverything, openParts, trendFrom } from './features';
 import { addToFeed, applyChange, makeComments, newId, queueEvent, sortQueue, sumChanges } from './helpers';
 import { addBond, bondAtLeast, castText, rivalPerson, setStance, storyPerson } from './social';
 import { morningStories } from './characterStories';
+import { chapterReady, closeChapter, morningChapter } from './mainStory';
 import { jobTitle } from '../data/jobGrades';
 import { bandShiftNetwork, morningNetwork } from './network';
 import { beginTutorial, tutorialSignal as applyTutorialSignal } from './tutorial';
@@ -585,6 +586,9 @@ function nextEventOrTurn(state: GameState): GameState {
 
 /** Decide what comes after a result or an event. */
 function afterTurn(state: GameState): GameState {
+  // ADR-120: a Chapter closes right after its last card (and any tier it brought).
+  const closing = chapterReady(state);
+  if (closing) return { ...state, flow: { phase: 'chapter', id: closing } };
   if (state.day.slotIndex >= DAY_SLOTS.length) return endOfDay(state);
   if (state.day.slotIndex >= NIGHT_INDEX && state.day.moderation === 'scheduled') return { ...state, flow: { phase: 'moderation' } };
   return { ...state, flow: { phase: 'idle' } };
@@ -598,9 +602,10 @@ export function continueAfterResult(): void {
   });
 }
 
-/** After a tier celebration or a milestone: a milestone that was waiting, then events. */
+/** After a tier celebration, a milestone or a Chapter's closing card: a milestone that was waiting, then events; after a Chapter, the day goes on. */
 export function continueAfterCelebration(): void {
   updateState((state) => {
+    if (state.flow.phase === 'chapter') return afterTurn(closeChapter(state, state.flow.id));
     if (state.pendingMilestone !== null) return { ...state, flow: { phase: 'milestone', index: state.pendingMilestone }, pendingMilestone: null };
     return nextEventOrTurn(state);
   });
@@ -1089,6 +1094,8 @@ export function morningOf(state: GameState, day: number): GameState {
   for (const id of scheduledFor(next, day)) next = queueEvent(next, id);
   // Past choices that will come back (data/callbacks.ts); also picks up choices made in older saves.
   next = bookCallbacks(next);
+  // ADR-120: the Main Story goes first, then the Character Stories fit around it.
+  next = morningChapter(next);
   // ADR-119: Character Stories, once the day's planned cards are known.
   next = morningStories(next);
   if (next.pendingCelebration) return { ...next, flow: { phase: 'celebration', tier: next.pendingCelebration }, pendingCelebration: null };

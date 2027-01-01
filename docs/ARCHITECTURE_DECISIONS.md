@@ -1205,3 +1205,15 @@ Status values: **Accepted** (team agreed), **Proposed** (awaiting team agreement
 - **Checks:** `data/characters/characters.test.ts` (fair choices, short texts, every flag is read, every part fits whoever gets it), `game/characterStories.test.ts`, and `npm run simulate:stories`. Developer tools: play the next part of any story.
 - **Measured** (`simulate:stories`, 560 days): a player with many friends sees 60 parts and finishes 14 stories, the last creator's around Day 325 and Brian's third at Celebrity; one with four friends 35 parts and 8 stories.
 - **Save:** unchanged (18); `social.stories` is optional.
+
+## ADR-120: The Main Story's Chapters, and Chapter 2 (v0.9)
+- **Status:** Accepted pending review (Jan 1, 2027). Step 3 of the lead's order (events, Character Stories, Chapter 2, pets, Chapter 3, short stories).
+- **Decision:** the Main Story goes on after Brian's days. Chapter 2, "Yacht Waiter", runs from Day 7 to Micro: Royale jokes about the player, an account that only knows the video comments under every post, the rival wants to film a second fall, and at 1,000 followers somebody uses the player's real name for the first time. The player then decides whether their bio mentions the yacht, and it shows on their Flaunt profile.
+- **How it runs:** `data/story/chapters/` holds the Chapters (parts, each with versions by earlier choices or a rough reputation), `game/mainStory.ts` picks what plays each morning, `config/mainStoryConfig.ts` the pacing, `story.chapters` the progress. A part waits for a share of the way to the next tier, or five days; the last waits for the tier. One part a day, nothing expires, and it plays before the Character Stories.
+- **Closing:** right after the last card's answer and any tier it brought, `afterTurn` shows the flow phase `chapter`: a moving picture, one line about a choice the player made, and the last line.
+- **Separate from Character Stories:** those wait for a bond, fall out and mend, and two run at once. A Chapter follows followers, and there is only one. They share message replies, `with` and `bond`.
+- **Shown:** Goals has the Chapter with its progress. Its cards say "Your story" (category `main`).
+- **For later Chapters:** a new one is a file in `data/story/chapters/` and a picture in `CHAPTER_MOMENTS`. Chapter 5 can read `story:ch2:fell | asked | tricked | refused` and `story:ch2:kept-yacht | own-name`. Royale does not know the player's name yet.
+- **Older games:** a game already at Rising or above leaves Chapter 2 out; the developer tools can still play it.
+- **Measured** (`simulate:start`, 12 players of 7 kinds): it opens on Day 7 and closes on the day the player reaches Micro or soon after: Day 10 at the earliest, Day 27 for the slowest.
+- **Save:** unchanged (18); `story.chapters` is optional.

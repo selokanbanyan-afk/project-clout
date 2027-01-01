@@ -60,7 +60,7 @@ describe('two languages', () => {
         const f = get().flow;
         if (f.phase === 'result') c.continueAfterResult();
         else if (f.phase === 'event') { if (f.chosen === null) c.chooseEventOption(0); else c.continueAfterEvent(); }
-        else if (f.phase === 'celebration' || f.phase === 'milestone') c.continueAfterCelebration();
+        else if (f.phase === 'celebration' || f.phase === 'milestone' || f.phase === 'chapter') c.continueAfterCelebration();
         else break;
       }
     };

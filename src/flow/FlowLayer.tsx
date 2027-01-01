@@ -24,6 +24,7 @@ import { useGameState } from '../app/useGameState';
 import { useUiSettings } from '../app/uiSettings';
 import MOTION from '../assets/ui/motion.json';
 import type { FlowState } from '../game/types';
+import { ChapterScreen } from './screens/ChapterScreen';
 import { CelebrationScreen } from './screens/CelebrationScreen';
 import { EventCard } from './screens/EventCard';
 import { MiniGameScreen, ModerationScreen } from './screens/MiniGameScreen';
@@ -48,6 +49,7 @@ export function flowKey(flow: FlowState): string {
     case 'celebration': return `celebration:${flow.tier}`;
     case 'event': return `event:${flow.eventId}`;
     case 'milestone': return `milestone:${flow.index}`;
+    case 'chapter': return `chapter:${flow.id}`;
     case 'tally': return `tally:${flow.tally.day}`;
     default: return flow.phase;
   }
@@ -69,6 +71,8 @@ function screenFor(flow: FlowState, onOpen: (request: PanelRequest | null) => vo
       return <ModerationPrompt />;
     case 'moderating':
       return <ModerationScreen />;
+    case 'chapter':
+      return <ChapterScreen id={flow.id} />;
     case 'milestone':
       return <MilestoneScreen index={flow.index} />;
     case 'tally':

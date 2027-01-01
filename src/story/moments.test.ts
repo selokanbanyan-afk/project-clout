@@ -3,9 +3,10 @@
 import { describe, expect, it, vi } from 'vitest';
 import { FOLLOWER_TIERS } from '../config/gameConfig';
 import { MILESTONES } from '../data/goals';
+import { CHAPTERS } from '../data/story/chapters';
 import * as words from '../data/story/moments';
 import { createInitialState } from '../game/store';
-import { MILESTONE_MOMENTS, TIER_MOMENTS, chapterMoment, milestoneMoment, mispronounced, tierMoment } from './moments';
+import { MILESTONE_MOMENTS, TIER_MOMENTS, chapterMoment, closingMoment, milestoneMoment, mispronounced, tierMoment } from './moments';
 
 // The tests run without a browser: a canvas that accepts everything and draws nothing.
 const ctx: object = new Proxy({}, { get: (_t, k) => (k === 'canvas' ? {} : () => ctx), set: () => true });
@@ -17,6 +18,7 @@ const all = [
   ...FOLLOWER_TIERS.filter((t) => t.minFollowers > 0).map((t) => [t.name, tierMoment(state, t.name)] as const),
   ...MILESTONES.map((m) => [String(m.at), milestoneMoment(state, m.at)] as const),
 ];
+const chapters = CHAPTERS.map((c) => closingMoment(state, c.id)!);
 
 describe('Tier and milestone cutscenes', () => {
   it('every tier and milestone has one, and none is left over', () => {
@@ -57,9 +59,10 @@ describe('Tier and milestone cutscenes', () => {
     expect(new Set([...wrong, 'milo']).size).toBe(4);
   });
 
-  it('keeps the camera of Chapter 1\'s card inside its room, so no empty edge shows (upright, 16:9 and a wide phone on its side)', () => {
-    const { tl } = chapterMoment(state), { w, h } = tl.set, AIM = 0.4; // Stage.aim
-    for (const [vw, vh] of [[125, 270], [480, 270], [600, 270]]) for (const shot of tl.shots) for (const cam of [shot.from, shot.to]) {
+  it('keeps the camera of every Chapter\'s card inside its set, so no empty edge shows (upright, 16:9 and a wide phone on its side)', () => {
+    const AIM = 0.4; // Stage.aim
+    for (const { tl } of [chapterMoment(state), ...chapters]) for (const [vw, vh] of [[125, 270], [480, 270], [600, 270]]) for (const shot of tl.shots) for (const cam of [shot.from, shot.to]) {
+      const { w, h } = shot.set ?? tl.set;
       const x = vw < vh * 1.1 ? shot.focus as number : cam.x;
       expect(x - vw / 2).toBeGreaterThanOrEqual(0); expect(x + vw / 2).toBeLessThanOrEqual(w);
       expect(cam.y - vh * AIM).toBeGreaterThanOrEqual(0); expect(cam.y + vh * (1 - AIM)).toBeLessThanOrEqual(h);
@@ -67,7 +70,7 @@ describe('Tier and milestone cutscenes', () => {
   });
 
   it('runs from start to end without an error, on a wide screen and on a phone', () => {
-    for (const [vw, vh] of [[480, 270], [107, 232]]) for (const [id, m] of [...all, ['chapter 1', chapterMoment(state)] as const]) {
+    for (const [vw, vh] of [[480, 270], [107, 232]]) for (const [id, m] of [...all, ['chapter 1', chapterMoment(state)] as const, ...chapters.map((m, i) => [`chapter ${i + 2}`, m] as const)]) {
       const { tl } = m!;
       let next = 0, S = 0;
       tl.reset?.();

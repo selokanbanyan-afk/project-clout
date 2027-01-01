@@ -34,7 +34,7 @@ function setDay(day = 11, money = 200, change: (s: GameState) => GameState = (s)
   updateState(() => {
     const s = createInitialState('new');
     const player = { ...s.player, day, money };
-    return change({ ...s, player, day: createDay(player), flow: { phase: 'idle' }, eventQueue: [], flaunt: { ...s.flaunt, feed: [] } });
+    return change({ ...s, story: { ...s.story, chapters: { 2: { part: 4, day: 1, from: 0, end: 1 } } }, player, day: createDay(player), flow: { phase: 'idle' }, eventQueue: [], flaunt: { ...s.flaunt, feed: [] } });
   });
 }
 
@@ -45,7 +45,7 @@ function settle(pickChoice: (eventId: string) => number = () => 0, seen: string[
   for (let i = 0; i < 20; i++) {
     const f = S().flow;
     if (f.phase === 'result') continueAfterResult();
-    else if (f.phase === 'celebration' || f.phase === 'milestone') continueAfterCelebration();
+    else if (f.phase === 'celebration' || f.phase === 'milestone' || f.phase === 'chapter') continueAfterCelebration();
     else if (f.phase === 'event') {
       if (f.chosen === null) { seen.push(f.eventId); chooseEventOption(pickChoice(f.eventId)); } else continueAfterEvent();
     } else return f.phase;

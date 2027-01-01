@@ -11,6 +11,7 @@ import { findClothing, wearKey } from '../data/clothing';
 import { STORY_CAST, findPerson, personCharacter } from '../data/people';
 import { EXTRAS } from '../data/story/extras';
 import { CHAPTER_1 } from '../data/story/chapterCards';
+import { findChapter } from '../data/story/chapters';
 import { MILESTONE_WORDS, TIER_WORDS, type MomentWords } from '../data/story/moments';
 import { castText, rivalPerson } from '../game/social';
 import type { GameState } from '../game/types';
@@ -18,7 +19,7 @@ import { FOLLOWER_TIERS } from '../config/gameConfig';
 import { counter, type Cast, type Moment } from './cinema/moments/kit';
 import { fifty, duel, influencer, laces, nans, queue } from './cinema/moments/middle';
 import { celebrity, everywhere, icon, mural, wrongName } from './cinema/moments/big';
-import { chapterOne } from './cinema/moments/chapter';
+import { chapterOne, chapterTwo } from './cinema/moments/chapter';
 import { hundred, localFace, micro, rising, theThumb, threeCents } from './cinema/moments/small';
 
 type Make = (c: Cast) => Moment;
@@ -70,6 +71,12 @@ function ready(state: GameState, make: Make | undefined, words: MomentWords | un
     m.tl.sfx = [...(m.tl.sfx ?? []), ...every('likePop', 350, 1250, 150), at_(1250, 'coin')];
   }
   return { ...m, about: fill(words.about) };
+}
+/** The picture behind each later Chapter's closing card, by number (ADR-120). */
+export const CHAPTER_MOMENTS: Partial<Record<number, Make>> = { 2: chapterTwo };
+export function closingMoment(state: GameState, id: number): ReadyMoment | null {
+  const make = CHAPTER_MOMENTS[id], about = findChapter(id)?.close.about;
+  return make && about ? { ...make(castOf(state, { about, say: {} }).cast), about } : null;
 }
 /** The picture behind Chapter 1's card. */
 export const chapterMoment = (state: GameState): ReadyMoment => ({ ...chapterOne(castOf(state, { about: CHAPTER_1.about, say: {} }).cast), about: CHAPTER_1.about });

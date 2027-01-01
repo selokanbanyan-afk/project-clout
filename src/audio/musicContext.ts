@@ -20,7 +20,7 @@ import type { Front } from '../app/front';
 import { NIGHT_INDEX } from '../game/selectors';
 import type { GameState } from '../game/types';
 
-const DUCK_PHASES = new Set<GameState['flow']['phase']>(['minigame', 'moderating', 'tally', 'celebration', 'milestone']);
+const DUCK_PHASES = new Set<GameState['flow']['phase']>(['minigame', 'moderating', 'tally', 'celebration', 'milestone', 'chapter']);
 
 export function musicFor(front: Front, panel: string | null, state: GameState): { track: MusicId | null; duck: boolean } {
   if (front === 'title') return { track: 'title', duck: false };
