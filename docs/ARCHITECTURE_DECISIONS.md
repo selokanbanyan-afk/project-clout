@@ -1186,6 +1186,7 @@ Status values: **Accepted** (team agreed), **Proposed** (awaiting team agreement
 - **Money that fits:** `pay` on an outcome is in days of income at the player's tier (`TYPICAL_DAILY_INCOME`), in round numbers; a cost is shown before choosing. Calendar cards never use fixed money.
 - **Surprises by tier:** `data/tierLife.ts` adds chance cards about life at each size of fame, since nearly all older chance cards are the same for a beginner and a star.
 - **Repeats:** a content card waits 28 days before it can return (was 10): a player who only posts photos saw the same four cards about forty times each in five years.
+- **The rival's plans** (ADR-089): a planned card on the day used to cancel the tease; now it waits a day or two, so the busier calendar doesn't make the rival quiet.
 - **Pictures:** a card can stage itself (`stage` on the card, read after `EVENT_STAGING`); `stage.who` gives a returning person the same look on every card.
 - **Shown:** the Menu's date row names the next date and how many days are left.
 - **Left for later steps:** no calendar card uses Royale, the yacht, the Van, pets, dating, or settles the rival's or Brian's story. New Year's Eve and Winter 25 to 28 keep room for the anniversary and the finale; a story card can take a date's place through `notFlag` on the date's cards or by leaving the date out.

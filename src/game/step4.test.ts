@@ -109,8 +109,12 @@ describe('Continue', () => {
 describe("the rival's next move", () => {
   const teased = (slot = 0) => { const s = rivalTease(game(0)); return { s, plan: rivalPlan(s)!, on: { ...s, player: { ...s.player, day: 10 }, day: { ...s.day, slotIndex: slot } } as GameState }; };
   it('comes about twice a week, never in the first days, never over a story card', () => {
-    let n = 0;
-    for (let day = 8; day < 36; day++) if (rivalPlan(rivalMorning(game(0, day)))) n++;
+    let n = 0, move: GameState['social']['rivalMove'];
+    for (let day = 8; day < 36; day++) {
+      const g = game(0, day), next = rivalMorning({ ...g, social: { ...g.social, rivalMove: move } });
+      if (rivalPlan(next)) n++;
+      move = { ...next.social.rivalMove, plan: undefined };
+    }
     expect(n).toBeGreaterThanOrEqual(5); expect(n).toBeLessThanOrEqual(8);
     expect(rivalPlan(rivalMorning(game(0, 2)))).toBeUndefined();
     const free = [8, 9, 10, 11, 12, 13, 14, 15, 16].find((d) => rivalPlan(rivalMorning(game(0, d))))!;

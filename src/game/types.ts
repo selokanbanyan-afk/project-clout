@@ -253,6 +253,8 @@ export type RivalMove = {
   plan?: { place: LocationId; day: number; slot: number; teased: number; beat?: boolean; joined?: boolean };
   last?: 'beat' | 'join' | 'ignored';
   lastPlace?: LocationId;
+  /** The day of the latest tease (ADR-118): one for each of RIVAL_MOVE.weekdays, even when a planned card delays it. */
+  teased?: number;
 };
 
 /** v0.9 (ADR-089): the story being told in three posts (game/series.ts), and the day each one was finished. */

@@ -61,7 +61,7 @@ export function rivalTease(state: GameState): GameState {
   const place = places[Math.floor(rollFor(day, 'sasha', 51) * places.length)];
   const caption = line(state, TEASE[last ?? 'first'], place, 52);
   const next = creatorPost(state, rivalFor(state).id, seededRng(day * 3_571 + 5), { caption, shot: { at: place }, trendTag: undefined, eventId: 'rival-tease' });
-  return withMove(next, { plan: { place, day: day + 1, slot: last === 'beat' ? RIVAL_MOVE.earlySlot : RIVAL_MOVE.slot, teased: day } });
+  return withMove(next, { teased: day, plan: { place, day: day + 1, slot: last === 'beat' ? RIVAL_MOVE.earlySlot : RIVAL_MOVE.slot, teased: day } });
 }
 
 /** Each Morning: a tease on its days, unless a story card is due today or tomorrow. */
@@ -70,7 +70,10 @@ export function rivalMorning(state: GameState): GameState {
   // A plan the days jumped over (a developer tool) is simply gone.
   const current = rivalPlan(state);
   let next = current && current.day < day ? withMove(state, { plan: undefined }) : state;
-  if (rivalPlan(next) || day < RIVAL_MOVE.fromDay || !slotsMatter(next) || !RIVAL_MOVE.weekdays.includes((day - 1) % 7)) return next;
+  if (rivalPlan(next) || day < RIVAL_MOVE.fromDay || !slotsMatter(next)) return next;
+  // A planned card on the way moves the tease a day or two later instead of dropping it (ADR-118).
+  const turn = [0, 1, 2].find((n) => RIVAL_MOVE.weekdays.includes((day - 1 - n + 7) % 7));
+  if (turn === undefined || (state.social.rivalMove?.teased ?? 0) >= day - turn) return next;
   const card = [day, day + 1].some((d) => scheduledFor(next, d).length > 0) || next.booked.some((b) => b.day <= day + 1);
   if (card) return next;
   next = rivalTease(next);

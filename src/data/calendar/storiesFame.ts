@@ -500,6 +500,7 @@ const MUSEUM: SeasonStory = {
       story: tx('You find your old phone at last. A stranger bought it secondhand years ago, and still uses it every day.', 'HP lamamu akhirnya ketemu. Seseorang membelinya bekas bertahun-tahun lalu, dan masih memakainya setiap hari.'),
       choices: [
         ch(tx('Buy it back', 'Beli kembali'), tx('The stranger asks for a much newer phone, and the museum gets the real one.', 'Orang itu minta diganti HP yang jauh lebih baru, dan museumnya mendapat HP yang asli.'), { pay: -0.6, followUp: 'museum-phone-3a' }),
+        ch(tx('Ask to borrow it', 'Minta dipinjami'), tx('He says yes, but you have to take all his messages to him for the rest of the day.', 'Dia setuju, tapi seharian kamu harus mengantarkan semua pesan yang masuk untuknya.'), { costSlots: 1, followUp: 'museum-phone-3a' }),
         ch(tx('Bring a fake one', 'Bawa yang palsu'), tx('You find a phone of the same color, and the museum puts it behind glass.', 'Kamu menemukan HP dengan warna yang sama, dan museumnya memajangnya di balik kaca.'), { change: heat(5, 'Legal'), followUp: 'museum-phone-3b' }),
       ],
     }),
