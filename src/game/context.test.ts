@@ -141,7 +141,8 @@ describe('no text assumes the player\'s gender', () => {
     // The first "he" or "she" is someone else in these cards: a person they are looking for, a {token}, or an outcome's stranger.
     const OTHER = ['lifeline', 'tiny-podcast', 'festival-lost-kid', 'taste-queue', 'street-interview-again', 'wrong-package', 'waiter-proposal'];
     for (const e of EVENTS) {
-      if (castOf(e).kind !== 'person' || OTHER.includes(e.id) || /\{rival|best friend/i.test(e.cast)) continue;
+      // A story card's person is drawn as themselves (ADR-119).
+      if (castOf(e).kind !== 'person' || e.with || OTHER.includes(e.id) || /\{rival|best friend/i.test(e.cast)) continue;
       const words = e.story.replace(/\{[^}]*\}/g, '');
       const he = /\b(he|him|his)\b/i.test(words), she = /\b(she|her)\b/i.test(words);
       if (he !== she) expect(extraFor(e.id, e.cast, 0, e.stage).look.body, e.id).toBe(he ? 'masculine' : 'feminine');

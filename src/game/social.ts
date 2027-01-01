@@ -10,11 +10,12 @@
 // Named follows never change the follower count.
 // ─────────────────────────────────────────────────────────────
 
-import { BFF_BOND_FLOOR, BOND_HISTORY, BOND_LEVELS, BOND_RANGE, type BondLevel } from '../config/socialConfig';
+import { BFF_BOND_FLOOR, BOND_HISTORY, BOND_LEVELS, BOND_RANGE, BOND_SET, type BondLevel } from '../config/socialConfig';
 import { bestFriendIdFor, findPerson, rivalIdFor, type Person } from '../data/people';
 import { PLAYER_PRONOUNS } from '../data/character';
 import { traitValue } from '../data/traits';
 import { YACHT_NAME } from '../data/story/tutorial';
+import { tx } from '../text/language';
 import type { Bond, GameState, Stance } from './types';
 
 /** The player's id in the follow list. */
@@ -47,6 +48,35 @@ export function addBond(state: GameState, id: string, delta: number, why?: strin
   const score = Math.max(floor, clamp(b.score + gain));
   const history = why ? [{ day: state.player.day, text: why, delta: Math.round((score - b.score) * 10) / 10 }, ...b.history].slice(0, BOND_HISTORY) : b.history;
   return { ...state, social: { ...state.social, bonds: { ...state.social.bonds, [id]: { ...b, score, history, lastContact: state.player.day } } } };
+}
+
+/** A line of shared history without a change of bond (ADR-119). */
+export function remember(state: GameState, id: string, text: string): GameState {
+  return setBondScore(state, id, bondScore(state, id), text);
+}
+
+export const minBond = (level: BondLevel): number => BOND_LEVELS.find((l) => l.name === level)!.min;
+
+/** Who a story or a card is about: their id. Undefined for the twins, or when there is no partner. */
+export function storyPerson(state: GameState, who: string | undefined): string | undefined {
+  if (who === 'rival') return rivalPerson(state).id;
+  if (who === 'bestFriend') return bestFriendPerson(state).id;
+  if (who === 'partner') return state.social.romance?.partner;
+  return who && findPerson(who)?.id;
+}
+
+/**
+ * How things stand with someone from now on (only Character Stories call this). The rival's is a flag, `rival:<stance>`,
+ * which outranks the feud's; it also moves the bond to where that stance begins.
+ */
+export function setStance(state: GameState, id: string, stance: Stance): GameState {
+  if (roleOf(state, id) !== 'rival') {
+    const b = bondOf(state, id);
+    return { ...state, social: { ...state.social, bonds: { ...state.social.bonds, [id]: { ...b, stance } } } };
+  }
+  // What was still to come of the old feud is off.
+  const next = { ...state, booked: state.booked.filter((b) => !b.id.startsWith('sasha-')), flags: [...state.flags.filter((f) => !f.startsWith('rival:')), `rival:${stance}`] };
+  return stance === 'nemesis' ? setBondScore(next, id, Math.min(bondScore(next, id), BOND_SET.nemesis)) : bondAtLeast(next, id, BOND_SET.ally);
 }
 
 /** Raise a bond to at least `min` (a collab makes a Friend; siding with the rival makes an ally). */
@@ -131,6 +161,9 @@ export function stanceOf(state: GameState, id: string): Stance | null {
   if (roleOf(state, id) === 'rival') {
     const score = bondScore(state, id);
     // The feud's flags keep the internal name "sasha" for either rival (saves and events use them).
+    // ADR-119: what a Character Story settled comes first.
+    const settled = (['ally', 'frenemy', 'nemesis'] as const).find((s) => state.flags.includes(`rival:${s}`));
+    if (settled) return settled;
     if (state.flags.includes('ally:sasha')) return state.flags.includes('feud:sasha') ? 'frenemy' : 'ally';
     if (state.flags.includes('feud:sasha')) return bondLevel(score) === 'Enemy' ? 'nemesis' : 'feud';
     return null;
@@ -143,7 +176,8 @@ export function stanceOf(state: GameState, id: string): Stance | null {
  * {rival.she} / {rival.She}, {rival.his} / {rival.His}, {rival.him}, {rival.hers}.
  * Event data writes these instead of "Sasha", so the same cards work for Simon.
  */
-export function castText(state: GameState, text: string): string {
+/** `partner`: whose name {partner} stands for, when it isn't the one of today. */
+export function castText(state: GameState, text: string, partner = state.social.romance?.partner): string {
   // M13: {yacht}, the name the internet gave the player, the same for everybody.
   if (text.includes('{yacht}')) text = text.replace(/\{yacht\}/g, YACHT_NAME);
   // The player's pronouns come from their body (lead, Dec 17): {player.she}, {player.her}, {player.hers}, capitalised too.
@@ -152,6 +186,13 @@ export function castText(state: GameState, text: string): string {
     const cap = (w: string) => w.charAt(0).toUpperCase() + w.slice(1);
     const pw: Record<string, string> = { 'player.handle': state.player.handle, 'player.she': p.she, 'player.She': cap(p.she), 'player.her': p.her, 'player.Her': cap(p.her), 'player.hers': p.hers, 'player.Hers': cap(p.hers) };
     text = text.replace(/\{(player\.[A-Za-z]+)\}/g, (all, key: string) => pw[key] ?? all);
+  }
+  // ADR-119: the partner, in their own story.
+  if (text.includes('{partner')) {
+    const p = findPerson(partner ?? '');
+    const he = p?.look.body === 'male';
+    const pw: Record<string, string> = { partner: p?.name ?? tx('your partner', 'pasanganmu'), 'partner.she': he ? 'he' : 'she', 'partner.She': he ? 'He' : 'She', 'partner.his': he ? 'his' : 'her', 'partner.His': he ? 'His' : 'Her', 'partner.him': he ? 'him' : 'her' };
+    text = text.replace(/\{(partner(?:\.[A-Za-z]+)?)\}/g, (all, key: string) => pw[key] ?? all);
   }
   if (!text.includes('{rival')) return text;
   const r = rivalPerson(state);

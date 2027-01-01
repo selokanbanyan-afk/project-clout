@@ -22,6 +22,7 @@ import { ODDS_LINES, ODDS_WORDS } from '../../data/socialLines';
 import { favourOf } from '../../game/favours';
 import { requestCollab } from '../../game/flaunt';
 import { askOfficial, breakUp, goPublic, hangoutDecline, officialOdds, romanceOf } from '../../game/hangouts';
+import { storiesWith } from '../../game/characterStories';
 import { requestFollowBack } from '../../game/network';
 import { personalityOf, standsOut } from '../../game/personality';
 import { LEANS } from '../../data/personalities';
@@ -186,8 +187,13 @@ function Bond({ id }: { id: string }) {
         </section>
       )}
       <section className="fz-block"><h3>{tx('Right now', 'Saat ini')}</h3><p className="fz-quote">{r.rightNow}</p></section>
+      {storiesWith(state, id).map((s) => (
+        <section key={s.id} className="fz-block"><h3>{s.title}</h3>
+          <ul className="fz-facts"><li><span>{s.line}</span><b>{s.done}/{s.parts}</b></li></ul>
+        </section>
+      ))}
       <section className="fz-block"><h3>{tx('Shared history', 'Riwayat kalian')}</h3>
-        {r.history.length ? <ul className="fz-facts">{r.history.map((h, i) => <li key={i}><span>{tx('Day', 'Hari')} {h.day} · {h.text}</span><b className={h.delta >= 0 ? 'is-up' : 'is-down'}>{h.delta >= 0 ? '+' : '−'}{Math.abs(h.delta)}</b></li>)}</ul> : <p>{tx('Nothing yet. Collabs, hangouts and replies count the most.', 'Belum ada. Collab, nongkrong, dan balasan paling berpengaruh.')}</p>}
+        {r.history.length ? <ul className="fz-facts">{r.history.map((h, i) => <li key={i}><span>{tx('Day', 'Hari')} {h.day} · {h.text}</span>{h.delta !== 0 && <b className={h.delta >= 0 ? 'is-up' : 'is-down'}>{h.delta >= 0 ? '+' : '−'}{Math.abs(h.delta)}</b>}</li>)}</ul> : <p>{tx('Nothing yet. Collabs, hangouts and replies count the most.', 'Belum ada. Collab, nongkrong, dan balasan paling berpengaruh.')}</p>}
       </section>
     </div>
   );

@@ -31,11 +31,13 @@ import { FLAUNTIES_EVENTS } from './flaunties';
 import { LUCKY_EVENTS } from './luckyEvents';
 import { CALENDAR_EVENTS } from './calendar';
 import { TIER_LIFE } from './tierLife';
+import { CHARACTER_EVENTS } from './characters';
 
-export type EventCategory = 'scheduled' | 'stat' | 'chance';
+/** 'story': a card of a Character Story (data/characters/, ADR-119). */
+export type EventCategory = 'scheduled' | 'story' | 'stat' | 'chance';
 
-export const EVENT_PRIORITY: Record<EventCategory, number> = { scheduled: 1, stat: 2, chance: 3 };
-export const EVENT_CATEGORY_LABEL: Record<EventCategory, string> = { scheduled: tx('On the calendar', 'Ada di kalender'), stat: tx('Because of you', 'Gara-gara kamu'), chance: tx('Out of the blue', 'Tiba-tiba') };
+export const EVENT_PRIORITY: Record<EventCategory, number> = { scheduled: 1, story: 2, stat: 3, chance: 4 };
+export const EVENT_CATEGORY_LABEL: Record<EventCategory, string> = { scheduled: tx('On the calendar', 'Ada di kalender'), stat: tx('Because of you', 'Gara-gara kamu'), story: tx('Someone you know', 'Orang yang kamu kenal'), chance: tx('Out of the blue', 'Tiba-tiba') };
 
 /** Fans and haters as sizes: 1 small, 2 medium, 3 large; negative is a loss (▼). */
 export type OutcomeSize = { fans?: number; haters?: number };
@@ -57,6 +59,10 @@ export type Outcome = {
   /** The likes on the player's latest posts are multiplied by this (ADR-104). */
   likesBoost?: number;
   flag?: string;
+  /** Bond with the person the card is about (`with`), ADR-119. */
+  bond?: number;
+  /** The rival's cards: how things stand between you from now on. */
+  stance?: 'ally' | 'frenemy' | 'nemesis';
   followUp?: string;
   followUpDays?: number;
   opensSpecial?: string;
@@ -96,6 +102,8 @@ export type GameEvent = {
   story: string;
   /** Who appears in the cast art; also used for cast spacing. */
   cast: string;
+  /** Who the card is about: a person's id, 'bestFriend', 'rival', 'partner' or 'twins' (both cats). They are in the picture. */
+  with?: string;
   /** The player's face on the card. */
   expression: string;
   /** Why it is here: the past choice that brought it back, shown on the card (data/callbacks.ts). */
@@ -288,7 +296,7 @@ const CORE_EVENTS: GameEvent[] = [
   },
 ];
 
-export const EVENTS: GameEvent[] = [...CORE_EVENTS, ...EVENT_LIBRARY, ...JOB_EVENTS, ...CONTENT_EVENTS, ...CALLBACK_EVENTS, ...FLAUNTIES_EVENTS, ...LUCKY_EVENTS, ...CALENDAR_EVENTS, ...TIER_LIFE];
+export const EVENTS: GameEvent[] = [...CORE_EVENTS, ...EVENT_LIBRARY, ...JOB_EVENTS, ...CONTENT_EVENTS, ...CALLBACK_EVENTS, ...FLAUNTIES_EVENTS, ...LUCKY_EVENTS, ...CALENDAR_EVENTS, ...TIER_LIFE, ...CHARACTER_EVENTS];
 
 export function findEvent(id: string): GameEvent | undefined {
   return EVENTS.find((e) => e.id === id);

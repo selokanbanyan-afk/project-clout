@@ -23,6 +23,7 @@ import { term } from '../../text/terms';
 import { itemName, skinName } from '../../text/items';
 import { useEffect, useState } from 'react';
 import { useGameState } from '../../app/useGameState';
+import { storiesWith } from '../../game/characterStories';
 import { useUiSettings } from '../../app/uiSettings';
 import { PetPic } from '../../character/PetPic';
 import { Icon } from '../../components/Icon';
@@ -256,6 +257,8 @@ export function VanStore({ onBack }: { onBack: () => void }) {
               <div style={{ fontSize: 13, lineHeight: 1.35 }}>{tx('1 pet in 50 is shiny. For Legendary pets, 1 in 100.', '1 dari 50 peliharaan itu shiny. Yang Legendary, 1 dari 100.')}</div>
             </div>
           </div>
+          {/* ADR-119: the twins' own story, once it has started. */}
+          {storiesWith(state, '').map((s) => <p key={s.id} className="cs-sm" style={{ margin: 0 }}><b>{s.title} {s.done}/{s.parts}</b> · {s.line}</p>)}
           <div className="cs-grid cs-vfind">
             {VAN_POOL.groups.map((g) => {
               const l = VAN_POOL.items.filter((i) => i.group === g.id);

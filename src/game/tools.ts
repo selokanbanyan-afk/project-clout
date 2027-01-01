@@ -8,6 +8,9 @@ import { findCreator } from '../data/creators';
 import { PERSON_FAVOUR } from '../data/favours';
 import { isActive } from './feed';
 import { rivalTease } from './rivalMove';
+import { findStory } from '../data/characters';
+import { forceStory } from './characterStories';
+import { setStance, storyPerson } from './social';
 import { FOLLOWER_TIERS, type ReputationBand } from '../config/gameConfig';
 import { findEvent } from '../data/events';
 import { HOMES } from '../data/homes';
@@ -87,6 +90,22 @@ export function befriendAll(): void {
 /** ADR-089: the rival teases a plan for tomorrow, now. */
 export function teaseRival(): void {
   updateState((state) => ({ ...rivalTease({ ...state, social: { ...state.social, rivalMove: { ...state.social.rivalMove, plan: undefined } } }), toast: 'The rival has a plan. See the Today column.' }));
+}
+
+/** ADR-119: the next part of a Character Story, now. With nobody to be the partner, June is. */
+export function playStory(id: string): void {
+  updateState((state) => {
+    const story = findStory(id);
+    if (!story) return state;
+    let next = state;
+    if (story.who === 'partner' && !storyPerson(next, 'partner')) next = { ...next, social: { ...next.social, romance: { sparks: {}, friendsUntil: {}, dates: {}, ...next.social.romance, partner: 'june', since: next.player.day } } };
+    const stance = story.needs?.stance;
+    const who = storyPerson(next, story.who);
+    if (who && stance && stance !== 'open') next = setStance(next, who, stance);
+    const played = forceStory(next, story);
+    const p = played.social.stories?.[id];
+    return { ...played, toast: p?.end ? `${id}: ending "${p.end}"` : `${id}: part ${p?.part} of ${story.parts.length}${p?.last === 'card' ? '' : ', in the Inbox'}` };
+  });
 }
 
 /** ADR-089: no running series and no wait, so one can start now. */

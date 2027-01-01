@@ -135,7 +135,7 @@ export type SceneTime = 0 | 1 | 2 | 3;
 
 /** What a SceneView shows. `light` is the engine's time of day, the day slot's. */
 export type PlaceSpec =
-  | { kind: 'home'; home: number; light: SceneTime; furniture: Record<string, { v: string; m?: number; n?: number; t?: string }>; /** Species, or (v0.8, save v16) a pet in its skin and accessories. */ pets?: (string | ScenePet)[]; view?: string; look?: HomeLook }
+  | { kind: 'home'; /** ADR-119: `pets` are visitors (the twins): they stay beside the player, in any home, also one with no place for pets. */ visitors?: boolean; home: number; light: SceneTime; furniture: Record<string, { v: string; m?: number; n?: number; t?: string }>; /** Species, or (v0.8, save v16) a pet in its skin and accessories. */ pets?: (string | ScenePet)[]; view?: string; look?: HomeLook }
   | { kind: 'location'; id: string; light: SceneTime; crowd: boolean; /** The player's camera piece (data/sceneMap EQUIPMENT_PIECES), hung in the screen's corner while they shoot here. */ camera?: string };
 
 /** A pet as the rig draws it: its skin (coat), a shiny, up to two accessories. */
@@ -284,6 +284,9 @@ export async function loadHome(api: SceneApi, spec: Extract<PlaceSpec, { kind: '
 }
 
 /** Builds a home's pieces in the engine's current room (call right after RE.use) and sets them. */
+/** Where visiting cats sit: px beside the player, and how far back. */
+const VISITORS = { beside: [-46, 44], depth: 40 };
+
 export function buildHome(api: SceneApi, spec: Extract<PlaceSpec, { kind: 'home' }>, previous: Live | null, dropped: Set<string>): { live: any[]; pets: PetWalker[]; deco: Record<string, unknown>; tint: [number, number, number]; camera: any } {
   const { RE, PIECES } = api;
   const slots = homeSlots(api, spec.home);
@@ -324,7 +327,8 @@ export function buildHome(api: SceneApi, spec: Extract<PlaceSpec, { kind: 'home'
   });
   RE.set(live, deco, PIECES.SKIN?.[spec.home]);
   // Pets: one per pet slot, in order (mirrored with the room).
-  const petSlots = slots.filter((s) => s.kind === 'pet').map((s) => PIECES.place(spec.home, s, lay));
+  const beside = (k: number) => { const x = PIECES.HOMES[spec.home][2], at = (look.layout ? RE.width - 2 * RE.OX - x : x) + VISITORS.beside[k % 2]; return { id: `visitor-${k}`, x: at, d: VISITORS.depth, roam: [at - 6, at + 6] }; };
+  const petSlots = spec.visitors ? (spec.pets ?? []).map((_, k) => beside(k)) : slots.filter((s) => s.kind === 'pet').map((s) => PIECES.place(spec.home, s, lay));
   const keep = previous?.homeIndex === spec.home ? previous.pets ?? [] : [];
   const pets: PetWalker[] = (spec.pets ?? []).slice(0, petSlots.length).map(asPet).filter((p) => (CT as any).pets?.[p.species]).map((look, k) => {
     const sl = petSlots[k];

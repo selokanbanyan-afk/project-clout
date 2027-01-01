@@ -17,6 +17,7 @@ import { REQUEST_RULES } from '../data/goals';
 import { newId } from './helpers';
 import { voice } from './personality';
 import { addBond, ME, setFollow } from './social';
+import { storyText } from '../data/characters';
 import { answerSpark, bookInvite } from './hangouts';
 import { updateState } from './store';
 import type { GameState, InboxMessage, MessageKind } from './types';
@@ -54,16 +55,19 @@ export function unreadThreads(state: GameState): number {
 export function repliesFor(state: GameState, m: InboxMessage): ReplyDef[] {
   if (m.picked) return [];
   const newest = (state.social.inbox ?? []).find((x) => x.from === m.from);
-  // A waiting request can always be answered, whatever they wrote after it (ADR-104).
-  if (newest?.id !== m.id && m.kind !== 'request') return [];
+  // A waiting request can always be answered, whatever they wrote after it (ADR-104); so can an invite and a story's message (ADR-119).
+  if (newest?.id !== m.id && !['request', 'invite', 'story'].includes(m.kind)) return [];
   // A request that has gone (done, expired) needs no answer.
   if (m.kind === 'request' && state.progress.request?.id !== m.ref) return [];
   // An invite for a day that has passed needs no answer.
   if ((m.kind === 'invite' || m.kind === 'tutorialInvite') && Number(m.ref?.split('@')[1] ?? 0) < state.player.day) return [];
-  return TOPIC_REPLIES[topicOf(m)] ?? REPLIES[m.kind];
+  return storyReplies(m) ?? TOPIC_REPLIES[topicOf(m)] ?? REPLIES[m.kind];
 }
 
 /** What a message from the Best Friend is about (ADR-112). Older saves don't say, so those are known by their words. */
+/** A Character Story's message brings its own replies. */
+const storyReplies = (m: InboxMessage): ReplyDef[] | undefined => (m.kind === 'story' ? storyText(m.ref ?? '')?.replies : undefined);
+
 function topicOf(m: InboxMessage): string {
   if (m.kind === 'bffCheckIn') return m.ref ?? Object.keys(BFF_CHECK_IN).find((k) => BFF_CHECK_IN[k].includes(m.text)) ?? (/\?\?/.test(m.text) ? 'tier' : '');
   if (m.kind === 'bffStory') return m.ref ?? BFF_STORY.flatMap((b) => ('topic' in b && b.text === m.text ? [b.topic] : []))[0] ?? '';
@@ -72,7 +76,7 @@ function topicOf(m: InboxMessage): string {
 
 /** The reply the player picked, also one from before a message had its own replies. */
 export function pickedReply(m: InboxMessage): ReplyDef | undefined {
-  return [...(TOPIC_REPLIES[topicOf(m)] ?? []), ...(REPLIES[m.kind] ?? [])].find((r) => r.id === m.picked);
+  return [...(storyReplies(m) ?? []), ...(TOPIC_REPLIES[topicOf(m)] ?? []), ...(REPLIES[m.kind] ?? [])].find((r) => r.id === m.picked);
 }
 
 /** Where someone answers in their own voice (ADR-090); the other kinds have answers that fit only them. */
@@ -102,6 +106,7 @@ export function replyToMessage(messageId: string, replyId: string): void {
     const answer = pickLine(answersFor(m, reply), `${m.id}:${reply.id}`);
     let next: GameState = { ...state, social: { ...state.social, inbox: (state.social.inbox ?? []).map((x) => (x.id === m.id ? { ...x, picked: reply.id, answer, read: true } : x)) } };
     if (reply.bond) next = addBond(next, m.from, reply.bond, fill(HISTORY_LINES.said, { reply: reply.label }));
+    if (reply.flag && !next.flags.includes(reply.flag)) next = { ...next, flags: [...next.flags, reply.flag] };
     if (reply.refollow) next = setFollow(next, ME, m.from, true);
     // S4: an invite accepted is booked; a spark answered starts dating talk or stays friends.
     if (reply.book && m.ref) {

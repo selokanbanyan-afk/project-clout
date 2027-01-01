@@ -7,7 +7,7 @@ import { tx } from '../text/language';
 import { traitValue } from '../data/traits';
 import { COLLAB, RIVAL_FAN_EVENT_CHANCE } from '../config/flauntConfig';
 import { BOND_SET, LIKE_BOND } from '../config/socialConfig';
-import { addBond, bondScore, isMutual, rivalPerson, roleOf } from './social';
+import { addBond, bondScore, isMutual, rivalPerson, roleOf, stanceOf } from './social';
 import { lean, voice } from './personality';
 import { COLLAB_NO, COLLAB_YES } from '../data/inboxLines';
 import { sendMessage } from './inbox';
@@ -35,7 +35,7 @@ export function toggleLike(postId: string): void {
       // During a feud, liking the rival calms things a little (Heat −2 Outrage, once a day, SD 2.8).
       // (M11: the player's own rival, Sasha or Simon; the feud's flags keep the name "sasha".)
       const isRival = roleOf(state, creator.id) === 'rival';
-      if (isRival && state.flags.includes('feud:sasha')) next = { ...next, player: applyChange(next.player, { heat: -2, trouble: 'Outrage' }), toast: tx(`You liked ${rivalPerson(state).name}'s post during your feud. They're a little less angry now.`, `Kamu menyukai post ${rivalPerson(state).name}. Perseteruan kalian sedikit mereda.`) };
+      if (isRival && ['feud', 'nemesis'].includes(stanceOf(state, creator.id) ?? '')) next = { ...next, player: applyChange(next.player, { heat: -2, trouble: 'Outrage' }), toast: tx(`You liked ${rivalPerson(state).name}'s post during your feud. They're a little less angry now.`, `Kamu menyukai post ${rivalPerson(state).name}. Perseteruan kalian sedikit mereda.`) };
       // Outside a feud it can start a comic event, once (SD 2.8).
       else if (isRival && !state.flags.includes('sasha-fan') && Math.random() < RIVAL_FAN_EVENT_CHANCE) next = { ...queueEvent(next, 'sasha-fan'), flags: [...next.flags, 'sasha-fan'] };
     }

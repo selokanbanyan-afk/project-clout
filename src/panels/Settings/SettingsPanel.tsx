@@ -12,7 +12,8 @@ import { Chip } from '../../components/Bits';
 import { Button } from '../../components/Button';
 import { REPUTATION_BANDS } from '../../config/gameConfig';
 import { EVENTS } from '../../data/events';
-import { addMoney, jumpToDay, setHeat, setReputation, sparkWithJune, befriendAll, freshSeries, teaseRival, triggerEvent, triggerNextTier } from '../../game/tools';
+import { CHARACTER_STORIES_LIST } from '../../data/characters';
+import { addMoney, jumpToDay, setHeat, setReputation, sparkWithJune, befriendAll, freshSeries, teaseRival, playStory, triggerEvent, triggerNextTier } from '../../game/tools';
 import { openAllParts } from '../../game/commands';
 import { DEV_TOOLS } from '../../app/devTools';
 import { useGameState } from '../../app/useGameState';
@@ -71,6 +72,14 @@ export function SettingsPanel({ onOpen }: PanelProps) {
           <select className="text-input" defaultValue="" onChange={(e) => { if (e.target.value) { triggerEvent(e.target.value); close(); } }}>
             <option value="" disabled>Pick an event…</option>
             {EVENTS.map((ev) => <option key={ev.id} value={ev.id}>{ev.title} ({ev.category})</option>)}
+          </select>
+        </div>
+
+        <div className="stack" style={{ gap: 'var(--space-1)' }}>
+          <span className="small muted">Character Stories: play the next part now (pick it again for the one after)</span>
+          <select className="text-input" value="" onChange={(e) => { if (e.target.value) { playStory(e.target.value); close(); } }}>
+            <option value="" disabled>Pick a story…</option>
+            {CHARACTER_STORIES_LIST.map((s) => <option key={s.id} value={s.id}>{s.title} ({s.id}, {state.social.stories?.[s.id]?.part ?? 0}/{s.parts.length})</option>)}
           </select>
         </div>
 

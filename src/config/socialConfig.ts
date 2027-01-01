@@ -33,6 +33,8 @@ export const BOND_SET = {
   collab: 15,
   /** Siding with the rival in the feud makes them at least a Friend. */
   ally: 15,
+  /** ADR-119: a rival who became a nemesis is an Enemy, at least this far down. */
+  nemesis: -30,
 };
 
 /** How many lines of shared history a bond keeps (newest first). */

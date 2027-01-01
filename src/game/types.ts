@@ -186,7 +186,9 @@ export type MessageKind =
   // M13: Brian's tutorial runs (copied so they can be reread) and his day-2 invite.
   | 'tutorial' | 'tutorialInvite'
   // v0.9 (ADR-086): what they said when they did you a favour.
-  | 'favour';
+  | 'favour'
+  // v0.9 (ADR-119): a part of a Character Story; `ref` is the part's id.
+  | 'story';
 
 /** M11 S3: one message in the Inbox. A thread is every message from one person. */
 export type InboxMessage = {
@@ -246,6 +248,24 @@ export type Social = {
   romance?: Romance;
   /** S4: the Best Friend's story beat (0–5) and the check-ins already sent. */
   bff?: { beat: number; beatDay: number; said: string[] };
+  /** v0.9 (ADR-119): Character Stories that have started, by story id. */
+  stories?: Record<string, StoryProgress>;
+};
+
+/** v0.9 (ADR-119): how far a Character Story is (game/characterStories.ts). */
+export type StoryProgress = {
+  /** Parts already played. */
+  part: number;
+  /** The day of the latest one, and of the first. */
+  day: number;
+  since: number;
+  /** What came on `day`. */
+  last?: 'message' | 'invite' | 'card' | 'end';
+  who?: string;
+  /** The day you fell out, while it isn't mended. */
+  out?: number;
+  /** The ending's id, once it is over. */
+  end?: string;
 };
 
 /** v0.9 (ADR-089): what the rival announced, and what the player did about it (game/rivalMove.ts). */
@@ -491,7 +511,7 @@ export type FlowState =
   | { phase: 'tally'; tally: DayTally };
 
 /** How a picked choice turned out: the rolled version and what actually changed (Milestone 4). */
-export type EventResult = { variant: 'good' | 'bad' | 'unique'; outcome: string; change: StatChange; followUp?: string; feedPost?: boolean; opensSpecial?: string };
+export type EventResult = { variant: 'good' | 'bad' | 'unique'; outcome: string; change: StatChange; followUp?: string; feedPost?: boolean; opensSpecial?: string; /** ADR-119: whose bond with the player it moved, and which way. */ bond?: { who: string; up: boolean } };
 
 /** What the event engine remembers (SD 9.9): when each event and cast last appeared, armed lines, fresh action tags. */
 export type EventMemory = {
@@ -506,7 +526,7 @@ export type EventMemory = {
 
 export type BookedEvent = { id: string; day: number };
 
-export type QueuedEvent = { id: string; category: 'scheduled' | 'stat' | 'chance' };
+export type QueuedEvent = { id: string; category: 'scheduled' | 'story' | 'stat' | 'chance' };
 
 /** Today's trend. `tag` is '' on quiet days between trends (TREND_TIMING, Dec 16); `last` remembers the previous trend so the next differs. */
 /** `next`: the coming trend, once a friend has tipped it off (ADR-086). */

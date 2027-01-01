@@ -38,6 +38,7 @@ import { term, termHere } from '../text/terms';
 import { answersFor, pickLine, pickedReply } from './inbox';
 import { captioned, spoken, voice } from './personality';
 import { bestFriendPerson, castText } from './social';
+import { storyText } from '../data/characters';
 import { stepLines } from './tutorial';
 import type { GameState, InboxMessage } from './types';
 
@@ -99,18 +100,18 @@ function translate(state: GameState, text: string): string | undefined {
   const { plain: byPlain, patterns } = lookups();
   const direct = otherTexts().get(text) ?? byPlain.get(plain(text)) ?? termHere(text);
   if (direct !== undefined) return castText(state, direct);
+  // "Hung out: the park" and "Evening: Prime time" are two texts.
+  const at = text.indexOf(': ');
+  if (at > 0) {
+    const [a, b] = [translate(state, text.slice(0, at)), translate(state, text.slice(at + 2))];
+    if (a !== undefined || b !== undefined) return `${a ?? text.slice(0, at)}: ${b ?? text.slice(at + 2)}`;
+  }
   for (const { find, keys, shown } of patterns) {
     const found = find.exec(plain(text));
     if (!found) continue;
     // plain() keeps every length but the pronouns', so names are read from the text itself where they still fit.
     const values = Object.fromEntries(keys.map((key, i) => [key, named(state, text, found[i + 1])]));
     return castText(state, shown.replace(/\{[\w.]+\}/g, (key) => (key.toLowerCase().startsWith('{rival') ? key : values[key.toLowerCase()] ?? key)));
-  }
-  // "Hung out: the park" and "Evening: Prime time" are two texts.
-  const at = text.indexOf(': ');
-  if (at > 0) {
-    const [a, b] = [translate(state, text.slice(0, at)), translate(state, text.slice(at + 2))];
-    if (a !== undefined || b !== undefined) return `${a ?? text.slice(0, at)}: ${b ?? text.slice(at + 2)}`;
   }
   return undefined;
 }
@@ -207,6 +208,7 @@ function linesFor(state: GameState, m: InboxMessage, older: number): string[] {
       const [key, tier] = (bff?.said[bff.said.length - 1 - older] ?? '').split(':');
       return (BFF_CHECK_IN[key] ?? BFF_CHECK_IN.fall).map((l) => l.replace('{tier}', term(tier ?? '')));
     }
+    case 'story': return [storyText(m.ref ?? '')?.text ?? ''].filter(Boolean).map((l) => castText(state, l));
     case 'bffStory': {
       const told = BFF_STORY.slice(0, bff?.beat ?? BFF_STORY.length).filter((b) => b.kind === 'message');
       return [(told[told.length - 1 - older] ?? BFF_STORY[0]).text];

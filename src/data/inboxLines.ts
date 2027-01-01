@@ -42,6 +42,8 @@ export type ReplyDef = {
   bond: number;
   /** Their answer (one is picked). */
   answers: string[];
+  /** A choice to remember (Character Stories, ADR-119). */
+  flag?: string;
   /** Follow them again (a misclick). */
   refollow?: boolean;
   /** v0.9 (ADR-104): this answer takes the request on: it becomes a quest. */
@@ -58,6 +60,8 @@ export type ReplyDef = {
 export const REPLIES: Record<MessageKind, ReplyDef[]> = {
   // A favour (ADR-086) needs no answer.
   favour: [],
+  // A Character Story's replies come with its message (data/characters/).
+  story: [],
   collabYes: [
     { id: 'go', label: tx('Soon! I\'ll message you', 'Secepatnya! Nanti aku kabari'), bond: 1, answers: [tx('see you there!!', 'sampe ketemu di sana!!')] },
     { id: 'ok', label: tx('I\'ll let you know', 'Nanti aku kabari'), bond: 0, answers: ['👍'] },

@@ -18,6 +18,7 @@ import { Button } from '../../components/Button';
 import { ChangeList } from '../../components/ChangeList';
 import { Icon } from '../../components/Icon';
 import { EVENT_CATEGORY_LABEL, findEvent, type EventChoice } from '../../data/events';
+import { findPerson } from '../../data/people';
 import { chooseEventOption, closeNotice, continueAfterEvent, isNotice } from '../../game/commands';
 import { choiceAvailable, choiceCost, getTier, slotsAllow } from '../../game/selectors';
 import type { EventResult } from '../../game/types';
@@ -90,6 +91,7 @@ export function EventCard({ eventId, chosen, result, onOpen }: Props) {
             {picked.rolled && result && <Chip tone={result.variant === 'bad' ? 'warn' : 'dark'}>? {VARIANT_LABEL[result.variant]}</Chip>}
             <p className="event__outcome">{result?.outcome ?? t(picked.outcome)}</p>
             <ChangeList change={result?.change ?? picked.change} hero />
+            {result?.bond && <span className="row small" style={{ gap: 'var(--space-1)' }}><Icon name="duo" size={16} /> {result.bond.up ? tx(`You and ${findPerson(result.bond.who)?.name} are closer now`, `Kamu dan ${findPerson(result.bond.who)?.name} jadi lebih dekat`) : tx(`You and ${findPerson(result.bond.who)?.name} are less close now`, `Kamu dan ${findPerson(result.bond.who)?.name} jadi kurang dekat`)}</span>}
             {picked.clearDebt && <p className="small">{tx('Your debt is gone. You’re back at $0.', 'Utangmu lunas. Saldomu kembali ke $0.')}</p>}
             {(result?.followUp || result?.feedPost) && (
               <span className="row small muted" style={{ gap: 'var(--space-3)' }}>

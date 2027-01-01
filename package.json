@@ -13,7 +13,8 @@
     "simulate:events": "tsx scripts/simulateEvents.ts",
     "simulate:economy": "tsx scripts/simulateEconomy.ts",
     "simulate:start": "tsx scripts/simulateStart.ts",
-    "simulate:styles": "tsx scripts/simulateStyles.ts"
+    "simulate:styles": "tsx scripts/simulateStyles.ts",
+    "simulate:stories": "tsx scripts/simulateStories.ts"
   },
   "dependencies": {
     "react": "^19.3.1",

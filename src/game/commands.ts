@@ -53,7 +53,8 @@ import { defaultRng, seededRng } from './rng';
 import { storyGap } from './calendarDays';
 import { openEverything, openParts, trendFrom } from './features';
 import { addToFeed, applyChange, makeComments, newId, queueEvent, sortQueue, sumChanges } from './helpers';
-import { bondAtLeast, castText, rivalPerson } from './social';
+import { addBond, bondAtLeast, castText, rivalPerson, setStance, storyPerson } from './social';
+import { morningStories } from './characterStories';
 import { jobTitle } from '../data/jobGrades';
 import { bandShiftNetwork, morningNetwork } from './network';
 import { beginTutorial, tutorialSignal as applyTutorialSignal } from './tutorial';
@@ -643,6 +644,10 @@ export function applyEventChoice(state: GameState, index: number, rng = defaultR
   }
   // Siding with the rival makes them a Friend (M11: the player's own rival, Sasha or Simon).
   if (outcome.flag === 'ally:sasha') next = bondAtLeast(next, rivalPerson(next).id, BOND_SET.ally, tx('You and your rival made peace', 'Kamu dan rivalmu berdamai'));
+  // ADR-119: a Character Story's card changes the bond with its person, and how things stand with the rival.
+  const about = storyPerson(next, event.with);
+  if (about && outcome.stance) next = setStance(next, about, outcome.stance);
+  if (about && outcome.bond) next = addBond(next, about, outcome.bond, castText(next, `${event.title}: ${choice.label}`));
   if (choice.fanLossShare) next = { ...next, player: { ...next.player, fans: Math.round(next.player.fans * (1 - choice.fanLossShare)) } };
   if (outcome.feedPost) {
     // Outcome posts follow the same rules as any post and carry the choice's mood (SD 2.11).
@@ -657,7 +662,7 @@ export function applyEventChoice(state: GameState, index: number, rng = defaultR
   // The tally shows what the day's events cost or paid.
   next = { ...next, day: { ...next.day, eventMoney: (next.day.eventMoney ?? 0) + next.player.money - state.player.money } };
   next = bookCallbacks(next);
-  const result: EventResult = { variant, outcome: castText(next, outcome.outcome), change, followUp: outcome.followUp ?? callbackFor(outcome.flag)?.event, feedPost: Boolean(outcome.feedPost), opensSpecial: outcome.opensSpecial };
+  const result: EventResult = { variant, outcome: castText(next, outcome.outcome), change, followUp: outcome.followUp ?? callbackFor(outcome.flag)?.event, feedPost: Boolean(outcome.feedPost), opensSpecial: outcome.opensSpecial, ...(about && outcome.bond ? { bond: { who: about, up: outcome.bond > 0 } } : {}) };
   return { ...next, flow: { phase: 'event', eventId: event.id, chosen: index, result } };
 }
 
@@ -1084,6 +1089,8 @@ export function morningOf(state: GameState, day: number): GameState {
   for (const id of scheduledFor(next, day)) next = queueEvent(next, id);
   // Past choices that will come back (data/callbacks.ts); also picks up choices made in older saves.
   next = bookCallbacks(next);
+  // ADR-119: Character Stories, once the day's planned cards are known.
+  next = morningStories(next);
   if (next.pendingCelebration) return { ...next, flow: { phase: 'celebration', tier: next.pendingCelebration }, pendingCelebration: null };
   if (next.pendingMilestone !== null) return { ...next, flow: { phase: 'milestone', index: next.pendingMilestone }, pendingMilestone: null };
   return next.eventQueue.length > 0 ? nextEventOrTurn(next) : next;

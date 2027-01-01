@@ -16,17 +16,21 @@ import type { GameEvent } from '../../data/events';
 import { EVENT_SPACING, EVENT_STAGING, EVENT_ZOOM, JOB_SCENE, castOf, choiceBeats, extraFor, openingBeats, type CastKind } from '../../data/eventStaging';
 import { stageAt, type StageBeat } from '../../data/hangoutStaging';
 import { findHome } from '../../data/homes';
-import { PEOPLE, personCharacter } from '../../data/people';
+import { PEOPLE, findPerson, personCharacter } from '../../data/people';
 import { locationScene } from '../../data/sceneMap';
 import { jobGrade } from '../../data/jobGrades';
 import { getTier } from '../../game/selectors';
-import { bestFriendPerson, rivalPerson } from '../../game/social';
+import { bestFriendPerson, rivalPerson, storyPerson } from '../../game/social';
 import type { GameState } from '../../game/types';
 import { SceneView, type ActorSpec } from '../../world/SceneView';
 import { useSceneApi, type PlaceSpec, type SceneTime } from '../../world/scene';
 import { englishOf } from '../../text/language';
 import { homePlace } from '../../world/StudioScene';
+import { TWINS } from '../../data/van';
 import './EventScene.css';
+
+/** Yin and Yang, drawn as the cats they are (ADR-119). */
+const TWIN_CATS = [{ species: 'cat', coat: TWINS.yin.coat }, { species: 'cat', coat: TWINS.yang.coat }];
 
 type Beat = StageBeat & { leave?: boolean };
 type Props = { event: GameEvent; chosen: number | null; variant?: 'good' | 'bad' | 'unique'; label: string };
@@ -35,6 +39,7 @@ type Props = { event: GameEvent; chosen: number | null; variant?: 'good' | 'bad'
 function placeOf(state: GameState, event: GameEvent, kind: CastKind): string {
   const own = (EVENT_STAGING[event.id] ?? event.stage)?.place;
   if (own) return own;
+  if (event.with === 'twins') return 'home';
   if (event.job) { const at = jobGrade(event.job, getTier(state.player))?.scene ?? JOB_SCENE[event.job]; if (at) return at; }
   if (kind === 'online') return 'home';
   const mine = state.flaunt.feed.filter((p) => p.author === 'player' && p.shot);
@@ -46,10 +51,13 @@ function placeOf(state: GameState, event: GameEvent, kind: CastKind): string {
 /** The people in the card: known people as themselves, anyone else a plain look of their own. */
 function castCharacters(state: GameState, event: GameEvent, count: number): RigCharacter[] {
   const out: RigCharacter[] = [];
-  const known = /\{rival/i.test(event.cast) ? rivalPerson(state)
+  const about = storyPerson(state, event.with);
+  const known = about ? findPerson(about) : /\{rival/i.test(event.cast) ? rivalPerson(state)
     : /best friend/i.test(englishOf(event.cast)) ? bestFriendPerson(state)
     : PEOPLE.find((p) => p.account?.handle && event.cast.includes(p.account.handle));
   if (known) out.push(personCharacter(known) as RigCharacter);
+  // The partner's second person is Brian (ADR-119).
+  if (event.with === 'partner' && count > 1) out.push(personCharacter(bestFriendPerson(state)) as RigCharacter);
   for (let i = out.length; i < count; i++) {
     const extra = extraFor(event.id, event.cast, i, event.stage);
     out.push(rigCharacter(extra.look, extra.wear) as RigCharacter);
@@ -66,7 +74,7 @@ export function EventScene({ event, chosen, variant, label }: Props) {
   const slot = Math.min(3, Math.max(0, state.day.slotIndex - (event.job || event.content ? 1 : 0))) as SceneTime;
   const homeId = state.owned.homeId;
   const place: PlaceSpec = useMemo(() => where === 'home'
-    ? homePlace(api, state, findHome(homeId), slot)
+    ? (event.with === 'twins' ? { ...homePlace(api, state, findHome(homeId), slot), pets: TWIN_CATS, visitors: true } as PlaceSpec : homePlace(api, state, findHome(homeId), slot))
     : { kind: 'location', id: where, light: slot, crowd: kind !== 'person' },
   // eslint-disable-next-line react-hooks/exhaustive-deps
   [api, where, slot, homeId, kind]);

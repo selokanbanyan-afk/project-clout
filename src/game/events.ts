@@ -388,6 +388,8 @@ export function flagsAllow(state: GameState, e: GameEvent): boolean {
   return true;
 }
 
+const rivalSettled = (state: GameState) => state.flags.some((f) => f.startsWith('rival:'));
+
 /** Can this chance event play now? Tier, reputation, Heat, niche, flags, repeat rule and cast spacing. */
 export function eligible(state: GameState, e: GameEvent): boolean {
   const p = state.player;
@@ -398,6 +400,8 @@ export function eligible(state: GameState, e: GameEvent): boolean {
   if (e.bands && !bandMeets(p.reputationBand, e.bands)) return false;
   if (e.heatBands && !e.heatBands.includes(getHeatBand(p))) return false;
   if (e.niche && e.niche !== p.niche) return false;
+  // ADR-119: once a story has settled things with the rival, the old feud can't start.
+  if (e.id === 'sasha-copy' && rivalSettled(state)) return false;
   if (!flagsAllow(state, e)) return false;
   const seenDays = daysSince(state, e.id);
   if (e.repeat === 'once' && seenDays !== Infinity) return false;
@@ -465,7 +469,7 @@ export function chanceCheck(state: GameState, contentId: string | undefined, rng
   const isChanceDay = p.day % CHANCE_EVENT_EVERY_DAYS === 0;
   if (!isChanceDay || isTutorialDay(p.day) || next.day.chanceFired || next.day.eventsToday >= MAX_EVENTS_PER_DAY) return next;
   // The Sasha feud starts after a Fashion photo (SD 9.11). For the prototype it's guaranteed once.
-  if (contentId === 'photo' && p.niche === 'Fashion' && !next.flags.includes('sasha:started')) {
+  if (contentId === 'photo' && p.niche === 'Fashion' && !next.flags.includes('sasha:started') && !rivalSettled(next)) {
     next = { ...queueEvent(next, 'sasha-copy'), flags: [...next.flags, 'sasha:started'] };
     return { ...next, day: { ...next.day, chanceFired: true } };
   }
