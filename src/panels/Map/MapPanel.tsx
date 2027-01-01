@@ -29,7 +29,8 @@
 // ─────────────────────────────────────────────────────────────
 
 import { tx } from '../../text/language';
-import { useEffect, useRef, useState } from 'react';
+import { useContext, useEffect, useRef, useState } from 'react';
+import { Leaving } from '../leaving';
 import { NAV_MS, usePresence } from '../../components/navMotion';
 import { Icon, type IconName } from '../../components/Icon';
 import { tutorialSignal } from '../../game/commands';
@@ -110,6 +111,7 @@ export function MapPanel({ request, onOpen }: PanelProps) {
 
   // v0.9 (mobile): redraw a still town when the page shows again (see the header).
   const still = !(motion && !store);
+  const leaving = useContext(Leaving);
   const [nudge, setNudge] = useState(false);
   useEffect(() => {
     if (!still) return;
@@ -136,7 +138,7 @@ export function MapPanel({ request, onOpen }: PanelProps) {
           <TownMap
             calendar={townDay}
             time={time}
-            motion={nudge ? true : motion && !store ? undefined : false}
+            motion={leaving ? false : nudge ? true : motion && !store ? undefined : false}
             place={at}
             places={PLACE_OPTIONS}
             footer={false}

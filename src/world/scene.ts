@@ -488,14 +488,21 @@ export function preparePlace(placeId: string, time: number): Promise<void> {
     const api = await loadScene();
     const def = api.LOCATIONS.find((l) => l.id === placeId);
     if (!def || locationCache.has(`${def.id}|${light}`)) return;
-    const { RE } = api;
-    const was = onScreen();
-    try { useLocation(api, def.id, light); }
-    finally {
-      if (was) { RE.use(was.room); if (was.tint) RE.mood(was.tint); RE.set(was.live, was.skin ? was.deco ?? {} : undefined, was.skin); }
-      afterCapture(); // views on screen draw their people and pets again
-    }
+    buildSet(api, def.id, light);
   });
+}
+
+/** Builds a location's set unless it is there, and puts back what is on screen. True when it had to be built. */
+export function buildSet(api: SceneApi, id: string, light: SceneTime): boolean {
+  if (locationCache.has(`${id}|${light}`)) return false;
+  const { RE } = api;
+  const was = onScreen();
+  try { useLocation(api, id, light); }
+  finally {
+    if (was) { RE.use(was.room); if (was.tint) RE.mood(was.tint); RE.set(was.live, was.skin ? was.deco ?? {} : undefined, was.skin); }
+    afterCapture(); // views on screen draw their people and pets again
+  }
+  return true;
 }
 
 /** Unpacks a home's room for a time of day (and the window view of `look`), so entering it is quick. Never switches the engine. */

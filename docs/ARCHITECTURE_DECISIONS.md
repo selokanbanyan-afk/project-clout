@@ -1150,3 +1150,16 @@ Status values: **Accepted** (team agreed), **Proposed** (awaiting team agreement
 - **Decision:** every vest is Outerwear (`asVest` in `data/clothing.ts`), so it goes over any top, dress, one-piece or overalls. Ids, prices and grades are unchanged. The granny cardigan vest, drawn with sleeves until now, is a real vest.
 - **How:** the rig's own jackets are open at the front. Three cuts (`VESTS` in `character/moreCuts.ts`) are added to its outerwear and drawn the way it draws a top over the undergarment, with the real top in the undergarment's place (`withVest` in `character/layering.ts`).
 - **Saves:** no new version. On loading, a vest worn as the top moves to Outerwear, in place of a jacket if one was on (`tidyOutfit`); saved outfits too.
+
+## ADR-115: A bigger Studio on phones, and smoother motion (v0.9)
+- **Status:** Accepted pending review (Jan 1, 2027). The lead: the row of cards under the day card makes the Studio feel small; the game stutters when changing menus and while the character walks at home.
+- **Today button.** On phones the notification cards are no longer a row. A small Today button in the Studio's corner opens them in a window. It counts the cards that want something, and shows the name of a new card for about four seconds when it arrives. Small phones and phones held sideways, which had no cards at all, have it too. Wide screens keep the column. The cards moved to `daytrack/TodayNotes.tsx`; App makes them once for both places.
+- **Cause of the stutter, walking:** the animation, not the frame rate. The character and the view following them moved about 19 times a second, 7 px at a time. Now they move on every frame: the character's layer and the view are shifted with a transform, and the character's picture is drawn again at its own pace (33 ms walking, 50 ms standing, less often on a slow device). The corner camera's layer is counter-shifted instead of drawn again.
+- **Cause of the stutter, menus:** dropped frames. What changed:
+  - On phones the Studio kept being drawn in full behind Action, Style, Goals and Settings. It is now hidden once covered, and every view stops as soon as something covers it.
+  - Pictures of posts wait until a screen has opened, are made only when near the visible part, and leave the line when their screen is closed (`utils/calm.ts`, `wish` in `world/capture.ts`). A place not built yet gets a turn of its own.
+  - The town stops moving as soon as the Map starts closing.
+  - Only the part of a wide room that is in view is painted, and the front layer only when it changed.
+  - Background scenes drift by whole pixels of their picture, a few times a second, instead of repainting on every frame. On phones they hold still behind a window.
+  - Nobody moves behind a mini-game or the tally.
+- **Still there:** the first picture of a place costs one long frame when its set is built.

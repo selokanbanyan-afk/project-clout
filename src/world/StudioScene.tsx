@@ -19,7 +19,7 @@
 
 import { lockLine, partLock } from '../game/features';
 import { Icon } from '../components/Icon';
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { EQUIPMENT_LINES } from '../data/equipment';
 import { homeDrawing, type HomeDef } from '../data/homes';
 import { poseName } from '../data/look';
@@ -50,6 +50,10 @@ type StudioSceneProps = {
   activity?: Activity;
   /** While the post composer is open: the post's location and the character's pose and face. */
   preview?: StudioPreview | null;
+  /** ADR-115: a full screen is opening over the Studio: it stops moving at once. */
+  covered?: boolean;
+  /** ADR-115: what else sits in the Studio's corner (the phone's Today button). */
+  children?: ReactNode;
 };
 
 /** The engine piece that draws a placed item (v0.8: every placeable piece names one). */
@@ -89,7 +93,7 @@ export function homePlace(api: SceneApi | null, state: GameState, home: HomeDef,
   };
 }
 
-export function StudioScene({ state, home, onSelect, activity = { kind: 'idle' }, preview = null }: StudioSceneProps) {
+export function StudioScene({ state, home, onSelect, activity = { kind: 'idle' }, preview = null, covered = false, children }: StudioSceneProps) {
   const { owned } = state;
   const set = activeStudioSet(state);
   const gearShut = partLock(state, 'equipment'); // ADR-106
@@ -113,10 +117,11 @@ export function StudioScene({ state, home, onSelect, activity = { kind: 'idle' }
   return (
     <main className="stage win" aria-label={preview ? `${tx('Post preview', 'Pratinjau post')} · ${preview.label}` : `Studio · ${home.name}`}>
       <div className={`wb set set--scene ${preview ? 'set--preview' : ''}`}>
-        <SceneView place={place} actors={actors} motion={motion} fit="height" walkOnClick={!preview}
+        <SceneView place={place} actors={actors} motion={motion} fit="height" walkOnClick={!preview} covered={covered}
           label={preview ? `${preview.label}: ${tx('your character', 'karaktermu')}, ${poseName(preview.pose)}` : `${home.name}: ${tx('your character walking around', 'karaktermu berjalan-jalan')}`}
           onActorClick={() => onSelect({ kind: 'character' })}>
           <span className="set__where">{preview ? preview.label : home.name}</span>
+          {!preview && children}
           {!preview && <PhoneLikes state={state} />}
           {!preview && <ReputationSign band={state.player.reputationBand} onClick={() => onSelect({ kind: 'reputation' })} />}
         </SceneView>

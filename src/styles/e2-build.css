@@ -213,6 +213,12 @@ html[data-motion="reduced"] .e2.e2[data-presentation] :is(.side, .stage, .hud) {
   .e2 .app > .panel { grid-row: 2 / -2; grid-column: 1 / -1; }
   .e2 .app > .panel--app { width: auto; justify-self: stretch; }
 }
+/* ADR-115: on a phone a sheet (Action, Style, Goals…) covers the Studio like a full screen does, so the Studio is hidden
+   once covered (and then draws nothing), and the background, of which only the edges show, holds still. */
+@container app (max-width: 599px) or (max-height: 479px) {
+  .e2[data-presentation="sheet"] :is(.side, .stage) { visibility: hidden; transition: visibility 0s linear var(--motion-sheet); }
+  .e2.e2:not([data-presentation="studio"]) :is(.bg i, .scene .scene__layer) { animation-play-state: paused !important; }
+}
 /* A phone held sideways: a full window beside the rail */
 @container app (max-height: 479px) and (orientation: landscape) {
   .e2 .app > .panel { position: absolute; left: 96px; right: 6px; top: 6px; bottom: 6px; grid-area: auto; width: auto; justify-self: auto; }
@@ -289,23 +295,29 @@ html[data-motion="reduced"] .e2.e2[data-presentation] :is(.side, .stage, .hud) {
 @container app (min-width: 600px) and (max-width: 839px) and (min-height: 900px) {
   .e2 .notes { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); }
 }
-/* Phone: the notifications are one row that scrolls sideways, on a screen tall enough to spare it */
+/* Phone: the notifications are behind the Today button (below), so the Studio has the height (ADR-115) */
 @container app (max-width: 599px) {
   .e2 .side { overflow: visible; gap: 6px; }
   .e2 .notes { display: none; }
-}
-@container app (max-width: 599px) and (min-height: 700px) {
-  .e2 .notes { display: flex; flex-direction: row; gap: 6px; overflow-x: auto; scrollbar-width: none; padding: 2px; margin: -2px; scroll-snap-type: x proximity; }
-  .e2 .ncard { flex: 1 0 46%; padding: 7px 9px; gap: 8px; scroll-snap-align: start; }
-  .e2 .ncard .nic, .e2 .ncard .go, .e2 .ncard .mu { display: none; }
-  .e2 .ncard .nb { gap: 4px; }
-  .e2 .ncard .nb b { font-size: 13px; line-height: 1.25; overflow-wrap: break-word; }
 }
 /* A phone held sideways: the Today card only */
 @container app (max-height: 479px) and (orientation: landscape) {
   .e2 .side { overflow: auto; }
   .e2 .notes { display: none; }
 }
+/* ADR-115: the Today button in the Studio, wherever the cards have no room of their own, and its window. */
+.e2 .today-btn { display: none; position: absolute; left: 12px; top: 44px; z-index: 3; align-items: center; gap: 6px; max-width: calc(100% - 24px); min-height: 34px; padding: 4px 12px 4px 8px; border: 0; border-radius: 999px; background: var(--card); color: var(--ink); box-shadow: 0 0 0 1.5px var(--line), 0 2px 6px var(--drop, transparent); font: 700 13px/1 var(--fb); white-space: nowrap; cursor: pointer; }
+.e2.touch .today-btn { min-height: 40px; }
+.e2.touch .today-btn::after { content: ""; position: absolute; inset: -4px -6px; }
+.e2 .today-btn.is-wanting { box-shadow: 0 0 0 2px var(--color-action), 0 2px 6px var(--drop, transparent); }
+.e2 .today-btn__text { min-width: 0; overflow: hidden; text-overflow: ellipsis; line-height: 1.3; animation: today-in 240ms var(--motion-ease-out); }
+.e2 .today-btn__count { display: grid; place-items: center; min-width: 18px; height: 18px; padding: 0 5px; border-radius: 9px; background: var(--color-action); color: var(--pri-ink); font: 700 11px/1 var(--num); }
+@keyframes today-in { from { opacity: 0; transform: translateX(-4px); } }
+html[data-motion="off"] .e2 .today-btn__text { animation: none; }
+@container app (max-width: 599px) { .e2 .today-btn { display: inline-flex; } }
+@container app (max-width: 839px) and (max-height: 899px) { .e2 .today-btn { display: inline-flex; } }
+@container app (max-height: 479px) and (orientation: landscape) { .e2 .today-btn { display: inline-flex; } }
+.e2 .app .notes--win { display: flex; flex-direction: column; gap: 8px; }
 /* A phone held sideways: the Studio has no room art to size it, so it shares the width with the Today card */
 @container app (max-height: 479px) and (orientation: landscape) {
   .e2 .app { grid-template-columns: 84px minmax(0, 1fr) minmax(0, 1.15fr); }

@@ -15,7 +15,7 @@
 // made, the box shows the theme's soft background.
 // ─────────────────────────────────────────────────────────────
 
-import { useEffect, useMemo, useState, type ReactNode } from 'react';
+import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { useGameState } from '../app/useGameState';
 import type { RigCharacter } from '../character/characterAssets';
 import { DAY_SLOTS } from '../config/gameConfig';
@@ -31,7 +31,7 @@ import { locationScene } from '../data/sceneMap';
 import { postPose } from '../data/look';
 import { homeLookOf } from '../game/home';
 import type { GameState } from '../game/types';
-import { capture, characterKey, persist, pictureFor, type Picture, type Shot } from './capture';
+import { characterKey, pictureFor, wish, type Picture, type Shot } from './capture';
 import { homeFurniture, lightFor, useSceneApi, type PlaceSpec, type SceneApi } from './scene';
 import { scenePiece } from './StudioScene';
 
@@ -141,16 +141,27 @@ export function PostPicture({ post, className = '', urgent = false, fallback }: 
   // eslint-disable-next-line react-hooks/exhaustive-deps
   const made = useMemo(() => (api ? shotFor(state, post, api) : null), [api, post, deps]);
   const [pic, setPic] = useState<Picture | undefined>(made ? pictureFor(made.key) : undefined);
+  // ADR-115: a picture further down the page is made when the player gets near it, not all of them at once.
+  const frame = useRef<HTMLSpanElement>(null);
+  const [near, setNear] = useState(urgent || Boolean(fallback) || typeof IntersectionObserver === 'undefined');
+  useEffect(() => {
+    const el = frame.current;
+    if (near || !el) return;
+    const io = new IntersectionObserver((seen) => { if (seen.some((e) => e.isIntersecting)) setNear(true); }, { rootMargin: '400px' });
+    io.observe(el);
+    return () => io.disconnect();
+  }, [near]);
   useEffect(() => {
     if (!made) return;
     const hit = pictureFor(made.key);
     if (hit) { setPic(hit); return; }
-    return persist(() => capture(made.key, () => made.shot, urgent), setPic);
-  }, [made, urgent]);
+    if (!near) return;
+    return wish(made.key, () => made.shot, urgent, setPic);
+  }, [made, urgent, near]);
   const bg = hash(post.id) % 4;
   if (!pic && fallback) return <>{fallback}</>;
   return (
-    <span className={`shot shot--scene shot--bg${bg} ${className}`}>
+    <span ref={frame} className={`shot shot--scene shot--bg${bg} ${className}`}>
       {pic && <img src={pic.url} alt="" style={{ objectPosition: `${Math.round(pic.focus * 100)}% 100%` }} />}
     </span>
   );

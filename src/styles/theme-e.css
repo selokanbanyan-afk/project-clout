@@ -62,6 +62,8 @@ html[data-motion='reduced'] .game::before { animation-duration: calc(var(--motio
   display: none; position: absolute; left: 50%; bottom: 0; width: var(--sw); height: var(--sh); margin-left: calc(var(--sw) / -2);
   background: no-repeat 0 0 / var(--sw) var(--sh); image-rendering: pixelated;
 }
+/* ADR-115: a drift moves by whole pixels of its picture, a few times a second, instead of repainting the whole screen on
+   every frame. It is pixel art, so it looks the same. The quick ones take two pixels at a time. */
 /* layer kinds, set per theme below */
 .scene__layer.--still, [data-layer-kind='still'] { animation: none; }
 @keyframes e-scene-drift { to { background-position: calc(var(--sw) * var(--dx, 0)) calc(var(--sh) * var(--dy, 0)); } }
@@ -84,11 +86,11 @@ html[data-motion='reduced'] .game::before { animation-duration: calc(var(--motio
 [data-theme='nostalgic'] .scene__layer:nth-child(7) { background-image: url('/assets/ui/backgrounds/bg_nostalgic_grass.png'); }
 [data-theme='nostalgic'] .scene__layer:is(:nth-child(2), :nth-child(4), :nth-child(6)) {
   left: 0; width: 100%; margin-left: 0; background-repeat: repeat-x; --dx: 1;
-  animation: e-scene-drift var(--t) linear infinite; }
+  animation: e-scene-drift var(--t) var(--px, steps(960)) infinite; }
 [data-theme='nostalgic'] .scene__layer:nth-child(2) { --t: 150s; }   /* 12.8 px/s at 2× */
 [data-theme='nostalgic'] .scene__layer:nth-child(4) { --t: 80s; }    /* 24 px/s */
 [data-theme='nostalgic'] .scene__layer:nth-child(6) {                /* gusts sweep over the hill only */
-  --t: 24s;
+  --t: 24s; --px: steps(480);
   -webkit-mask: url('/assets/ui/backgrounds/bg_nostalgic_hill.png') center bottom / var(--sw) var(--sh) no-repeat;
   mask: url('/assets/ui/backgrounds/bg_nostalgic_hill.png') center bottom / var(--sw) var(--sh) no-repeat; }
 [data-theme='nostalgic'] .scene__layer:nth-child(3) {                /* the flock crosses the sky every 40 s */
@@ -109,10 +111,10 @@ html[data-motion='reduced'] .game::before { animation-duration: calc(var(--motio
 [data-theme='aero'] .scene__layer:nth-child(2) { background-image: url('/assets/ui/backgrounds/bg_aero_rays.png'); --frames: 4; background-size: var(--sw) calc(var(--sh) * 4); animation: e-scene-frames 3s steps(4) infinite; }
 [data-theme='aero'] .scene__layer:nth-child(3) { background-image: url('/assets/ui/backgrounds/bg_aero_clouds-far.png'); --t: 150s; }
 [data-theme='aero'] .scene__layer:nth-child(4) { background-image: url('/assets/ui/backgrounds/bg_aero_clouds-near.png'); --t: 80s; }
-[data-theme='aero'] .scene__layer:is(:nth-child(3), :nth-child(4)) { left: 0; width: 100%; margin-left: 0; background-repeat: repeat-x; --dx: 1; animation: e-scene-drift var(--t) linear infinite; }
+[data-theme='aero'] .scene__layer:is(:nth-child(3), :nth-child(4)) { left: 0; width: 100%; margin-left: 0; background-repeat: repeat-x; --dx: 1; animation: e-scene-drift var(--t) var(--px, steps(960)) infinite; }
 [data-theme='aero'] .scene__layer:nth-child(5) { background-image: url('/assets/ui/backgrounds/bg_aero_bubbles-back.png'); --t: 40s; }
 [data-theme='aero'] .scene__layer:nth-child(9) { background-image: url('/assets/ui/backgrounds/bg_aero_bubbles-front.png'); --t: 18s; }
-[data-theme='aero'] .scene__layer:is(:nth-child(5), :nth-child(9)) { inset: 0; width: auto; height: auto; margin-left: 0; background-repeat: repeat; animation: e-scene-rise var(--t) linear infinite; }
+[data-theme='aero'] .scene__layer:is(:nth-child(5), :nth-child(9)) { inset: 0; width: auto; height: auto; margin-left: 0; background-repeat: repeat; animation: e-scene-rise var(--t) steps(90) infinite; }
 [data-theme='aero'] .scene__layer:nth-child(6) { background-image: url('/assets/ui/backgrounds/bg_aero_land.png'); }
 [data-theme='aero'] .scene__layer:nth-child(7) { background-image: url('/assets/ui/backgrounds/bg_aero_water.png'); --frames: 4; background-size: var(--sw) calc(var(--sh) * 4); animation: e-scene-frames 1.2s steps(4) infinite; }
 [data-theme='aero'] .scene__layer:nth-child(8) {                     /* butterfly: flaps and flits round the pond */
@@ -130,26 +132,26 @@ html[data-motion='reduced'] .game::before { animation-duration: calc(var(--motio
 /* Metro: far bokeh · spotlights · near bokeh · stars · the stage on a 120 BPM beat */
 [data-theme='metro'] .scene__layer:nth-child(-n+5) { display: block; }
 [data-theme='metro'] .scene__layer:nth-child(1) { background-image: url('/assets/ui/backgrounds/bg_metro_bokeh-far.png'); --t: 60s; --dx: 1; --dy: 1; }
-[data-theme='metro'] .scene__layer:nth-child(3) { background-image: url('/assets/ui/backgrounds/bg_metro_bokeh-near.png'); --t: 30s; --dx: -1; --dy: 1; }
-[data-theme='metro'] .scene__layer:nth-child(4) { background-image: url('/assets/ui/backgrounds/bg_metro_stars.png'); --t: 45s; --dx: 1; --dy: -1; }
-[data-theme='metro'] .scene__layer:is(:nth-child(1), :nth-child(3), :nth-child(4)) { inset: 0; width: auto; height: auto; margin-left: 0; background-repeat: repeat; animation: e-scene-drift var(--t) linear infinite; }
+[data-theme='metro'] .scene__layer:nth-child(3) { background-image: url('/assets/ui/backgrounds/bg_metro_bokeh-near.png'); --t: 30s; --px: steps(480); --dx: -1; --dy: 1; }
+[data-theme='metro'] .scene__layer:nth-child(4) { background-image: url('/assets/ui/backgrounds/bg_metro_stars.png'); --t: 45s; --px: steps(480); --dx: 1; --dy: -1; }
+[data-theme='metro'] .scene__layer:is(:nth-child(1), :nth-child(3), :nth-child(4)) { inset: 0; width: auto; height: auto; margin-left: 0; background-repeat: repeat; animation: e-scene-drift var(--t) var(--px, steps(960)) infinite; }
 [data-theme='metro'] .scene__layer:nth-child(2) { background-image: url('/assets/ui/backgrounds/bg_metro_beams.png'); --frames: 8; background-size: var(--sw) calc(var(--sh) * 8); animation: e-scene-frames 2.4s steps(8) infinite; }
 [data-theme='metro'] .scene__layer:nth-child(5) { background-image: url('/assets/ui/backgrounds/bg_metro_stage.png'); --frames: 8; background-size: var(--sw) calc(var(--sh) * 8); animation: e-scene-frames 1s steps(8) infinite; }
 
 /* Netspace: sky · wisps · grid floor rushing toward you · turning globe with satellites · floating Y2K windows */
 html:not([data-theme]) .scene__layer:nth-child(-n+5) { display: block; }
 html:not([data-theme]) .scene__layer:nth-child(1) { background-image: url('/assets/ui/backgrounds/bg_netspace_sky.png'); }
-html:not([data-theme]) .scene__layer:nth-child(2) { background-image: url('/assets/ui/backgrounds/bg_netspace_wisps.png'); left: 0; width: 100%; margin-left: 0; background-repeat: repeat-x; --dx: 1; --dy: 0; --t: 120s; animation: e-scene-drift var(--t) linear infinite; }
+html:not([data-theme]) .scene__layer:nth-child(2) { background-image: url('/assets/ui/backgrounds/bg_netspace_wisps.png'); left: 0; width: 100%; margin-left: 0; background-repeat: repeat-x; --dx: 1; --dy: 0; --t: 120s; animation: e-scene-drift var(--t) var(--px, steps(960)) infinite; }
 html:not([data-theme]) .scene__layer:nth-child(3) { background-image: url('/assets/ui/backgrounds/bg_netspace_floor.png'); --frames: 8; background-size: var(--sw) calc(var(--sh) * 8); animation: e-scene-frames 800ms steps(8) infinite; }
 html:not([data-theme]) .scene__layer:nth-child(4) { background-image: url('/assets/ui/backgrounds/bg_netspace_globe.png'); --frames: 12; background-size: var(--sw) calc(var(--sh) * 12); animation: e-scene-frames 6s steps(12) infinite; }
-html:not([data-theme]) .scene__layer:nth-child(5) { background-image: url('/assets/ui/backgrounds/bg_netspace_float.png'); left: 0; width: 100%; margin-left: 0; background-repeat: repeat-x; --dx: -1; --dy: 0; --t: 90s; animation: e-scene-drift var(--t) linear infinite; }
+html:not([data-theme]) .scene__layer:nth-child(5) { background-image: url('/assets/ui/backgrounds/bg_netspace_float.png'); left: 0; width: 100%; margin-left: 0; background-repeat: repeat-x; --dx: -1; --dy: 0; --t: 90s; animation: e-scene-drift var(--t) var(--px, steps(960)) infinite; }
 
 /* Cyber Sigil: dome grid · bokeh · lightning · data cubes streaming out · chrome hub · liquid chrome */
 [data-theme='cyber-sigil'] .scene__layer:nth-child(-n+6) { display: block; }
 [data-theme='cyber-sigil'] .scene__layer:nth-child(1) { background-image: url('/assets/ui/backgrounds/bg_cyber-sigil_back.png'); }
-[data-theme='cyber-sigil'] .scene__layer:nth-child(2) { background-image: url('/assets/ui/backgrounds/bg_cyber-sigil_bokeh.png'); inset: 0; width: auto; height: auto; margin-left: 0; background-repeat: repeat; --dx: 1; --dy: 1; --t: 50s; animation: e-scene-drift var(--t) linear infinite; }
+[data-theme='cyber-sigil'] .scene__layer:nth-child(2) { background-image: url('/assets/ui/backgrounds/bg_cyber-sigil_bokeh.png'); inset: 0; width: auto; height: auto; margin-left: 0; background-repeat: repeat; --dx: 1; --dy: 1; --t: 50s; animation: e-scene-drift var(--t) var(--px, steps(960)) infinite; }
 [data-theme='cyber-sigil'] .scene__layer:nth-child(3) { background-image: url('/assets/ui/backgrounds/bg_cyber-sigil_lightning.png'); --frames: 6; background-size: var(--sw) calc(var(--sh) * 6); animation: e-scene-frames 3s steps(6) infinite; }
-[data-theme='cyber-sigil'] .scene__layer:nth-child(4) { background-image: url('/assets/ui/backgrounds/bg_cyber-sigil_cubes.png'); inset: 0; width: auto; height: auto; margin-left: 0; background-repeat: repeat; --dx: 1; --dy: 0; --t: 20s; animation: e-scene-drift var(--t) linear infinite; }
+[data-theme='cyber-sigil'] .scene__layer:nth-child(4) { background-image: url('/assets/ui/backgrounds/bg_cyber-sigil_cubes.png'); inset: 0; width: auto; height: auto; margin-left: 0; background-repeat: repeat; --dx: 1; --dy: 0; --t: 20s; --px: steps(480); animation: e-scene-drift var(--t) var(--px, steps(960)) infinite; }
 [data-theme='cyber-sigil'] .scene__layer:nth-child(5) { background-image: url('/assets/ui/backgrounds/bg_cyber-sigil_hub.png'); }
 [data-theme='cyber-sigil'] .scene__layer:nth-child(6) { background-image: url('/assets/ui/backgrounds/bg_cyber-sigil_liquid.png'); --frames: 4; background-size: var(--sw) calc(var(--sh) * 4); animation: e-scene-frames 1.6s steps(4) infinite; }
 
@@ -157,27 +159,27 @@ html:not([data-theme]) .scene__layer:nth-child(5) { background-image: url('/asse
 [data-theme='sugar-gloss'] .scene__layer:nth-child(-n+5) { display: block; }
 [data-theme='sugar-gloss'] .scene__layer:nth-child(1) { background-image: url('/assets/ui/backgrounds/bg_sugar-gloss_back.png'); }
 [data-theme='sugar-gloss'] .scene__layer:nth-child(2) { background-image: url('/assets/ui/backgrounds/bg_sugar-gloss_deco.png'); --frames: 8; background-size: var(--sw) calc(var(--sh) * 8); animation: e-scene-frames 2.4s steps(8) infinite; }
-[data-theme='sugar-gloss'] .scene__layer:nth-child(3) { background-image: url('/assets/ui/backgrounds/bg_sugar-gloss_flowers.png'); inset: 0; width: auto; height: auto; margin-left: 0; background-repeat: repeat; --dx: -1; --dy: 1; --t: 50s; animation: e-scene-drift var(--t) linear infinite; }
+[data-theme='sugar-gloss'] .scene__layer:nth-child(3) { background-image: url('/assets/ui/backgrounds/bg_sugar-gloss_flowers.png'); inset: 0; width: auto; height: auto; margin-left: 0; background-repeat: repeat; --dx: -1; --dy: 1; --t: 50s; animation: e-scene-drift var(--t) var(--px, steps(960)) infinite; }
 [data-theme='sugar-gloss'] .scene__layer:nth-child(4) { background-image: url('/assets/ui/backgrounds/bg_sugar-gloss_dancer.png'); --frames: 8; background-size: var(--sw) calc(var(--sh) * 8); animation: e-scene-frames 1.6s steps(8) infinite; }
-[data-theme='sugar-gloss'] .scene__layer:nth-child(5) { background-image: url('/assets/ui/backgrounds/bg_sugar-gloss_notes.png'); inset: 0; width: auto; height: auto; margin-left: 0; background-repeat: repeat; --dx: 0; --dy: -1; --t: 30s; animation: e-scene-drift var(--t) linear infinite; }
+[data-theme='sugar-gloss'] .scene__layer:nth-child(5) { background-image: url('/assets/ui/backgrounds/bg_sugar-gloss_notes.png'); inset: 0; width: auto; height: auto; margin-left: 0; background-repeat: repeat; --dx: 0; --dy: -1; --t: 30s; --px: steps(480); animation: e-scene-drift var(--t) var(--px, steps(960)) infinite; }
 
 /* Night Terminal: web grid · code rain · energy orb with a blinking prompt and signal nodes · scanlines */
 [data-theme='night-terminal'] .scene__layer:nth-child(-n+4) { display: block; }
 [data-theme='night-terminal'] .scene__layer:nth-child(1) { background-image: url('/assets/ui/backgrounds/bg_night-terminal_back.png'); }
-[data-theme='night-terminal'] .scene__layer:nth-child(2) { background-image: url('/assets/ui/backgrounds/bg_night-terminal_rain.png'); inset: 0; width: auto; height: auto; margin-left: 0; background-repeat: repeat; --dx: 0; --dy: 2; --t: 40s; animation: e-scene-drift var(--t) linear infinite; }
+[data-theme='night-terminal'] .scene__layer:nth-child(2) { background-image: url('/assets/ui/backgrounds/bg_night-terminal_rain.png'); inset: 0; width: auto; height: auto; margin-left: 0; background-repeat: repeat; --dx: 0; --dy: 2; --t: 40s; --px: steps(540); animation: e-scene-drift var(--t) var(--px, steps(960)) infinite; }
 [data-theme='night-terminal'] .scene__layer:nth-child(3) { background-image: url('/assets/ui/backgrounds/bg_night-terminal_orb.png'); --frames: 8; background-size: var(--sw) calc(var(--sh) * 8); animation: e-scene-frames 2s steps(8) infinite; }
 [data-theme='night-terminal'] .scene__layer:nth-child(4) { background-image: url('/assets/ui/backgrounds/bg_night-terminal_scan.png'); }
 
 /* Crimson: dusk sky and sun · cloud streaks · crows · the city and track · the train · rooftop and wires · the figure · embers */
 [data-theme='crimson'] .scene__layer:nth-child(-n+8) { display: block; }
 [data-theme='crimson'] .scene__layer:nth-child(1) { background-image: url('/assets/ui/backgrounds/bg_crimson_sky.png'); }
-[data-theme='crimson'] .scene__layer:nth-child(2) { background-image: url('/assets/ui/backgrounds/bg_crimson_clouds.png'); left: 0; width: 100%; margin-left: 0; background-repeat: repeat-x; --dx: 1; --dy: 0; --t: 200s; animation: e-scene-drift var(--t) linear infinite; }
+[data-theme='crimson'] .scene__layer:nth-child(2) { background-image: url('/assets/ui/backgrounds/bg_crimson_clouds.png'); left: 0; width: 100%; margin-left: 0; background-repeat: repeat-x; --dx: 1; --dy: 0; --t: 200s; animation: e-scene-drift var(--t) var(--px, steps(960)) infinite; }
 [data-theme='crimson'] .scene__layer:nth-child(3) { background-image: url('/assets/ui/backgrounds/bg_crimson_crows.png'); }
 [data-theme='crimson'] .scene__layer:nth-child(4) { background-image: url('/assets/ui/backgrounds/bg_crimson_city.png'); }
 [data-theme='crimson'] .scene__layer:nth-child(5) { background-image: url('/assets/ui/backgrounds/bg_crimson_train.png'); }
 [data-theme='crimson'] .scene__layer:nth-child(6) { background-image: url('/assets/ui/backgrounds/bg_crimson_roof.png'); transform: scaleX(-1); } /* mirrored: the figure stands on the right */
 [data-theme='crimson'] .scene__layer:nth-child(7) { background-image: url('/assets/ui/backgrounds/bg_crimson_figure.png'); --frames: 8; background-size: var(--sw) calc(var(--sh) * 8); animation: e-scene-frames 1.3s steps(8) infinite; }
-[data-theme='crimson'] .scene__layer:nth-child(8) { background-image: url('/assets/ui/backgrounds/bg_crimson_embers.png'); inset: 0; width: auto; height: auto; margin-left: 0; background-repeat: repeat; --dx: -1; --dy: -1; --t: 40s; animation: e-scene-drift var(--t) linear infinite; }
+[data-theme='crimson'] .scene__layer:nth-child(8) { background-image: url('/assets/ui/backgrounds/bg_crimson_embers.png'); inset: 0; width: auto; height: auto; margin-left: 0; background-repeat: repeat; --dx: -1; --dy: -1; --t: 40s; animation: e-scene-drift var(--t) var(--px, steps(960)) infinite; }
 [data-theme='crimson'] .scene__layer:nth-child(3) {                  /* crows cross the sky every 30 s */
   left: calc(-60px * var(--scene-scale)); margin-left: 0; bottom: calc(370px * var(--scene-scale));
   width: calc(56px * var(--scene-scale)); height: calc(20px * var(--scene-scale));
@@ -662,8 +664,8 @@ html[data-motion='off'] .popover, html[data-motion='off'] .menu-sheet { animatio
 [data-theme='nebula'] .game::before { content: none; }
 [data-theme='nebula'] .scene__layer:nth-child(-n+5) { display: block; }
 [data-theme='nebula'] .scene__layer:nth-child(1) { background-image: url('/assets/ui/backgrounds/bg_nebula_back.png'); }
-[data-theme='nebula'] .scene__layer:nth-child(2) { background-image: url('/assets/ui/backgrounds/bg_nebula_stars-far.png'); inset: 0; width: auto; height: auto; margin-left: 0; background-repeat: repeat; --dx: 1; --dy: 0; --t: 240s; animation: e-scene-drift var(--t) linear infinite; }
-[data-theme='nebula'] .scene__layer:nth-child(3) { background-image: url('/assets/ui/backgrounds/bg_nebula_stars-near.png'); inset: 0; width: auto; height: auto; margin-left: 0; background-repeat: repeat; --dx: 1; --dy: 0; --t: 90s; animation: e-scene-drift var(--t) linear infinite; }
+[data-theme='nebula'] .scene__layer:nth-child(2) { background-image: url('/assets/ui/backgrounds/bg_nebula_stars-far.png'); inset: 0; width: auto; height: auto; margin-left: 0; background-repeat: repeat; --dx: 1; --dy: 0; --t: 240s; animation: e-scene-drift var(--t) var(--px, steps(960)) infinite; }
+[data-theme='nebula'] .scene__layer:nth-child(3) { background-image: url('/assets/ui/backgrounds/bg_nebula_stars-near.png'); inset: 0; width: auto; height: auto; margin-left: 0; background-repeat: repeat; --dx: 1; --dy: 0; --t: 90s; animation: e-scene-drift var(--t) var(--px, steps(960)) infinite; }
 [data-theme='nebula'] .scene__layer:nth-child(4) { background-image: url('/assets/ui/backgrounds/bg_nebula_planet.png'); --frames: 12; background-size: var(--sw) calc(var(--sh) * 12); animation: e-scene-frames 12.0s steps(12) infinite; }
 [data-theme='nebula'] .scene__layer:nth-child(5) { background-image: url('/assets/ui/backgrounds/bg_nebula_comet.png'); --frames: 24; background-size: var(--sw) calc(var(--sh) * 24); animation: e-scene-frames 9.0s steps(24) infinite; }
 html[data-motion='reduced'] .game .scene :is([data-theme='sleepover'] .scene__layer:nth-child(2), [data-theme='nebula'] .scene__layer:nth-child(4), [data-theme='nebula'] .scene__layer:nth-child(5), [data-theme='rainy-window'] .scene__layer:nth-child(2), [data-theme='rainy-window'] .scene__layer:nth-child(5), [data-theme='rainy-window'] .scene__layer:nth-child(6)) { animation: none; }

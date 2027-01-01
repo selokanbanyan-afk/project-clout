@@ -19,6 +19,7 @@
 // ─────────────────────────────────────────────────────────────
 
 import { useEffect, useLayoutEffect, useRef, type ReactNode } from 'react';
+import { Leaving } from './leaving';
 import type { PanelPresentation } from '../app/panelTypes';
 import { BackButton } from '../components/BackButton';
 import { showPart, useHelp } from '../components/partTopic';
@@ -81,7 +82,7 @@ export function PanelFrame({ title, presentation, onClose, back, enter = 'open',
         {help && !leaving && <button type="button" className="help" onClick={() => showPart(help)} aria-label={tx('What is this?', 'Ini apa?')} title={tx('What is this?', 'Ini apa?')}>?</button>}
         <button type="button" className="x" data-tut="panel.close" onClick={onClose} aria-label={back ? tx(`Close, back to ${back}`, `Tutup, kembali ke ${back}`) : tx('Close', 'Tutup')} />
       </header>
-      <div className="wb panel-frame__body">{children}</div>
+      <div className="wb panel-frame__body"><Leaving value={Boolean(leaving)}>{children}</Leaving></div>
       {/* A shop inside the Map is a new title in the same frame: look again. */}
       {!leaving && <PanelVeil key={title} />}
     </section>

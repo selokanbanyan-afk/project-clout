@@ -2,6 +2,7 @@
 // loads and again on each new day (the season or holiday look may change). The town paints itself in
 // small steps, so the game never freezes.
 import { useEffect } from 'react';
+import { calm } from '../../utils/calm';
 import { calendar } from '../../game/selectors';
 import { preload, type TownSeason } from './town-map/town-map';
 
@@ -14,7 +15,7 @@ export async function paintTown(day: number): Promise<void> {
 export function useTownPreload(day: number): void {
   useEffect(() => {
     const t = window.setTimeout(() => {
-      void paintTown(day).catch(() => {});
+      void calm().then(() => paintTown(day)).catch(() => {});
     }, 4000);
     return () => window.clearTimeout(t);
   }, [day]);

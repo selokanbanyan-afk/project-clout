@@ -19,6 +19,7 @@ import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { Toast } from '../components/Toast';
 import { ConfirmHost } from '../components/ConfirmDialog';
 import { DayPanel } from '../daytrack/DayPanel';
+import { TodayButton, TodayWindow, noteCards, useTodayNotes } from '../daytrack/TodayNotes';
 import { MorningNews } from '../daytrack/MorningNews';
 import { Dock, type DockItem } from '../dock/Dock';
 import { findAction } from '../data/actions';
@@ -68,6 +69,7 @@ import { PartHost } from '../components/PartWindow';
 import { showPart } from '../components/partTopic';
 import { closedBy, lockLine, partLock } from '../game/features';
 import { townFind } from '../game/townFinds';
+import { keepQuiet } from '../utils/calm';
 
 const STUDIO_KEY = 'studio';
 
@@ -103,6 +105,9 @@ function useTouchSizing(): boolean {
   }, []);
   return touch;
 }
+
+/** Phones and upright tablets: a sheet takes the Studio's place (styles/e2-build.css), it doesn't sit beside it. */
+const sheetsCover = () => window.matchMedia?.('(max-width: 839px), (max-height: 479px)').matches ?? false;
 
 const A_OR_AN = (word: string) => (/^[aeiou]/i.test(word) ? 'an' : 'a');
 
@@ -150,6 +155,7 @@ export function App() {
     const prev = current.current;
     current.current = next;
     if (prev?.id !== next?.id) {
+      keepQuiet(600); // ADR-115: pictures and other work that can wait let it open first
       // Same kind of view (sheet → sheet, full → full): the new panel fades in over the old one.
       // Another kind: the old one fades out and the new one unrolls.
       const swap = Boolean(prev && next && kindOf(prev) === kindOf(next));
@@ -231,6 +237,10 @@ export function App() {
     if (state.tutorial.step === 'done') open({ id: 'action', tab });
   }, [state.flow]); // eslint-disable-line react-hooks/exhaustive-deps
 
+  // ADR-115: the notification cards, once for both their places (the side column, or a phone's Today button and window).
+  const [today, setToday] = useState(false);
+  const notes = useTodayNotes(open, () => setToday(false));
+
   const dockItems: DockItem[] = [
     { key: STUDIO_KEY, label: 'Studio', icon: 'studio' },
     ...PANELS.filter((p) => p.placement === 'dock').map((p) => ({
@@ -280,8 +290,11 @@ export function App() {
         <BrowserBar request={request} onOpen={open} />
         {front === null && <MorningNews studio={request === null} onOpen={open} />}
         <Hud request={request} onOpen={open} onOpenDetail={openFrom} menuOpen={menu} onMenu={() => setMenu(!menu)} />
-        <DayPanel onNextAction={() => open({ id: 'action' })} onOpen={open} />
-        <StudioScene state={state} home={home} onSelect={(target) => open(requestFor(target))} activity={request?.id === 'action' ? PHONE : IDLE} preview={request?.id === 'action' ? preview : null} />
+        <DayPanel onNextAction={() => open({ id: 'action' })} notes={noteCards(notes)} />
+        <StudioScene state={state} home={home} onSelect={(target) => open(requestFor(target))} activity={request?.id === 'action' ? PHONE : IDLE} preview={request?.id === 'action' ? preview : null} covered={kind === 'full' || (kind === 'sheet' && sheetsCover())}>
+          <TodayButton cards={notes} onClick={() => setToday(true)} />
+        </StudioScene>
+        {today && request === null && front === null && <TodayWindow cards={notes} onClose={() => setToday(false)} />}
         <Dock items={dockItems} activeKey={activeKey} onSelect={(key) => open(key === STUDIO_KEY ? null
           // M13 (D1-6): during "It's up! Go look." Flaunt opens on the first post.
           : key === 'flaunt' && state.tutorial.step === 'd1.flaunt' && state.story.firstPost ? { id: 'flaunt', post: state.story.firstPost }

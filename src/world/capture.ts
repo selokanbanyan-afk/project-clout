@@ -17,9 +17,10 @@
 // ─────────────────────────────────────────────────────────────
 
 import type { RigCharacter } from '../character/characterAssets';
+import { calm } from '../utils/calm';
 import { Actor } from './actor';
 import { Scratch } from './scratch';
-import { SCENE_H, SCENE_W, afterCapture, buildHome, homeEntry, loadHome, loadScene, onScreen, stepPets, tintForLight, useLocation, type PlaceSpec } from './scene';
+import { SCENE_H, SCENE_W, afterCapture, buildHome, buildSet, homeEntry, loadHome, loadScene, onScreen, stepPets, tintForLight, useLocation, type PlaceSpec } from './scene';
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
 
@@ -37,13 +38,13 @@ const waiting = new Map<string, Promise<Picture | null>>();
  * The line of captures: one at a time, between frames. `urgent` ones (the result card) go to the front, so a
  * new post's picture never waits behind a feed full of others.
  */
-type Task = { key: string; run: () => Promise<void> };
+type Task = { key: string; run: () => Promise<void>; urgent?: boolean };
 const line: Task[] = [];
 let busy = false;
 
 function enqueue<T>(key: string, job: () => Promise<T>, urgent: boolean): Promise<T> {
   return new Promise<T>((ok, fail) => {
-    const task: Task = { key, run: () => job().then(ok, fail) };
+    const task: Task = { key, urgent, run: () => job().then(ok, fail) };
     if (urgent) line.unshift(task); else line.push(task);
     void work();
   });
@@ -52,6 +53,7 @@ function enqueue<T>(key: string, job: () => Promise<T>, urgent: boolean): Promis
 /** Moves a capture that is still waiting to the front. */
 function hurry(key: string): void {
   const i = line.findIndex((t) => t.key === key);
+  if (i >= 0) line[i].urgent = true;
   if (i > 0) line.unshift(...line.splice(i, 1));
 }
 
@@ -59,6 +61,8 @@ async function work(): Promise<void> {
   if (busy) return;
   busy = true;
   while (line.length) {
+    // ADR-115: one that nobody is waiting for lets a screen open first, and leaves room between two pictures.
+    if (!line[0].urgent) { await calm(); if (!line.length) break; }
     await new Promise<void>((r) => requestAnimationFrame(() => r()));
     await line.shift()?.run();
   }
@@ -86,6 +90,25 @@ export function capture(key: string, shot: () => Shot, urgent = false): Promise<
   return job;
 }
 
+/** How many on screen want each picture that is still waiting. */
+const wanted = new Map<string, number>();
+/**
+ * A picture for something on screen: made when its turn comes, and given to `got`. Returns a stop function. A picture
+ * nobody wants any more (its screen was closed) leaves the line, so it doesn't hold up what the player does next (ADR-115).
+ */
+export function wish(key: string, shot: () => Shot, urgent: boolean, got: (p: Picture) => void): () => void {
+  wanted.set(key, (wanted.get(key) ?? 0) + 1);
+  const stop = persist(() => capture(key, shot, urgent), got);
+  return () => {
+    stop();
+    const left = (wanted.get(key) ?? 1) - 1;
+    if (left > 0) { wanted.set(key, left); return; }
+    wanted.delete(key);
+    const i = line.findIndex((t) => t.key === key && !t.urgent);
+    if (i >= 0) { line.splice(i, 1); waiting.delete(key); }
+  };
+}
+
 /** A place drawn without people: what is behind them, what is in front, the light's mode and where one enters. */
 type Drawn = { back: ImageData; front: ImageData; mode: number; entry: number };
 
@@ -95,6 +118,8 @@ async function drawPlace(place: PlaceSpec, whole = false): Promise<Drawn> {
   const { RE } = api;
   // Everything slow first.
   const home = place.kind === 'home' ? await loadHome(api, place) : null;
+  // ADR-115: a set not built yet is most of the work, so it gets a turn of its own before the drawing.
+  if (place.kind === 'location' && buildSet(api, place.id, place.light)) await new Promise<void>((r) => { setTimeout(r, 32); });
   // Preview 17: a home can be up to 660 wide; draw the whole room, then keep the 440 around where one enters.
   let wide = new ImageData(SCENE_W, SCENE_H), wideFront = new ImageData(SCENE_W, SCENE_H);
   const was = onScreen();

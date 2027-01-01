@@ -67,20 +67,39 @@ type Props = {
    * character (the middle of a group). Feet and the ceiling may be cut off.
    */
   zoom?: { k: number; y: number; dx?: number };
+  /** ADR-115: a full screen is opening over this view: it stops at once, so the opening has the time. */
+  covered?: boolean;
   children?: ReactNode;
 };
 
 const SHADOW: [number, number][] = [[17, -2], [23, -1], [25, 0], [23, 1], [17, 2]];
-const ACTOR_MS = 40;
+/**
+ * ADR-115: how often a character's picture is drawn again (ms): walking, and standing (breathing, blinking, poses).
+ * Where it stands on the screen is moved on every frame, so a walk is smooth whatever this is. A slow device draws
+ * the picture less often, so it never takes more than about a fifth of the time (COST_SHARE).
+ */
+const POSE_MS = { walk: 33, still: 50, most: 100 };
+const COST_SHARE = 5;
+/** The view glides to a character further away than this (screen px), instead of jumping. */
+const GLIDE_FROM = 24;
+/** How much of the room is painted past each side of the box (scene px), so the view can pan a little before the next painting. */
+const PAN_ROOM = 40;
 /** From this box width (px: ultrawide and very large screens) a scene zooms in to fill the box instead of leaving margins. */
 const FILL_FROM = 1500;
 /** v0.9 (mobile): how far past a whole number the scale must go before the canvas resolution follows. */
 const RES_SLACK = 0.1;
 
+/** Two pictures with the same pixels. */
+function same(a: Uint32Array, b: Uint32Array): boolean {
+  if (a.length !== b.length) return false;
+  for (let i = 0; i < a.length; i++) if (a[i] !== b[i]) return false;
+  return true;
+}
+
 /** Where one may walk to on the right: 36 from the picture's edge (440's WALK_AREA in a wider room). */
 const walkMax = (width: number) => width - 36;
 
-export function SceneView({ place, actors, motion, label, onActorClick, walkOnClick, className = '', fit = 'whole', zoom, children }: Props) {
+export function SceneView({ place, actors, motion, label, onActorClick, walkOnClick, className = '', fit = 'whole', zoom, covered = false, children }: Props) {
   const box = useRef<HTMLDivElement>(null);
   const back = useRef<HTMLCanvasElement>(null);
   const mid = useRef<HTMLCanvasElement>(null);
@@ -113,6 +132,17 @@ export function SceneView({ place, actors, motion, label, onActorClick, walkOnCl
     lastTick: 0,
     lastCrowd: 0,
     lastActors: 0,
+    /** ADR-115: when the characters last moved, what drawing them costs (ms), and where the picture on screen has the first one. */
+    lastMove: 0,
+    actorCost: 0,
+    drawnX: 0,
+    drawnY: 0,
+    /** ADR-115: the columns of the characters' layer in use (scene px), so only those are cleared and copied. */
+    cols: null as [number, number] | null,
+    gliding: false,
+    /** ADR-115: the columns of the room last painted (scene px). A narrow box shows a part of a wide room: only that part is painted. */
+    span: [0, 0] as [number, number],
+    covered: false,
     owner: null as ReturnType<typeof claim> | null,
     token: 0,
     o0: new ImageData(SCENE_W, SCENE_H),
@@ -142,6 +172,7 @@ export function SceneView({ place, actors, motion, label, onActorClick, walkOnCl
   const s = live.current;
   s.specs = actors;
   s.motion = motion;
+  s.covered = covered;
 
   // Load the engine (once for the whole game).
   useEffect(() => {
@@ -180,6 +211,7 @@ export function SceneView({ place, actors, motion, label, onActorClick, walkOnCl
         else { const k = fitK >= 1 ? Math.floor(fitK) : Math.max(0.25, fitK); setScale(k); setFollow(sw * k > width + 1); }
       }
       s.boxW = width;
+      s.painted = ''; // another size: paint all of it again, a view under a card too
     });
     ro.observe(el);
     return () => ro.disconnect();
@@ -286,6 +318,8 @@ export function SceneView({ place, actors, motion, label, onActorClick, walkOnCl
     let raf = 0;
     let b0 = new Uint32Array(s.o0.data.buffer), b2 = new Uint32Array(s.o2.data.buffer);
     let checkedAt = 0, visible = true, paused = false;
+    /** ADR-115: what stands in front as last painted: it rarely changes, so it is not painted again for nothing. */
+    let front0 = new Uint32Array(0);
     const frame = (now: number) => {
       raf = requestAnimationFrame(frame);
       // v0.9 (mobile): pixels lost (the page was away, a canvas changed size): every view, covered or not, paints its
@@ -296,6 +330,7 @@ export function SceneView({ place, actors, motion, label, onActorClick, walkOnCl
         s.painted = `${cv.width}x${cv.height}`;
         repaint();
       }
+      if (s.covered) { checkedAt = 0; return; }
       const a = s.api, scene = s.scene;
       if (!a || !scene || !s.owner || !isTop(s.owner)) return;
       // Nothing to do while the scene is covered (a full screen hides the Studio) or the tab is hidden.
@@ -310,6 +345,8 @@ export function SceneView({ place, actors, motion, label, onActorClick, walkOnCl
       if (!visible) return;
       // A post capture borrowed the engine (v0.8): draw again, people and pets included.
       if (s.gen !== sceneGeneration()) { s.gen = sceneGeneration(); s.dirty = true; }
+      // ADR-115: behind a mini-game or the tally nobody moves, the character included: the game on top gets the time.
+      if (paused && !s.dirty) return;
       if (s.dropPending) {
         // Freshly placed furniture drops in now, one piece after another.
         s.dropPending = false;
@@ -343,83 +380,127 @@ export function SceneView({ place, actors, motion, label, onActorClick, walkOnCl
         RE.draw(s.tick, b0, b2, 0);
         // Preview 17: the camera, drawn right after the room (the engine shades it with the room's light).
         if (scene.camera) { const q = RE.overlay(scene.camera, s.tick, 0); s.cam = q ? q.im : null; s.camY = q ? q.y : 0; } else s.cam = null;
-        blit(back.current, s.o0);
-        blit(front.current, s.o2);
+        const was = s.span;
+        s.span = inView(PAN_ROOM);
+        blit(back.current, behind.put(s.o0), s.span);
+        if (s.dirty || was[0] !== s.span[0] || was[1] !== s.span[1] || !same(b2, front0)) { blit(front.current, before.put(s.o2), s.span); front0 = b2.slice(); }
         // v0.9: the picture is there (a view can fade in on it instead of showing an empty stage, then popping).
         if (frameEl.current && !frameEl.current.dataset.drawn) frameEl.current.dataset.drawn = '1';
         s.dirty = false;
         s.camDrawn = -1;
       }
-      // Characters, about 25 times a second.
-      if (now - s.lastActors < ACTOR_MS) return;
-      const dt = Math.min(0.1, (now - (s.lastActors || now)) / 1000);
-      s.lastActors = now;
-      const c = midSmall.getContext('2d');
-      if (!c || !mid.current) return;
-      if (midSmall.width !== s.sw) midSmall.width = s.sw;
-      c.clearRect(0, 0, s.sw, SCENE_H);
+      // Characters: moved on every frame, drawn again at their own pace, and not in the same frame as the room.
       const list = [...s.actors.values()].sort((p, q) => p.y - q.y);
-      for (const actor of list) {
-        actor.step(dt);
-        const r = actor.render();
-        tintForLight(r.data, r.width, scene.mode);
-        const x = Math.round(actor.x), y = Math.round(actor.y);
-        c.fillStyle = 'rgba(22,10,48,.38)';
-        for (const [w, j] of SHADOW) c.fillRect(x - w + 3, y + j, 2 * w - 6, 1);
-        const img = new ImageData(r.data as Uint8ClampedArray<ArrayBuffer>, r.width, r.height);
-        // putImageData ignores transparency, so go through a small canvas: each character's own (scratch.ts).
-        let own = people.get(actor);
-        if (!own) people.set(actor, own = new Scratch());
-        c.drawImage(own.put(img), x - 64, y - 186);
-      }
-      for (const [actor, own] of people) if (!list.includes(actor)) { own.free(); people.delete(actor); }
-      blit(mid.current, null);
-      // Following: keep the first character in the middle of a narrow box, never past the scene's edges.
+      const since = (now - (s.lastMove || now)) / 1000, dt = Math.min(0.1, since);
+      s.lastMove = now;
+      let walking = false;
+      for (const actor of list) { actor.step(dt); walking ||= actor.walking; }
+      const every = Math.min(POSE_MS.most, Math.max(walking ? POSE_MS.walk : POSE_MS.still, s.actorCost * COST_SHARE)) - 4, waited = now - s.lastActors;
+      if (waited >= every && (!draw || waited >= every * 1.6)) {
+        s.lastActors = now;
+        const from = performance.now();
+        for (const actor of list) {
+          const r = actor.render();
+          tintForLight(r.data, r.width, scene.mode);
+          // putImageData ignores transparency, so go through a small canvas: each character's own (scratch.ts).
+          let own = people.get(actor);
+          if (!own) people.set(actor, own = new Scratch());
+          own.put(new ImageData(r.data as Uint8ClampedArray<ArrayBuffer>, r.width, r.height));
+        }
+        for (const [actor, own] of people) if (!list.includes(actor)) { own.free(); people.delete(actor); }
+        compose(list);
+        s.actorCost = s.actorCost * 0.8 + (performance.now() - from) * 0.2;
+      } else if (walking && list.length > 1) compose(list); // several people: each is put in its new place
+      // One character: its layer is moved, which costs next to nothing.
       const el = frameEl.current, first = list.length ? s.actors.get(s.specs[0]?.key ?? '') : undefined;
+      const k = Number(el?.dataset.scale) || 1, px = window.devicePixelRatio || 1, snap = (v: number) => Math.round(v * px) / px;
+      // Following: keep the first character in the middle of a narrow box, never past the scene's edges.
       if (el && el.dataset.follow === '1' && first) {
-        const k = Number(el.dataset.scale) || 1, want = s.boxW / 2 - (first.x + (s.zoomDx ?? 0)) * k;
-        let pan = Math.round(Math.min(0, Math.max(s.boxW - s.sw * k, want)));
+        const want = Math.min(0, Math.max(s.boxW - s.sw * k, s.boxW / 2 - (first.x + (s.zoomDx ?? 0)) * k));
         // v0.9: a big move (back from a card, a resize, a character put somewhere else) glides there
         // over a few frames instead of jumping; walking is followed as it was. The first view of a place snaps.
-        if (s.panReady && s.motion && Math.abs(pan - s.pan) > 24) pan = Math.round(s.pan + (pan - s.pan) * 0.3);
+        const far = Math.abs(want - s.pan);
+        s.gliding = s.panReady && s.motion && (s.gliding ? far > 1 : far > GLIDE_FROM);
+        s.pan = s.gliding ? s.pan + (want - s.pan) * (1 - Math.pow(0.7, since / 0.04)) : want;
         s.panReady = true;
-        if (pan !== s.pan) { s.pan = pan; el.style.transform = `translateX(${pan}px)`; }
-      } else if (el && s.pan) { s.pan = 0; s.panReady = false; el.style.transform = ''; }
-      else s.panReady = false;
-      // The camera stays in the screen's corner while the view pans (preview 17).
-      if (s.camDrawn !== s.pan) drawCorner();
+      } else { s.pan = 0; s.panReady = s.gliding = false; }
+      const at = snap(s.pan);
+      if (el) move(el, at, 0);
+      // Rounded together with the view, so a character walking in the middle of the screen doesn't tremble.
+      if (mid.current) move(mid.current, list.length === 1 ? snap(s.pan + (list[0].x - s.drawnX) * k) - at : 0, list.length === 1 ? snap((list[0].y - s.drawnY) * k) : 0);
+      // Panned (or the box grew) past what is painted: paint what is in view now.
+      const seen = inView(0);
+      if (seen[0] < s.span[0] || seen[1] > s.span[1]) {
+        s.span = inView(PAN_ROOM);
+        blit(back.current, behind.put(s.o0), s.span);
+        blit(front.current, before.put(s.o2), s.span);
+      }
+      // The camera stays in the screen's corner while the view pans (preview 17): its layer moves the other way.
+      if (corner.current) move(corner.current, -at, 0);
+      if (s.camDrawn < 0) drawCorner();
+    };
+    /** The columns of the scene the box shows (scene px), and `room` more on each side. All of them when it isn't panned. */
+    const inView = (room: number): [number, number] => {
+      const el = frameEl.current, k = Number(el?.dataset.scale) || 1;
+      if (el?.dataset.follow !== '1' || !s.boxW) return [0, s.sw];
+      const a = -s.pan / k;
+      return [Math.max(0, Math.floor(a) - room), Math.min(s.sw, Math.ceil(a + s.boxW / k) + room)];
+    };
+    /** Moves a layer on the screen (the graphics chip does it: nothing is drawn again). */
+    const move = (el: HTMLElement, x: number, y: number) => {
+      const to = x || y ? `translate3d(${x}px, ${y}px, 0)` : '';
+      if (el.dataset.at !== to) { el.dataset.at = to; el.style.transform = to; }
+    };
+    /** Puts the characters' pictures in their places on their layer. */
+    const compose = (list: Actor[]) => {
+      const c = midSmall.getContext('2d');
+      if (!c || !mid.current) return;
+      if (midSmall.width !== s.sw) { midSmall.width = s.sw; s.cols = null; }
+      const was = s.cols ?? [0, s.sw], xs = list.map((a) => Math.round(a.x));
+      c.clearRect(was[0], 0, was[1] - was[0], SCENE_H);
+      for (const [i, actor] of list.entries()) {
+        const own = people.get(actor), x = xs[i], y = Math.round(actor.y);
+        if (!own) continue;
+        c.fillStyle = 'rgba(22,10,48,.38)';
+        for (const [w, j] of SHADOW) c.fillRect(x - w + 3, y + j, 2 * w - 6, 1);
+        c.drawImage(own.canvas, x - 64, y - 186);
+      }
+      if (list.length) { s.drawnX = xs[0]; s.drawnY = Math.round(list[0].y); }
+      s.cols = list.length ? [Math.max(0, Math.min(...xs) - 64), Math.min(s.sw, Math.max(...xs) + 64)] : [0, 0];
+      // Only the columns used before and now.
+      blit(mid.current, midSmall, [Math.min(was[0], s.cols[0]), Math.max(was[1], s.cols[1])]);
     };
     const drawCorner = () => {
       const cc = corner.current;
       if (!cc) return;
-      s.camDrawn = s.pan;
-      const k = Number(frameEl.current?.dataset.scale) || 1, g = cc.getContext('2d')!;
+      s.camDrawn = 1;
+      const g = cc.getContext('2d')!;
       g.imageSmoothingEnabled = false;
       g.clearRect(0, 0, cc.width, cc.height);
       if (s.cam) {
         const n = cc.height / SCENE_H; // canvas pixels per scene pixel (a whole number)
-        g.drawImage(camera.put(s.cam), (Math.round(-s.pan / k) + CAMERA_X) * n, s.camY * n, s.cam.width * n, s.cam.height * n);
+        g.drawImage(camera.put(s.cam), CAMERA_X * n, s.camY * n, s.cam.width * n, s.cam.height * n);
       }
     };
     /** This view's last picture again: its own layers, its characters' last frame and the camera (no engine needed). */
     const repaint = () => {
       if (!frameEl.current?.dataset.drawn) return; // nothing drawn yet: the first draw comes anyway
-      blit(back.current, s.o0);
-      blit(front.current, s.o2);
-      if (midSmall.width === s.sw) blit(mid.current, null);
+      s.span = [0, s.sw];
+      blit(back.current, behind.put(s.o0), s.span);
+      blit(front.current, before.put(s.o2), s.span);
+      if (midSmall.width === s.sw) blit(mid.current, midSmall, s.span);
       drawCorner();
     };
     // One canvas for each picture (scratch.ts says why: a shared one showed iPhones an empty room).
     const behind = new Scratch(), before = new Scratch(), camera = new Scratch(), people = new Map<Actor, Scratch>();
     // Each layer is drawn at 440 × 216, then copied to its on-screen canvas enlarged by a whole number (crisp).
     const midSmall = Object.assign(document.createElement('canvas'), { width: SCENE_W, height: SCENE_H });
-    const blit = (to: HTMLCanvasElement | null, img: ImageData | null) => {
-      if (!to) return;
-      const from = img ? (img === s.o0 ? behind : before).put(img) : midSmall;
-      const g = to.getContext('2d')!;
+    const blit = (to: HTMLCanvasElement | null, from: HTMLCanvasElement, [a, b]: [number, number]) => {
+      if (!to || b <= a) return;
+      const g = to.getContext('2d')!, n = to.width / s.sw;
       g.imageSmoothingEnabled = false;
-      g.clearRect(0, 0, to.width, to.height);
-      g.drawImage(from, 0, 0, to.width, to.height);
+      g.clearRect(a * n, 0, (b - a) * n, to.height);
+      g.drawImage(from, a, 0, b - a, SCENE_H, a * n, 0, (b - a) * n, to.height);
     };
     raf = requestAnimationFrame(frame);
     // v0.9 (mobile): iOS may have thrown the pixels away while the page was away (another app, the lock screen,
@@ -526,6 +607,7 @@ function fadeFrom(frame: HTMLElement | null, layers: (HTMLCanvasElement | null)[
     if (!g) return;
     g.clearRect(0, 0, copy.width, copy.height);
     g.drawImage(layer, 0, 0);
+    copy.style.transform = layer.style.transform; // the camera's layer is moved against the view
     layer.after(copy);
     const run = copy.animate([{ opacity: 1 }, { opacity: 0 }], { duration: ms, easing: 'ease-in-out', fill: 'forwards' });
     run.onfinish = () => copy.remove();
