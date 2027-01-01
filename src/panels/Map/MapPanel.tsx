@@ -57,7 +57,7 @@ import './Map.css';
 type Destination = { id: StoreId; name: string; short: string; sells: string; town: TownPlaceId; /** On the phone's row of shops (ADR-088). */ icon: IconName; chip: string };
 
 const DESTINATIONS: Destination[] = [
-  { id: 'furniture', name: tx('Furniture store', 'Toko furnitur'), short: tx('Furniture store', 'Toko furnitur'), sells: tx('Furniture, niche items, signature pieces', 'Furnitur, barang niche, barang andalan'), town: 'furniture-store', icon: 'chill', chip: tx('Furniture', 'Furnitur') },
+  { id: 'furniture', name: tx('Furniture store', 'Toko furnitur'), short: tx('Furniture store', 'Toko furnitur'), sells: tx('Furniture, niche items, signature pieces', 'Furnitur, barang niche, barang andalan'), town: 'furniture-store', icon: 'sofa', chip: tx('Furniture', 'Furnitur') },
   { id: 'equipment', name: tx('Equipment store', 'Toko peralatan'), short: tx('Equipment store', 'Toko peralatan'), sells: tx('Camera, lighting, audio, editing', 'Kamera, lampu, audio, editing'), town: 'electronics-store', icon: 'equipment', chip: tx('Equipment', 'Peralatan') },
   { id: 'van', name: tx('Yin and Yang Van', 'Van Yin dan Yang'), short: tx('Yin and Yang Van', 'Van Yin dan Yang'), sells: tx('Mystery boxes, Van Specials', 'Kotak misteri, Spesial Van'), town: 'van', icon: 'box', chip: 'Van' },
   { id: 'clothing', name: tx('Clothing store', 'Toko baju'), short: tx('Clothing store', 'Toko baju'), sells: tx('Basic, Trendy, Premium, Designer, Couture', 'Basic, Trendy, Premium, Designer, Couture'), town: 'boutique', icon: 'style', chip: tx('Clothes', 'Baju') },

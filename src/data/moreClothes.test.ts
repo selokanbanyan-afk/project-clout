@@ -1,4 +1,6 @@
 import { describe, expect, it } from 'vitest';
+import { CUTS } from '../character/moreCuts';
+import { OVER_TOP } from './clothingCuts';
 import { CLOTHING, WARDROBE_SLOTS, findClothing, fitsBody, inStock, neonPieceOf, putOn, soldFor, tidyOutfit, wornOverTop } from './clothing';
 import { kitWardrobe } from './character';
 import { FOR_ALL, FOR_MEN, FOR_WOMEN } from './moreClothes';
@@ -12,7 +14,7 @@ describe('more clothes (ADR-112)', () => {
     const lists = [[FOR_ALL, ['masculine', 'feminine', 'neutral']], [FOR_MEN, ['masculine', 'neutral']], [FOR_WOMEN, ['feminine', 'neutral']]] as const;
     for (const [list, bodies] of lists) for (const row of list) {
       const c = findClothing(row.id)!, [slot, piece] = neonPieceOf(c)!;
-      expect(NEON_PIECES[slot], c.name).toContain(piece);
+      if (!(slot === 'dress' && piece in CUTS)) expect(NEON_PIECES[slot], c.name).toContain(piece);
       for (const body of ['masculine', 'feminine', 'neutral']) expect(soldFor(c, body), `${c.name} ${body}`).toBe((bodies as readonly string[]).includes(body));
       for (const body of bodies) expect(fitsBody(c, body), c.name).toBe(true);
       expect(c.price, c.name).toBeGreaterThanOrEqual(RANGE[c.grade][0]);
@@ -24,7 +26,7 @@ describe('more clothes (ADR-112)', () => {
   it('every body can spend hundreds of dollars from the start, and has real choice in Designer and Couture', () => {
     for (const body of ['masculine', 'feminine']) {
       const premium = sold(body, 'Premium');
-      for (const slot of WARDROBE_SLOTS) if (slot !== 'Legwear') expect(premium.filter((c) => c.slot === slot).length, `${body} ${slot}`).toBeGreaterThan(0);
+      for (const slot of WARDROBE_SLOTS) expect(premium.filter((c) => c.slot === slot).length, `${body} ${slot}`).toBeGreaterThan(0);
       expect(premium.every((c) => inStock(c, 1, body))).toBe(true);
       expect(sold(body, 'Designer').length, body).toBeGreaterThanOrEqual(35);
       expect(sold(body, 'Couture').length, body).toBeGreaterThanOrEqual(14);
@@ -43,6 +45,9 @@ describe('overalls go over a top (ADR-112)', () => {
       expect(tidyOutfit({ Tops: tee, Dresses: id })).toEqual({ Tops: tee, Dresses: id });
       expect(kitWardrobe({ Tops: tee, Dresses: id })).toHaveLength(2);
     }
+  });
+  it('the added cuts with a bib do the same, and a romper replaces both', () => {
+    for (const [id, cut] of Object.entries(CUTS)) expect(OVER_TOP.includes(id), id).toBe(Boolean(cut.over));
   });
   it('a sundress still takes off both, and so do coveralls', () => {
     for (const id of ['sundress', 'm-garage-coveralls']) {

@@ -103,6 +103,7 @@ export type IconName =
   | 'muscle'
   | 'job'
   | 'chill'
+  | 'sofa'
   | 'sweet'
   | 'spicy'
   | 'outdoors'
@@ -125,7 +126,7 @@ const SHEETS: Record<'icons16' | 'nav32', Sheet> = {
 const MAP = ICON_MAP as unknown as Record<string, string> & { _inline: Record<string, string> };
 
 /** Icons that exist only in smoothIcons.ts (no sprite on the old sheets). */
-const SMOOTH_ONLY: readonly string[] = ['pose', 'face', 'vibe', 'sound', 'clip', 'live', 'deal', 'gift', 'swap', 'game', 'laugh', 'food', 'muscle', 'job', 'chill', 'sweet', 'spicy', 'outdoors', 'town', 'shops', 'indoors', 'duo'];
+const SMOOTH_ONLY: readonly string[] = ['pose', 'face', 'vibe', 'sound', 'clip', 'live', 'deal', 'gift', 'swap', 'game', 'laugh', 'food', 'muscle', 'job', 'chill', 'sofa', 'sweet', 'spicy', 'outdoors', 'town', 'shops', 'indoors', 'duo'];
 
 /** Which sheet and cell an icon name draws, at a given requested size. */
 export function resolveIcon(name: IconName, size: number): { sheet: keyof typeof SHEETS; sprite: string } {

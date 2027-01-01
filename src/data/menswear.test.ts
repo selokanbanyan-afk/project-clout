@@ -1,3 +1,4 @@
+import { FOR_ALL } from './moreClothes';
 import { describe, expect, it } from 'vitest';
 import { TRENDY_RAIL } from '../config/contentConfig';
 import { MENSWEAR, WOMENS } from './menswear';
@@ -18,7 +19,7 @@ describe('clothes by body (ADR-111)', () => {
     expect(new Set(CLOTHING.map((c) => c.name)).size).toBe(CLOTHING.length);
   });
   it('the masculine store has no skirts, dresses or other pieces in a feminine cut', () => {
-    for (const c of men) { const p = neonPieceOf(c); if (p) expect(WOMENS[p[0]] ?? [], c.name).not.toContain(p[1]); }
+    for (const c of men.filter((c) => !FOR_ALL.some((x) => x.id === c.id))) { const p = neonPieceOf(c); if (p) expect(WOMENS[p[0]] ?? [], c.name).not.toContain(p[1]); }
     expect(men.some((c) => /skirt|dress$|gown|heels|crop top|\bbra\b/i.test(c.name))).toBe(false);
   });
   it('has something in every category, and a Basic piece for every style, always in stock', () => {

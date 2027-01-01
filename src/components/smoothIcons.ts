@@ -57,6 +57,8 @@ const COLOUR: Record<string, string> = {
   mail: gel('#fff', '#c3d0f5', '<rect x="3" y="6.5" width="26" height="19" rx="4"') + line('M5 9.5l11 8.5 11-8.5'),
   camera: gel('#8f96c7', '#474d85', '<path d="M4 9h6l2-3.5h8L22 9h6a1.5 1.5 0 0 1 1.5 1.5V25A1.5 1.5 0 0 1 28 26.5H4A1.5 1.5 0 0 1 2.5 25V10.5A1.5 1.5 0 0 1 4 9z"') + gel('#bff0ff', '#2f8fe0', '<circle cx="16" cy="17.5" r="6"'),
   box: gel('#ffd9a0', '#d98d3c', '<path d="M4 10 16 4l12 6v13l-12 6-12-6z"') + line('M4 10l12 6 12-6M16 16v13', INK, 2),
+  // The furniture store: a sofa with a floor lamp behind it
+  sofa: line('M26 27.5V9', INK, 2.5) + gel('#fff0a0', '#ffb01f', '<path d="M22.5 9.500 24 3h4l1.500 6.500z"') + gel('#ff9ac4', '#e0357f', '<path d="M5.500 17v-4a3.500 3.500 0 0 1 3.500-3.500h10a3.500 3.500 0 0 1 3.500 3.500v4z"', '<path d="M2.500 17.500a2.500 2.500 0 0 1 5 0V20h13v-2.500a2.500 2.500 0 0 1 5 0V26h-23z"') + line('M14 10v9.500', INK, 1.8) + line('M6 26.500v2M22 26.500v2', INK, 2.5),
   warning: gel('#ffe98a', '#f5a813', '<path d="M16 3.5 30 27.5H2z"') + line('M16 12v7M16 23.3v.2', INK, 3),
   trend: gel('#a8ffd0', '#1fb96b', '<path d="M3 23.5 12 14l5 5 7-8h-4.5V5.5H29.5V15.5H25.5L17 25.5l-5-5-5 6z"'),
   hanger: line('M13 8a3 3 0 1 1 4.5 2.6c-1 .6-1.5 1.2-1.5 2.4L28 22.5c1 1 .4 2.5-1 2.5H5c-1.4 0-2-1.5-1-2.5L16 13', '#e0357f', 3),

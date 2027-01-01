@@ -23,11 +23,11 @@ type Pic = { url: string; w: number; h: number } | null;
 
 /**
  * The size of a large piece in each category, in art pixels: everything in a category is drawn at the scale that fits it,
- * so a crop top isn't shown bigger than a hoodie. Short bottoms and dresses may be half as large again (`room`).
+ * so a crop top isn't shown bigger than a hoodie. Short bottoms and dresses may be half as large again, ankle socks more (`room`).
  */
 const TYPICAL: Partial<Record<ClothingItem['slot'], { w: number; h: number; room?: number }>> = {
   Tops: { w: 54, h: 50 }, Outerwear: { w: 56, h: 50 }, Bottoms: { w: 34, h: 77, room: 1.5 }, Dresses: { w: 52, h: 107, room: 1.5 },
-  Shoes: { w: 24, h: 28 }, Headwear: { w: 30, h: 25 }, Legwear: { w: 22, h: 49 },
+  Shoes: { w: 24, h: 28 }, Headwear: { w: 30, h: 25 }, Legwear: { w: 22, h: 49, room: 1.7 },
 };
 const VIEW: [number, number, number, number] = [0, 0, 128, 192];
 const BODIES: BodyId[] = ['feminine', 'masculine', 'neutral'];

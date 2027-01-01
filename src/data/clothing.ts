@@ -14,6 +14,7 @@ import { TRENDY_RAIL } from '../config/contentConfig';
 import { seededRng } from '../game/rng';
 import { KIT_ART, KIT_CLOTHING } from './kitClothing';
 import { KIT_ART6, KIT_CLOTHING6, KIT_STYLES } from './kitCatalog';
+import { OVER_TOP } from './clothingCuts';
 import { KIT_NEON, NEON_FITS, NEON_GROUPS } from './neonLook';
 import { neonClothing } from './neonClothing';
 import { MENSWEAR, WOMENS, WOMENS_NAME } from './menswear';
@@ -168,9 +169,10 @@ const FILED: ClothingItem[] = [...BASE_CLOTHING, ...KIT_CLOTHING, ...KIT_CLOTHIN
 const ALL: ClothingItem[] = FILED.concat(neonClothing(FILED.map((c) => c.kit).filter((k): k is string => Boolean(k))), [...MENSWEAR, ...FOR_ALL, ...FOR_MEN, ...FOR_WOMEN].map(withArt));
 /** Sold to one body only, by list (data/menswear.ts, data/moreClothes.ts). */
 const MENS = new Set([...MENSWEAR, ...FOR_MEN].map((c) => c.id));
+const EVERYONE = new Set(FOR_ALL.map((c) => c.id));
 const WOMENS_LIST = new Set(FOR_WOMEN.map((c) => c.id));
 /** Made in a feminine cut (data/menswear.ts), by id: read from the English names, before they are translated. */
-const WOMENS_IDS = new Set(ALL.filter((c) => { const p = neonPieceOf(c); return !MENS.has(c.id) && (WOMENS_LIST.has(c.id) || WOMENS_NAME.test(c.name) || (p && WOMENS[p[0]]?.includes(p[1]))); }).map((c) => c.id));
+const WOMENS_IDS = new Set(ALL.filter((c) => { const p = neonPieceOf(c); return !MENS.has(c.id) && !EVERYONE.has(c.id) && (WOMENS_LIST.has(c.id) || WOMENS_NAME.test(c.name) || (p && WOMENS[p[0]]?.includes(p[1]))); }).map((c) => c.id));
 export const CLOTHING: ClothingItem[] = ALL.map((c) => ({ ...c, name: itemName(c.name) }));
 
 /** The Neon piece an item is drawn with: [slot, piece], from its own Neon piece or its v0.6 art. */
@@ -180,8 +182,6 @@ export function neonPieceOf(item: Pick<ClothingItem, 'neon' | 'kit'>): [string, 
   return k ? [k[0], k[1]] : undefined;
 }
 
-/** The rig's one-pieces with a bib and straps, worn over a top (the rig draws the top under them). */
-export const OVER_TOP = ['overalls', 'pinafore'];
 /** Overalls and pinafores: worn over a top instead of in place of it (ADR-112). */
 export function wornOverTop(item: Pick<ClothingItem, 'neon' | 'kit'> | undefined): boolean {
   const p = item && neonPieceOf(item);

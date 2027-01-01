@@ -5,7 +5,8 @@
 // Three lists, by who the store sells them to (the neutral body can
 // buy all three): FOR_ALL, FOR_MEN (masculine) and FOR_WOMEN (feminine).
 // SAFE TO EDIT. Each row: [name, category, grade, style, price, the rig's
-// slot and piece, color, second color, pattern]. Names in Indonesian:
+// slot and piece, color, second color, pattern]. 'star' and 'heart' are one picture on a top's chest; 'stars'
+// and 'hearts' cover a one-piece, pants or a jacket (character/moreCuts.ts). Names in Indonesian:
 // text/items.ts ("Piece, color" needs only the piece there).
 // Prices are placeholders, as the other clothes' are.
 // ─────────────────────────────────────────────────────────────
@@ -73,10 +74,55 @@ export const FOR_ALL: ClothingSource[] = [
   A.one('Designer shield shades', 'Accessories', 'Designer', 'Y2K', 1_100, 'glasses.visor', 'black', 'purple'),
   // Couture
   A.one('Hand-painted couture coat', 'Outerwear', 'Couture', 'artsy', 38_000, 'outer.trench', 'cream', 'cobalt', 'tiedye'),
-  A.one('Crystal biker jacket', 'Outerwear', 'Couture', 'edgy', 46_000, 'outer.biker', '#c9ccd6', '#8fc4f0', 'star'),
+  A.one('Crystal biker jacket', 'Outerwear', 'Couture', 'edgy', 46_000, 'outer.biker', '#c9ccd6', '#8fc4f0', 'stars'),
   A.one('Diamond chain', 'Accessories', 'Couture', 'streetwear', 60_000, 'neck.chain', '#e6f3ff', '#8fc4f0'),
   A.one('Gold-stitched sneakers', 'Shoes', 'Couture', 'streetwear', 24_000, 'shoes.sneakers', 'white', '#e8c04a'),
   A.one('Archive runway hoodie', 'Tops', 'Couture', 'streetwear', 22_000, 'top.hoodie', 'black', 'red', 'star'),
+  // Pants, overalls, socks (Jan 1)
+  ...A.colors('Ripped jeans', 'Bottoms', 'Basic', 'grunge', 38, 'bottom.ripped', ['light blue', 'black', 'white']),
+  ...A.colors('Side-stripe track pants', 'Bottoms', 'Basic', 'sporty', 32, 'bottom.joggers', ['black', 'cobalt', 'forest green'], 'white'),
+  ...A.colors('Long denim shorts', 'Bottoms', 'Basic', 'casual', 28, 'bottom.long_shorts', ['light blue', 'charcoal', 'cream']),
+  ...A.colors('Short overalls', 'Dresses', 'Basic', 'casual', 38, 'dress.short_overalls', ['light blue', 'charcoal', 'cream']),
+  ...A.colors('Wide-leg overalls', 'Dresses', 'Basic', 'vintage', 40, 'dress.wide_overalls', ['navy', 'tan', 'olive']),
+  ...A.colors('Cotton ankle socks', 'Legwear', 'Basic', 'casual', 15, 'socks.ankle', ['white', 'black', 'light pink', 'sky blue']),
+  ...A.colors('Everyday crew socks', 'Legwear', 'Basic', 'casual', 16, 'socks.crew', ['black', 'grey', 'red', 'navy', 'forest green']),
+  ...A.colors('Football socks', 'Legwear', 'Basic', 'sporty', 20, 'socks.knee', ['red', 'cobalt', 'mustard'], 'white'),
+  ...A.colors('Nylon parachute pants', 'Bottoms', 'Trendy', 'streetwear', 95, 'bottom.parachute', ['black', 'sage', 'purple']),
+  A.one('Green tie-dye baggy jeans', 'Bottoms', 'Trendy', 'streetwear', 120, 'bottom.baggy', 'olive', 'tan', 'tiedye'),
+  A.one('Bleached flared jeans', 'Bottoms', 'Trendy', 'vintage', 115, 'bottom.flare', 'light blue', 'white', 'tiedye'),
+  A.one('Checkered wide pants', 'Bottoms', 'Trendy', 'edgy', 110, 'bottom.wide', 'black', 'white', 'checker'),
+  A.one('Cargo overalls', 'Dresses', 'Trendy', 'streetwear', 135, 'dress.cargo_overalls', 'olive', 'tan'),
+  A.one('Cuffed work overalls', 'Dresses', 'Trendy', 'vintage', 120, 'dress.cuffed_overalls', 'rust', 'tan'),
+  A.one('Flared overalls', 'Dresses', 'Trendy', 'vintage', 130, 'dress.flared_overalls', '#5671a6', 'cream'),
+  A.one('Frayed short overalls', 'Dresses', 'Trendy', 'grunge', 95, 'dress.frayed_overalls', 'black', 'grey'),
+  A.one('Plaid overalls', 'Dresses', 'Trendy', 'grunge', 125, 'dress.overalls', 'red', 'black', 'plaid'),
+  A.one('Tie-dye overalls', 'Dresses', 'Trendy', 'artsy', 140, 'dress.wide_overalls', 'lilac', 'sky blue', 'tiedye'),
+  A.one('Checkered short overalls', 'Dresses', 'Trendy', 'Y2K', 105, 'dress.short_overalls', 'black', 'hot pink', 'checker'),
+  A.one('Checkered skate socks', 'Legwear', 'Trendy', 'streetwear', 60, 'socks.crew', 'white', 'black', 'checker'),
+  A.one('Argyle knee socks', 'Legwear', 'Trendy', 'preppy', 65, 'socks.knee', 'burgundy', 'cream', 'argyle'),
+  A.one('Heart socks', 'Legwear', 'Trendy', 'Y2K', 60, 'socks.crew', 'white', 'red', 'heart'),
+  A.one('Starry knee socks', 'Legwear', 'Trendy', 'artsy', 65, 'socks.knee', 'navy', 'mustard', 'star'),
+  A.one('Tie-dye socks', 'Legwear', 'Trendy', 'artsy', 65, 'socks.crew', 'sky blue', 'hot pink', 'tiedye'),
+  A.one('Polka-dot socks', 'Legwear', 'Trendy', 'vintage', 60, 'socks.crew', 'mustard', 'white', 'dots'),
+  A.one('Leopard socks', 'Legwear', 'Trendy', 'edgy', 70, 'socks.crew', 'tan', '#3b2430', 'leopard'),
+  A.one('Daisy socks', 'Legwear', 'Trendy', 'cottagecore', 65, 'socks.knee', 'sage', 'white', 'floral'),
+  A.one('Pinstripe wide-leg pants', 'Bottoms', 'Premium', 'formal', 330, 'bottom.wide', 'charcoal', 'grey', 'pinstripe'),
+  A.one('Suede flared pants', 'Bottoms', 'Premium', 'vintage', 390, 'bottom.flare', 'brown', 'tan'),
+  A.one('Real leather overalls', 'Dresses', 'Premium', 'edgy', 640, 'dress.overalls', '#3b2a2a', 'grey'),
+  A.one('Japanese denim overalls', 'Dresses', 'Premium', 'vintage', 390, 'dress.wide_overalls', '#33446e', 'tan'),
+  A.one('Ski overalls', 'Dresses', 'Premium', 'sporty', 480, 'dress.cuffed_overalls', 'cobalt', 'white'),
+  A.one('Merino wool socks', 'Legwear', 'Premium', 'minimalist', 150, 'socks.crew', 'olive', 'tan'),
+  A.one('Silk dress socks', 'Legwear', 'Premium', 'formal', 180, 'socks.crew', 'black', 'burgundy', 'dots'),
+  A.one('Cashmere knee socks', 'Legwear', 'Premium', 'cottagecore', 220, 'socks.knee', 'cream', 'tan'),
+  A.one('Designer leopard jeans', 'Bottoms', 'Designer', 'edgy', 2_400, 'bottom.baggy', 'tan', 'brown', 'leopard'),
+  A.one('Designer track pants', 'Bottoms', 'Designer', 'sporty', 1_350, 'bottom.joggers', 'burgundy', '#e8c98a'),
+  A.one('Designer cargo overalls', 'Dresses', 'Designer', 'streetwear', 2_300, 'dress.cargo_overalls', 'sage', 'olive'),
+  A.one('Monogram overalls', 'Dresses', 'Designer', 'preppy', 2_900, 'dress.overalls', 'brown', '#e8c98a', 'argyle'),
+  A.one('Designer logo socks', 'Legwear', 'Designer', 'streetwear', 1_000, 'socks.crew', 'black', '#e8c04a', 'star'),
+  A.one('Monogram knee socks', 'Legwear', 'Designer', 'preppy', 1_200, 'socks.knee', 'brown', '#e8c98a', 'argyle'),
+  A.one('Crystal denim overalls', 'Dresses', 'Couture', 'Y2K', 34_000, 'dress.wide_overalls', 'sky blue', 'white', 'stars'),
+  A.one('Gold satin overalls', 'Dresses', 'Couture', 'artsy', 41_000, 'dress.flared_overalls', '#d8a93a', '#fff0c0', 'floral'),
+  A.one('Gold-thread socks', 'Legwear', 'Couture', 'formal', 20_000, 'socks.crew', 'white', '#e8c04a', 'argyle'),
 ];
 
 export const FOR_MEN: ClothingSource[] = [
@@ -136,9 +182,14 @@ export const FOR_MEN: ClothingSource[] = [
   M.one('Embroidered silk shirt', 'Tops', 'Couture', 'vintage', 21_000, 'top.shirt', 'teal', '#e8c98a', 'floral'),
   M.one('Couture waistcoat', 'Tops', 'Couture', 'formal', 24_000, 'top.waistcoat', 'purple', '#e8c98a', 'dots'),
   M.one('Hand-tailored dress pants', 'Bottoms', 'Couture', 'formal', 23_000, 'bottom.straight', '#1f2a4a', 'grey'),
-  M.one('Crystal denim jeans', 'Bottoms', 'Couture', 'Y2K', 26_000, 'bottom.baggy', 'sky blue', 'white', 'star'),
-  M.one('Couture stage suit', 'Dresses', 'Couture', 'edgy', 64_000, 'dress.boiler_suit', 'black', '#e8c04a', 'star'),
+  M.one('Crystal denim jeans', 'Bottoms', 'Couture', 'Y2K', 26_000, 'bottom.baggy', 'sky blue', 'white', 'stars'),
+  M.one('Couture stage suit', 'Dresses', 'Couture', 'edgy', 64_000, 'dress.boiler_suit', 'black', '#e8c04a', 'stars'),
   M.one('Bespoke leather oxfords', 'Shoes', 'Couture', 'formal', 20_000, 'shoes.oxfords', 'burgundy', 'brown'),
+  // Overalls and coveralls (Jan 1)
+  ...M.colors('Mechanic coveralls', 'Dresses', 'Basic', 'casual', 40, 'dress.boiler_suit', ['navy', 'grey', 'rust']),
+  ...M.colors('Summer coveralls', 'Dresses', 'Basic', 'casual', 36, 'dress.romper', ['tan', 'sage', 'navy']),
+  M.one('Hawaiian coveralls', 'Dresses', 'Trendy', 'artsy', 120, 'dress.romper', 'teal', 'cream', 'floral'),
+  M.one('Hickory-stripe overalls', 'Dresses', 'Premium', 'vintage', 310, 'dress.cuffed_overalls', 'cream', '#33446e', 'pinstripe'),
 ];
 
 export const FOR_WOMEN: ClothingSource[] = [
@@ -154,7 +205,7 @@ export const FOR_WOMEN: ClothingSource[] = [
   ...W.colors('Denim dungarees', 'Dresses', 'Basic', 'casual', 46, 'dress.overalls', ['black', 'light pink']),
   ...W.colors('Ballet shoes', 'Shoes', 'Basic', 'cottagecore', 30, 'shoes.flats', ['light pink', 'red', 'cream']),
   // Trendy
-  W.one('Strawberry sundress', 'Dresses', 'Trendy', 'cottagecore', 120, 'dress.sundress', 'light pink', 'red', 'heart'),
+  W.one('Strawberry sundress', 'Dresses', 'Trendy', 'cottagecore', 120, 'dress.sundress', 'light pink', 'red', 'hearts'),
   W.one('Leopard mini skirt', 'Bottoms', 'Trendy', 'edgy', 85, 'bottom.mini', 'tan', 'brown', 'leopard'),
   W.one('Checked pinafore', 'Dresses', 'Trendy', 'preppy', 115, 'dress.pinafore', 'burgundy', 'cream', 'gingham'),
   W.one('Star crop hoodie', 'Tops', 'Trendy', 'Y2K', 90, 'top.crop_hoodie', 'lilac', 'white', 'star'),
@@ -170,7 +221,7 @@ export const FOR_WOMEN: ClothingSource[] = [
   W.one('Studio leggings', 'Bottoms', 'Premium', 'sporty', 150, 'bottom.leggings', 'purple', 'lilac'),
   W.one('Linen maxi dress', 'Dresses', 'Premium', 'cottagecore', 340, 'dress.boho', 'sage', 'cream', 'floral'),
   W.one('Velvet slip dress', 'Dresses', 'Premium', 'vintage', 380, 'dress.slip', 'forest green', 'black'),
-  W.one('Party sequin dress', 'Dresses', 'Premium', 'Y2K', 520, 'dress.bodycon', 'hot pink', 'white', 'star'),
+  W.one('Party sequin dress', 'Dresses', 'Premium', 'Y2K', 520, 'dress.bodycon', 'hot pink', 'white', 'stars'),
   W.one('Little black dress', 'Dresses', 'Premium', 'formal', 450, 'dress.cocktail', 'black', 'charcoal'),
   W.one('White denim overalls', 'Dresses', 'Premium', 'streetwear', 330, 'dress.overalls', 'white', 'tan'),
   W.one('Faux fur jacket', 'Outerwear', 'Premium', 'Y2K', 480, 'outer.fur', 'light pink', 'white'),
@@ -194,8 +245,8 @@ export const FOR_WOMEN: ClothingSource[] = [
   W.one('Quilted chain bag', 'Accessories', 'Designer', 'formal', 4_800, 'bag.purse', 'black', '#e8c04a'),
   // Couture
   W.one('Couture ballgown', 'Dresses', 'Couture', 'cottagecore', 72_000, 'dress.ballgown', 'light pink', 'white', 'floral'),
-  W.one('Midnight star gown', 'Dresses', 'Couture', 'artsy', 58_000, 'dress.gown', 'navy', '#e8c98a', 'star'),
-  W.one('Crystal mini dress', 'Dresses', 'Couture', 'Y2K', 39_000, 'dress.bodycon', '#c9ccd6', 'white', 'star'),
+  W.one('Midnight star gown', 'Dresses', 'Couture', 'artsy', 58_000, 'dress.gown', 'navy', '#e8c98a', 'stars'),
+  W.one('Crystal mini dress', 'Dresses', 'Couture', 'Y2K', 39_000, 'dress.bodycon', '#c9ccd6', 'white', 'stars'),
   W.one('Couture tea dress', 'Dresses', 'Couture', 'vintage', 31_000, 'dress.tea_dress', 'mustard', 'burgundy', 'floral'),
   W.one('Couture tuxedo dress', 'Dresses', 'Couture', 'minimalist', 34_000, 'dress.cocktail', 'white', 'black'),
   W.one('Hand-laced couture corset', 'Tops', 'Couture', 'edgy', 27_000, 'top.corset', 'black', '#e8c04a'),
@@ -204,4 +255,25 @@ export const FOR_WOMEN: ClothingSource[] = [
   W.one('Opera coat', 'Outerwear', 'Couture', 'formal', 52_000, 'outer.long_cardigan', 'burgundy', '#e8c04a'),
   W.one('Crystal heels', 'Shoes', 'Couture', 'formal', 23_000, 'shoes.heels', '#dff1ff', '#8fc4f0'),
   W.one('Diamond clutch', 'Accessories', 'Couture', 'formal', 36_000, 'bag.clutch', '#dff1ff', '#c9ccd6'),
+  // Pinafores, rompers, tights (Jan 1)
+  ...W.colors('Pleated pinafore', 'Dresses', 'Basic', 'preppy', 38, 'dress.pleated_pinafore', ['navy', 'light pink', 'charcoal']),
+  ...W.colors('Midi pinafore', 'Dresses', 'Basic', 'cottagecore', 40, 'dress.midi_pinafore', ['sage', 'tan', 'light blue']),
+  ...W.colors('Button romper', 'Dresses', 'Basic', 'casual', 36, 'dress.romper', ['light pink', 'sky blue', 'black']),
+  ...W.colors('Soft tights', 'Legwear', 'Basic', 'casual', 18, 'socks.tights', ['white', 'burgundy', 'navy', 'brown', 'lilac']),
+  ...['black', 'white', 'light pink', 'burgundy'].map((c) => W.one(`Plain thigh-high socks, ${c}`, 'Legwear', 'Basic', 'Y2K', 22, 'socks.striped', c, c)),
+  W.one('Heart pinafore', 'Dresses', 'Trendy', 'Y2K', 110, 'dress.pleated_pinafore', 'hot pink', 'white', 'hearts'),
+  W.one('Plaid midi pinafore', 'Dresses', 'Trendy', 'vintage', 125, 'dress.midi_pinafore', 'forest green', 'mustard', 'plaid'),
+  W.one('Floral romper', 'Dresses', 'Trendy', 'cottagecore', 95, 'dress.romper', 'cream', 'red', 'floral'),
+  W.one('Polka-dot tights', 'Legwear', 'Trendy', 'vintage', 60, 'socks.tights', 'black', 'grey', 'dots'),
+  W.one('Heart tights', 'Legwear', 'Trendy', 'Y2K', 65, 'socks.tights', 'light pink', 'hot pink', 'heart'),
+  W.one('Starry tights', 'Legwear', 'Trendy', 'edgy', 65, 'socks.tights', 'purple', 'white', 'star'),
+  W.one('Pink-striped thigh-high socks', 'Legwear', 'Trendy', 'edgy', 70, 'socks.striped', 'black', 'hot pink'),
+  W.one('Hot pink fishnet tights', 'Legwear', 'Trendy', 'Y2K', 60, 'socks.fishnet', 'hot pink'),
+  W.one('Velvet midi pinafore', 'Dresses', 'Premium', 'vintage', 320, 'dress.midi_pinafore', 'burgundy', 'black'),
+  W.one('Silk tights', 'Legwear', 'Premium', 'formal', 190, 'socks.tights', 'charcoal', 'black'),
+  W.one('Pearl fishnet tights', 'Legwear', 'Premium', 'edgy', 240, 'socks.fishnet', 'cream'),
+  W.one('Designer tweed pinafore', 'Dresses', 'Designer', 'preppy', 2_600, 'dress.pleated_pinafore', 'light pink', 'black', 'checker'),
+  W.one('Designer logo tights', 'Legwear', 'Designer', 'streetwear', 1_100, 'socks.tights', 'black', '#e8c98a', 'argyle'),
+  W.one('Couture tiered pinafore', 'Dresses', 'Couture', 'cottagecore', 33_000, 'dress.tiered_pinafore', 'cream', '#e8c98a', 'floral'),
+  W.one('Embroidered couture tights', 'Legwear', 'Couture', 'artsy', 21_000, 'socks.tights', 'white', '#e8c04a', 'floral'),
 ];
