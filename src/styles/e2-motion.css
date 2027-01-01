@@ -96,6 +96,18 @@ html[data-theme="night-terminal"][data-motion="full"] .e2 .bg-d { animation: bg-
 
 /* Paused during mini-games, events, the tally and a hidden tab (App sets data-motion-paused) */
 .e2[data-motion-paused] .bg i { animation-play-state: paused; }
+/* ADR-117: phones and tablets. Six moving layers, each larger than the screen, took most of the graphics memory an
+   Android app gets; past it, the phone leaves pieces of the screen out for a frame (the top bar, a window's background).
+   So here the background is one still picture, and only the small lights move, in a layer just large enough for it. */
+@media (pointer: coarse) {
+  .e2.e2 .bg i:not(.bg-b) { animation: none !important; will-change: auto; backface-visibility: visible; }
+  .e2.e2 .bg-e { display: none; }
+  .e2.e2 .bg-d { background-position: 46px 30px; } /* standing still, its lights would sit on the pictures of the pattern */
+  /* Each bar, button and window keeps a layer of its own, so nothing is drawn again when something next to it starts or
+     stops moving (that is when the pieces went missing). */
+  .e2 .app > :is(.hud, .side, .stage, .nav, .panel), .e2 .nav .navi, .e2 .app > .panel > .wb { will-change: opacity; }
+  html:is([data-theme], [data-variant]) .e2.e2 .bg-b { inset: calc(-1 * var(--dy)) var(--dx) 0 0; z-index: 1; }
+}
 
 /* ── 2 · Navigation: one plate slides between the items ── */
 .e2 .nav { position: relative; --nav-pad: 6px; --nav-gap: 6px; }
