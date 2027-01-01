@@ -38,6 +38,27 @@ function showWholeTown(host: HTMLElement | null) {
   if (zoom && zoom.textContent === 'Whole town') zoom.click();
 }
 
+/** A town that took longer than this (ms) fades in by itself; a faster one comes in with its panel. */
+const SLOW = 150;
+
+/**
+ * Clout Tycoon addition (ADR-116; the module itself stays unchanged): the module waits in a dark box and fades the
+ * town in over it, so the screen went dark for a moment whenever the Map opened. The box stays unseen until the
+ * town is ready (the panel's own color shows), and the town is there at once, without the fade.
+ */
+function showTown(host: HTMLElement, since: number) {
+  const root = host.querySelector(':scope > div')?.shadowRoot;
+  if (root && !root.querySelector('style[data-ct-show]')) {
+    const style = document.createElement('style');
+    style.dataset.ctShow = '';
+    style.textContent = '.root.wait{background:none}.root>*{transition:none}';
+    root.append(style);
+  }
+  const slow = performance.now() - since > SLOW && !['off', 'reduced'].includes(document.documentElement.dataset.motion ?? '');
+  host.style.transition = slow ? 'opacity 250ms ease-out' : 'none';
+  host.style.opacity = '1';
+}
+
 /** How far (px) the pointer may travel between press and release on the map and still count as a click on a building. */
 const CLICK_SLOP = 16;
 
@@ -85,7 +106,8 @@ export function TownMap(props: TownMapProps) {
 
   useEffect(() => {
     if (!host.current) return;
-    const p = latest.current;
+    const p = latest.current, since = performance.now(), box = host.current;
+    box.style.opacity = '0';
     const handle = mount(host.current, {
       calendar: p.calendar, time: p.time, motion: p.motion,
       // Left out when unset: the module reads an explicit undefined as a place name (v1.1 starts at the furniture store).
@@ -97,7 +119,7 @@ export function TownMap(props: TownMapProps) {
     map.current = handle;
     let ready = false;
     const unguard = guardClicks(host.current, () => ready);
-    handle.ready.then(() => { ready = true; if (latest.current.whole) showWholeTown(host.current); }).catch(error => console.error('Town map failed to open', error));
+    handle.ready.then(() => { ready = true; if (latest.current.whole) showWholeTown(host.current); showTown(box, since); }).catch(error => console.error('Town map failed to open', error));
     return () => { unguard(); handle.unmount(); map.current = null; };
   }, []);
 

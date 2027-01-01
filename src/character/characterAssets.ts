@@ -18,6 +18,7 @@ import { POSE_PROPS } from '../data/look';
 import { lookColours, type CharacterLook, type WornPiece } from '../data/character';
 import { OVER_TOP } from '../data/clothingCuts';
 import { artedPiece, hasStandIn } from '../data/clothingArt';
+import { withSideBags } from './sideBags';
 import { fitLayers, type Worn, type WornItems } from './layering';
 import { CUTS, VESTS, paintPatterns } from './moreCuts';
 import * as ctRig from './neon/ct-rig.bundle.js';
@@ -43,7 +44,7 @@ export const CT = pick<CTRigApi>(ctRig, 'CTRig', 'render');
   const rig = CT as unknown as { kit: { DRESSES: Record<string, unknown>; OUTER: Record<string, unknown> }; worn: (...a: unknown[]) => Worn };
   Object.assign(rig.kit.DRESSES, CUTS);
   Object.assign(rig.kit.OUTER, VESTS);
-  const { render, renderSide } = CT;
+  const { render } = CT, renderSide = withSideBags(CT); // ADR-116
   CT.render = (c, o) => paintPatterns(render(c, o), c);
   CT.renderSide = (c, o) => paintPatterns(renderSide(c, o), c);
   const worn = rig.worn;

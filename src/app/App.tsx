@@ -111,12 +111,6 @@ const sheetsCover = () => window.matchMedia?.('(max-width: 839px), (max-height: 
 
 const A_OR_AN = (word: string) => (/^[aeiou]/i.test(word) ? 'an' : 'a');
 
-/** The three kinds of view (v0.9): the Studio, a sheet beside it, or a full screen over it. */
-type ViewKind = 'studio' | 'sheet' | 'full';
-function kindOf(r: PanelRequest | null): ViewKind {
-  const presentation = findPanel(r?.id)?.presentation;
-  return !presentation ? 'studio' : presentation === 'sheet' ? 'sheet' : 'full';
-}
 /** A panel on its way out: kept for its fade (navigation v0.9). */
 type Leaving = { key: string; request: PanelRequest; mode: 'close' | 'swap' };
 /** What a panel is called in its title bar and on a Back button that returns to it. */
@@ -156,15 +150,15 @@ export function App() {
     current.current = next;
     if (prev?.id !== next?.id) {
       keepQuiet(600); // ADR-115: pictures and other work that can wait let it open first
-      // Same kind of view (sheet → sheet, full → full): the new panel fades in over the old one.
-      // Another kind: the old one fades out and the new one unrolls.
-      const swap = Boolean(prev && next && kindOf(prev) === kindOf(next));
+      // One panel for another: the new one fades in over the old one, which stays solid until it is there, so the
+      // background never shows between them (ADR-116: this was so for two panels of the same kind only).
+      const swap = Boolean(prev && next);
       // v0.9: its sound (audio/engine.ts; the button's own tap steps aside for it).
       // Back to where it came from sounds like closing; anything new sounds like opening.
       const back = !next || (prev?.from && prev.from !== 'menu' && prev.from.id === next.id);
       playCue(back ? 'close' : swap ? 'swap' : 'open');
       if (prev) {
-        const ms = navMs(swap ? (kindOf(next) === 'full' ? NAV_MS.screen : NAV_MS.sheet) : NAV_MS.sheetClose);
+        const ms = navMs(swap ? NAV_MS.screen : NAV_MS.sheetClose);
         if (ms > 0) {
           const out: Leaving = { key: instance.current.key, request: prev, mode: swap ? 'swap' : 'close' };
           setLeaving((list) => [...list.filter((l) => l.request.id !== next?.id), out]);

@@ -1163,3 +1163,10 @@ Status values: **Accepted** (team agreed), **Proposed** (awaiting team agreement
   - Background scenes drift by whole pixels of their picture, a few times a second, instead of repainting on every frame. On phones they hold still behind a window.
   - Nobody moves behind a mini-game or the tally.
 - **Still there:** the first picture of a place costs one long frame when its set is built.
+
+## ADR-116: No flash between menus, a smaller camera on phones, bags from the side (v0.9)
+- **Status:** Accepted pending review (Jan 1, 2027). The lead's notes on the phone build, dark theme.
+- **Flash, menu to menu:** a panel of another kind (Flaunt to Action, Action to Map) unrolled while the old one faded, so the background showed between them. Now every panel that replaces another fades in over it, and the old one stays solid until the new one is there. Opening from and closing to the Studio are unchanged.
+- **Flash, opening the Map:** the town module waits in a dark box and fades in over it, so the screen dipped to dark, most visibly in light themes. The box stays unseen until the town is ready (`showTown` in `TownMap.tsx`, the game's wrapper; the module is not edited).
+- **Camera in the corner:** drawn at two thirds of its size where only a narrow part of the room is in view (`SMALL_CAMERA` in `world/SceneView.tsx`), which is a phone's Studio. The composer's preview and large screens show more of the room and are unchanged.
+- **Bags from the side** (`character/sideBags.ts`): the rig hung a bag on one shoulder, so it vanished when the character turned around. Bags are now always on the side that is seen, the handles meet on the shoulder, a backpack's strap goes over it, and a scarf hangs down in front instead of flying backward. The front view is unchanged, and so is the vendored rig.

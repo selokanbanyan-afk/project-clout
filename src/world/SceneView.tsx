@@ -86,6 +86,8 @@ const GLIDE_FROM = 24;
 const PAN_ROOM = 40;
 /** From this box width (px: ultrawide and very large screens) a scene zooms in to fill the box instead of leaving margins. */
 const FILL_FROM = 1500;
+/** ADR-116: where only a narrow part of the room is in view (a phone's Studio; less than `view` scene px), the camera in the corner is drawn at this size. */
+const SMALL_CAMERA = { size: 0.66, view: 240 };
 /** v0.9 (mobile): how far past a whole number the scale must go before the canvas resolution follows. */
 const RES_SLACK = 0.1;
 
@@ -479,7 +481,14 @@ export function SceneView({ place, actors, motion, label, onActorClick, walkOnCl
       g.clearRect(0, 0, cc.width, cc.height);
       if (s.cam) {
         const n = cc.height / SCENE_H; // canvas pixels per scene pixel (a whole number)
-        g.drawImage(camera.put(s.cam), CAMERA_X * n, s.camY * n, s.cam.width * n, s.cam.height * n);
+        const { width: cw, height: ch } = s.cam, small = s.boxW / (Number(frameEl.current?.dataset.scale) || 1) < SMALL_CAMERA.view;
+        if (!small) g.drawImage(camera.put(s.cam), CAMERA_X * n, s.camY * n, cw * n, ch * n);
+        else {
+          // It keeps standing on the picture's lower edge. Whole canvas pixels where that is close (×3 → ×2), else smoothed.
+          const even = Math.round(n * SMALL_CAMERA.size), m = Math.abs(even / n - SMALL_CAMERA.size) < 0.1 ? even : n * SMALL_CAMERA.size;
+          g.imageSmoothingEnabled = m !== even;
+          g.drawImage(camera.put(s.cam), Math.round(CAMERA_X * m), cc.height - Math.round((SCENE_H - s.camY) * m), cw * m, ch * m);
+        }
       }
     };
     /** This view's last picture again: its own layers, its characters' last frame and the camera (no engine needed). */

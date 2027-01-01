@@ -17,12 +17,12 @@
 .e2 .app > .panel[data-leaving] { pointer-events: none; }
 .e2 .app > .panel[data-leaving="close"] { animation: nav-out var(--motion-sheet-close) var(--motion-ease-in) forwards; }
 .e2 .app > :is(.panel--focus, .panel--map, .panel--app)[data-leaving="close"] { animation-name: nav-roll-up; }
-/* Panel → panel of the same kind: the new one fades in over the old one; the old one stays solid underneath
-   and only fades in the last part, so nothing behind them shows through. */
+/* Panel → panel: the new one fades in over the old one; the old one stays solid underneath and only fades once the
+   new one is there (one time for every kind, so a sheet under a full screen doesn't go early), so nothing behind them
+   shows through (ADR-116). */
 .e2 .app > .panel[data-enter="swap"] { animation: nav-in var(--motion-sheet) var(--motion-ease-out) backwards; }
-.e2 .app > .panel[data-leaving="swap"] { z-index: 3; animation: nav-out calc(var(--motion-sheet) * .4) var(--motion-ease-in) calc(var(--motion-sheet) * .6) forwards; }
+.e2 .app > .panel[data-leaving="swap"] { z-index: 3; animation: nav-out calc(var(--motion-screen) * .25) var(--motion-ease-in) calc(var(--motion-screen) * .9) forwards; }
 .e2 .app > :is(.panel--focus, .panel--map, .panel--app)[data-enter="swap"] { animation-duration: var(--motion-screen); }
-.e2 .app > :is(.panel--focus, .panel--map, .panel--app)[data-leaving="swap"] { animation-duration: calc(var(--motion-screen) * .4); animation-delay: calc(var(--motion-screen) * .6); }
 /* A leaving window is a still picture: nothing inside it starts moving again. */
 .e2 .app > .panel[data-leaving] * { animation-play-state: paused; }
 /* The title bar's heading takes focus when a window opens (for keyboards); it shows no ring for a click. */
