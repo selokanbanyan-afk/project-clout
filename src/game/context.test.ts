@@ -144,7 +144,7 @@ describe('no text assumes the player\'s gender', () => {
       if (castOf(e).kind !== 'person' || OTHER.includes(e.id) || /\{rival|best friend/i.test(e.cast)) continue;
       const words = e.story.replace(/\{[^}]*\}/g, '');
       const he = /\b(he|him|his)\b/i.test(words), she = /\b(she|her)\b/i.test(words);
-      if (he !== she) expect(extraFor(e.id, e.cast, 0).look.body, e.id).toBe(he ? 'masculine' : 'feminine');
+      if (he !== she) expect(extraFor(e.id, e.cast, 0, e.stage).look.body, e.id).toBe(he ? 'masculine' : 'feminine');
     }
   });
 });

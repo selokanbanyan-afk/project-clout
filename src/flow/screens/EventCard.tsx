@@ -29,7 +29,8 @@ import { term } from '../../text/terms';
 
 /** What a choice costs for certain. */
 function Cost({ choice }: { choice: EventChoice }) {
-  const { money, slots } = choiceCost(choice);
+  const { player } = useGameState();
+  const { money, slots } = choiceCost(choice, player);
   return (
     <>
       {money && <span className="stat"><Icon name="money" size={16} /> {tx('Costs', 'Bayar')} {money}</span>}

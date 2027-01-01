@@ -2,6 +2,7 @@ import { tx } from '../text/language';
 import { term } from '../text/terms';
 import type { AdContractId } from '../data/adContracts';
 import { UNDRESSED_HEAT } from '../config/contentConfig';
+import { TYPICAL_DAILY_INCOME } from '../config/eventsConfig';
 // ─────────────────────────────────────────────────────────────
 // SELECTORS: values worked out from the state, not stored in it.
 // e.g. followers = fans + haters; Heat = its four sub-totals.
@@ -471,9 +472,16 @@ function sizeOfHeat(points: number): number {
  * What a choice says before it is made (lead, Dec 28; ADR-104): only what it takes from the player for certain, a fixed
  * price or slots. What comes of it is never shown: it is told after choosing.
  */
-export function choiceCost(choice: EventChoice): { money?: string; slots?: number } {
-  const pays = choice.change.money ?? 0;
+export function choiceCost(choice: EventChoice, player?: PlayerStats): { money?: string; slots?: number } {
+  const pays = (choice.change.money ?? 0) + (choice.pay && player ? payFor(player, choice.pay) : 0);
   return { money: pays < 0 && !choice.hiddenCost ? `$${(-pays).toLocaleString('en-US')}` : undefined, slots: choice.costSlots };
+}
+
+/** Days of a typical day's income at the player's tier, as money in round numbers (ADR-118). */
+export function payFor(player: PlayerStats, days: number): number {
+  const raw = Math.abs(days) * TYPICAL_DAILY_INCOME[getTier(player)];
+  const step = raw < 100 ? 5 : raw < 1_000 ? 10 : raw < 10_000 ? 100 : 1_000;
+  return Math.sign(days) * Math.max(step, Math.round(raw / step) * step);
 }
 
 // ── Profile ──

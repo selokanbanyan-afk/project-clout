@@ -74,7 +74,7 @@ export const NICHES: NicheDef[] = [
     miniGameFlavour: tx('Catch the reaction face', 'Tangkap wajah reaksinya'),
     signatureSteps: ['stool-and-mic', 'mic-stand', 'prop-chest', 'mini-comedy-stage'],
     nicheItems: ['neon-lol-sign', 'costume-rack', 'rubber-chicken-shelf', 'laugh-track-speaker'],
-    peakSeason: tx('Comedy Festival (date OPEN)', 'Festival Komedi (tanggal belum ditentukan)'),
+    peakSeason: tx('Comedy Festival (Autumn 20)', 'Festival Komedi (Musim Gugur 20)'),
     troubleLeaning: ['Outrage'],
   },
   {
@@ -90,7 +90,7 @@ export const NICHES: NicheDef[] = [
     miniGameFlavour: tx('Stop at the best moment', 'Berhenti di momen terbaiknya'),
     signatureSteps: ['old-console', 'gaming-desk', 'gaming-rig', 'battle-station'],
     nicheItems: ['led-strips', 'figurine-shelf', 'gaming-chair', 'second-monitor'],
-    peakSeason: tx('Game Expo (date OPEN)', 'Game Expo (tanggal belum ditentukan)'),
+    peakSeason: tx('Game Expo (Summer 25)', 'Game Expo (Musim Panas 25)'),
     troubleLeaning: ['Burnout', 'Legal'],
   },
   {
@@ -106,7 +106,7 @@ export const NICHES: NicheDef[] = [
     miniGameFlavour: tx('Plate the dish', 'Tata makanannya'),
     signatureSteps: ['hot-plate', 'kitchen-counter', 'kitchen-island', 'chefs-kitchen'],
     nicheItems: ['spice-rack', 'souvenir-shelf', 'globe', 'suitcase-stack'],
-    peakSeason: tx('Summer Festival (date OPEN)', 'Festival Musim Panas (tanggal belum ditentukan)'),
+    peakSeason: tx('Summer Food Festival (Summer 25)', 'Festival Kuliner Musim Panas (Musim Panas 25)'),
     troubleLeaning: ['Legal', 'Burnout'],
   },
   {
@@ -122,7 +122,7 @@ export const NICHES: NicheDef[] = [
     miniGameFlavour: tx('Hold the perfect pose', 'Tahan pose yang sempurna'),
     signatureSteps: ['yoga-mat', 'dumbbell-rack', 'gym-rack', 'full-home-gym'],
     nicheItems: ['yoga-blocks', 'mirror-wall', 'smoothie-bar', 'punch-bag'],
-    peakSeason: tx('Resolution Week (date OPEN)', 'Pekan Resolusi (tanggal belum ditentukan)'),
+    peakSeason: tx('Resolution Week (Spring 5)', 'Pekan Resolusi (Musim Semi 5)'),
     troubleLeaning: ['Burnout', 'Obsession'],
   },
 ];

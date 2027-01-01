@@ -50,6 +50,7 @@ import { bandwagonFor, measureEngagement, rollPost, rollSidePost, type HeatEntry
 import { boostLikes, climbLikes, tickLikes } from './likes';
 import { notePlacesState, placeLock } from './places';
 import { defaultRng, seededRng } from './rng';
+import { storyGap } from './calendarDays';
 import { openEverything, openParts, trendFrom } from './features';
 import { addToFeed, applyChange, makeComments, newId, queueEvent, sortQueue, sumChanges } from './helpers';
 import { bondAtLeast, castText, rivalPerson } from './social';
@@ -628,7 +629,7 @@ export function applyEventChoice(state: GameState, index: number, rng = defaultR
   if (event.id === 'debt-asset') next = loseAsset(next);
   if (event.id.startsWith('meltdown-')) next = bumpStat({ ...next, player: startMeltdownCap(next.player) }, 'melts');
   if (outcome.opensSpecial && !next.specials.includes(outcome.opensSpecial)) next = { ...next, specials: [...next.specials, outcome.opensSpecial] };
-  if (outcome.followUp) next = book(next, outcome.followUp, outcome.followUpDays ?? 0);
+  if (outcome.followUp) next = book(next, outcome.followUp, storyGap(outcome.followUp, next.player.day) ?? outcome.followUpDays ?? 0);
   if (outcome.flag && !next.flags.includes(outcome.flag)) next = { ...next, flags: [...next.flags, outcome.flag] };
   // ADR-104: slots the choice takes, and likes on the latest posts.
   if (choice.costSlots) {

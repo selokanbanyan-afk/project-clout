@@ -65,8 +65,9 @@ import { applyChange, queueEvent } from './helpers';
 import { BANDWAGON_EVENTS, COLLAB_SOUR } from '../data/contentEvents';
 import { FIRST_DAYS, GAMING_COLLAB_SOUR } from '../config/contentConfig';
 import { CALLBACKS } from '../data/callbacks';
+import { datesOn, pickDated } from './calendarDays';
 import type { Rng } from './rng';
-import { NIGHT_INDEX, bandMeets, calendar, getFollowers, getHeat, getHeatBand, getTier, mainTrouble } from './selectors';
+import { NIGHT_INDEX, bandMeets, calendar, payFor, getFollowers, getHeat, getHeatBand, getTier, mainTrouble } from './selectors';
 import type { EventResult, GameState, PlayerStats } from './types';
 
 // ── Sizes (O-M2) ──────────────────────────────────────────────
@@ -125,6 +126,7 @@ export function outcomeChange(player: PlayerStats, outcome: Outcome & { change?:
     const [lo, hi] = outcome.moneyRange;
     c.money = (c.money ?? 0) + Math.round((lo + rng() * (hi - lo)) / 10) * 10;
   }
+  if (outcome.pay) c.money = (c.money ?? 0) + payFor(player, outcome.pay);
   if (outcome.size?.fans) c.fans = (c.fans ?? 0) + sizeToCount(outcome.size.fans, Math.max(player.fans, 1), followers);
   if (outcome.size?.haters) c.haters = (c.haters ?? 0) + sizeToCount(outcome.size.haters, Math.max(followers, 1), followers);
   if (outcome.share?.fans) c.fans = (c.fans ?? 0) + Math.round(player.fans * outcome.share.fans);
@@ -527,11 +529,13 @@ export function contentCheck(state: GameState, contentId: string | undefined, rn
 
 // ── Scheduled (SD 9.6) ────────────────────────────────────────
 
-/** Scheduled events for a day: by season and day of season, year and niche. None on tutorial days but the welcome. */
+/** Planned events for a day: the first spring's own (SCHEDULE), and the calendar's dates (ADR-118). None on tutorial days but the welcome. */
 export function scheduledFor(state: GameState, day: number): string[] {
   const c = calendar(day);
-  return SCHEDULE.filter(
+  const own = SCHEDULE.filter(
     (s) =>
       s.season === c.season && s.day === c.dayOfSeason && c.year >= s.fromYear && (s.toYear === undefined || c.year <= s.toYear) && (!s.niche || s.niche === state.player.niche) && (!isTutorialDay(day) || s.id === 'welcome') && flagsAllow(state, findEvent(s.id)!),
   ).map((s) => s.id);
+  if (isTutorialDay(day)) return own;
+  return [...own, ...datesOn(state, day).flatMap((d) => pickDated(state, d, day)?.id ?? [])];
 }

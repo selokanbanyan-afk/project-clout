@@ -103,8 +103,8 @@ export const JOB_EVENT_COOLDOWN_DAYS = 10;
 // ── Content events (Milestone 4 addition, Dec 14; OPEN) ──
 /** After each post, the chance that one of that content type's cards plays. At most one content event a day. */
 export const CONTENT_EVENT_CHANCE = 0.25;
-/** A content card can't repeat within this many days. */
-export const CONTENT_EVENT_COOLDOWN_DAYS = 10;
+/** A content card can't repeat within this many days. 28 since ADR-118 (was 10): over five years, a player of one content type saw the same four cards about forty times each. */
+export const CONTENT_EVENT_COOLDOWN_DAYS = 28;
 
 // ── Stat events (SD 9.7) ──
 /** Heat band events re-arm only after Heat falls this far below their line (SD 3.7). */

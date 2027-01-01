@@ -29,6 +29,8 @@ import { CONTENT_EVENTS } from './contentEvents';
 import { CALLBACK_EVENTS } from './callbacks';
 import { FLAUNTIES_EVENTS } from './flaunties';
 import { LUCKY_EVENTS } from './luckyEvents';
+import { CALENDAR_EVENTS } from './calendar';
+import { TIER_LIFE } from './tierLife';
 
 export type EventCategory = 'scheduled' | 'stat' | 'chance';
 
@@ -45,6 +47,11 @@ export type Outcome = {
   change?: StatChange;
   /** Money rolled evenly in a range, e.g. [-10_000, 10_000] (Milestone 5: risky offers). Added to any fixed money. */
   moneyRange?: [number, number];
+  /**
+   * Money as days of a typical day's income at the player's tier (TYPICAL_DAILY_INCOME, ADR-118): 1 earns a day's income,
+   * -0.5 costs half a day's. For cards every tier can get. Added to any fixed money.
+   */
+  pay?: number;
   /** Shares of the audience or money, e.g. { followers: -0.12 } (Meltdowns). */
   share?: { followers?: number; fans?: number; haters?: number; money?: number };
   /** The likes on the player's latest posts are multiplied by this (ADR-104). */
@@ -94,6 +101,8 @@ export type GameEvent = {
   /** Why it is here: the past choice that brought it back, shown on the card (data/callbacks.ts). */
   because?: string;
   sticky?: boolean;
+  /** Where and how the card's picture is staged, when its cast line isn't enough (data/eventStaging.ts reads it). */
+  stage?: { place?: string; kind?: 'person' | 'online' | 'thing'; count?: 1 | 2; body?: 'feminine' | 'masculine'; /** A name for someone who returns on other cards, so they look the same on each: 'mug-owner'. Give those cards the same body and the same kind of cast line. */ who?: string };
   /** Choices the player can't take are hidden instead of shown locked (SD 8.4: the lifeline's choices are "shown to" some players). */
   hideLocked?: boolean;
   /** Public events: the post that caused it, shown in the feed before the card. */
@@ -279,7 +288,7 @@ const CORE_EVENTS: GameEvent[] = [
   },
 ];
 
-export const EVENTS: GameEvent[] = [...CORE_EVENTS, ...EVENT_LIBRARY, ...JOB_EVENTS, ...CONTENT_EVENTS, ...CALLBACK_EVENTS, ...FLAUNTIES_EVENTS, ...LUCKY_EVENTS];
+export const EVENTS: GameEvent[] = [...CORE_EVENTS, ...EVENT_LIBRARY, ...JOB_EVENTS, ...CONTENT_EVENTS, ...CALLBACK_EVENTS, ...FLAUNTIES_EVENTS, ...LUCKY_EVENTS, ...CALENDAR_EVENTS, ...TIER_LIFE];
 
 export function findEvent(id: string): GameEvent | undefined {
   return EVENTS.find((e) => e.id === id);
@@ -292,15 +301,13 @@ export const JOB_EVENT_POOL: GameEvent[] = EVENTS.filter((e) => e.job);
 /** Content events by content type (Milestone 4 addition). */
 export const CONTENT_EVENT_POOL: GameEvent[] = EVENTS.filter((e) => e.content);
 
-/** Scheduled events by date (SD 9.6): season, day of season, first year, last year (optional), niche. */
+/** The first spring's own events (SD 9.6). Every later date is in config/calendarConfig.ts (ADR-118). Season, day of season, first year, last year (optional), niche. */
 export type ScheduleEntry = { id: string; season: 'Spring' | 'Summer' | 'Autumn' | 'Winter'; day: number; fromYear: number; toYear?: number; niche?: string };
 export const SCHEDULE: ScheduleEntry[] = [
   { id: 'welcome', season: 'Spring', day: 1, fromYear: 1, toYear: 1 },
-  { id: 'new-year', season: 'Spring', day: 1, fromYear: 2 },
   // The Flaunties (v0.9, ADR-078): something planned every day from 12 to 20, in the first year only.
   { id: 'flaunties-nominated', season: 'Spring', day: 12, fromYear: 1, toYear: 1 },
   { id: 'flaunties-posters', season: 'Spring', day: 13, fromYear: 1, toYear: 1 },
-  { id: 'valentines', season: 'Spring', day: 14, fromYear: 1 },
   { id: 'flaunties-cupcakes', season: 'Spring', day: 15, fromYear: 1, toYear: 1 },
   { id: 'flaunties-radio', season: 'Spring', day: 16, fromYear: 1, toYear: 1 },
   { id: 'flaunties-outfit', season: 'Spring', day: 17, fromYear: 1, toYear: 1 },
@@ -308,11 +315,6 @@ export const SCHEDULE: ScheduleEntry[] = [
   { id: 'flaunties-won', season: 'Spring', day: 19, fromYear: 1, toYear: 1 },
   { id: 'flaunties-lost', season: 'Spring', day: 19, fromYear: 1, toYear: 1 },
   { id: 'flaunties-bought', season: 'Spring', day: 19, fromYear: 1, toYear: 1 },
-  // Fashion has its Fashion Week on Day 20.
+  // Fashion has its Fashion Week on Day 20 (calendarConfig).
   ...['Comedy', 'Gaming', 'Travel', 'Sport'].map((niche): ScheduleEntry => ({ id: 'flaunties-after', season: 'Spring', day: 20, fromYear: 1, toYear: 1, niche })),
-  { id: 'spring-fashion-week', season: 'Spring', day: 20, fromYear: 1, niche: 'Fashion' },
-  { id: 'halloween', season: 'Autumn', day: 28, fromYear: 1 },
-  { id: 'mega-sale', season: 'Winter', day: 7, fromYear: 1 },
-  { id: 'gift-season', season: 'Winter', day: 24, fromYear: 1 },
-  { id: 'new-years-eve', season: 'Winter', day: 28, fromYear: 1 },
 ];

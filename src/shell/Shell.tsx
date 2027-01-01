@@ -31,6 +31,8 @@ import { findHome } from '../data/homes';
 import { calendar, getFollowers, getHeat, getHeatBand, getTier, haterShare, royalties, tierFor, tierProgress } from '../game/selectors';
 import { partOpen } from '../game/features';
 import { tutorialActive } from '../game/tutorial';
+import { nextDate } from '../game/calendarDays';
+import { DATE_NAMES } from '../data/calendar';
 import { nicheLabel } from '../data/niches';
 import type { GameState } from '../game/types';
 import { formatCompact, formatMoney, formatMoneyChange, formatNumber, formatPercent } from '../utils/format';
@@ -324,6 +326,7 @@ export function MenuSheet({ onOpen, close, leaving }: { onOpen: Open; close: () 
   const { player } = state;
   const waiting = goalsWaiting(state);
   const date = calendar(player.day);
+  const soon = tutorialActive(state) ? undefined : nextDate(state);
   useEffect(() => {
     if (leaving) return;
     const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') { e.stopPropagation(); close(); } };
@@ -369,7 +372,9 @@ export function MenuSheet({ onOpen, close, leaving }: { onOpen: Open; close: () 
         </button>
         <div className="mrow info">
           <Icon name="calendar" size={16} />
-          <span className="grow"><b>{tx('Day', 'Hari')} {player.day} · {term(date.season)}, {tx('Year', 'Tahun')} {date.year}</b><small>{tx(`Day ${date.dayOfSeason} of ${DAYS_PER_SEASON} this season`, `Hari ke-${date.dayOfSeason} dari ${DAYS_PER_SEASON} musim ini`)}</small></span>
+          <span className="grow"><b>{tx('Day', 'Hari')} {player.day} · {term(date.season)}, {tx('Year', 'Tahun')} {date.year}</b><small>{tx(`Day ${date.dayOfSeason} of ${DAYS_PER_SEASON} this season`, `Hari ke-${date.dayOfSeason} dari ${DAYS_PER_SEASON} musim ini`)}</small>
+            {/* ADR-118: the next date to look forward to. */}
+            {soon && <small>{soon.inDays === 1 ? tx(`Tomorrow: ${DATE_NAMES[soon.date.pool]}`, `Besok: ${DATE_NAMES[soon.date.pool]}`) : tx(`In ${soon.inDays} days: ${DATE_NAMES[soon.date.pool]}`, `${soon.inDays} hari lagi: ${DATE_NAMES[soon.date.pool]}`)}</small>}</span>
         </div>
         <button type="button" className="mrow" onClick={() => go({ id: 'appearance' })}>
           <span className="msw" />

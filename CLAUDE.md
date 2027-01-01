@@ -57,6 +57,7 @@ The look is **Netspace Smooth** (ADR-048): `src/styles/netspace.css`, loaded las
 - New Game never shows or overwrites the old save until Start Day 1 (`setAsideGame`, `beginSaving` in `game/save.ts`).
 - Tier, Heat, reach and rarity words stay English in Indonesian too (`text/terms.ts`).
 - What each time of day is good at, and what an action leaves for the next slot, are in `data/slots.ts` (words), `config/slotConfig.ts` (numbers) and `game/slots.ts` (rules). Every new job needs an item in `JOB_ITEM` (ADR-087).
+- Planned events (ADR-118): dates in `config/calendarConfig.ts`, cards by pool in `data/calendar/`, the pick in `game/calendarDays.ts`. Money on them is `pay` (days of income at the tier), never a fixed sum. Keep enough cards for every tier and the gaps between dates (tests check).
 - Before choosing, an event shows only what a choice costs (money, slots: `choiceCost`), never what it brings (a fine or lost pay is a result: mark it `hiddenCost`); the results come after (ADR-104).
 - The profile picture (`player.avatar`) is separate from the character.
 - Mark undecided things with `<Open>` from `components/Bits.tsx`. Fictional names only.

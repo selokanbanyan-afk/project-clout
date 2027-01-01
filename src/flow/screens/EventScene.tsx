@@ -33,7 +33,7 @@ type Props = { event: GameEvent; chosen: number | null; variant?: 'good' | 'bad'
 
 /** Where the card happens: its own place, the job's, home for anything online, else where the post (or you) last were. */
 function placeOf(state: GameState, event: GameEvent, kind: CastKind): string {
-  const own = EVENT_STAGING[event.id]?.place;
+  const own = (EVENT_STAGING[event.id] ?? event.stage)?.place;
   if (own) return own;
   if (event.job) { const at = jobGrade(event.job, getTier(state.player))?.scene ?? JOB_SCENE[event.job]; if (at) return at; }
   if (kind === 'online') return 'home';
@@ -51,7 +51,7 @@ function castCharacters(state: GameState, event: GameEvent, count: number): RigC
     : PEOPLE.find((p) => p.account?.handle && event.cast.includes(p.account.handle));
   if (known) out.push(personCharacter(known) as RigCharacter);
   for (let i = out.length; i < count; i++) {
-    const extra = extraFor(event.id, event.cast, i);
+    const extra = extraFor(event.id, event.cast, i, event.stage);
     out.push(rigCharacter(extra.look, extra.wear) as RigCharacter);
   }
   return out;

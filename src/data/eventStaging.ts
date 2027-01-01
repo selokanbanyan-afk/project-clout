@@ -119,7 +119,7 @@ const GROUP = /\btwo\b|\bthree\b|\bfour\b|forty|sixty|hundred|thousand|twelve|tw
 
 /** What kind of cast a card has, and how many people. */
 export function castOf(event: GameEvent): { kind: CastKind; count: 1 | 2 } {
-  const o = EVENT_STAGING[event.id];
+  const o = EVENT_STAGING[event.id] ?? event.stage;
   const cast = englishOf(event.cast); // these rules read the English line (ADR-102)
   let kind: CastKind;
   if (/best friend/i.test(cast)) kind = 'person';
@@ -175,12 +175,13 @@ const NATURAL_HAIR = HAIR_COLOURS.filter((c) => c.natural).map((c) => c.id);
 const PLAIN_HAIR = ['buzz', 'crop', 'bob', 'long', 'wavy', 'ponytail', 'curls', 'side_part', 'afro', 'braids', 'pixie', 'locs', 'quiff', 'twists'];
 
 /** Someone in a card: a plain look and clothes for their part, the same every time for the same card and place in it. */
-export function extraFor(eventId: string, cast: string, index: number): { look: CharacterLook; wear: string[] } {
+export function extraFor(eventId: string, cast: string, index: number, stage?: GameEvent['stage']): { look: CharacterLook; wear: string[] } {
   cast = englishOf(cast);
-  const r = seeded(`${eventId}#${index}`);
+  // `who`: someone who comes back in a story looks the same on every card (ADR-118).
+  const r = seeded(`${stage?.who ?? eventId}#${index}`);
   const pick = <T,>(list: readonly T[]): T => list[Math.floor(r() * list.length) % list.length];
   const role = EXTRA_ROLES.find((x) => x.match.test(cast));
-  const said = index === 0 ? EVENT_STAGING[eventId]?.body : undefined;
+  const said = index === 0 ? EVENT_STAGING[eventId]?.body ?? stage?.body : undefined;
   const body = said ?? (MASC.test(cast) ? 'masculine' : FEM.test(cast) ? 'feminine' : pick(['feminine', 'masculine', 'neutral'] as const));
   const look: CharacterLook = {
     body,
@@ -194,7 +195,10 @@ export function extraFor(eventId: string, cast: string, index: number): { look: 
     },
     hair: { id: pick(PLAIN_HAIR), color: role?.hair ? pick(role.hair) : pick(NATURAL_HAIR), color2: 'black', fx: 'none' },
   };
-  return { look, wear: pick(role?.wear ?? EVERYDAY) };
+  // A man in an older person's part shouldn't draw the skirt of the set (ADR-118).
+  const sets = role?.wear ?? EVERYDAY;
+  const plain = body === 'masculine' ? sets.filter((set) => !set.some((id) => /^(skirt|dress|heels)_|sports_bra/.test(id))) : sets;
+  return { look, wear: pick(plain.length ? plain : sets) };
 }
 
 // ── Beats ────────────────────────────────────────────────────
@@ -237,7 +241,7 @@ export function openingBeats(event: GameEvent, kind: CastKind): StageBeat[] {
 export const CHOICE_VERBS: { match: RegExp; me: string; them?: string }[] = [
   { match: /selfie|photo|\bpics?\b/i, me: 'selfie', them: 'peace' },
   { match: /film|record|stream|vlog|go live|clip it/i, me: 'vlog', them: 'shrug' },
-  { match: /post|reply|respond|comment|tweet|\bdm|block|report|delete|\bpin\b|tag|thread/i, me: 'phone' },
+  { match: /post|reply|respond|comment|tweet|\bdm|block|report|delete|\bpin\b|\btag\b|thread/i, me: 'phone' },
   { match: /sign|autograph/i, me: 'present', them: 'heart_hands' },
   { match: /dance|bop|groove/i, me: 'bopA', them: 'clap' },
   { match: /chase|\brun\b|sprint|flee|escape|hide/i, me: 'runA' },
@@ -255,7 +259,7 @@ export const CHOICE_VERBS: { match: RegExp; me: string; them?: string }[] = [
 function mood(choice: EventChoice, variant: 'good' | 'bad' | 'unique' | undefined): 'up' | 'down' | 'even' {
   if (variant === 'bad') return 'down';
   const o = variant === 'unique' && choice.rolled?.unique ? choice.rolled.unique : choice;
-  const fans = o.size?.fans ?? 0, haters = o.size?.haters ?? 0, heat = o.change?.heat ?? 0, money = o.change?.money ?? 0;
+  const fans = o.size?.fans ?? 0, haters = o.size?.haters ?? 0, heat = o.change?.heat ?? 0, money = (o.change?.money ?? 0) + (o.pay ?? 0);
   if (fans < 0 || heat > 0 || (haters > fans && haters > 0) || money < 0) return 'down';
   if (fans > 0 || money > 0) return 'up';
   return 'even';

@@ -30,7 +30,7 @@ import {
   startNextDay,
 } from '../src/game/commands';
 import { seededRng } from '../src/game/rng';
-import { choiceAvailable, getDailyFixedCosts, getFollowers, getHeat, getTier, getWeeklyCosts } from '../src/game/selectors';
+import { choiceAvailable, getDailyFixedCosts, getFollowers, getHeat, getTier, getWeeklyCosts, slotsAllow } from '../src/game/selectors';
 import { createInitialState, getState, updateState } from '../src/game/store';
 import type { ComposerOptions } from '../src/game/types';
 
@@ -57,7 +57,7 @@ function score(policy: Policy, c: EventChoice, trouble: boolean): number {
   const fans = c.size?.fans ?? 0;
   const haters = c.size?.haters ?? 0;
   const heat = c.change.heat ?? 0;
-  const money = (c.change.money ?? 0) / 50;
+  const money = (c.change.money ?? 0) / 50 + (c.pay ?? 0) * 2;
   if (policy === 'strong') return trouble ? fans - 1.5 * haters - heat / 4 - (c.rolled ? 1 : 0) + money * 0.3 : fans - 0.5 * haters - heat / 10 + money * 0.3;
   if (policy === 'reckless') return fans + haters + heat / 4 + (c.rolled ? 1 : 0);
   return 0;
@@ -66,7 +66,7 @@ function score(policy: Policy, c: EventChoice, trouble: boolean): number {
 function pickChoice(policy: Policy, eventId: string, rnd: () => number): number | null {
   if (policy === 'none') return null;
   const event = findEvent(eventId)!;
-  const options = event.choices.map((c, i) => ({ c, i })).filter(({ c }) => choiceAvailable(getState().player, c));
+  const options = event.choices.map((c, i) => ({ c, i })).filter(({ c }) => choiceAvailable(getState().player, c) && slotsAllow(getState(), c));
   if (policy === 'typical') return options[Math.floor(rnd() * options.length)].i;
   const trouble = event.mood === 'trouble' || Boolean(event.trouble);
   return options.reduce((best, o) => (score(policy, o.c, trouble) > score(policy, best.c, trouble) ? o : best)).i;
