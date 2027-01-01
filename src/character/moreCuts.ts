@@ -7,7 +7,8 @@
 // ─────────────────────────────────────────────────────────────
 
 import type { NeonCharacter, NeonImage } from './neon/ct-rig.bundle';
-import { BIB_CUTS } from '../data/clothingCuts';
+import { BIB_CUTS, type VestCut } from '../data/clothingCuts';
+import type { Cut } from './layering';
 
 type Shape = { over?: 1; bib?: 1; top?: Record<string, unknown>; bottom: Record<string, unknown> };
 const bib = (bottom: Record<string, unknown>): Shape => ({ over: 1, bib: 1, bottom });
@@ -23,6 +24,13 @@ export const CUTS: Record<(typeof BIB_CUTS)[number] | 'romper', Shape> = {
   midi_pinafore: bib({ skirt: 0.58, flare: 3.4, folds: 1 }),
   tiered_pinafore: bib({ skirt: 0.9, flare: 6, tiers: 3 }),
   romper: { top: { end: 1.5, sleeve: 0.42, loose: 1, sw: 1.7, neck: 'collar', front: 'buttons', join: 1 }, bottom: { r: [1.3, 2, 2], t: 0.32, sash: 1 } },
+};
+
+/** Vests (ADR-114): added to the rig's outerwear, and drawn by it as a top over the top (character/layering.ts). */
+export const VESTS: Record<VestCut, Cut> = {
+  waistcoat: { vest: 1, end: 1.8, sleeve: 0, loose: 1.2, neck: 'vneck', front: 'buttons', pockets: 1 },
+  sweater_vest: { vest: 1, end: 1.95, sleeve: 0, loose: 1.5, neck: 'vneck', cuff: 1, trim: 1 },
+  cardigan_vest: { vest: 1, end: 2, sleeve: 0, loose: 1.5, neck: 'vneck', front: 'buttons', cuff: 1, trim: 1, pockets: 1 },
 };
 
 /** Does the pattern cover this pixel? `u` from the leg's left edge, `v` up from the lowest pixel. */

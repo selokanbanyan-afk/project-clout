@@ -167,7 +167,8 @@ describe('M12-2 · the scene engine and the game', () => {
     const { deserialize } = await import('./save');
     expect([...WARDROBE_SLOTS]).toEqual(['Tops', 'Bottoms', 'Dresses', 'Outerwear', 'Legwear', 'Shoes', 'Headwear', 'Accessories']);
     const sold = new Set([...CLOTHING.filter((c) => c.neon).map((c) => `${c.neon![0]}.${c.neon![1]}`), ...CLOTHING.filter((c) => c.kit && KIT_NEON[c.kit]).map((c) => `${KIT_NEON[c.kit!][0]}.${KIT_NEON[c.kit!][1]}`)]);
-    for (const [slot, list] of Object.entries(NEON_PIECES)) for (const p of list) expect(sold.has(`${slot}.${p}`), `${slot}.${p}`).toBe(true);
+    for (const [slot, list] of Object.entries(NEON_PIECES)) for (const p of list) // A waistcoat or sweater vest is sold as the vest over a top (ADR-114).
+      expect(sold.has(`${slot}.${p}`) || (slot === 'top' && sold.has(`outer.${p}`)), `${slot}.${p}`).toBe(true);
     for (const c of CLOTHING.filter((x) => x.slot === 'Accessories')) expect(c.part, c.id).toBeTruthy();
     // Two accessories on different parts are worn together; a second one on the same part replaces the first.
     const neck = CLOTHING.find((c) => c.part === 'neck')!, ears = CLOTHING.find((c) => c.part === 'ears')!, neck2 = CLOTHING.filter((c) => c.part === 'neck')[1];

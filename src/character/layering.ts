@@ -17,11 +17,17 @@ export type Low = { skirt?: number; flare?: number; r?: number[]; t?: number; ov
 /** What the rig's `worn()` returns: everything worn, and which piece gives the sleeves. */
 export type Worn = {
   dress?: { over?: number; top?: Cut; bottom: Low } | undefined;
-  top: Cut; outer?: Cut | undefined; low: Low; peek?: unknown;
+  top: Cut; topItem?: unknown; topSlot?: string; bare?: boolean;
+  outer?: Cut | undefined; low: Low; lowItem?: unknown; lowSlot?: string; peek?: unknown;
   arm: [Cut, unknown, string];
   [rest: string]: unknown;
 };
 
+/** The pieces themselves (color, pattern), for a vest. */
+export type WornItems = { outer?: unknown; dress?: unknown };
+
+/** Under a vest: a top is this much narrower than it, and shows at most this much below it (a tucked top: not at all). */
+const UNDER_VEST = { inside: 0.4, below: 0.4 };
 /** Under a bib: the body of a loose top puffs out this much over the waistband, and ends just below it. */
 const UNDER_BIB = { puff: 1, end: 1.3 };
 /** Under a jacket: this much narrower than it, and showing at most this much below it. */
@@ -46,8 +52,28 @@ function under(t: Cut, outer: Cut, joined: boolean): Cut {
   return { ...t, loose, end, flare: Math.min(t.flare ?? 0, loose) };
 }
 
+/**
+ * A vest (ADR-114): the rig's outerwear is open at the front, so a vest is drawn the way the rig draws a top over the
+ * undergarment (`peek`), with the real top in the undergarment's place. Its neck, buttons and pattern are a top's, and
+ * the sleeves are those of the piece underneath. It goes over the bib of overalls.
+ */
+function withVest(w: Worn, vest: Cut, items: WornItems): Worn {
+  const bodied = w.dress && !w.dress.over ? w.dress : undefined; // a dress, jumpsuit or coveralls
+  const inner = bodied?.top ?? (w.dress ? tucked(w.top) : w.top), innerItem = bodied ? items.dress : w.topItem;
+  const fitted: Cut = {
+    ...inner, loose: Math.min(inner.loose, vest.loose - UNDER_VEST.inside), flare: 0, knot: 0,
+    end: bodied ? inner.end : Math.min(inner.end, vest.end + (inner.tuck ? 0 : UNDER_VEST.below)),
+  };
+  return {
+    ...w, top: vest, topItem: items.outer, topSlot: 'outer', bare: false, outer: undefined,
+    peek: w.bare && !bodied ? null : [fitted, innerItem],
+    dress: undefined, // its skirt or legs are in `low`; the vest covers the rest
+  };
+}
+
 /** What is worn, with each piece fitted to the one over it. */
-export function fitLayers(w: Worn): Worn {
+export function fitLayers(w: Worn, items: WornItems = {}): Worn {
+  if (w.outer?.vest) return withVest(w, w.outer, items);
   const { dress, outer, low } = w;
   let top = w.top, dressTop = dress?.top;
   if (dress?.over) top = tucked(top);

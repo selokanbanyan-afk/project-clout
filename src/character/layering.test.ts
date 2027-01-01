@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { CT } from './characterAssets';
 import type { Cut, Worn } from './layering';
+import { VEST_CUTS } from '../data/clothingCuts';
 
 type Kit = { TOPS: Record<string, Cut>; OUTER: Record<string, Cut>; DRESSES: Record<string, { over?: number; top?: Cut }> };
 const rig = CT as unknown as { kit: Kit; worn: (c: unknown) => Worn };
@@ -9,7 +10,7 @@ const wear = (body: string, w: Record<string, string>) => {
   for (const s of ['top', 'outer', 'bottom', 'dress']) c[s] = { id: w[s] ?? 'none', color: '#e4572e', color2: '#ffd34d', pattern: 'solid' };
   return CT.normalize2(c);
 };
-const TOPS = Object.keys(rig.kit.TOPS), OUTER = Object.keys(rig.kit.OUTER), BODIES = ['masculine', 'feminine'];
+const TOPS = Object.keys(rig.kit.TOPS), OUTER = Object.keys(rig.kit.OUTER), BODIES = ['masculine', 'feminine'], VESTS: string[] = [...VEST_CUTS];
 
 /** Rows below the chest where the top shows outside everything worn over it, arms left out. */
 function spills(c: ReturnType<typeof wear>, over: string, side: boolean): number {
@@ -37,7 +38,7 @@ describe('clothes fit together (ADR-113)', () => {
     }
   });
   it('a top is never wider than the jacket over it', () => {
-    for (const outer of OUTER) for (const top of TOPS) {
+    for (const outer of OUTER.filter((o) => !VESTS.includes(o))) for (const top of TOPS) {
       const w = rig.worn(wear('masculine', { top, outer, bottom: 'straight' }));
       expect(w.top.loose, `${top} under ${outer}`).toBeLessThanOrEqual(Math.max(1, w.outer!.loose));
     }
@@ -52,5 +53,20 @@ describe('clothes fit together (ADR-113)', () => {
   it('a long top leaves a short skirt or very short shorts in view', () => {
     for (const bottom of ['mini', 'micro_skirt', 'hot_pants', 'cutoffs']) expect(rig.worn(wear('feminine', { top: 'big_tee', bottom })).top.end).toBeLessThan(2);
     expect(rig.worn(wear('feminine', { top: 'big_tee', bottom: 'maxi' })).top.end).toBe(rig.kit.TOPS.big_tee.end);
+  });
+  it('a vest goes over every top, one-piece and overalls: both can be seen, and the sleeves are the top\'s (ADR-114)', () => {
+    for (const body of BODIES) for (const outer of VESTS) {
+      for (const top of TOPS) {
+        const c = wear(body, { top, outer, bottom: 'straight' }), w = rig.worn(c), peek = w.peek as [Cut, { id: string }];
+        expect(peek[1].id, `${top} under ${outer}`).toBe(top);
+        expect(peek[0].loose).toBeLessThan(w.top.loose);
+        expect(w.arm[0]).toEqual(rig.kit.TOPS[top]);
+      }
+      for (const dress of Object.keys(rig.kit.DRESSES)) for (const side of [false, true]) {
+        const c = wear(body, { top: 'shirt', outer, dress });
+        const slots = (side ? CT.renderSide(c, { dir: 1, phase: 0, gait: 0 }) : CT.render(c, { style: 'neon', pose: 'stand', t: 0 })).slots!;
+        expect(slots.filter((s) => s === 'outer').length, `${outer} over ${dress}`).toBeGreaterThan(200);
+      }
+    }
   });
 });

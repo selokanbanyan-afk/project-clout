@@ -18,8 +18,8 @@ import { POSE_PROPS } from '../data/look';
 import { lookColours, type CharacterLook, type WornPiece } from '../data/character';
 import { OVER_TOP } from '../data/clothingCuts';
 import { artedPiece, hasStandIn } from '../data/clothingArt';
-import { fitLayers, type Worn } from './layering';
-import { CUTS, paintPatterns } from './moreCuts';
+import { fitLayers, type Worn, type WornItems } from './layering';
+import { CUTS, VESTS, paintPatterns } from './moreCuts';
 import * as ctRig from './neon/ct-rig.bundle.js';
 // v0.8 (shops package): four Van pets and the Van's clothes, added to the rig. Must load after it. Never edited.
 import './neon/ct-shop-art.js';
@@ -40,13 +40,14 @@ export const CT = pick<CTRigApi>(ctRig, 'CTRig', 'render');
 // Added to the rig once (ADR-113): more cuts, patterned socks, and clothes that give way to what is worn
 // over them. Every view of the rig asks `worn` what to draw.
 {
-  const rig = CT as unknown as { kit: { DRESSES: Record<string, unknown> }; worn: (...a: unknown[]) => Worn };
+  const rig = CT as unknown as { kit: { DRESSES: Record<string, unknown>; OUTER: Record<string, unknown> }; worn: (...a: unknown[]) => Worn };
   Object.assign(rig.kit.DRESSES, CUTS);
+  Object.assign(rig.kit.OUTER, VESTS);
   const { render, renderSide } = CT;
   CT.render = (c, o) => paintPatterns(render(c, o), c);
   CT.renderSide = (c, o) => paintPatterns(renderSide(c, o), c);
   const worn = rig.worn;
-  rig.worn = (...a) => fitLayers(worn(...a));
+  rig.worn = (...a) => fitLayers(worn(...a), a[0] as WornItems);
 }
 const FV = pick<CTFromV06Api>(fromV06, 'CTFromV06', 'convert');
 

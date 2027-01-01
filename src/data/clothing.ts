@@ -14,7 +14,7 @@ import { TRENDY_RAIL } from '../config/contentConfig';
 import { seededRng } from '../game/rng';
 import { KIT_ART, KIT_CLOTHING } from './kitClothing';
 import { KIT_ART6, KIT_CLOTHING6, KIT_STYLES } from './kitCatalog';
-import { OVER_TOP } from './clothingCuts';
+import { OVER_TOP, VEST_CUTS } from './clothingCuts';
 import { KIT_NEON, NEON_FITS, NEON_GROUPS } from './neonLook';
 import { neonClothing } from './neonClothing';
 import { MENSWEAR, WOMENS, WOMENS_NAME } from './menswear';
@@ -165,8 +165,19 @@ function file(c: ClothingSource, neonSlot: string | undefined): ClothingItem {
 }
 
 const FILED: ClothingItem[] = [...BASE_CLOTHING, ...KIT_CLOTHING, ...KIT_CLOTHING6].map(withArt);
+/** Vests the lists or the rig have as tops: by id, the vest they are. Waistcoats and sweater vests are found by their cut. */
+const VEST_OF: Record<string, string> = { 'cardigan-vest': 'cardigan_vest', 'k-vest-utility-tech': '' };
+/** A vest is outerwear, worn over a top (ADR-114). */
+function asVest(c: ClothingItem): ClothingItem {
+  const n = c.neon ?? (c.kit ? KIT_NEON[c.kit] : undefined);
+  const cut = VEST_OF[c.id] ?? (n?.[0] === 'top' && (VEST_CUTS as readonly string[]).includes(n[1]) ? n[1] : undefined);
+  if (cut === undefined) return c;
+  if (!cut || !n) return { ...c, slot: 'Outerwear' }; // already drawn as one
+  const { kit: _drawnByCut, ...rest } = c;
+  return { ...rest, slot: 'Outerwear', neon: ['outer', cut, n[2], n[3] ?? '#f4efe8', n[4]] };
+}
 /** The lists keep their own names; what players read comes from text/items.ts. */
-const ALL: ClothingItem[] = FILED.concat(neonClothing(FILED.map((c) => c.kit).filter((k): k is string => Boolean(k))), [...MENSWEAR, ...FOR_ALL, ...FOR_MEN, ...FOR_WOMEN].map(withArt));
+const ALL: ClothingItem[] = FILED.concat(neonClothing(FILED.map((c) => c.kit).filter((k): k is string => Boolean(k))), [...MENSWEAR, ...FOR_ALL, ...FOR_MEN, ...FOR_WOMEN].map(withArt)).map(asVest);
 /** Sold to one body only, by list (data/menswear.ts, data/moreClothes.ts). */
 const MENS = new Set([...MENSWEAR, ...FOR_MEN].map((c) => c.id));
 const EVERYONE = new Set(FOR_ALL.map((c) => c.id));
@@ -231,8 +242,16 @@ export function putOn(worn: Partial<Record<string, string>>, key: string, id: st
   if (key === 'Bottoms' || (key === 'Tops' && !overTop)) delete next.Dresses;
   return next;
 }
-/** A saved outfit made before that rule: the dress stays. */
-export const tidyOutfit = (worn: Partial<Record<string, string>>): Partial<Record<string, string>> => (worn.Dresses ? putOn(worn, 'Dresses', worn.Dresses) : worn);
+/**
+ * A saved outfit made before those rules: the dress stays, and a vest worn as the top goes where vests are now
+ * (ADR-114), in place of a jacket: without it there would be nothing under the jacket.
+ */
+export function tidyOutfit(worn: Partial<Record<string, string>>): Partial<Record<string, string>> {
+  const top = worn.Tops ? findClothing(worn.Tops) : undefined;
+  let next = worn;
+  if (top?.slot === 'Outerwear') { const { Tops: vest, ...rest } = worn; next = { ...rest, Outerwear: vest }; }
+  return next.Dresses ? putOn(next, 'Dresses', next.Dresses) : next;
+}
 
 /** The styles an item counts for, lower case. */
 export function itemStyles(item: ClothingItem): string[] {

@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { CUTS } from '../character/moreCuts';
-import { OVER_TOP } from './clothingCuts';
-import { CLOTHING, WARDROBE_SLOTS, findClothing, fitsBody, inStock, neonPieceOf, putOn, soldFor, tidyOutfit, wornOverTop } from './clothing';
 import { kitWardrobe } from './character';
+import { OVER_TOP, VEST_CUTS } from './clothingCuts';
+import { CLOTHING, WARDROBE_SLOTS, findClothing, fitsBody, itemStyles, inStock, neonPieceOf, putOn, soldFor, tidyOutfit, wornOverTop } from './clothing';
 import { FOR_ALL, FOR_MEN, FOR_WOMEN } from './moreClothes';
 import { NEON_PIECES } from './neonLook';
 
@@ -14,7 +14,7 @@ describe('more clothes (ADR-112)', () => {
     const lists = [[FOR_ALL, ['masculine', 'feminine', 'neutral']], [FOR_MEN, ['masculine', 'neutral']], [FOR_WOMEN, ['feminine', 'neutral']]] as const;
     for (const [list, bodies] of lists) for (const row of list) {
       const c = findClothing(row.id)!, [slot, piece] = neonPieceOf(c)!;
-      if (!(slot === 'dress' && piece in CUTS)) expect(NEON_PIECES[slot], c.name).toContain(piece);
+      if (!(slot === 'dress' && piece in CUTS) && !(slot === 'outer' && (VEST_CUTS as readonly string[]).includes(piece))) expect(NEON_PIECES[slot], c.name).toContain(piece);
       for (const body of ['masculine', 'feminine', 'neutral']) expect(soldFor(c, body), `${c.name} ${body}`).toBe((bodies as readonly string[]).includes(body));
       for (const body of bodies) expect(fitsBody(c, body), c.name).toBe(true);
       expect(c.price, c.name).toBeGreaterThanOrEqual(RANGE[c.grade][0]);
@@ -54,5 +54,21 @@ describe('overalls go over a top (ADR-112)', () => {
       expect(putOn({ Tops: tee, Bottoms: jeans }, 'Dresses', id)).toEqual({ Dresses: id });
       expect(putOn({ Dresses: id }, 'Tops', tee)).toEqual({ Tops: tee });
     }
+  });
+});
+
+describe('vests (ADR-114)', () => {
+  const vests = CLOTHING.filter((c) => /\bvest\b|waistcoat/i.test(c.id.replace(/-/g, ' ')));
+  it('every vest and waistcoat is outerwear and keeps the top and the dress on', () => {
+    expect(vests.length).toBeGreaterThan(10);
+    for (const c of vests) {
+      expect(c.slot, c.id).toBe('Outerwear');
+      expect(kitWardrobe({ Outerwear: c.id }).map((w) => typeof w === 'string' ? w : w.neon[0]), c.id).not.toContain('top');
+      expect(putOn({ Tops: 'white-tee', Bottoms: 'denim-mini' }, 'Outerwear', c.id)).toEqual({ Tops: 'white-tee', Bottoms: 'denim-mini', Outerwear: c.id });
+    }
+    expect(itemStyles(findClothing('k-vest-argyle-knit')!)).toContain('preppy');
+  });
+  it('a vest saved as the top moves over, in place of a jacket', () => {
+    expect(tidyOutfit({ Tops: 'cardigan-vest', Outerwear: 'hoodie', Shoes: 'x' })).toEqual({ Outerwear: 'cardigan-vest', Shoes: 'x' });
   });
 });

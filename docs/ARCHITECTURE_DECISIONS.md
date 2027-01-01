@@ -1143,3 +1143,10 @@ Status values: **Accepted** (team agreed), **Proposed** (awaiting team agreement
 - **More cuts and patterns** (`character/moreCuts.ts`): short, frayed, wide-leg, cargo, cuffed and flared overalls, pleated, midi and tiered pinafores, and a romper are added to the rig's list of one-pieces when the game starts. The rig draws socks plain, and hearts and stars only as one picture on a top's chest, so patterns on socks and hearts and stars all over are painted on the finished picture. `OVER_TOP` moved to `data/clothingCuts.ts`.
 - **More to buy:** about 100 more pieces, mostly Legwear (it had seven) and one-pieces, in every grade. Names and prices are placeholders (OPEN). A piece in `FOR_ALL` is sold to every body, whatever its cut.
 - **The furniture store's picture** in the map's row of shops is a sofa with a lamp; it used the calm face.
+
+## ADR-114: Vests are worn over a top (v0.9)
+- **Status:** Accepted (lead, Jan 1, 2027: "Make vest outerwear so it can be paired with shirts").
+- **Problem:** waistcoats, sweater vests and the granny cardigan vest took the top's place, so they could only be worn with bare arms. The Waistcoat was filed as outerwear but still drawn as a top.
+- **Decision:** every vest is Outerwear (`asVest` in `data/clothing.ts`), so it goes over any top, dress, one-piece or overalls. Ids, prices and grades are unchanged. The granny cardigan vest, drawn with sleeves until now, is a real vest.
+- **How:** the rig's own jackets are open at the front. Three cuts (`VESTS` in `character/moreCuts.ts`) are added to its outerwear and drawn the way it draws a top over the undergarment, with the real top in the undergarment's place (`withVest` in `character/layering.ts`).
+- **Saves:** no new version. On loading, a vest worn as the top moves to Outerwear, in place of a jacket if one was on (`tidyOutfit`); saved outfits too.

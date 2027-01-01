@@ -12,6 +12,7 @@
 // largest that fits, one scale per category (ADR-112).
 // ─────────────────────────────────────────────────────────────
 
+import { VEST_CUTS } from '../data/clothingCuts';
 import { useEffect, useRef, useState } from 'react';
 import { DEFAULT_LOOK, kitWardrobe, rigCharacter } from '../data/character';
 import { fitsBody, wearKey, type ClothingItem } from '../data/clothing';
@@ -106,6 +107,11 @@ function make(item: ClothingItem, body: BodyId): Pic {
     const re = recolored(item), other = re && [...under, ...re];
     const c = other && draw(mannequin(body, SKINS[0]), other);
     for (const k of shade) if (c ? !same(a, c, k * 4) : shade.length > sure * 0.15) mask[k] = 1;
+  }
+  // A vest's shadow on the underwear is too dark for the test above: keep only what changes with its color.
+  if (item.neon && (VEST_CUTS as readonly string[]).includes(item.neon[1])) {
+    const c = draw(mannequin(body, SKINS[0]), recolored(item)!);
+    for (let k = 0; k < W * H; k++) if (mask[k] && same(a, c, k * 4)) mask[k] = 0;
   }
   // Close small holes where the piece happens to match the figure underneath (a white tee over white underwear).
   const hole = (x: number, y: number) => {
