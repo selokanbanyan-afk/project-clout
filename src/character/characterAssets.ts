@@ -18,6 +18,7 @@ import { POSE_PROPS } from '../data/look';
 import { lookColours, type CharacterLook, type WornPiece } from '../data/character';
 import { OVER_TOP } from '../data/clothing';
 import { artedPiece, hasStandIn } from '../data/clothingArt';
+import { fitLayers, type Worn } from './layering';
 import * as ctRig from './neon/ct-rig.bundle.js';
 // v0.8 (shops package): four Van pets and the Van's clothes, added to the rig. Must load after it. Never edited.
 import './neon/ct-shop-art.js';
@@ -35,6 +36,12 @@ function pick<T>(mod: unknown, global: string, key: string): T {
 }
 // The rig first: the converter reads globalThis.CTRig when it runs.
 export const CT = pick<CTRigApi>(ctRig, 'CTRig', 'render');
+// Clothes give way to what is worn over them (ADR-113). Every view of the rig asks `worn` what to draw.
+{
+  const rig = CT as unknown as { worn: (...a: unknown[]) => Worn };
+  const worn = rig.worn;
+  rig.worn = (...a) => fitLayers(worn(...a));
+}
 const FV = pick<CTFromV06Api>(fromV06, 'CTFromV06', 'convert');
 
 /** A look and what it wears (data/character.ts rigCharacter). */

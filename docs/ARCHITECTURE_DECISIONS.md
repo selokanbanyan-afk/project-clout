@@ -1134,3 +1134,9 @@ Status values: **Accepted** (team agreed), **Proposed** (awaiting team agreement
 - **Overalls and pinafores** take the place of the bottom only, and the top shows under them (`wornOverTop`, the rig's two pieces with a bib). Coveralls, jumpsuits and all other dresses still replace both.
 - **Replies.** The Best Friend's check-ins and story messages each have their own replies (`TOPIC_REPLIES`, chosen by the message's `ref`). Older saves are matched by the message's words; an answer already given keeps its label. Collab and "spark" replies were reworded to fit every line they can follow, and an unfollow is no longer answered with a cheerful thank-you.
 - **Text.** Creator: all six steps fit, the review facts take the full width, and the third footer button leaves on phones once Back is there (the X does the same). Goal cards and the trend row wrap. A popup's × sits where a window's does.
+
+## ADR-113: Clothes fit what is worn over them (v0.9)
+- **Status:** Accepted pending review (Jan 1, 2027). The lead's screenshot: a loose tee hung out at the sides of the overalls.
+- **Problem:** the rig draws each piece at its own width and length, whatever is worn with it.
+- **Decision:** `character/layering.ts` adjusts the piece underneath before it is drawn, for every pose, the walk and every character. Under overalls and pinafores a top is tucked in and only its sleeves stay loose. Under a jacket a top is never wider than it and shows a little below it at most. Over a short skirt or very short shorts a long top ends at the hip. A top worn on its own is unchanged.
+- **How:** it wraps the rig's own `worn()`, which the front and side views both ask what to draw. The vendored bundle is not edited, and nothing is saved.
