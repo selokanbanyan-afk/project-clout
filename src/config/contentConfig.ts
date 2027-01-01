@@ -143,7 +143,7 @@ export const TREND_REPEAT = { days: 7, bonusShare: 0.5 };
  * trend day, ×1.23 at day 3 since TB-01). Re-riding a day-3 trend within
  * a week (×1.11) can lose to Couture.
  */
-export const GRADE_FACTOR: Record<string, number> = { Basic: 1, Trendy: 1.05, Designer: 1.12, Couture: 1.18 };
+export const GRADE_FACTOR: Record<string, number> = { Basic: 1, Trendy: 1.05, Premium: 1.08, Designer: 1.12, Couture: 1.18 };
 /**
  * v0.5 (Dec 15): Van clothing is graded by rarity; a Legendary outranks Couture.
  * Milestone 7: moved in step with GRADE_FACTOR, still under a fresh trend ride (D-06 as narrowed);
@@ -260,7 +260,7 @@ export const TREND_TIMING = { everyDays: 7, lastsDays: 3 };
 
 // ── Milestone 7: clothing (M7-07, M7-08, decided Dec 15) ──
 /** The Trendy "New in" rail (SD 6.5): this many Trendy pieces each week, rotating. Brand pieces are always stocked. */
-export const TRENDY_RAIL = { size: 8 };
+export const TRENDY_RAIL = { size: 12 };
 /** Brand pieces: wearing a brand's own accessory in that brand's paid post or contract post adds this share to its pay. Small on purpose. */
 export const BRAND_PIECE = { bonus: 0.05 };
 

@@ -14,24 +14,22 @@ import { useMemo, useState } from 'react';
 import { useGameState } from '../../app/useGameState';
 import { ItemPic, bodyFor } from '../../character/ItemPic';
 import { Icon } from '../../components/Icon';
-import { ACCESSORY_PARTS, CLOTHING, GRADES, PART_NAMES, WARDROBE_SLOTS, inStock, putOn, soldFor, wearKey, type ClothingItem } from '../../data/clothing';
-import { SHOP_PICTURES } from '../../data/shopPictures.js';
+import { ACCESSORY_PARTS, CLOTHING, GRADES, PART_NAMES, WARDROBE_SLOTS, findClothing, inStock, putOn, soldFor, wearKey, type ClothingItem } from '../../data/clothing';
 import { hasReachedTier, trendOfItem } from '../../game/selectors';
 import { buyClothing, storePrice } from '../../game/shopping';
 import { equip } from '../../game/style';
 import { SaleNote } from './SaleNote';
 import { TRY_ON } from '../../data/shopStages';
-import { Gel, Glass, Pill, ShopHeader, ShopPic, ShopScene, Price } from './shopKit';
+import { Gel, Glass, Pill, ShopHeader, ShopScene, Price } from './shopKit';
 import { STORE_SCENE } from '../../data/sceneMap';
 
-type Filter = 'All' | 'Basic' | 'New in' | 'Trendy' | 'Designer' | 'Couture' | 'Owned';
-const FILTERS: Filter[] = ['All', 'Basic', 'New in', 'Trendy', 'Designer', 'Couture', 'Owned'];
-const GRADE_ORDER: Record<string, number> = { Basic: 0, Trendy: 1, Designer: 2, Couture: 3 };
+type Filter = 'All' | 'Basic' | 'New in' | 'Trendy' | 'Premium' | 'Designer' | 'Couture' | 'Owned';
+const FILTERS: Filter[] = ['All', 'Basic', 'New in', 'Trendy', 'Premium', 'Designer', 'Couture', 'Owned'];
+const GRADE_ORDER: Record<string, number> = { Basic: 0, Trendy: 1, Premium: 2, Designer: 3, Couture: 4 };
 /** The picture on each category tab. */
 const TAB_PIC: Record<string, string> = { Tops: 'striped-tee', Bottoms: 'denim-mini', Dresses: 'sundress', Outerwear: 'leather-jacket', Legwear: 'k-stockings-striped', Shoes: 'combat-boots', Headwear: 'beanie', Accessories: 'baguette-bag' };
 /** The same for the masculine body, where the picture above is a piece its store doesn't sell (ADR-111). */
 const TAB_PIC_M: Record<string, string> = { Bottoms: 'cargo-pants', Dresses: 'k-overalls-denim', Accessories: 'tote-bag' };
-const clothesPic = (id: string): string | undefined => (SHOP_PICTURES.clothes as Record<string, string>)[id];
 
 export function ClothingStore({ onBack }: { onBack: () => void }) {
   const state = useGameState();
@@ -131,7 +129,7 @@ export function ClothingStore({ onBack }: { onBack: () => void }) {
             <div className="cs-tabs" data-tut="store.kinds" role="tablist" aria-label={tx('Categories', 'Kategori')}>
               {WARDROBE_SLOTS.map((s) => (
                 <button key={s} type="button" role="tab" aria-selected={cat === s && filter !== 'New in' && !f} className={`cs-it cs-tab ${cat === s && filter !== 'New in' && !f ? 'cs-sel' : ''}`} onClick={() => { setCat(s); setPart('All'); setFind(''); if (filter === 'New in') setFilter('All'); }}>
-                  <span className="cs-tp"><ShopPic path={clothesPic((masc && TAB_PIC_M[s]) || TAB_PIC[s])} w={60} h={40} /></span>
+                  <span className="cs-tp"><TabPic id={(masc && TAB_PIC_M[s]) || TAB_PIC[s]} body={state.look.body} /></span>
                   <span>{slotName(s)} <span className="cs-cnt">{base.filter((c) => c.slot === s).length}</span></span>
                 </button>
               ))}
@@ -184,8 +182,15 @@ export function ClothingStore({ onBack }: { onBack: () => void }) {
   );
 }
 
-/** The package's picture of a piece, or the rig's drawing where there is none. */
+function TabPic({ id, body }: { id: string; body: Parameters<typeof bodyFor>[1] }) {
+  const c = findClothing(id);
+  return c ? <Picture c={c} body={body} /> : null;
+}
+
+/**
+ * A piece on YOUR body, drawn by the rig (ADR-112). The package's pictures were all drawn on a feminine figure, so they
+ * showed the masculine store the wrong cut, and at another size than the pieces that have none.
+ */
 function Picture({ c, body }: { c: ClothingItem; body: Parameters<typeof bodyFor>[1] }) {
-  const path = clothesPic(c.id);
-  return path ? <ShopPic path={path} w={100} h={90} /> : <ItemPic item={c} body={bodyFor(c, body)} />;
+  return <ItemPic item={c} body={bodyFor(c, body)} />;
 }

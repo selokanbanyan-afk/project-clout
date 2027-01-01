@@ -375,7 +375,7 @@ function bffCheckIns(state: GameState, bf: string): GameState {
   const said = state.social.bff?.said ?? [];
   const say = (key: string, lines: string[], tier?: string): GameState => {
     const text = lines.map((l) => l.replace('{tier}', tier ?? ''));
-    const sent = sendMessage(state, bf, 'bffCheckIn', text);
+    const sent = sendMessage(state, bf, 'bffCheckIn', text, key.split(':')[0]);
     return { ...sent, social: { ...sent.social, bff: { beat: state.social.bff?.beat ?? 0, beatDay: state.social.bff?.beatDay ?? 0, said: [...said, key] } } };
   };
   const tier = getTier(state.player);
@@ -405,10 +405,10 @@ function bffStory(state: GameState, bf: string): GameState {
     if (req && !next.progress.request) {
       next = { ...next, progress: { ...next.progress, request: { id: req.id, until: state.player.day + req.days, pay: req.money } } };
       next = sendMessage(next, bf, 'request', [beat.text], req.id);
-    } else next = sendMessage(next, bf, 'bffStory', [beat.text]);
+    } else next = sendMessage(next, bf, 'bffStory', [beat.text], beat.topic);
   } else if (beat.kind === 'invite') {
     next = inviteMessage(next, bf, findSpot(beat.spot)!, state.player.day + 1, beat.text);
-  } else next = sendMessage(next, bf, 'bffStory', [beat.text]);
+  } else next = sendMessage(next, bf, 'bffStory', [beat.text], beat.topic);
   return { ...next, social: { ...next.social, bff: { ...b, said: next.social.bff?.said ?? b.said, beat: b.beat + 1, beatDay: state.player.day } } };
 }
 

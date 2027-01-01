@@ -105,3 +105,5 @@ html[data-motion='reduced'] .sx .typing i { animation: none; opacity: .6; }
 .fz-like__up { display: inline-block; animation: fz-like-up .3s ease-out; }
 @keyframes fz-like-up { 0% { transform: translateY(5px); color: var(--color-action); } 60% { color: var(--color-action); } }
 html:is([data-motion='off'], [data-motion='reduced']) .fz-like__up { animation: none; }
+/* A short heading beside a button wraps instead of being cut; names of people stay on one line (ADR-112). */
+.fz-row--wrap .fz-row__text > b, .fz-row--wrap .fz-row__text > span { white-space: normal; display: block; overflow: visible; }

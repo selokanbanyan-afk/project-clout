@@ -103,7 +103,7 @@ describe('M7 stage 2: equipment and Studio sets', () => {
 
 describe('M7 stage 3: clothing', () => {
   it('grade factors are raised (Option A within D-06 as narrowed), and never outweigh a fresh trend ride', () => {
-    expect(GRADE_FACTOR).toEqual({ Basic: 1, Trendy: 1.05, Designer: 1.12, Couture: 1.18 });
+    expect(GRADE_FACTOR).toEqual({ Basic: 1, Trendy: 1.05, Premium: 1.08, Designer: 1.12, Couture: 1.18 });
     const lowestTrend = 1 + TREND_DISCOVERY_BONUS * TREND_WEIGHTS.main * TREND_DAY_DECAY[3];
     expect(GRADE_FACTOR.Couture).toBeLessThan(lowestTrend);
     expect(VAN_GRADE_FACTOR.Legendary).toBeLessThanOrEqual(lowestTrend);

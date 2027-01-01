@@ -8,17 +8,27 @@
 //
 // Each picture is made once per item and body and kept in memory, a
 // few at a time between frames, so a long shop list never stalls.
-// Pixel art: shown at a whole-number scale that fits the box.
+// Pixel art: each art pixel is a whole number of SCREEN pixels, the
+// largest that fits, one scale per category (ADR-112).
 // ─────────────────────────────────────────────────────────────
 
 import { useEffect, useRef, useState } from 'react';
 import { DEFAULT_LOOK, kitWardrobe, rigCharacter } from '../data/character';
 import { fitsBody, wearKey, type ClothingItem } from '../data/clothing';
 import type { BodyId, CharacterLook } from '../data/character';
+import { KIT_NEON } from '../data/neonLook';
 import { renderCharacter, type RigCharacter } from './characterAssets';
 
 type Pic = { url: string; w: number; h: number } | null;
 
+/**
+ * The size of a large piece in each category, in art pixels: everything in a category is drawn at the scale that fits it,
+ * so a crop top isn't shown bigger than a hoodie. Short bottoms and dresses may be half as large again (`room`).
+ */
+const TYPICAL: Partial<Record<ClothingItem['slot'], { w: number; h: number; room?: number }>> = {
+  Tops: { w: 54, h: 50 }, Outerwear: { w: 56, h: 50 }, Bottoms: { w: 34, h: 77, room: 1.5 }, Dresses: { w: 52, h: 107, room: 1.5 },
+  Shoes: { w: 24, h: 28 }, Headwear: { w: 30, h: 25 }, Legwear: { w: 22, h: 49 },
+};
 const VIEW: [number, number, number, number] = [0, 0, 128, 192];
 const BODIES: BodyId[] = ['feminine', 'masculine', 'neutral'];
 const pics = new Map<string, Pic>();
@@ -38,25 +48,64 @@ export function bodyFor(item: ClothingItem, playerBody: BodyId): BodyId {
 const draw = (look: CharacterLook, worn: ReturnType<typeof kitWardrobe>) =>
   renderCharacter(rigCharacter(look, worn) as RigCharacter, 'stand', 'calm', VIEW).data as Uint8ClampedArray;
 
+/** The same piece in two loud colors nothing is sold in. */
+function recolored(item: ClothingItem): ReturnType<typeof kitWardrobe> | null {
+  const n = item.neon ?? (item.kit ? KIT_NEON[item.kit] : undefined);
+  return n ? [{ neon: [n[0], n[1], '#00f0c0', '#f000f0', n[4]] }] : null;
+}
+
+/** Keep only real parts of the piece: specks away from it go (an outline that moved at the hands). */
+function dropSpecks(mask: Uint8Array, W: number, H: number) {
+  const seen = new Uint8Array(W * H), parts: number[][] = [];
+  for (let k = 0; k < W * H; k++) {
+    if (!mask[k] || seen[k]) continue;
+    const part = [k]; seen[k] = 1;
+    for (let n = 0; n < part.length; n++) {
+      const x = part[n] % W, y = (part[n] / W) | 0;
+      for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) {
+        const xx = x + dx, yy = y + dy, q = yy * W + xx;
+        if (xx >= 0 && yy >= 0 && xx < W && yy < H && mask[q] && !seen[q]) { seen[q] = 1; part.push(q); }
+      }
+    }
+    parts.push(part);
+  }
+  const most = Math.max(0, ...parts.map((p) => p.length));
+  if (most > 100) for (const p of parts) if (p.length < most * 0.04) for (const k of p) mask[k] = 0;
+}
+
 function make(item: ClothingItem, body: BodyId): Pic {
   const [W, H] = [VIEW[2], VIEW[3]];
-  const worn = kitWardrobe({ [wearKey(item)]: item.id });
-  const bareA = bases.get(`${body}|0`) ?? draw(mannequin(body, SKINS[0]), []);
-  const bareB = bases.get(`${body}|1`) ?? draw(mannequin(body, SKINS[1]), []);
-  bases.set(`${body}|0`, bareA); bases.set(`${body}|1`, bareB);
+  // The rig draws a belt only on something: the figure wears plain pants for it.
+  const under: ReturnType<typeof kitWardrobe> = item.part === 'belt' ? [{ neon: ['bottom', 'straight', '#f4efe8', null, 'solid'] }] : [];
+  const worn = [...under, ...kitWardrobe({ [wearKey(item)]: item.id })];
+  const base = `${body}|${under.length}`;
+  const bareA = bases.get(`${base}|0`) ?? draw(mannequin(body, SKINS[0]), under);
+  const bareB = bases.get(`${base}|1`) ?? draw(mannequin(body, SKINS[1]), under);
+  bases.set(`${base}|0`, bareA); bases.set(`${base}|1`, bareB);
   const a = draw(mannequin(body, SKINS[0]), worn), b = draw(mannequin(body, SKINS[1]), worn);
   const same = (p: Uint8ClampedArray, q: Uint8ClampedArray, i: number) => p[i] === q[i] && p[i + 1] === q[i + 1] && p[i + 2] === q[i + 2] && p[i + 3] === q[i + 3];
-  // A shadow the piece casts on the underwear is the underwear's own colour, darker: not part of the piece.
+  // A shadow the piece casts on the underwear is the underwear's own colour, a little darker: not part of the piece.
+  // (Much darker, and it is a dark piece over white underwear: ADR-112.)
   const shadow = (p: Uint8ClampedArray, q: Uint8ClampedArray, i: number) => {
-    if (!q[i + 3] || p[i] > q[i] || p[i + 1] > q[i + 1] || p[i + 2] > q[i + 2]) return false;
+    if (!q[i + 3] || !same(bareA, bareB, i) || p[i] > q[i] || p[i + 1] > q[i + 1] || p[i + 2] > q[i + 2]) return false;
     const r = [0, 1, 2].map((c) => (p[i + c] + 8) / (q[i + c] + 8));
-    return Math.max(...r) - Math.min(...r) < 0.12;
+    return Math.min(...r) > 0.5 && Math.max(...r) - Math.min(...r) < 0.12;
   };
   // The piece: drawn the same on both skins, and not what the bare figure shows there.
   const mask = new Uint8Array(W * H);
+  const shade: number[] = [];
+  let sure = 0;
   for (let k = 0; k < W * H; k++) {
     const i = k * 4;
-    if (a[i + 3] && same(a, b, i) && !(same(a, bareA, i) && same(b, bareB, i)) && !shadow(a, bareA, i)) mask[k] = 1;
+    if (!a[i + 3] || !same(a, b, i) || (same(a, bareA, i) && same(b, bareB, i))) continue;
+    if (shadow(a, bareA, i)) shade.push(k);
+    else { mask[k] = 1; sure++; }
+  }
+  // Is it a shadow, or a grey piece? Draw the piece in another color: what changes with it is the piece.
+  if (shade.length) {
+    const re = recolored(item), other = re && [...under, ...re];
+    const c = other && draw(mannequin(body, SKINS[0]), other);
+    for (const k of shade) if (c ? !same(a, c, k * 4) : shade.length > sure * 0.15) mask[k] = 1;
   }
   // Close small holes where the piece happens to match the figure underneath (a white tee over white underwear).
   const hole = (x: number, y: number) => {
@@ -66,8 +115,9 @@ function make(item: ClothingItem, body: BodyId): Pic {
     return (hit(-1, 0) && hit(1, 0)) || (hit(0, -1) && hit(0, 1));
   };
   const fill: number[] = [];
-  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) if (hole(x, y)) fill.push(y * W + x);
+  for (let y = 0; y < H; y++) if (!under.length) for (let x = 0; x < W; x++) if (hole(x, y)) fill.push(y * W + x);
   for (const k of fill) mask[k] = 2;
+  dropSpecks(mask, W, H);
   const out = new Uint8ClampedArray(a.length);
   let x0 = W, y0 = H, x1 = -1, y1 = -1;
   for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
@@ -111,7 +161,7 @@ function usePic(item: ClothingItem, body: BodyId): Pic | undefined {
   return pic;
 }
 
-/** A clothing item's picture, as large as fits `size` px at a whole-number scale. */
+/** A clothing item's picture, as large as fits its box. */
 export function ItemPic({ item, body, className = '' }: { item: ClothingItem; body: BodyId; className?: string }) {
   const pic = usePic(item, body);
   const box = useRef<HTMLSpanElement>(null);
@@ -123,10 +173,13 @@ export function ItemPic({ item, body, className = '' }: { item: ClothingItem; bo
     ro.observe(el);
     return () => ro.disconnect();
   }, []);
-  // The largest whole-number scale that fits the box, leaving a little air.
-  // A long piece in a small box (pants on an outfit card) is drawn smaller than life, never past the box.
-  const most = pic ? Math.min((room[0] * 0.85) / pic.w, (room[1] * 0.85) / pic.h) : 1;
-  const scale = most >= 1 ? Math.min(6, Math.floor(most)) : Math.max(0.4, most);
+  // The category's scale, or smaller for a piece that wouldn't fit (a long coat). Above 1× it goes in whole screen pixels,
+  // so the art stays sharp; a small box draws smaller than life, never past the box.
+  const dpr = typeof window === 'undefined' ? 1 : window.devicePixelRatio || 1;
+  const fit = (w: number, h: number) => Math.min((room[0] * 0.9) / w, (room[1] * 0.9) / h);
+  const like = TYPICAL[item.slot];
+  const most = pic ? Math.min(fit(pic.w, pic.h), like ? fit(like.w, like.h) * (like.room ?? 1) : 5) : 1;
+  const scale = most >= 1 ? Math.floor(most * dpr) / dpr : Math.max(0.35, most);
   return (
     <span ref={box} className={`item-pic ${className}`} aria-hidden="true">
       {pic && <img src={pic.url} alt="" width={pic.w * scale} height={pic.h * scale} />}

@@ -12,7 +12,7 @@ import { fill } from '../text/language';
 import { HISTORY_LINES } from '../data/savedLines';
 import { DAY_SLOTS } from '../config/gameConfig';
 import { INBOX_KEPT } from '../config/socialConfig';
-import { REPLIES, type ReplyDef } from '../data/inboxLines';
+import { BFF_CHECK_IN, BFF_STORY, REPLIES, TOPIC_REPLIES, type ReplyDef } from '../data/inboxLines';
 import { REQUEST_RULES } from '../data/goals';
 import { newId } from './helpers';
 import { voice } from './personality';
@@ -60,11 +60,23 @@ export function repliesFor(state: GameState, m: InboxMessage): ReplyDef[] {
   if (m.kind === 'request' && state.progress.request?.id !== m.ref) return [];
   // An invite for a day that has passed needs no answer.
   if ((m.kind === 'invite' || m.kind === 'tutorialInvite') && Number(m.ref?.split('@')[1] ?? 0) < state.player.day) return [];
-  return REPLIES[m.kind];
+  return TOPIC_REPLIES[topicOf(m)] ?? REPLIES[m.kind];
+}
+
+/** What a message from the Best Friend is about (ADR-112). Older saves don't say, so those are known by their words. */
+function topicOf(m: InboxMessage): string {
+  if (m.kind === 'bffCheckIn') return m.ref ?? Object.keys(BFF_CHECK_IN).find((k) => BFF_CHECK_IN[k].includes(m.text)) ?? (/\?\?/.test(m.text) ? 'tier' : '');
+  if (m.kind === 'bffStory') return m.ref ?? BFF_STORY.flatMap((b) => ('topic' in b && b.text === m.text ? [b.topic] : []))[0] ?? '';
+  return '';
+}
+
+/** The reply the player picked, also one from before a message had its own replies. */
+export function pickedReply(m: InboxMessage): ReplyDef | undefined {
+  return [...(TOPIC_REPLIES[topicOf(m)] ?? []), ...(REPLIES[m.kind] ?? [])].find((r) => r.id === m.picked);
 }
 
 /** Where someone answers in their own voice (ADR-090); the other kinds have answers that fit only them. */
-const OWN_VOICE = new Set<MessageKind>(['collabYes', 'collabNo', 'hangoutNo', 'unfollow', 'thanks']);
+const OWN_VOICE = new Set<MessageKind>(['collabYes', 'collabNo', 'hangoutNo', 'thanks']);
 export function answersFor(m: InboxMessage, reply: ReplyDef): string[] {
   if (!OWN_VOICE.has(m.kind) || !reply.answers.length) return reply.answers;
   return voice(m.from, reply.bond < 0 ? 'hurt' : 'glad', reply.answers);

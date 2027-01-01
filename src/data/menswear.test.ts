@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { TRENDY_RAIL } from '../config/contentConfig';
 import { MENSWEAR, WOMENS } from './menswear';
 import { CLOTHING, WARDROBE_SLOTS, findClothing, inStock, itemStyles, neonPieceOf, soldFor, trendyRail } from './clothing';
 import { starterChoices, starterFor, randomStarter, DEFAULT_STARTER } from './character';
@@ -27,7 +28,7 @@ describe('clothes by body (ADR-111)', () => {
   it('the weekly rail holds only what that body is sold', () => {
     for (let d = 1; d < 80; d += 7) for (const body of ['masculine', 'feminine', 'neutral']) {
       const rail = trendyRail(d, body);
-      expect(rail).toHaveLength(8);
+      expect(rail).toHaveLength(TRENDY_RAIL.size);
       for (const id of rail) { expect(soldFor(findClothing(id)!, body), id).toBe(true); expect(inStock(findClothing(id)!, d, body)).toBe(true); }
     }
   });

@@ -17,7 +17,7 @@
 // SAFE TO EXPERIMENT with labels and swatches; IDs must match the rig.
 // ─────────────────────────────────────────────────────────────
 
-import { findClothing, type WardrobeSlot } from './clothing';
+import { findClothing, wornOverTop, type WardrobeSlot } from './clothing';
 import { artedPiece } from './clothingArt';
 import { NEON_OPTIONS, V06 } from './neonLook';
 import { tx } from '../text/language';
@@ -316,10 +316,12 @@ export type WornPiece = string | { neon: [string, string, string, string | null,
  */
 export function kitWardrobe(equipped: Partial<Record<string, string>>): WornPiece[] {
   const items = Object.entries(equipped).map(([key, id]) => [key, id ? findClothing(id) : undefined] as const);
-  const dress = items.some(([key, c]) => key === 'Dresses' && c && (c.kit || c.neon || artedPiece(c.id)));
+  const dress = items.find(([key, c]) => key === 'Dresses' && c && (c.kit || c.neon || artedPiece(c.id)))?.[1];
+  // Overalls and pinafores go over a top, every other dress in place of it (ADR-112).
+  const covers = (key: string) => dress && (key === 'Bottoms' || (key === 'Tops' && !wornOverTop(dress)));
   const out: WornPiece[] = [];
   for (const [key, c] of items) {
-    if (!c || (dress && (key === 'Tops' || key === 'Bottoms'))) continue;
+    if (!c || covers(key)) continue;
     // v0.8 (shops package): pieces with no rig drawing are drawn as the closest piece with painted details.
     const arted = artedPiece(c.id, c.kit);
     if (arted) out.push(arted);

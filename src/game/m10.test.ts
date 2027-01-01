@@ -66,7 +66,7 @@ describe('M10 · clothing catalogue', () => {
       expect(c.price, c.id).toBeGreaterThanOrEqual(lo);
       expect(c.price, c.id).toBeLessThanOrEqual(hi);
     }
-    expect(GRADES.map((g) => g.grade)).toEqual(['Basic', 'Trendy', 'Designer', 'Couture']);
+    expect(GRADES.map((g) => g.grade)).toEqual(['Basic', 'Trendy', 'Premium', 'Designer', 'Couture']);
     expect(KIT_CLOTHING6).toHaveLength(139);
     expect(CLOTHING.filter((c) => !c.id.startsWith('k-') && c.kit).length).toBeGreaterThanOrEqual(39);
     expect(new Set(CLOTHING.map((c) => c.id)).size).toBe(CLOTHING.length);

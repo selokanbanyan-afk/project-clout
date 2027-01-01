@@ -143,8 +143,36 @@ const PIECES: Record<string, string> = {
   Pendant: 'Kalung liontin', Studs: 'Anting tusuk', Bangles: 'Gelang', Cuffs: 'Gelang manset', Fingerless: 'Sarung tangan buntung', Lace: 'Sarung tangan renda', Leather: 'Sarung tangan kulit', Rings: 'Cincin', Lip: 'Tindik bibir', Brow: 'Tindik alis',
   Round: 'Kacamata bulat', Heart: 'Kacamata hati', Star: 'Kacamata bintang', Bat: 'Sayap kelelawar', Aviator: 'Kacamata aviator',
 };
+/** More clothes (data/moreClothes.ts, ADR-112). */
+const MORE_CLOTHES: Record<string, string> = {
+  'Everyday tee': 'Kaus harian', 'Fleece hoodie': 'Hoodie fleece', 'Crewneck sweater': 'Sweater crewneck', 'Fleece joggers': 'Jogger fleece', 'Canvas sneakers': 'Sneakers kanvas', 'Logo cap': 'Topi logo',
+  'Ribbed beanie': 'Beanie rajut', 'Flame hoodie': 'Hoodie api', 'Checkered skate slip-ons': 'Slip-on skate kotak-kotak', 'Fisherman cable sweater': 'Sweater nelayan kepang', 'Neon windbreaker': 'Windbreaker neon', 'Japanese denim jeans': 'Jeans denim Jepang', 'Heavyweight logo hoodie': 'Hoodie logo tebal', 'Lambswool sweater': 'Sweater wol domba',
+  'Goose-down parka': 'Parka bulu angsa', 'Real leather biker jacket': 'Jaket biker kulit asli', 'Tailored trench coat': 'Trench coat jahitan rapi', 'Varsity jacket with leather sleeves': 'Jaket varsity lengan kulit', 'Limited running shoes': 'Sepatu lari edisi terbatas', 'Collector high-tops': 'High-top koleksi',
+  'Handmade Chelsea boots': 'Boots Chelsea buatan tangan', 'Wool bucket hat': 'Topi bucket wol', 'Studio headphones': 'Headphone studio', 'Silver chain': 'Kalung rantai perak', 'Automatic watch': 'Jam tangan otomatis', 'Leather backpack': 'Ransel kulit',
+  'Designer logo tee': 'Kaus logo desainer', 'Cashmere hoodie': 'Hoodie kasmir', 'Runway sneakers': 'Sneakers runway', 'Designer puffer': 'Jaket puffer desainer', 'Shearling coat': 'Mantel shearling', 'Designer shield shades': 'Kacamata visor desainer',
+  'Hand-painted couture coat': 'Mantel couture lukis tangan', 'Crystal biker jacket': 'Jaket biker kristal', 'Diamond chain': 'Kalung rantai berlian', 'Gold-stitched sneakers': 'Sneakers jahitan emas', 'Archive runway hoodie': 'Hoodie runway langka', 'Heavy cotton tee': 'Kaus katun tebal',
+  'Cotton polo': 'Polo katun', 'Flannel shirt': 'Kemeja flanel', 'Cotton chinos': 'Celana chino katun', 'Gym shorts': 'Celana pendek gym', 'Canvas painter overalls': 'Overall kanvas pelukis', 'Striped railroad overalls': 'Overall garis-garis',
+  'Leopard camp shirt': 'Kemeja pantai macan tutul', 'Tie-dye surf tee': 'Kaus surfing tie-dye', 'Egyptian cotton shirt': 'Kemeja katun Mesir', 'Silk camp shirt': 'Kemeja pantai sutra', 'Merino polo': 'Polo merino', 'Authentic team jersey': 'Jersey tim asli',
+  'Tweed waistcoat': 'Rompi tweed', 'Wool dress pants': 'Celana formal wol', 'Technical cargo pants': 'Celana kargo teknis', 'Fitted leather pants': 'Celana kulit ketat', 'Selvedge denim overalls': 'Overall denim selvedge', 'Racing suit': 'Baju balap',
+  'Wool blazer': 'Blazer wol', 'Suede bomber': 'Jaket bomber suede', 'Waxed rain parka': 'Parka hujan', 'Italian leather loafers': 'Loafer kulit Italia', 'Patent leather oxfords': 'Oxford kulit mengilap', 'Snakeskin-print cowboy boots': 'Boots koboi motif ular',
+  'Silk tie': 'Dasi sutra', 'Leather briefcase bag': 'Tas kerja kulit', 'Designer silk shirt': 'Kemeja sutra desainer', 'Designer knit polo': 'Polo rajut desainer', 'Logo football jersey': 'Jersey bola logo', 'Cashmere cable sweater': 'Sweater kepang kasmir',
+  'Designer cargo pants': 'Celana kargo desainer', 'Tuxedo pants': 'Celana tuksedo', 'Patchwork designer jeans': 'Jeans tambal desainer', 'Designer coveralls': 'Wearpack desainer', 'Velvet dinner jacket': 'Jas beludru', 'Monogram varsity jacket': 'Jaket varsity monogram',
+  'Calf leather boots': 'Boots kulit sapi', 'Velvet slippers': 'Sepatu slipper beludru', 'Monogram travel bag': 'Tas travel monogram', 'Couture tuxedo jacket': 'Jas tuksedo couture', 'White-tie tailcoat': 'Jas buntut', 'Gold brocade blazer': 'Blazer brokat emas',
+  'Embroidered silk shirt': 'Kemeja sutra bordir', 'Couture waistcoat': 'Rompi couture', 'Hand-tailored dress pants': 'Celana formal jahit tangan', 'Crystal denim jeans': 'Jeans kristal', 'Couture stage suit': 'Baju panggung couture', 'Bespoke leather oxfords': 'Oxford kulit pesanan khusus',
+  'Cropped tee': 'Kaus crop', 'Ribbed cami': 'Cami rajut', 'Cotton blouse': 'Blus katun', 'Soft leggings': 'Legging lembut', 'Pleated skirt': 'Rok lipit', 'Cotton sundress': 'Sundress katun',
+  'Skater dress': 'Dress skater', 'Denim dungarees': 'Overall jeans', 'Ballet shoes': 'Sepatu balet', 'Strawberry sundress': 'Sundress stroberi', 'Leopard mini skirt': 'Rok mini macan tutul', 'Checked pinafore': 'Pinafore kotak-kotak',
+  'Star crop hoodie': 'Hoodie crop bintang', 'Silk blouse': 'Blus sutra', 'Satin corset top': 'Atasan korset satin', 'Cashmere wrap top': 'Atasan lilit kasmir', 'Lace peasant blouse': 'Blus peasant renda', 'Wool cardigan': 'Kardigan wol',
+  'Satin midi skirt': 'Rok midi satin mewah', 'Leather mini skirt': 'Rok mini kulit', 'Tailored flared pants': 'Celana cutbray jahitan rapi', 'Studio leggings': 'Legging studio', 'Linen maxi dress': 'Dress maxi linen', 'Velvet slip dress': 'Slip dress beludru',
+  'Party sequin dress': 'Dress pesta payet pink', 'Little black dress': 'Dress hitam klasik', 'White denim overalls': 'Overall denim putih', 'Faux fur jacket': 'Jaket bulu imitasi', 'Camel wool coat': 'Mantel wol cokelat muda', 'Suede knee boots': 'Boots selutut suede',
+  'Satin party heels': 'Heels pesta satin', 'Leather shoulder bag': 'Tas bahu kulit', 'Freshwater pearls': 'Kalung mutiara air tawar', 'Designer bow blouse': 'Blus pita desainer', 'Runway corset': 'Korset runway', 'Designer tennis skirt': 'Rok tenis desainer',
+  'Printed silk skirt': 'Rok sutra motif', 'Tweed mini dress': 'Dress mini tweed', 'Designer wrap dress': 'Dress lilit desainer', 'Designer maxi dress': 'Dress maxi desainer', 'Red-carpet jumpsuit': 'Jumpsuit karpet merah', 'Designer faux fur coat': 'Mantel bulu imitasi desainer',
+  'Designer platform heels': 'Heels platform desainer', 'Designer thigh boots': 'Boots sepaha desainer', 'Quilted chain bag': 'Tas rantai quilted', 'Couture ballgown': 'Gaun pesta couture', 'Midnight star gown': 'Gaun bintang malam', 'Crystal mini dress': 'Dress mini kristal',
+  'Couture tea dress': 'Dress teh couture', 'Couture tuxedo dress': 'Dress tuksedo couture', 'Hand-laced couture corset': 'Korset couture jahit tangan', 'Embroidered couture blouse': 'Blus couture bordir', 'Feather ball skirt': 'Rok pesta bulu', 'Opera coat': 'Mantel opera',
+  'Crystal heels': 'Heels kristal', 'Diamond clutch': 'Clutch berlian',
+};
 const COLORS: Record<string, string> = {
   black: 'hitam', cream: 'krem', navy: 'navy', grey: 'abu-abu', brown: 'cokelat', olive: 'hijau olive', 'hot pink': 'pink cerah', cobalt: 'biru kobalt', lime: 'hijau limau', lilac: 'lilac', tangerine: 'oranye', teal: 'teal', cherry: 'merah ceri',
+  white: 'putih', charcoal: 'abu-abu tua', red: 'merah', sage: 'hijau sage', 'sky blue': 'biru langit', 'light blue': 'biru muda', mustard: 'kuning mustar', 'forest green': 'hijau tua', burgundy: 'merah marun', rust: 'merah bata', tan: 'cokelat muda', 'light pink': 'pink muda',
 };
 
 /** Furniture, what stands on desks and tables, and Van finds. */
@@ -183,7 +211,7 @@ const SKINS: Record<string, string> = {
   Abduction: 'Penculikan', Moonrock: 'Batu bulan', Void: 'Kehampaan', Comet: 'Komet', Barn: 'Serak', Snowy: 'Bersalju', Tawny: 'Cokelat kuning', 'Sun and moon': 'Matahari dan bulan', 'Fire and water': 'Api dan air', Jade: 'Giok', Ember: 'Bara', Tide: 'Pasang', Orchid: 'Anggrek', Storm: 'Badai', Flame: 'Api', Frost: 'Beku', Dawn: 'Fajar',
 };
 
-const ID: Record<string, string> = { ...CLOTHES, ...FURNITURE, ...VAN };
+const ID: Record<string, string> = { ...MORE_CLOTHES, ...CLOTHES, ...FURNITURE, ...VAN };
 
 /** What to call an item on screen, from its name in the lists. */
 export function itemName(name: string): string {

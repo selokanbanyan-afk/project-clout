@@ -59,8 +59,8 @@ export const REPLIES: Record<MessageKind, ReplyDef[]> = {
   // A favour (ADR-086) needs no answer.
   favour: [],
   collabYes: [
-    { id: 'go', label: tx('Let\'s go!', 'Gas!'), bond: 1, answers: [tx('see you there!!', 'sampe ketemu di sana!!')] },
-    { id: 'ok', label: tx('Cool, thanks', 'Oke, makasih'), bond: 0, answers: ['👍'] },
+    { id: 'go', label: tx('Soon! I\'ll message you', 'Secepatnya! Nanti aku kabari'), bond: 1, answers: [tx('see you there!!', 'sampe ketemu di sana!!')] },
+    { id: 'ok', label: tx('I\'ll let you know', 'Nanti aku kabari'), bond: 0, answers: ['👍'] },
   ],
   collabNo: [
     { id: 'noWorries', label: tx('No worries!', 'Santai!'), bond: 1, answers: [tx('thank you!! next time for sure', 'makasih ya!! lain kali pasti')] },
@@ -102,8 +102,8 @@ export const REPLIES: Record<MessageKind, ReplyDef[]> = {
     { id: 'busy', label: tx('Got busy', 'Lagi sibuk'), bond: -1, answers: [tx('ok 🙂', 'oke 🙂')] },
   ],
   spark: [
-    { id: 'date', label: tx('Like a date?', 'Kayak nge-date?'), bond: 1, answers: [tx('yeah. like a date', 'iya. kayak nge-date'), tx('yes. i was hoping you\'d say that', 'iya. dari tadi emang ngarepin itu')], spark: 'date' },
-    { id: 'friends', label: tx('As friends!', 'Temenan aja!'), bond: 0, answers: [tx('yeah of course! friends', 'iya dong! temen'), tx('yes! that\'s what i meant', 'iya! maksudnya juga gitu')], spark: 'friends' },
+    { id: 'date', label: tx('It felt like a date', 'Rasanya kayak nge-date'), bond: 1, answers: [tx('yeah. like a date', 'iya. kayak nge-date'), tx('yes. i was hoping you\'d say that', 'iya. dari tadi emang ngarepin itu')], spark: 'date' },
+    { id: 'friends', label: tx('Me too, friend!', 'Aku juga, temen!'), bond: 0, answers: [tx('yeah of course! friends', 'iya dong! temen'), tx('yes! that\'s what i meant', 'iya! maksudnya juga gitu')], spark: 'friends' },
   ],
   officialYes: [
     { id: 'happy', label: '🥰', bond: 1, answers: [tx('i\'m so happy omg', 'seneng bangettt')] },
@@ -159,13 +159,60 @@ export const BFF_CHECK_IN: Record<string, string[]> = {
   fall: [tx('people are being so mean to you online. i\'m here if you want to talk', 'orang-orang lagi jahat banget sama kamu di internet. cerita ke aku kalau mau, ya')],
 };
 
+/**
+ * The Best Friend's messages say very different things, so each one has its own replies (ADR-112). By topic: a check-in's
+ * key above, or a story beat's `topic`. Every first reply must be a real answer to the text.
+ */
+export const TOPIC_REPLIES: Record<string, ReplyDef[]> = {
+  tier: [
+    { id: 'tierThanks', label: tx('Thank you! 😭', 'Makasih! 😭'), bond: 1, answers: [tx('you worked so hard for this. i\'m telling everyone', 'kamu udah kerja keras banget. aku mau cerita ke semua orang')] },
+    { id: 'tierMore', label: tx('I want to go higher', 'Aku mau naik lagi'), bond: 0, answers: [tx('you will! but get some sleep too ok', 'pasti bisa! tapi tidur juga ya')] },
+  ],
+  hot: [
+    { id: 'hotOkay', label: tx('I\'m okay, thanks', 'Aku enggak apa-apa, makasih'), bond: 1, answers: [tx('ok good. don\'t read them all ok?', 'syukurlah. jangan dibaca semua ya?')] },
+    { id: 'hotNo', label: tx('Not really...', 'Enggak juga...'), bond: 1, answers: [tx('take it slow today. i\'m on your side', 'hari ini santai dulu. aku di pihakmu')] },
+  ],
+  danger: [
+    { id: 'dangerCome', label: tx('Yes please, come over', 'Iya, ke sini ya'), bond: 2, answers: [tx('on my way. i\'m bringing cookies', 'aku jalan sekarang. aku bawa kukis')] },
+    { id: 'dangerFine', label: tx('I\'ll be fine', 'Aku enggak apa-apa'), bond: 0, answers: [tx('ok. call me if you need me', 'oke. telepon aku kalau butuh ya')] },
+  ],
+  debt: [
+    { id: 'debtThanks', label: tx('You\'re the best', 'Kamu baik banget'), bond: 1, answers: [tx('you\'d do the same for me', 'kamu juga pasti begitu ke aku')] },
+    { id: 'debtNo', label: tx('I can pay for myself', 'Aku bayar sendiri aja'), bond: 0, answers: [tx('ok. but tell me if it gets hard', 'oke. tapi bilang ya kalau lagi susah')] },
+  ],
+  collab: [
+    { id: 'collabFun', label: tx('It was so fun!', 'Seru banget!'), bond: 1, answers: [tx('you could tell!! do more of those', 'kelihatan!! bikin lagi ya')] },
+    { id: 'collabNervous', label: tx('I was so nervous', 'Aku deg-degan banget'), bond: 1, answers: [tx('really?? i couldn\'t tell at all', 'masa?? enggak kelihatan sama sekali')] },
+  ],
+  fall: [
+    { id: 'fallTalk', label: tx('Can we talk tonight?', 'Nanti malam boleh cerita?'), bond: 2, answers: [tx('of course. call me any time', 'boleh banget. telepon aja kapan pun')] },
+    { id: 'fallFine', label: tx('I\'m okay, thank you', 'Aku enggak apa-apa, makasih'), bond: 0, answers: [tx('ok. i\'m here if that changes', 'oke. kalau butuh, aku ada')] },
+  ],
+  stallNews: [
+    { id: 'newsCongrats', label: tx('Congrats! I\'m so proud', 'Selamat! Aku bangga'), bond: 2, answers: [tx('thank you 😭 i\'m so nervous', 'makasih 😭 aku deg-degan banget')] },
+    { id: 'newsFree', label: tx('Do I get free cookies?', 'Aku dapat kukis gratis?'), bond: 1, answers: [tx('haha ok, one. just for you', 'haha oke, satu. khusus kamu')] },
+  ],
+  stallPost: [
+    { id: 'postYes', label: tx('I\'ll try!', 'Aku usahakan!'), bond: 1, answers: [tx('thank you!! any post there helps', 'makasih!! satu post di sana aja sudah membantu')] },
+    { id: 'postNo', label: tx('Not this week, sorry', 'Minggu ini belum bisa, maaf'), bond: 0, answers: [tx('ok no worries!', 'oke, enggak apa-apa!')] },
+  ],
+  stallOneStar: [
+    { id: 'starSupport', label: tx('Your cookies are great', 'Kukismu enak banget'), bond: 2, answers: [tx('thank you 😭 i needed that', 'makasih 😭 aku jadi semangat lagi')] },
+    { id: 'starIgnore', label: tx('Don\'t mind them', 'Enggak usah dipikirin'), bond: 1, answers: [tx('ok. you\'re right. back to baking', 'oke. kamu benar. aku bikin kukis lagi')] },
+  ],
+  stallSoldOut: [
+    { id: 'soldProud', label: tx('You did it!!', 'Kamu berhasil!!'), bond: 2, answers: [tx('WE did it. i\'m saving you a box next time', 'KITA berhasil. lain kali aku simpan satu kotak buat kamu')] },
+    { id: 'soldWelcome', label: tx('Happy to help!', 'Senang bisa bantu!'), bond: 2, answers: [tx('you\'re the best friend ever 😭', 'kamu sahabat terbaik 😭')] },
+  ],
+};
+
 /** The Best Friend's story: five beats, a few days apart (`Beat`). */
 export const BFF_STORY = [
-  { kind: 'message', text: tx('BIG NEWS!! i\'m opening a cookie stall on weekends', 'KABAR BESAR!! aku mau buka lapak kukis tiap akhir pekan') },
-  { kind: 'request', text: tx('could you post from the city street this week?? my stall is there and i need customers', 'minggu ini bisa posting dari jalanan kota enggak?? lapakku di situ, dan aku butuh pembeli') },
+  { kind: 'message', topic: 'stallNews', text: tx('BIG NEWS!! i\'m opening a cookie stall on weekends', 'KABAR BESAR!! aku mau buka lapak kukis tiap akhir pekan') },
+  { kind: 'request', topic: 'stallPost', text: tx('could you post from the city street this week?? my stall is there and i need customers', 'minggu ini bisa posting dari jalanan kota enggak?? lapakku di situ, dan aku butuh pembeli') },
   { kind: 'invite', text: tx('i open the stall tomorrow!! come? i\'ll buy you a coffee', 'besok lapakku buka!! datang ya? aku beliin kopi'), spot: 'coffee' },
-  { kind: 'message', text: tx('someone gave my stall one star 😭 i\'m so sad', 'ada yang kasih lapakku bintang satu 😭 sedih banget') },
-  { kind: 'message', text: tx('WE SOLD OUT!! thank you so much for posting about us 😭😭', 'KUKISNYA HABIS!! makasih banget sudah posting soal lapakku 😭😭') },
+  { kind: 'message', topic: 'stallOneStar', text: tx('someone gave my stall one star 😭 i\'m so sad', 'ada yang kasih lapakku bintang satu 😭 sedih banget') },
+  { kind: 'message', topic: 'stallSoldOut', text: tx('WE SOLD OUT!! thank you so much for posting about us 😭😭', 'KUKISNYA HABIS!! makasih banget sudah posting soal lapakku 😭😭') },
 ] as const;
 /** Days between story beats, after the first (from day `BFF_STORY_START`). */
 export const BFF_STORY_START = 4;

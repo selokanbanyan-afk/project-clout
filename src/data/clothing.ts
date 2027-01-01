@@ -17,6 +17,7 @@ import { KIT_ART6, KIT_CLOTHING6, KIT_STYLES } from './kitCatalog';
 import { KIT_NEON, NEON_FITS, NEON_GROUPS } from './neonLook';
 import { neonClothing } from './neonClothing';
 import { MENSWEAR, WOMENS, WOMENS_NAME } from './menswear';
+import { FOR_ALL, FOR_MEN, FOR_WOMEN } from './moreClothes';
 
 /**
  * The wardrobe's categories, as the player sees them (M12-4, decision M12-D10). Accessories hold
@@ -38,11 +39,12 @@ export const PART_NAMES: Record<string, string> = {
 /** The category for each Neon slot that isn't an accessory. */
 const CATEGORY_OF: Record<string, WardrobeSlot> = { top: 'Tops', outer: 'Outerwear', bottom: 'Bottoms', dress: 'Dresses', socks: 'Legwear', shoes: 'Shoes', hat: 'Headwear' };
 
-export type ClothingGrade = 'Basic' | 'Trendy' | 'Designer' | 'Couture';
+export type ClothingGrade = 'Basic' | 'Trendy' | 'Premium' | 'Designer' | 'Couture';
 
 export const GRADES: { grade: ClothingGrade; available: string; priceRange: string; minTier: TierName }[] = [
   { grade: 'Basic', available: tx('Always in stock', 'Selalu ada'), priceRange: '$15–40', minTier: 'Nobody' },
   { grade: 'Trendy', available: tx('New clothes every week', 'Baju baru setiap minggu'), priceRange: '$60–200', minTier: 'Nobody' },
+  { grade: 'Premium', available: tx('Always in stock', 'Selalu ada'), priceRange: '$150–900', minTier: 'Nobody' },
   { grade: 'Designer', available: tx('From Influencer', 'Mulai Influencer'), priceRange: '$1,000–5,000', minTier: 'Influencer' },
   { grade: 'Couture', available: tx('From Celebrity', 'Mulai Celebrity'), priceRange: '$20,000–100,000', minTier: 'Celebrity' },
 ];
@@ -163,10 +165,12 @@ function file(c: ClothingSource, neonSlot: string | undefined): ClothingItem {
 
 const FILED: ClothingItem[] = [...BASE_CLOTHING, ...KIT_CLOTHING, ...KIT_CLOTHING6].map(withArt);
 /** The lists keep their own names; what players read comes from text/items.ts. */
-const ALL: ClothingItem[] = FILED.concat(neonClothing(FILED.map((c) => c.kit).filter((k): k is string => Boolean(k))), MENSWEAR.map(withArt));
-const MENS = new Set(MENSWEAR.map((c) => c.id));
+const ALL: ClothingItem[] = FILED.concat(neonClothing(FILED.map((c) => c.kit).filter((k): k is string => Boolean(k))), [...MENSWEAR, ...FOR_ALL, ...FOR_MEN, ...FOR_WOMEN].map(withArt));
+/** Sold to one body only, by list (data/menswear.ts, data/moreClothes.ts). */
+const MENS = new Set([...MENSWEAR, ...FOR_MEN].map((c) => c.id));
+const WOMENS_LIST = new Set(FOR_WOMEN.map((c) => c.id));
 /** Made in a feminine cut (data/menswear.ts), by id: read from the English names, before they are translated. */
-const WOMENS_IDS = new Set(ALL.filter((c) => { const p = neonPieceOf(c); return !MENS.has(c.id) && (WOMENS_NAME.test(c.name) || (p && WOMENS[p[0]]?.includes(p[1]))); }).map((c) => c.id));
+const WOMENS_IDS = new Set(ALL.filter((c) => { const p = neonPieceOf(c); return !MENS.has(c.id) && (WOMENS_LIST.has(c.id) || WOMENS_NAME.test(c.name) || (p && WOMENS[p[0]]?.includes(p[1]))); }).map((c) => c.id));
 export const CLOTHING: ClothingItem[] = ALL.map((c) => ({ ...c, name: itemName(c.name) }));
 
 /** The Neon piece an item is drawn with: [slot, piece], from its own Neon piece or its v0.6 art. */
@@ -174,6 +178,14 @@ export function neonPieceOf(item: Pick<ClothingItem, 'neon' | 'kit'>): [string, 
   if (item.neon) return [item.neon[0], item.neon[1]];
   const k = item.kit ? KIT_NEON[item.kit] : undefined;
   return k ? [k[0], k[1]] : undefined;
+}
+
+/** The rig's one-pieces with a bib and straps, worn over a top (the rig draws the top under them). */
+export const OVER_TOP = ['overalls', 'pinafore'];
+/** Overalls and pinafores: worn over a top instead of in place of it (ADR-112). */
+export function wornOverTop(item: Pick<ClothingItem, 'neon' | 'kit'> | undefined): boolean {
+  const p = item && neonPieceOf(item);
+  return Boolean(p && p[0] === 'dress' && OVER_TOP.includes(p[1]));
 }
 
 /** Does this item fit this body? Most pieces fit every body; some are made for one or two (preview 8, catalog fits). */
@@ -207,14 +219,16 @@ export function wearKey(item: Pick<ClothingItem, 'slot' | 'part'>): string {
 
 /**
  * An outfit with one piece put on (or that place emptied): a dress takes the place of the top and the bottom, and a top or
- * a bottom takes the dress off again (ADR-105). Outerwear goes over anything.
+ * a bottom takes the dress off again (ADR-105). Overalls and pinafores take the place of the bottom only: a top goes
+ * under them (ADR-112). Outerwear goes over anything.
  */
 export function putOn(worn: Partial<Record<string, string>>, key: string, id: string | null): Partial<Record<string, string>> {
   const next = { ...worn };
   if (!id) { delete next[key]; return next; }
   next[key] = id;
-  if (key === 'Dresses') { delete next.Tops; delete next.Bottoms; }
-  if (key === 'Tops' || key === 'Bottoms') delete next.Dresses;
+  const overTop = Boolean(next.Dresses) && wornOverTop(findClothing(next.Dresses!));
+  if (key === 'Dresses') { if (!overTop) delete next.Tops; delete next.Bottoms; }
+  if (key === 'Bottoms' || (key === 'Tops' && !overTop)) delete next.Dresses;
   return next;
 }
 /** A saved outfit made before that rule: the dress stays. */

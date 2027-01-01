@@ -16,6 +16,7 @@
 
 import { POSE_PROPS } from '../data/look';
 import { lookColours, type CharacterLook, type WornPiece } from '../data/character';
+import { OVER_TOP } from '../data/clothing';
 import { artedPiece, hasStandIn } from '../data/clothingArt';
 import * as ctRig from './neon/ct-rig.bundle.js';
 // v0.8 (shops package): four Van pets and the Van's clothes, added to the rig. Must load after it. Never edited.
@@ -131,14 +132,15 @@ function bare(base: NeonCharacter, kits: string[]): NeonCharacter {
   return c as unknown as NeonCharacter;
 }
 
-/** Neon pieces worn straight from the rig (M12-4), in their fixed colourway. A dress clears the top and bottom. */
+/** Neon pieces worn straight from the rig (M12-4), in their fixed colourway. A dress clears the top and bottom (overalls only the bottom). */
 function withPieces(base: NeonCharacter, pieces: Exclude<WornPiece, string>[]): NeonCharacter {
   if (!pieces.length) return base;
   const c = { ...(base as unknown as Record<string, unknown>) };
   for (const { neon: [slot, id, color, color2, pattern], art } of pieces) {
     if (slot === 'glasses') c.glasses = { id, color };
     else c[slot] = { id, color, color2: color2 ?? color, pattern };
-    if (slot === 'dress') { c.top = { id: 'none' }; c.bottom = { id: 'none' }; }
+    // Overalls and pinafores keep the top worn under them (ADR-112).
+    if (slot === 'dress') { if (!OVER_TOP.includes(id)) c.top = { id: 'none' }; c.bottom = { id: 'none' }; }
     // Details painted over the piece (ct-shop-art.js reads character.art).
     if (art) c.art = { ...(c.art as object), [slot]: art };
   }

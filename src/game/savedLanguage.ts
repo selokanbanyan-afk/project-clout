@@ -22,7 +22,7 @@ import type { FeedComment, FeedPost } from '../data/feed';
 import { findBrand, findOffer } from '../data/creators';
 import {
   BFF_CHECK_IN, BFF_POSTS, BFF_STORY, BFF_UNFOLLOWED, BREAKUP_SENT, COLLAB_NO, COLLAB_YES, HANGOUT_NO, INVITE, MISSED,
-  OFFICIAL_NO, OFFICIAL_YES, REPLIES, RIVAL_COUPLE, RIVAL_UNFOLLOWED, SPARK, THEY_ENDED, UNFOLLOW,
+  OFFICIAL_NO, OFFICIAL_YES, RIVAL_COUPLE, RIVAL_UNFOLLOWED, SPARK, THEY_ENDED, UNFOLLOW,
 } from '../data/inboxLines';
 import { captionFor } from '../data/captions';
 import { creatorTone } from '../data/postScenes';
@@ -35,7 +35,7 @@ import { TUTORIAL_INVITE, type TutorialStepId } from '../data/story/tutorial';
 import { atPhrase, contentCaption, isVideoKind, placePhrase, playerClipSeed, videoCaption } from '../data/videoClips';
 import { fill, isShown, LANGUAGE, otherTexts, shownTexts } from '../text/language';
 import { term, termHere } from '../text/terms';
-import { answersFor, pickLine } from './inbox';
+import { answersFor, pickLine, pickedReply } from './inbox';
 import { captioned, spoken, voice } from './personality';
 import { bestFriendPerson, castText } from './social';
 import { stepLines } from './tutorial';
@@ -227,7 +227,7 @@ function message(state: GameState, m: InboxMessage, older: number): InboxMessage
     const lines = stepLines(state, id as TutorialStepId, after === 'after').map((l) => l.text).join('\n');
     if (lines && foreign(m.text)) text = lines;
   } else text = said(here(state, m.text, fresh), m.text);
-  const reply = REPLIES[m.kind]?.find((r) => r.id === m.picked);
+  const reply = pickedReply(m);
   const answer = m.answer && said(here(state, m.answer, () => (reply ? pickLine(answersFor(m, reply), `${m.id}:${reply.id}`) || undefined : undefined)), m.answer);
   return { ...m, text, ...(answer === undefined ? {} : { answer }) };
 }

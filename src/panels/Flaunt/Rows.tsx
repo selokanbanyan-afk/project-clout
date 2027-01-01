@@ -18,7 +18,7 @@ import type { GameState } from '../../game/types';
 
 type RowProps = {
   pic: ReactNode; title: ReactNode; sub: ReactNode;
-  onOpen?: () => void; end?: ReactNode; tone?: 'new' | 'quiet'; tip?: string;
+  onOpen?: () => void; end?: ReactNode; tone?: 'new' | 'quiet' | 'wrap'; tip?: string;
   /** A target for Brian's tutorial (data-tut). */ tut?: string;
 };
 

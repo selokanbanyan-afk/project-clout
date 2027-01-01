@@ -299,7 +299,7 @@ html[data-motion="reduced"] .e2.e2[data-presentation] :is(.side, .stage, .hud) {
   .e2 .ncard { flex: 1 0 46%; padding: 7px 9px; gap: 8px; scroll-snap-align: start; }
   .e2 .ncard .nic, .e2 .ncard .go, .e2 .ncard .mu { display: none; }
   .e2 .ncard .nb { gap: 4px; }
-  .e2 .ncard .nb b { font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .e2 .ncard .nb b { font-size: 13px; line-height: 1.25; overflow-wrap: break-word; }
 }
 /* A phone held sideways: the Today card only */
 @container app (max-height: 479px) and (orientation: landscape) {

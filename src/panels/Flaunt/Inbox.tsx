@@ -10,8 +10,7 @@ import { tx } from '../../text/language';
 import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore, type ReactNode } from 'react';
 import { useGameState } from '../../app/useGameState';
 import { PersonPic } from '../../character/PersonPic';
-import { REPLIES } from '../../data/inboxLines';
-import { readThread, replyToMessage, repliesFor, threads } from '../../game/inbox';
+import { pickedReply, readThread, replyToMessage, repliesFor, threads } from '../../game/inbox';
 import { inviteStatus, openQuest, questTask, requestStatus, type QuestStatus } from '../../game/quests';
 import { REQUESTS } from '../../data/goals';
 import { Icon } from '../../components/Icon';
@@ -135,9 +134,8 @@ function questCard(state: GameState, m: InboxMessage): { status: QuestStatus; la
 
 /** The label of the reply the player picked (the id itself if the data no longer has it). */
 function replyLabel(m: InboxMessage): string {
-  return REPLY_LABELS[m.kind]?.[m.picked ?? ''] ?? m.picked ?? '';
+  return pickedReply(m)?.label ?? m.picked ?? '';
 }
-const REPLY_LABELS = Object.fromEntries(Object.entries(REPLIES).map(([k, rs]) => [k, Object.fromEntries(rs.map((r) => [r.id, r.label]))])) as Record<string, Record<string, string>>;
 
 /** The reply choices, fixed under the conversation, for the newest message that waits for an answer. */
 export function Replies({ from }: { from: string }) {

@@ -84,7 +84,7 @@ export function StylePanel({ onOpen }: PanelProps) {
             {WARDROBE_SLOTS.map((s) => (
               <button key={s} type="button" role="tab" aria-selected={s === slot} data-tut={s === findClothing(giftId)?.slot ? 'style.gift.slot' : undefined} className={`style__slot ${s === slot ? 'is-active' : ''} ${Object.keys(wardrobe.equipped).some((k) => k === s || k.startsWith(`${s}:`)) ? 'is-filled' : ''}`} onClick={() => setSlot(s)}>
                 <span className="style__slot-pic" aria-hidden="true">{wornIn(s) ? <ItemPic item={wornIn(s)!} body={bodyFor(wornIn(s)!, look.body)} /> : <Icon name="style" size={16} />}</span>
-                {term(s)}
+                {look.body === 'masculine' && s === 'Dresses' ? tx('Overalls', 'Overall') : term(s)}
               </button>
             ))}
           </div>

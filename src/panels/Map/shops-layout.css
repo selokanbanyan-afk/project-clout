@@ -188,7 +188,7 @@ html:is([data-motion="reduced"], [data-motion="off"]) .ct-shops .cs-glow { opaci
    Every row of a shop grid is as tall as its tallest card, so a name that wraps never makes one row
    taller than the next; names stop at two lines. */
 .ct-shops .cs-grid { grid-auto-rows: 1fr; }
-.ct-shops .cs-it .cs-nm { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden; }
+.ct-shops .cs-it .cs-nm { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; line-clamp: 3; overflow: hidden; }
 /* A fact box is always two lines: its label, then its value (with any extra on the same line). */
 .ct-shops .cs-fact { display: flex; flex-direction: column; justify-content: center; gap: 2px; }
 .ct-shops .cs-fact small { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
