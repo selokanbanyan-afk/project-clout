@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Black outline test</title>
+    <meta name="claude:search" content="A side-by-side test of pixel-art game characters with and without a one-pixel black outline. Three characters with light, medium and deep skin walk and pose in step over beach skies at four times of day and a city street. Controls change the background, movement, frame rate and speed." />
+    <style>
+      :root { color-scheme: dark; --bg: #2a1538; --field: #3d2150; --ink: #fff3e4; --soft: #d9c3dc; --hot: #ff8a6b; }
+      * { box-sizing: border-box; min-width: 0; }
+      body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.5 system-ui, sans-serif; overflow-x: clip; }
+      main { max-width: 1360px; margin: auto; padding: 20px 16px 40px; }
+      h1 { font-size: 32px; line-height: 1.05; margin: 0 0 16px; }
+      h2 { font-size: 20px; margin: 0 0 4px; }
+      p { max-width: 68ch; margin: 0 0 12px; color: var(--soft); }
+      .controls { display: flex; flex-wrap: wrap; gap: 12px 24px; margin-bottom: 28px; }
+      fieldset { border: 0; margin: 0; padding: 0; }
+      legend { padding: 0 0 4px; font-size: 14px; color: var(--soft); }
+      .row { display: flex; flex-wrap: wrap; gap: 4px; }
+      button { min-height: 44px; padding: 0 14px; border: 0; border-radius: 6px; background: var(--field); color: var(--ink); font: inherit; cursor: pointer; }
+      button[aria-pressed='true'] { background: var(--hot); color: #2a1020; font-weight: 600; }
+      button:focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }
+      .pair { display: grid; gap: 16px; }
+      figure { margin: 0; }
+      figcaption { font-weight: 600; margin-bottom: 6px; }
+      canvas { display: block; width: 100%; image-rendering: pixelated; background: var(--field); }
+      #status { min-height: 1.5em; margin: 10px 0 12px; font-size: 14px; }
+      .meter { display: grid; grid-template-columns: 110px minmax(0, 1fr) 48px; gap: 4px 10px; align-items: center; max-width: 720px; margin-bottom: 14px; font-size: 14px; }
+      .meter b { grid-column: 1 / -1; font-size: 16px; }
+      .bar { height: 14px; background: var(--field); }
+      .bar i { display: block; height: 100%; background: var(--soft); }
+      .bar.on i { background: var(--hot); }
+      @media (min-width: 900px) { .pair { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    </style>
+  </head>
+  <body>
+    <main>
+      <h1>Black outline test</h1>
+      <div class="pair">
+        <figure><figcaption>Without outline (the game today)</figcaption><canvas id="off" role="img" aria-label="Three characters without an outline"></canvas></figure>
+        <figure><figcaption>With 1-pixel black outline</figcaption><canvas id="on" role="img" aria-label="The same three characters with a black outline"></canvas></figure>
+      </div>
+      <p id="status" aria-live="off">Loading the backgrounds…</p>
+      <div class="controls" id="controls"></div>
+      <h2>How much of each character's edge stands out here</h2>
+      <p>The share of the edge that is clearly lighter or darker than what touches it (contrast of 1.5 to 1 or more), standing still. It compares brightness only, not colour.</p>
+      <div id="meters"></div>
+    </main>
+    <script type="module" src="./outline.ts"></script>
+  </body>
+</html>
