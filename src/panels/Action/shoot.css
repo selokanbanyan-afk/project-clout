@@ -49,6 +49,7 @@
 .shoot-card__pic { display: grid; place-items: center; overflow: hidden; border-radius: 14px 14px 0 0; background: var(--stage, var(--surface2)); }
 .shoot-cards--place .shoot-card__pic { aspect-ratio: 3 / 2; }
 .shoot-cards--pose .shoot-card__pic { height: 132px; align-items: end; }
+.shoot-cards--pet .shoot-card__pic { height: 88px; }
 .shoot-cards--face .shoot-card__pic { height: 68px; }
 .shoot-cards--tile .shoot-card__pic { height: 64px; gap: 2px; padding: 6px; background: var(--surface2); }
 .shoot-card__name { flex: 1; display: grid; place-items: center; min-height: 30px; padding: 3px 5px; }

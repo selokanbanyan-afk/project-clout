@@ -45,7 +45,7 @@ export function carryNow(state: GameState): Carry | undefined {
 export function carryFor(state: GameState, kind: ActionKind, manual = true): Carry | undefined {
   const carry = carryNow(state);
   if (!carry) return undefined;
-  if (carry.kind === 'coffee') return manual && kind !== 'hangout' ? carry : undefined;
+  if (carry.kind === 'coffee') return manual && kind !== 'hangout' && kind !== 'pet' ? carry : undefined;
   const use = USE[kind];
   return use && CARRIES[carry.kind].helps.includes(use) ? carry : undefined;
 }
@@ -90,7 +90,7 @@ export function leftBy(state: GameState, action: AnyAction, who?: string): LeftB
     : action.kind === 'outing' ? (who ? [{ kind: 'friend', who }] : [])
     : action.kind === 'moderation' ? [{ kind: 'notes' }]
     // A special people watched. Signing a contract is not one: it leaves nothing.
-    : action.kind === 'special' && !action.def.miniGame ? []
+    : action.kind === 'pet' || (action.kind === 'special' && !action.def.miniGame) ? []
     : [{ kind: 'high' }];
   const ready = list.find((c) => restingUntil(state, c.kind) === undefined);
   if (!list.length) return undefined;

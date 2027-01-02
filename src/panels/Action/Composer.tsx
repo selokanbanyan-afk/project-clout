@@ -22,6 +22,8 @@
 // Estimates and results both come from game/performance.ts.
 // ─────────────────────────────────────────────────────────────
 
+import { petCaption } from '../../data/pets';
+import { petName, starOf } from '../../game/pets';
 import { miniGameName } from '../../data/minigames';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { DAY_SLOTS } from '../../config/gameConfig';
@@ -219,7 +221,7 @@ function Customize({ content, onBack, onCommitted, onOpen }: CustomizeProps) {
     return { ...DEFAULT_OPTIONS, ...start, offerId: offers[0]?.id, boxId: content.id === 'unboxing' ? boxToFilm(state) ?? undefined : undefined, topic: content.options.includes('topic') ? topicsFor(content.niche ?? state.player.niche, content.topics)[0] : undefined };
   });
   const [spins, setSpins] = useState(0);
-  const set = (change: Partial<ComposerOptions>) => setOptions((o) => ({ ...o, ...change }));
+  const set = (change: Partial<ComposerOptions>) => setOptions((o) => ({ ...o, ...change, ...(change.location && change.location !== 'home' ? { withPet: false } : {}) }));
 
   const estimate = assessPost(state, content.id, options, { kind: 'manual' });
   const match = estimate.trend;
@@ -242,11 +244,13 @@ function Customize({ content, onBack, onCommitted, onOpen }: CustomizeProps) {
   const offer = offers.find((o) => o.id === options.offerId);
   // A video's three captions follow what it shows (its clip, data/videoClips.ts); a picture's follow the place.
   const placeCaption = (tone: ToneId) => contentCaption({ actionId: content.id, video: Boolean(content.views) || content.id === 'livestream', niche: state.player.niche, at: location.id, seed: playerClipSeed(state.player.day, state.day.slotIndex), move: options.move }, tone);
+  const star = starOf(state, content.id, options);
   const caption = part ? seriesCaption(state, part)
     : content.id === 'gifted' && offer ? tx(`thank you ${findBrand(offer.brandId)?.name}!! i actually love it 💖`, `makasih ${findBrand(offer.brandId)?.name}!! beneran suka 💖`)
     : content.id === 'brand-deal' && offer ? tx(`they pay me but i'd say it anyway 🫶 #ad ${findBrand(offer.brandId)?.name}`, `dibayar sih, tapi emang bagus 🫶 #ad ${findBrand(offer.brandId)?.name}`)
+    : star ? petCaption(petName(state, star.species), state.player.day)
     : placeCaption(options.tone);
-  const ownCaption = Boolean(part) || (content.id === 'gifted' || content.id === 'brand-deal') && Boolean(offer);
+  const ownCaption = Boolean(part || star) || (content.id === 'gifted' || content.id === 'brand-deal') && Boolean(offer);
 
   // v0.8: a video post being composed plays in the preview: a draft of the post (its place, action, day and
   // slot decide its clip, data/videoClips.ts).
@@ -259,8 +263,8 @@ function Customize({ content, onBack, onCommitted, onOpen }: CustomizeProps) {
 
   // The Studio shows this post while the composer is open.
   useEffect(() => {
-    setStudioPreview({ location: options.location, pose: rigPose, expression, label: location.name, video: draft });
-  }, [options.location, rigPose, expression, location.name, draft]);
+    setStudioPreview({ location: options.location, pose: rigPose, expression, label: location.name, video: draft, withPet: Boolean(star) });
+  }, [Boolean(star), options.location, rigPose, expression, location.name, draft]);
   useEffect(() => () => setStudioPreview(null), []);
   // M13: Brian's tutorial notices the composer opening (D1-3).
   useEffect(() => { tutorialSignal('open:composer'); }, []);
@@ -296,7 +300,7 @@ function Customize({ content, onBack, onCommitted, onOpen }: CustomizeProps) {
       <div className="composer__stage" aria-label={tx('Post preview', 'Pratinjau post')}>
         {/* ADR-088: what this slot is good at lies on the picture here, so the choices keep the room. */}
         <SlotStrip state={state} />
-        <ComposerScene location={options.location} label={`${location.name}: ${tx('your character', 'karaktermu')}, ${findMove(content.id, options.move)?.name ?? poseName(rigPose)}, ${EXPRESSIONS.find((e) => e.id === expression)?.name ?? ''}`} pose={rigPose} expression={expression} video={draft} />
+        <ComposerScene location={options.location} label={`${location.name}: ${tx('your character', 'karaktermu')}, ${findMove(content.id, options.move)?.name ?? poseName(rigPose)}, ${EXPRESSIONS.find((e) => e.id === expression)?.name ?? ''}`} pose={rigPose} expression={expression} video={draft} withPet={Boolean(star)} />
       </div>
 
       <TrendMeter state={state} match={match} contentId={content.id} />

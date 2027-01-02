@@ -15,7 +15,7 @@ import { EVENTS } from '../../data/events';
 import { CHARACTER_STORIES_LIST } from '../../data/characters';
 import { CHAPTERS } from '../../data/story/chapters';
 import { castText } from '../../game/social';
-import { addMoney, jumpToDay, setHeat, setReputation, sparkWithJune, befriendAll, freshSeries, teaseRival, playStory, playChapter, playSide, triggerEvent, triggerNextTier } from '../../game/tools';
+import { addMoney, jumpToDay, setHeat, setReputation, sparkWithJune, befriendAll, freshSeries, teaseRival, giveNextPet, befriendPet, playStory, playChapter, playSide, triggerEvent, triggerNextTier } from '../../game/tools';
 import { openAllParts } from '../../game/commands';
 import { DEV_TOOLS } from '../../app/devTools';
 import { useGameState } from '../../app/useGameState';
@@ -92,7 +92,9 @@ export function SettingsPanel({ onOpen }: PanelProps) {
 
         <div className="row" style={{ gap: 'var(--space-2)', flexWrap: 'wrap' }}>
           <Button variant="secondary" onClick={() => { triggerNextTier(); close(); }}>Reach the next tier</Button>
-          <Button variant="secondary" onClick={() => { jumpToDay(29); close(); }}>Jump to Summer 1 (pets)</Button>
+          <Button variant="secondary" onClick={() => { jumpToDay(29); close(); }}>Jump to Summer 1</Button>
+          <Button variant="secondary" onClick={() => { giveNextPet(); close(); }}>Pets: get the next pet</Button>
+          <Button variant="secondary" onClick={befriendPet}>Pets: next friendship level</Button>
           <Button variant="secondary" onClick={() => jumpToDay(state.player.day + 7 - ((state.player.day - 1) % 7) - 1)}>Jump to payday</Button>
           <Button variant="secondary" onClick={() => addMoney(1000)}>+ $1,000</Button>
           <Button variant="secondary" onClick={openAllParts}>Open every part of the game</Button>

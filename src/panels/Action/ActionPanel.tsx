@@ -75,7 +75,7 @@ export function ActionPanel({ request, onOpen }: PanelProps) {
         {group === 'jobs' && <JobsTab onCommitted={close} />}
         {group === 'moderation' && <ModerationTab onCommitted={close} />}
         {group === 'special' && <SpecialTab onCommitted={close} />}
-        {group === 'hangouts' && <HangoutsTab onCommitted={close} initialPerson={request.person} />}
+        {group === 'hangouts' && <HangoutsTab onCommitted={close} onOpen={onOpen} initialPerson={request.person} />}
         {group === 'out' && <GoOutTab onCommitted={close} />}
       </TabBody>
     </>

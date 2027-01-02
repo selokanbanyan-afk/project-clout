@@ -93,6 +93,11 @@
 .slot-tile.is-signature { border-width: 2px; border-color: var(--color-border); }
 .slot-tile.is-selected { outline: 2px solid var(--color-accent); outline-offset: -1px; }
 .pet-pic { image-rendering: pixelated; height: 100%; max-height: 96px; width: auto; object-fit: contain; }
+.pet-moment { display: flex; flex-direction: column; align-items: center; gap: var(--space-2); text-align: center; }
+.pet-moment__pic { position: relative; display: grid; place-items: center; width: 100%; height: 128px; border-radius: var(--radius); background: var(--surface2); }
+.pet-moment__pic .pet-pic { transform: scale(1.5); transform-origin: 50% 75%; }
+.pet-moment__pic { overflow: clip; }
+.pet-moment p { margin: 0; }
 .item__pic:has(.pet-pic), .detail-pic:has(.pet-pic) { display: grid; place-items: center; }
 
 /* v0.8 (ADR-053): Customise, one row per part of the home's look. */

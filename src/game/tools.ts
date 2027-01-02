@@ -14,7 +14,11 @@ import { forceStory } from './characterStories';
 import { setStance, storyPerson } from './social';
 import { FOLLOWER_TIERS, type ReputationBand } from '../config/gameConfig';
 import { findEvent } from '../data/events';
-import { HOMES } from '../data/homes';
+import { HOMES, findHome } from '../data/homes';
+import { PETS } from '../data/pets';
+import { firstSkin } from '../data/vanItems';
+import { PET_LEVELS } from '../config/petConfig';
+import { homePet, petCare } from './pets';
 import { morningOf } from './commands';
 import { addToFeed, newId } from './helpers';
 import { getFollowers } from './selectors';
@@ -101,6 +105,25 @@ export function playChapter(id: number): void {
 /** ADR-121: the next side quest card of a Chapter, now (its start, then its end). */
 export function playSide(id: number): void {
   updateState((state) => forceSide(state, id));
+}
+
+/** ADR-122: a pet at home (the next species each time), with a home that has room. */
+export function giveNextPet(): void {
+  updateState((state) => {
+    const next = PETS.find((p) => !state.owned.pets.some((q) => q.species === p.id));
+    if (!next) return state;
+    const homeId = findHome(state.owned.homeId).petSlots ? state.owned.homeId : HOMES.find((h) => h.petSlots > 0)!.id;
+    return { ...state, owned: { ...state.owned, homeId, pets: [{ species: next.id, coat: firstSkin(next.id), accessories: [] }, ...state.owned.pets] } };
+  });
+}
+/** ADR-122: the pet that lives with you reaches the next friendship level, and is rested. */
+export function befriendPet(): void {
+  updateState((state) => {
+    const pet = homePet(state);
+    if (!pet) return state;
+    const care = petCare(state, pet.species);
+    return { ...state, owned: { ...state.owned, petCare: { ...state.owned.petCare, [pet.species]: { ...care, played: undefined, bond: PET_LEVELS.find((n) => n > care.bond) ?? care.bond } } } };
+  });
 }
 
 /** ADR-119: the next part of a Character Story, now. With nobody to be the partner, June is. */

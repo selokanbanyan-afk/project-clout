@@ -402,3 +402,8 @@
 
 /* The part of a row you tap has the row's round corners, so the tutorial's ring and light fit it (ADR-111). */
 .arow__open { border-radius: 12px; }
+
+/* ADR-122: time with the pet, from Hangouts; and its result. */
+.e2.e2 .hang-pet { display: flex; align-items: center; gap: var(--space-3); width: 100%; min-height: 56px; padding: 4px 12px; border: 0; border-radius: var(--radius); background: var(--card); box-shadow: 0 0 0 1.5px var(--line); color: var(--ink); font: inherit; text-align: left; cursor: pointer; }
+.hang-pet > span:not(.icon) { display: flex; flex-direction: column; flex: 1; min-width: 0; }
+.hang-pet .pet-pic { height: 48px; }

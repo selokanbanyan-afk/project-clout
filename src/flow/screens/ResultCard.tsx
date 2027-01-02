@@ -6,6 +6,11 @@
 // too, so money is never a surprise.
 // ─────────────────────────────────────────────────────────────
 
+import { Icon } from '../../components/Icon';
+import { PetPic } from '../../character/PetPic';
+import { PetBond } from '../../components/PetBond';
+import { PET_LOVES, PET_REPLIES, findPet } from '../../data/pets';
+import { petName } from '../../game/pets';
 import type { PanelRequest } from '../../app/panelTypes';
 import { STAR_POP_MS } from '../../config/audioConfig';
 import { useGameState } from '../../app/useGameState';
@@ -39,7 +44,7 @@ export function ResultCard({ result, onOpen }: { result: ActionResult; onOpen: (
   const state = useGameState();
   const { post } = result;
   // Only work has a mini-game to skip: an outing or a signed contract pays in full, so nothing is said there.
-  const how = result.mode === 'manual' ? ` · Manual${result.twist ? ` · ${result.twist}` : ''}` : ['outing', 'special'].includes(findAction(result.actionId)?.kind ?? '') ? '' : ` · ${tx('Automatic · reduced rewards', 'Otomatis · hasil berkurang')}`;
+  const how = result.mode === 'manual' ? ` · Manual${result.twist ? ` · ${result.twist}` : ''}` : ['outing', 'special', 'pet'].includes(findAction(result.actionId)?.kind ?? '') ? '' : ` · ${tx('Automatic · reduced rewards', 'Otomatis · hasil berkurang')}`;
   // The post as Flaunt has it: it remembers the pose, the face and the outfit.
   const shown = state.flaunt.feed.find((p) => p.id === post?.id);
   // The money that actually moved: pay, the slot's living cost and any reward money, in one number.
@@ -60,6 +65,8 @@ export function ResultCard({ result, onOpen }: { result: ActionResult; onOpen: (
     >
       {/* M11 S4: a hangout or date shows the two of you at the spot. */}
       {result.hangout && <HangoutScene scene={result.hangout} />}
+      {/* ADR-122: time with the pet. */}
+      {result.pet && <PetMoment pet={result.pet} />}
       {post && (
         <div className="result-post">
           {REACH_BANNER[post.reach] && <div className="result-post__banner">{REACH_BANNER[post.reach]}<Burst kind="confetti" n={post.reach === 'popular' ? 18 : 44} delay={500} /></div>}
@@ -87,6 +94,8 @@ export function ResultCard({ result, onOpen }: { result: ActionResult; onOpen: (
       {/* What changed, large on a tinted panel: net cash first, then fans, haters and Heat; rewards as chips. */}
       <div className="hero-panel">
         {result.hangout && !hangoutWaits(result.hangout) && <HangoutBond scene={result.hangout} />}
+        {result.petHelped && <span className="small"><Icon name="paw" size={16} /> {tx(`${petName(state, result.petHelped)} helped this post do well`, `${petName(state, result.petHelped)} membantu post ini berhasil`)}</span>}
+        {result.pet && <PetBond from={result.pet.from} to={result.pet.to} />}
         {/* v0.9: the numbers count up once the stars have popped (rstar-pop: .15 s + .18 s a star, .45 s each). */}
         <ChangeList change={{ ...result.change, money: net }} moneyLabel={moneyLabel} hero countDelay={result.mode === 'auto' || result.hangout ? 200 : STAR_POP_MS.first + STAR_POP_MS.step * Math.max(0, (result.stars ?? 0) - 1) + STAR_POP_MS.finish} />
         <Growth state={state} fans={result.change.fans ?? 0} haters={result.change.haters ?? 0} />
@@ -122,6 +131,19 @@ export function ResultCard({ result, onOpen }: { result: ActionResult; onOpen: (
         )}
       </div>
     </FlowFrame>
+  );
+}
+
+/** What the pet thought of it. */
+function PetMoment({ pet }: { pet: NonNullable<ActionResult['pet']> }) {
+  const state = useGameState();
+  const look = state.owned.pets.find((p) => p.species === pet.species) ?? { species: pet.species };
+  const line = (pet.loved ? PET_LOVES[findPet(pet.species)!.temper][state.player.day % 3] : PET_REPLIES[pet.way][pet.hated ? 'hated' : 'fine']).split('{pet}').join(petName(state, pet.species));
+  return (
+    <div className="pet-moment">
+      <span className="pet-moment__pic"><PetPic {...look} />{pet.loved && <Burst kind="hearts" n={12} delay={250} />}</span>
+      <p>{line}</p>
+    </div>
   );
 }
 

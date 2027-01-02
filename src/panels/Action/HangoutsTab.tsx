@@ -5,6 +5,9 @@
 // appear once there is a spark (or with your partner).
 // ─────────────────────────────────────────────────────────────
 
+import type { PanelRequest } from '../../app/panelTypes';
+import { PetPic } from '../../character/PetPic';
+import { homePet, petBlocked, petName } from '../../game/pets';
 import { useState } from 'react';
 import { useGameState } from '../../app/useGameState';
 import { PersonPic } from '../../character/PersonPic';
@@ -28,7 +31,7 @@ import { formatMoney } from '../../utils/format';
 import { tx } from '../../text/language';
 import { term } from '../../text/terms';
 
-export function HangoutsTab({ onCommitted, initialPerson }: { onCommitted: () => void; initialPerson?: string }) {
+export function HangoutsTab({ onCommitted, onOpen, initialPerson }: { onCommitted: () => void; onOpen: (r: PanelRequest | null) => void; initialPerson?: string }) {
   const state = useGameState();
   useFirstTime('hangouts');
   const people = hangoutPeople(state);
@@ -38,6 +41,7 @@ export function HangoutsTab({ onCommitted, initialPerson }: { onCommitted: () =>
   const date = asDate && dating;
   // Who they are (ADR-090), and what they love and can't stand, once found out.
   const temper = personalityOf(who);
+  const pet = homePet(state);
 
   return (
     <div className="hang">
@@ -73,6 +77,15 @@ export function HangoutsTab({ onCommitted, initialPerson }: { onCommitted: () =>
       </div>
 
       <FavourCard key={who} id={who} />
+
+      {/* ADR-122: the pet is company too. */}
+      {pet && (
+        <button type="button" className="hang-pet" onClick={() => onOpen({ id: 'home', tab: 'pets', from: { id: 'action', tab: 'hangouts' } })}>
+          <PetPic {...pet} />
+          <span><b>{tx(`Spend time with ${petName(state, pet.species)}`, `Habiskan waktu bersama ${petName(state, pet.species)}`)}</b><span className="small muted">{petBlocked(state) ?? tx('At home · 1 slot', 'Di rumah · 1 slot')}</span></span>
+          <Icon name="paw" size={16} />
+        </button>
+      )}
 
       <div className="job-grid" data-tut="hang.spots">
         {HANGOUT_SPOTS.filter((s) => !date || s.date).map((spot) => ({ spot, can: spotState(state, who, spot, date) })).sort((a, b) => Number(!a.can.ok) - Number(!b.can.ok)).map(({ spot, can }) => {

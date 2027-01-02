@@ -18,6 +18,7 @@
 // random rolls never move.
 // ─────────────────────────────────────────────────────────────
 
+import { petPerk } from './pets';
 import { fill } from '../text/language';
 import { HISTORY_LINES, POST_LINES } from '../data/savedLines';
 import { tx } from '../text/language';
@@ -101,7 +102,7 @@ export function hangoutDecline(state: GameState, id: string): number {
   if (roleOf(state, id) === 'bestFriend' || r.partner === id || bookedWith(state, id)) return 0;
   const band = getHeatBand(state.player);
   if (band === 'Danger') return 1;
-  return Math.min(1, HANGOUT.declineByLevel[bondLevel(bondScore(state, id))] / lean(id, 'hangout') + (band === 'Hot' ? HANGOUT.hotAdds : 0));
+  return Math.min(1, HANGOUT.declineByLevel[bondLevel(bondScore(state, id))] / (lean(id, 'hangout') * petPerk(state, 'Friendly')) + (band === 'Hot' ? HANGOUT.hotAdds : 0));
 }
 
 /** They said no (the player keeps the slot): a message instead. */

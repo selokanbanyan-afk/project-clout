@@ -129,7 +129,7 @@ export function castOf(event: GameEvent): { kind: CastKind; count: 1 | 2 } {
   else if (PERSON.test(cast)) kind = 'person';
   else kind = 'thing';
   // ADR-119: whoever the card is about is there, except the twins (two cats in your room).
-  if (event.with) kind = event.with === 'twins' ? 'thing' : 'person';
+  if (event.with) kind = event.with === 'twins' || event.with === 'pet' ? 'thing' : 'person';
   kind = o?.kind ?? kind;
   const count = o?.count ?? (event.with ? 1 : kind === 'person' && GROUP.test(cast) ? 2 : 1);
   return { kind, count };

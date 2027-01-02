@@ -1,3 +1,4 @@
+import type { PetWay } from '../data/pets';
 import type { AdContractId } from '../data/adContracts';
 import type { FavourKind } from '../data/favours';
 import type { CarryKind } from '../data/slots';
@@ -116,7 +117,22 @@ export type Wardrobe = {
 /** v0.8 (save v16): a pet you have (game/vanRules.d.ts). */
 export type OwnedPet = { species: string; coat: string; shiny?: string; accessories: { id: string; color?: string }[] };
 
+/** ADR-122: what you and a pet share. Kept by species, also while it is at daycare or lost. */
+export type PetCare = {
+  name?: string;
+  /** Friendship points (config/petConfig.ts PET_LEVELS). */
+  bond: number;
+  /** The days you last spent time together and last posted it. */
+  played?: number;
+  posted?: number;
+  /** Its own story cards that already came (data/petEvents.ts PET_EVERY). */
+  told?: string[];
+  /** What it loves and hates, once found out. */
+  knows?: { loves?: boolean; hates?: boolean };
+};
+
 export type Owned = {
+  petCare?: Record<string, PetCare>;
   homeId: string;
   /** What sits on each anchor of the room. */
   /** Slot id (data/homes.ts HomeSlot.id) → item id. Save v8 (M12-3): furniture uses the engine's slot ids. */
@@ -133,6 +149,8 @@ export type Owned = {
   pets: OwnedPet[];
   /** v0.8 (save v16): the skins found for each species (`*id` for a shiny). Finding a pet again unlocks another. */
   petSkins: Record<string, string[]>;
+  /** Pets that ran away before `lostPet` and aren't found yet: they are found after it. */
+  alsoLost?: OwnedPet[];
   /** The pet that ran away while in debt, until it is found (special "find-pet"). */
   lostPet?: OwnedPet;
   /** v0.8 (save v16): pet accessories found in the Van (the rig's accessory ids). */
@@ -416,6 +434,8 @@ export type ComposerOptions = {
   expression?: string;
   /** Unboxing: which box from storage to open on camera (data/van.ts tier id). */
   boxId?: string;
+  /** ADR-122: a photo at home starring the pet that lives with you. */
+  withPet?: boolean;
   /** M11 S4: a hangout's person, and whether it is a date. */
   withPerson?: string;
   date?: boolean;
@@ -448,6 +468,10 @@ export type ActionResult = {
   slotNews?: { mood?: DaySlot; night?: 'fly' | 'flop'; used?: Carry; left?: Carry & { again?: number } };
   /** v0.9 (ADR-089): an outing: which meeting, where, the choice picked and what it did. */
   outing?: { id: string; at: LocationId; pick: number; slot: number; bondFrom: number; bondTo: number; item?: string };
+  /** ADR-122: the pet (species) whose personality helped this post do well. */
+  petHelped?: string;
+  /** ADR-122: time with the pet: what you did, and the friendship before and after. */
+  pet?: { species: string; way: PetWay; loved?: boolean; hated?: boolean; from: number; to: number };
   /** v0.9 (ADR-089): the part of a series this post was. */
   series?: { id: string; part: number };
   /** Heat the action added, one entry per source and trouble type (SD 3.7). */

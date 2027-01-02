@@ -151,7 +151,9 @@ export function vanOwned(state: GameState): { ids: string[]; pets: OwnedPet[] } 
     ...state.van.collection.map((c) => c.id).filter((id): id is string => !!id),
     ...state.owned.petAccessories.map((a) => poolAccessory(a)?.id).filter((id): id is string => !!id),
   ];
-  const pets = Object.entries(state.owned.petSkins).flatMap(([species, skins]) => skins.map((k): OwnedPet => (k.startsWith('*') ? { species, coat: firstSkin(species), shiny: k.slice(1), accessories: [] } : { species, coat: k, accessories: [] })));
+  // A pet that was given away can be found again, in any skin.
+  const gone = (species: string) => ![...state.owned.pets, state.owned.lostPet, ...(state.owned.alsoLost ?? [])].some((p) => p?.species === species);
+  const pets = Object.entries(state.owned.petSkins).filter(([species]) => !gone(species)).flatMap(([species, skins]) => skins.map((k): OwnedPet => (k.startsWith('*') ? { species, coat: firstSkin(species), shiny: k.slice(1), accessories: [] } : { species, coat: k, accessories: [] })));
   return { ids, pets };
 }
 

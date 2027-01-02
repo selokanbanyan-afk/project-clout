@@ -54,6 +54,16 @@ export const FIRST_TIMES = {
       { at: 'special.contract', icon: 'calendar', text: tx('When the contract ends, come back here for a new one.', 'Kalau kontraknya habis, kembali ke sini untuk kontrak baru.') },
     ],
   },
+  pets: {
+    title: tx('Your pet', 'Peliharaanmu'),
+    at: 'pet.main',
+    what: tx('Here\'s your pet: it lives with you, and it helps you as you become friends.', 'Ini peliharaanmu: dia tinggal bersamamu, dan membantumu saat kalian makin akrab.'),
+    how: [
+      { at: 'pet.ways', icon: 'bond', text: tx('Spend a slot together to become better friends. Try all three: each pet loves one of them.', 'Pakai satu slot bersama supaya makin akrab. Coba ketiganya: tiap peliharaan paling suka salah satunya.') },
+      { at: 'pet.perk', icon: 'star', text: tx('This is what your pet helps with. The better your friendship, the more it helps.', 'Ini yang dibantu peliharaanmu. Makin akrab kalian, makin besar bantuannya.') },
+      { at: 'pet.main', icon: 'camera', text: tx('Put your pet in a photo at home: Action, Content, Photo, then Pet.', 'Ajak peliharaanmu berfoto di rumah: Action, Konten, Foto, lalu Peliharaan.') },
+    ],
+  },
   hangouts: {
     title: tx('Hangouts', 'Nongkrong'),
     at: 'hang.people',

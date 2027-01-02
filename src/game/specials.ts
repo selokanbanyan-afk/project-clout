@@ -11,6 +11,7 @@
 // a played special does from its mini-game score (0–1).
 // ─────────────────────────────────────────────────────────────
 
+import { petName } from './pets';
 import { fill } from '../text/language';
 import { POST_LINES } from '../data/savedLines';
 import { tx } from '../text/language';
@@ -124,9 +125,11 @@ export function specialOutcome(state: GameState, id: string, score: number, opti
       const pet = state.owned.lostPet;
       if (!pet) return null;
       if (!win) return { state: openSpecial(next, 'find-pet'), change: {}, text: tx('You found paw prints, but not your pet. Look again when you have a free slot.', 'Kamu menemukan jejak kaki, tapi peliharaanmu belum ketemu. Cari lagi kalau ada slot kosong.') };
-      const { lostPet: _, ...owned } = state.owned;
+      const { lostPet: _, alsoLost = [], ...owned } = state.owned;
+      // With another one still out there, the search goes on.
+      const still = alsoLost.length ? { lostPet: alsoLost[alsoLost.length - 1], alsoLost: alsoLost.slice(0, -1) } : {};
       const back = owned.pets.some((p) => p.species === pet.species) ? owned.pets : [...owned.pets, pet];
-      return { state: { ...next, owned: { ...owned, pets: back } }, change: {}, text: tx('Your pet is home again.', 'Peliharaanmu sudah pulang.') };
+      return { state: { ...(alsoLost.length ? openSpecial(next, 'find-pet') : next), owned: { ...owned, ...still, pets: back } }, change: {}, text: tx(`${petName(state, pet.species)} is home again.`, `${petName(state, pet.species)} sudah pulang.`) };
     }
     case 'ad-contract': {
       const deal = findAdContract(options.adContract);

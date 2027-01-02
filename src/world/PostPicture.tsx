@@ -90,6 +90,9 @@ export function shotFor(state: GameState, post: FeedPost, api: SceneApi | null):
     pose = postPose(post.rigPose);
     expression = post.expression ?? 'happy';
     place = playerPlace(state, at, slot, api, post.shot?.home);
+    // ADR-122: the pet this photo is about sits next to them.
+    const pet = post.withPet && state.owned.pets.find((p) => p.species === post.withPet);
+    if (place.kind === 'home' && post.withPet) place = { ...place, pets: [pet || post.withPet], visitors: true };
     placeKey = JSON.stringify(place);
   } else {
     const person = findPerson(post.author)!;

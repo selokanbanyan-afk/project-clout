@@ -111,11 +111,14 @@ function translate(state: GameState, text: string): string | undefined {
     const found = find.exec(plain(text));
     if (!found) continue;
     // plain() keeps every length but the pronouns', so names are read from the text itself where they still fit.
-    const values = Object.fromEntries(keys.map((key, i) => [key, named(state, text, found[i + 1])]));
+    const values = Object.fromEntries(keys.map((key, i) => [key, (key === '{pet}' && petNamed(state, found[i + 1])) || named(state, text, found[i + 1])]));
     return castText(state, shown.replace(/\{[\w.]+\}/g, (key) => (key.toLowerCase().startsWith('{rival') ? key : values[key.toLowerCase()] ?? key)));
   }
   return undefined;
 }
+
+/** ADR-122: the name a player gave their pet stays as it is, also when it is a word of the game. */
+const petNamed = (state: GameState, value: string): string | undefined => Object.values(state.owned.petCare ?? {}).find((c) => c.name && plain(c.name) === value)?.name;
 
 /** What stood in a {word}: a place or a term in the player's language, a name as it was. */
 function named(state: GameState, whole: string, value: string): string {

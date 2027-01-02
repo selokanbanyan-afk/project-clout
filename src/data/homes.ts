@@ -70,7 +70,7 @@ export type HomeDef = {
   price: number;
   dailyCost: number;
   slots: HomeSlot[];
-  /** Pet slots (preview 12: from the engine). Which pets may live there: data/pets.ts petsFor. */
+  /** Pet slots (preview 12: from the engine). */
   petSlots: number;
   customisation: string[];
   /** Real-estate listings (Milestone 5): where it is, what it's like, and an optional perk. */

@@ -13,6 +13,8 @@
 // Event selection and outcomes are in game/events.ts (Milestone 4).
 // ─────────────────────────────────────────────────────────────
 
+import { homePet, petAccount, petCheck, petMorning, petName, petPerk, petPostPerk, petPosted, petTime, starOf } from './pets';
+import { petCaption, petComment } from '../data/pets';
 import { fill } from '../text/language';
 import { POST_LINES } from '../data/savedLines';
 import { tx } from '../text/language';
@@ -231,6 +233,10 @@ function resolveAction(state: GameState, actionId: string, mode: ActionMode, opt
   let bandwagonChance = 0;
   let hangoutScene: ActionResult['hangout'];
   let outingScene: ActionResult['outing'];
+  let petScene: ActionResult['pet'];
+  let petHelped: string | undefined;
+  const star = action.kind === 'content' ? starOf(state, actionId, options) : undefined;
+  const starName = star && petAccount(state, star.species)?.handle;
   // ADR-089: this post is a part of a series, or gets somewhere before the rival.
   const part = action.kind === 'content' && carriesSeries(action.def) ? partFor(state, options) : undefined;
   const series = part && !partProblem(state, part, options) ? part : undefined;
@@ -320,6 +326,9 @@ function resolveAction(state: GameState, actionId: string, mode: ActionMode, opt
       if (usedCarry.kind === 'uniform') caption = DAY_IN_LIFE.replace('{item}', carryName(usedCarry).toLowerCase());
       if (usedCarry.kind === 'friend') { withFriend = usedCarry.who; caption = `${caption} (${tx('with', 'bareng')} ${findCreator(withFriend ?? '')?.handle ?? tx('a friend', 'temen')})`; }
     }
+    if ((roll.reach === 'popular' && petPostPerk(state, content, options) > 1) || (roll.night === 'fly' && petPerk(state, 'Sneaky') > 1)) petHelped = homePet(state)?.species;
+    // ADR-122: the pet has the caption; the photo brings you closer.
+    if (star) { caption = petCaption(petName(state, star.species), state.player.day); next = petPosted(next, star.species); }
     // ADR-089: a part of a series has its own caption, and the friend it needs is in the picture.
     if (series) {
       caption = seriesCaption(state, series);
@@ -341,7 +350,7 @@ function resolveAction(state: GameState, actionId: string, mode: ActionMode, opt
       likesFinal: roll.likesFinal,
       views: roll.views,
       reach: roll.reach,
-      comments: makeComments(options.tone, Math.min(4, Math.max(1, roll.comments)), { player: true, kind: content.views ? 'video' : content.id === 'livestream' ? 'stream' : 'photo', actionId: content.id, at: location.id, trendTag: roll.trend.rides ? roll.trend.tag : undefined, ad: postTags?.includes('ad') }),
+      comments: [...(starName ? [{ author: starName, kind: 'fan' as const, text: petComment(state.player.day) }] : []), ...makeComments(options.tone, Math.min(4, Math.max(1, roll.comments)), { player: true, kind: content.views ? 'video' : content.id === 'livestream' ? 'stream' : 'photo', actionId: content.id, at: location.id, trendTag: roll.trend.rides ? roll.trend.tag : undefined, ad: postTags?.includes('ad') })],
       tags: postTags,
       earned: { fans: roll.fans, haters: roll.haters, money: change.money },
       actionId: content.id,
@@ -361,6 +370,7 @@ function resolveAction(state: GameState, actionId: string, mode: ActionMode, opt
       heat: roll.heat,
       partner: partner?.id,
       withFriend,
+      withPet: star?.species,
       shot: { at: location.id, ...(location.id === 'home' ? { home: findHome(state.owned.homeId).tier } : {}) },
     };
   } else if (action.kind === 'job') {
@@ -399,6 +409,13 @@ function resolveAction(state: GameState, actionId: string, mode: ActionMode, opt
     outingScene = outcome.scene;
     if (def.choices[pick].bond === 'up') cameAlong = def.who;
     tags = ['outing'];
+  } else if (action.kind === 'pet') {
+    // ADR-122: an hour with the pet: friendship, and less Burnout.
+    const outcome = petTime(next, action.def.id);
+    next = outcome.state;
+    change = outcome.change;
+    petScene = outcome.scene;
+    tags = ['pet'];
   } else if (action.kind === 'special') {
     const reward = action.def.reward;
     change = { ...reward, fans: reward.fans ? Math.round(reward.fans * multiplier) : undefined };
@@ -426,7 +443,7 @@ function resolveAction(state: GameState, actionId: string, mode: ActionMode, opt
   // Each Heat rise keeps its own trouble type (SD 3.7).
   let player = applyChange(applyChange(next.player, change), { money: -livingCost });
   // Lead, Dec 17: a job, hangout or special while topless or in underwear (posts carry it in their estimate).
-  const bare = action.kind !== 'content' && action.kind !== 'moderation' ? undressedHeat(state) : null;
+  const bare = action.kind !== 'content' && action.kind !== 'moderation' && action.kind !== 'pet' ? undressedHeat(state) : null;
   if (bare) heatEntries = [...heatEntries, bare];
   for (const h of heatEntries) player = applyChange(player, { heat: h.points, trouble: h.trouble });
   const isTonightsModeration = action.kind === 'moderation' && state.day.slotIndex >= NIGHT_INDEX && (state.day.moderation === 'scheduled' || state.day.moderation === 'skipped');
@@ -485,6 +502,8 @@ function resolveAction(state: GameState, actionId: string, mode: ActionMode, opt
   next = celebrated;
 
   next = afterActionCheck(next, heatBefore, action.kind === 'content' ? actionId : undefined, action.kind === 'job' ? actionId : undefined, bandwagonChance, { slot: slotName, move: options.move, at: options.location });
+  // ADR-122: the pet's own cards, when nothing else is waiting.
+  next = petCheck(next, action.kind === 'pet' ? ['play'] : action.kind === 'content' && options.location === 'home' ? ['home', ...(star ? ['photo' as const] : []), ...(actionId === 'livestream' ? ['live' as const] : [])] : [], defaultRng);
 
   const result: ActionResult = {
     actionId,
@@ -503,6 +522,8 @@ function resolveAction(state: GameState, actionId: string, mode: ActionMode, opt
     pull,
     hangout: hangoutScene,
     outing: outingScene,
+    pet: petScene,
+    petHelped,
     series: series ? { id: series.def.id, part: series.part } : undefined,
     tips: tips || undefined,
     adPay: adPay || undefined,
@@ -965,7 +986,7 @@ export function loseAsset(state: GameState): GameState {
     const lostPet = owned.pets[owned.pets.length - 1];
     owned.pets = owned.pets.slice(0, -1);
     const specials = state.specials.includes('find-pet') ? state.specials : [...state.specials, 'find-pet'];
-    return { ...state, owned: { ...owned, lostPet }, specials, player: { ...state.player, debt: { ...state.player.debt, assetTurn: turn } }, toast: tx('Your pet ran away! Look for it in Action → Special.', 'Peliharaanmu kabur! Cari di Action → Spesial.') };
+    return { ...state, owned: { ...owned, lostPet, ...(owned.lostPet ? { alsoLost: [...(owned.alsoLost ?? []), owned.lostPet] } : {}) }, specials, player: { ...state.player, debt: { ...state.player.debt, assetTurn: turn } }, toast: tx(`${petName(state, lostPet.species)} ran away! Look for your pet in Action → Special.`, `${petName(state, lostPet.species)} kabur! Cari di Action → Spesial.`) };
   } else {
     const current = findHome(owned.homeId);
     const lower = HOMES.find((h) => h.tier === current.tier - 1) ?? current;
@@ -1100,6 +1121,8 @@ export function morningOf(state: GameState, day: number): GameState {
   next = morningChapter(next);
   // ADR-119: Character Stories, once the day's planned cards are known.
   next = morningStories(next);
+  // ADR-122: a new pet's first night, on a day with no other card.
+  next = petMorning(next);
   if (next.pendingCelebration) return { ...next, flow: { phase: 'celebration', tier: next.pendingCelebration }, pendingCelebration: null };
   if (next.pendingMilestone !== null) return { ...next, flow: { phase: 'milestone', index: next.pendingMilestone }, pendingMilestone: null };
   return next.eventQueue.length > 0 ? nextEventOrTurn(next) : next;

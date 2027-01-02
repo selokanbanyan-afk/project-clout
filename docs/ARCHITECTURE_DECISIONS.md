@@ -1229,3 +1229,14 @@ Status values: **Accepted** (team agreed), **Proposed** (awaiting team agreement
 - **Older games:** a game that had the short version starts the new one from the beginning, and its old choices go. A game at Influencer or above leaves it out.
 - **Measured** (`simulate:start -- --days 90`, 12 players of 7 kinds): every one closes it between Day 56 and Day 63, with all six side quests.
 - **Save:** unchanged (18). `ChapterProgress.v` is 2; progress without it counts as not begun.
+
+## ADR-122: Pets that matter (v0.9)
+- **Status:** Accepted pending review (Jan 2, 2027). Step 4 of the lead's order. The lead chose: pets come only from the Yin and Yang Van (boxes or tokens), no shelter and no new shop. The Van's odds and prices are unchanged.
+- **Decision:** the first pet at home (`homePet`) now does something; the others wait and can take its place for free. A home needs a pet place, so a pet found in Brian's room waits at daycare until the first move.
+- **Personality:** each species has one of six (`data/pets.ts` `PET_TEMPERS`). It makes one thing likelier and never changes an amount: outdoor, Wholesome or video posts going Popular, people saying yes to hangouts, fewer trouble events, or more good posts at Night. The result says so when the pet helped.
+- **Friendship:** four levels (`config/petConfig.ts`), from time together (`pet-play`, `pet-trick`, `pet-cuddle`: one slot, once a day for all pets together, cools Burnout) and from photos. Each personality loves one way and hates one; the player finds out by trying. Friendship never goes down. No hunger, no daily duty, no dying. About 12 days to the top level for someone who plays every day.
+- **Photos:** a photo at home can star the pet (`withPet`): more reach by friendship and rarity, its own caption, and the pet is in the picture. Another pet photo within three days reaches fewer people.
+- **Cards:** `data/petEvents.ts`: the first night and one card for each level, then twelve that come now and then after time together or a post from home. The first night and the trick come for every new pet, the other two once in a game. The last one can give best friends their own Flaunt account (flag `pet:account`).
+- **Fixed on the way:** a second runaway pet erased the first (`alsoLost`); a pet given away with all its skins found could not be found again; "needs home tier" was shown but never true; giving a pet away now asks first.
+- **Checks:** `game/pets.test.ts`. Developer tools: get the next pet, next friendship level.
+- **Save:** unchanged (18); `owned.petCare` and `owned.alsoLost` are optional.

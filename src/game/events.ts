@@ -17,6 +17,7 @@
 // All tuning lives in config/eventsConfig.ts.
 // ─────────────────────────────────────────────────────────────
 
+import { petPerk } from './pets';
 import {
   CHANCE_BASE,
   CHANCE_EVENT_EVERY_DAYS,
@@ -438,7 +439,7 @@ function weightedPick(list: GameEvent[], weight: (e: GameEvent) => number, rng: 
 export function pickChance(state: GameState, rng: Rng, from: GameEvent[] = CHANCE_EVENTS.filter((e) => e.id !== 'sasha-copy')): GameEvent | undefined {
   const pool = from.filter((e) => eligible(state, e));
   if (!pool.length) return undefined;
-  const wantTrouble = rng() < TROUBLE_SHARE[getHeatBand(state.player)];
+  const wantTrouble = rng() < TROUBLE_SHARE[getHeatBand(state.player)] / petPerk(state, 'Calm');
   let mood = pool.filter((e) => (e.mood === 'trouble') === wantTrouble);
   // A small pool (one job's cards) falls back to the other mood rather than staying empty.
   if (!mood.length && from.some((e) => e.job || e.content)) mood = pool;

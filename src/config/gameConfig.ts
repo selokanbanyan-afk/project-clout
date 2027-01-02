@@ -17,8 +17,6 @@ export const SEASONS = ['Spring', 'Summer', 'Autumn', 'Winter'] as const;
 export const DAYS_PER_SEASON = 28;
 export const DAYS_PER_YEAR = 112;
 export const DAYS_PER_WEEK = 7;
-/** Pets unlock after the first season: Summer 1 of year 1 (SD 7.5). */
-export const PETS_UNLOCK_DAY = 29;
 
 // ── Heat (SD 3.6, 3.7) ──
 export const HEAT_MAX = 100;

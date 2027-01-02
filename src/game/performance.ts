@@ -81,6 +81,7 @@ import { CARRY, SLOT_MOOD } from '../config/slotConfig';
 import { RIVAL_MOVE } from '../config/outingConfig';
 import { NIGHT_WORDS, SLOT_MOODS } from '../data/slots';
 import { liveFavour, rivalPerson } from './social';
+import { petName, petPerk, petPhotoReach, petPostPerk, starOf, starTired } from './pets';
 import { beatsRival } from './rivalMove';
 import { carriesSeries, partFor, partProblem, seriesReach } from './series';
 import { carryFor, carryName, moodFor } from './slots';
@@ -459,6 +460,10 @@ export function assessPost(state: GameState, contentId: string, options: Compose
   const partLift = part && !partProblem(state, part, options) ? seriesReach(state, part.part) : 1;
   const fSeries = partLift !== 1 ? add({ id: 'series', label: fill(FACTOR_LINES.series, { n: part!.part }), value: partLift, acts: 'discovery' }) : 1;
 
+  // ADR-122: a photo starring the pet. Everyone likes one; the next one too soon, less.
+  const star = starOf(state, content.id, options);
+  const fPet = star ? add({ id: 'pet', label: fill(starTired(state) ? FACTOR_LINES.petAgain : FACTOR_LINES.pet, { pet: petName(state, star.species) }), value: petPhotoReach(state, star.species), acts: 'discovery' }) : 1;
+
   // ADR-090: Hot Heat gets you noticed (the chances below); in Danger the feed hides you.
   const fDanger = getHeatBand(player) === 'Danger' ? add({ id: 'danger', label: FACTOR_LINES.danger, value: DANGER_REACH, acts: 'discovery' }) : 1;
 
@@ -478,7 +483,7 @@ export function assessPost(state: GameState, contentId: string, options: Compose
 
   const fans = player.fans;
   const followerPart = fans * followerReach(followers) * FAN_LIKE_RATE;
-  const discoveryPart = discoveryBaseLikes(followers) * fAffinity * fEquipment * fGrade * fRepeat * fTrend * fLocation * fHome * fEditor * fHybrid * fTrait * fFatigue * fPartner * fRaid * fSlot * fCarry * fFirst * fSeries * fDanger;
+  const discoveryPart = discoveryBaseLikes(followers) * fAffinity * fEquipment * fGrade * fRepeat * fTrend * fLocation * fHome * fEditor * fHybrid * fTrait * fFatigue * fPartner * fRaid * fSlot * fCarry * fFirst * fSeries * fPet * fDanger;
   const whole = fContent * fTone * fSound * fEngagement * fBuzz;
   const likes = (followerPart + discoveryPart) * whole;
   const newFollowers = discoveryPart * followerConversion(followers) * content.fans * followerBonus * rebuilding * fTone * fEngagement * fBuzz;
@@ -510,7 +515,9 @@ export function assessPost(state: GameState, contentId: string, options: Compose
   const starLow = mode.kind === 'manual' && mode.stars === 3 ? REACH_MODIFIERS.threeStar : 1;
   const starHigh = mode.kind === 'manual' && (mode.stars === 3 || mode.stars === undefined) ? REACH_MODIFIERS.threeStar : 1;
   const chance = (base: number, cap: number, s: number) => Math.min(cap, base * mult * s);
-  const crowd = carry?.kind === 'high' ? CARRY.high.popular : 1;
+  // ADR-122: the pet's personality makes one kind of post go Popular more often.
+  const perk = petPostPerk(state, content, options);
+  const crowd = (carry?.kind === 'high' ? CARRY.high.popular : 1) * perk;
   const chances = {
     popular: [chance(REACH_CHANCES.popular, REACH_CAPS.popular, starLow * crowd), chance(REACH_CHANCES.popular, REACH_CAPS.popular, starHigh * crowd)] as [number, number],
     viral: [chance(REACH_CHANCES.viral, REACH_CAPS.viral, starLow), chance(REACH_CHANCES.viral, REACH_CAPS.viral, starHigh)] as [number, number],
@@ -572,10 +579,11 @@ export function rollPost(state: GameState, contentId: string, options: ComposerO
 
   // Luck inside the range.
   const roll = rng();
-  // ADR-087: at Night, the lower half of the roll flops and the upper half flies.
-  const night = moodFor(state, 'content') === 'Night' ? (roll < 0.5 ? 'flop' : 'fly') : undefined;
+  // ADR-087: at Night, the lower half of the roll flops and the upper half flies. ADR-122: with a Sneaky pet, more of it flies.
+  const half = 0.5 / petPerk(state, 'Sneaky');
+  const night = moodFor(state, 'content') === 'Night' ? (roll < half ? 'flop' : 'fly') : undefined;
   const [from, to] = night ? SLOT_MOOD.night[night] : LUCK;
-  const luck = from + (night ? (roll * 2) % 1 : roll) * (to - from);
+  const luck = from + (night === 'flop' ? roll / half : night ? (roll - half) / (1 - half) : roll) * (to - from);
   if (night) factors.push({ id: 'slot', label: NIGHT_WORDS[night], value: round2(luck), acts: 'all' });
   const ordinaryLikes = a.expected.likes * share * luck;
   let newFollowers = a.expected.newFollowers * share * luck;

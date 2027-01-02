@@ -62,6 +62,8 @@ export const FACTOR_LINES = {
   editor: tx('Your editor', 'Editormu'),
   collab: tx('Collab with {who}', 'Collab dengan {who}'),
   raid: tx('{who}\'s raid', 'Raid dari {who}'),
+  pet: tx('{pet} is in the photo', '{pet} ada di foto'),
+  petAgain: tx('Another pet photo so soon', 'Foto peliharaan lagi, terlalu cepat'),
   first: tx('You were there before {who}', 'Kamu lebih dulu dari {who}'),
   series: tx('Part {n} of 3', 'Bagian {n} dari 3'),
   danger: tx('Danger Heat: the feed hides you', 'Heat Danger: feed menyembunyikanmu'),

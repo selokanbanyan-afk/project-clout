@@ -1,0 +1,19 @@
+/* Pets (ADR-122). */
+.pets { display: flex; flex-direction: column; gap: var(--space-3); }
+.pet-main { display: grid; grid-template-columns: 128px 1fr; gap: var(--space-3); align-items: center; padding: var(--space-3); border-radius: var(--radius); background: var(--card); box-shadow: 0 0 0 1.5px var(--line); }
+.pet-main__pic { display: grid; place-items: center; height: 120px; border-radius: var(--radius); background: var(--surface2); }
+.pet-main__who { display: flex; flex-direction: column; gap: var(--space-2); min-width: 0; }
+.pet-main__who .text-input { min-width: 0; flex: 1; }
+.pet-main__name { display: flex; align-items: center; gap: var(--space-2); min-height: 32px; padding: 0; border: 0; background: none; color: var(--ink); font-size: 20px; text-align: left; cursor: pointer; }
+.pet-main__name .small { text-decoration: underline; color: var(--color-text-muted); }
+.pet-main__pic .pet-pic { transform: scale(1.5); transform-origin: 50% 75%; }
+.pet-main__pic { overflow: hidden; }
+.pet-ways { position: relative; grid-column: 1 / -1; display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--space-2); }
+.e2.e2 .pet-way { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; min-height: 76px; padding: var(--space-2); border: 0; border-radius: var(--radius); background: var(--surface2); box-shadow: 0 0 0 1.5px var(--line); color: var(--ink); font: inherit; font-size: var(--font-size-small); font-weight: 700; cursor: pointer; }
+.e2.e2 .pet-way:hover:not(:disabled) { box-shadow: 0 0 0 3px var(--color-action-dark); }
+.e2.e2 .pet-way:disabled { cursor: default; filter: brightness(.55); }
+.pet-way__mark { position: absolute; top: 4px; right: 4px; }
+.pet-main__note { grid-column: 1 / -1; margin: 0; }
+.pet-none { display: flex; flex-direction: column; align-items: center; gap: var(--space-2); padding: var(--space-4); border-radius: var(--radius); background: var(--card); text-align: center; }
+.pet-none p { margin: 0; }
+.pet-ways > .lock-overlay { grid-column: 1 / -1; justify-self: center; }

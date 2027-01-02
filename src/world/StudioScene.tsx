@@ -66,7 +66,7 @@ export function scenePiece(id: string): string | undefined {
  * composer's preview), so their camera goes with them: the same piece that hangs in the screen's corner at home
  * (v0.8, lead's playtest note). Stores and hangouts leave it out; post pictures never show it (the camera takes them).
  */
-export function usePlace(state: GameState, home: HomeDef, location?: string, shooting = false): PlaceSpec {
+export function usePlace(state: GameState, home: HomeDef, location?: string, shooting = false, withPet = false): PlaceSpec {
   const api = useSceneApi();
   const slot = state.day.slotIndex;
   const placedKey = JSON.stringify([state.owned.placed, state.owned.pets, state.owned.homeLook?.[state.owned.homeId], state.owned.equipment]);
@@ -75,9 +75,10 @@ export function usePlace(state: GameState, home: HomeDef, location?: string, sho
       const camera = shooting ? equipmentInRoom(state.owned.equipment).camera?.v : undefined;
       return { kind: 'location', id: location, light: lightFor(api, { kind: 'location', id: location }, slot), crowd: true, ...(camera ? { camera } : {}) };
     }
-    return homePlace(api, state, home, slot);
+    const at = homePlace(api, state, home, slot);
+    return withPet && at.kind === 'home' ? { ...at, pets: state.owned.pets.slice(0, 1), visitors: true } : at;
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [api, location, slot, home.tier, placedKey, shooting]);
+  }, [api, location, slot, home.tier, placedKey, shooting, withPet]);
 }
 
 /** The player's home as a scene in a day slot: its furniture, pets and window. */
@@ -100,7 +101,7 @@ export function StudioScene({ state, home, onSelect, activity = { kind: 'idle' }
   const firstSlot = home.slots[0];
   const gear = `${EQUIPMENT_LINES.map((line) => `${line.name}: ${line.tiers[owned.equipment[line.id]]?.name}`).join('\n')}${set ? `\n${tx('Studio set', 'Set studio')}: ${set.name}` : ''}`;
   const motion = useUiSettings().motion !== 'off';
-  const place = usePlace(state, home, preview ? locationScene(preview.location) : undefined, Boolean(preview));
+  const place = usePlace(state, home, preview ? locationScene(preview.location) : undefined, Boolean(preview), preview?.withPet);
   const character = useMemo(() => rigCharacter(state.look, kitWardrobe(state.wardrobe.equipped)) as RigCharacter,
     [state.look, state.wardrobe.equipped]);
   const actors: ActorSpec[] = useMemo(() => [{

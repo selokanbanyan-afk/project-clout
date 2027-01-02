@@ -1,3 +1,4 @@
+import { petBlocked } from './pets';
 import { tx } from '../text/language';
 import { term } from '../text/terms';
 import type { AdContractId } from '../data/adContracts';
@@ -19,7 +20,6 @@ import {
   HEAT_ARROW_POINTS,
   HEAT_BANDS,
   HEAT_MAX,
-  PETS_UNLOCK_DAY,
   SEASONS,
   TROUBLE_TYPES,
   type HeatBand,
@@ -152,10 +152,6 @@ export function calendar(day: number) {
   };
 }
 
-export function petsUnlocked(state: GameState): boolean {
-  return state.player.day >= PETS_UNLOCK_DAY;
-}
-
 // ── Requirements and slots ──
 
 export function meetsRequirements(player: PlayerStats, requires?: Requirements): boolean {
@@ -216,6 +212,8 @@ export function actionBlockedReason(state: GameState, actionId: string): string 
   } else if (action.kind === 'job') {
     if (!ownNiche(action.def.niche)) return tx(`${action.def.niche} niche only`, `Khusus niche ${term(action.def.niche ?? '')}`);
     if (!meetsRequirements(state.player, action.def.requires)) return describeRequirements(action.def.requires);
+  } else if (action.kind === 'pet') {
+    return petBlocked(state);
   } else if (action.kind === 'special') {
     if (!state.specials.includes(actionId)) return tx('Not open yet', 'Belum terbuka');
   }

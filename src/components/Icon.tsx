@@ -20,6 +20,8 @@ import ICONS16 from '../assets/ui/icons16.json';
 import NAV32 from '../assets/ui/nav32.json';
 
 export type IconName =
+  | 'paw'
+  | 'person'
   | 'warning'
   | 'mail'
   | 'trend'

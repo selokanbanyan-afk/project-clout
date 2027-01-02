@@ -40,7 +40,7 @@ type Props = { event: GameEvent; chosen: number | null; variant?: 'good' | 'bad'
 function placeOf(state: GameState, event: GameEvent, kind: CastKind): string {
   const own = (EVENT_STAGING[event.id] ?? event.stage)?.place;
   if (own) return own;
-  if (event.with === 'twins') return 'home';
+  if (event.with === 'twins' || event.with === 'pet') return 'home';
   if (event.job) { const at = jobGrade(event.job, getTier(state.player))?.scene ?? JOB_SCENE[event.job]; if (at) return at; }
   if (kind === 'online') return 'home';
   const mine = state.flaunt.feed.filter((p) => p.author === 'player' && p.shot);
@@ -78,10 +78,11 @@ export function EventScene({ event, chosen, variant, label }: Props) {
   const slot = Math.min(3, Math.max(0, state.day.slotIndex - (event.job || event.content ? 1 : 0))) as SceneTime;
   const homeId = state.owned.homeId;
   const place: PlaceSpec = useMemo(() => where === 'home'
-    ? (event.with === 'twins' ? { ...homePlace(api, state, findHome(homeId), slot), pets: TWIN_CATS, visitors: true } as PlaceSpec : homePlace(api, state, findHome(homeId), slot))
+    ? (event.with === 'pet' ? { ...homePlace(api, state, findHome(homeId), slot), pets: state.owned.pets.slice(0, 1), visitors: true } as PlaceSpec
+      : event.with === 'twins' ? { ...homePlace(api, state, findHome(homeId), slot), pets: TWIN_CATS, visitors: true } as PlaceSpec : homePlace(api, state, findHome(homeId), slot))
     : { kind: 'location', id: where, light: slot, crowd: kind !== 'person' },
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  [api, where, slot, homeId, kind]);
+  [api, where, slot, homeId, kind, event.with, state.owned.pets]);
 
   // v0.9: the card rises in first (--motion-flow) and the place fades up once the engine has drawn it
   // (motion-flow.css); the opening's beats count from the end of the card's entrance, so they aren't

@@ -15,6 +15,8 @@
 // Phones: one row to swipe, so the preview stays in view (shoot.css).
 // ─────────────────────────────────────────────────────────────
 
+import { PetPic } from '../../character/PetPic';
+import { homePet, petBlocked, petName, starOf, starTired } from '../../game/pets';
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import type { PanelRequest } from '../../app/panelTypes';
 import { FACE_VIEW, LookThumb } from '../../character/LookThumb';
@@ -59,7 +61,7 @@ import { itemName } from '../../text/items';
 import { tx } from '../../text/language';
 import { term } from '../../text/terms';
 
-export type ToolId = 'place' | 'pose' | 'move' | 'face' | 'vibe' | 'outfit' | 'topic' | 'sound' | 'offer' | 'niche' | 'box';
+export type ToolId = 'place' | 'pose' | 'move' | 'face' | 'vibe' | 'outfit' | 'topic' | 'sound' | 'offer' | 'niche' | 'box' | 'pet';
 /** `fit`: 'yes' this choice fits today's trend, 'could' another one here would, undefined = no trend to fit. */
 type Tool = { id: ToolId; name: string; icon: IconName; tut?: string; value: string; fit?: 'yes' | 'could' };
 
@@ -82,6 +84,8 @@ export function shootTools(state: GameState, content: ContentDef, options: Compo
     placesFor(content).length > 1 && { id: 'place', name: tx('Place', 'Tempat'), icon: 'map', tut: 'composer.place', value: findLocation(options.location).name, fit: fit(match.location) },
     Boolean(moves) && { id: 'move', name: moves!.tool, icon: moves!.icon, value: findMove(content.id, options.move)?.name ?? '', fit: fit(match.pose) },
     !moves && has('pose') && { id: 'pose', name: 'Pose', icon: 'pose', tut: 'composer.pose', value: poseName(options.rigPose ?? 'stand'), fit: fit(match.pose) },
+    // ADR-122: the pet that lives with you can star in a photo at home.
+    content.id === 'photo' && state.owned.pets.length > 0 && { id: 'pet', name: tx('Pet', 'Peliharaan'), icon: 'paw', value: starOf(state, content.id, options) ? petName(state, homePet(state)!.species) : tx('No', 'Tidak') },
     !moves && { id: 'face', name: tx('Face', 'Wajah'), icon: 'face', tut: 'composer.face', value: EXPRESSIONS.find((e) => e.id === (options.expression ?? 'calm'))?.name ?? '' },
     // ADR-106: the vibe and the outfit come on day 2.
     partOpen(state, 'look') && { id: 'vibe', name: tx('Vibe', 'Nada'), icon: 'vibe', tut: 'composer.tone', value: tone.label },
@@ -158,6 +162,7 @@ export function Tray(p: TrayProps) {
     case 'offer': return <OfferTray {...p} />;
     case 'box': return <BoxTray {...p} />;
     case 'niche': return <NicheTray {...p} />;
+    case 'pet': return <PetTray {...p} />;
   }
 }
 
@@ -205,6 +210,24 @@ function Filters<T extends string>({ label, list, active, onPick }: { label: str
         </button>
       ))}
     </div>
+  );
+}
+
+/** With or without the pet. It is at home, so picking it moves the photo there. */
+function PetTray({ state, content, options, set }: TrayProps) {
+  const pet = homePet(state), on = Boolean(starOf(state, content.id, options));
+  if (!pet) return <p className="small muted"><Icon name="lock" size={16} /> {petBlocked(state)}</p>;
+  const name = petName(state, pet.species), tired = starTired(state);
+  return (
+    <>
+      <Cards label={tx('Pet', 'Peliharaan')} kind="pet">
+        <Card on={!on} name={tx('Just you', 'Kamu saja')} onPick={() => set({ withPet: false })}><Icon name="person" size={32} /></Card>
+        <Card on={on} name={name} onPick={() => set({ withPet: true, location: 'home' })}><PetPic {...pet} /></Card>
+      </Cards>
+      <p className="small muted">{tired
+        ? tx(`You posted a pet photo a short time ago. Another one now reaches fewer people.`, `Kamu baru saja memposting foto peliharaan. Kalau diposting lagi sekarang, yang melihat lebih sedikit.`)
+        : tx(`A photo with ${name} at home reaches more people, and you become better friends.`, `Foto bersama ${name} di rumah menjangkau lebih banyak orang, dan kalian makin akrab.`)}</p>
+    </>
   );
 }
 

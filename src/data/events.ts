@@ -19,6 +19,8 @@
 // SAFE TO EDIT: any text, both languages (docs/WRITING_GUIDE.md).
 // ─────────────────────────────────────────────────────────────
 
+import { PET_CARDS } from './petEvents';
+import type { PetTemperId } from './pets';
 import { DEBT, SKIP_RISK, type DaySlot, type HeatBand, type ReputationBand, type TierName, type TroubleType } from '../config/gameConfig';
 import type { LocationId } from './locations';
 import { tx } from '../text/language';
@@ -103,7 +105,7 @@ export type GameEvent = {
   story: string;
   /** Who appears in the cast art; also used for cast spacing. */
   cast: string;
-  /** Who the card is about: a person's id, 'bestFriend', 'rival', 'partner' or 'twins' (both cats). They are in the picture. */
+  /** Who the card is about: a person's id, 'bestFriend', 'rival', 'partner', 'twins' (both cats) or 'pet' (the one at home). They are in the picture. */
   with?: string;
   /** The player's face on the card. */
   expression: string;
@@ -139,6 +141,8 @@ export type GameEvent = {
   notPlaces?: LocationId[];
   /** Job events: the job id. These play only after a shift of that job (jobCheck), never from the general chance pool. */
   job?: string;
+  /** ADR-122: about the player's pet ({pet}), and when it can come: after time together, a photo of it, any post from home, a livestream from home. Level cards come by themselves. */
+  pet?: { when: ('play' | 'photo' | 'home' | 'live')[]; tempers?: PetTemperId[] };
   /** Relative weight among eligible chance events (default 1). */
   weight?: number;
   choices: EventChoice[];
@@ -297,14 +301,14 @@ const CORE_EVENTS: GameEvent[] = [
   },
 ];
 
-export const EVENTS: GameEvent[] = [...CORE_EVENTS, ...EVENT_LIBRARY, ...JOB_EVENTS, ...CONTENT_EVENTS, ...CALLBACK_EVENTS, ...FLAUNTIES_EVENTS, ...LUCKY_EVENTS, ...CALENDAR_EVENTS, ...TIER_LIFE, ...CHARACTER_EVENTS, ...CHAPTER_EVENTS];
+export const EVENTS: GameEvent[] = [...CORE_EVENTS, ...PET_CARDS, ...EVENT_LIBRARY, ...JOB_EVENTS, ...CONTENT_EVENTS, ...CALLBACK_EVENTS, ...FLAUNTIES_EVENTS, ...LUCKY_EVENTS, ...CALENDAR_EVENTS, ...TIER_LIFE, ...CHARACTER_EVENTS, ...CHAPTER_EVENTS];
 
 export function findEvent(id: string): GameEvent | undefined {
   return EVENTS.find((e) => e.id === id);
 }
 
 /** Every general chance event, for the selection rules in game/events.ts (SD 9.8–9.9). Job events have their own pool. */
-export const CHANCE_EVENTS: GameEvent[] = EVENTS.filter((e) => e.category === 'chance' && !e.job && !e.content);
+export const CHANCE_EVENTS: GameEvent[] = EVENTS.filter((e) => e.category === 'chance' && !e.job && !e.content && !e.pet);
 /** Job events by job id (Milestone 4 addition). */
 export const JOB_EVENT_POOL: GameEvent[] = EVENTS.filter((e) => e.job);
 /** Content events by content type (Milestone 4 addition). */

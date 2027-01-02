@@ -10,6 +10,7 @@
 // Named follows never change the follower count.
 // ─────────────────────────────────────────────────────────────
 
+import { withPetName } from './pets';
 import { BFF_BOND_FLOOR, BOND_HISTORY, BOND_LEVELS, BOND_RANGE, BOND_SET, type BondLevel } from '../config/socialConfig';
 import { bestFriendIdFor, findPerson, rivalIdFor, type Person } from '../data/people';
 import { PLAYER_PRONOUNS } from '../data/character';
@@ -178,6 +179,8 @@ export function stanceOf(state: GameState, id: string): Stance | null {
  */
 /** `partner`: whose name {partner} stands for, when it isn't the one of today. */
 export function castText(state: GameState, text: string, partner = state.social.romance?.partner): string {
+  // ADR-122: the name of the pet that lives with the player.
+  text = withPetName(state, text);
   // M13: {yacht}, the name the internet gave the player, the same for everybody.
   if (text.includes('{yacht}')) text = text.replace(/\{yacht\}/g, YACHT_NAME);
   // The player's pronouns come from their body (lead, Dec 17): {player.she}, {player.her}, {player.hers}, capitalised too.

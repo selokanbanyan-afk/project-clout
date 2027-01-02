@@ -91,7 +91,7 @@ export const CHAPTER_2_SIDES: SideQuest[] = [
       id: 'ch2-side-fake-2', title: tx('Gus Says Sorry', 'Gus Minta Maaf'), cast: tx('Gus, a man in a waiter uniform', 'Gus, seorang pria berseragam pelayan'), expression: 'Smug', stage: { place: 'night-market', kind: 'person', body: 'masculine', who: 'gus-4' },
       story: tx('People found out that Gus isn\'t you, and he says sorry. He lost his job at a restaurant and needed the money.', 'Orang-orang akhirnya tahu Gus bukan kamu, dan dia minta maaf. Dia kehilangan pekerjaannya di restoran dan butuh uang.'),
       choices: [
-        ch(tx('Make a video together', 'Buat video bersama'), tx('You two make a video called "The real one and the fake one". Gus is very funny, and now people know his name too.', 'Kalian membuat video "Yang asli dan yang palsu". Gus lucu sekali, dan sekarang orang-orang juga tahu namanya.'), { costSlots: 1, size: { fans: 3 } }),
+        ch(tx('Make a video together', 'Bikin video berdua'), tx('You two make a video called "The real one and the fake one". Gus is very funny, and now people know his name too.', 'Kalian membuat video "Yang asli dan yang palsu". Gus lucu sekali, dan sekarang orang-orang juga tahu namanya.'), { costSlots: 1, size: { fans: 3 } }),
         ch(tx('Help him find work', 'Bantu cari kerja'), tx('The corner store hires him. He sends you a photo of himself in a new uniform.', 'Minimarket menerimanya. Dia mengirimimu foto dirinya dengan seragam baru.'), { change: { heat: -6 }, size: { fans: 1 } }),
       ],
     }),
@@ -102,7 +102,7 @@ export const CHAPTER_2_SIDES: SideQuest[] = [
       id: 'ch2-side-swim-1', title: tx('Rosa Is Afraid of Water', 'Bu Rosa Takut Air'), cast: tx('Rosa, an old woman in a swim cap', 'Bu Rosa, nenek dengan topi renang'), expression: 'Happy', stage: { place: 'beach', kind: 'person', body: 'feminine', who: 'rosa' },
       story: tx('Rosa is 78 and has always been afraid of the sea. She says, "You fell in and went on with your life. I want to learn to swim."', 'Bu Rosa berumur 78 dan selalu takut laut. Katanya, "Kamu jatuh ke laut, lalu hidupmu jalan terus. Saya mau belajar berenang."'),
       choices: [
-        ch(tx('Go in with her', 'Temani dia masuk'), tx('You both stand in the water up to your knees. She holds your hand very hard.', 'Kalian berdiri di air sampai lutut. Dia menggenggam tanganmu kuat sekali.'), { change: { heat: -5 } }),
+        ch(tx('Go in with her', 'Masuk bersamanya'), tx('You both stand in the water up to your knees. She holds your hand very hard.', 'Kalian berdiri di air sampai lutut. Dia menggenggam tanganmu kuat sekali.'), { change: { heat: -5 } }),
         ch(tx('Film her first try', 'Rekam percobaannya'), tx('She puts one foot in the sea and waves at the camera. People cheer for her.', 'Dia mencelupkan satu kaki ke laut dan melambai ke kamera. Orang-orang menyemangatinya.'), { size: { fans: 1 } }),
       ],
     }),

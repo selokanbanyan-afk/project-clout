@@ -13,11 +13,12 @@
 import { findSpot, type HangoutSpot } from './hangouts';
 import { findLocation } from './locations';
 import { OUTINGS } from './outings';
+import { PET_WAYS, type PetWay } from './pets';
 import type { ReputationBand, TierName, TroubleType } from '../config/gameConfig';
 import type { ContentKind } from './niches';
 import { tx } from '../text/language';
 
-export type ActionKind = 'content' | 'job' | 'moderation' | 'special' | 'hangout' | 'outing';
+export type ActionKind = 'content' | 'job' | 'moderation' | 'special' | 'hangout' | 'outing' | 'pet';
 export type ActionMode = 'auto' | 'manual';
 export type Level = 'Low' | 'Medium' | 'High' | 'Very high';
 
@@ -189,7 +190,8 @@ export type AnyAction =
   | { kind: 'moderation'; def: typeof MODERATION }
   | { kind: 'special'; def: SpecialDef }
   | { kind: 'hangout'; def: HangoutSpot }
-  | { kind: 'outing'; def: { id: string; name: string; slots: number } };
+  | { kind: 'outing'; def: { id: string; name: string; slots: number } }
+  | { kind: 'pet'; def: { id: PetWay; name: string; slots: number } };
 
 export function findAction(id: string): AnyAction | undefined {
   const content = CONTENT.find((c) => c.id === id);
@@ -207,6 +209,9 @@ export function findAction(id: string): AnyAction | undefined {
     const outing = OUTINGS.find((o) => o.id === id.slice('out-'.length));
     return { kind: 'outing', def: { id: id.slice('out-'.length), name: outing ? findLocation(outing.at).name : 'Went out', slots: 1 } };
   }
+  // ADR-122: time with the pet ("pet-play").
+  const way = id.startsWith('pet-') ? (id.slice('pet-'.length) as PetWay) : undefined;
+  if (way && PET_WAYS[way]) return { kind: 'pet', def: { id: way, name: PET_WAYS[way].name, slots: 1 } };
   return undefined;
 }
 

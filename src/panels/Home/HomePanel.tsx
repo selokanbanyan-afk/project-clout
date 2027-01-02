@@ -6,7 +6,7 @@
 //                engine's furniture slots, plus niche and signature
 //                slots); place from storage or take back (Bible 7.3)
 //   Real estate  the eight tiers; pick one to compare with yours
-//   Pets         found in the Yin and Yang Van; as many at home as the home has pet places, the rest at daycare
+//   Pets         PetsTab.tsx (ADR-122)
 //   Customize    what this tier lets you change
 // Opened from the Studio: Home opens Furnish with a slot selected;
 // a pet spot opens Pets.
@@ -18,17 +18,14 @@ import { useGameState } from '../../app/useGameState';
 import { Chip, LockOverlay, Stat } from '../../components/Bits';
 import { Icon } from '../../components/Icon';
 import { Button } from '../../components/Button';
-import { Facts, ItemCard, ItemGrid } from '../../components/ItemCard';
-import { Modal } from '../../components/Modal';
 import { TabBody, Tabs } from '../../components/Tabs';
 import { findFurniture, furnitureBonus } from '../../data/furniture';
 import { TAX_RATE_BY_HOME_TIER } from '../../config/economyConfig';
 import { HOMES, HOME_CUSTOMISE, HOME_FINISHES, HOME_FLOOR_TYPES, HOME_MATERIALS, HOME_MOODS, HOME_VIEWS, canCustomise, findHome, type HomeDef, type HomeLookKey } from '../../data/homes';
 import { useSceneApi } from '../../world/scene';
 import { HomeScene } from '../../world/HomeScene';
-import { PetPic } from '../../character/PetPic';
-import { PETS, PET_TIER_RULES, findPet, type PetDef } from '../../data/pets';
-import { fitsSlot, homeLookOf, placeItem, removeItem, rehomePet, setHomeLook, whyNot } from '../../game/home';
+import { PetsTab } from './PetsTab';
+import { fitsSlot, homeLookOf, placeItem, removeItem, setHomeLook, whyNot } from '../../game/home';
 import { furnitureBonusOf } from '../../game/performance';
 import { ShopPic, furniturePic } from '../Map/shopKit';
 import { formatMoney } from '../../utils/format';
@@ -63,7 +60,7 @@ export function HomePanel({ request, onOpen }: PanelProps) {
       <TabBody tab={tab} order={HOME_TABS}>
         {tab === 'furnish' && <Furnish home={home} initialSlot={request.slot} onShop={() => onOpen({ id: 'map', store: 'furniture' })} />}
         {tab === 'estate' && <RealEstate current={home} onVisit={() => onOpen({ id: 'map', store: 'realestate' })} />}
-        {tab === 'pets' && <Pets home={home} />}
+        {tab === 'pets' && <PetsTab home={home} onOpen={onOpen} />}
         {tab === 'customise' && <Customize home={home} />}
       </TabBody>
     </div>
@@ -213,56 +210,6 @@ function RealEstate({ current, onVisit }: { current: HomeDef; onVisit: () => voi
       </table>
       <Button variant="primary" onClick={onVisit}>{tx('Go to the Real-Estate Office', 'Ke Kantor properti')}</Button>
       <p className="small muted">{tx('There are more homes to pick from at the office. When you move, your current home sells for half its price.', 'Di kantornya ada lebih banyak pilihan rumah. Kalau pindah, rumahmu yang sekarang terjual setengah harga.')}</p>
-    </>
-  );
-}
-
-// ── Pets ──
-
-function Pets({ home }: { home: HomeDef }) {
-  const state = useGameState();
-  const [detail, setDetail] = useState<PetDef | null>(null);
-  const atHome = state.owned.pets.slice(0, home.petSlots);
-  const daycare = state.owned.pets.slice(home.petSlots);
-
-  return (
-    <>
-      <div className="row" style={{ gap: 'var(--space-3)', flexWrap: 'wrap' }}>
-        {/* v0.8 (shops package): pets come from the Van's boxes at any time, so the Summer 1 lock is gone. */}
-        <Stat icon="home" value={`${atHome.length}/${home.petSlots}`} label={tx('Pets at home', 'Peliharaan di rumah')} />
-        {daycare.length > 0 && <span className="small muted">{tx('Daycare', 'Penitipan')}: {daycare.map((p) => findPet(p.species)?.name).join(', ')}</span>}
-      </div>
-      <ItemGrid>
-        {PETS.map((p) => {
-          const mine = state.owned.pets.find((q) => q.species === p.id);
-          // v0.8 (shops package): pets come from the Yin and Yang Van; this list shows yours and what's out there.
-          return (
-            <ItemCard
-              key={p.id}
-              name={p.name}
-              priceLabel={`${formatMoney(p.weeklyFood)}${tx('/wk', '/mgg')}`}
-              state={mine ? 'owned' : 'locked'}
-              why={tx('Yin and Yang Van', 'Van Yin dan Yang')}
-              picture={<PetPic species={p.id} coat={mine?.coat} shiny={mine?.shiny} accessories={mine?.accessories} />}
-              onOpen={() => setDetail(p)}
-            >
-              <span className="small muted" title={p.character}>{p.character.split(';')[0]}</span>
-            </ItemCard>
-          );
-        })}
-      </ItemGrid>
-
-      {detail && (
-        <Modal title={detail.name} onClose={() => setDetail(null)}>
-          <div className="detail-pic"><PetPic species={detail.id} /></div>
-          <Facts rows={[[tx('Character', 'Sifat'), detail.character], [tx('Food', 'Makanan'), `${formatMoney(detail.weeklyFood)}${tx('/week', '/minggu')}`], [tx('Rarity', 'Kelangkaan'), term(PET_TIER_RULES[detail.tier].label)], [tx('Home', 'Rumah'), `Tier ${detail.fromHome}+`]]} />
-          {state.owned.pets.some((q) => q.species === detail.id) ? (
-            <Button variant="secondary" onClick={() => { rehomePet(detail.id); setDetail(null); }}>{tx('Rehome', 'Carikan rumah baru')}</Button>
-          ) : (
-            <p className="small muted">{tx('You can find this one in the Yin and Yang Van\'s boxes.', 'Bisa kamu temukan di kotak Van Yin dan Yang.')}</p>
-          )}
-        </Modal>
-      )}
     </>
   );
 }
