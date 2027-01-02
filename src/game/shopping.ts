@@ -118,7 +118,7 @@ export function buyVanSpecialState(state: GameState, id: string): GameState {
   if (special.gives === 'clothing' && state.wardrobe.owned.includes(id)) return withToast(state, tx(`You already own the ${special.name.toLowerCase()}.`, `Kamu sudah punya ${special.name.toLowerCase()}.`));
   const paid = pay(state, special.price);
   if (!paid) return withToast(state, tx('Not enough money.', 'Uangnya belum cukup.'));
-  if (special.gives === 'clothing') return withToast({ ...paid, wardrobe: { ...paid.wardrobe, owned: [...paid.wardrobe.owned, id] } }, tx(`${special.name} is in your wardrobe. Open Style to wear it.`, `${special.name} masuk ke lemarimu. Buka Gaya untuk memakainya.`));
+  if (special.gives === 'clothing') return withToast(bumpStat({ ...paid, wardrobe: { ...paid.wardrobe, owned: [...paid.wardrobe.owned, id] } }, 'clothes'), tx(`${special.name} is in your wardrobe. Open Style to wear it.`, `${special.name} masuk ke lemarimu. Buka Gaya untuk memakainya.`));
   return withToast({ ...paid, owned: { ...paid.owned, storage: [...paid.owned.storage, id] } }, tx(`${special.name} is in storage. Open Home in the Studio to place it.`, `${special.name} ada di gudang. Buka Rumah di Studio untuk memasangnya.`));
 }
 

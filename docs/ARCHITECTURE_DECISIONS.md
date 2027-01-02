@@ -1207,7 +1207,7 @@ Status values: **Accepted** (team agreed), **Proposed** (awaiting team agreement
 - **Save:** unchanged (18); `social.stories` is optional.
 
 ## ADR-120: The Main Story's Chapters, and Chapter 2 (v0.9)
-- **Status:** Accepted pending review (Jan 1, 2027). Step 3 of the lead's order (events, Character Stories, Chapter 2, pets, Chapter 3, short stories).
+- **Status:** Accepted pending review (Jan 1, 2027); the pacing, parts and length are replaced by ADR-121. Step 3 of the lead's order (events, Character Stories, Chapter 2, pets, Chapter 3, short stories).
 - **Decision:** the Main Story goes on after Brian's days. Chapter 2, "Yacht Waiter", runs from Day 7 to Micro: Royale jokes about the player, an account that only knows the video comments under every post, the rival wants to film a second fall, and at 1,000 followers somebody uses the player's real name for the first time. The player then decides whether their bio mentions the yacht, and it shows on their Flaunt profile.
 - **How it runs:** `data/story/chapters/` holds the Chapters (parts, each with versions by earlier choices or a rough reputation), `game/mainStory.ts` picks what plays each morning, `config/mainStoryConfig.ts` the pacing, `story.chapters` the progress. A part waits for a share of the way to the next tier, or five days; the last waits for the tier. One part a day, nothing expires, and it plays before the Character Stories.
 - **Closing:** right after the last card's answer and any tier it brought, `afterTurn` shows the flow phase `chapter`: a moving picture, one line about a choice the player made, and the last line.
@@ -1217,3 +1217,15 @@ Status values: **Accepted** (team agreed), **Proposed** (awaiting team agreement
 - **Older games:** a game already at Rising or above leaves Chapter 2 out; the developer tools can still play it.
 - **Measured** (`simulate:start`, 12 players of 7 kinds): it opens on Day 7 and closes on the day the player reaches Micro or soon after: Day 10 at the earliest, Day 27 for the slowest.
 - **Save:** unchanged (18); `story.chapters` is optional.
+
+## ADR-121: Chapter 2 lasts two seasons, with quests (v0.9)
+- **Status:** Accepted pending review (Jan 2, 2027). The lead found ADR-120's Chapter 2 far too short (four parts, over by Day 10 to 27) and asked for about two seasons, with goals and side quests. This replaces ADR-120's pacing by followers; its files, cards and closing stay.
+- **Decision:** Chapter 2 has nine parts, from Day 7 to about Day 56 (the end of the first summer). First the player gets people to use their name (parts 1 to 5), then learns from Nadia, another waiter, that Royale's team planned the fall (parts 6 to 9), and meets Royale in the harbor.
+- **Quests:** each part but the last begins a quest of one to three tasks that normal play fills (posts, different places, shifts, going out, a trend, clothes, followers). Tasks count from the morning the quest began, have no time limit, and pay money and tokens when done. The next part waits for the quest and for its own `gap` of days, so nobody rushes through and nobody runs out of time. They are not daily, and nothing is lost by waiting.
+- **Side quests:** six people ask for help (`chapter2Sides.ts`), each with a card, a quest and a last card. They come only on days without another card, two at a time at most. The Chapter never waits for them, they can be finished after it closes, and the closing card says who was there.
+- **Followers:** no longer part of the pacing, except one task (1,000 followers). The next Chapter should begin at Rising or after this one closes, whichever is later.
+- **Royale knows the player's name now**, which ADR-120 kept open. `exposed | talked | kept` says what the player did with the truth. Every choice also comes back inside the Chapter: as a version of a card, a comment under the player's newest post (`echoes`), or on the closing card.
+- **Shown:** Goals has the part, the quest with its tasks (each opens its screen) and the side quests; the Studio's notes show the next task; a finished quest drops in like a goal.
+- **Older games:** a game that had the short version starts the new one from the beginning, and its old choices go. A game at Influencer or above leaves it out.
+- **Measured** (`simulate:start -- --days 90`, 12 players of 7 kinds): every one closes it between Day 56 and Day 63, with all six side quests.
+- **Save:** unchanged (18). `ChapterProgress.v` is 2; progress without it counts as not begun.

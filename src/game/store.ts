@@ -23,6 +23,7 @@ import { bestFriendIdFor } from '../data/people';
 import { BEST_FRIEND_START } from '../config/socialConfig';
 import { findTrait, randomTrait } from '../data/traits';
 import { MILESTONES } from '../data/goals';
+import { settleQuests } from './mainStory';
 import { settleGoals } from './progress';
 import { watchTutorial } from './tutorial';
 import type { DayState, GameState, PlayerStats, Progress, Social, Weekly } from './types';
@@ -244,7 +245,7 @@ export function updateState(change: (current: GameState) => GameState): void {
   // M13: Brian's tutorial notices what happened (game/tutorial.ts); it does nothing once the tutorial is done.
   const next = watchTutorial(prev, change(prev));
   // Between actions, a goal is done the moment it is reached (ADR-097).
-  state = next.flow.phase === 'idle' && prev.flow.phase === 'idle' && next !== prev ? settleGoals(next) : next;
+  state = next.flow.phase === 'idle' && prev.flow.phase === 'idle' && next !== prev ? settleQuests(settleGoals(next)) : next;
   listeners.forEach((listener) => listener());
 }
 

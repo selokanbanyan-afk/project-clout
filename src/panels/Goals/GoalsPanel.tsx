@@ -26,7 +26,8 @@ import { formatMoney, formatNumber } from '../../utils/format';
 import './Goals.css';
 import { showPart, useHelpTopic } from '../../components/partTopic';
 import { findPart } from '../../data/features';
-import { chapterGoal } from '../../game/mainStory';
+import { chapterGoal, questViews } from '../../game/mainStory';
+import { QuestCard } from './QuestCard';
 import { goalClosedBy, lockLine, nextParts, opensStepwise, partLock, partOpen } from '../../game/features';
 import { tx } from '../../text/language';
 import { term } from '../../text/terms';
@@ -35,7 +36,7 @@ export function GoalsPanel({ onOpen }: PanelProps) {
   const state = useGameState();
   const p = state.progress;
   const quest = openQuest(state);
-  const chapter = chapterGoal(state);
+  const chapter = chapterGoal(state), quests = questViews(state);
   const week = p.week;
   const nextMilestone = MILESTONES[p.milestones];
   const trait = findTrait(state.player.trait);
@@ -100,11 +101,18 @@ export function GoalsPanel({ onOpen }: PanelProps) {
       {chapter && (
         <section className="stack goals-board" aria-label={tx('Your story', 'Ceritamu')}>
           <h3 className="section-title">{chapter.title}</h3>
-          <div className="goal">
-            <strong>{chapter.text}</strong>
-            <span className="goal__why">{chapter.why}</span>
-            <span className="goal__bar"><GoalBar value={chapter.value} target={chapter.target} /><b>{formatNumber(chapter.value)}/{formatNumber(chapter.target)}</b></span>
-          </div>
+          <span className="goals__cap">{tx('Part', 'Bagian')} {chapter.part}/{chapter.parts}</span>
+          <span className="small">{chapter.aim}</span>
+          {quests.filter((q) => !q.side && !q.done).map((q) => <QuestCard key={q.id} quest={q} onOpen={onOpen} />)}
+          {chapter.waiting && <div className="goal"><span className="goal__why">{chapter.soon}</span></div>}
+        </section>
+      )}
+
+      {/* ADR-121: people the player can help, whenever they like. */}
+      {quests.some((q) => q.side) && (
+        <section className="stack goals-board" aria-label={tx('Side quests', 'Quest sampingan')}>
+          <h3 className="section-title">{tx('Side quests', 'Quest sampingan')}</h3>
+          {quests.filter((q) => q.side).map((q) => <QuestCard key={q.id} quest={q} onOpen={onOpen} />)}
         </section>
       )}
 

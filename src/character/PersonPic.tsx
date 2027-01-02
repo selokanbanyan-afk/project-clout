@@ -27,7 +27,7 @@ const cache = new Map<string, string>();
 const DRAWN: { id: string; name: string; look: CharacterLook; wear: string[] }[] = [...STORY_CAST, ...STAFF_ROSTER, ...TIER_STAR_LIST];
 
 /** A drawn person's kit pieces worn as a wardrobe. */
-function storyCharacter(id: string) {
+export function storyCharacter(id: string) {
   const story = DRAWN.find((p) => p.id === id);
   if (!story) return null;
   const worn: Record<string, string> = {};

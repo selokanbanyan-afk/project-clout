@@ -11,12 +11,13 @@ import { useEffect, useMemo, useState } from 'react';
 import { useGameState } from '../../app/useGameState';
 import MOTION from '../../assets/ui/motion.json';
 import type { RigCharacter } from '../../character/characterAssets';
+import { storyCharacter } from '../../character/PersonPic';
 import { kitWardrobe, rigCharacter } from '../../data/character';
 import type { GameEvent } from '../../data/events';
 import { EVENT_SPACING, EVENT_STAGING, EVENT_ZOOM, JOB_SCENE, castOf, choiceBeats, extraFor, openingBeats, type CastKind } from '../../data/eventStaging';
 import { stageAt, type StageBeat } from '../../data/hangoutStaging';
 import { findHome } from '../../data/homes';
-import { PEOPLE, findPerson, personCharacter } from '../../data/people';
+import { PEOPLE, STORY_CAST, findPerson, personCharacter } from '../../data/people';
 import { locationScene } from '../../data/sceneMap';
 import { jobGrade } from '../../data/jobGrades';
 import { getTier } from '../../game/selectors';
@@ -56,6 +57,9 @@ function castCharacters(state: GameState, event: GameEvent, count: number): RigC
     : /best friend/i.test(englishOf(event.cast)) ? bestFriendPerson(state)
     : PEOPLE.find((p) => p.account?.handle && event.cast.includes(p.account.handle));
   if (known) out.push(personCharacter(known) as RigCharacter);
+  // ADR-121: Royale, who has no account of their own among the people.
+  const star = STORY_CAST.some((p) => p.id === event.with) && storyCharacter(event.with!);
+  if (star) out.push(star as RigCharacter);
   // The partner's second person is Brian (ADR-119).
   if (event.with === 'partner' && count > 1) out.push(personCharacter(bestFriendPerson(state)) as RigCharacter);
   for (let i = out.length; i < count; i++) {

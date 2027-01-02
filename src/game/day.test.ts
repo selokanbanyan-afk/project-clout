@@ -34,7 +34,7 @@ function setDay(day = 11, money = 200, change: (s: GameState) => GameState = (s)
   updateState(() => {
     const s = createInitialState('new');
     const player = { ...s.player, day, money };
-    return change({ ...s, story: { ...s.story, chapters: { 2: { part: 4, day: 1, from: 0, end: 1 } } }, player, day: createDay(player), flow: { phase: 'idle' }, eventQueue: [], flaunt: { ...s.flaunt, feed: [] } });
+    return change({ ...s, story: { ...s.story, chapters: { 2: { v: 2, part: 9, day: 1, end: 1 } } }, player, day: createDay(player), flow: { phase: 'idle' }, eventQueue: [], flaunt: { ...s.flaunt, feed: [] } });
   });
 }
 

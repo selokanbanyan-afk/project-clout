@@ -95,7 +95,7 @@ export function MoneyStat({ amount, label, countDelay }: { amount: number; label
  * (a creator's thanks) show whole.
  */
 export function RewardChip({ line }: { line: string }) {
-  const isGoal = line.startsWith(`${tx('Goal', 'Target')}:`);
+  const isGoal = line.startsWith(`${tx('Goal', 'Target')}:`) || line.startsWith('Quest:');
   const cut = line.lastIndexOf(' · ');
   const name: ReactNode = cut > 0 ? line.slice(0, cut) : line;
   const amount = cut > 0 ? line.slice(cut + 3) : '';

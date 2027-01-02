@@ -28,3 +28,10 @@
 
 /* v0.9 (ADR-104): a creator's request the player accepted. */
 .e2 .goal.goal--quest { box-shadow: inset 0 0 0 2px var(--color-select); }
+
+/* ADR-121: the tasks of a story quest. */
+.e2 .quest-task { display: flex; flex-direction: column; gap: 6px; width: 100%; min-height: 44px; justify-content: center; padding: var(--space-2) 0 0; border: 0; border-top: 1px solid var(--line, rgba(128, 128, 128, 0.35)); background: none; color: inherit; font: inherit; text-align: left; }
+.e2 button.quest-task { cursor: pointer; }
+.quest-task__text { display: flex; align-items: center; gap: var(--space-1); font-size: 14px; font-weight: 700; }
+.quest-task__text > b { margin-left: auto; font: 700 12px/1 var(--num); }
+.quest-task.is-done { color: var(--gain); }

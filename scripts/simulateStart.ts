@@ -18,7 +18,12 @@ import { JOBS } from '../src/data/actions';
 import { EQUIPMENT_LINES } from '../src/data/equipment';
 import { LISTINGS, findHome } from '../src/data/homes';
 import { GOALS } from '../src/data/goals';
-import { askHangout, chooseEventOption, chooseOuting, continueAfterCelebration, continueAfterEvent, continueAfterResult, finishMiniGame, finishModeration, goToSleep, moderateAutomatically, moderateManually, startAction, startNextDay, tutorialSignal } from '../src/game/commands';
+import { CHAPTERS } from '../src/data/story/chapters';
+import { questViews } from '../src/game/mainStory';
+import { LOCATIONS } from '../src/data/locations';
+import { placeLock } from '../src/game/places';
+import { trendCompat } from '../src/game/performance';
+import { askHangout, chooseEventOption, chooseOuting, continueAfterCelebration, continueAfterEvent, continueAfterResult, finishMiniGame, finishModeration, goToSleep, moderateAutomatically, skipTonightsModeration, moderateManually, startAction, startNextDay, tutorialSignal } from '../src/game/commands';
 import { FURNITURE } from '../src/data/furniture';
 import { applyToOffer, toggleLike } from '../src/game/flaunt';
 import { fitsSlot, moveHome, placeItem } from '../src/game/home';
@@ -93,6 +98,33 @@ function doGoal(style: Style, want: (id: string) => boolean): boolean {
   return false;
 }
 
+/** ADR-121: one slot for a quest of the story: true when one was used. Posts count by themselves. */
+function doQuest(style: Style): boolean {
+  const s = getState(), left = slotsLeft(s), used = () => { settle(); return slotsLeft(getState()) < left; };
+  for (const t of questViews(s).filter((q) => !q.done).flatMap((q) => q.tasks).filter((x) => x.value < x.need)) {
+    const keys = 'stats' in t.count ? t.count.stats : [];
+    if (keys.includes('outings')) {
+      const o = partOpen(s, 'out') ? outingsNow(s).find((x) => !x.locked) : undefined;
+      if (o) { goOut(o.def.id); if (used()) return true; }
+      const bf = bestFriendPerson(s).id, spot = partOpen(s, 'hangouts') ? HANGOUT_SPOTS.filter((x) => spotState(s, bf, x, false).ok).sort((a, b) => a.cost - b.cost || a.slots - b.slots)[0] : undefined;
+      if (spot) { askHangout(bf, spot.id, false); if (used()) return true; }
+    } else if (keys.includes('jobs') || keys.includes('j_waiting-tables')) { act('waiting-tables', style); return true; }
+    else if (keys.includes('clothes')) {
+      const c = CLOTHING.filter((x) => inStock(x, s.player.day) && !s.wardrobe.owned.includes(x.id)).sort((a, b) => a.price - b.price)[0];
+      if (c && storePrice(s, 'clothing', c.price) < s.player.money - 20) buyClothing(c.id);
+    } else if ('places' in t.count || keys.includes('l_park') || keys.includes('t_wholesome') || keys.includes('trend')) {
+      const open = LOCATIONS.filter((l) => !placeLock(s, l.id) && (!keys.includes('l_park') || l.group === 'outdoors'));
+      const shot = (l: (typeof LOCATIONS)[number]) => ({ tone: 'wholesome' as const, pose: 'Stand', location: l.id, music: false });
+      const fit = keys.includes('trend') ? open.find((l) => trendCompat(s, 'photo', shot(l)).rides) : undefined;
+      if (keys.includes('trend') && !fit) continue;
+      startAction('photo', 'manual', shot(fit ?? open[s.player.day % open.length]));
+      finishMiniGame(style.score ? style.score[1] : 0.6);
+      if (used()) return true;
+    }
+  }
+  return false;
+}
+
 function play(style: Style, seed: number) {
   Math.random = seededRng(seed);
   // ADR-106: the game opens a part at a time, as for a real new player (Brian's tips off).
@@ -130,6 +162,7 @@ function play(style: Style, seed: number) {
     const home = LISTINGS.filter((h) => h.tier === 2).sort((a, b) => a.price - b.price)[0];
     if (!moved && open('realestate') && getState().player.money >= home.price + 60) { moveHome(home.id); if (findHome(getState().owned.homeId).tier === 2) moved = day; }
     let posts = 0, shifts = 0;
+    if (getState().flow.phase === 'idle' && slotsLeft(getState()) > 1 && getState().player.money > 20 && doQuest(style)) shifts++;
     while (getState().flow.phase === 'idle' && slotsLeft(getState()) > 0 && posts + shifts < 3) {
       if (style.followGoals && posts > 0 && doGoal(style, want)) { shifts++; continue; }
       const broke = getState().player.money < 30 && shifts === 0;
@@ -141,9 +174,13 @@ function play(style: Style, seed: number) {
       }
     }
     if (getState().flow.phase === 'idle') goToSleep();
-    if (getState().flow.phase === 'moderation') {
+    // Twice: an event after the last action can bring the comments up first.
+    for (let i = 0; i < 2 && getState().flow.phase === 'moderation'; i++) {
       if (style.score) { moderateManually(); finishModeration(style.score[0] + Math.random() * (style.score[1] - style.score[0])); }
       else moderateAutomatically();
+      if (getState().flow.phase === 'moderation') skipTonightsModeration(); // no comments tonight
+      settle();
+      if (getState().flow.phase === 'idle') goToSleep();
     }
     settle();
     if (getState().player.money < 0) debt++;
@@ -151,7 +188,7 @@ function play(style: Style, seed: number) {
     for (const g of Object.keys(getState().progress.goalsDone)) goals[g] ??= day;
     if (getState().flow.phase === 'tally') startNextDay();
   }
-  return { micro, chapter, closed: getState().story.chapters?.[2]?.end, opened: { ...getState().progress.opened }, cash, moved, debt, goals, followers: getFollowers(getState().player) };
+  return { micro, chapter, closed: getState().story.chapters?.[2]?.end, helped: Object.values(getState().story.chapters?.[2]?.sides ?? {}).filter((q) => q.done).length, opened: { ...getState().progress.opened }, cash, moved, debt, goals, followers: getFollowers(getState().player) };
 }
 
 const mid = (xs: number[]) => [...xs].sort((a, b) => a - b)[Math.floor(xs.length / 2)];
@@ -177,5 +214,5 @@ console.log('\nChapter 2: the day each part plays (earliest / middle / latest), 
 for (const name of Object.keys(STYLES)) {
   const runs = everyone.slice(Object.keys(STYLES).indexOf(name) * SEEDS).slice(0, SEEDS);
   const show = (xs: (number | undefined)[]) => { const d = xs.map((x) => x || 99).sort((a, b) => a - b); return [d[0], mid(d), d.at(-1)!].map((x) => (x === 99 ? 'later' : x)).join('/'); };
-  console.log(`${name.padEnd(9)} 1,000 followers ${show(runs.map((r) => r.micro)).padEnd(11)} parts ${[0, 1, 2, 3].map((i) => show(runs.map((r) => r.chapter[i])).padEnd(11)).join(' ')} closes ${show(runs.map((r) => r.closed))}`);
+  console.log(`${name.padEnd(9)} 1,000 followers ${show(runs.map((r) => r.micro)).padEnd(11)} parts ${CHAPTERS[0].parts.map((_, i) => show(runs.map((r) => r.chapter[i])).padEnd(9)).join(' ')} closes ${show(runs.map((r) => r.closed))}  side quests ${show(runs.map((r) => r.helped))}`);
 }

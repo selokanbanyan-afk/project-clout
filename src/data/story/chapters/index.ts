@@ -14,4 +14,4 @@ const BEATS: ChapterBeat[] = CHAPTERS.flatMap((c) => c.parts.flatMap((p) => p.ve
 /** A Chapter message by its ref in the Inbox. */
 export const chapterText = (ref: string) => BEATS.find((b) => b.id === ref)?.message;
 /** Every Chapter card, for the game's list of events. */
-export const CHAPTER_EVENTS: GameEvent[] = BEATS.flatMap((b) => (b.card ? [b.card] : []));
+export const CHAPTER_EVENTS: GameEvent[] = [...BEATS.flatMap((b) => (b.card ? [b.card] : [])), ...CHAPTERS.flatMap((c) => c.sides.flatMap((s) => [s.start, s.end]))];

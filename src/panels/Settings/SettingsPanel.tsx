@@ -15,7 +15,7 @@ import { EVENTS } from '../../data/events';
 import { CHARACTER_STORIES_LIST } from '../../data/characters';
 import { CHAPTERS } from '../../data/story/chapters';
 import { castText } from '../../game/social';
-import { addMoney, jumpToDay, setHeat, setReputation, sparkWithJune, befriendAll, freshSeries, teaseRival, playStory, playChapter, triggerEvent, triggerNextTier } from '../../game/tools';
+import { addMoney, jumpToDay, setHeat, setReputation, sparkWithJune, befriendAll, freshSeries, teaseRival, playStory, playChapter, playSide, triggerEvent, triggerNextTier } from '../../game/tools';
 import { openAllParts } from '../../game/commands';
 import { DEV_TOOLS } from '../../app/devTools';
 import { useGameState } from '../../app/useGameState';
@@ -79,6 +79,7 @@ export function SettingsPanel({ onOpen }: PanelProps) {
 
         <div className="row" style={{ gap: 'var(--space-2)', flexWrap: 'wrap' }}>
           {CHAPTERS.map((c) => <Button key={c.id} variant="secondary" onClick={() => { playChapter(c.id); close(); }}>{castText(state, c.title)}: next part ({state.story.chapters?.[c.id]?.part ?? 0}/{c.parts.length})</Button>)}
+          {CHAPTERS.map((c) => <Button key={`side-${c.id}`} variant="secondary" onClick={() => { playSide(c.id); close(); }}>Chapter {c.id}: next side quest card</Button>)}
         </div>
 
         <div className="stack" style={{ gap: 'var(--space-1)' }}>

@@ -19,7 +19,8 @@ import { SPECIALS } from '../data/actions';
 import { OFFERS, findBrand } from '../data/creators';
 import { nicheLabel } from '../data/niches';
 import { findTrend } from '../data/trends';
-import { goalReward, useGoalDone } from '../components/GoalPop';
+import { questViews } from '../game/mainStory';
+import { useGoalDone } from '../components/GoalPop';
 import { openGoals } from '../game/progress';
 import { townFind } from '../game/townFinds';
 import { STORE_NAMES } from '../panels/Map/MapPanel';
@@ -111,6 +112,7 @@ export function useTodayNotes(open: (request: PanelRequest) => void, done: () =>
   const openSpecials = SPECIALS.filter((sp) => specials.includes(sp.id));
   const deals = dealsToDeliver(state);
   const quest = openQuest(state);
+  const stories = questViews(state).filter((q) => !q.done);
   const find = townFind(state);
   const offers = partOpen(state, 'offers') ? offersOpen(state) : [];
   const plans = left > 0 && !tutorialActive(state) ? (state.social.booked ?? []).filter((b) => b.day === player.day) : [];
@@ -170,6 +172,16 @@ export function useTodayNotes(open: (request: PanelRequest) => void, done: () =>
         <span className="mu">{find.there}</span>
       </Note>
     ),
+    // ADR-121: the story's quest with its next task, then the people to help on the side.
+    !newsUp && stories.map((q) => {
+      const t = q.tasks.find((x) => x.value < x.need) ?? q.tasks[0];
+      return (
+        <Note key={q.id} late={late} tone={q.side ? undefined : 'alert'} icon={q.side ? 'duo' : 'star'} cap={q.side ? tx('Side quest', 'Quest sampingan') : tx('Your story', 'Ceritamu')} title={q.title} onClick={() => onOpen({ id: 'goals' })}>
+          <GoalBar value={t.value} target={t.need} />
+          <span className="mu">{t.text} · {formatNumber(t.value)}/{formatNumber(t.need)}</span>
+        </Note>
+      );
+    }),
     // v0.9 (ADR-104): a creator's request the player said yes to.
     quest?.accepted && (
       <Note key={quest.request.id} late={late} tone="alert" icon="trophy" cap={tx(`Quest for ${findPerson(quest.request.who)?.name ?? quest.request.who} · by day ${quest.until}`, `Quest untuk ${findPerson(quest.request.who)?.name ?? quest.request.who} · sampai hari ${quest.until}`)} title={questTask(quest.request)} onClick={() => onOpen({ id: 'action', tab: quest.request.need.job ? 'jobs' : 'content' })}>
@@ -200,9 +212,9 @@ export function useTodayNotes(open: (request: PanelRequest) => void, done: () =>
       </Note>
     ),
     reached ? (
-      <Note key={reached.id} late tone="is-goal-done" icon="check" cap={tx('Goal reached', 'Target tercapai')} title={reached.text} onClick={() => onOpen({ id: 'goals' })}>
+      <Note key={reached.id} late tone="is-goal-done" icon="check" cap={reached.quest ? tx('Quest done', 'Quest selesai') : tx('Goal reached', 'Target tercapai')} title={reached.text} onClick={() => onOpen({ id: 'goals' })}>
         <GoalBar value={1} target={reached.target} done />
-        <span className="mu">+{goalReward(reached)}</span>
+        <span className="mu">+{reached.pay}</span>
       </Note>
     ) : guided || !partOpen(state, 'goals') ? null : goal ? (
       <Note late={late} icon="trophy" cap={tx('Next goal', 'Target berikutnya')} title={goal.text} onClick={() => onOpen({ id: 'goals' })}>

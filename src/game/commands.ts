@@ -55,7 +55,7 @@ import { openEverything, openParts, trendFrom } from './features';
 import { addToFeed, applyChange, makeComments, newId, queueEvent, sortQueue, sumChanges } from './helpers';
 import { addBond, bondAtLeast, castText, rivalPerson, setStance, storyPerson } from './social';
 import { morningStories } from './characterStories';
-import { chapterReady, closeChapter, morningChapter } from './mainStory';
+import { chapterReady, closeChapter, morningChapter, questNews, settleQuests } from './mainStory';
 import { jobTitle } from '../data/jobGrades';
 import { bandShiftNetwork, morningNetwork } from './network';
 import { beginTutorial, tutorialSignal as applyTutorialSignal } from './tutorial';
@@ -475,7 +475,9 @@ function resolveAction(state: GameState, actionId: string, mode: ActionMode, opt
   if (mode === 'manual' && game) next = { ...next, progress: { ...next.progress, mastery: recordPlay(next.progress.mastery, game, stars ?? 0) } };
   next = trackAction(next, { actionId, kind: action.kind, mode, stars, post, options });
   const progressed = checkProgress(next);
-  next = progressed.state;
+  // ADR-121: a Chapter's quest done by this action is paid, and named on the result.
+  next = settleQuests(progressed.state);
+  const questLines = questNews(progressed.state, next);
 
   // Tier celebration (SD 9.7), counted with any fans a goal just paid.
   const celebrated = celebrateTierUp(next, state);
@@ -490,7 +492,7 @@ function resolveAction(state: GameState, actionId: string, mode: ActionMode, opt
     stars,
     score,
     twist: twist ? TWISTS[twist].name : undefined,
-    news: progressed.news.length || specialText ? [...(specialText ? [specialText] : []), ...progressed.news] : undefined,
+    news: progressed.news.length || questLines.length || specialText ? [...(specialText ? [specialText] : []), ...questLines, ...progressed.news] : undefined,
     change,
     livingCost,
     // Goal, brief and request money is on its own chips, so the big number is this action's own pay.

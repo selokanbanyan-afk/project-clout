@@ -139,6 +139,7 @@ export function castOf(event: GameEvent): { kind: CastKind; count: 1 | 2 } {
 
 /** A plain look for someone in a card, dressed for their part (first match wins). Wardrobe ids: data/neonLook.ts KIT_NEON. */
 export const EXTRA_ROLES: { match: RegExp; wear: string[][]; hair?: string[]; older?: boolean }[] = [
+  { match: /in a waiter uniform/i, wear: [['shirt_pinstripe_white', 'pants_suit_black', 'shoes_derby_black']] },
   { match: /police|officer|guard|security|gerald/i, wear: [['top_turtleneck_black', 'slacks_grey', 'boots_combat_black', 'cap_baseball_navy']] },
   { match: /suit|legal|lawyer|brand rep|marketer|editor|mayor|official|executive|watchdog|psychologist/i, wear: [['shirt_oxford_blue', 'jacket_suit_black', 'pants_suit_black', 'shoes_derby_black'], ['shirt_pinstripe_white', 'blazer_black_tailored', 'trousers_wide_cream', 'loafers_brown']] },
   { match: /manager|supervisor|inspector|clipboard|crew boss|council/i, wear: [['polo_shirt_green', 'slacks_grey', 'loafers_brown'], ['shirt_chambray_rolled', 'jeans_straight_mid', 'boots_work_tan']] },

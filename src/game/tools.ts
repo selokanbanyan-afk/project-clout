@@ -9,7 +9,7 @@ import { PERSON_FAVOUR } from '../data/favours';
 import { isActive } from './feed';
 import { rivalTease } from './rivalMove';
 import { findStory } from '../data/characters';
-import { forceChapter } from './mainStory';
+import { forceChapter, forceSide } from './mainStory';
 import { forceStory } from './characterStories';
 import { setStance, storyPerson } from './social';
 import { FOLLOWER_TIERS, type ReputationBand } from '../config/gameConfig';
@@ -96,6 +96,11 @@ export function teaseRival(): void {
 /** ADR-120: the next part of a Chapter, now; after the last one, its closing card. */
 export function playChapter(id: number): void {
   updateState((state) => forceChapter(state, id));
+}
+
+/** ADR-121: the next side quest card of a Chapter, now (its start, then its end). */
+export function playSide(id: number): void {
+  updateState((state) => forceSide(state, id));
 }
 
 /** ADR-119: the next part of a Character Story, now. With nobody to be the partner, June is. */

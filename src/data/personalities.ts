@@ -49,7 +49,7 @@ export const PERSONALITIES: Record<PersonalityId, Personality> = {
  * Lines several people share are written with gue and lo; `spoken`
  * (game/personality.ts) swaps the words for everyone who isn't in this list.
  */
-export const SAYS_GUE = new Set(['rio', 'kiki', 'bea', 'joke-thief', 'rage-streamer', 'nova', 'dae', 'theo', 'sol', 'harsh-critic', 'ivy', 'hana', 'marcus']);
+export const SAYS_GUE = new Set(['rio', 'kiki', 'bea', 'joke-thief', 'rage-streamer', 'nova', 'dae', 'theo', 'sol', 'harsh-critic', 'ivy', 'hana', 'marcus', 'royale']);
 
 export const PERSONALITY_OF: Record<string, PersonalityId> = {
   brian: 'Hype', beth: 'Hype', lena: 'Hype', tori: 'Hype', 'supplement-guru': 'Hype',

@@ -548,14 +548,23 @@ export type TutorialState = {
   follows?: number;
 };
 
-/** How far a Chapter is (ADR-120). */
+/** A quest of a Chapter: the counters when it began, and the day it was done (ADR-121). */
+export type QuestProgress = { base: Record<string, number>; done?: number };
+
+/** How far a Chapter is (ADR-120, ADR-121). */
 export type ChapterProgress = {
+  /** 2: the Chapters with quests. Without it, an older game's Chapter: it starts again. */
+  v?: 2;
   /** Parts played. */
   part: number;
   /** The day the last one played. */
   day: number;
-  /** Followers when it began: how far through the tier is measured from here. */
-  from: number;
+  /** The last day one of its cards came, side quests too. */
+  told?: number;
+  /** The quest of the last part. */
+  quest?: QuestProgress;
+  /** Side quests by id. `end`: the day its last card came. */
+  sides?: Record<string, QuestProgress & { end?: number }>;
   /** The next part's card is ready since this day, but the days had planned cards. */
   due?: number;
   /** The day it closed. */

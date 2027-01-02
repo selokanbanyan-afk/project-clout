@@ -13,6 +13,7 @@ import { useGameState } from '../app/useGameState';
 import { playCue } from '../audio/engine';
 import { GOAL_POP_MS } from '../config/uiConfig';
 import { GOALS } from '../data/goals';
+import { questPay, questsJustDone } from '../game/mainStory';
 import { openGoals } from '../game/progress';
 import { isReplacement } from '../shell/useChangeFeedback';
 import type { GameState } from '../game/types';
@@ -22,14 +23,15 @@ import { Icon } from './Icon';
 import { tx } from '../text/language';
 import './GoalPop.css';
 
-type Goal = (typeof GOALS)[number];
+/** A goal or a story quest that was just reached: what the card shows. */
+type Done = { id: string; text: string; target: number; pay: string; quest?: boolean };
 
-export const goalReward = (g: Goal) => [g.reward.money && formatMoney(g.reward.money), g.reward.tokens && `${g.reward.tokens} ${tx('tokens', 'token')}`].filter(Boolean).join(' + ');
+export const goalReward = (g: (typeof GOALS)[number]) => [g.reward.money && formatMoney(g.reward.money), g.reward.tokens && `${g.reward.tokens} ${tx('tokens', 'token')}`].filter(Boolean).join(' + ');
 
 /** The goal just reached, for a few seconds once the player is back in the game. `quiet`: without those an action's result showed. */
-export function useGoalDone(quiet = false): Goal | null {
+export function useGoalDone(quiet = false): Done | null {
   const state = useGameState();
-  const [now, setNow] = useState<Goal | null>(null);
+  const [now, setNow] = useState<Done | null>(null);
   const seen = useRef<GameState>(state);
   const fromCard = useRef(false);
   const idle = state.flow.phase === 'idle';
@@ -40,7 +42,11 @@ export function useGoalDone(quiet = false): Goal | null {
     const card = fromCard.current;
     fromCard.current = false;
     if (before === state || isReplacement(before, state)) return;
-    const added = GOALS.filter((g) => state.progress.goalsDone[g.id] && !before.progress.goalsDone[g.id]);
+    const added: Done[] = [
+      ...GOALS.filter((g) => state.progress.goalsDone[g.id] && !before.progress.goalsDone[g.id]).map((g) => ({ id: g.id, text: g.text, target: g.target, pay: goalReward(g) })),
+      // ADR-121: the story's quests, which come last so they are the one shown.
+      ...questsJustDone(before, state).map((q) => ({ id: q.id, text: q.title, target: 1, pay: questPay(q.reward), quest: true })),
+    ];
     if (added.length && !(quiet && card)) setNow(added[added.length - 1]);
   }, [state, idle, quiet]);
   useEffect(() => {
@@ -63,11 +69,11 @@ export function GoalPop() {
       <Burst kind="confetti" n={26} delay={200} />
       <span className="goal-pop__check"><Icon name="check" size={32} /></span>
       <span className="goal-pop__text" role="status">
-        <span className="goal-pop__cap">{tx('Goal reached', 'Target tercapai')}</span>
+        <span className="goal-pop__cap">{done.quest ? tx('Quest done', 'Quest selesai') : tx('Goal reached', 'Target tercapai')}</span>
         <b>{done.text}</b>
-        {next && <span className="goal-pop__next">{tx('Next', 'Berikutnya')}: {next.text}</span>}
+        {next && !done.quest && <span className="goal-pop__next">{tx('Next', 'Berikutnya')}: {next.text}</span>}
       </span>
-      <b className="goal-pop__pay">+{goalReward(done)}</b>
+      <b className="goal-pop__pay">+{done.pay}</b>
     </button>
   );
 }
